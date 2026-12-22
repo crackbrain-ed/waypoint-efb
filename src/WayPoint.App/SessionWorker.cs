@@ -797,11 +797,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.HandOver?.Stop();
         _plans?.Booking?.Stop();
         _plans?.Filing?.Stop();
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vatsim);
+        _plans?.Sessions?.Stop(SignInSites.Network);
         _plans?.Lists?.Stop();
         _plans?.Jumpseat?.Stop();
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.SimBrief);
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+        _plans?.Sessions?.Stop(SignInSites.Plan);
+        _plans?.Sessions?.Stop(SignInSites.Airline);
         await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);
         // The pipe closes and nothing is sent: vPilot stays as it is.
         _plans?.VPilot?.Link.Listen(false);

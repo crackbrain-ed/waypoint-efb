@@ -28,7 +28,7 @@ public sealed partial class SessionWorker
             session.Booking(id, new(job.Pressed ? BookingAt.CantTell : job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);
         // One window per site: a reading of the lists, a check or a sign-in goes, and the step looks itself.
         StopReading();
-        plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+        plans.Sessions?.Stop(SignInSites.Airline);
         window.Book(job);
         return true;
     }
@@ -48,7 +48,7 @@ public sealed partial class SessionWorker
             return CommandResult.Ok;
         }
         StopReading();
-        plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+        plans.Sessions?.Stop(SignInSites.Airline);
         var site = BookingSite.For(airline);
         // With a booking open the window opens on it, not on the list of additional flights.
         if (AirlinePages.Automatic(plans.Setup.Settings) && plans.Lists?.View.Open is not null) site = site with { Start = BookingAddress.Open(site.Start) };

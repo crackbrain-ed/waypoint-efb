@@ -326,12 +326,10 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id)));
         InsightsRoutes(app, worker);
         app.MapPost("/api/sessions/check", async () => Answer(await worker.CheckSessionsAsync()));
-        app.MapPost("/api/sessions/{site}/sign-in", async (string site) => site switch
-        {
-            "vamsys" => Answer(await worker.SignInAsync(SessionSite.Vamsys)),
-            "vatsim" => Answer(await worker.SignInAsync(SessionSite.Vatsim)),
-            _ => Refusal(CommandResult.UnknownSite),
-        });
+        // By the key of a declared site: the address is never the caller's.
+        app.MapPost("/api/sessions/{site}/sign-in", async (string site) =>
+            parts.Plugins?.All.FirstOrDefault(p => p.Manifest?.SignIn is { ByPress: true } s && s.Site == site) is not { } plugin ? Refusal(CommandResult.UnknownSite)
+                : plugin.Failed is not null ? Failure(409, "not-in-use", plugin.Trouble!) : Answer(await worker.SignInAsync(site)));
         if (setup is not null) SetupRoutes(app, setup, worker, apps, history, parts.RealWorld, parts.Plugins);
         if (setup is not null && parts.RealWorld is { } realWorld) RealRoutes(app, realWorld, setup, apps, parts.Plugins);
         if (history is not null) HistoryRoutes(app, history);
@@ -605,7 +603,7 @@ public static class WebServer
         }
         // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
         // a settings file read late fires that too.
-        IResult Switched(SetupResult result, bool on, SessionSite site)
+        IResult Switched(SetupResult result, bool on, string site)
         {
             if (result == SetupResult.Ok && on) worker.CheckSessions(site);
             return Told(result);
@@ -670,7 +668,7 @@ public static class WebServer
         });
         app.MapPost("/api/setup/vatsim/window", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
-                ? Switched(await setup.FileForMeAsync(on, body.Version), on, SessionSite.Vatsim)
+                ? Switched(await setup.FileForMeAsync(on, body.Version), on, SignInSites.Network)
                 : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/vpilot/connect", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
@@ -683,7 +681,7 @@ public static class WebServer
             Told(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
         app.MapPost("/api/setup/airline/window", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
-                ? Switched(await setup.BookForMeAsync(on, body.Version), false, SessionSite.Vamsys)
+                ? Switched(await setup.BookForMeAsync(on, body.Version), false, SignInSites.Airline)
                 : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/done", async (HttpRequest request) =>
             await Body<DoneBody>(request) is { Later: { } later } body

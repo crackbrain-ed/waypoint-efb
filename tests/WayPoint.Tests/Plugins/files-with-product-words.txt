@@ -80,7 +80,6 @@ src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Pages/PageTitles.cs
 src/WayPoint.Core/Pages/SessionState.cs
 src/WayPoint.Core/Pages/SignInPages.cs
-src/WayPoint.Core/Pages/SiteSessions.cs
 src/WayPoint.Core/Pegasus/IPegasusWindow.cs
 src/WayPoint.Core/Pegasus/PegasusHandling.cs
 src/WayPoint.Core/Pegasus/PegasusLog.cs

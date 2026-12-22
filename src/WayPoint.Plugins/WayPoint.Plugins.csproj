@@ -8,6 +8,10 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The page scripts: a fixed text each, built in under the name of its plugin's folder. -->
+    <EmbeddedResource Include="**/*.js" Exclude="bin/**;obj/**" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
   </ItemGroup>
 </Project>

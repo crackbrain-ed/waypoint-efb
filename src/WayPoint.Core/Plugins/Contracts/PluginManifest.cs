@@ -5,7 +5,7 @@ namespace WayPoint.Core.Plugins.Contracts;
 /// <summary>What only one plugin may hold: a second claim on the same name is refused.</summary>
 public enum ClaimKind
 {
-    /// <summary>A host as in an address, in lower case. Also held by declaring a site.</summary>
+    /// <summary>A host as in an address, in lower case. Also held by declaring a site or a sign-in.</summary>
     Host,
     /// <summary>A program's process name, without ".exe". Also held by declaring the program.</summary>
     Process,
@@ -45,6 +45,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     /// <summary>For <see cref="Capability.OutsideHttp"/>, and for <see cref="Capability.PageWindow"/> where no call is made: the sites it asks or opens.</summary>
     public ImmutableList<PluginSite> Sites { get; init; } = [];
+
+    /// <summary>For <see cref="Capability.PageWindow"/>: where the pilot signs in; null when nobody does.</summary>
+    public PluginSignIn? SignIn { get; init; }
 
     /// <summary>For <see cref="Capability.LoopbackGet"/>; null reads nothing there.</summary>
     public LoopbackAccess? Loopback { get; init; }

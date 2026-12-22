@@ -2,8 +2,11 @@ using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Plugins.SimBrief;
 
-public sealed class SimBriefPlugin : IPlugin
+public sealed partial class SimBriefPlugin : IPlugin
 {
+    /// <summary>Navigraph's sign-in. Not proven on the real site: no source in the repository names it.</summary>
+    private const string SignInHost = "identity.api.navigraph.com";
+
     public PluginManifest Manifest { get; } = new("simbrief", "SimBrief", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "route", "olive",
         "The plan and its waypoints, and the prefilled planning page.")
     {
@@ -14,6 +17,7 @@ public sealed class SimBriefPlugin : IPlugin
             new("SimBrief", "SimBrief", TimeSpan.FromSeconds(2), 30, 120, "read SimBrief", "read") { Hosts = ["www.simbrief.com", "dispatch.simbrief.com"] },
             new("SimBriefPage", "SimBrief", TimeSpan.FromSeconds(2), 20, 80, "opened SimBrief", "open it") { Use = SiteUse.Pages, Hosts = ["www.simbrief.com", "dispatch.simbrief.com"] },
         ],
+        SignIn = new("simbrief", "Sign in to SimBrief", "dispatch.simbrief.com", "/options/custom", "signIn") { Hosts = [SignInHost] },
         Settings =
         [
             new("identity", SettingKind.Account, "SimBrief Pilot ID or username")

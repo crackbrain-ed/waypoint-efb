@@ -70,7 +70,7 @@ public sealed class PluginSettingsHostTests
         Assert.Null((await Plugin(host, "vatsim"))["ticked"]);
 
         // A sign-in as the last state had it.
-        await host.Command((s, _) => { s.SessionsSeen(new("signedOut", "signedIn")); return true; });
+        await host.Command((s, _) => { s.SessionsSeen(new Dictionary<string, string> { [SessionSite.SimBrief] = "signedOut", [SessionSite.Vamsys] = "signedIn" }); return true; });
         await host.State();
         Assert.Equal(("signInNeeded", "signedOut"), (await State(host, "simbrief"), Text(await Setting(host, "simbrief", "signIn"), "session")));
         Assert.Equal(("on", "/api/sessions/vamsys/sign-in"), (await State(host, "vamsys"), Text((await Setting(host, "vamsys", "signIn"))["save"], "route")));

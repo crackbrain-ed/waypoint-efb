@@ -56,7 +56,7 @@ public sealed partial class SessionWorker
     /// <summary>A check or a sign-in has its own window there: it goes only for a reading that opens one.</summary>
     private void TakeVamsysWindow()
     {
-        _plans!.Sessions?.Stop(SessionSite.Vamsys);
+        _plans!.Sessions?.Stop(SignInSites.Airline);
         LeaveJumpseat();
         if (_plans.Events is not { Busy: true } events) return;
         // Read after this one instead.
@@ -155,7 +155,7 @@ public sealed partial class SessionWorker
         if (result == ListsResult.Ok && _plans!.Jumpseat?.Left == true) return (ListsResult.WindowOpen, null);
         if (result != ListsResult.Ok) return (result, null);
         if (_plans is not { Events: { } events, Lists: { } lists } plans) return (ListsResult.SetupNeeded, null);
-        if (plans.Sessions?.Busy(SessionSite.Vamsys) == true) return (ListsResult.WindowOpen, null);
+        if (plans.Sessions?.Busy(SignInSites.Airline) == true) return (ListsResult.WindowOpen, null);
         if (again && lists is { Busy: true, Told: ListsAt.Unreadable })
         {
             if (lists.Shown) return (ListsResult.WindowOpen, null);
@@ -178,7 +178,7 @@ public sealed partial class SessionWorker
         var again = _eventsAgain;
         // Now or not at all: nothing is read by itself later.
         (_eventsDue, _eventsAgain) = (false, false);
-        if (MayRead(session, out var site) != ListsResult.Ok || _plans.Sessions?.Busy(SessionSite.Vamsys) == true || lists.Ended == ListsAt.None) return;
+        if (MayRead(session, out var site) != ListsResult.Ok || _plans.Sessions?.Busy(SignInSites.Airline) == true || lists.Ended == ListsAt.None) return;
         if (lists.Ended == ListsAt.Ready) events.Read(site, again);
         else events.NotRead(Said(lists.Ended), lists.Held);
     }

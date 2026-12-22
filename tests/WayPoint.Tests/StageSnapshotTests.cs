@@ -94,7 +94,7 @@ public sealed class StageSnapshotTests
             return this;
         }
 
-        public Drive Sessions(SessionsView sessions)
+        public Drive Sessions(IReadOnlyDictionary<string, string> sessions)
         {
             Session.SessionsSeen(sessions);
             return this;
@@ -615,9 +615,9 @@ public sealed class StageSnapshotTests
         "plan-window-differs" => new Drive(() => Plans.Setup with { MakePlan = true }).StartOffline()
             .Making(new(MakingAt.Differs, "Reg", "X-EXMP", "X-EXMQ")),
         "plan-status-any2gsx-other" => Planned().Any2Gsx(900000009).Play(10),
-        "start-signed-out" => new Drive(() => Plans.Setup with { MakePlan = true }).Sessions(new("signedOut", null)),
+        "start-signed-out" => new Drive(() => Plans.Setup with { MakePlan = true }).Sessions(new Dictionary<string, string> { [SessionSite.SimBrief] = "signedOut" }),
         "plan-sign-in" => new Drive(() => Plans.Setup with { MakePlan = true }).StartOffline().Making(new(MakingAt.SignedOut))
-            .Sessions(new("signedOut", null)),
+            .Sessions(new Dictionary<string, string> { [SessionSite.SimBrief] = "signedOut" }),
         "twin-found" => Offline().Read("matching.json").Twin("fr24", "found", number: "XX972", type: "XTWN", dayOfJan: 10, offKnown: true),
         "twin-earlier-day" => Offline().Read("matching.json").Twin("fr24", "found", number: "XX972", type: "XTWN", dayOfJan: 8, offKnown: true),
         "twin-none" => Offline().Read("matching.json").Twin("fr24", "none"),

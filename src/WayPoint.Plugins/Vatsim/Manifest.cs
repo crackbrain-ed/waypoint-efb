@@ -2,8 +2,11 @@ using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Plugins.Vatsim;
 
-public sealed class VatsimPlugin : IPlugin
+public sealed partial class VatsimPlugin : IPlugin
 {
+    /// <summary>Where VATSIM signs the member in. An assumption: not seen on the real site.</summary>
+    private const string SignInHost = "auth.vatsim.net";
+
     public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "globe", "teal",
         "Filing check, connect check, ATIS, who is online, your squawk.")
     {
@@ -19,6 +22,7 @@ public sealed class VatsimPlugin : IPlugin
             new("VatsimEvents", "VATSIM", TimeSpan.FromSeconds(1), 4, 24, "read VATSIM's events", "read") { Hosts = ["my.vatsim.net"] },
             new("VatsimPage", "myVATSIM", TimeSpan.FromSeconds(2), 20, 80, "opened myVATSIM", "open it") { Use = SiteUse.Pages, Hosts = ["my.vatsim.net"] },
         ],
+        SignIn = new("vatsim", "Sign in to VATSIM", "my.vatsim.net", "/pilots/flightplan", "signIn") { Hosts = [SignInHost], ByPress = true },
         Settings =
         [
             new("id", SettingKind.Account, "VATSIM ID")

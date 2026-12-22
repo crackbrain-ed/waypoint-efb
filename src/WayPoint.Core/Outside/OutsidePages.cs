@@ -12,14 +12,15 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
     public Func<bool> MayShow { get => inner.MayShow; set => inner.MayShow = value; }
 
     /// <summary>A page that is nobody's gets a name no site has, so the gate refuses it.</summary>
-    private string SiteOf(Uri address) => calls.Sites.OfPage(address)?.Limit.Key ?? "a page";
+    private string SiteOf(Uri address, string? plugin = null) =>
+        (plugin is null ? calls.Sites.OfPage(address) : calls.Sites.OfPage(address, plugin))?.Limit.Key ?? "a page";
 
     public OutsideHold? Until(Uri start, int keep = 0) => start.IsLoopback ? null : calls.Until(SiteOf(start), keep);
 
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
         if (request.Start.IsLoopback) return inner.Open(request, ended);
-        var site = SiteOf(request.Start);
+        var site = SiteOf(request.Start, request.Plugin);
         var turn = calls.Take(site);
         var window = new Gated(calls, clock, site);
         if (turn.No)

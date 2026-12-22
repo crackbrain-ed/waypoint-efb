@@ -56,7 +56,7 @@ public static class ReportFacts
         Add("sim", "Sim", $"{Word(sim.State)}, flight loaded {YesNo(sim.FlightLoaded)}, main menu {YesNo(sim.MainMenu)}, loading {YesNo(sim.Loading)}");
         Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => Tools.Parse(t.Id) is not null && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
         Add("starting", "Starting", snapshot.Flight?.Starting is { } starting ? Starting(starting) : null);
-        Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, ("simbrief", s.Simbrief), ("vamsys", s.Vamsys), ("vatsim", s.Vatsim)) : null);
+        Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, [.. s.Select(x => (x.Key, x.Value))]) : null);
         Add("recording", "Recording", Word(snapshot.Recorder.State));
         Add("seenFrom", "Seen from", fromPc ? "PC" : "phone or tablet");
         Add("pegasusLook", "Pegasus page", PegasusShape(entries));

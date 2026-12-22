@@ -36,7 +36,7 @@ public sealed partial class SessionWorker
         told.PlanId = job.PlanId;
         _filingJob = (job.FlightId, vatsim);
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
-        _plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vatsim);
+        _plans.Sessions?.Stop(SignInSites.Network);
         window.File(job);
     }
 
