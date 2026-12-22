@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using static WayPoint.Tests.Plugins.TestPlugin;
@@ -10,7 +11,7 @@ public sealed class GuardTests
     private const string Marker = @"C:\Example\marker\key-1234";
     private static readonly PluginLimits Patient = new() { SimLoop = TimeSpan.FromSeconds(30) };
 
-    private static (Filled<IReadsSample> Part, System.Collections.Concurrent.ConcurrentQueue<string> Log) Reads(Func<double, Answer<double>> does, PluginLimits? limits = null)
+    private static (Filled<IReadsSample> Part, ConcurrentQueue<string> Log) Reads(Func<double, Answer<double>> does, PluginLimits? limits = null)
     {
         var (registry, log) = Started([new TestPlugin(Manifested("one"), s => does(s.AltitudeFt!.Value))], limits ?? Patient);
         return (registry.Filling<IReadsSample>().Single(), log);
@@ -109,6 +110,27 @@ public sealed class GuardTests
         never.Set();
     }
 
+    /// <summary>Asked together: whatever one does, each of the others has its own answer.</summary>
+    [Fact]
+    public void Of_several_asked_together_one_that_hangs_and_one_that_throws_keep_nothing_from_the_others()
+    {
+        using var never = new ManualResetEventSlim();
+        var hangs = new TestPlugin(Manifested("hangs"), _ => { never.Wait(); return Answer.Of(1.0); });
+        var fine = new[] { "first", "between", "last" }.Select(id => new TestPlugin(Manifested(id))).ToList();
+        // A second, so that a busy PC does not fail one of the fine ones.
+        var (registry, _) = Started([fine[0], hangs, fine[1], new TestPlugin(Manifested("throws"), _ => throw new InvalidOperationException()), fine[2]],
+            new() { SimLoop = TimeSpan.FromSeconds(1) });
+        var parts = registry.Filling<IReadsSample>();
+        string?[] wanted = [null, "Example hangs did not answer in time.", null, "Example throws could not answer.", null];
+        for (var round = 0; round < 3; round++) Assert.Equal(wanted, parts.AskEach(p => p.Height(Support.Ground())).Select(a => a.CantTell));
+        Assert.Equal([null, "Example hangs stopped answering. It is off until wayPoint restarts.", null, "Example throws stopped answering. It is off until wayPoint restarts.", null],
+            parts.AskEach(p => p.Height(Support.Ground())).Select(a => a.CantTell));
+        Assert.Equal(1, hangs.Asked);
+        Assert.All(fine, p => Assert.Equal(4, p.Asked));
+        Assert.Empty(new List<Filled<IReadsSample>>().AskEach(p => p.Height(Support.Ground())));
+        never.Set();
+    }
+
     [Fact]
     public void The_limits_are_the_plan_s()
     {
@@ -116,7 +138,7 @@ public sealed class GuardTests
         Assert.Equal((50, 10, 3), (limits.SimLoop.TotalMilliseconds, limits.Elsewhere.TotalSeconds, limits.FailuresInARow));
     }
 
-    private static (Filled<IPlanSource> Part, ManualClock Clock, System.Collections.Concurrent.ConcurrentQueue<string> Log) Plans(Func<object?> does)
+    private static (Filled<IPlanSource> Part, ManualClock Clock, ConcurrentQueue<string> Log) Plans(Func<object?> does)
     {
         var clock = new ManualClock();
         var (registry, log) = Started([Whatever.Make(Manifested("one", PluginKind.Network), _ => does())], Patient, clock);
@@ -186,10 +208,70 @@ public sealed class GuardTests
         mind.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asked);
         while (!told.IsCancellationRequested) await Task.Delay(1);
-        // It is not asked a second time beside the first; that counts against it only once its time is over.
-        for (var i = 0; i < 5; i++) Assert.Equal("Example one is busy.", (await Latest(registry.Filling<IPlanSource>().Single())).CantTell);
         Assert.Equal((0L, false), (registry.All[0].Counts["IPlanSource"].Failures, registry.All[0].Counts["IPlanSource"].Off));
         Assert.Empty(log);
+        // Until the time it had is over its running on is no failure; after that it is, and it is not asked again.
+        var again = Latest(registry.Filling<IPlanSource>().Single());
+        clock.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal("Example one did not answer in time.", (await again).CantTell);
+        Assert.Equal("Example one did not answer in time.", (await Latest(registry.Filling<IPlanSource>().Single())).CantTell);
+        Assert.Equal((2L, 2L), (registry.All[0].Counts["IPlanSource"].Calls, registry.All[0].Counts["IPlanSource"].Failures));
+    }
+
+    [Fact]
+    public async Task Of_many_calls_at_once_into_a_contract_that_blocks_a_few_are_made_and_the_rest_cost_nothing()
+    {
+        using var gate = new ManualResetEventSlim();
+        var (inside, most) = (0, 0);
+        var (part, clock, log) = Plans(() =>
+        {
+            var now = Interlocked.Increment(ref inside);
+            lock (gate) most = Math.Max(most, now);
+            // It holds its thread, as a plugin that waits in the wrong way does.
+            gate.Wait();
+            Interlocked.Decrement(ref inside);
+            return Task.FromResult(Answer.CantTell<SourcePlan>("There is no plan."));
+        });
+        var atOnce = new PluginLimits().AtOnce;
+        var many = await Task.WhenAll(Enumerable.Range(0, 60).Select(_ => Task.Run(() => (Asked: Latest(part), 0))));
+        var refused = many.Where(m => m.Asked.IsCompleted).ToList();
+        Assert.Equal(60 - atOnce, refused.Count);
+        foreach (var (asked, _) in refused) Assert.Equal("Example one is busy.", (await asked).CantTell);
+        Assert.Equal((0L, false), (part.Plugin.Counts["IPlanSource"].Failures, part.Plugin.Counts["IPlanSource"].Off));
+
+        gate.Set();
+        foreach (var (asked, _) in many.Except(refused)) Assert.Equal("There is no plan.", (await asked).CantTell);
+        Assert.True(most <= atOnce, $"{most} at once");
+        // All are back, so it is asked again.
+        Assert.Equal("There is no plan.", (await Latest(part)).CantTell);
+        Assert.Equal(atOnce + 1, part.Plugin.Counts["IPlanSource"].Calls);
+        Assert.Empty(log);
+    }
+
+    [Fact]
+    public async Task One_of_several_that_does_not_come_back_keeps_the_others_from_adding_to_it()
+    {
+        var calls = new ConcurrentQueue<TaskCompletionSource<Answer<SourcePlan>>>();
+        var (part, clock, _) = Plans(() =>
+        {
+            var call = new TaskCompletionSource<Answer<SourcePlan>>();
+            calls.Enqueue(call);
+            return call.Task;
+        });
+        var first = Latest(part, TimeSpan.FromSeconds(1));
+        while (calls.Count < 1) await Task.Delay(1);
+        var second = Latest(part);
+        while (calls.Count < 2) await Task.Delay(1);
+        await Waiting(clock, 2);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Equal("Example one did not answer in time.", (await first).CantTell);
+        // The other one coming back does not make the first forgotten.
+        Assert.True(calls.TryDequeue(out var hanging) && calls.TryDequeue(out var fine) && fine.TrySetResult(Answer.CantTell<SourcePlan>("There is no plan.")));
+        Assert.Equal("There is no plan.", (await second).CantTell);
+        Assert.Equal("Example one did not answer in time.", (await Latest(part)).CantTell);
+        Assert.Equal(2, part.Plugin.Counts["IPlanSource"].Calls);
+        Assert.Empty(calls);
+        hanging.SetResult(Answer.CantTell<SourcePlan>("Late."));
     }
 
     private sealed class Cancelled(Func<CancellationToken, Task<Answer<SourcePlan>>> latest) : IPlugin, IPlanSource

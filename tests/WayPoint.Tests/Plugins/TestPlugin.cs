@@ -53,7 +53,7 @@ internal class TestPlugin(PluginManifest manifest, Func<SimSample, Answer<double
     }
 
     public static PluginManifest Manifested(string id, PluginKind kind = PluginKind.App, params string[] capabilities) =>
-        new(id, $"Example {id}", kind, "1.0.0", PluginManifest.CurrentContract, "app", "teal", "An example.") { Capabilities = capabilities };
+        new(id, $"Example {id}", kind, "1.0.0", PluginManifest.CurrentContract, "app", "teal", "An example.") { Capabilities = [.. capabilities] };
 
     /// <summary>A registry of these plugins, with what it logged.</summary>
     public static (PluginRegistry Registry, ConcurrentQueue<string> Log) Started(IEnumerable<IPlugin> plugins, PluginLimits? limits = null, TimeProvider? clock = null,

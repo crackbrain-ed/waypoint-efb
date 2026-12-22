@@ -34,6 +34,9 @@ internal sealed class BuiltFile
 
     public IReadOnlyCollection<Use> Uses => _uses;
 
+    /// <summary>The names of the libraries it refers to.</summary>
+    public IReadOnlyList<string> References { get; }
+
     /// <summary>The methods that are Windows' own, whichever way they were declared.</summary>
     public IReadOnlyList<string> NativeCalls { get; }
 
@@ -45,6 +48,7 @@ internal sealed class BuiltFile
             .Select(t => (_file.GetString(t.Namespace), _file.GetString(t.Name))).Where(t => t.Item2 != "<Module>").ToList();
         NativeCalls = _file.MethodDefinitions.Where(m => (_file.GetMethodDefinition(m).Attributes & MethodAttributes.PinvokeImpl) != 0)
             .Select(m => $"{Outermost(_file.GetMethodDefinition(m).GetDeclaringType())}.{_file.GetString(_file.GetMethodDefinition(m).Name)}").ToList();
+        References = _file.AssemblyReferences.Select(r => _file.GetString(_file.GetAssemblyReference(r).Name)).ToList();
         foreach (var handle in _file.TypeDefinitions) Read(handle);
         Attributes("", _file.GetAssemblyDefinition().GetCustomAttributes());
         Attributes("", _file.GetModuleDefinition().GetCustomAttributes());

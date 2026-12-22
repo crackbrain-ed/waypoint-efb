@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
@@ -36,7 +37,7 @@ public sealed class ManifestTests
             new(ClaimKind.Route, "api/example"), new(ClaimKind.Route, "/example"), new(ClaimKind.Route, "/api/Example"), new((ClaimKind)99, "example"), null!,
         }) all.Add(claim, Good with { Claims = [bad] });
         all.Add(claim, Good with { Claims = null! });
-        all.Add(claim, Good with { Claims = Enumerable.Range(0, 101).Select(i => new PluginClaim(ClaimKind.Variable, $"v{i}")).ToList() });
+        all.Add(claim, Good with { Claims = [.. Enumerable.Range(0, 101).Select(i => new PluginClaim(ClaimKind.Variable, $"v{i}"))] });
         all.Add("it claims something twice", Good with { Claims = [new(ClaimKind.Process, "Example"), new(ClaimKind.Process, "example")] });
         return all;
     }
@@ -55,7 +56,8 @@ public sealed class ManifestTests
         // The line and the page get nothing as it came: an id and a name in order only.
         Assert.Equal($"Plugin {registry.All[0].Id} is not used: {why}.", Assert.Single(log));
         var shown = PluginCatalogue.Of(registry).Plugins[0];
-        Assert.True(ManifestCheck.IsId(shown.Id) && ManifestCheck.IsName(shown.Name), shown.ToString());
+        Assert.True(shown.Id is "example" or "refused.1", shown.Id);
+        Assert.True(ManifestCheck.IsName(shown.Name) || shown.Name == shown.Id, shown.Name);
         Assert.Equal((PluginState.Failed, null, null, null, null), (shown.State, shown.Group, shown.Icon, shown.Tint, shown.Benefit));
     }
 
@@ -65,7 +67,7 @@ public sealed class ManifestTests
         var log = new List<string>();
         var registry = PluginRegistry.Start([() => new TestPlugin(null!), () => throw new InvalidOperationException(@"C:\Example\marker"), () => null!], log.Add);
         Assert.Equal(["it has no manifest", "it failed at the start (InvalidOperationException)", "it failed at the start (NullReferenceException)"], registry.All.Select(p => p.Failed));
-        Assert.Equal(["plugin-1", "plugin-2", "plugin-3"], registry.All.Select(p => p.Id));
+        Assert.Equal(["refused.1", "refused.2", "refused.3"], registry.All.Select(p => p.Id));
         Assert.DoesNotContain(log, l => l.Contains("marker"));
     }
 
@@ -115,16 +117,36 @@ public sealed class ManifestTests
         Assert.Equal(tints.Order(), ManifestCheck.Tints.Order());
     }
 
-    /// <summary>What a plugin was checked with is what counts, whatever it says afterwards.</summary>
-    [Fact]
-    public void A_manifest_changed_after_the_check_changes_nothing()
+    private static readonly Type[] Unchangeable =
+        [typeof(string), typeof(int), typeof(bool), typeof(double), typeof(DateTimeOffset), typeof(TimeSpan), typeof(Uri), typeof(CancellationToken), typeof(void)];
+
+    private static bool CanChange(Type type) => type switch
     {
-        List<string> capabilities = [Capability.SimRead];
-        List<PluginClaim> claims = [new(ClaimKind.Host, "one.example")];
-        var (registry, _) = Started([new TestPlugin(Manifested("example") with { Capabilities = capabilities, Claims = claims })]);
-        capabilities.Add(Capability.WindowPress);
-        claims.Clear();
-        Assert.Equal([Capability.SimRead], registry.All[0].Manifest!.Capabilities);
-        Assert.Single(registry.All[0].Manifest!.Claims);
+        { IsGenericParameter: true } or { IsEnum: true } => false,
+        { IsGenericType: true } => type.GetGenericArguments().Any(CanChange) || !new[]
+            { typeof(ImmutableList<>), typeof(ImmutableDictionary<,>), typeof(Nullable<>), typeof(Answer<>), typeof(Task<>) }.Contains(type.GetGenericTypeDefinition()),
+        // The types of the contracts are looked at one by one.
+        _ => type.Namespace != typeof(IPlugin).Namespace && !Unchangeable.Contains(type),
+    };
+
+    private sealed record Loose(IReadOnlyList<string> List, List<string> Own, string[] Array, IReadOnlyDictionary<string, string> Map);
+
+    /// <summary>
+    /// What the core checked can't change afterwards: every list in what a plugin gives, its manifest too, is of a type that
+    /// can't, whichever record it is in. No record has a value that can be set later.
+    /// </summary>
+    [Fact]
+    public void Nothing_a_plugin_gives_can_change_afterwards()
+    {
+        static IEnumerable<string> Changing(Type type) => type.GetProperties().Where(p => CanChange(p.PropertyType)
+                || p.SetMethod is { } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.CompilerServices.IsExternalInit)))
+            .Select(p => $"{type.Name}.{p.Name}")
+            .Concat(type.IsInterface ? type.GetMethods().Where(m => CanChange(m.ReturnType)).Select(m => $"{type.Name}.{m.Name}") : []);
+        var given = typeof(IPlugin).Assembly.GetTypes().Where(t => t.Namespace == typeof(IPlugin).Namespace && t.IsPublic && t != typeof(ServiceRefusedException)).ToList();
+        Assert.Contains(typeof(PluginManifest), given);
+        Assert.Empty(given.SelectMany(Changing));
+        // Nor can a plugin give a record of its own making in place of one of these.
+        Assert.All(given.Where(t => t.IsClass), t => Assert.True(t.IsSealed, t.Name));
+        Assert.Equal(["Loose.List", "Loose.Own", "Loose.Array", "Loose.Map"], Changing(typeof(Loose)));
     }
 }

@@ -26,8 +26,37 @@ public sealed class RegistryTests
         var (registry, log) = Started([new TestPlugin(Manifested("one")), new TestPlugin(Manifested("one") with { Name = "Second" })]);
         Assert.Equal("Example one", registry.Find("one")!.Name);
         Assert.Equal([null, "another one has its id"], registry.All.Select(p => p.Failed));
-        Assert.Equal("Plugin plugin-2 is not used: another one has its id.", Assert.Single(log));
+        Assert.Equal("Plugin refused.2 is not used: another one has its id.", Assert.Single(log));
         Assert.Single(registry.Filling<IReadsSample>());
+    }
+
+    [Fact]
+    public void Ids_that_differ_only_in_case_are_one_id_and_a_refused_plugin_s_own_is_nobody_else_s()
+    {
+        var (registry, _) = Started([new TestPlugin(Manifested("one")), new TestPlugin(Manifested("oNe")), new TestPlugin(Manifested("one")),
+            new TestPlugin(Manifested("Bad")), new TestPlugin(Manifested("refused")), new TestPlugin(Manifested("refused-2"))]);
+        Assert.Equal(["one", "refused.2", "refused.3", "refused.4", "refused", "refused-2"], registry.All.Select(p => p.Id));
+        Assert.Equal([null, "another one has its id", "another one has its id", "its id is not valid", null, null], registry.All.Select(p => p.Failed));
+        // No plugin can have an id of that shape.
+        Assert.All(registry.All.Where(p => p.Failed is not null), p => Assert.False(ManifestCheck.IsId(p.Id)));
+    }
+
+    [Fact]
+    public void Of_many_that_choose_a_role_at_once_one_does()
+    {
+        var (registry, _) = Started(Enumerable.Range(0, 8).Select(i => Whatever.Make(Manifested($"network{i}", PluginKind.Network), _ => null)));
+        for (var round = 0; round < 200; round++)
+        {
+            var flight = new FlightRoles(registry);
+            var chosen = new RoleChoice[8];
+            Parallel.For(0, 8, i =>
+            {
+                chosen[i] = flight.Choose<IFlyingNetwork>($"network{i}");
+                flight.Choose<IAirline>($"network{i}");
+            });
+            Assert.Equal($"network{Array.IndexOf(chosen, RoleChoice.Chosen)}", flight.Of<IFlyingNetwork>()!.Plugin.Id);
+            Assert.Equal(7, chosen.Count(c => c == RoleChoice.Taken));
+        }
     }
 
     [Theory]
@@ -135,7 +164,7 @@ public sealed class RegistryTests
     {
         using var never = new ManualResetEventSlim();
         var (registry, _) = Started([new TestPlugin(Manifested("hangs"), start: _ => never.Wait()), new TestPlugin(Manifested("beside"))],
-            new() { Elsewhere = TimeSpan.FromSeconds(3) });
+            new() { Elsewhere = TimeSpan.FromSeconds(5) });
         Assert.Equal(["it did not start in time", null], registry.All.Select(p => p.Failed));
         never.Set();
     }

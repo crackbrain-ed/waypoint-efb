@@ -1,4 +1,7 @@
+using System.Runtime.Loader;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using WayPoint.App;
 using WayPoint.Core.Plugins;
 using WayPoint.Plugins;
@@ -99,13 +102,44 @@ public sealed class PluginScanTests
         Assert.Contains(PlantedName, OwnIn(AppContext.BaseDirectory));
     }
 
+    /// <summary>The libraries of a build that its own list, WayPoint.App.deps.json, does not name.</summary>
+    private static IEnumerable<string> Unlisted(IEnumerable<string> libraries, string deps)
+    {
+        using var list = JsonDocument.Parse(deps);
+        var named = list.RootElement.GetProperty("targets").EnumerateObject().SelectMany(t => t.Value.EnumerateObject()).SelectMany(l => l.Value.EnumerateObject())
+            .Where(k => k.Name is "runtime" or "native" or "runtimeTargets").SelectMany(k => k.Value.EnumerateObject()).Select(f => f.Name).ToList();
+        // Beside the program a library stands by its bare name; a native one by its whole path too. Two the project copies itself.
+        return libraries.Except(named.Select(f => f.Split('/')[^1]).Concat(named).Concat(["SimConnect.dll", "vpilot-plugin/WayPoint.VPilotPlugin.dll"]), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Every_library_in_the_build_is_one_the_build_lists()
+    {
+        var folder = BuildOutputTests.AppFolder();
+        var libraries = Directory.EnumerateFiles(folder, "*.dll", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')).ToList();
+        var deps = File.ReadAllText(Path.Combine(folder, "WayPoint.App.deps.json"));
+        Assert.Contains("WayPoint.Plugins.dll", libraries);
+        Assert.Empty(Unlisted(libraries, deps));
+        Assert.Equal(["Example.dll", "plugins/WayPoint.Plugins.dll"], Unlisted([.. libraries, "Example.dll", "plugins/WayPoint.Plugins.dll"], deps));
+    }
+
     [Fact]
     public async Task A_file_named_like_a_plugin_beside_the_program_is_not_loaded()
     {
-        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, PlantedName)));
+        var planted = Path.Combine(AppContext.BaseDirectory, PlantedName);
+        Assert.True(File.Exists(planted));
+        static bool Loaded() => AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == Path.GetFileNameWithoutExtension(PlantedName));
         await using var host = await Host.Start(new QuietSource());
         Assert.Equal("""{"plugins":[]}""", await host.Http.GetStringAsync("/api/plugins"));
-        Assert.DoesNotContain(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetName().Name == Path.GetFileNameWithoutExtension(PlantedName));
+        // The program's own parts were made and its list of plugins was read, with the file beside it.
+        Assert.Contains(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetName().Name == "WayPoint.Plugins");
+        Assert.False(Loaded());
+
+        // Had it been loaded, it would have been seen.
+        var apart = new AssemblyLoadContext("the test's own", isCollectible: true);
+        apart.LoadFromStream(new MemoryStream(File.ReadAllBytes(planted)));
+        Assert.True(Loaded());
+        apart.Unload();
     }
 
     // X3: a plugin calls nothing of Windows itself.
@@ -122,7 +156,7 @@ public sealed class PluginScanTests
 
     private static readonly string[] Allowed =
     [
-        "WayPoint.Core.Plugins.Contracts", "System", "System.Collections", "System.Collections.Generic", "System.Collections.ObjectModel",
+        "WayPoint.Core.Plugins.Contracts", "System", "System.Collections", "System.Collections.Generic", "System.Collections.Immutable",
         "System.Diagnostics.CodeAnalysis", "System.Globalization", "System.Linq", "System.Runtime.CompilerServices", "System.Text", "System.Text.Json",
         "System.Text.Json.Nodes", "System.Text.Json.Serialization", "System.Text.RegularExpressions", "System.Threading.Tasks",
     ];
@@ -130,7 +164,7 @@ public sealed class PluginScanTests
     /// <summary>Of a namespace that is not allowed as a whole.</summary>
     private static readonly string[] AllowedTypes =
     [
-        "System.CodeDom.Compiler.GeneratedCodeAttribute", "System.Threading.CancellationToken", "System.Threading.CancellationTokenSource", "System.Threading.Interlocked", "System.Threading.Lock",
+        "System.CodeDom.Compiler.GeneratedCodeAttribute", "System.Threading.CancellationToken", "System.Threading.Interlocked", "System.Threading.Lock",
         "System.Threading.Monitor", "System.Threading.Volatile", "System.Reflection.DefaultMemberAttribute", "System.Runtime.Versioning.TargetFrameworkAttribute",
         "System.Runtime.InteropServices.CollectionsMarshal", "System.Runtime.InteropServices.InAttribute",
     ];
@@ -139,7 +173,8 @@ public sealed class PluginScanTests
     private static readonly string[] Refused =
     [
         "System.Activator", "System.AppContext", "System.AppDomain", "System.Console", "System.Environment", "System.GC", "System.RuntimeMethodHandle",
-        "System.Runtime.CompilerServices.ModuleInitializerAttribute", "System.Runtime.CompilerServices.Unsafe",
+        // An exception in an async void ends the program: no guard sees it.
+        "System.Runtime.CompilerServices.AsyncVoidMethodBuilder", "System.Runtime.CompilerServices.ModuleInitializerAttribute", "System.Runtime.CompilerServices.Unsafe",
         "System.Runtime.CompilerServices.UnsafeAccessorAttribute", "System.Runtime.CompilerServices.UnsafeAccessorTypeAttribute",
         "System.Threading.Tasks.Parallel", "System.Threading.Tasks.TaskFactory", "System.Threading.Tasks.TaskScheduler",
     ];
@@ -147,7 +182,9 @@ public sealed class PluginScanTests
     private static readonly string[] RefusedMembers =
     [
         "System.IntPtr.calli", "System.Delegate.CreateDelegate", "System.Delegate.DynamicInvoke", "System.Delegate.get_Method",
-        "System.TimeProvider.CreateTimer", "System.Threading.CancellationTokenSource.CancelAfter",
+        "System.TimeProvider.CreateTimer", "System.Object.Finalize",
+        // What is put off to run later runs outside the guarded call. A plugin hands its token on and awaits.
+        "System.Threading.CancellationToken.Register", "System.Threading.CancellationToken.UnsafeRegister", "System.Threading.Tasks.Task.ContinueWith",
         "System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject", "System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor",
         "System.Threading.Tasks.Task.Delay", "System.Threading.Tasks.Task.Run", "System.Threading.Tasks.Task.Start", "System.Threading.Tasks.Task.get_Factory",
     ];
@@ -161,6 +198,7 @@ public sealed class PluginScanTests
     private static bool Plain(Use use)
     {
         if (use.Own || Generated(use.From)) return true;
+        if (use.Member is "OnCompleted" or "UnsafeOnCompleted") return false;
         if (use.Type == "System.Type" && use.Member is { } asked) return MembersOfType.Contains(asked);
         // What the compiler says of the file itself, and how a debugger shows a type.
         if (use.Namespace == "System.Reflection" && use.Name.StartsWith("Assembly") && use.Name.EndsWith("Attribute")) return true;
@@ -178,14 +216,33 @@ public sealed class PluginScanTests
         var found = Planted.Value.Uses.Where(u => !Plain(u)).ToList();
         string[] wrong =
         [
-            "CallsOutside", "LoadsAssembly", "LoadsContext", "LoadsFile", "LoadsFrom", "LoadsNative", "MakesTypeOfText", "ReachesPrivate", "ReadsEnvironment",
-            "ReadsFile", "ReadsRegistry", "Reflects", "RunsBeside", "RunsWhenLoaded", "StartsClockTimer", "StartsProgram", "StartsThread", "StartsTimer",
-            "UsesTheCore", "Waits", "Writes",
+            "CallsOutside", "GoesOnBeside", "GoesOnByHand", "LoadsAssembly", "LoadsContext", "LoadsFile", "LoadsFrom", "LoadsNative", "MakesItsOwnCancel", "MakesTypeOfText", "ReachesPrivate", "ReadsEnvironment",
+            "ReadsFile", "ReadsRegistry", "Reflects", "RunsBeside", "RunsOnCancel", "RunsWhenCollected", "RunsWhenLoaded", "StartsClockTimer", "StartsProgram", "StartsThread", "StartsTimer",
+            "ThrowsWhereNobodyCatches", "UsesTheCore", "Waits", "Writes",
         ];
         Assert.Empty(wrong.Except(found.Select(u => u.From.Split('.')[^1])));
         // An honest plugin of records, lists, JSON, patterns and waits is let through.
         Assert.Contains(Planted.Value.Types, t => t is ("WayPoint.Plugins.Fine", "FinePlugin"));
         Assert.DoesNotContain(found, u => u.From.StartsWith("WayPoint.Plugins.Fine"));
+    }
+
+    [Fact]
+    public void The_plugins_project_refers_to_the_core_and_the_runtime_only()
+    {
+        static bool Right(string library) => library == "WayPoint.Core" || library == "System" || library.StartsWith("System.");
+        Assert.DoesNotContain(Real.Value.References, r => !Right(r));
+        Assert.Contains("Microsoft.Win32.Registry", Planted.Value.References.Where(r => !Right(r)));
+        static bool Unsafe(BuiltFile file) => file.Uses.Any(u => u.Type == "System.Security.UnverifiableCodeAttribute");
+        Assert.False(Unsafe(Real.Value));
+        Assert.True(Unsafe(Planted.Value));
+
+        // The project too: a library that nothing uses yet leaves no trace in the built file.
+        static IEnumerable<string> Asks(string file) => XDocument.Load(Path.Combine(Root(), file)).Descendants()
+            .Where(e => e.Name.LocalName is "ProjectReference" or "PackageReference" or "Reference" or "FrameworkReference" or "Import" or "AllowUnsafeBlocks")
+            .Select(e => $"{e.Name.LocalName} {Path.GetFileName(((string?)e.Attribute("Include"))?.Replace('\\', '/') ?? "")}".Trim());
+        Assert.Equal(["ProjectReference WayPoint.Core.csproj"], Asks("src/WayPoint.Plugins/WayPoint.Plugins.csproj"));
+        Assert.Empty(Asks("Directory.Build.props"));
+        Assert.Contains("AllowUnsafeBlocks", Asks("tests/WayPoint.PlantedPlugin/WayPoint.PlantedPlugin.csproj"));
     }
 
     // X37 and X7: one folder is one plugin.

@@ -134,3 +134,37 @@ public sealed record Kept(string Text);
 public class Base;
 
 public sealed class MarkAttribute : Attribute;
+
+public static class ThrowsWhereNobodyCatches
+{
+    public static async void Run()
+    {
+        await Task.Yield();
+        throw new InvalidOperationException();
+    }
+}
+
+public static class GoesOnBeside
+{
+    public static Task Run(Task<int> first) => first.ContinueWith(_ => { });
+}
+
+public static class GoesOnByHand
+{
+    public static void Run(Task first) => first.GetAwaiter().OnCompleted(() => { });
+}
+
+public static class RunsOnCancel
+{
+    public static void Run(CancellationToken ct) => ct.Register(() => { });
+}
+
+public static class MakesItsOwnCancel
+{
+    public static object Run() => new CancellationTokenSource(1000);
+}
+
+public sealed class RunsWhenCollected
+{
+    ~RunsWhenCollected() { }
+}

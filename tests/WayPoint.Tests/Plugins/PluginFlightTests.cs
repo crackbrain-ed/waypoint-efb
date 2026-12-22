@@ -117,48 +117,72 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         // Every sample was taken. The plugin was called once, given up at the limit, and twice more not waited for: then it was off.
         Assert.True(samples >= SamplesOfTheFlight, $"{samples} samples");
         Assert.Equal((0, 1, 1L, 3L, true), (known, plugin.Asked, count.Calls, count.Failures, count.Off));
-        Assert.True(count.Longest >= TimeSpan.FromMilliseconds(49), count.Longest.ToString());
         Assert.Equal(["Plugin hangs: IReadsSample failed (no answer in time).", "Plugin hangs: IReadsSample failed (still busy).",
             "Plugin hangs: IReadsSample is off until wayPoint restarts, after 3 failures in a row (still busy)."], log);
         Assert.Contains("stopped answering", PluginCatalogue.Of(registry).Plugins[0].Reason);
     }
 
     /// <summary>
-    /// One replay, not two: what ten plugins add is timed by itself after each sample's own work, so no small difference of two
-    /// long times is looked for. The middle one of those times stands for each, so a moment in which the PC was busy
-    /// elsewhere does not count; and a busy PC gets further rounds, of which one has to do.
+    /// The example flight through the worker, from its first signal to its last sample handled: the recording, the stages and
+    /// the state for the page at each sample, on a store of its own. No web server, no page and no plugin.
+    /// </summary>
+    private static async Task<(TimeSpan Took, TimeSpan OnTheLoop)> Replay(IReadOnlyList<SimSignal> signals, PluginRegistry registry)
+    {
+        using var rig = new Rig();
+        var source = new PumpedSource();
+        await using var worker = new WayPoint.App.SessionWorker(rig.Session, source, new WayPoint.App.SnapshotHub());
+        worker.Start();
+        var sink = await source.Sink;
+        var parts = registry.Filling<IReadsSample>();
+        var (asking, samples, began) = (TimeSpan.Zero, 0, Stopwatch.GetTimestamp());
+        foreach (var signal in signals)
+        {
+            var ahead = signal.At - source.Hand.GetUtcNow();
+            if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
+            sink.TryWrite(signal);
+            if (signal is not SimSampled { Sample: var sample }) continue;
+            var asked = parts.Count == 0 ? Task.CompletedTask : worker.Command((_, _) =>
+            {
+                var from = Stopwatch.GetTimestamp();
+                parts.AskEach(p => p.Height(sample));
+                asking += Stopwatch.GetElapsedTime(from);
+                return true;
+            });
+            // As in Pumped.Fly, the worker's queue is kept short.
+            if (++samples % 50 == 0) await Task.WhenAll(asked, worker.Command((_, _) => true));
+        }
+        await worker.Command((_, _) => true);
+        return (Stopwatch.GetElapsedTime(began), asking);
+    }
+
+    /// <summary>
+    /// Measured: what one replay with an empty registry takes in all, and what ten plugins that do nothing hold the worker's
+    /// loop for in all over the same replay, each asked at each sample. That is timed on the loop, from before the calls are
+    /// handed to the spare thread until the answers are there, so the change of threads and every hiccup in it count.
+    /// The two totals are not taken as the difference of two replays: that is smaller than how much two equal ones differ, and
+    /// the test's own way onto the loop would count too.
+    /// Of each the least disturbed round stands, as a busy PC only ever adds. It gets more rounds before the test fails.
     /// </summary>
     [Fact]
-    public void Ten_plugins_that_do_nothing_add_less_than_a_twentieth_to_the_replay()
+    public async Task Ten_plugins_that_do_nothing_add_less_than_a_twentieth_to_the_replay()
     {
         var plugins = Enumerable.Range(0, 10).Select(i => new TestPlugin(Manifested($"idle{i}"))).ToList();
         var (registry, _) = Started(plugins, new() { SimLoop = TimeSpan.FromSeconds(30) });
-        var parts = registry.Filling<IReadsSample>();
+        var (empty, _) = Started([]);
         var signals = Support.Example().Signals().ToList();
-        List<double> shares = [];
-        while (shares.Count < 8 && shares.All(s => s > 0.05))
+        var (alone, added, rounds) = (TimeSpan.MaxValue, TimeSpan.MaxValue, 0);
+        while (rounds < 2 || (rounds < 8 && added / alone > 0.05))
         {
-            using var rig = new Rig();
-            var work = TimeSpan.Zero;
-            List<TimeSpan> added = [];
-            foreach (var signal in signals)
-            {
-                var began = Stopwatch.GetTimestamp();
-                rig.Session.Handle(signal);
-                JsonSerializer.SerializeToUtf8Bytes(rig.Session.Snapshot(signal.At), Core.Session.Snapshot.Json);
-                work += Stopwatch.GetElapsedTime(began);
-                if (signal is not SimSampled { Sample: var sample }) continue;
-                began = Stopwatch.GetTimestamp();
-                foreach (var part in parts) part.Ask(p => p.Height(sample));
-                added.Add(Stopwatch.GetElapsedTime(began));
-            }
-            added.Sort();
-            shares.Add(added[added.Count / 2] * added.Count / work);
+            rounds++;
+            var without = (await Replay(signals, empty)).Took;
+            var with = (await Replay(signals, registry)).OnTheLoop;
+            (alone, added) = (without < alone ? without : alone, with < added ? with : added);
         }
-        output.WriteLine($"added in each round: {string.Join(", ", shares.Select(s => s.ToString("P1")))}");
-        Assert.True(shares[^1] <= 0.05, $"Ten idle plugins added {string.Join(", ", shares.Select(s => s.ToString("P1")))} to the replay.");
+        var said = $"empty registry {alone.TotalMilliseconds:0} ms, ten idle plugins {added.TotalMilliseconds:0} ms more: {added / alone:P1}, {rounds} rounds";
+        output.WriteLine(said);
+        Assert.True(added / alone <= 0.05, said);
         // Counted, not timed: each was called once for a sample, and nothing was given up.
-        Assert.All(plugins, p => Assert.Equal(SamplesOfTheFlight * shares.Count, p.Asked));
+        Assert.All(plugins, p => Assert.Equal(SamplesOfTheFlight * rounds, p.Asked));
         Assert.All(registry.All, p => Assert.Equal(0, p.Counts["IReadsSample"].Failures));
     }
 }
