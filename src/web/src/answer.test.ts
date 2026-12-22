@@ -3,6 +3,8 @@ import { mock, test } from 'node:test';
 import { CoreError, credentials, postAnswer, postSetup, request, type SetupPost } from './answer.ts';
 import { load } from './testing/snapshots.ts';
 import { newest } from './useLiveState.ts';
+// These tests are of today's version; onThePc.test.ts has the tablet's.
+Object.assign(globalThis, { __TABLET__: false });
 
 const question = load('interrupted-sim-closed').flight!.interruption!;
 const reply = (result: () => Promise<Response>) => mock.method(globalThis, 'fetch', result);

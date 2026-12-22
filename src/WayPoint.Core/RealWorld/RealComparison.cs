@@ -1,4 +1,5 @@
 using System.Globalization;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.RealWorld;
 

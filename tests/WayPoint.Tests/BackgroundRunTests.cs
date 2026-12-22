@@ -11,7 +11,7 @@ namespace WayPoint.Tests;
 /// The program, the real window and the invented pages: vAMSYS's window is on the screen from Dispatch to the booking, and
 /// not before. Only the real host shows forms, so only it can tell.
 /// </summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Shown)]
 public sealed class BackgroundRunTests : IDisposable
 {
     public enum Site { SimBrief, Vamsys }
@@ -64,17 +64,12 @@ public sealed class BackgroundRunTests : IDisposable
     }
 
     private readonly UiThread _ui = new();
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
 
     public void Dispose()
     {
         _ui.Dispose();
-        // The browser holds its profile folder for a moment after its window is closed.
-        for (var i = 0; i < 40; i++)
-        {
-            try { _folder.Dispose(); return; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
-        }
+        _folder.Dispose();
     }
 
     private sealed record Run(Host Host, Pilot Pilot) : IAsyncDisposable
@@ -245,13 +240,22 @@ public sealed class BackgroundRunTests : IDisposable
         Assert.NotSame(first, run.Pilot.Window);
     }
 
-    [RuntimeTheory]
-    [InlineData(Site.Vamsys)]
-    public async Task A_page_that_never_answers_stops_with_its_button_and_cant_tell(Site site)
+    /// <summary>Its window is never shown, so it need not wait for the screen: a class of its own in another lane.</summary>
+    [Collection(WebView2Tests.Pilot)]
+    public sealed class WithNoAnswer : IDisposable
     {
-        await using var run = await Ready(site, "no-answer");
-        await Start(run, site);
-        var state = await run.Host.Until(s => Of(Ask(s), "open") == "Look at vAMSYS", 240);
-        Assert.Contains("has not answered in time", Of(Ask(state), "line"));
+        /// <summary>The class's own data folder and UI thread.</summary>
+        private readonly BackgroundRunTests _runs = new();
+        public void Dispose() => _runs.Dispose();
+
+        [RuntimeTheory]
+        [InlineData(Site.Vamsys)]
+        public async Task A_page_that_never_answers_stops_with_its_button_and_cant_tell(Site site)
+        {
+            await using var run = await _runs.Ready(site, "no-answer");
+            await Start(run, site);
+            var state = await run.Host.Until(s => Of(Ask(s), "open") == "Look at vAMSYS", 240);
+            Assert.Contains("has not answered in time", Of(Ask(state), "line"));
+        }
     }
 }

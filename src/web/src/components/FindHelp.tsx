@@ -1,5 +1,6 @@
 import { findHelp, findLink, type FindId } from '../findHelp.ts';
 import { Icon } from './Icon.tsx';
+import { PcLink } from './OnThePc.tsx';
 
 /** "Where do I find it?" under a field: closed until pressed, then the steps, the official page and a "can't find it?" line. */
 export function FindHelp({ id }: { id: FindId }) {
@@ -11,7 +12,8 @@ export function FindHelp({ id }: { id: FindId }) {
         <ol className="wp-find-help__steps">{help.steps.map((s) => <li key={s}>{s}</li>)}</ol>
         {link && (
           <p className="wp-find-help__link">
-            <a href={link.url} target="_blank" rel="noreferrer"><Icon name="external" />{link.words}</a>
+            {__TABLET__ ? <PcLink page={[`help-${id}`]}><Icon name="external" />{link.words}</PcLink>
+              : <a href={link.url} target="_blank" rel="noreferrer"><Icon name="external" />{link.words}</a>}
           </p>
         )}
         <p className="wp-find-help__cant">{help.cant}</p>

@@ -15,6 +15,8 @@ internal sealed class ScriptedPages : IPageWindowHost
     /// <summary>What a filing page shows instead of the link's values.</summary>
     public Dictionary<string, string?> Shown { get; } = [];
     public Func<bool> MayShow { get; set; } = () => true;
+    /// <summary>For a host started with it: the windows look only as a test moves it.</summary>
+    public ManualClock Clock { get; } = new();
     /// <summary>wayPoint's own limit on the site, while it lasts.</summary>
     public OutsideHold? Limit;
     /// <summary>With it every page is one of the airline's site: counted, and held back as there.</summary>

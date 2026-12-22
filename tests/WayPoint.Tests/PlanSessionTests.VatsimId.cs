@@ -56,9 +56,9 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_failed_read_back_is_tried_again_and_later_rows_are_stored()
     {
+        OnTheProgramsFile();
         var id = ConnectedAndStopped();
-        _store.Dispose();
-        _store = FlightStore.Open(_folder.Db);
+        ReopenFile();
         // Everything the file holds is gone from the file's view until a read-back worked: write nothing meanwhile.
         _session = New(new FailsOnce(_store) { FailNetwork = true });
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t + 1)));
@@ -75,6 +75,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_failed_read_back_then_a_corrected_id_leaves_nothing_of_the_other_member()
     {
+        OnTheProgramsFile();
         var id = Online();
         _setup = _setup with { Vatsim = OtherId };
         Filings(Filed with { Callsign = "XOTHER9" });
@@ -98,6 +99,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_read_back_that_keeps_failing_deletes_nothing_logs_once_and_is_tried_on_the_first_tick_then_every_5_s()
     {
+        OnTheProgramsFile();
         var id = ConnectedAndStopped();
         var before = Rows(id);
         Reopen();
@@ -126,6 +128,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_failed_read_back_then_an_unchanged_id_keeps_every_row()
     {
+        OnTheProgramsFile();
         var id = ConnectedAndStopped();
         var before = Rows(id);
         Reopen();
@@ -142,6 +145,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Connecting_late_under_another_callsign_says_both_values_and_the_same_after_a_restart()
     {
+        OnTheProgramsFile();
         var id = Online();
         Filings(Filed);
         Go(1, _ => Ground());

@@ -213,6 +213,29 @@ public sealed partial class PlanSessionTests
         Assert.Equal("away", Step);
     }
 
+    /// <summary>K15b: "I'm back" is decided, and before it is sent another plan is picked or the switch goes off. Nobody asked vPilot.</summary>
+    [Theory]
+    [InlineData(true, "Stopped. Connect in vPilot with this callsign and type.")]
+    [InlineData(false, "wayPoint's plugin isn't in vPilot: connect in vPilot, and see Connections.")]
+    public void A_return_taken_back_before_it_was_sent_says_what_stopped_it(bool plan, string line)
+    {
+        Cruise();
+        Leave();
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Back));
+        Second();
+        Feed(null);
+        Second();
+        Assert.True(Assert.Single(_asked).Connect);
+        var of = _session.PlanNow;
+        if (plan) ConnectTakenBackTests.ReplacePlan(_session);
+        else _setup = _setup with { ConnectForMe = false };
+        Assert.False(_session.StillSends(_session.FlightId!, true, of, At(_t)));
+        Assert.Equal(("connectByHand", line), (Step, Flight(_t).Away!.Line));
+        Second(60);
+        Assert.Equal(("connectByHand", line), (Step, Flight(_t).Away!.Line));
+        Assert.Single(_asked);
+    }
+
     [Fact]
     public void A_controller_here_holds_the_return_until_the_pilot_connects()
     {
@@ -303,6 +326,7 @@ public sealed partial class PlanSessionTests
     [InlineData(false)]
     public void A_connect_that_lands_after_Stay_away_is_told_and_files_nothing(bool restart)
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Second(150);
@@ -589,6 +613,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Filed_by_the_pilot_means_never_by_wayPoint()
     {
+        OnTheProgramsFile();
         Cruise(files: false);
         Leave();
         Second(150);
@@ -675,6 +700,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_while_away_shows_it_and_repeats_nothing()
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Feeds(null, 1);
@@ -692,6 +718,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_after_the_connect_and_after_the_filing_repeats_neither()
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Second(150);

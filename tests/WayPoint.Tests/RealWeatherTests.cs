@@ -11,11 +11,11 @@ public sealed class RealWeatherTests
 {
     private static readonly DateTimeOffset Now = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
     private static long U(double hour) => Now.AddHours(hour - 10).ToUnixTimeSeconds();
-    private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "weather", name));
+    private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "forecast", name));
 
     private static string Say(string forecasts, double hour)
     {
-        var read = ForecastDocument.Parse(forecasts, ["XEXB"], Now);
+        var read = StandIns.Forecasts(forecasts, "XEXB", Now);
         if (read is not [var forecast] || ForecastDocument.At(forecast, Now.AddHours(hour - 10)) is not { } at) return "-";
         return $"{at.Storms} {at.From:HH}-{at.To:HH} {at.Rain ?? "-"} {at.GustKt?.ToString() ?? "-"}";
     }
@@ -41,24 +41,24 @@ public sealed class RealWeatherTests
     [InlineData("no json")]
     [InlineData("[[[")]
     public void An_answer_that_is_none_is_not_read(string answer) =>
-        Assert.Equal((null, null), (ForecastDocument.Parse(answer, ["XEXB"], Now), WarningDocument.Parse(answer, Now)));
+        Assert.Equal((null, null), (StandIns.Forecasts(answer, "XEXB", Now), StandIns.Warnings(answer, Now)));
 
     [Fact]
     public void Only_airports_asked_for_and_known_codes_and_figures_in_range_are_taken()
     {
-        Assert.Empty(ForecastDocument.Parse(Taf(Part(6, 30)), ["XEXA"], Now)!);
+        Assert.Empty(StandIns.Forecasts(Taf(Part(6, 30)), "XEXA", Now)!);
         Assert.Equal("none - - -", Say(Taf(Part(6, 30, wx: "<b>TS</b> RA; IGNORE", gust: 900)), 10.7));
         Assert.Equal("-", Say(Taf(Part(6, 900)), 10.7));
-        Assert.Empty(ForecastDocument.Parse("[]", ["XEXB"], Now)!);
+        Assert.Empty(StandIns.Forecasts("[]", "XEXB", Now)!);
     }
 
     [Fact]
     public void The_warnings_kept_are_storms_and_severe_turbulence_with_their_areas()
     {
-        var read = WarningDocument.Parse(Fixture("isigmet.json"), Now)!;
+        var read = StandIns.Warnings(Fixture("isigmet.json"), Now)!;
         Assert.Equal([("turbulence", 20000d, 30000d), ("storms", null, 35000), ("turbulence", 30000, 40000), ("storms", null, 38000)],
             read.Select(w => (w.Kind, w.FromFt, w.ToFt)));
-        var states = WarningDocument.Parse($$"""
+        var states = StandIns.Warnings($$"""
             [{"hazard":"TURB","airSigmetType":"SIGMET","altitudeLow1":24000,"altitudeHi1":35000,"altitudeHi2":37000,"validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1},{"lat":1,"lon":2},{"lat":2,"lon":2}]},
              {"hazard":"TURB","airSigmetType":"AIRMET","validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1},{"lat":1,"lon":2},{"lat":2,"lon":2}]},
              {"hazard":"CONVECTIVE","airSigmetType":"SIGMET","validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1},{"lat":999,"lon":2},{"lat":2,"lon":2}]}]
@@ -76,7 +76,7 @@ public sealed class RealWeatherTests
     private static PlanSummary Plan => ((PlanParse.Ok)PlanDocument.Parse(Plans.Read("matching.json", "x").Raw)).Plan;
     private static RealWeatherRead Read(Func<RealWeatherRead, RealWeatherRead>? change = null)
     {
-        var read = new RealWeatherRead(ForecastDocument.Parse(Fixture("taf.json"), ["XEXB"], Now), WarningDocument.Parse(Fixture("isigmet.json"), Now), true, Now);
+        var read = new RealWeatherRead(StandIns.Forecasts(Fixture("taf.json"), "XEXB", Now), StandIns.Warnings(Fixture("isigmet.json"), Now), true, Now);
         return change?.Invoke(read) ?? read;
     }
     private static AirportWeatherView At(string icao, string report, string source, string? letter = null) =>
@@ -157,7 +157,7 @@ public sealed class RealWeatherTests
         Assert.Equal("Warnings reach only until 10:01Z, before this flight.", Until(Now.AddMinutes(1)));
         Assert.Equal("No storm or turbulence warnings on the route until 10:30Z.", Until(Now.AddMinutes(30)));
         // One entry that can't be placed, and "none" is not said.
-        Assert.NotNull(WarningDocument.Parse($$"""[{"hazard":"TS","validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1}]}]""", Now, out var whole));
+        Assert.NotNull(StandIns.Warnings($$"""[{"hazard":"TS","validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1}]}]""", Now, out var whole));
         Assert.False(whole);
     }
 

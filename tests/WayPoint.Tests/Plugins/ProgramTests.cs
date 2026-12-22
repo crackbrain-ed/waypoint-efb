@@ -30,7 +30,11 @@ public sealed class ProgramTests : IDisposable
     private static ProgramAccess Of(string id) => Ours.Find(id)!.Manifest!.Program!;
     private string? FileOf(string tool) => _pc.Detector(Ours).Executable(tool);
     private T Service<T>(PluginManifest plugin) where T : class, IHostService => (T)PluginPc.Local(_pc.Finder, _ => true).For(plugin, typeof(T))!;
-    private Task<Answer<string>> Read(string path) => Service<IRootedFiles>(Reads).ReadAsync(path, default);
+    private async Task<Answer<string>> Read(string path)
+    {
+        var said = await Service<IRootedFiles>(Reads).ReadAsync(path, default);
+        return said.Is(out var file) ? Answer.Of(file.Text) : Answer.CantTell<string>(said.CantTell!);
+    }
 
     // K6.1 and K6.2: found, and the program file, as declared.
 
@@ -316,6 +320,30 @@ public sealed class ProgramTests : IDisposable
         Assert.Equal("a link", (await Read("secret.txt")).CantTell);
         Directory.Delete(logs);
         Assert.True(File.Exists(Path.Combine(away, "secret.txt")));
+    }
+
+    /// <summary>K12.2: only where the manifest says so. The folder may be the pilot's own link; below it none is followed.</summary>
+    [Fact]
+    public async Task A_folder_read_as_it_stands_needs_no_record_and_may_be_a_link_itself()
+    {
+        var moved = _pc.Folder(_pc.Outside, "moved");
+        File.WriteAllBytes(_pc.File(moved, "one.txt"), [0x31, 0xB0]);
+        File.SetLastWriteTimeUtc(Path.Combine(moved, "one.txt"), new(2026, 1, 10, 9, 58, 0, DateTimeKind.Utc));
+        var link = Path.Combine(_pc.Local, "Example Weather");
+        Directory.CreateDirectory(_pc.Local);
+        Junction(link, moved);
+        var plugin = Reads with { Program = Reads.Program! with { Reads = [new(FolderRoot.LocalData, ["Example Weather"])], ReadsAsItStands = true, ReadsLatin1 = true } };
+        Assert.True((await Service<IRootedFiles>(plugin).ReadAsync("one.txt", default)).Is(out var file));
+        Assert.Equal(new FileText("1°", new(2026, 1, 10, 9, 58, 0, TimeSpan.Zero)), file);
+        Assert.Equal("no folder", (await Service<IRootedFiles>(plugin with { Program = plugin.Program with { ReadsAsItStands = false } }).ReadAsync("one.txt", default)).CantTell);
+        Junction(Path.Combine(moved, "further"), _pc.Folder(_pc.Outside, "away"));
+        _pc.File(_pc.Outside, "away", "two.txt");
+        Assert.Equal("a link", (await Service<IRootedFiles>(plugin).ReadAsync(@"further\two.txt", default)).CantTell);
+        Directory.Delete(Path.Combine(moved, "further"));
+        Directory.Delete(link);
+        // Said of files that are not read, it is no manifest.
+        Assert.Null(ManifestCheck.Refuse(plugin));
+        Assert.NotNull(ManifestCheck.Refuse(plugin with { Program = plugin.Program with { Reads = [] } }));
     }
 
     [Fact]

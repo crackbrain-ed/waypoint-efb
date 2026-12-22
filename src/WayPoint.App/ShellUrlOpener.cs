@@ -36,22 +36,24 @@ public sealed class ShellUrlOpener(Action<string> log) : IUrlOpener
         Start(address);
     }
 
-    public void OpenClicked(Uri address)
+    public bool OpenClicked(Uri address)
     {
-        if (address is not { Scheme: "https", UserInfo: "" })
-        {
-            log("Refused to open an address.");
-            return;
-        }
-        Start(address);
+        if (address is { Scheme: "https", UserInfo: "" }) return Start(address);
+        log("Refused to open an address.");
+        return false;
     }
 
-    private void Start(Uri address)
+    private bool Start(Uri address)
     {
-        try { Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true })?.Dispose(); }
+        try
+        {
+            Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+            return true;
+        }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException)
         {
             log($"The browser could not be opened: {e.GetType().Name}");
+            return false;
         }
     }
 }

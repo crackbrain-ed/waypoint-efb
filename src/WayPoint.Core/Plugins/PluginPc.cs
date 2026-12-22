@@ -15,8 +15,10 @@ public sealed class PluginPc
     private readonly Func<PluginManifest, bool?> _runs;
     private readonly Func<PluginManifest, (string Root, string Folder)?> _reads;
 
-    private PluginPc(Func<ProgramAccess, bool> found, Func<PluginManifest, bool?> runs, Func<PluginManifest, (string, string)?> reads) =>
-        (_found, _runs, _reads) = (found, runs, reads);
+    private readonly Func<DateTimeOffset>? _written;
+
+    private PluginPc(Func<ProgramAccess, bool> found, Func<PluginManifest, bool?> runs, Func<PluginManifest, (string, string)?> reads, Func<DateTimeOffset>? written = null) =>
+        (_found, _runs, _reads, _written) = (found, runs, reads, written);
 
     /// <param name="runs">Whether a process of this name runs; null for "can't tell".</param>
     public static PluginPc Local(ProgramFinder finder, Func<string, bool?> runs) =>
@@ -24,8 +26,9 @@ public sealed class PluginPc
 
     /// <summary>Every program is there, and its files are in the folder with the plugin's id. Nothing is asked of this PC.</summary>
     /// <param name="runs">Whether this plugin's program runs; null for "can't tell".</param>
-    public static PluginPc Invented(string folder, Func<PluginManifest, bool?> runs) =>
-        new(_ => true, runs, p => p.Program is { Reads.Count: > 0 } ? (folder, Path.Combine(folder, p.Id)) : null);
+    /// <param name="written">When every file was written, in place of its own time.</param>
+    public static PluginPc Invented(string folder, Func<PluginManifest, bool?> runs, Func<DateTimeOffset>? written = null) =>
+        new(_ => true, runs, p => p.Program is { Reads.Count: > 0 } ? (folder, Path.Combine(folder, p.Id)) : null, written);
 
     /// <summary>The service of this type for this plugin alone; null for one that is not from here. Each is an object of its own, so none leads to another.</summary>
     public IHostService? For(PluginManifest plugin, Type service) =>
@@ -46,9 +49,9 @@ public sealed class PluginPc
 
     private sealed class Files(PluginPc of, PluginManifest plugin) : IRootedFiles
     {
-        public async Task<Answer<string>> ReadAsync(string path, CancellationToken ct)
+        public async Task<Answer<FileText>> ReadAsync(string path, CancellationToken ct)
         {
-            static Answer<string> No(string why) => Answer.CantTell<string>(why);
+            static Answer<FileText> No(string why) => Answer.CantTell<FileText>(why);
             if (!ManifestCheck.IsOwnPath(path)) return No("not a path below its folder");
             if (of._reads(plugin) is not { } place) return No("no folder");
             try
@@ -56,7 +59,9 @@ public sealed class PluginPc
                 var file = Path.Combine(place.Folder, path);
                 if (Linked(place.Root, file)) return No("a link");
                 await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, useAsync: true);
-                return await TextAsync(stream, MostBytes, ct) is { } text ? Answer.Of(text) : No("too long");
+                // Of the open file: another may stand under its name by now.
+                var at = of._written?.Invoke() ?? new DateTimeOffset(File.GetLastWriteTimeUtc(stream.SafeFileHandle), TimeSpan.Zero);
+                return await TextAsync(stream, MostBytes, ct, plugin.Program!.ReadsLatin1 ? Encoding.Latin1 : null) is { } text ? Answer.Of(new FileText(text, at)) : No("too long");
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -75,7 +80,8 @@ public sealed class PluginPc
     }
 
     /// <summary>All of it as text, or null when it is longer than this.</summary>
-    internal static async Task<string?> TextAsync(Stream from, int most, CancellationToken ct)
+    /// <param name="encoding">UTF-8 when none is given.</param>
+    internal static async Task<string?> TextAsync(Stream from, int most, CancellationToken ct, Encoding? encoding = null)
     {
         using var held = new MemoryStream();
         var buffer = new byte[16384];
@@ -89,7 +95,7 @@ public sealed class PluginPc
         if (bytes.Span is not ([0xFE or 0xFF, 0xFE or 0xFF, ..] or [0, 0, 0xFE, 0xFF, ..]))
             return Encoding.UTF8.GetString((bytes.Span is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes).Span);
         held.Position = 0;
-        using var text = new StreamReader(held, Encoding.UTF8);
+        using var text = new StreamReader(held, encoding ?? Encoding.UTF8);
         return text.ReadToEnd();
     }
 }

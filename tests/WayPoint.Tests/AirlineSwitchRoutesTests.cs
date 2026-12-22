@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The airline switch through the program: its route, and the whole way with the real hidden window on invented pages.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Pilot)]
 public sealed class AirlineSwitchRoutesTests
 {
     private static readonly string[] Usernames = ["EXA0000", "EXB0001"];
@@ -42,17 +42,21 @@ public sealed class AirlineSwitchRoutesTests
     private static string? SwitchAt(JsonElement view) =>
         Airline(view).TryGetProperty("switch", out var s) && s.ValueKind == JsonValueKind.Object ? s.GetProperty("at").GetString() : null;
 
-    /// <param name="clock">The lists window's clock, moved by the test alone: the window looks only when it is moved.</param>
+    /// <param name="clock">The lists window's clock, moved by the test alone: the window looks only when it is moved. Without one it is moved until the lists are read.</param>
     private static async Task<(Host Host, ScriptedPages Pages)> Read(ManualClock? clock = null)
     {
         var pages = new ScriptedPages { Says = Page };
-        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, listsClock: clock);
+        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, listsClock: clock, windows: pages.Clock);
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
         await pages.ForgetChecks(host);
         await host.Post("/api/airline/read", new { again = false });
         static bool Ready(JsonElement v) => At(v) == "ready" && Airline(v).TryGetProperty("list", out _);
-        if (clock is null) await Until(host, Ready, 30);
+        if (clock is null)
+        {
+            JsonElement lists = default;
+            if (!await pages.Clock.Until(async () => Ready(lists = await Lists(host)), 30)) Assert.Fail($"not read: {lists}");
+        }
         else
             for (var looks = 0; !Ready(await Lists(host)); looks++)
             {
@@ -66,20 +70,6 @@ public sealed class AirlineSwitchRoutesTests
     }
 
     // The whole way: the program, the real hidden window and the invented pages.
-
-    private sealed class BrowserFolder : IDisposable
-    {
-        public TempFolder Folder { get; } = new();
-
-        public void Dispose()
-        {
-            for (var i = 0; i < 40; i++)
-            {
-                try { Folder.Dispose(); return; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
-            }
-        }
-    }
 
     private static async Task<JsonElement> ReadAll(Host host)
     {
@@ -107,8 +97,14 @@ public sealed class AirlineSwitchRoutesTests
         Assert.NotEmpty(files);
         foreach (var file in files)
         {
-            using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            string text;
+            try
+            {
+                using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            }
+            // The flight file's journal lives only while a save runs: gone since the folder was listed, it holds nothing.
+            catch (FileNotFoundException) when (file.EndsWith("-journal", StringComparison.Ordinal)) { continue; }
             Assert.False(Usernames.Any(text.Contains), file);
         }
     }
@@ -117,9 +113,9 @@ public sealed class AirlineSwitchRoutesTests
     public async Task The_switch_reads_the_new_airlines_flights_and_forgets_the_old_airport()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
+        using var folder = new TempFolder(browser: true);
         // On the PC's own clock: between the switch and the reading after it this test has to see the airport gone.
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "airlines", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, bookPage: "airlines", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(("Example Air", "select", 2), (Airline(view).GetProperty("name").GetString(), Airline(view).GetProperty("from").GetString(), Airline(view).GetProperty("choices").GetInt32()));
         static string? Airport(JsonElement state) =>
@@ -155,8 +151,8 @@ public sealed class AirlineSwitchRoutesTests
     public async Task The_username_is_in_no_view_log_or_file()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "one-airline", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "one-airline", booksForMe: true);
         var view = await ReadAll(host);
         // One airline: named, and nothing to choose.
         Assert.Equal(("Example Air", 1, 1), (Airline(view).GetProperty("name").GetString(), Airline(view).GetProperty("choices").GetInt32(),
@@ -169,8 +165,8 @@ public sealed class AirlineSwitchRoutesTests
     public async Task Take_me_back_is_never_pressed()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "airline-changed", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "airline-changed", booksForMe: true);
         var view = await ReadAll(host);
         // The changed page was left for the route list: the flights and the airlines are read.
         Assert.Equal((2, "Example Air"), (view.GetProperty("flights").GetArrayLength(), Airline(view).GetProperty("name").GetString()));
@@ -183,8 +179,8 @@ public sealed class AirlineSwitchRoutesTests
     public async Task A_pick_that_lands_on_the_changed_page_goes_on_to_the_routes_and_is_done()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "airlines-changed-after-pick", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "airlines-changed-after-pick", booksForMe: true);
         await ReadAll(host);
         Assert.Equal(HttpStatusCode.Accepted, (await Switch(host)).Item1);
         var view = await Until(host, v => SwitchAt(v) == "done" && At(v) == "ready");
@@ -202,8 +198,8 @@ public sealed class AirlineSwitchRoutesTests
     public async Task A_switch_that_can_not_be_made_says_why(string mode, string said)
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
         await ReadAll(host);
         Assert.Equal(HttpStatusCode.Accepted, (await Switch(host)).Item1);
         await Until(host, v => SwitchAt(v) == said && At(v) == "ready");
@@ -216,8 +212,8 @@ public sealed class AirlineSwitchRoutesTests
     public async Task An_airline_page_wayPoint_cant_read_offers_no_switch_and_presses_nothing()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "airlines-unreadable", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "airlines-unreadable", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal("badCard", Airline(view).GetProperty("why").GetString());
         Assert.False(Airline(view).TryGetProperty("list", out _));
@@ -283,6 +279,30 @@ public sealed class AirlineSwitchRoutesTests
             Assert.False(pages.Window.Closed);
         }
 
+        /// <summary>The switch has no question before its press, so it has to be over by the answer.</summary>
+        [Theory]
+        [InlineData("airline/window")]
+        [InlineData("airline")]
+        [InlineData("airline/skip")]
+        public async Task A_switch_is_over_before_the_setting_that_ends_it_answers(string step)
+        {
+            var (host, pages) = await Read(new ManualClock());
+            await using var _ = host;
+            Assert.Equal(HttpStatusCode.Accepted, (await Switch(host)).Item1);
+            var window = pages.Window;
+            Assert.True(host.Lists.Switching);
+            await WindowPressTakenBackTests.Saved(host, step, version => step switch
+            {
+                "airline/window" => new { on = false, version },
+                "airline" => new { value = "other.example", version },
+                _ => new { version },
+            }, () =>
+            {
+                Assert.Equal((false, true), (host.Lists.Switching, window.Closed));
+                return Task.CompletedTask;
+            });
+        }
+
         [Fact]
         public async Task A_switch_never_cuts_short_a_reading_whose_window_the_pilot_looks_at()
         {
@@ -294,6 +314,11 @@ public sealed class AirlineSwitchRoutesTests
             // The site's check stands before the page: the reading waits for the pilot, who is shown the window.
             reading.Check = true;
             Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/show", new { })).Item1);
+            // The reading sees the check before the switch is asked for.
+            int Looks() { lock (reading.Commands) return reading.Commands.Count; }
+            var before = Looks();
+            await host.Pass(1);
+            Assert.True(Looks() > before, "no look saw the check");
             var (status, answer) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
             Assert.Equal((HttpStatusCode.Conflict, "window-open"), (status, answer.Code()));
             await host.Command((_, _) => true);

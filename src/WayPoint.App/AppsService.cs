@@ -293,6 +293,9 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     {
         var chosen = Weather.FirstOrDefault(a => a.Id == to);
         if (chosen is null && to != "none") return AppResult.UnknownApp;
+        // One that isn't there takes nothing from those that are.
+        if (chosen is { Tool: { } tool } && !(detector.Programs.Weather?.Id == tool && detector.Detect().Any(d => d.Id == tool && d.Found))) return AppResult.UnknownApp;
+        if (chosen is { Tool: null } && Stored.FirstOrDefault(a => a.Id == chosen.Id) is { } stored && !parts.Sources.Exists(stored.Path)) return AppResult.UnknownApp;
         PilotApp? added = null;
         if (chosen is { Tool: null } && Stored.All(a => a.Id != chosen.Id))
         {
@@ -312,8 +315,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         {
             var apps = (s.Apps ?? []).Select(a => weather.Contains(a.Id) ? a with { On = a.Id == to } : a).ToList();
             if (added is not null && apps.All(a => a.Id != added.Id)) apps.Add(added);
-            var sky = Tools.ActiveSky;
-            var next = to == sky ? setup.StartingOn(s, sky)
+            var next = detector.Programs.Weather?.Id is not { } sky ? s : to == sky ? setup.StartingOn(s, sky)
                 : s with { DontStart = [.. (s.DontStart ?? []).Where(k => k != sky), sky] };
             return next with { Apps = apps };
         }, shown));

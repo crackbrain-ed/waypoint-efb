@@ -273,7 +273,7 @@ public sealed class LoopbackTests : IDisposable
     public void The_plugin_reads_the_sim_and_one_path()
     {
         var manifest = new Any2GsxPlugin().Manifest;
-        Assert.Equal([Capability.SimRead, Capability.LoopbackGet, Capability.InstallRead], manifest.Capabilities);
+        Assert.Equal([Capability.SimRead, Capability.LoopbackGet, Capability.InstallRead, Capability.ProgramClose], manifest.Capabilities);
         Assert.Equal(("port", "/v1/status"), (manifest.Loopback!.Port, Assert.Single(manifest.Loopback.Paths)));
     }
 

@@ -28,8 +28,9 @@ public enum RestoreResult { Restored, NotThere, NoRoom, NotWhole, Failed, PutBac
 /// <param name="free">The free bytes of the disk a path is on, or null when that can't be told.</param>
 /// <param name="temp">Where SQLite builds a file anew.</param>
 /// <param name="open">Opens a file put in place, as the program will. A test makes it fail.</param>
+/// <param name="rules">What a source's answer is, which no copy holds; without them the strictest rule counts for every source.</param>
 public sealed partial class StoreBackup(string store, TimeProvider clock, Func<string, long?>? free = null, Action<string>? log = null,
-    Func<string, IFlightStore>? open = null, string? temp = null)
+    Func<string, IFlightStore>? open = null, string? temp = null, RealAnswerRules? rules = null)
 {
     /// <summary>
     /// Held while a backup takes the place of the flight file, and while the file is opened: in the middle of a swap the folder
@@ -56,7 +57,7 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     private readonly Func<string, long?> _free = free ?? FreeSpace;
     // The backup itself is the copy from before a step to a newer format, so that step makes no other: it would write
     // over the one kept from the real upgrade.
-    private readonly Func<string, IFlightStore> _open = open ?? (path => FlightStore.Open(path, log, copyFirst: false));
+    private readonly Func<string, IFlightStore> _open = open ?? (path => FlightStore.Open(path, log, copyFirst: false, rules));
 
     [GeneratedRegex(@"\Awaypoint-([0-9]{8}T[0-9]{6}Z)-v([0-9]{1,4})\.sqlite\z", RegexOptions.CultureInvariant)]
     private static partial Regex Name();
@@ -138,7 +139,7 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
                 var at = clock.GetUtcNow();
                 while (File.Exists(Path.Combine(Folder, NameOf(at, FlightStore.VersionOf(source))))) at = at.AddSeconds(1);
                 made = Read(NameOf(at, FlightStore.VersionOf(source)))!;
-                facts = StoreCopy.Make(source, Path.Combine(Folder, made.Name), overwrite: false, StoreCopy.PagesAtOnce, stop, TimeSpan.FromSeconds(10), withoutRaw: true);
+                facts = StoreCopy.Make(source, Path.Combine(Folder, made.Name), overwrite: false, StoreCopy.PagesAtOnce, stop, TimeSpan.FromSeconds(10), withoutRaw: rules ?? RealAnswerRules.None);
             }
             log?.Invoke($"Backup: {made.Name} made, with {facts.Flights} flights.");
             DropOld(made);

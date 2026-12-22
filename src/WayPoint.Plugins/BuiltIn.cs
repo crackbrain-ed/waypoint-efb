@@ -15,4 +15,8 @@ public static class BuiltIn
         () => new VPilot.VPilotPlugin(), () => new Pegasus.PegasusPlugin(),
         .. Aircraft.Profiles.All,
     ];
+
+    /// <summary>What the two sources of real flights declare, also when one of them can't be used: how long an answer is kept doesn't depend on that.</summary>
+    public static PluginManifest KeyedFlights => RealFlights.Fr24Plugin.Declared;
+    public static PluginManifest FreeFlights => RealFlights.AdsbLolPlugin.Declared;
 }

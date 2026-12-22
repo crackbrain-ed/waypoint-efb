@@ -130,11 +130,24 @@ public sealed partial class PlanFlow
     /// <summary>When the connect ask fell due: it is raised then, or never.</summary>
     private DateTimeOffset? _connectDue;
 
+    private readonly Filled<ICharts>? _charts;
+    /// <summary>The link of the plan picked, made once: the view is made with every look at the flight.</summary>
+    private (PlanSummary Plan, string? Link)? _chartsLink;
+
+    private string? ChartsOf(PlanSummary plan)
+    {
+        if (_chartsLink is { } made && ReferenceEquals(made.Plan, plan)) return made.Link;
+        var link = ChartsLink.Of(plan, _charts, out var settled);
+        if (settled) _chartsLink = (plan, link);
+        return link;
+    }
+
     public PlanFlow(string flightId, StartInfo start, IReadOnlyList<string> tools, FlightPick? pick = null,
         string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null, PluginRegistry? plugins = null)
     {
         _ground = plugins?.Filler<IGroundHandling>(tools);
         _loader = plugins?.Filler<ILoadingStatus>(tools);
+        _charts = plugins?.Filler<ICharts>();
         _names = NetworkClient.FlightNetwork.Of(plugins, start.Scenario).Names;
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
@@ -647,7 +660,7 @@ public sealed partial class PlanFlow
         _picked.PaxCount, _picked.Units.Equals("lbs", StringComparison.OrdinalIgnoreCase), PlanTimes.From(_picked),
         Fixes(_picked))
     {
-        Charts = ChartsLink.Of(_picked), Ofp = _picked.Ofp, OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
+        Charts = ChartsOf(_picked), Ofp = _picked.Ofp, OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
     };
 
     public static IReadOnlyList<PlanFixView> Fixes(PlanSummary p) =>

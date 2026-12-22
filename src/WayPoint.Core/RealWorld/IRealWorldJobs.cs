@@ -8,6 +8,6 @@ public interface IRealWorldJobs
 {
     void Look(TwinTicket ticket);
 
-    /// <summary>The flight is on stand and its twin was found at Flightradar24: its full summary is due.</summary>
+    /// <summary>The flight is on stand and its twin was found with the key: its full summary is due.</summary>
     void Full(string flightId);
 }

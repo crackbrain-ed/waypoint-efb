@@ -3,6 +3,7 @@ import { lineIcon, type BriefBoxView } from '../brief.ts';
 import type { BriefLine } from '../state.ts';
 import { Icon } from './Icon.tsx';
 import { Rows } from './LegBoxes.tsx';
+import { PcLink } from './OnThePc.tsx';
 
 export function BriefLines({ lines }: { lines: BriefLine[] }) {
   return lines.map((l) => (
@@ -30,7 +31,7 @@ export function BriefBox({ brief }: { brief: BriefBoxView }) {
         <div className="ol-brief__go">
           {more.length > 0 && <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>
             {open ? 'Show fewer warnings' : `${more.length} more ${more.length === 1 ? 'warning' : 'warnings'} on your route`}</button>}
-          {ofp && <a className="wp-button wp-button--ghost wp-button--sm" href={ofp} target="_blank" rel="noreferrer">Open the OFP</a>}
+          {__TABLET__ ? ofp && <PcLink page={brief.ofpPage!}>Open the OFP</PcLink> : ofp && <a className="wp-button wp-button--ghost wp-button--sm" href={ofp} target="_blank" rel="noreferrer">Open the OFP</a>}
         </div>
       )}
     </section>

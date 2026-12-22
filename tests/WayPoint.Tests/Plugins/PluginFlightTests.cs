@@ -48,6 +48,8 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         var (ground, loader) = (registry.Filling<IGroundHandling>().Single(), registry.Filling<ILoadingStatus>().Single());
         var signIn = registry.Filling<ISignInPage>().Single();
         var guard = registry.Filling<IClosingGuard>().Single();
+        var (sky, forecast, charts) = (registry.Filler<ISimWeather>()!, registry.Filler<IForecast>()!, registry.Filler<ICharts>()!);
+        var (real, finds, knows) = (registry.Filling<IRealFlights>().Single(), registry.Filling<IFindsFlights>().Single(), registry.Filling<IKnowsRoutes>().Single());
         var client = flight.Of<INetworkClient>()!;
         var actions = new PluginActions(_ => true);
 
@@ -62,6 +64,10 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         [
             Loop(samples, p => p.Height(sample)), Loop(ground, p => p.Read(new(id, sample))), Long(loader, (p, ct) => p.ReadAsync(ct)),
             Long(guard, (p, ct) => p.WaitAsync(false, ct)),
+            Long(sky, (p, ct) => p.ReadAsync(["XEXA"], ct)), Long(forecast, (p, ct) => p.ReadAsync(["XEXA"], Support.At(0), ct)), Loop(charts, p => p.Link(new("XEXA", "XEXB", null))),
+            Loop(real, p => p.AskTrack("example")), Loop(real, p => p.ReadTrack("{}")), Loop(finds, p => p.AskUsage()), Loop(finds, p => p.ReadUsage("{}")),
+            Loop(finds, p => p.AskFlights("XEXA", "XEXB", Support.At(0), Support.At(1), 10)), Loop(finds, p => p.ReadFlights("{}")), Loop(finds, p => p.AskSummary("example")), Loop(finds, p => p.ReadSummary("{}")),
+            Loop(knows, p => p.AskRoute("WPT101", null, null)), Loop(knows, p => p.ReadRoute("[]", "WPT101")), Loop(knows, p => p.AskLive("WPT101")), Loop(knows, p => p.ReadLive("{}")),
             Loop(network, p => Answer.Of(p.Facts)), Long(network, (p, ct) => p.LookAsync("1", Support.At(0), ct)), Long(network, (p, ct) => p.PlacesAsync([], ct)),
             Long(network, (p, ct) => p.FiledAsync("1", ct)), Long(network, (p, ct) => p.PastFilingsAsync("1", ct)), Loop(network, p => p.KindOf("XEXA")),
             Long(network, (p, ct) => p.HoursAsync("1", ct)), Long(network, (p, ct) => p.AtisAsync(ct)), Long(network, (p, ct) => p.HistoryAsync("1", 0, 100, ct)),
