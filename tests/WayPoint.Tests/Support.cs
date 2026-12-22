@@ -241,27 +241,6 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null, Ti
         public override DateTimeOffset GetUtcNow() => source()?.Clock.GetUtcNow() ?? Support.T0;
     }
 
-    /// <summary>The PC's clock, or so many times as fast once told.</summary>
-    private sealed class Pace : TimeProvider
-    {
-        private readonly object _gate = new();
-        private DateTimeOffset _from = System.GetUtcNow();
-        private long _began = System.GetTimestamp();
-        private int _times = 1;
-
-        public void Set(int times)
-        {
-            lock (_gate) (_from, _began, _times) = (GetUtcNow(), System.GetTimestamp(), times);
-        }
-
-        public override DateTimeOffset GetUtcNow() { lock (_gate) return _from + System.GetElapsedTime(_began) * _times; }
-
-        // The replay waits a sample at a time, so a new pace counts from the next sample on.
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
-            System.CreateTimer(callback, state, dueTime == Timeout.InfiniteTimeSpan ? dueTime : dueTime / _times, period);
-    }
-
-    private readonly Pace _pace = new();
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private ReplaySimSource? _replay;
     private TimeProvider? _clock;
@@ -269,18 +248,12 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null, Ti
     public SimSourceKind Kind => SimSourceKind.Replay;
     public TimeProvider Clock => _clock ??= new Held(() => Volatile.Read(ref _replay));
     public void Release() => _released.TrySetResult();
-    /// <summary>Plays the rest so many times as fast as it began: the slow pace is for the part a test looks at closely.</summary>
-    public void Faster(int times)
-    {
-        if (real is not null) throw new InvalidOperationException("The test moves this clock itself.");
-        _pace.Set(times);
-    }
 
     public async Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         await _released.Task.WaitAsync(ct);
         // Built now, so its clock starts now.
-        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, real ?? _pace);
+        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, real);
         Volatile.Write(ref _replay, replay);
         await replay.RunAsync(sink, ct);
     }

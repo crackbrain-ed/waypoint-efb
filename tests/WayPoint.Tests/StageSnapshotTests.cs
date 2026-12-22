@@ -827,13 +827,13 @@ public sealed class StageSnapshotTests
 
     private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
 
-    /// <summary>Looked for from the built tests: a Release build writes every source path as /_/.</summary>
+    /// <summary>The repository, found from the test's own folder: a Release build writes no real path into the program.</summary>
     internal static string Root()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "WayPoint.slnx")) && !File.Exists(Path.Combine(root, "WayPoint.sln")))
-            root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("no root");
-        return root;
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
+        Assert.NotNull(root);
+        return root.FullName;
     }
 }
 

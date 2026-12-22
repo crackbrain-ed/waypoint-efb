@@ -123,8 +123,6 @@ public class FakeRunTests
         Assert.Equal(8, flight.GetProperty("plan").GetProperty("fixes").GetArrayLength());
         state = await host.Until(s => s.GetProperty("flight").GetProperty("loading").GetProperty("boarding").GetProperty("state").GetString() == "done");
 
-        // Prepare is over; the flight itself is only waited for.
-        source.Faster(5);
         state = await host.Until(s => s.GetProperty("flight").GetProperty("status").GetString() == "completed"
             && s.GetProperty("recorder").GetProperty("state").GetString() == "idle", 150);
         Assert.Equal("XEXB", state.GetProperty("flight").GetProperty("start").GetProperty("to").GetString());

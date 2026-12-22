@@ -10,6 +10,7 @@
 import { randomInt } from 'node:crypto';
 import { createServer } from 'node:http';
 import { sleep, startEdge } from './edge.mjs';
+import { FRAMED, framed } from './frame.mjs';
 import { chosen, startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
@@ -153,44 +154,18 @@ try {
   await new Promise((ok) => parent.listen(0, '127.0.0.1', ok));
   const outer = `http://localhost:${parent.address().port}`;
 
-  // One process for both, so that this script can look into the frame. For the page they are two addresses all the same.
-  // The frame's page comes from this script, so Edge takes it for one from outside this PC and would refuse it the live connection: that check of its own is off.
-  const shut = await startEdge({ cookies: false, args: ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process,LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets'] });
+  const shut = await startEdge({ cookies: false, args: FRAMED });
   try {
     const { page: p } = shut;
-    let context;
+    const { inside, until, press, letIn } = framed(p, program.url, outer);
     p.on(({ method, params }) => {
-      if (method === 'Runtime.executionContextCreated' && params.context.origin === program.url.slice(0, -1)) context = params.context.id;
-      // The policy names the sim's pages alone. Here this one address is let in too, and the rest of the policy stays.
-      if (method === 'Fetch.requestPaused') void (async () => {
-        const { body, base64Encoded } = await p.send('Fetch.getResponseBody', { requestId: params.requestId });
-        await p.send('Fetch.fulfillRequest', { requestId: params.requestId, responseCode: params.responseStatusCode,
-          responseHeaders: params.responseHeaders.map((h) => (/^content-security-policy$/i.test(h.name) ? { ...h, value: h.value.replace('coui:', `coui: ${outer}`) } : h)),
-          body: base64Encoded ? body : Buffer.from(body).toString('base64') });
-      })().catch((e) => console.log(`the frame's page: ${e.message}`));
       if (method === 'Network.webSocketFrameError') console.log(`the live connection: ${params.errorMessage}`);
       if (method === 'Log.entryAdded' && params.entry.level === 'error' && !/40[13]/.test(params.entry.text)) console.log(`Edge: ${params.entry.text.slice(0, 300)}`);
     });
     const { all } = await listen(p);
     await p.send('Log.enable');
-    await p.send('Fetch.enable', { patterns: [{ urlPattern: tablet, requestStage: 'Response' }] });
+    await letIn();
     await p.size(1392, 814, false);
-    const inside = async (expression) => {
-      if (context === undefined) return undefined;
-      const r = await p.send('Runtime.evaluate', { expression, contextId: context, awaitPromise: true, returnByValue: true });
-      if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
-      return r.result.value;
-    };
-    const until = async (expression, what) => {
-      for (let t = 0; t < 15000; t += 100) { if (await inside(expression).catch(() => false)) return; await sleep(100); }
-      throw new Error(`timed out: ${what}; the frame shows "${await inside('document.body.innerText').catch((e) => e.message)}"`);
-    };
-    /** A press of the mouse on the button with these words. */
-    const press = async (words) => {
-      const at = await inside(`(() => { const b = [...document.querySelectorAll('button')].find((e) => e.textContent.trim() === ${JSON.stringify(words)} && !e.disabled); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-      if (!at) throw new Error(`no button ${words}`);
-      for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
-    };
     const typed = `document.querySelector('#unlock-pin').value.length`;
 
     await p.go(outer);
