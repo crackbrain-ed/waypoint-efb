@@ -55,7 +55,7 @@ public class PhoneHostTests
         return folder;
     }
 
-    private static async Task<(Host Host, string Pc, HttpClient Phone, string Device)> Open()
+    internal static async Task<(Host Host, string Pc, HttpClient Phone, string Device)> Open()
     {
         var (host, pc) = await Started();
         Assert.Equal(HttpStatusCode.OK, (await TurnOn(host, pc)).StatusCode);
@@ -152,6 +152,7 @@ public class PhoneHostTests
         ["POST /api/flights/{id}/report/sent"] = "It's sent on Fly's reminder, which a phone shows too; it only ends that line",
         ["POST /api/airline/jumpseat"] = "The press stands in Fly's row, which a phone shows too, like Dispatch; it works in a window on the PC",
         ["GET /api/report/facts"] = "What a report adds, which the phone's own sheet shows; nothing personal is in it",
+        ["GET /api/plugins"] = "The plugins and how each stands, which the Plugins section shows on a phone too; read only, behind its PIN like the setup",
         ["GET /api/insights/approaches"] = "The approach view of Insights, which a phone shows too; the pilot's own flights, read only",
         ["POST /api/setup/briefing"] = "Text or Figures at the top of More on the flight page, which a phone shows too; behind its PIN like every setting",
         ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",

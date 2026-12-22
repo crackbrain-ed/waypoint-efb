@@ -9,6 +9,7 @@ using WayPoint.Core.Network;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Replay;
 using WayPoint.Core.Setup;
@@ -33,6 +34,9 @@ public sealed record Services(
     public IAppFront? Front { get; init; }
     /// <summary>Told each closing round, so Windows' question for programs that run as administrator is asked once per round.</summary>
     public Action<int>? ClosingRound { get; init; }
+
+    /// <summary>The plugins this wayPoint was built with, the same on every source.</summary>
+    public required PluginRegistry Plugins { get; init; }
 
     /// <summary>Flightradar24, official API only: the fixture fake on a fake run, the real client only on a real sim.</summary>
     public required IFr24Source Fr24 { get; init; }
@@ -214,6 +218,7 @@ public sealed record Services(
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
                 Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
+                Plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log),
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
                 Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SessionSite.Vamsys, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
@@ -257,6 +262,7 @@ public sealed record Services(
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
+            Plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log),
             Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
             History = network,
