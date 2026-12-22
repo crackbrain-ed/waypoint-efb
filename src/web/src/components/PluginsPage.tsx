@@ -68,7 +68,7 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   const stale = !!plugins && problem !== null;
   const unread = problem !== null && (
     <div className="wp-conn__more">
-      <p className="wp-field__error" role="alert"><Icon name="mismatch" />{problem}{stale && " Until the plugins are read again, their rows can't tell."}</p>
+      <p className="wp-field__error" role="alert"><Icon name="mismatch" />{stale ? `${problem.replace(/\.?$/, '.')} Until the plugins are read again, their rows can't tell.` : problem}</p>
       <button type="button" className="wp-button wp-button--sm" onClick={() => void read()}>Read again</button>
     </div>
   );

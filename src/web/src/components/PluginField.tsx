@@ -89,10 +89,12 @@ function AccountField(piece: Piece) {
   const note = noteOf(setting);
   const id = fieldId(piece), find = findOf(plugin.id);
   const missing = !setting.value;
+  // What a plugin that failed said before is not today's: the help stands in its place.
+  const said = plugin.state === 'failed' ? undefined : note.help?.(page.view);
   return (
     <>
       {setting.canChange ? <>
-        <Field id={id} label={setting.label} help={note.help?.(page.view) ?? setting.help} error={error}
+        <Field id={id} label={setting.label} help={said ?? setting.help} error={error}
           input={(described) => <input className="wp-input" id={id} type="text" inputMode={note.numeric ? 'numeric' : undefined} value={shown} placeholder={note.placeholder} {...keepsText} {...described}
             onChange={(e) => type(e.target.value)} onKeyDown={onEnter(send)} />}>
           <SaveButton label={setting.label} primary={missing} disabled={page.busy} save={send} />

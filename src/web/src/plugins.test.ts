@@ -359,7 +359,7 @@ const says = (page: Page) => page.text('.wp-settings__panel');
 test('a list that is read again and fails is told on the page, and no row keeps what it said before', async () => {
   let fails = false;
   const view = full();
-  const page = render(load('start-empty'), { setup: view, plugins: async () => { if (fails) throw new Error('wayPoint is not answering.'); return catalogueFor(view); } });
+  const page = render(load('start-empty'), { setup: view, plugins: async () => { if (fails) throw new Error("wayPoint isn't answering"); return catalogueFor(view); } });
   await openPlugin(page, 'SimBrief');
   const NAME = 'SimBrief Pilot ID or username';
   fails = true;
@@ -367,7 +367,7 @@ test('a list that is read again and fails is told on the page, and no row keeps 
   page.click(page.button(`Save: ${NAME}`));
   await tick();
   assert.equal(page.setupPosts.length, 1);
-  assert.equal(page.text('[role="alert"]'), "wayPoint is not answering. Until the plugins are read again, their rows can't tell.");
+  assert.equal(page.text('[role="alert"]'), "wayPoint isn't answering. Until the plugins are read again, their rows can't tell.");
   assert.ok(page.all('.wp-conn-group .wp-flow-step__state').every((s) => s.textContent === "Can't tell"));
   assert.equal(page.all('.wp-conn-group :is(input, [role="switch"], .wp-flow-step__toggle, .wp-flow-step__panel)').length, 0);
   fails = false;
@@ -550,6 +550,20 @@ test('the sign-in line follows the live session, and a failed plugin can\'t tell
   assert.match(failed.text('.wp-flow-step__panel'), /VATSIM sign-in: Can't tell/);
   assert.throws(() => failed.button('Sign in to VATSIM'));
   failed.unmount();
+});
+
+test('a failed SimBrief shows the help in the place of the plan it told of before', async () => {
+  const broken = catalogueFor(full());
+  const page = render(load('start-empty'), { setup: full(), plugins: async () => broken });
+  await openPlugin(page, 'SimBrief');
+  const help = () => field(page, 'SimBrief Pilot ID or username').querySelector('.wp-field__help')!.textContent!;
+  assert.match(help(), /^Latest plan there/);
+  page.unmount();
+  broken.plugins.find((p) => p.id === 'simbrief')!.state = 'failed';
+  const after = render(load('start-empty'), { setup: full(), plugins: async () => broken });
+  await openPlugin(after, 'SimBrief');
+  assert.equal(field(after, 'SimBrief Pilot ID or username').querySelector('.wp-field__help')!.textContent, broken.plugins.find((p) => p.id === 'simbrief')!.settings.find((s) => s.key !== 'signIn' && s.help)!.help);
+  after.unmount();
 });
 
 test('the current page is brought into sight on a phone', async () => {

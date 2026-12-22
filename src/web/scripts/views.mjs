@@ -345,7 +345,10 @@ export const views = [
   ['flows-accounts', then(plugins(), place('Flows'), openLine('vAMSYS'))],
   ['flows-simbrief', then(plugins({}, {}, false, 'simbriefVatsim'), place('Flows'))],
   ['flows-vpilot', then(plugins(), place('Flows'), openLine('vPilot'))],
-  ['flows-pegasus', then(plugins({ pegasus: { ...accounts.pegasus, on: true } }), place('Flows'), openLine('Pegasus'))],
+  ['flows-pegasus', then(plugins({ pegasus: { ...accounts.pegasus, on: true } }), place('Flows'), openLine('Pegasus'), async (page) => {
+    await page.evaluate("document.querySelector('.wp-flow-step__panel').scrollIntoView({ block: 'center' })");
+    await sleep(300);
+  })],
   ['flows-vpilot-older', then(plugins({ vPilot: { on: true, state: 'waits', older: true } }), place('Flows'), openLine('vPilot'))],
   // With apps of the pilot's: the lines, one open on its controls, the foot, and what "Add an app" found.
   ['flows-row', then(withApps, place('Flows'), openLine('Example Tool'))],
