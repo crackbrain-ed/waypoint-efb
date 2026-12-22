@@ -24,6 +24,8 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         public FilingStep? Told;
         public bool Shown = job.LookOnly;
         public SessionState? Session;
+        /// <summary>The flight is asked for the press; and the pilot took it back before it was handed to the page.</summary>
+        public bool Asking, TakenBack;
     }
 
     private readonly object _gate = new();
@@ -89,6 +91,16 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         {
             End(_running);
             _running = null;
+        }
+    }
+
+    public bool TakeBack()
+    {
+        lock (_gate)
+        {
+            if (_running is not { Asking: true } running) return false;
+            running.TakenBack = true;
+            return true;
         }
     }
 
@@ -172,7 +184,15 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
     private async Task Press(Running running, FilingSteps steps, IPageWindow window, FilingNext.Press press)
     {
         // The flight records the press before the click, and says no once it no longer wants the filing.
-        if (!await running.Job.Told.MayPressAsync())
+        lock (_gate) (running.Asking, running.TakenBack) = (true, false);
+        var may = await running.Job.Told.MayPressAsync();
+        lock (_gate)
+        {
+            running.Asking = false;
+            // Under the gate: it is taken back, or it goes to the page.
+            may &= !running.TakenBack;
+        }
+        if (!may)
         {
             steps.Refused();
             // The flight has said why.

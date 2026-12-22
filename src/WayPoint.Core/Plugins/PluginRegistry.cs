@@ -173,7 +173,14 @@ public sealed class PluginRegistry
     }
 
     private static List<Sim.DeclaredVariable> VariablesOf(IEnumerable<PluginManifest?> manifests) =>
-        manifests.OfType<PluginManifest>().SelectMany(m => m.Variables.Select(v => new Sim.DeclaredVariable(Sim.DeclaredVariable.KeyOf(m, v), v))).ToList();
+        manifests.OfType<PluginManifest>().SelectMany(m => m.Variables.Select(v => new Sim.DeclaredVariable(Sim.DeclaredVariable.KeyOf(m.Id, v.Key), v)
+        {
+            OfAircraft = m.Kind == PluginKind.Aircraft,
+            SetsBrakeAt = m.Profile?.Readings.GetValueOrDefault(AircraftReading.ParkingBrake) is { OnEveryAircraft: true } brake && brake.From == v.Key ? brake.OnWhen : null,
+        })).ToList();
+
+    /// <summary>The profiles of the aircraft in use.</summary>
+    public AircraftProfiles Profiles => new(_all.Where(p => p.Failed is null).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());
 
     /// <summary>Also one that was left out, by the id it has here.</summary>
     public PluginEntry? Find(string id) => _all.FirstOrDefault(p => p.Id == id);

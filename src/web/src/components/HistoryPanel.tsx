@@ -94,7 +94,7 @@ export function SeedCard({ history, compact }: { history: History; compact?: boo
   const body = compact ? 'VATSIM publishes your past sessions. wayPoint can bring them in for Insights, marked imported.'
     : 'VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.';
   let { action } = steps;
-  if (!kept && !now.hasId) action = button('Flows', () => places('flows'), false);
+  if (!kept && !now.hasId) action = button('Settings', () => places('settings', { plugin: 'vatsim' }), false);
   else if (!kept && now.state === 'idle') action = button('See what VATSIM has', history.read);
   return (
     <section className={compact ? 'wp-card wp-card--compact' : 'wp-panel'} aria-labelledby="history-seed">

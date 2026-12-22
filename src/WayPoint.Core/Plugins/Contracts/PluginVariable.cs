@@ -11,7 +11,4 @@ public sealed record PluginVariable(string Key, string Name, string Unit, double
 {
     /// <summary>The field that holds it in a flight written down for a replay; null when none does.</summary>
     public string? FixtureField { get; init; }
-
-    /// <summary>For an aircraft: a 1 says the parking brake is set. Any other value says nothing.</summary>
-    public bool SetsParkingBrake { get; init; }
 }

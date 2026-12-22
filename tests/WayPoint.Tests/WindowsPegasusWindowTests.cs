@@ -7,13 +7,13 @@ namespace WayPoint.Tests;
 
 /// <summary>
 /// The real window class against a small program of our own, with invented names, and nothing else. It acts on every
-/// process of that name and path, so it runs with the other window tests, one at a time.
+/// process of that name and path: the name is this run's own, and it runs with the other window tests, one at a time.
 /// </summary>
 [Collection(WindowsProgramTests.Name)]
 public sealed class WindowsPegasusWindowTests : IDisposable
 {
-    private const string Name = "WayPoint.TestWindow";
-    private static readonly string Exe = Path.Combine(AppContext.BaseDirectory, Name + ".exe");
+    private static readonly string Name = OwnTestWindow.Name;
+    private static readonly string Exe = OwnTestWindow.Exe;
     private static readonly PegasusNames Names = new(
         [
             new(PegasusControl.Refresh, "Reload Example", false), new(PegasusControl.Start, "Begin Example", true),
@@ -59,12 +59,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
 
     private readonly List<Process> _started = [];
 
-    public WindowsPegasusWindowTests()
-    {
-        var others = Process.GetProcessesByName(Name);
-        foreach (var other in others) other.Dispose();
-        Assert.True(others.Length == 0, "A test window from elsewhere is running; nothing may be pressed.");
-    }
+    public WindowsPegasusWindowTests() => OwnTestWindow.NoneOpen();
 
     public void Dispose()
     {

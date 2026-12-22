@@ -152,6 +152,12 @@ public sealed partial class FlightSession
         _filing = (id, new(pressed ? FilingAt.CantTell : FilingAt.Closed));
     }
 
+    /// <summary>The pilot files themselves while a press was allowed. It is in the file as used, so it can't be told whether it was made.</summary>
+    public void FilingTakenBack(string id)
+    {
+        if (_flight?.Id == id && FilingPressedNow) Say(id, new(FilingAt.CantTell));
+    }
+
     private FilingStep? FilingStepOf(string id, PlanFlow plan)
     {
         if (_rowsUnread || !FilesForMe) return null;

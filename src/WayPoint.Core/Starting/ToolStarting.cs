@@ -630,7 +630,8 @@ public sealed class ToolStarting
             "refused" => "Windows didn't start it.",
             "badOptions" => StartOptions.Refused,
             "notRecorded" => "wayPoint can't save the flight, so it started nothing.",
-            "off" or "unticked" => "It was switched off in Flows when the others started.",
+            // In Flows its start, or in Settings, Plugins its use.
+            "off" or "unticked" => "It was switched off when the others started.",
             "interrupted" => "The flight was interrupted before wayPoint started this.",
             "late" => "The off-block time was more than 12 hours ago.",
             "old" => "This flight was started more than 12 hours ago.",

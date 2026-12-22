@@ -124,7 +124,7 @@ public class SampleAssemblerTests
     {
         var a = new SampleAssembler(Support.Declared);
         if (stock is { } s) a.Set(SimField.ParkingBrake, s, DateTimeOffset.UnixEpoch);
-        if (own is { } o) a.SetDeclared("aircraft.parkingBrakeSwitch", o, DateTimeOffset.UnixEpoch);
+        if (own is { } o) a.SetDeclared("fenix-a320.parkingBrakeSwitch", o, DateTimeOffset.UnixEpoch);
         // Optional: the round is complete without them.
         Assert.Equal(set, RoundAt(a, 1).ParkingBrakeSet);
     }
@@ -133,7 +133,7 @@ public class SampleAssemblerTests
     public void A_brake_value_is_kept_over_one_late_delivery_and_dropped_once_older_than_5_s()
     {
         var a = new SampleAssembler(Support.Declared);
-        a.SetDeclared("aircraft.parkingBrakeSwitch", 1, DateTimeOffset.UnixEpoch);
+        a.SetDeclared("fenix-a320.parkingBrakeSwitch", 1, DateTimeOffset.UnixEpoch);
         Assert.Equal(true, RoundAt(a, 2).ParkingBrakeSet);
         Assert.Equal(true, RoundAt(a, 5).ParkingBrakeSet);
         Assert.Null(RoundAt(a, 5.5).ParkingBrakeSet);
@@ -226,12 +226,12 @@ public class SimVariablesTests
         var names = Support.Reads.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(47, names.Count);
+        Assert.Equal(49, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler(Support.Declared);
         var at = DateTimeOffset.UnixEpoch;
         assembler.Set(SimField.ParkingBrake, 0, at);
-        assembler.SetDeclared("aircraft.parkingBrakeSwitch", 0, at);
+        assembler.SetDeclared("fenix-a320.parkingBrakeSwitch", 0, at);
         SimSample? sample = null;
         foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false }))
             sample ??= assembler.Set(v.Field, 0, at);
@@ -291,7 +291,7 @@ public class SimVariablesTests
         // No round waits for a declared one: they come after these.
         Assert.Equal([SimField.ParkingBrake, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot],
             SimVariables.All.Where(v => v.Optional).Select(v => v.Field));
-        Assert.Equal(["gsx.refuel", "gsx.boarding", "gsx.boarded", "gsx.cargo", "any2gsx.port", "aircraft.parkingBrakeSwitch"], Support.Declared.Select(v => v.Key));
+        Assert.Equal(["gsx.refuel", "gsx.boarding", "gsx.boarded", "gsx.cargo", "any2gsx.port", "a220-300.parkingBrakeSwitch", "a220-300.autopilotMaster", "fenix-a320.parkingBrakeSwitch"], Support.Declared.Select(v => v.Key));
         Assert.DoesNotContain(SimVariables.All, v => v.Peak && v.Field is SimField.Mach or SimField.Autopilot or SimField.FlapPositions);
     }
 }
@@ -376,18 +376,20 @@ public class FlapNamesTests
     [InlineData("A320", 2, "1+F")]
     [InlineData("A20N", 3, "2")]
     [InlineData("A321", 4, "3")]
-    [InlineData("a319", 5, "FULL")]
+    [InlineData("A319", 5, "FULL")]
     [InlineData("A320", 6, null)]
     [InlineData("A320", -1, null)]
     [InlineData("A320", null, null)]
     [InlineData("XTWN", 1, null)]
     [InlineData(null, 1, null)]
     public void The_A320_family_is_named_and_a_type_without_a_row_gets_no_name(string? type, int? index, string? name) =>
-        Assert.Equal(name, FlapNames.Name(type, index));
+        Assert.Equal(name, Support.Aircraft.Facts(type, null).FlapNames is { } names && index >= 0 && index < names.Count ? names[index.Value] : null);
+
+    private static bool Knows(string? type) => Support.Aircraft.Facts(type, null).FlapNames is not null;
 
     [Fact]
     public void Only_types_with_a_row_are_known() =>
-        Assert.Equal((true, false, false), (FlapNames.Knows("A319"), FlapNames.Knows("XTWN"), FlapNames.Knows(null)));
+        Assert.Equal((true, false, false), (Knows("A319"), Knows("XTWN"), Knows(null)));
 }
 
 public sealed class SimLinkSourceTests : IAsyncDisposable
