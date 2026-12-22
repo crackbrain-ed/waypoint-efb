@@ -53,7 +53,7 @@ public sealed class PlanningPluginTests
     private sealed class Told : IPlanJobTold
     {
         public readonly List<MakingStep> Steps = [];
-        public int Asked, NoWindows, Briefings;
+        public int Asked, NoWindows, NoPages, Briefings;
         public bool Switch = true;
         public Action? Asking;
         public readonly TaskCompletionSource WasAsked = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -69,6 +69,7 @@ public sealed class PlanningPluginTests
         }
         public void BriefingSeen() => Briefings++;
         public void NoWindow() => NoWindows++;
+        public void NoPage() => NoPages++;
     }
 
     /// <summary>A window with the planner's page, scripted, on a clock the test moves.</summary>
@@ -341,7 +342,7 @@ public sealed class PlanningPluginTests
         Make();
         open = false;
         Make();
-        Assert.Equal((1, true, false), (told.NoWindows, Assert.Single(pages.Windows).Closed, window.Busy));
+        Assert.Equal((0, 1, true, false), (told.NoWindows, told.NoPages, Assert.Single(pages.Windows).Closed, window.Busy));
     }
 
     // K21.3: page, link or none.
@@ -387,31 +388,212 @@ public sealed class PlanningPluginTests
         Assert.Empty(host.Opener.Opened);
     }
 
+    /// <summary>The program with a planner whose press waits at the plugin until it is let go.</summary>
+    private sealed class Held : IAsyncDisposable
+    {
+        private readonly TaskCompletionSource _there = new(TaskCreationOptions.RunContinuationsAsynchronously), _wait = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly ScriptedPages Pages = new();
+        public readonly Makes Plugin = new("simbrief") { Manifest = new SimBriefPlugin().Manifest };
+        public Host Host = null!;
+        public string Id = "";
+        public ScriptedWindow Window = null!;
+
+        public static async Task<Held> Start()
+        {
+            var held = new Held();
+            held.Plugin.Does = async (flight, form, _) => { held._there.TrySetResult(); await held._wait.Task; return await held.Plugin.Press(flight, form, default); };
+            held.Host = await Host.Start(new PumpedSource(), pages: held.Pages, plugins: InPlaceOfSimBrief(() => held.Plugin), windows: held.Pages.Clock);
+            await VatsimRouteTests.SetUp(held.Host);
+            await held.Host.Setup("simbrief/make", new { on = true });
+            await held.Pages.ForgetChecks(held.Host);
+            held.Id = (await held.Host.Ok("/api/flights", VatsimRouteTests.OnVatsim)).GetProperty("flight").GetProperty("id").GetString()!;
+            held.Window = Assert.Single(held.Pages.Windows);
+            return held;
+        }
+
+        public async Task AtThePlugin()
+        {
+            for (var i = 0; !_there.Task.IsCompleted; i++)
+            {
+                Assert.True(i < 200, "the plugin was never asked");
+                Pages.Clock.Advance(PlanWindow.Every);
+                await Task.WhenAny(Host.HandOver.LookAsync(), _there.Task).WaitAsync(TimeSpan.FromSeconds(30));
+            }
+        }
+
+        public async Task LetGo()
+        {
+            _wait.TrySetResult();
+            await Looks(1);
+        }
+
+        public async Task Looks(int times)
+        {
+            for (var i = 0; i < times; i++)
+            {
+                await Host.HandOver.LookAsync().WaitAsync(TimeSpan.FromSeconds(30));
+                await Host.Command((_, _) => true);
+                Pages.Clock.Advance(PlanWindow.Every);
+            }
+        }
+
+        public async Task<(string? Line, string? Open)> Ask()
+        {
+            var ask = (await Host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
+            return (ask.GetProperty("line").GetString(), ask.TryGetProperty("open", out var open) ? open.GetString() : null);
+        }
+
+        /// <summary>One value of the flight becomes another, as a piece of the session's work. No route of the program does it while a flight is open.</summary>
+        public Task Change(string what) => Host.Command((s, _) =>
+        {
+            const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var flight = (Core.Recording.StoredFlight)typeof(FlightSession).GetField("_flight", any)!.GetValue(s)!;
+            var pick = flight.State.Pick!;
+            switch (what)
+            {
+                case "from": flight.Start = flight.Start! with { From = "XEXC" }; break;
+                case "to": flight.Start = flight.Start! with { To = "XEXD" }; break;
+                case "aircraft": flight.State.Pick = pick with { AircraftType = "XONE" }; break;
+                case "airframe": flight.State.Pick = pick with { Airframe = "1000_2000" }; break;
+                case "registration": flight.State.Pick = pick with { Registration = "X-EXMQ" }; break;
+                case "callsign": flight.State.Pick = pick with { Callsign = "XMP999" }; break;
+                case "time": flight.State.Pick = pick with { DepartureTime = pick.DepartureTime.AddMinutes(5) }; break;
+                default: throw new ArgumentException(what);
+            }
+            typeof(FlightSession).GetMethod("SyncValues", any)!.Invoke(s, null);
+            return true;
+        });
+
+        public async ValueTask DisposeAsync()
+        {
+            _wait.TrySetResult();
+            await Host.DisposeAsync();
+        }
+    }
+
     /// <summary>In the program: while the plugin sits on the press the session answers, and what the pilot takes back is not pressed.</summary>
     [Fact]
     public async Task A_plugin_that_hangs_holds_no_command_of_the_pilots()
     {
-        TaskCompletionSource there = new(TaskCreationOptions.RunContinuationsAsynchronously), wait = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        var plugin = new Makes("simbrief") { Manifest = new SimBriefPlugin().Manifest };
-        plugin.Does = async (flight, form, _) => { there.TrySetResult(); await wait.Task; return await plugin.Press(flight, form, default); };
-        var pages = new ScriptedPages();
-        await using var host = await Host.Start(new PumpedSource(), pages: pages, plugins: InPlaceOfSimBrief(() => plugin), windows: pages.Clock);
-        await VatsimRouteTests.SetUp(host);
-        await host.Setup("simbrief/make", new { on = true });
-        await pages.ForgetChecks(host);
-        var id = (await host.Ok("/api/flights", VatsimRouteTests.OnVatsim)).GetProperty("flight").GetProperty("id").GetString()!;
-        var window = Assert.Single(pages.Windows);
-        for (var i = 0; !there.Task.IsCompleted; i++)
+        await using var held = await Held.Start();
+        await held.AtThePlugin();
+        Assert.Equal(CommandResult.Ok, (await held.Host.Worker.SkipAskAsync(held.Id, AskId.MakePlan).WaitAsync(TimeSpan.FromSeconds(5))).Result);
+        Assert.True(held.Window.Closed);
+        await held.LetGo();
+        Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
+    }
+
+    /// <summary>Between the flight's yes and the press the flight is judged again: a form with another flight's values is not sent.</summary>
+    [Theory]
+    [InlineData("from")]
+    [InlineData("to")]
+    [InlineData("aircraft")]
+    [InlineData("airframe")]
+    [InlineData("registration")]
+    [InlineData("callsign")]
+    [InlineData("time")]
+    [InlineData("id")]
+    public async Task A_yes_for_what_the_flight_no_longer_is_is_taken_back_and_the_page_says_so(string what)
+    {
+        await using var held = await Held.Start();
+        await held.AtThePlugin();
+        if (what == "id") await held.Host.Setup("simbrief", new { value = "example-other", from = "connections" });
+        else await held.Change(what);
+        await held.Host.Command((_, _) => true);
+        Assert.True(held.Window.Closed);
+        await held.LetGo();
+        Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
+        Assert.Equal(("This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.", "Fill in SimBrief"),
+            await held.Ask());
+        // Filled in anew, and the one yes is used: the press is the pilot's.
+        await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
+        await held.Looks(40);
+        Assert.Equal((2, 0, 1), (held.Pages.Windows.Count, held.Pages.Windows.Sum(w => w.Clicks), held.Plugin.Asked));
+        if (what != "id") Assert.NotEqual(held.Window.Address, held.Pages.Window.Address);
+        Assert.StartsWith("SimBrief is filled in. Press Generate it in SimBrief", (await held.Ask()).Line);
+    }
+
+    [Theory]
+    [InlineData("picked")]
+    [InlineData("skipped")]
+    [InlineData("cancelled")]
+    [InlineData("browser")]
+    [InlineData("no id")]
+    public async Task A_yes_nobody_waits_for_any_more_presses_nothing(string what)
+    {
+        await using var held = await Held.Start();
+        await held.AtThePlugin();
+        switch (what)
         {
-            Assert.True(i < 200, "the plugin was never asked");
-            pages.Clock.Advance(PlanWindow.Every);
-            await Task.WhenAny(host.HandOver.LookAsync(), there.Task).WaitAsync(TimeSpan.FromSeconds(30));
+            case "picked":
+                held.Host.Opener.PlanMade(held.Host.HandOver.Making!);
+                await held.Host.Ok($"/api/flights/{held.Id}/plan/read", new { reason = "made" });
+                await held.Host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != System.Text.Json.JsonValueKind.Null);
+                break;
+            case "skipped": await held.Host.Worker.SkipAskAsync(held.Id, AskId.MakePlan); break;
+            case "cancelled": await held.Host.Worker.CancelAsync(held.Id); break;
+            case "browser": await held.Host.Setup("simbrief/browser", new { on = true }); break;
+            default: await held.Host.Setup("simbrief/skip", new { }); break;
         }
-        Assert.Equal(CommandResult.Ok, (await host.Worker.SkipAskAsync(id, AskId.MakePlan).WaitAsync(TimeSpan.FromSeconds(5))).Result);
-        Assert.True(window.Closed);
-        wait.SetResult();
-        await host.HandOver.LookAsync();
-        Assert.Equal((0, 1), (window.Clicks, plugin.Asked));
+        Assert.True(held.Window.Closed);
+        await held.LetGo();
+        Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
+        // Nothing was pressed, so nothing says so.
+        if (what == "browser") Assert.StartsWith("SimBrief is open in your browser", (await held.Ask()).Line);
+    }
+
+    [Fact]
+    public async Task A_yes_whose_flight_stays_as_it_was_goes_out_once()
+    {
+        await using var held = await Held.Start();
+        await held.AtThePlugin();
+        await held.Host.Worker.ClearMessagesAsync(held.Id);
+        await held.Host.Command((_, _) => true);
+        await held.LetGo();
+        // What changes after the press is not taken back: it is out.
+        await held.Change("time");
+        await held.Looks(20);
+        Assert.Equal((1, 1, false), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
+        Assert.StartsWith("wayPoint pressed Generate Flight and waits", (await held.Ask()).Line);
+    }
+
+    /// <summary>Changed before the yes: the form's values are old, and the yes is not given. Nothing was allowed, so the next window makes the press.</summary>
+    [Theory]
+    [InlineData("to")]
+    [InlineData("callsign")]
+    [InlineData("id")]
+    public async Task A_form_filled_in_before_the_change_gets_no_yes_and_the_new_one_does(string what)
+    {
+        await using var held = await Held.Start();
+        if (what == "id") await held.Host.Setup("simbrief", new { value = "example-other", from = "connections" });
+        else await held.Change(what);
+        await held.Looks(40);
+        Assert.Equal((0, 0, true), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
+        Assert.StartsWith("This flight or your SimBrief ID changed", (await held.Ask()).Line);
+        await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
+        await held.AtThePlugin();
+        await held.LetGo();
+        await held.Looks(20);
+        Assert.Equal((0, 1, 1), (held.Window.Clicks, held.Pages.Window.Clicks, held.Plugin.Asked));
+    }
+
+    /// <summary>The reading is switched off for its faults after the press: the window stays for the pilot, and closed it says the same.</summary>
+    [Fact]
+    public async Task With_the_plugin_off_after_the_press_the_ask_says_that_it_was_pressed_once()
+    {
+        await using var held = await Held.Start();
+        await held.AtThePlugin();
+        await held.LetGo();
+        Assert.Equal(1, held.Window.Clicks);
+        held.Plugin.Reads = _ => throw new InvalidOperationException();
+        await held.Looks(150);
+        Assert.Equal("SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing, then press I've generated it. wayPoint pressed it once for this Dispatch and does not press again.",
+            (await held.Ask()).Line);
+        await held.Host.Setup("simbrief/browser", new { on = true });
+        Assert.True(held.Window.Closed);
+        Assert.StartsWith("The plan may already be in SimBrief: look there first", (await held.Ask()).Line);
+        Assert.Empty(held.Host.Opener.Opened);
+        Assert.Single(held.Pages.Windows);
     }
 
     // Risk 1, X16: the flight's values run as script in the page.

@@ -70,6 +70,7 @@ public sealed class WindowPressTakenBackTests
         public Task<bool> MayPressAsync() => yes.Hold(inner.MayPressAsync());
         public void BriefingSeen() => inner.BriefingSeen();
         public void NoWindow() => inner.NoWindow();
+        public void NoPage() => inner.NoPage();
         public void UseBrowser() => inner.UseBrowser();
     }
 

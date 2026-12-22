@@ -9,6 +9,8 @@ public sealed partial class FlightSession
 {
     /// <summary>The step of the window's job and whose it is. In memory only, and it survives the flight being held anew.</summary>
     private (string FlightId, MakingStep Step)? _making;
+    /// <summary>The flight whose one press was taken back before it went to the page: it is the pilot's from then on.</summary>
+    private string? _pressGivenBack;
 
     /// <summary>
     /// Whether this flight still wants its plan made in the window. The flight id is compared and not the generation:
@@ -32,8 +34,26 @@ public sealed partial class FlightSession
         if (!WindowWanted(id) || _plan is not { } plan || _flight is not { } flight || _planner.Making is not { } making) return null;
         plan.PageOpened();
         var sent = making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe);
-        return new(id, making.AddressOf(sent), sent, plan.Pressed, told, Settings.MakePlan) { On = making };
+        var givenBack = _pressGivenBack == id;
+        return new(id, making.AddressOf(sent), sent, plan.Pressed && !givenBack, told, Settings.MakePlan && !givenBack) { On = making };
     }
+
+    /// <summary>The window's form still holds this flight: everything it was filled in with, judged again.</summary>
+    public bool StillPlans(PlanJob job) =>
+        WindowWanted(job.FlightId) && _plan is { } plan && _flight is { } flight && _planner.Making is { } making && making.Plugin == job.On.Plugin
+        && making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe).SequenceEqual(job.Fields);
+
+    /// <summary>The one press is in the file: made, or allowed and still to go to the page.</summary>
+    public bool PlanPressed(string id) => _plan is { Pressed: true } plan && plan.FlightId == id;
+
+    /// <summary>The press was allowed and is not made: it was taken back before it went to the page. It is not allowed a second time.</summary>
+    public void PressGivenBack(string id)
+    {
+        if (PlanPressed(id)) _pressGivenBack = id;
+    }
+
+    /// <summary>A plan may be there by a press of wayPoint's.</summary>
+    public bool PressMade(string id) => PlanPressed(id) && _pressGivenBack != id;
 
     /// <summary>
     /// The one press of a Start: true only once it is in the file. A save that fails leaves the flight marked as pressed,
@@ -71,5 +91,5 @@ public sealed partial class FlightSession
 
     /// <summary>Whether this flight's window is open, as far as its last step says.</summary>
     public bool WindowUp(string id) =>
-        MakingOf(id) is { At: not (MakingAt.Closed or MakingAt.NoRuntime or MakingAt.NotFound or MakingAt.Reading or MakingAt.Limited) };
+        MakingOf(id) is { At: not (MakingAt.Closed or MakingAt.NoRuntime or MakingAt.NotFound or MakingAt.Reading or MakingAt.Limited or MakingAt.Changed or MakingAt.InBrowser) };
 }

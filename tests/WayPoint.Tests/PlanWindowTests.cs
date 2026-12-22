@@ -196,6 +196,7 @@ public class PlanWindowTests
         }
         public void BriefingSeen() => Briefings++;
         public void NoWindow() => NoWindows++;
+        public void NoPage() => NoWindows++;
         public void UseBrowser() => Browsers++;
     }
 

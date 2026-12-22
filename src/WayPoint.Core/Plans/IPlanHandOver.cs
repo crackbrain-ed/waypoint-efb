@@ -4,7 +4,7 @@ namespace WayPoint.Core.Plans;
 public interface IPlanHandOver
 {
     /// <summary>Makes the plan in a window of wayPoint's own. Returns at once.</summary>
-    void Make(PlanJob job) => job.Told.NoWindow();
+    void Make(PlanJob job) => job.Told.NoPage();
 
     /// <summary>Nobody waits for the plan any more.</summary>
     void Stop() { }
@@ -36,7 +36,10 @@ public interface IPlanJobTold
     /// <summary>The pilot's switch, as it is now: asked again when the press goes to the plugin and to the page.</summary>
     bool SwitchedOn { get; }
     void BriefingSeen();
+    /// <summary>wayPoint's own browser can't run on this PC.</summary>
     void NoWindow();
+    /// <summary>There is no window for this page, for any other reason.</summary>
+    void NoPage();
     /// <summary>The pilot chose their own browser in the window's notice.</summary>
     void UseBrowser() { }
 }
@@ -45,6 +48,10 @@ public interface IPlanJobTold
 public enum MakingAt
 {
     Working, Pressed, Yours, SignedOut, RobotCheck, Differs, Missing, NoButton, PageChanged, NoRuntime, NoAnswer, Closed, NotRecorded, Reading, NotFound, Limited,
+    /// <summary>The flight, or the pilot's id at the planner, is another than the form was filled in for. The window is closed and nothing was pressed.</summary>
+    Changed,
+    /// <summary>No window of wayPoint's for it: the page is in the pilot's browser.</summary>
+    InBrowser,
 }
 
 /// <param name="Shown">What the page showed. It is held in memory only: never logged or stored.</param>

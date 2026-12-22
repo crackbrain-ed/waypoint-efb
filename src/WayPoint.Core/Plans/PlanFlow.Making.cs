@@ -8,6 +8,12 @@ public sealed partial class PlanFlow
     /// <summary>The one press of this Start is used.</summary>
     public bool Pressed { get; private set; }
 
+    /// <summary>That press was taken back before it went to the page: nothing was pressed. Known in the run it was taken back in only.</summary>
+    public bool GivenBack { get; set; }
+
+    /// <summary>The button was pressed, as far as wayPoint can tell: a plan may be there.</summary>
+    private bool PressMade => Pressed && !GivenBack;
+
     /// <summary>Where the window's job stands; null when there is none. Held in memory only.</summary>
     public MakingStep? Making { get; set; }
 
@@ -23,7 +29,7 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>working or stopped; null while there is no job.</summary>
-    private string? MakingWindowState => Making is not { } step ? null : step.Works ? "working" : "stopped";
+    private string? MakingWindowState => Making is not { At: not MakingAt.InBrowser } step ? null : step.Works ? "working" : "stopped";
 
     private string FillWords => $"Fill in {_planner.Planner}";
     private string MakingSignInWords => $"Sign in to {_planner.Planner}";
@@ -32,14 +38,18 @@ public sealed partial class PlanFlow
     private string MakingAgainWords => $"Open {_planner.Planner} again";
 
     /// <summary>No window yet, after a restart or with the switch turned on since Start: with the press unused, it presses.</summary>
-    private bool MakingIdle => Making is null && OpensWindow && !Pressed;
+    private bool MakingIdle => Making is null && OpensWindow && !PressMade;
+
+    /// <summary>The ask is about the pilot's own browser, or nothing is open.</summary>
+    private bool NoPlanWindow => Making is null or { At: MakingAt.InBrowser };
 
     /// <summary>The one filled button, by what it does; null while wayPoint works, and where reading the plan is the thing to do.</summary>
     private string? MakingOpenWords => Making is not { } step ? MakingIdle ? FillWords : null
         : step.Works ? null
         : step.At switch
         {
-            MakingAt.NoRuntime or MakingAt.NotFound => null,
+            MakingAt.NoRuntime or MakingAt.InBrowser or MakingAt.NotFound => null,
+            MakingAt.Changed => FillWords,
             MakingAt.SignedOut => MakingSignInWords,
             MakingAt.RobotCheck => CheckWords,
             MakingAt.Yours => GenerateWords,
@@ -53,10 +63,21 @@ public sealed partial class PlanFlow
         $"wayPoint did not press {_planner.Making?.Button}: {step.Label} is not the same.", $"Check the form, correct it and press {_planner.Making?.Button} there.",
         new("This flight", step.Sent), new($"The {_planner.Planner} form", step.Shown));
 
+    private string FillLine => $"Press {FillWords}: wayPoint fills in its form with this flight.";
+
+    /// <summary>wayPoint pressed and has no window to see what came of it, as after a restart: a plan may be there, so it is looked for first.</summary>
+    private string PressedWords(string line)
+    {
+        if (_read == "checking" && NoPlanWindow) return line;
+        var once = $"wayPoint pressed {_planner.Making?.Button ?? "it"} once for this Dispatch and does not press again";
+        return NotThere && NoPlanWindow ? $"{line} {once}: look in {_planner.Planner} before you make another."
+            : $"The plan may already be in {_planner.Planner}: look there first and make it there if it is missing, then press I've generated it. {once}.";
+    }
+
     private (string Title, string Line) MakingWords(bool open, string title, string line)
     {
-        if (Making is not { } step)
-            return (title, open && MakingIdle ? $"Press {FillWords}: wayPoint fills in its form with this flight." : line);
+        if (open && PressMade && Making is null or { At: MakingAt.InBrowser or MakingAt.NoRuntime }) return (title, PressedWords(line));
+        if (Making is not { } step) return (title, open && MakingIdle ? FillLine : line);
         if (open && step.At is MakingAt.Working or MakingAt.Pressed or MakingAt.Reading) title = "Making your plan";
         var (planner, button) = (_planner.Planner, _planner.Making?.Button);
         line = step.At switch
@@ -76,10 +97,11 @@ public sealed partial class PlanFlow
             MakingAt.Limited => $"{step.Shown} Press {MakingAgainWords} then, or make the plan in your browser and press I've generated it.",
             MakingAt.NotRecorded => $"wayPoint can't save right now, so it did not press. Press Look at the form, then {button} there.",
             MakingAt.Reading => $"{planner} made the plan. wayPoint is reading it. Nothing to press.",
+            MakingAt.Changed => $"This flight or your {planner} ID changed after wayPoint filled in the form, so it did not press {button}. {FillLine}",
             MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",
             _ => line,
         };
-        if (Pressed && step.At is not (MakingAt.Working or MakingAt.Yours or MakingAt.Pressed or MakingAt.Reading or MakingAt.NotRecorded))
+        if (PressMade && step.At is not (MakingAt.Working or MakingAt.Yours or MakingAt.Pressed or MakingAt.Reading or MakingAt.NotRecorded))
             line += " wayPoint pressed it once for this Dispatch and does not press again.";
         return (title, line);
 

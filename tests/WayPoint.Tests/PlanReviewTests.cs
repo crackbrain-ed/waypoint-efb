@@ -409,6 +409,31 @@ public sealed class PlanRaceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_page_without_a_window_opens_in_the_browser_and_after_the_press_only_when_the_pilot_asks()
+    {
+        var held = new Held();
+        var opener = new RecordingUrlOpener(_ => { });
+        await using var w = Wire(handOver: held, opener: opener);
+        var (_, started) = await w.Worker.StartFlightAsync(Offline);
+        held.Job!.Told.NoPage();
+        // The PC's browser is not blamed for it.
+        Assert.StartsWith("SimBrief is open in your browser", (await MakeAsk(w)).Line);
+        Assert.Single(opener.Opened);
+
+        Assert.True(await held.Job.Told.MayPressAsync());
+        held.Job.Told.NoPage();
+        Assert.StartsWith("The plan may already be in SimBrief", (await MakeAsk(w)).Line);
+        held.Job.Told.NoWindow();
+        Assert.StartsWith("The plan may already be in SimBrief", (await MakeAsk(w)).Line);
+        Assert.Single(opener.Opened);
+
+        await w.Worker.OpenPlanPageAsync(started.Flight!.Id);
+        held.Job.Told.NoPage();
+        await w.Worker.Command((_, _) => true);
+        Assert.Equal(2, opener.Opened.Count);
+    }
+
+    [Fact]
     public async Task Without_the_window_Start_opens_SimBrief_in_the_browser_and_Open_SimBrief_again_does_too()
     {
         var opener = new RecordingUrlOpener(_ => { });

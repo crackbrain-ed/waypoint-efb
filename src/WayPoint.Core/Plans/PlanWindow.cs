@@ -67,7 +67,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         if (place(job) is not { } to)
         {
             Stop();
-            job.Told.NoWindow();
+            job.Told.NoPage();
             return;
         }
         var start = to.Start;
