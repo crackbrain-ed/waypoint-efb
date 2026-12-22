@@ -64,7 +64,7 @@ test('Settings names what belongs to the PC and offers none of it', async () => 
   assert.deepEqual(lines, {
     Appearance: ['Add your own pictures'],
     Window: ['Keep wayPoint on top', 'Keep the PC awake during a flight'],
-    'Phone and tablet': ['Open wayPoint on my phone or tablet', 'PIN, and when wayPoint locks'],
+    'Phone and tablet': ['Open wayPoint on my phone or tablet', 'PIN, and when wayPoint locks', "In the sim's tablet"],
     Logbook: ['Backups of your logbook'],
     Reset: ['Reset wayPoint'],
     About: ['Updates of wayPoint'],

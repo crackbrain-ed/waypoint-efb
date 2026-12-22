@@ -11,6 +11,9 @@ const isField = (el: Element | null): el is HTMLInputElement => !!el?.closest
  */
 export function tellFields(win: Window & typeof globalThis) {
   if (win.parent === win) return;
+  // First of all, before any field is drawn: a page loaded anew with a field open left the letters held, and its word at pagehide
+  // reaches the frame's owner without a sender, who then doesn't take it.
+  win.parent.postMessage('nofield', '*');
   const doc = win.document;
   let field: HTMLInputElement | null = null, said = false;
   const say = (now: boolean) => {
