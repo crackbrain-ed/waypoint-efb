@@ -9,21 +9,16 @@ namespace WayPoint.Tests;
 
 /// <summary>
 /// The real closer against a small program of our own, and nothing else. It acts on every process of that name and
-/// path, so these run one at a time, in this one class, and none starts while such a process exists.
+/// path: the name is this run's own, these run one at a time, and none starts while such a process exists.
 /// </summary>
 [Collection(WindowsProgramTests.Name)]
 public sealed class WindowsToolCloserTests : IDisposable
 {
-    private const string Name = "WayPoint.TestWindow";
-    private static readonly string Exe = Path.Combine(AppContext.BaseDirectory, Name + ".exe");
+    private static readonly string Name = OwnTestWindow.Name;
+    private static readonly string Exe = OwnTestWindow.Exe;
     private readonly List<Process> _started = [];
 
-    public WindowsToolCloserTests()
-    {
-        var others = Process.GetProcessesByName(Name);
-        foreach (var other in others) other.Dispose();
-        Assert.True(others.Length == 0, "A test window from elsewhere is running; the closer must not be called.");
-    }
+    public WindowsToolCloserTests() => OwnTestWindow.NoneOpen();
 
     public void Dispose()
     {
@@ -36,9 +31,9 @@ public sealed class WindowsToolCloserTests : IDisposable
         }
     }
 
-    private async Task<Process> Start(string mode)
+    private async Task<Process> Start(string mode, string? exe = null)
     {
-        var process = Process.Start(new ProcessStartInfo(Exe, mode) { RedirectStandardOutput = true, UseShellExecute = false })!;
+        var process = Process.Start(new ProcessStartInfo(exe ?? Exe, mode) { RedirectStandardOutput = true, UseShellExecute = false })!;
         _started.Add(process);
         Assert.Equal("ready", await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20)));
         return process;
@@ -167,6 +162,31 @@ public sealed class WindowsToolCloserTests : IDisposable
         Assert.True(ours.HasExited);
         Assert.False(theirs.HasExited);
         Assert.False(watch.Alive(run));
+    }
+
+    [Fact]
+    public async Task The_window_of_another_run_is_not_seen_and_stays_open()
+    {
+        // The same program under another run's name, in the same folder.
+        var exe = Path.Combine(AppContext.BaseDirectory, OwnTestWindow.NewName() + ".exe");
+        using var held = OwnTestWindow.Copy(exe);
+        try
+        {
+            var theirs = await Start("normal", exe);
+            var posts = 0;
+            var closer = Closer(TimeSpan.FromSeconds(10), Counting(() => posts++));
+            Assert.Equal(new ToolClosed(CloseResult.NotRunning), await Ask(closer));
+            Assert.Equal(0, posts);
+            var ours = await Start("normal");
+            Assert.Equal(new ToolClosed(CloseResult.Closed), await Ask(closer));
+            Assert.Equal((1, true, false), (posts, ours.HasExited, theirs.HasExited));
+        }
+        finally
+        {
+            // Ended here, not only in Dispose, so that the copy can go.
+            foreach (var process in _started.Where(p => !p.HasExited)) { process.Kill(); process.WaitForExit(5000); }
+            OwnTestWindow.Remove(exe, held);
+        }
     }
 
     [Fact]
