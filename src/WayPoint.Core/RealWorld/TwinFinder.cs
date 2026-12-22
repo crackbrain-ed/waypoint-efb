@@ -45,7 +45,7 @@ public sealed class TwinFinder(RealWorldCalls calls, IRealStore store, TimeProvi
                 case RealRead<IReadOnlyList<RealFlightSummary>>.Got got when TwinMatch.Closest(got.Value, ask.PlannedOff) is { } twin:
                     var record = Record(ask, "fr24", "found", null) with
                     {
-                        Number = twin.Flight ?? twin.Callsign, Type = twin.Type, Day = DateOnly.FromDateTime(twin.TakeOff!.Value.UtcDateTime),
+                        LookedAt = got.ReceivedAt, Number = twin.Flight ?? twin.Callsign, Type = twin.Type, Day = DateOnly.FromDateTime(twin.TakeOff!.Value.UtcDateTime),
                     };
                     return await Save(ask, record, null, new Raw("light", "fr24", JsonSerializer.Serialize(twin), twin.TakeOff, got.ReceivedAt));
             }

@@ -94,8 +94,7 @@ public static class StoreCopy
     }
 
     /// <summary>
-    /// The real-world rows may be kept for 30 days only, and nobody opens a backup to clear it later. Of a Flightradar24 twin
-    /// the number, type and day go too: they are its answer. The outcome, the pilot's own route and the comparison stay.
+    /// The real-world rows and what a twin holds of Flightradar24's answer, whatever their age: the rule of <see cref="RealAnswers"/>.
     /// </summary>
     private static void DropRaw(SqliteConnection copy, Func<bool>? stop)
     {
@@ -104,12 +103,12 @@ public static class StoreCopy
         using var command = copy.CreateCommand();
         // The copy is thrown away if this fails, so it needs no journal, which would hold the rows. VACUUM after it: the
         // rows the flight file itself dropped earlier may still stand in its free space, and came along with the pages.
-        command.CommandText = """
+        command.CommandText = $"""
             PRAGMA journal_mode = OFF;
             PRAGMA secure_delete = ON;
             DELETE FROM real_world;
-            DELETE FROM real_twins WHERE NOT json_valid(body);
-            UPDATE real_twins SET body = json_set(body, '$.Number', NULL, '$.Type', NULL, '$.Day', NULL) WHERE json_extract(body, '$.Source') = 'fr24';
+            {RealAnswers.DropBrokenTwins};
+            {RealAnswers.ClearTwins};
             VACUUM;
             """;
         command.CommandTimeout = 0;
