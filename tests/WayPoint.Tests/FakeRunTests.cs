@@ -98,8 +98,8 @@ public class FakeRunTests
     [Fact]
     public async Task Example_flight_with_the_fixture_plan_from_Start_to_Done()
     {
-        // Slow enough that Prepare, with the plan seen in the aircraft, lasts over two seconds on a busy PC.
-        var source = new GatedSource(40);
+        // It stands at 10:01:50 until the test has seen the plan in the aircraft: that is told until the first engine runs, at 10:02:00.
+        var source = new GatedSource(40, stands: [110]);
         await using var host = await Host.Start(source);
         await host.SetUp();
         Assert.Equal(["FirstRunProof"], host.Reasons());
@@ -124,7 +124,7 @@ public class FakeRunTests
         // The replay loads the flight at once, which discards and re-holds it: the plan and the asks must stay.
         source.Release();
         // At 40x the replay is out of Prepare between two 5 s polls, so the test polls as it goes.
-        state = await host.Until(s =>
+        state = await host.SeenBeforeGoingOn(source, "the aircraft at the origin and the plan current in it", s =>
         {
             host.PollLocal().GetAwaiter().GetResult();
             return s.GetProperty("flight").Ask("loadAtOrigin") == "seen"

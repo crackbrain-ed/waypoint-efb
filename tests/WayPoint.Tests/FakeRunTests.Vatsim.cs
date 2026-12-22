@@ -311,7 +311,9 @@ public sealed class VatsimHostRunTests
     {
         // The replay and the worker's rounds on one quick clock: as many seconds of the flight between two rounds as in the program at 60x.
         var clock = new QuickClock();
-        var source = new GatedSource(60, real: clock);
+        // It stands twice until the test has seen what the rounds are to find: the filing, made at 10:00:40 and no longer read for once the
+        // first engine runs at 10:02:00, and the ask to disconnect, raised 10 min after parking while VATSIM still has the pilot, until 11:00:00.
+        var source = new GatedSource(60, real: clock, stands: [110, 3590]);
         await using var host = await Host.Start(source, rounds: clock);
         await VatsimRouteTests.SetUp(host);
         var id = (await host.Ok("/api/flights", new { scenario = "simbriefVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" }))
@@ -319,14 +321,20 @@ public sealed class VatsimHostRunTests
         await host.Until(Calls.ReadIdle);
         await host.PlanMade(id);
         await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
+        // The replay loads its flight 2 s in, which gives up a read still under way: the plan has to be there before.
+        await host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null);
         source.Release();
 
-        await host.Until(s => s.GetProperty("flight").Ask("submitFiling") == "seen");
+        await host.SeenBeforeGoingOn(source, "the filing", s => s.GetProperty("flight").Ask("submitFiling") == "seen");
+        await host.SeenBeforeGoingOn(source, "the ask to disconnect", s => s.GetProperty("flight").Ask("disconnect") != "none", 150);
         await host.Until(s => s.GetProperty("flight").Ask("disconnect") == "seen", 150);
         await host.Ok($"/api/flights/{id}/done");
         await QuickClock.Passes(0.5);
-        var reads = host.Vatsim.Reads.Count;
+        var (reads, from) = (host.Vatsim.Reads.Count, source.Clock.GetUtcNow());
         await QuickClock.Passes(2.5);
+        // However few rounds of the worker's own a busy PC let through: a read is due by now, and one more round makes none.
+        Assert.True(source.Clock.GetUtcNow() - from >= VatsimPace.Round, "no read was due yet");
+        await host.PollNetwork();
         Assert.Equal(reads, host.Vatsim.Reads.Count);
     }
 }
