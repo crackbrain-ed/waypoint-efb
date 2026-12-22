@@ -68,7 +68,9 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 /* A bar at work slides without end; still, it is the whole bar, half as strong. */
 .ol-a-run { opacity: 0.5; }
 
-/* For a finger: the network badge and what an ask copies as on a phone, and more room around the airport to pick, a word in a sentence. */
+/* --- For a finger. The look check gives everything from here on to today's page too, so nothing here may need converting to work there. --- */
+
+/* The network badge and what an ask copies as on a phone, and more room around the airport to pick, a word in a sentence. */
 .ol-net { min-height: var(--hit-min); }
 .ol-ask__copy button { min-height: var(--hit-min); align-items: center; }
 .fx-go__sub button { position: relative; }
