@@ -5,6 +5,8 @@ import { DOWNLOAD, updateWords } from '../update.ts';
 import { ReportContext } from '../useReport.ts';
 import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
+import { PcLink } from './OnThePc.tsx';
+import { PcRow } from './PcOnly.tsx';
 import { wordsOf } from './PinFields.tsx';
 import { Reading } from './Reading.tsx';
 import { tooEarly, useWait, type Wait } from '../wait.ts';
@@ -16,6 +18,12 @@ const links: [string, string][] = [
   ['Licences of what wayPoint ships', `${REPO}/blob/main/THIRD-PARTY-NOTICES.md`],
   ['The wayPoint page', 'https://crackbrain-ed.github.io/waypoint-efb/'],
 ];
+
+/** The same as presses in the tablet, by the program's names. The ones the note has inside its words are among them. */
+const pages: [string, string][] = __TABLET__ ? [
+  ['about-code', links[0][0]], ['about-releases', links[1][0]], ['about-licences', links[2][0]], ['about-page', links[3][0]],
+  ['about-vatspy', 'VATSpy Data Project'], ['about-tracon', 'SimAware TRACON Project'], ['about-cc', 'CC BY-SA 4.0'],
+] : [];
 
 /** The update line: whether a newer wayPoint is out, how to get it, and Check now. */
 function UpdateRow({ update, flying, onDevice, press }: { update: UpdateView; flying: boolean; onDevice: boolean; press: (what: UpdatePress) => Promise<unknown> }) {
@@ -79,17 +87,20 @@ export function AboutCard({ update, flying = false, onDevice = false, press = po
           <p className="wp-about__version">Version <span className="fx-mono">{VERSION}</span> · build {BUILD} · MIT licence</p>
         </div>
       </div>
-      {update && <UpdateRow update={update} flying={flying} onDevice={onDevice} press={press} />}
+      {__TABLET__ ? <PcRow icon="refresh" title="Updates of wayPoint" /> : update && <UpdateRow update={update} flying={flying} onDevice={onDevice} press={press} />}
       <div className="wp-about__update">
         <button type="button" className="wp-button wp-button--sm" onClick={() => open('problem')}>Report a problem</button>
         <button type="button" className="wp-button wp-button--sm" onClick={() => open('idea')}>Suggest an improvement</button>
       </div>
       <ul className="wp-about__links">
-        {links.map(([words, url]) => (
+        {__TABLET__ ? pages.map(([name, words]) => (
+          <li key={name}><PcLink page={[name]}><Icon name="external" />{words}</PcLink></li>
+        )) : links.map(([words, url]) => (
           <li key={url}><a href={url} target="_blank" rel="noreferrer"><Icon name="external" />{words}</a></li>
         ))}
       </ul>
-      <p className="wp-about__note">For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the <a href="https://github.com/vatsimnetwork/vatspy-data-project" target="_blank" rel="noreferrer">VATSpy Data Project</a> and the <a href="https://github.com/vatsimnetwork/simaware-tracon-project" target="_blank" rel="noreferrer">SimAware TRACON Project</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
+      {__TABLET__ ? <p className="wp-about__note">For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0.</p>
+      : <p className="wp-about__note">For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the <a href="https://github.com/vatsimnetwork/vatspy-data-project" target="_blank" rel="noreferrer">VATSpy Data Project</a> and the <a href="https://github.com/vatsimnetwork/simaware-tracon-project" target="_blank" rel="noreferrer">SimAware TRACON Project</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>}
     </section>
   );
 }

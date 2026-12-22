@@ -228,11 +228,11 @@ test('a VATSIM ID that is not digits is refused on the page', async () => {
   page.unmount();
 });
 
-test('a scenario without its VATSIM ID is never asked for the ID on Fly: the bar leads to Flows and Dispatch is off', () => {
+test('a scenario without its VATSIM ID is never asked for the ID on Fly: the bar leads to Settings and Dispatch is off', () => {
   const snapshot = load('start-empty');
   Object.assign(snapshot.setup!, { simbrief: 'saved', vatsim: 'skipped', featured: 'simbriefVatsim' });
   const page = render(snapshot);
-  assert.match(page.text('.fx-connect'), /Add your VATSIM ID in Flows, or choose Offline above\./);
+  assert.match(page.text('.fx-connect'), /Add your VATSIM ID in Settings, Plugins, or choose Offline above\./);
   assert.equal(page.button('Dispatch').getAttribute('aria-disabled'), 'true');
   assert.ok(page.button('Connect VATSIM'));
   // No box asks for the ID.

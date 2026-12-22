@@ -46,4 +46,7 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     /// <summary>For <see cref="Capability.InstallRead"/>: the plugin's own program; null when it has none.</summary>
     public ProgramAccess? Program { get; init; }
+
+    /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
+    public AircraftProfile? Profile { get; init; }
 }

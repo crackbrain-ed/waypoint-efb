@@ -31,13 +31,14 @@ const press = async (page: Page, name: string) => {
   await settle();
 };
 
-test('without an ID the card says so and leads to Flows', async () => {
+test('without an ID the card says so and leads to Settings, Plugins', async () => {
   const page = await open({ history: async () => state({ hasId: false }), setup: () => new Promise(() => {}) as never });
   assert.match(seed(page), /It needs your VATSIM ID\./);
   assert.ok(!page.all('button').some((b) => b.textContent === 'See what VATSIM has'));
-  page.click(page.button('Flows'));
+  page.click(page.button('Settings'));
   await settle();
-  assert.equal(page.text('main h1'), 'Flows');
+  assert.equal(page.text('main h1'), 'Settings');
+  assert.equal(page.text('.wp-settings__title'), 'Plugins');
   page.unmount();
 });
 

@@ -85,6 +85,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_corrected_id_leaves_nothing_of_the_other_member_in_the_file_after_a_restart()
     {
+        OnTheProgramsFile();
         var id = Online();
         var other = VatsimId.Parse("9000002")!;
         _setup = _setup with { Vatsim = other };
@@ -122,6 +123,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Only_an_online_flight_reads_and_filings_only_while_awaited()
     {
+        OnTheProgramsFile();
         _session.Start(Offline, At(0));
         Assert.Null(_session.NetworkRequest());
         Assert.Null(Flight(0).Network);
@@ -157,6 +159,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void The_checks_are_stored_once_at_off_blocks_and_outlast_a_restart()
     {
+        OnTheProgramsFile();
         var id = Online();
         Filings(Filed);
         Feed(Pilot());
@@ -192,6 +195,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_flight_load_before_moving_keeps_the_filing_and_drops_what_was_read_of_the_feed()
     {
+        OnTheProgramsFile();
         var id = Online();
         Filings(Filed);
         Feed(Pilot());
@@ -202,8 +206,7 @@ public sealed partial class PlanSessionTests
         _session.ApplyNetwork(stale, new(Filings: new VatsimRead<FilingList>.Got(new([]), At(_t))), At(_t));
 
         _session.Shutdown(At(_t));
-        _store.Dispose();
-        _store = FlightStore.Open(_folder.Db);
+        ReopenFile();
         Assert.Contains(_store.LoadNetwork(id).External, r => r.Kind == "vatsimFiling");
         Assert.Contains(_store.LoadNetwork(id).Asks, a => a.Id == "submitFiling");
     }
@@ -266,6 +269,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_raises_no_connect_ask_for_a_pilot_who_connected_before_it_was_due()
     {
+        OnTheProgramsFile();
         WithVatsim();
         _setup = _setup with { Tools = new Dictionary<string, bool>(_setup.Tools) { ["gsx"] = false, ["any2gsx"] = false } };
         Connect(0);
@@ -418,6 +422,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void An_id_corrected_after_a_restart_drops_the_other_members_filing_at_the_first_answer()
     {
+        OnTheProgramsFile();
         var id = Online();
         var other = VatsimId.Parse("9000002")!;
         _setup = _setup with { Vatsim = other };
@@ -441,6 +446,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void An_id_corrected_while_interrupted_leaves_nothing_of_the_other_member_in_the_file_at_once()
     {
+        OnTheProgramsFile();
         var id = Online();
         var other = VatsimId.Parse("9000002")!;
         _setup = _setup with { Vatsim = other };

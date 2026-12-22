@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, clipboard, close, render, type Page } from './testing/dom.ts';
 import { askQueue } from './asks.ts';
-import { openAccount } from './testing/flows.ts';
+import { field, input, openAccount, type as typeInto } from './testing/flows.ts';
 import { load, loadSetup, vamsysNames } from './testing/snapshots.ts';
 
 after(close);
@@ -98,14 +98,14 @@ test('the airline flight asks for no callsign: the chain books, and nothing asks
   page.unmount();
 });
 
+const SITE = "Your airline's site address";
+
 test('the vAMSYS account saves the airline site from where it is', async () => {
   const page = render(load('start-empty'), { setup: loadSetup('vamsys-connections') });
   await openAccount(page, 'vAMSYS');
-  const row = page.all('.wp-conn').find((r) => r.textContent!.includes('vAMSYS airline site'))!;
-  assert.match(row.querySelector('.wp-conn__value')!.textContent!, /airline\.example/);
-  page.click(page.button('Change vAMSYS airline site'));
-  type(page, '#airline-in', 'https://other.example');
-  page.click(page.all('#airline-edit button').find((b) => b.textContent === 'Save')!);
+  assert.match(input(page, SITE).value, /airline\.example/);
+  typeInto(input(page, SITE), 'https://other.example');
+  page.click(page.button(`Save: ${SITE}`));
   await tick();
   assert.deepEqual(page.setupPosts, [['airline', { value: 'https://other.example' }]]);
   page.unmount();
@@ -238,14 +238,12 @@ test('the vAMSYS account asks for a missing airline site and keeps a refused one
   const view = { ...loadSetup('vamsys-connections'), airline: 'none' as const, airlineSite: null };
   const page = render(load('start-empty'), { setup: view, postSetup: async () => { throw new Error('That is not a site address.'); } });
   await openAccount(page, 'vAMSYS');
-  assert.equal(page.find('#airline-edit').hidden, false);
-  assert.match(page.find('#airline-edit .wp-conn__proof').textContent!, /If you fly for several airlines, wayPoint lists them here once you are signed in\.$/);
-  type(page, '#airline-in', 'nonsense');
-  page.click(page.all('#airline-edit button').find((b) => b.textContent === 'Save')!);
+  assert.match(field(page, SITE).querySelector('.wp-field__help')!.textContent!, /If you fly for several airlines, wayPoint lists them here once you are signed in\.$/);
+  typeInto(input(page, SITE), 'nonsense');
+  page.click(page.button(`Save: ${SITE}`));
   await tick();
-  assert.match(page.text('.wp-banner'), /That is not a site address\./);
-  assert.equal(page.find('#airline-edit').hidden, false);
-  assert.equal(page.find<HTMLInputElement>('#airline-in').value, 'nonsense');
+  assert.match(field(page, SITE).querySelector('.wp-field__error')!.textContent!, /That is not a site address\./);
+  assert.equal(input(page, SITE).value, 'nonsense');
   page.unmount();
 });
 

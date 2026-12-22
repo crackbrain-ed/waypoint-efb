@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The program, the real hidden window and the invented box: the whole way of a jumpseat.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Jumpseat)]
 public sealed class JumpseatWholeWayTests
 {
     [RuntimeTheory]
@@ -22,7 +22,7 @@ public sealed class JumpseatWholeWayTests
     public async Task It_ends_as_it_should_and_presses_only_what_it_may(string mode, string at, int submits)
     {
         using var ui = new UiThread();
-        var folder = new TempFolder();
+        var folder = new TempFolder(browser: true);
         try
         {
             await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
@@ -49,13 +49,6 @@ public sealed class JumpseatWholeWayTests
             if (at == "done") Assert.Equal("XEXA", state.GetProperty("airlineAirport").GetProperty("icao").GetString());
             if (at == "refused") Assert.Equal("You can <b>not</b> jumpseat to XEXA now.", state.GetProperty("jumpseat").GetProperty("says").GetString());
         }
-        finally
-        {
-            for (var i = 0; i < 40; i++)
-            {
-                try { folder.Dispose(); break; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
-            }
-        }
+        finally { folder.Dispose(); }
     }
 }

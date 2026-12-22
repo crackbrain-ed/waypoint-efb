@@ -13,6 +13,6 @@ public static class BuiltIn
         () => new Forecast.ForecastPlugin(), () => new Charts.ChartsPlugin(),
         () => new Gsx.GsxPlugin(), () => new Any2Gsx.Any2GsxPlugin(), () => new ActiveSky.ActiveSkyPlugin(),
         () => new VPilot.VPilotPlugin(), () => new Pegasus.PegasusPlugin(),
-        () => new Aircraft.AircraftPlugin(),
+        .. Aircraft.Profiles.All,
     ];
 }

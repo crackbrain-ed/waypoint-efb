@@ -31,8 +31,12 @@ export function usePageBanners(told: BannerText[], s: Snapshot | null, socketLos
   const backup = useBackupLine(onFlight || socketLost ? undefined : s?.backup);
   const refusals = [stopRefused, leaveRefused, refused].filter((words): words is string => !!words);
   const all: BannerText[] = [...refusals.map((title): BannerText => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' })), ...backup, ...told];
-  return pageBanners(all, s, socketLost, onFlight, keep, leave, appBanner(s, socketLost, app.answer, app.refused), stop);
+  const notice = appBanner(s, socketLost, app.answer, app.refused);
+  return pageBanners(all, s, socketLost, onFlight, keep, leave, __TABLET__ ? leftToPc(notice) : notice, stop);
 }
+
+/** The question about a program that has changed is answered on the PC: the tablet tells it only. */
+const leftToPc = (line: BannerText | null): BannerText | null => line?.second ? { ...line, body: 'An update does that too. Answer on the PC.', action: undefined, second: undefined } : line;
 
 /** For a question's dialog, which leaves the page behind it inert. */
 export function useCountdown(s: Snapshot | null, socketLost: boolean): { countdown: BannerText | null; refused: string | null } {

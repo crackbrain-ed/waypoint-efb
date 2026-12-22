@@ -50,16 +50,28 @@ public sealed partial class SessionWorker
         });
     }
 
-    /// <summary>After each work item: a job whose flight no longer wants it ends, and the briefing's read is kept wanted.</summary>
+    /// <summary>Before a command answers and after each work item: a plan's or a booking's job that is no longer wanted ends. It starts nothing.</summary>
+    private void EndWindows()
+    {
+        try
+        {
+            if (_job is { } job && !_session.WindowWanted(job))
+            {
+                _job = null;
+                _session.DropMaking();
+                _session.HandOver.Stop();
+            }
+            // Generate is the pilot's again: the window stays for them, and a press allowed just before is not made.
+            else if (_job is { } mine && _plans?.Setup.Settings.MakePlan == false && _session.HandOver.TakeBack())
+                _session.Making(mine, new(MakingAt.Yours));
+        }
+        finally { BookingJobs(); }
+    }
+
+    /// <summary>After each work item: jobs no longer wanted end, and the briefing's read is kept wanted.</summary>
     private void Window()
     {
-        if (_job is { } job && !_session.WindowWanted(job))
-        {
-            _job = null;
-            _session.DropMaking();
-            _session.HandOver.Stop();
-        }
-        BookingJobs();
+        EndWindows();
         if (_followUp is { } f && _session.FlightId != f.FlightId) _followUp = null;
         // Never served by a read that began earlier: it goes first, and is made after the one under way.
         if (_followUp is { Reading: false } wanted && !_held.Contains(wanted.Reason)) _held.Insert(0, wanted.Reason);
