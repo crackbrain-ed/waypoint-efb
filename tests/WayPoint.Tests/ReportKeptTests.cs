@@ -221,18 +221,22 @@ public sealed class ReportKeptTests : IDisposable
     [InlineData(false)]
     public void After_a_restart_another_tracker_never_has_the_report(bool both)
     {
-        var id = Fly();
-        Assert.Equal("pegasus", _session.TrackerId);
+        const string Another = Tools.ActiveSky;
         var its = new WayPoint.Plugins.Pegasus.PegasusPlugin().Manifest;
         IPlugin other = Plugins.Whatever.Make(its with
         {
-            Id = "othertracker", Name = "Other Tracker", Routes = [], Settings = [], ReportFile = "other-report.json",
+            Id = Another, Name = "Other Tracker", Routes = [], Settings = [], ReportFile = "other-report.json",
             Program = its.Program! with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") },
         }, _ => null);
-        _setup = _setup with { Tools = new Dictionary<string, bool>(_setup.Tools) { ["othertracker"] = true } };
-        // The other one first: whoever asks for "a" tracker gets it.
-        _plugins = PluginRegistry.Start([() => other, .. WayPoint.Plugins.BuiltIn.All.Where(make => both || make().Manifest.Id != "pegasus")], _ => { });
-        Assert.Equal("othertracker", _plugins.Filling<IFlightTracker>()[0].Plugin.Id);
+        // Under the id of a program that is in the flight's flow, for the flow has no other tracker yet.
+        var rest = WayPoint.Plugins.BuiltIn.All.Where(make => make().Manifest.Id is not Another).ToList();
+        _plugins = PluginRegistry.Start([.. rest, () => other], _ => { });
+        _session = Open(_store);
+        var id = Fly();
+        Assert.Equal("pegasus", _session.TrackerId);
+        // Then the other one first: whoever asks for "a" tracker gets it.
+        _plugins = PluginRegistry.Start([() => other, .. rest.Where(make => both || make().Manifest.Id != "pegasus")], _ => { });
+        Assert.Equal(Another, _plugins.Filling<IFlightTracker>()[0].Plugin.Id);
         Restart();
         SimAgain();
         Assert.Equal(both ? "pegasus" : null, _session.TrackerId);
