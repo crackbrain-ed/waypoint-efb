@@ -518,13 +518,22 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 _hub.Publish(_session.Snapshot(_source.Clock.GetUtcNow()));
             }
             catch (Exception e) { _log?.Invoke($"Session error: {e}"); }
-            // Outside the try above: an early return or a failure must not leave an attempt wanted.
+            // Outside the try above: an early return or a failure must not leave an attempt wanted. A command has done it
+            // already, before it answered; this is for all other work, and for what the steps after the work changed.
             finally
             {
-                EndAttempts();
-                EndPresses();
+                // A throw from here would end the loop, and every later caller would wait for ever.
+                try { EndUnwanted(); }
+                catch (Exception e) { _log?.Invoke($"Session error: {e}"); }
             }
         }
+    }
+
+    /// <summary>What the flight no longer wants is taken back. It may run more than once in one work item.</summary>
+    private void EndUnwanted()
+    {
+        try { EndAttempts(); }
+        finally { EndPresses(); }
     }
 
     /// <summary>The real-world service, set before Start: the lookups and fetches the session asks for run there.</summary>
@@ -769,17 +778,38 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             return (result, s.Snapshot(now));
         });
 
-    /// <summary>Runs on the session's own channel, in order with the sim's signals.</summary>
+    /// <summary>
+    /// Runs on the session's own channel, in order with the sim's signals. What it no longer wants is ended before it
+    /// answers: a pilot who is told "yes" must not see the press come after it.
+    /// </summary>
     public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run)
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var queued = _work.Writer.TryWrite((s, now) =>
         {
-            try { done.SetResult(run(s, now)); }
+            T result;
+            try
+            {
+                try { result = run(s, now); }
+                // Also when it throws: it may have changed the flight before that.
+                finally { EndUnwanted(); }
+            }
             catch (Exception e) { done.SetException(e); throw; }
+            done.SetResult(result);
         });
         if (!queued) done.SetCanceled();
         return done.Task;
+    }
+
+    /// <summary>
+    /// After a saved setting: once this is over, a press the setting takes back has been ended. A setting is saved off the
+    /// channel, so the page would be answered before that.
+    /// </summary>
+    public async Task SettingAppliedAsync()
+    {
+        try { await Command((_, _) => true); }
+        // Stopping: nothing is pressed any more.
+        catch (OperationCanceledException) { }
     }
 
     /// <summary>Stops the source and the reads, then saves. The flight stays unfinished.</summary>
