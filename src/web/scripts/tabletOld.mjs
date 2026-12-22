@@ -7,7 +7,7 @@
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { sleep, startEdge } from './edge.mjs';
-import { chosen, startProgram } from './views.mjs';
+import { chosenInTablet, startProgram } from './views.mjs';
 import { answerOf, cases, inPage, makeOld } from '../tablet/old.mjs';
 
 const args = process.argv.slice(2);
@@ -83,7 +83,7 @@ try {
   await no(oldFirst);
 
   // Every place in today's version and in the tablet's.
-  for (const [name, reach] of chosen(only)) {
+  for (const [name, reach] of chosenInTablet(only)) {
     try {
       const today = await words(program.url, reach);
       const scripts = [await before(old), await before(listen)];

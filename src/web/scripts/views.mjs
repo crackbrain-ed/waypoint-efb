@@ -528,4 +528,7 @@ export const views = [
   // No plan: every figure that is missing says why, in its own tile.
   ['flight-on-stand-no-plan', fed('on-stand.json', '.wp-vital__flag', (s) => ({ ...s, flight: { ...s.flight, figures: { ...s.flight.figures, offBlocksAt: null, takeOffAt: null, fuelUsedKg: null, touchdown: null } } }))],
 ];
+/** The tablet's version has no fields for a report: it is written on the PC. */
+const withFields = ['report-problem-filled', 'report-problem-removed', 'report-problem-long', 'report-after', 'report-by-hand'];
+export const chosenInTablet = (only) => chosen(only).filter(([name]) => !withFields.includes(name));
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

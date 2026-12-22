@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { behaviour, kinds, noFlexGap } from '../tablet/kinds.mjs';
 import { sleep, startEdge } from './edge.mjs';
-import { chosen, startProgram } from './views.mjs';
+import { chosenInTablet, startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -103,7 +103,7 @@ try {
 
   for (const [width, height] of sizes) {
     await page.size(width, height, false);
-    for (const [name, reach] of chosen(only)) {
+    for (const [name, reach] of chosenInTablet(only)) {
       const label = `${name} ${width}x${height}`;
       try {
         const as = async (source, address) => { const script = await before(source); try { return await drawn(address, reach); } finally { await no(script); } };

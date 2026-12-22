@@ -109,7 +109,11 @@ The look check draws small pages for each kind of conversion, then the stages an
 cmd.exe /c "npm run test:tablet-look"
 ```
 
-The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC only: the phone's address answers "not found". Its content policy (`WebServer.cs`) lets it load nothing but wayPoint's own files, with no inline script or style, so markup put in as HTML must hold no `style`. This walks every place, writes down each request and fails on one to another address:
+The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC only: the phone's address answers "not found". Its content policy (`WebServer.cs`) lets it load nothing but wayPoint's own files, with no inline script or style, so markup put in as HTML must hold no `style`.
+
+No foreign page opens in the tablet. What is a link in today's page is a press there (`PcLink`): it sends a name, never an address, to `POST /api/pc/open`, and wayPoint opens the page in the PC's browser. The names and hosts are in `PcLinks.cs`. A route that opens a window on the PC has the mark `OpensWindow` and stands in `src/onThePc.ts`; the tablet then asks first, whoever sends the request. A test compares the two lists.
+
+This walks every place, writes down each request and fails on one to another address, on a link out of the page, and on such a press that doesn't ask:
 
 ```
 cmd.exe /c "npm run test:tablet-hosts"
