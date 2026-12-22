@@ -1587,7 +1587,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     public PegasusHandlingFactsTests()
     {
-        _store = FlightStore.Open(_folder.Db);
+        _store = QuickStore.Open(_folder.Db);
         _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
     }
 

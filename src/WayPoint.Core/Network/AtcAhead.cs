@@ -1,3 +1,4 @@
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plans;
 
 namespace WayPoint.Core.Network;
@@ -14,7 +15,8 @@ public sealed record AtcAheadView(
     string State, string? Why, bool HereKnown, IReadOnlyList<AtcRow> Here, IReadOnlyList<AtcRow> Next, IReadOnlyList<string> NearUnplaced)
 {
     public static AtcAheadView CantTell(string why) => new("cantTell", why, false, [], [], []);
-    public static readonly AtcAheadView Unread = CantTell("VATSIM's data can't be read.");
+    /// <param name="network">Its name.</param>
+    public static AtcAheadView Unread(string network) => CantTell($"{ClientNames.First(network)}'s data can't be read.");
 }
 
 /// <summary>One look at who is online, from where the aircraft is. Pure.</summary>
@@ -26,7 +28,7 @@ public sealed class AtcAhead
     private readonly double? _speedKt;
     private readonly bool _beforeTakeOff;
 
-    public AtcAhead(Sectors sectors, IReadOnlyList<Station> stations, PlanSummary? plan, double? lat, double? lon, double? groundSpeedKt, bool beforeTakeOff)
+    public AtcAhead(IReadOnlyList<Station> stations, PlanSummary? plan, double? lat, double? lon, double? groundSpeedKt, bool beforeTakeOff)
     {
         (_plan, _speedKt, _beforeTakeOff, Stations) = (plan, groundSpeedKt, beforeTakeOff, stations);
         if (lat is not { } y || lon is not { } x)
@@ -38,13 +40,12 @@ public sealed class AtcAhead
         var rest = plan is null ? new CantTellPlace(PlanRoute.NoRoute) : PlanRoute.Remaining(plan, y, x);
         _route = rest as IReadOnlyList<RoutePoint>;
         AtcRow Row(Station s, double? nm) => new(s.Callsign, s.Name, s.Frequency, nm, nm is { } d ? Minutes(d) : null,
-            plan is not null && s.Callsign.StartsWith(plan.Destination.Icao + "_", StringComparison.OrdinalIgnoreCase));
+            plan is not null && plan.Destination.Icao.Equals(s.Prefix, StringComparison.OrdinalIgnoreCase));
         // Centres first: without heights, an approach below counts as here too.
         var here = stations.Where(s => s.Holds(y, x)).OrderBy(s => s.Kind).Select(s => Row(s, null)).ToList();
         var next = stations.Where(s => !s.Holds(y, x)).Select(s => (Station: s, Nm: Entry(s))).Where(e => e.Nm is not null)
             .OrderBy(e => e.Nm).Select(e => Row(e.Station, e.Nm)).ToList();
         var lost = stations.Where(s => s.Kind != StationKind.Tower && s.Outlines.Count == 0).ToList();
-        HashSet<string> around = lost.Count == 0 ? [] : [.. sectors.FirsAt(y, x).Select(id => id[..2])];
         View = new(
             _route is null ? "cantTell" : here.Count + next.Count == 0 ? "none" : "ok",
             (rest as CantTellPlace)?.CantTell switch
@@ -53,7 +54,7 @@ public sealed class AtcAhead
                 PlanRoute.OffRoute => "You are more than 50 nm from the plan route.",
                 var why => why,
             },
-            true, here, next, [.. lost.Where(s => around.Contains(s.Callsign[..2].ToUpperInvariant())).Select(s => s.Callsign)]);
+            true, here, next, [.. lost.Where(s => s.Near.Any(o => o.Holds(y, x))).Select(s => s.Callsign)]);
     }
 
     public AtcAheadView View { get; }

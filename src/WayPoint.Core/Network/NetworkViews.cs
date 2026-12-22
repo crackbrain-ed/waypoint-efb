@@ -33,9 +33,9 @@ public sealed record NetworkView(
     string State, string? Why, DateTimeOffset? ReadAt, string? Callsign, FilingView Filing, ConnectOffer Connect, SquawkView? Squawk,
     AirportNetworkView Departure, AirportNetworkView? Arrival, bool Briefing)
 {
-    /// <summary>VATSIM shows the pilot online now, under the saved ID: their own flight can be opened on VATSIM Radar.</summary>
+    /// <summary>The network shows the pilot online now, under the saved ID, and has a map: their own flight can be opened on it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool CanTrack { get; init; }
 }
 
-public sealed record NetworkAnswer(VatsimRead<NetworkFeed>? Feed = null, VatsimRead<AtisList>? Atis = null, VatsimRead<FilingList>? Filings = null);
+public sealed record NetworkAnswer(NetworkRead<NetworkFeed>? Feed = null, NetworkRead<AtisList>? Atis = null, NetworkRead<FilingList>? Filings = null);

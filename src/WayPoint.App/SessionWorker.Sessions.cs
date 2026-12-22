@@ -10,7 +10,7 @@ public sealed partial class SessionWorker
     /// <summary>The airline host the vAMSYS state belongs to. Used on the session's channel only.</summary>
     private string? _sessionHost;
     /// <summary>The VATSIM ID the myVATSIM state belongs to.</summary>
-    private WayPoint.Core.Setup.VatsimId? _sessionId;
+    private WayPoint.Core.Setup.MemberId? _sessionId;
     private string? _sessionPilot;
     private IReadOnlyList<WayPoint.Core.Plans.RawAirframe> _airframesKept = [];
 

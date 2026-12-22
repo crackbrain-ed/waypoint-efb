@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using WayPoint.Core.Network;
 using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Plugins;
@@ -173,7 +174,7 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
                 return null;
             }
         }
-        return Fail<T>("still busy", $"{plugin.Name} did not answer in time.");
+        return Fail<T>("still busy", $"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
     }
 
     private void Back(Running running)
@@ -200,11 +201,11 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
             if (took > _longest) _longest = took;
             running.GivenUp = true;
         }
-        return Fail<T>("no answer in time", $"{plugin.Name} did not answer in time.");
+        return Fail<T>("no answer in time", $"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
     }
 
     /// <param name="kind">For the log: an exception's type, never its text, which may hold a path or a key.</param>
-    private Answer<T> Fail<T>(string kind, string reason) where T : notnull
+    private Answer<T> Fail<T>(string kind, string reason, OutsideMiss? miss = null) where T : notnull
     {
         string? line = null;
         lock (_gate)
@@ -218,6 +219,6 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
             _logged = kind;
         }
         if (line is not null) log(line);
-        return Answer.CantTell<T>(reason);
+        return miss is null ? Answer.CantTell<T>(reason) : Answer.Missed<T>(reason, miss);
     }
 }

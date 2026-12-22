@@ -467,17 +467,16 @@ public sealed class SignInTests
 }
 
 /// <summary>The looks of the plugins beside the core's own scripts, on the made-up pages, in a real window.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Lists)]
 public sealed class SignInLookTests : IDisposable
 {
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
     private readonly UiThread _ui = new();
 
     public void Dispose()
     {
         _ui.Dispose();
-        try { _folder.Dispose(); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        _folder.Dispose();
     }
 
     /// <summary>A list whose rows name their fields themselves, an empty one with a form's route, and a page with neither.</summary>

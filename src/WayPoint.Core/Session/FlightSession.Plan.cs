@@ -1,4 +1,5 @@
 using WayPoint.Core.Network;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
@@ -68,9 +69,9 @@ public sealed partial class FlightSession
         _plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival);
         if (Tools.Online(start.Scenario))
         {
-            _network = new NetworkFlow(flight.Id);
+            _network = new NetworkFlow(flight.Id, FlightNetwork.Flown(_plugins, start.Scenario));
             // Before the read-back: a later change of the ID is then seen as one, even when the read-back failed.
-            _network.Bind(Settings.Vatsim, false);
+            _network.Bind(Settings.MemberOn(Tools.NetworkOf(start.Scenario)), false);
         }
         // What the file holds is unknown when this fails: nothing is deleted from it for being absent from memory.
         if (!ReadBack(flight)) _rowsUnread = true;

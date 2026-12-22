@@ -102,9 +102,19 @@ internal static class SetupAnswers
         _ => Failure(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
     };
 
-    /// <summary>A switch, and what saves it.</summary>
+    /// <summary>For the settings that can take back a press in Pegasus or in one of wayPoint's windows, or a connect: answered once it is ended.</summary>
+    public static async Task<IResult> Applied(WebServer.WebParts parts, SetupService setup, SetupResult result)
+    {
+        if (result == SetupResult.Ok) await parts.Worker.SettingAppliedAsync();
+        return Told(setup, parts.Apps, result);
+    }
+
+    /// <summary>A switch, and what saves it. Answered once what it takes back has ended.</summary>
     public static Delegate Switch(WebServer.WebParts parts, SetupService setup, Func<bool, string?, Task<SetupResult>> save) => async (HttpRequest request) =>
-        await WebServer.Body<WebServer.WindowBody>(request) is { On: { } on } body ? Told(setup, parts.Apps, await save(on, body.Version)) : BadRequest();
+    {
+        if (await WebServer.Body<WebServer.WindowBody>(request) is not { On: { } on } body) return BadRequest();
+        return await Applied(parts, setup, await save(on, body.Version));
+    };
 
     /// <summary>What was typed, if it is what the plugin with this saved value declares; else an empty text, which today's code refuses in its own words.</summary>
     public static string Checked(PluginRegistry? plugins, string saved, string? typed) => typed is not null && Fits(plugins, saved, typed) ? typed : "";

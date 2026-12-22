@@ -1,6 +1,10 @@
 using System.Net;
+using WayPoint.Core.Events;
 using WayPoint.Core.Network;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
+using WayPoint.Plugins.Vatsim;
+using WayPoint.Tests.Plugins;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -26,8 +30,16 @@ public sealed class VatsimDocumentTests
     }
 
     [Fact]
-    public void A_controllers_facility_is_read_where_the_feed_gives_one() =>
-        Assert.Equal([null, null, null, null, 1], VatsimDocument.Feed(Text("connected"))!.Controllers.Select(c => c.Facility));
+    public void An_observer_and_a_station_without_a_frequency_control_nothing()
+    {
+        var feed = VatsimDocument.Feed("""
+            {"general":{},"pilots":[],"prefiles":[],"controllers":[
+             {"callsign":"XEXA_TWR","frequency":"120.500"},{"callsign":"XEXA_GND","frequency":"121.700","facility":3},
+             {"callsign":"XEXA_CTR","frequency":"128.000","facility":0},{"callsign":"XEXB_CTR","frequency":"199.998","facility":6}]}
+            """)!;
+        Assert.Equal([true, true, false, false], feed.Controllers.Select(c => c.Controls));
+        Assert.Equal([NetworkStationKind.Tower, NetworkStationKind.Ground, NetworkStationKind.Centre, NetworkStationKind.Centre], feed.Controllers.Select(c => c.Kind));
+    }
 
     [Theory]
     [InlineData("none", 0)]
@@ -36,13 +48,13 @@ public sealed class VatsimDocumentTests
     [InlineData("filed-duplicates", 3)]
     [InlineData("filed-older", 1)]
     public void Each_filing_fixture_is_read(string name, int count) =>
-        Assert.Equal(count, VatsimDocument.Filings(Text(name))!.Filings.Count);
+        Assert.Equal(count, VatsimDocument.Filings(Text(name))!.Count);
 
     [Theory]
     [InlineData("atis-both", 2)]
     [InlineData("atis-none", 0)]
     [InlineData("atis-no-plain-runway", 2)]
-    public void Each_atis_fixture_is_read(string name, int count) => Assert.Equal(count, VatsimDocument.Atis(Text(name))!.Stations.Count);
+    public void Each_atis_fixture_is_read(string name, int count) => Assert.Equal(count, VatsimDocument.Atis(Text(name))!.Count);
 
     [Fact]
     public void An_id_may_be_text_and_a_broken_entry_is_dropped_not_the_document()
@@ -52,8 +64,8 @@ public sealed class VatsimDocumentTests
              "controllers":[{"callsign":"XEXA_TWR"}],"prefiles":[{"cid":9000001}]}
             """)!;
         var pilot = Assert.Single(feed.Pilots);
-        Assert.Equal(("9000001", "XAMPLE1", (string?)null), (pilot.Cid, pilot.Callsign, pilot.AssignedTransponder));
-        Assert.Null(pilot.Plan);
+        Assert.Equal(("9000001", "XAMPLE1", (string?)null), (pilot.Cid, pilot.Connection.Callsign, pilot.Connection.AssignedSquawk));
+        Assert.Null(pilot.Connection.Plan);
         Assert.Null(feed.UpdatedAt);
         Assert.Empty(feed.Controllers);
         Assert.Empty(feed.Prefiles);
@@ -63,8 +75,8 @@ public sealed class VatsimDocumentTests
     public void An_atis_list_may_be_wrapped_and_its_lines_are_joined()
     {
         var atis = VatsimDocument.Atis("""{"atis":[{"callsign":"XEXA_ATIS","atis_code":null,"text_atis":["ONE.","TWO."]},{}]}""")!;
-        var station = Assert.Single(atis.Stations);
-        Assert.Equal(("XEXA_ATIS", (string?)null, "ONE. TWO."), (station.Callsign, station.Letter, station.Text));
+        var station = Assert.Single(atis);
+        Assert.Equal(("XEXA_ATIS", (string?)null, "ONE. TWO."), (station.Station, station.Letter, station.Text));
     }
 
     [Theory]
@@ -96,24 +108,25 @@ public sealed class VatsimDocumentTests
     private static Task<HttpResponseMessage> Body(string text, HttpStatusCode code = HttpStatusCode.OK) =>
         Task.FromResult(new HttpResponseMessage(code) { Content = new StringContent(text) });
 
-    private static (HttpVatsimSource Source, Stub Stub) Source(Func<Uri, CancellationToken, Task<HttpResponseMessage>> answer)
+    private static (PluginNetwork Source, Stub Stub) Source(Func<Uri, CancellationToken, Task<HttpResponseMessage>> answer)
     {
         var stub = new Stub(answer);
-        return (new HttpVatsimSource(new HttpClient(stub), "1.2"), stub);
+        return (VatsimPlugged.Over(new HttpClient(stub)), stub);
     }
 
-    private static NoAnswerReason Why<T>(VatsimRead<T> read) => Assert.IsType<VatsimRead<T>.NoAnswer>(read).Why;
+    private static NoAnswerReason Why<T>(NetworkRead<T> read) => Assert.IsType<NetworkRead<T>.NoAnswer>(read).Why;
 
     [Fact]
     public async Task The_addresses_are_vatsims_the_status_is_read_once_and_the_atis_stands_beside_the_feed()
     {
         var (source, stub) = Source((address, _) => Body(address.Host == "status.vatsim.net" ? Status
             : address.AbsolutePath.Contains("atis") || address.Host == "api.vatsim.net" ? "[]" : Text("feed-none")));
-        Assert.Equal(NoAnswerReason.Unreachable, Why(await source.ReadAtisAsync(default)));
-        Assert.IsType<VatsimRead<NetworkFeed>.Got>(await source.ReadFeedAsync(default));
-        Assert.IsType<VatsimRead<NetworkFeed>.Got>(await source.ReadFeedAsync(default));
-        Assert.IsType<VatsimRead<AtisList>.Got>(await source.ReadAtisAsync(default));
-        Assert.IsType<VatsimRead<FilingList>.Got>(await source.ReadFilingsAsync(VatsimId.Parse("9000001")!, default));
+        // Nothing is asked while it is not known where.
+        Assert.Equal(NoAnswerReason.Failed, Why(await source.ReadAtisAsync(default)));
+        Assert.IsType<NetworkRead<NetworkFeed>.Got>(await source.ReadFeedAsync(null, default));
+        Assert.IsType<NetworkRead<NetworkFeed>.Got>(await source.ReadFeedAsync(null, default));
+        Assert.IsType<NetworkRead<AtisList>.Got>(await source.ReadAtisAsync(default));
+        Assert.IsType<NetworkRead<FilingList>.Got>(await source.ReadFilingsAsync(MemberId.Parse("9000001")!, default));
 
         Assert.Equal(
         [
@@ -132,8 +145,8 @@ public sealed class VatsimDocumentTests
     public async Task A_feed_address_elsewhere_is_never_asked_and_discovery_is_tried_again(string status)
     {
         var (source, stub) = Source((_, _) => Body(status));
-        Assert.Equal(NoAnswerReason.BadAnswer, Why(await source.ReadFeedAsync(default)));
-        Assert.Equal(NoAnswerReason.BadAnswer, Why(await source.ReadFeedAsync(default)));
+        Assert.Equal(NoAnswerReason.BadAnswer, Why(await source.ReadFeedAsync(null, default)));
+        Assert.Equal(NoAnswerReason.BadAnswer, Why(await source.ReadFeedAsync(null, default)));
         Assert.All(stub.Asked, a => Assert.Equal("status.vatsim.net", a.Address.Host));
         Assert.Equal(2, stub.Asked.Count);
     }
@@ -141,7 +154,7 @@ public sealed class VatsimDocumentTests
     [Fact]
     public async Task A_refusal_a_redirect_an_oversize_body_a_failure_and_a_silence_are_each_no_answer()
     {
-        var id = VatsimId.Parse("9000001")!;
+        var id = MemberId.Parse("9000001")!;
         Assert.Equal(NoAnswerReason.Refused, Why(await Source((_, _) => Body("", HttpStatusCode.Forbidden)).Source.ReadFilingsAsync(id, default)));
         Assert.Equal(NoAnswerReason.BadAnswer, Why(await Source((_, _) => Body("", HttpStatusCode.Found)).Source.ReadFilingsAsync(id, default)));
         Assert.Equal(NoAnswerReason.BadAnswer, Why(await Source((_, _) =>
@@ -149,19 +162,51 @@ public sealed class VatsimDocumentTests
             var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(new byte[32 * 1024 * 1024 + 1]) };
             return Task.FromResult(response);
         }).Source.ReadFilingsAsync(id, default)));
+        // Only the pilot's past is held to 2 MB.
+        var long3 = "[" + new string(' ', 3 * 1024 * 1024) + "]";
+        Assert.IsType<NetworkRead<FilingList>.Got>(await Source((_, _) => Body(long3)).Source.ReadFilingsAsync(id, default));
+        Assert.Equal(NoAnswerReason.BadAnswer, Why(await Source((_, _) => Body(long3)).Source.ReadHistoryFilingsAsync(id, default)));
         Assert.Equal(NoAnswerReason.Unreachable,
             Why(await Source((_, _) => throw new HttpRequestException("no route to 9000001")).Source.ReadFilingsAsync(id, default)));
 
-        var silent = new HttpVatsimSource(new HttpClient(new Stub(async (_, ct) =>
+        var silent = VatsimPlugged.Over(new HttpClient(new Stub(async (_, ct) =>
         {
             await Task.Delay(Timeout.Infinite, ct);
             throw new InvalidOperationException();
-        })), "1.2") { Timeout = TimeSpan.FromMilliseconds(20) };
+        })), sites: VatsimPlugged.Within(TimeSpan.FromMilliseconds(20)));
         Assert.Equal(NoAnswerReason.Timeout, Why(await silent.ReadFilingsAsync(id, default)));
     }
 
+    /// <summary>Each reader, four times something odd: were it the plugin's fault, it would be off after the third.</summary>
+    [Theory]
+    [InlineData("""{"data":{"v3":["\ud800"]}}""", "")]
+    [InlineData(Status, """{"pilots":[{"cid":"\ud800","callsign":"XAMPLE1"}],"general":{"update_timestamp":7}}""")]
+    [InlineData(Status, """{"pilots":{"a":1e999},"data":[{"id":1,"name":"\ud800"}],"items":[{"id":"\ud800"}],"count":1e999}""")]
+    [InlineData(Status, """[{"id":1e999,"callsign":"\ud800","name":"\ud800","dep":1e999}]""")]
+    [InlineData(Status, """[[1e999],"\ud800",{"id":1,"name":"x","start_time":"9999-99-99","end_time":1e999}]""")]
+    public async Task What_is_odd_in_an_answer_is_no_fault_that_switches_the_network_off(string status, string body)
+    {
+        var id = MemberId.Parse("9000001")!;
+        var odd = true;
+        var source = VatsimPlugged.Over(a => a.Host == "status.vatsim.net" ? odd ? status : Status : odd ? body : a.AbsolutePath.EndsWith("vatsim-data.json") ? Text("feed-none") : "[]");
+        for (var i = 0; i < 4; i++)
+        {
+            NoAnswerReason? Odd<T>(NetworkRead<T> read) => (read as NetworkRead<T>.NoAnswer)?.Why;
+            foreach (var why in new[]
+            {
+                Odd(await source.ReadFeedAsync(id, default)), Odd(await source.ReadFilingsAsync(id, default)), Odd(await source.ReadHistoryFilingsAsync(id, default)),
+                Odd(await source.ReadStatsAsync(id, default)), Odd(await source.ReadHistoryAsync(id, 0, 100, default)), Odd(await source.ReadEventsAsync(default)),
+            }) Assert.True(why is null or NoAnswerReason.BadAnswer, $"{why}");
+        }
+        odd = false;
+        Assert.IsType<NetworkRead<NetworkFeed>.Got>(await source.ReadFeedAsync(id, default));
+        Assert.IsType<NetworkRead<NetworkEventsRead>.Got>(await source.ReadEventsAsync(default));
+        Assert.IsType<NetworkRead<FilingList>.Got>(await source.ReadFilingsAsync(id, default));
+        Assert.Null(VatsimDocument.Stats("""{"pilot":1e999}""") is { Hours: { } hours } && double.IsFinite(hours) ? "a number" : null);
+    }
+
     [Fact]
-    public void The_id_prints_masked() => Assert.DoesNotContain("9000001", $"{VatsimId.Parse("9000001")}");
+    public void The_id_prints_masked() => Assert.DoesNotContain("9000001", $"{MemberId.Parse("9000001")}");
 
     [Fact]
     public void A_history_page_takes_items_or_the_first_list_and_counts_every_row()
@@ -170,7 +215,7 @@ public sealed class VatsimDocumentTests
         var page = VatsimDocument.HistoryPage(json)!;
         var at = new DateTimeOffset(2026, 1, 2, 18, 0, 0, TimeSpan.Zero);
         Assert.Equal((2, (int?)9, json.Length), (page.Rows, page.Total, page.Size));
-        Assert.Equal(new HistoryEntry("7", "XAMPLE1", at, at.AddMinutes(90)), Assert.Single(page.Entries));
+        Assert.Equal(new NetworkFlight("7", "XAMPLE1", at, at.AddMinutes(90)), Assert.Single(page.Flights));
         Assert.Equal((0, (int?)null), (VatsimDocument.HistoryPage("""{"results":[]}""")!.Rows, VatsimDocument.HistoryPage("[]")!.Total));
         Assert.Null(VatsimDocument.HistoryPage("""{"history":{}}"""));
         Assert.Null(VatsimDocument.HistoryPage("<html>"));
@@ -180,10 +225,10 @@ public sealed class VatsimDocumentTests
     public void History_filings_keep_their_connection_and_stats_the_pilots_hours()
     {
         var filings = VatsimDocument.HistoryFilings("""[{"connection_id":7,"callsign":"XAMPLE1","dep":"XEXA","arr":"XEXB","filed":"2026-01-02T17:40:00"}]""")!;
-        Assert.Equal(new HistoryFiling("7", "XAMPLE1", "XEXA", "XEXB", new DateTimeOffset(2026, 1, 2, 17, 40, 0, TimeSpan.Zero)),
+        Assert.Equal(new PastFiling("7", "XAMPLE1", "XEXA", "XEXB", new DateTimeOffset(2026, 1, 2, 17, 40, 0, TimeSpan.Zero)),
             Assert.Single(filings.Filings));
-        Assert.Equal(230.5, VatsimDocument.Stats("""{"pilot":230.5,"atc":4}""")!.PilotHours);
-        Assert.Null(VatsimDocument.Stats("""{"atc":4}""")!.PilotHours);
+        Assert.Equal(230.5, VatsimDocument.Stats("""{"pilot":230.5,"atc":4}""")!.Hours);
+        Assert.Null(VatsimDocument.Stats("""{"atc":4}""")!.Hours);
         Assert.Null(VatsimDocument.Stats("[]"));
     }
 }

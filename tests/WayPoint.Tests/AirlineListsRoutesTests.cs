@@ -14,7 +14,7 @@ public sealed class AirlineListsRoutesTests
     private static async Task<(Host Host, ScriptedPages Pages)> WithAirline()
     {
         var pages = new ScriptedPages();
-        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
+        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, windows: pages.Clock);
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
         await pages.ForgetChecks(host);
@@ -72,15 +72,9 @@ public sealed class AirlineListsRoutesTests
         cards = Array.Empty<object>(), lines = new[] { "Events" },
     };
 
-    private static async Task Until(Func<Task<bool>> seen)
-    {
-        for (var i = 0; i < 300; i++)
-        {
-            if (await seen()) return;
-            await Task.Delay(100);
-        }
-        Assert.Fail("It did not come in 30 seconds.");
-    }
+    /// <summary>The windows look only in here. A rule that ends by itself after a minute has not ended when this gives up.</summary>
+    private static async Task Until(ScriptedPages pages, Func<Task<bool>> seen) =>
+        Assert.True(await pages.Clock.Until(seen, 30), "It did not come in 30 seconds.");
 
     private static async Task<string> EventsAre(Host host) =>
         (await host.Http.GetFromJsonAsync<JsonElement>("/api/events")).GetProperty("airline").GetProperty("at").GetString()!;
@@ -105,7 +99,7 @@ public sealed class AirlineListsRoutesTests
         var flights = pages.Window;
         // Opened while the flights are read, and looked at again once they wait in a window that nobody sees.
         Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host, again: false));
-        await Until(async () => await EventsAre(host) == "signedOut");
+        await Until(pages, async () => await EventsAre(host) == "signedOut");
         Assert.Equal((HttpStatusCode.Accepted, "signedOut"), await Press(host));
         Assert.Equal((0, false), (flights.Fronts, flights.Closed));
         Assert.Empty(EventWindows(pages));
@@ -113,7 +107,7 @@ public sealed class AirlineListsRoutesTests
         await host.Ok("/api/sessions/vamsys/sign-in");
         Assert.Equal(1, flights.Fronts);
         signedOut = false;
-        await Until(async () => await EventsAre(host) == "ready");
+        await Until(pages, async () => await EventsAre(host) == "ready");
         Assert.Single(EventWindows(pages));
         Assert.Equal(2, pages.Windows.Count);
     }
@@ -126,7 +120,7 @@ public sealed class AirlineListsRoutesTests
         pages.Says = a => Page(a, false, robot: true);
         await Read(host);
         await Press(host, again: false);
-        await Until(async () => await EventsAre(host) == "robotCheck");
+        await Until(pages, async () => await EventsAre(host) == "robotCheck");
         Assert.Equal((HttpStatusCode.Accepted, "robotCheck"), await Press(host));
         await host.Post("/api/airline/show", new { });
         Assert.Equal((1, false), (pages.Window.Fronts, pages.Window.Closed));
@@ -141,7 +135,7 @@ public sealed class AirlineListsRoutesTests
         await Read(host);
         var shown = pages.Window;
         await Press(host, again: false);
-        await Until(async () => await EventsAre(host) == "unreadable");
+        await Until(pages, async () => await EventsAre(host) == "unreadable");
         Assert.Equal("window-open", (await Refused(host)).Item2);
         Assert.Equal((1, false), (shown.Fronts, shown.Closed));
         shown.Request.Hidden!();
@@ -158,24 +152,24 @@ public sealed class AirlineListsRoutesTests
         pages.Says = Page;
         await Read(host);
         // By itself, with no panel open.
-        await Until(() => Task.FromResult(EventWindows(pages).Count == 1));
-        await Until(async () => await EventsAre(host) == "ready");
+        await Until(pages, () => Task.FromResult(EventWindows(pages).Count == 1));
+        await Until(pages, async () => await EventsAre(host) == "ready");
         // Held: read with the flights once more, they are not read again. The panel opened meanwhile says what is held.
         await ReadAgain(host);
         Assert.Equal((HttpStatusCode.Accepted, "ready"), await Press(host, again: false));
-        await Until(() => Task.FromResult(pages.Windows.All(w => w.Closed)));
+        await Until(pages, () => Task.FromResult(pages.Windows.All(w => w.Closed)));
         await host.Command((_, _) => true);
         Assert.Single(EventWindows(pages));
         // Pressed while the flights are read: they are, after them.
         await ReadAgain(host);
         Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
-        await Until(() => Task.FromResult(EventWindows(pages).Count == 2));
+        await Until(pages, () => Task.FromResult(EventWindows(pages).Count == 2));
         Assert.Single(pages.Windows, w => !w.Closed);
         // A press cut short by the flights is kept.
         await ReadAgain(host);
         Assert.True(EventWindows(pages)[1].Closed);
-        await Until(() => Task.FromResult(EventWindows(pages).Count == 3));
-        await Until(async () => await EventsAre(host) == "ready");
+        await Until(pages, () => Task.FromResult(EventWindows(pages).Count == 3));
+        await Until(pages, async () => await EventsAre(host) == "ready");
     }
 
     [Theory]
@@ -205,14 +199,14 @@ public sealed class AirlineListsRoutesTests
         var signedOut = true;
         pages.Says = a => Page(a, signedOut);
         await Press(host);
-        await Until(async () => await EventsAre(host) == "signedOut");
+        await Until(pages, async () => await EventsAre(host) == "signedOut");
         Assert.Equal("too-early", (await Refused(host)).Item2);
         await host.Ok("/api/sessions/vamsys/sign-in");
         signedOut = false;
         var signIn = pages.Window;
         Assert.Equal("window-open", (await Press(host, again: false)).Item2);
         (signIn.Says, signIn.Routes) = (null, "XEXA");
-        await Until(async () => await Press(host, again: false) == (HttpStatusCode.Accepted, "reading"));
+        await Until(pages, async () => await Press(host, again: false) == (HttpStatusCode.Accepted, "reading"));
         Assert.Equal(2, EventWindows(pages).Count);
     }
 
@@ -270,7 +264,7 @@ public sealed class AirlineListsRoutesTests
         // The airline's choice, in the window of the flights.
         await host.Post("/api/airline/choose", new { });
         Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
-        await Until(async () => await EventsAre(host) == "chooseAirline");
+        await Until(pages, async () => await EventsAre(host) == "chooseAirline");
         Assert.Equal((HttpStatusCode.Accepted, "chooseAirline"), await Press(host));
         Assert.False(pages.Window.Closed);
         await host.Ok("/api/airline/open");
@@ -285,7 +279,7 @@ public sealed class AirlineListsRoutesTests
     {
         var (host, pages) = await WithAirline();
         await using var _ = host;
-        pages.Limit = new(OutsideWhy.Count, DateTimeOffset.UtcNow.AddHours(1), TimeSpan.FromHours(1), "Invented limit.");
+        pages.Limit = new(OutsideWhy.Count, pages.Clock.GetUtcNow().AddHours(1), TimeSpan.FromHours(1), "Invented limit.");
         Assert.Equal((HttpStatusCode.Conflict, "too-early", "Invented limit."), await Refused(host));
         var limited = (await host.Http.GetFromJsonAsync<JsonElement>("/api/events")).GetProperty("airline");
         Assert.Equal("Invented limit.", limited.GetProperty("limit").GetString());
@@ -307,20 +301,20 @@ public sealed class AirlineListsRoutesTests
         Assert.Single(EventWindows(others));
     }
 
-    private sealed class CountedEvents(OutsideCalls calls) : IVatsimEventsSource
+    private sealed class CountedEvents(OutsideCalls calls) : INetworkEventsSource
     {
         public int Asked;
         public bool Silent;
         /// <summary>The site takes until then to answer.</summary>
         public Task Slow = Task.CompletedTask;
 
-        public async Task<VatsimRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
+        public async Task<NetworkRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
         {
-            if (calls.Take(OutsideSite.VatsimEvents).No) return new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
+            if (calls.Take(OutsideSite.VatsimEvents).No) return new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
             Asked++;
             await Slow.WaitAsync(ct);
-            return Silent ? new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
-                : new VatsimRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow);
+            return Silent ? new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
+                : new NetworkRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow);
         }
     }
 
@@ -329,11 +323,12 @@ public sealed class AirlineListsRoutesTests
     {
         var calls = new OutsideCalls(null, new ManualClock(), _ => { }, OutsideLimits.Sites);
         var answer = new TaskCompletionSource();
+        var pages = new ScriptedPages();
         var source = new CountedEvents(calls) { Slow = answer.Task };
-        await using var host = await Host.Start(new PumpedSource(), pages: new ScriptedPages(), events: source, outside: calls);
+        await using var host = await Host.Start(new PumpedSource(), pages: pages, events: source, outside: calls);
         using var page = new CancellationTokenSource();
         var first = host.Http.GetAsync("/api/events", page.Token);
-        await Until(() => Task.FromResult(source.Asked == 1));
+        await Until(pages, () => Task.FromResult(source.Asked == 1));
         page.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
         // The program learns that the page is gone.

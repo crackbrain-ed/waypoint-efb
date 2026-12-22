@@ -73,11 +73,11 @@ public sealed class AwayRuleTests
     {
         var w = new Watched(restarted: true);
         w.Look(null, null, placed: false);
-        w.Look(null, AtcAheadView.Unread, FlightStage.Descent, placed: false);
+        w.Look(null, AtcAheadView.Unread("VATSIM"), FlightStage.Descent, placed: false);
         w.Look(8, Atc(here: true), FlightStage.Descent);
         Assert.Empty(w.Titles);
         var later = new Watched(restarted: true);
-        later.Look(null, AtcAheadView.Unread, placed: false);
+        later.Look(null, AtcAheadView.Unread("VATSIM"), placed: false);
         later.Look(20, Atc());
         later.Look(9, Atc(here: true));
         Assert.Equal(2, later.Titles.Length);
@@ -87,7 +87,7 @@ public sealed class AwayRuleTests
     public void Who_comes_to_light_after_a_press_without_data_is_told()
     {
         var w = new Watched(restarted: false);
-        w.Look(30, AtcAheadView.Unread);
+        w.Look(30, AtcAheadView.Unread("VATSIM"));
         w.Look(30, Atc(here: true));
         Assert.Equal(["ATC is online where you are"], w.Titles);
     }
@@ -101,7 +101,7 @@ public sealed class AwayRuleTests
         w.Look(3, Next(7));
         Assert.Contains("ATC ahead in 7 min", w.Titles);
         // Not read is not gone.
-        w.Look(3, AtcAheadView.Unread);
+        w.Look(3, AtcAheadView.Unread("VATSIM"));
         Assert.Equal(2, w.Titles.Length);
         w.Look(3, Atc());
         Assert.Single(w.Titles);

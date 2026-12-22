@@ -225,6 +225,16 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         };
     }
 
+    /// <summary>The pilot switched it off while a connect was out: nobody hears any more what comes of it.</summary>
+    public bool Unfollowed { get; private set; }
+
+    /// <summary>The connect was answered with the switch off. That the client took it does not say that it connected.</summary>
+    public void Unfollow()
+    {
+        Unfollowed = true;
+        if (_connect.End == End.Sent) _connect.End = End.NoEvent;
+    }
+
     /// <summary>The command was not saved: nothing is sent, and it stays used.</summary>
     public void NotRecorded(bool connect) => (connect ? _connect : _disconnect).End = End.NotRecorded;
 
@@ -273,7 +283,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         {
             case End.Sent: return $"wayPoint asked {Client} to connect.";
             case End.Connected: return $"{Client} is connected: waiting for {Network} to show you.";
-            case End.Stopped: return $"Stopped. Connect in {Client} with this callsign and type.";
+            case End.Stopped: return names.StoppedLine;
             case End.AlreadyConnected: return names.AnswerLine(ClientAnswer.AlreadyConnected);
             case End.SimNotReady or End.Failed when f.Link is ClientState.None or ClientState.Old: return names.LinkLine(f.Link);
             case End.SimNotReady or End.Failed when AsksAgain:

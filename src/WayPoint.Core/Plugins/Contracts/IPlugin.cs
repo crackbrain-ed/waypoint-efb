@@ -51,6 +51,15 @@ public enum ActState { Working, Done, NeedsPilot }
 public sealed record ServiceEvent(string Name, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt, ImmutableList<string> Airports)
 {
     public string? Network { get; init; }
-    /// <summary>Text from outside: opened only on one of the plugin's declared hosts.</summary>
+    /// <summary>Text from outside, https. It opens only when the pilot clicks it.</summary>
     public string? Link { get; init; }
+    /// <summary>The service's own number for it.</summary>
+    public int? Id { get; init; }
+    /// <summary>What kind it is, in the service's own words.</summary>
+    public string? Type { get; init; }
+    /// <summary>Plain text: what was markup is taken out.</summary>
+    public string? Description { get; init; }
+    public ImmutableList<ServiceRoute> Routes { get; init; } = [];
 }
+
+public sealed record ServiceRoute(string From, string To);

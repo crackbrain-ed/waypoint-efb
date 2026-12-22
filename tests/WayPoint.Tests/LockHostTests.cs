@@ -125,7 +125,9 @@ public class LockHostTests
                     Assert.Contains("\"code\":\"locked\"", text);
                 }
         }
-        Assert.Equal(["GET /api/lock", "POST /api/lock/unlock"], open.Keys.Order().ToList());
+        // The tablet's small app may ask whether wayPoint runs. Its answer is empty.
+        Assert.Equal(["GET /api/lock", "GET /tablet/here", "POST /api/lock/unlock"], open.Keys.Order(StringComparer.Ordinal).ToList());
+        Assert.Empty(await host.Http.GetStringAsync("/tablet/here"));
         // An open route is open for every one of the three callers, never for one of them only.
         Assert.All(open.Values, tokens => Assert.Equal(3, tokens.Count));
 
@@ -276,12 +278,12 @@ public class LockHostTests
     public async Task The_logbook_is_refused_while_locked()
     {
         using var folder = new TempFolder();
-        using (var store = FlightStore.Open(folder.Db))
+        using (var store = QuickStore.Open(folder.Db))
         {
             DebriefSessionTests.Store(store, "a", 1, source: "replay");
             store.SavePlan("a", new("1", null, At(0), At(0), Plans.Text("matching.json")));
         }
-        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => FlightStore.Open(folder.Db));
+        await using var host = await Host.Start(new QuietSource(), store: _ => QuickStore.Open(folder.Db));
         Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
         string[] secrets = ["XEXA", "XX-EXA", "insights 1"];
         var token = await Unlock(host);
@@ -298,9 +300,9 @@ public class LockHostTests
     public async Task The_imported_history_is_refused_while_locked()
     {
         using var folder = new TempFolder();
-        using (var store = FlightStore.Open(folder.Db))
+        using (var store = QuickStore.Open(folder.Db))
             store.SaveImported("replay", [new("s1", "XKHIS77", At(0), At(3600), "XKHA", "XKHB")], At(4000));
-        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => FlightStore.Open(folder.Db));
+        await using var host = await Host.Start(new QuietSource(), store: _ => QuickStore.Open(folder.Db));
         await host.Setup("vatsim", new { value = NetFacts.Cid });
         Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
         string[] secrets = ["XKHA", "XKHB"];
@@ -320,7 +322,7 @@ public class LockHostTests
     {
         using var folder = new TempFolder();
         // A finished flight with a stop position and nothing to compare it with: its typed To is the suggested From.
-        using (var store = FlightStore.Open(folder.Db))
+        using (var store = QuickStore.Open(folder.Db))
         {
             var at = new DateTimeOffset(2026, 1, 9, 18, 0, 0, TimeSpan.Zero);
             var flown = new StoredFlight
@@ -405,7 +407,7 @@ public class LockHostTests
     /// <summary>A logbook that ends at a third airport, XEXD: tonight's flight starts somewhere else.</summary>
     private static IFlightStore LogbookElsewhere(TempFolder folder)
     {
-        var store = FlightStore.Open(folder.Db);
+        var store = QuickStore.Open(folder.Db);
         var at = Plans.Read("differs.json", "vamsys-900001").Plan.Destination;
         var flight = new StoredFlight
         {
@@ -676,104 +678,6 @@ public class LockHostTests
         Assert.Equal("<p>page</p>", await host.Http.GetStringAsync("/"));
     }
 
-    public static IEnumerable<object[]> Ways() =>
-    [
-        ["expiry"], ["lock-now"], ["lock-all"], ["pin-set-elsewhere"],
-    ];
-
-    /// <summary>Locks the screen holding <paramref name="token"/> by one of the <see cref="Ways"/>.</summary>
-    private static async Task LockBy(Host host, string way, string token, string other)
-    {
-        switch (way)
-        {
-            case "expiry": host.LockClock.Advance(TimeSpan.FromMinutes(15)); break;
-            case "lock-now": host.Lock.Lock(token); break;
-            case "lock-all": host.Lock.LockAll(); break;
-            default: Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Other, Pin, other)).Result); break;
-        }
-    }
-
-    public static IEnumerable<object[]> WaysAndStates() =>
-        Ways().SelectMany(w => new[] { "Start", "flight open", "airline flight open", "airline flight that differs" }.Select(state => new[] { w[0], state }));
-
-    [Theory]
-    [MemberData(nameof(WaysAndStates))]
-    public async Task Nothing_of_the_pick_or_the_aircraft_list_follows_a_lock_on_the_live_channel(string way, string state)
-    {
-        // The airline flight reads its plan before the PIN is set, so its asks and Pegasus state are open on the channel.
-        var pumped = VamsysRunTests.AtTheStart();
-        await using var host = await Host.Start(state.StartsWith("airline") ? pumped : new QuietSource(),
-            store: state == "airline flight that differs" ? LogbookElsewhere : null);
-        string[] secrets = [.. Scanned()];
-        if (state == "airline flight open")
-        {
-            await VamsysRunTests.SetUp(host);
-            var flight = (await host.Ok("/api/flights", VamsysRunTests.Booking())).GetProperty("flight").GetProperty("id").GetString()!;
-            await host.Until(Calls.ReadIdle);
-            await host.Ok($"/api/flights/{flight}/plan/read", new { reason = "made" });
-            await StartPegasusSeen(host, pumped, flight);
-            secrets = AirlineSecrets;
-        }
-        else if (state == "airline flight that differs")
-        {
-            secrets = await Differs(host);
-        }
-        else
-        {
-            await VatsimRouteTests.SetUp(host);
-            if (state == "flight open")
-            {
-                    await host.Ok("/api/flights", VatsimRouteTests.OnVatsim);
-                secrets = ["X-EXMP", "XTWN", "XMP123", "XEXA", "XEXB"];
-            }
-            else await OfferText(host);
-        }
-        Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
-        var token = await Unlock(host);
-        var other = await Unlock(host);
-        using var socket = await Open(host, token);
-        // Control: the channel really carries the values while unlocked.
-        var (seen, _) = await Drain(socket, text => secrets.All(text.Contains));
-        Assert.NotEmpty(seen);
-        await LockBy(host, way, token, other);
-        var (after, close) = await Drain(socket);
-        Assert.Equal((WebSocketCloseStatus)4401, close);
-        var lockAt = after.FindIndex(IsLockMessage);
-        Assert.True(lockAt >= 0);
-        Assert.Equal(lockAt, after.Count - 1);
-        Assert.Equal("""{"lock":{"locked":true,"pinSet":true}}""", after[lockAt]);
-        foreach (var text in after.Skip(lockAt))
-            foreach (var secret in secrets) Assert.DoesNotContain(secret, text);
-        // A new connection is refused with and without the old token.
-        foreach (var old in new string?[] { null, token })
-        {
-            using var again = new ClientWebSocket();
-            if (old is not null) { again.Options.AddSubProtocol("waypoint"); again.Options.AddSubProtocol(old); }
-            var refused = await Assert.ThrowsAsync<WebSocketException>(() => again.ConnectAsync(new Uri($"ws://{host.Address.Authority}/ws"), CancellationToken.None));
-            Assert.Contains("401", refused.Message);
-        }
-    }
-
-    [Theory]
-    [MemberData(nameof(Ways))]
-    public async Task A_live_socket_is_told_locked_closes_with_4401_and_sends_nothing_more(string way)
-    {
-        await using var host = await Locked();
-        var token = await Unlock(host);
-        var other = await Unlock(host);
-        using var socket = await Open(host, token);
-        Assert.Equal("waypoint", socket.SubProtocol);
-        var (first, _) = await Drain(socket, text => text.Contains("\"flight\""));
-        Assert.Equal("""{"lock":{"locked":false,"pinSet":true}}""", first[0]);
-        await LockBy(host, way, token, other);
-        var (after, close) = await Drain(socket);
-        Assert.Equal((WebSocketCloseStatus)4401, close);
-        var lockAt = after.FindIndex(IsLockMessage);
-        Assert.True(lockAt >= 0);
-        Assert.Equal(lockAt, after.Count - 1);
-        Assert.Equal("""{"lock":{"locked":true,"pinSet":true}}""", after[lockAt]);
-    }
-
     [Fact]
     public async Task A_socket_hears_when_the_PIN_is_removed_and_without_a_PIN_no_lock_message_is_sent()
     {
@@ -797,7 +701,10 @@ public class LockHostTests
     [InlineData("approach")]
     public async Task The_lock_runs_on_its_own_clock_in_every_stage(string stage)
     {
-        await using var host = await Host.Start(new ReplaySimSource(Example(), 30, TimeSpan.FromSeconds(stage == "approach" ? 2400 : 0)));
+        // The flight stands in the stage, at 10:10 or 10:43, until the test is over: at this speed the approach alone lasts under 2 s.
+        var source = stage == "approach" ? new GatedSource(120, from: 2400, stands: [2580]) : new GatedSource(120, stands: [600]);
+        source.Release();
+        await using var host = await Host.Start(source);
         var made = await host.Lock.SetAsync(Pin, null, null);
         var token = made.Token!;
         using var socket = await Open(host, token);
@@ -815,6 +722,7 @@ public class LockHostTests
         var (texts, close) = await Drain(socket);
         Assert.Equal((WebSocketCloseStatus)4401, close);
         Assert.Contains(texts, IsLockMessage);
+        Assert.Equal(stage, host.Latest.Flight!.Stages[^1].Id.ToString(), ignoreCase: true);
     }
 
     [Fact]
@@ -904,8 +812,181 @@ public class LockHostTests
             Assert.DoesNotContain(secret, text.ToString());
     }
 
-    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
-    [Collection(WebView2Tests.Name)]
+    /// <summary>Calls every route of the PC's listener with this token, its cookie too, and hands on each answer.</summary>
+    private static async Task CallEverything(Host host, string? token, Func<string, HttpResponseMessage, Task> look)
+    {
+        foreach (var (method, path) in FramingHeaderTests.Routes(host).Select(r => (r.Method, r.Path)).Append(("GET", "/")).Append(("GET", "/tablet/")))
+        {
+            using var request = new HttpRequestMessage(new(method), path);
+            if (token is not null) request.Headers.Add("X-WayPoint-Token", token);
+            request.Headers.Add("Cookie", $"wp_device={token ?? "nope"}");
+            if (method == "POST") request.Content = JsonContent.Create(new { });
+            using var answer = await host.Http.SendAsync(request);
+            await look($"{method} {path} {(int)answer.StatusCode}", answer);
+        }
+    }
+
+    [Fact]
+    public async Task No_answer_of_the_PCs_listener_sets_a_cookie()
+    {
+        await using var host = await FramingHeaderTests.Whole(Pin);
+        var set = new List<string>();
+        var seen = 0;
+        Task Look(string what, HttpResponseMessage answer)
+        {
+            seen++;
+            if (answer.Headers.Contains("Set-Cookie")) set.Add(what);
+            return Task.CompletedTask;
+        }
+        // Locked, on a wrong PIN and on the right one, then with every route open; the last of them locks again.
+        await CallEverything(host, null, Look);
+        using (var wrong = await Send(host, HttpMethod.Post, "/api/lock/unlock", null, new { pin = Other })) await Look("wrong PIN", wrong);
+        using var right = await Send(host, HttpMethod.Post, "/api/lock/unlock", null, new { pin = Pin });
+        await Look("unlock", right);
+        Assert.Equal(HttpStatusCode.OK, right.StatusCode);
+        var token = (await right.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        var open = 0;
+        await CallEverything(host, token, (what, answer) => { if (answer.IsSuccessStatusCode) open++; return Look(what, answer); });
+        Assert.True(open > 30, $"{open} of {seen}");
+        Assert.Equal([], set);
+    }
+
+    [Fact]
+    public async Task No_answer_of_the_PCs_listener_holds_a_key_or_a_token()
+    {
+        await using var host = await FramingHeaderTests.Whole(Pin);
+        // Marks for every secret the program keeps: the PIN, the key, the token of another screen and of a phone.
+        var key = "tok-marker-abcdefghijklmnop-WXYZ";
+        var other = await Unlock(host);
+        using var setup = await Send(host, HttpMethod.Get, "/api/setup", other);
+        var version = (await setup.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("version").GetString();
+        using var saved = await Send(host, HttpMethod.Post, "/api/setup/fr24", other, new { token = key, version });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        using var phone = await FramingHeaderTests.Phone(host, Pin);
+        using var let = await phone.PostAsJsonAsync("/api/lock/unlock", new { pin = Pin });
+        var device = (await let.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        var hash = host.PinStore.Record!.Pin;
+        // Allowed by name: the screen's own token, once, in the answer to the PIN; and the key's last four characters.
+        var own = await Unlock(host);
+        string[] secrets = [Pin, key, other, own, device, Convert.ToBase64String(hash.Hash), Convert.ToBase64String(hash.Salt)];
+        var held = new List<string>();
+        var text = new StringBuilder();
+        await CallEverything(host, own, async (what, answer) =>
+        {
+            var said = $"{answer.Headers}{await answer.Content.ReadAsStringAsync()}";
+            text.Append(said);
+            held.AddRange(secrets.Select((secret, i) => (secret, i)).Where(s => said.Contains(s.secret)).Select(s => $"{what}: secret {s.i}"));
+        });
+        held.AddRange(secrets.Where((await saved.Content.ReadAsStringAsync()).Contains).Select(_ => "saving the key"));
+        // The key was really there: its last four are told.
+        Assert.Contains("\"last4\":\"WXYZ\"", text.ToString());
+        Assert.Equal([], held);
+    }
+
+    /// <summary>What a screen already connected hears of a lock: a class of its own, so these many run beside the rest.</summary>
+    public sealed class OnTheLiveChannel
+    {
+        public static IEnumerable<object[]> Ways() =>
+        [
+            ["expiry"], ["lock-now"], ["lock-all"], ["pin-set-elsewhere"],
+        ];
+
+        /// <summary>Locks the screen holding <paramref name="token"/> by one of the <see cref="Ways"/>.</summary>
+        private static async Task LockBy(Host host, string way, string token, string other)
+        {
+            switch (way)
+            {
+                case "expiry": host.LockClock.Advance(TimeSpan.FromMinutes(15)); break;
+                case "lock-now": host.Lock.Lock(token); break;
+                case "lock-all": host.Lock.LockAll(); break;
+                default: Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Other, Pin, other)).Result); break;
+            }
+        }
+
+        public static IEnumerable<object[]> WaysAndStates() =>
+            Ways().SelectMany(w => new[] { "Start", "flight open", "airline flight open", "airline flight that differs" }.Select(state => new[] { w[0], state }));
+
+        [Theory]
+        [MemberData(nameof(WaysAndStates))]
+        public async Task Nothing_of_the_pick_or_the_aircraft_list_follows_a_lock_on_the_live_channel(string way, string state)
+        {
+            // The airline flight reads its plan before the PIN is set, so its asks and Pegasus state are open on the channel.
+            var pumped = VamsysRunTests.AtTheStart();
+            await using var host = await Host.Start(state.StartsWith("airline") ? pumped : new QuietSource(),
+                store: state == "airline flight that differs" ? LogbookElsewhere : null);
+            string[] secrets = [.. Scanned()];
+            if (state == "airline flight open")
+            {
+                await VamsysRunTests.SetUp(host);
+                var flight = (await host.Ok("/api/flights", VamsysRunTests.Booking())).GetProperty("flight").GetProperty("id").GetString()!;
+                await host.Until(Calls.ReadIdle);
+                await host.Ok($"/api/flights/{flight}/plan/read", new { reason = "made" });
+                await StartPegasusSeen(host, pumped, flight);
+                secrets = AirlineSecrets;
+            }
+            else if (state == "airline flight that differs")
+            {
+                secrets = await Differs(host);
+            }
+            else
+            {
+                await VatsimRouteTests.SetUp(host);
+                if (state == "flight open")
+                {
+                        await host.Ok("/api/flights", VatsimRouteTests.OnVatsim);
+                    secrets = ["X-EXMP", "XTWN", "XMP123", "XEXA", "XEXB"];
+                }
+                else await OfferText(host);
+            }
+            Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
+            var token = await Unlock(host);
+            var other = await Unlock(host);
+            using var socket = await Open(host, token);
+            // Control: the channel really carries the values while unlocked.
+            var (seen, _) = await Drain(socket, text => secrets.All(text.Contains));
+            Assert.NotEmpty(seen);
+            await LockBy(host, way, token, other);
+            var (after, close) = await Drain(socket);
+            Assert.Equal((WebSocketCloseStatus)4401, close);
+            var lockAt = after.FindIndex(IsLockMessage);
+            Assert.True(lockAt >= 0);
+            Assert.Equal(lockAt, after.Count - 1);
+            Assert.Equal("""{"lock":{"locked":true,"pinSet":true}}""", after[lockAt]);
+            foreach (var text in after.Skip(lockAt))
+                foreach (var secret in secrets) Assert.DoesNotContain(secret, text);
+            // A new connection is refused with and without the old token.
+            foreach (var old in new string?[] { null, token })
+            {
+                using var again = new ClientWebSocket();
+                if (old is not null) { again.Options.AddSubProtocol("waypoint"); again.Options.AddSubProtocol(old); }
+                var refused = await Assert.ThrowsAsync<WebSocketException>(() => again.ConnectAsync(new Uri($"ws://{host.Address.Authority}/ws"), CancellationToken.None));
+                Assert.Contains("401", refused.Message);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(Ways))]
+        public async Task A_live_socket_is_told_locked_closes_with_4401_and_sends_nothing_more(string way)
+        {
+            await using var host = await Locked();
+            var token = await Unlock(host);
+            var other = await Unlock(host);
+            using var socket = await Open(host, token);
+            Assert.Equal("waypoint", socket.SubProtocol);
+            var (first, _) = await Drain(socket, text => text.Contains("\"flight\""));
+            Assert.Equal("""{"lock":{"locked":false,"pinSet":true}}""", first[0]);
+            await LockBy(host, way, token, other);
+            var (after, close) = await Drain(socket);
+            Assert.Equal((WebSocketCloseStatus)4401, close);
+            var lockAt = after.FindIndex(IsLockMessage);
+            Assert.True(lockAt >= 0);
+            Assert.Equal(lockAt, after.Count - 1);
+            Assert.Equal("""{"lock":{"locked":true,"pinSet":true}}""", after[lockAt]);
+        }
+    }
+
+    /// <summary>The tests in the real browser: they run in one of the lanes, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Shown)]
     public sealed class InTheBrowser
     {
         [RuntimeFact]

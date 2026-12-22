@@ -5,7 +5,7 @@ using static WayPoint.Tests.Support;
 namespace WayPoint.Tests;
 
 /// <summary>A history source a test writes by hand.</summary>
-internal sealed class HandHistory : IVatsimHistorySource
+internal sealed class HandHistory : INetworkHistorySource
 {
     public List<HistoryEntry> Entries { get; } = [];
     public List<HistoryFiling> Filings { get; } = [];
@@ -21,21 +21,21 @@ internal sealed class HandHistory : IVatsimHistorySource
     public string? Hangs { get; set; }
     public List<string> Asked { get; } = [];
 
-    private async Task<VatsimRead<T>> Serve<T>(string what, Func<T> value, CancellationToken ct) where T : class
+    private async Task<NetworkRead<T>> Serve<T>(string what, Func<T> value, CancellationToken ct) where T : class
     {
         lock (Asked) Asked.Add(what);
         if (Hangs == what) await Task.Delay(Timeout.Infinite, ct);
         ct.ThrowIfCancellationRequested();
-        return Fails.TryGetValue(what, out var why) ? new VatsimRead<T>.NoAnswer(why, Held) : new VatsimRead<T>.Got(value(), T0);
+        return Fails.TryGetValue(what, out var why) ? new NetworkRead<T>.NoAnswer(why, Held) : new NetworkRead<T>.Got(value(), T0);
     }
 
-    public Task<VatsimRead<HistoryFilings>> ReadHistoryFilingsAsync(VatsimId id, CancellationToken ct) =>
+    public Task<NetworkRead<HistoryFilings>> ReadHistoryFilingsAsync(MemberId id, CancellationToken ct) =>
         Serve("filings", () => new HistoryFilings(Filings.ToList(), 10), ct);
 
-    public Task<VatsimRead<MemberStats>> ReadStatsAsync(VatsimId id, CancellationToken ct) =>
+    public Task<NetworkRead<MemberStats>> ReadStatsAsync(MemberId id, CancellationToken ct) =>
         Serve("stats", () => new MemberStats(Hours, 10), ct);
 
-    public Task<VatsimRead<HistoryPage>> ReadHistoryAsync(VatsimId id, int offset, int limit, CancellationToken ct) => Serve("history:" + offset, () =>
+    public Task<NetworkRead<HistoryPage>> ReadHistoryAsync(MemberId id, int offset, int limit, CancellationToken ct) => Serve("history:" + offset, () =>
     {
         var page = PageOf?.Invoke(offset) ?? Entries.Skip(offset).Take(Math.Min(limit, Cap)).ToList();
         return new HistoryPage(page, page.Count, Count ? Entries.Count : null, PageChars);
@@ -43,7 +43,7 @@ internal sealed class HandHistory : IVatsimHistorySource
 
     /// <summary>One hour online, a day apart, numbered from 1.</summary>
     public static HistoryEntry Entry(int n, string callsign = "XAMPLE1") =>
-        new(n.ToString(), callsign, T0.AddDays(-n), T0.AddDays(-n).AddHours(1));
+        new(n.ToString(), callsign, T0.AddDays(-n), T0.AddDays(-n).AddHours(1), callsign.Contains('_'));
 
     public HandHistory With(int count)
     {
@@ -54,7 +54,7 @@ internal sealed class HandHistory : IVatsimHistorySource
 
 public sealed class HistoryReaderTests
 {
-    private static readonly VatsimId Id = new("9000001");
+    private static readonly MemberId Id = new("9000001");
     private static readonly HistoryLimits Quick = new() { Pause = TimeSpan.Zero, PageSize = 2 };
     private readonly HandHistory _source = new();
     private readonly ManualClock _clock = new();

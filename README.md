@@ -2,7 +2,7 @@
 
 An electronic flight bag for **Microsoft Flight Simulator 2024** that does the dispatch work for you. You choose the flight and press **Dispatch**; wayPoint books it on vAMSYS, makes the plan in SimBrief, files it on VATSIM, starts your tools in your order, connects vPilot and handles Pegasus. Then it follows the flight from the gate to on blocks and writes it into your own logbook.
 
-It runs on Windows as a tray program with its own window. The same page opens on a phone or tablet on your home network.
+It runs on Windows as a tray program with its own window. The same page opens on a phone or tablet on your home network, and in the tablet inside MSFS 2024.
 
 Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 
@@ -28,6 +28,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
 - **Logbook and Insights.** Every flight is kept on your PC, with landing scores, your form over time, your last approaches side by side and one thing to try next time. Your VATSIM history can be imported.
 - **Phone and tablet.** The same page on your home network, behind a PIN.
+- **In the sim's tablet.** wayPoint's own page as an app in the tablet of MSFS 2024, and as a panel behind an icon in the sim's toolbar. Off until you press **Add to the tablet** in **Settings › Phone and tablet**; **Remove** takes both out. wayPoint writes only its own two folders in the sim's Community folder, and only while MSFS is closed. It shows wayPoint on this PC only, so wayPoint must be running. With a PIN set, it asks for the PIN. A link opens on the PC's screen, after a question.
 - **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
 - **Events.** At the top of Fly: your airline's events from vAMSYS, and the VATSIM events at your airports. Your airline's events need **Book for me in vAMSYS** on.
 - **Jumpseat.** When vAMSYS has you at another airport than your aircraft, Fly offers a jumpseat there, or to another airport. wayPoint presses it in vAMSYS only after your press, and needs **Book for me in vAMSYS** on.
@@ -59,6 +60,8 @@ No whole flight has been confirmed on the real sites yet. Confirmed there: wayPo
 
 **New in 1.0.12 and not tried for real yet:** the loading numbers with the real GSX; the flap lever, the autopilot, the Mach number and the weather of the route ahead on a real flight.
 
+**New in build 2 of 1.0.12:** a trial version of the app in the sim's tablet and of the toolbar's panel worked in MSFS 2024. The version in this release was tried only outside the sim.
+
 ## Requirements
 
 - Windows 10 or 11, x64.
@@ -74,7 +77,7 @@ No whole flight has been confirmed on the real sites yet. Confirmed there: wayPo
 
 **Updates.** wayPoint looks for a newer release 60 s after it starts and then every 6 h, never by itself during a flight, and when you press **Check now** in **Settings › About**. A line on Fly and one Windows notification tell you (switch it off in **Settings › Notifications › Updates**). Nothing is downloaded until you press: **Update and restart** fetches the new version, puts it in and starts wayPoint again; it is refused during a flight. A newer build of the same version needs Setup.exe again: wayPoint opens the download page for you.
 
-**Uninstall.** Windows **Settings › Apps › Installed apps › wayPoint EFB › Uninstall**. It removes the program, its shortcuts and wayPoint's notification registration. **Your data stays**: the logbook, settings and logs in `%LocalAppData%\wayPoint`, and wayPoint's plugin in vPilot's folder. To remove them too, use **Settings › Reset › Erase everything** for the data and the vPilot line in **Flows** for the plugin before uninstalling, or delete them by hand.
+**Uninstall.** If you added wayPoint to the sim's tablet, press **Remove** in **Settings › Phone and tablet** first, with MSFS closed. Then Windows **Settings › Apps › Installed apps › wayPoint EFB › Uninstall**. It removes the program, its shortcuts and wayPoint's notification registration. **Your data stays**: the logbook, settings and logs in `%LocalAppData%\wayPoint`, and wayPoint's plugin in vPilot's folder. To remove them too, use **Settings › Reset › Erase everything** for the data and the vPilot line in **Flows** for the plugin before uninstalling, or delete them by hand.
 
 **Without installing.** `wayPointEFB-win-Portable.zip` on the same release: unzip it anywhere and run `WayPoint.App.exe` in it. A zip copy (and a build of your own) never updates itself: wayPoint tells you and opens the download page. Releases are made with [`tools/release/pack.ps1`](tools/release/README.md).
 
@@ -133,4 +136,4 @@ Everything stays on your PC: settings, logbook and logs are in `%LOCALAPPDATA%\w
 
 wayPoint's own code is MIT. See [LICENSE](LICENSE).
 
-Not under MIT: the ATC sector outlines in `src/WayPoint.Core/Network/sectors.json.gz`, which are also inside the installed program. They are changed from the VATSpy Data Project and the SimAware TRACON Project and stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The full licence is in [sectors.LICENSE.txt](src/WayPoint.Core/Network/sectors.LICENSE.txt) beside the file and in the program folder. If you pass that file on, credit both projects and keep that licence. Other parts by others: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Not under MIT: the ATC sector outlines in `src/WayPoint.Plugins/Vatsim/sectors.json.gz`, which are also inside the installed program. They are changed from the VATSpy Data Project and the SimAware TRACON Project and stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The full licence is in [sectors.LICENSE.txt](src/WayPoint.Plugins/Vatsim/sectors.LICENSE.txt) beside the file and in the program folder. If you pass that file on, credit both projects and keep that licence. Other parts by others: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

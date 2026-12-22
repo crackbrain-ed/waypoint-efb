@@ -17,7 +17,7 @@ public sealed class MsfsLoadingTests : IDisposable
     private readonly Rig _rig = new(setup: Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
-        Vatsim = VatsimId.Parse(NetFacts.Cid), HandlePegasus = true, ConnectForMe = true,
+        Vatsim = MemberId.Parse(NetFacts.Cid), HandlePegasus = true, ConnectForMe = true,
     });
 
     public void Dispose() => _rig.Dispose();
@@ -100,8 +100,8 @@ public sealed class MsfsLoadingTests : IDisposable
         Dispatch(Tools.SimBriefVatsim, "matching.json");
         _rig.Loads().Parked(5);
         _rig.Session.ApplyNetwork(_rig.Session.NetworkRequest()!,
-            new(new VatsimRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
-                Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
+            new(new NetworkRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
+                Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
 
         _rig.Session.ClientTurn(At(_rig.T), TimeSpan.Zero, true, new VPilotState.Disconnected());
 
@@ -116,8 +116,8 @@ public sealed class MsfsLoadingTests : IDisposable
         Dispatch(Tools.SimBriefVatsim, "matching.json");
         _rig.Loads().Parked(5);
         _rig.Session.ApplyNetwork(_rig.Session.NetworkRequest()!,
-            new(new VatsimRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
-                Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
+            new(new NetworkRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
+                Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
         var commands = 0;
         void Turn(int second, VPilotState link)
         {
@@ -155,8 +155,8 @@ public sealed class MsfsLoadingTests : IDisposable
         {
             var (now, at) = (At(rig.T), TimeSpan.FromSeconds(rig.T));
             if (rig.T % 15 == 0 && rig.Session.NetworkRequest() is { } request)
-                rig.Session.ApplyNetwork(request, new(new VatsimRead<NetworkFeed>.Got(new(now, [], [], []), now),
-                    Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
+                rig.Session.ApplyNetwork(request, new(new NetworkRead<NetworkFeed>.Got(new(now, [], [], []), now),
+                    Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
             if (rig.Session.PegasusWants(now, at)
                 && rig.Session.PegasusTurn(now, at, true, true, Pages[Math.Min(Page, 3)].Look, rig.Session.PegasusLogNow()) is { } press)
             {

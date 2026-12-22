@@ -1,7 +1,7 @@
 namespace WayPoint.Core.Events;
 
 /// <summary>
-/// What Fly is told about events: the airline's own first, then VATSIM's that count now (on, or starting within 2 h),
+/// What Fly is told about events: the airline's own first, then the network's that count now (on, or starting within 2 h),
 /// ATC on at each airport, and where the airports lie. Which of them matter to the pilot's airline is decided on the
 /// page, against the flights it holds.
 /// </summary>

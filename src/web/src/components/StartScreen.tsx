@@ -25,6 +25,7 @@ import { AirportField } from './AirportField.tsx';
 import { AirportName, type Choice } from './AirportSuggest.tsx';
 import { Banner } from './Banner.tsx';
 import { EventsPanel } from './EventsPanel.tsx';
+import { PcLink } from './OnThePc.tsx';
 import { useSetup, type SetupCalls } from './FirstRun.tsx';
 import { StartHeader } from './Header.tsx';
 import { Hint } from './Tip.tsx';
@@ -96,7 +97,7 @@ export function PassEvents({ lines }: { lines: PassLine[] }) {
       {lines.map((l, i) => (
         <li key={i} className="wp-pass-events__line" data-kind={l.kind}>
           <Icon name={lineIcons[l.kind]} />
-          {l.link ? <a href={l.link} target="_blank" rel="noreferrer">{l.words}</a> : <span>{l.words}</span>}
+          {__TABLET__ && l.link && l.page ? <PcLink page={l.page}>{l.words}</PcLink> : !__TABLET__ && l.link ? <a href={l.link} target="_blank" rel="noreferrer">{l.words}</a> : <span>{l.words}</span>}
         </li>
       ))}
     </ul>

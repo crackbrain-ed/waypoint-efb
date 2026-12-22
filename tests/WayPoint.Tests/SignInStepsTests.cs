@@ -73,18 +73,17 @@ public sealed class SignInStepsTests
 }
 
 /// <summary>A sign-in step on the page itself, read by the same script the windows run.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Cases)]
 public sealed class SignInSignsTests : IDisposable
 {
     private const string Eval = "function (command) { return eval(command.js); }";
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
     private readonly UiThread _ui = new();
 
     public void Dispose()
     {
         _ui.Dispose();
-        try { _folder.Dispose(); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        _folder.Dispose();
     }
 
     private static readonly Dictionary<string, string> Pages = new()

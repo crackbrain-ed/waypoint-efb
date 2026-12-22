@@ -1,3 +1,4 @@
+using WayPoint.Core.Network;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
@@ -10,10 +11,16 @@ public sealed record ClientNames(string Client, string Network)
     /// <summary>For a flight without them.</summary>
     public static ClientNames Unknown { get; } = new("your client", "your network");
 
+    /// <summary>A network's name where a sentence begins with it. A real name stays as it is written.</summary>
+    public static string First(string network) => network == Unknown.Network ? "Your network" : network;
+
     /// <summary>What the flight's file keeps of a connection that ended; null when the network can't be named.</summary>
     public string? OffFact => Network == Unknown.Network ? null : $"Off {Network}";
 
     public string NoEventLine => $"{Client} did not say it connected: look in {Client}.";
+
+    /// <summary>The connect is the pilot's again, and the client was not asked.</summary>
+    public string StoppedLine => $"Stopped. Connect in {Client} with this callsign and type.";
 
     /// <summary>Why a connect did not happen, by the client's answer.</summary>
     public string AnswerLine(ClientAnswer answer) => answer switch
@@ -66,6 +73,20 @@ public sealed class FlightNetwork
             MayStepAway = plugins.FactsOf(network)?.StepAway == true,
         };
     }
+
+    /// <summary>What the flight's own rows are kept under, also when the network's plugin is not in use.</summary>
+    public static FlownNetwork Flown(PluginRegistry? plugins, string scenario)
+    {
+        var id = Tools.NetworkOf(scenario) ?? throw new ArgumentException("not flown on a network", nameof(scenario));
+        var network = plugins?.Find(id);
+        return new(id, network?.Name ?? ClientNames.Unknown.Network, NetworkPace.Of(network?.Manifest));
+    }
+
+    /// <summary>The network has a map, on which the pilot's own flight can be shown.</summary>
+    public bool HasMap => Network?.Plugin.Manifest?.MapStart is not null;
+
+    /// <summary>The pilot's own flight on the network's map; null when it has none, or the id is not one of its own.</summary>
+    public Uri? MapLink(MemberId id) => Core.Network.MapLink.Of(Network?.Plugin.Manifest, id);
 
     /// <summary>A form every client takes; what else it refuses, it says itself.</summary>
     public static bool IsCallsign(string? text) => text is { Length: >= 2 and <= 20 } && text.All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '-');

@@ -124,7 +124,7 @@ public sealed class PluginSettingsTests
         ];
         foreach (var (saved, today) in new (string, Func<string, bool>)[]
         {
-            (SavedSettings.SimBrief, t => SimBriefIdentity.Parse(t) is not null), (SavedSettings.Vatsim, t => VatsimId.Parse(t) is not null),
+            (SavedSettings.SimBrief, t => SimBriefIdentity.Parse(t) is not null), (SavedSettings.Vatsim, t => System.Text.RegularExpressions.Regex.IsMatch(t.Trim(), @"^[0-9]{1,10}\z")),
             (SavedSettings.Airline, t => AirlineSite.Parse(t) is not null), (SavedSettings.RealFlightKey, t => SecretKey.Parse(t) is not null),
         })
         {

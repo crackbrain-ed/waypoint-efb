@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
@@ -17,6 +16,7 @@ using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
 using WayPoint.Core.Stages;
 using WayPoint.Core.Weather;
+using static WayPoint.Tests.StageSnapshotTests;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -27,7 +27,7 @@ namespace WayPoint.Tests;
 /// </summary>
 public sealed class StageSnapshotTests
 {
-    private sealed class Drive : IDisposable
+    internal sealed class Drive : IDisposable
     {
         private readonly TempFolder _folder;
         private FlightStore _store;
@@ -44,7 +44,7 @@ public sealed class StageSnapshotTests
             // The first run is done, so the older states land on their own pages.
             (_noStore, _setup) = (noStore, setup ?? (() => Plans.Off with { Stored = true, StartTools = true }));
             _folder = new TempFolder();
-            _store = FlightStore.Open(_folder.Db);
+            _store = QuickStore.Open(_folder.Db);
             foreach (var flight in held)
             {
                 _store.Save(new FlightBatch(flight, [], flight.Stages, []));
@@ -134,7 +134,7 @@ public sealed class StageSnapshotTests
         {
             Session.Shutdown(_now);
             _store.Dispose();
-            _store = FlightStore.Open(_folder.Db);
+            _store = QuickStore.Open(_folder.Db);
             Session = Open();
             return this;
         }
@@ -378,9 +378,9 @@ public sealed class StageSnapshotTests
             static string Text(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim", name + ".json"));
             var answer = new NetworkAnswer();
             if (feed is not null)
-                answer = answer with { Feed = new VatsimRead<NetworkFeed>.Got(VatsimDocument.Feed(Text(feed))! with { UpdatedAt = _now }, _now) };
-            if (atis is not null) answer = answer with { Atis = new VatsimRead<AtisList>.Got(VatsimDocument.Atis(Text(atis))!, _now) };
-            if (filings is not null) answer = answer with { Filings = new VatsimRead<FilingList>.Got(VatsimDocument.Filings(Text(filings))!, _now) };
+                answer = answer with { Feed = new NetworkRead<NetworkFeed>.Got(Plugins.VatsimPlugged.Feed(Text(feed)) with { UpdatedAt = _now }, _now) };
+            if (atis is not null) answer = answer with { Atis = new NetworkRead<AtisList>.Got(Plugins.VatsimPlugged.Atis(Text(atis)), _now) };
+            if (filings is not null) answer = answer with { Filings = new NetworkRead<FilingList>.Got(Plugins.VatsimPlugged.Filings(Text(filings)), _now) };
             Session.ApplyNetwork(Session.NetworkRequest()!, answer, _now);
             return this;
         }
@@ -403,16 +403,16 @@ public sealed class StageSnapshotTests
         }
     }
 
-    private const string Approach = "example-flight-approach.jsonl";
+    internal const string Approach = "example-flight-approach.jsonl";
 
-    private static Drive Started() => new Drive().Start();
+    internal static Drive Started() => new Drive().Start();
 
     private static Drive Offline() => new Drive(() => Plans.Setup).StartOffline();
     private static Drive Planned() => Offline().Read("older.json").Read("matching.json").Any2Gsx(0);
-    private static Drive Flying(int to) => Planned().Play(30).Any2Gsx(900000002).Play(to, from: 31);
+    internal static Drive Flying(int to) => Planned().Play(30).Any2Gsx(900000002).Play(to, from: 31);
 
     /// <summary>A finished flight as the list shows it, in made-up data.</summary>
-    private static StoredFlight Held(string id, FlightStatus status, int day, StartInfo? start, FlightStage lastStage)
+    internal static StoredFlight Held(string id, FlightStatus status, int day, StartInfo? start, FlightStage lastStage)
     {
         var at = new DateTimeOffset(2026, 1, day, 18, 0, 0, TimeSpan.Zero);
         var flight = new StoredFlight
@@ -437,7 +437,7 @@ public sealed class StageSnapshotTests
 
     private static SetupSettings VatsimSetup => Plans.Setup with
     {
-        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = VatsimId.Parse("9000001"),
+        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = MemberId.Parse("9000001"),
     };
 
     private static SetupSettings AirlineSetup => VatsimSetup with
@@ -483,7 +483,7 @@ public sealed class StageSnapshotTests
         return flight;
     }
 
-    private static Drive Vatsim() => new Drive(() => VatsimSetup).StartVatsim();
+    internal static Drive Vatsim() => new Drive(() => VatsimSetup).StartVatsim();
     private static Drive Submit() => Vatsim().Read("matching.json").Net("feed-none", filings: "none");
     private static Drive Filed(string filing = "filed") => Submit().Net("feed-filed", filings: filing);
     /// <summary>Filed, imported and loaded: the connect ask is open.</summary>
@@ -493,7 +493,7 @@ public sealed class StageSnapshotTests
     private static Drive Connected(string feed = "connected") => Loaded().Wait(5).Net(feed);
     // A minute after connecting the briefing gives way to the checks. The sim keeps sampling: a silent one ages every value.
     private static Drive Ready(string feed = "connected") => Connected(feed).On(182).Net(feed);
-    private static Drive Airborne(int to) => Ready().On(to).Net("connected");
+    internal static Drive Airborne(int to) => Ready().On(to).Net("connected");
     private static Drive Disconnecting() => Airborne(2860).Wait(620).Net("connected");
 
     /// <summary>A landed flight with something said about closing the tools, as the worker puts it there.</summary>
@@ -504,7 +504,7 @@ public sealed class StageSnapshotTests
         return drive;
     }
 
-    private static Drive State(string name) => name switch
+    internal static Drive State(string name) => name switch
     {
         "prepare" => Started().Play(60),
         "taxi-out" => Started().Play(300),
@@ -812,6 +812,36 @@ public sealed class StageSnapshotTests
         Matches("snapshots", name, node);
     }
 
+    internal static void Matches(string folder, string name, JsonNode node)
+    {
+        if (Environment.GetEnvironmentVariable("WAYPOINT_UPDATE_FIXTURES") == "1")
+        {
+            Directory.CreateDirectory(Source(folder));
+            File.WriteAllText(Path.Combine(Source(folder), name + ".json"),
+                node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings("\n") + "\n");
+            return;
+        }
+        var file = Path.Combine(AppContext.BaseDirectory, "fixtures", folder, name + ".json");
+        Assert.True(File.Exists(file), $"{name}.json is missing: run with WAYPOINT_UPDATE_FIXTURES=1.");
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(File.ReadAllText(file)), node),
+            $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
+    }
+
+    private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
+
+    /// <summary>The repository, found from the test's own folder: a Release build writes no real path into the program.</summary>
+    internal static string Root()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
+        Assert.NotNull(root);
+        return root.FullName;
+    }
+}
+
+/// <summary>The debrief, the insights and what is told on the way, of the same flights: in a class of their own, so they run beside the snapshots.</summary>
+public sealed class StageBriefTests
+{
     [Theory]
     [InlineData("example")]
     [InlineData("cant-tell")]
@@ -849,7 +879,7 @@ public sealed class StageSnapshotTests
         // The example logbook as `--logbook` writes it; "four" is its first four flights.
         using var folder = new TempFolder();
         var fixtures = Path.Combine(AppContext.BaseDirectory, "fixtures");
-        using var store = FlightStore.Open(folder.Db);
+        using var store = QuickStore.Open(folder.Db);
         if (set is not null)
         {
             Directory.CreateDirectory(Path.Combine(folder.Path, "logbook"));
@@ -864,8 +894,8 @@ public sealed class StageSnapshotTests
         if (imported)
         {
             // The "normal" invented history, as a bring-in stores it.
-            var source = new WayPoint.Core.Network.FixtureVatsimSource(Path.Combine(fixtures, "vatsim"), TimeProvider.System);
-            var read = await new WayPoint.Core.Network.HistoryReader(source, TimeProvider.System, new() { Pause = TimeSpan.Zero })
+            var source = new WayPoint.Core.Network.FixtureNetwork(Path.Combine(fixtures, "vatsim"), TimeProvider.System);
+            var read = await new WayPoint.Core.Network.HistoryReader(source.PastOf(Plugins.VatsimPlugged.Over(WayPoint.Core.Plugins.PluginOutside.Nothing.With("vatsim", source))), TimeProvider.System, new() { Pause = TimeSpan.Zero })
                 .ReadAsync(new("9000001"), new HashSet<string>(), (_, _) => { }, CancellationToken.None);
             session.BringIn(read.Sessions, new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero));
         }
@@ -877,13 +907,26 @@ public sealed class StageSnapshotTests
         Matches("insights", name, JsonSerializer.SerializeToNode(view, Snapshot.Json)!);
     }
 
+    /// <summary>What a state shows, when nothing more is done with it.</summary>
+    private static Snapshot Seen(string name)
+    {
+        using var drive = State(name);
+        return drive.Snapshot;
+    }
+
+    private static string[] BriefOf(string name)
+    {
+        using var drive = State(name);
+        return Brief(drive);
+    }
+
     private static string[] Brief(Drive drive) => drive.Snapshot.Flight!.Brief is not { } brief ? [] : [brief.Kind, .. brief.Lines.Select(l => $"{l.Before}{l.Strong}{l.Text}")];
 
     [Fact]
     public void Each_stage_has_its_brief_and_taxi_out_climb_and_cruise_have_none()
     {
-        Assert.Equal(["flight", "arrival", "arrival", "summary"], new[] { "vatsim-ready", "vatsim-descent", "vatsim-approach", "vatsim-on-stand" }.Select(n => Brief(State(n))[0]));
-        foreach (var none in new[] { "vatsim-taxi-out", "vatsim-climb", "vatsim-cruise", "vatsim-taxi-in", "taxi-out" }) Assert.Empty(Brief(State(none)));
+        Assert.Equal(["flight", "arrival", "arrival", "summary"], new[] { "vatsim-ready", "vatsim-descent", "vatsim-approach", "vatsim-on-stand" }.Select(n => BriefOf(n)[0]));
+        foreach (var none in new[] { "vatsim-taxi-out", "vatsim-climb", "vatsim-cruise", "vatsim-taxi-in", "taxi-out" }) Assert.Empty(BriefOf(none));
     }
 
     [Fact]
@@ -990,10 +1033,10 @@ public sealed class StageSnapshotTests
         string Read(RealWeatherRead read) { using var d = Cruising(new Given(read)); return d.Snapshot.Flight!.Sector!.Read; }
         Assert.Equal(["none", "whole", "part"], new[] { new RealWeatherRead(null, null, false, At(0)), new(null, [], true, At(0)), new(null, [], false, At(0)) }.Select(Read));
         // Storms lie on the way down: they belong to the next stretch.
-        var sector = State("plan-cruise").Snapshot.Flight!.Sector!;
+        var sector = Seen("plan-cruise").Flight!.Sector!;
         Assert.Equal(("topOfDescent", "turbulence"), (sector.Gate, Assert.Single(sector.Warnings).Kind));
-        Assert.Equal("topOfClimb", State("plan-climb").Snapshot.Flight!.Sector!.Gate);
-        foreach (var other in new[] { "plan-taxi-out", "plan-descent", "cruise", "interrupted-restart" }) Assert.Null(State(other).Snapshot.Flight!.Sector);
+        Assert.Equal("topOfClimb", Seen("plan-climb").Flight!.Sector!.Gate);
+        foreach (var other in new[] { "plan-taxi-out", "plan-descent", "cruise", "interrupted-restart" }) Assert.Null(Seen(other).Flight!.Sector);
     }
 
     private sealed class Broken : IRealWeatherSource
@@ -1053,28 +1096,9 @@ public sealed class StageSnapshotTests
         Assert.Equal(["taf", "isigmet", "airsigmet", "taf", "isigmet", "airsigmet"], server.Asked);
         // And nothing else in the program asks it: the service is one plugin's, and one place reads.
         Assert.Equal("forecast", OutsideLimits.Sites.Of(new("https://aviationweather.gov/"))!.Plugin);
-        var sources = Directory.EnumerateFiles(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src"), "*.cs", SearchOption.AllDirectories)
+        var sources = Directory.EnumerateFiles(Path.Combine(Root(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("obj", StringComparison.Ordinal) && !f.Contains("node_modules", StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
+        Assert.NotEmpty(sources);
         Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
     }
-
-    private static string Here([CallerFilePath] string here = "") => here;
-
-    internal static void Matches(string folder, string name, JsonNode node)
-    {
-        if (Environment.GetEnvironmentVariable("WAYPOINT_UPDATE_FIXTURES") == "1")
-        {
-            Directory.CreateDirectory(Source(folder));
-            File.WriteAllText(Path.Combine(Source(folder), name + ".json"),
-                node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings("\n") + "\n");
-            return;
-        }
-        var file = Path.Combine(AppContext.BaseDirectory, "fixtures", folder, name + ".json");
-        Assert.True(File.Exists(file), $"{name}.json is missing: run with WAYPOINT_UPDATE_FIXTURES=1.");
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(File.ReadAllText(file)), node),
-            $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
-    }
-
-    private static string Source(string folder, [CallerFilePath] string here = "") =>
-        Path.Combine(Path.GetDirectoryName(here)!, "..", "fixtures", folder);
 }

@@ -155,7 +155,7 @@ public sealed partial class SessionWorker
         }
     }
 
-    /// <summary>After each work item: a press that is no longer wanted is taken back before it is made.</summary>
+    /// <summary>Before a command answers and after each work item: a press that is no longer wanted is taken back before it is made.</summary>
     private void EndPresses()
     {
         if (_pressing is not { } press || press.Cancel.IsCancellationRequested) return;
@@ -215,7 +215,7 @@ internal static class TrackerRoutes
         yield return new(Id, "leave", RouteMethod.Post, async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.LeavePegasusAsync(id, round)) : Refusal(CommandResult.PegasusOver));
-        yield return new(Id, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenPegasusAsync(id)));
+        yield return new(Id, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenPegasusAsync(id)), OpensWindow: true);
         yield return new(Id, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
         yield return new(Id, "reportSent", RouteMethod.Post, async (string id) => Answer(await worker.ReportSentAsync(id)));
         if (parts.Setup is not { } setup) yield break;

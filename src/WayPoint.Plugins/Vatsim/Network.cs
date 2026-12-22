@@ -8,7 +8,9 @@ public sealed partial class VatsimPlugin : IFlyingNetwork
     public FlyingNetworkFacts Facts { get; } = new() { Names = ["VATSIM"], Clients = ["vpilot"], StepAway = true };
 
     /// <summary>By the end of its name.</summary>
-    public Answer<NetworkStationKind> KindOf(string station) => Answer.Of(station[(station.LastIndexOf('_') + 1)..] switch
+    public Answer<NetworkStationKind> KindOf(string station) => Answer.Of(Kind(station));
+
+    internal static NetworkStationKind Kind(string station) => station[(station.LastIndexOf('_') + 1)..] switch
     {
         _ when !station.Contains('_') => NetworkStationKind.Other,
         "DEL" => NetworkStationKind.Delivery,
@@ -21,5 +23,5 @@ public sealed partial class VatsimPlugin : IFlyingNetwork
         "SUP" => NetworkStationKind.Supervisor,
         "ATIS" => NetworkStationKind.Atis,
         _ => NetworkStationKind.Other,
-    });
+    };
 }

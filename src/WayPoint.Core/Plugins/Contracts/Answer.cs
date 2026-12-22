@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using WayPoint.Core.Network;
+using WayPoint.Core.Outside;
 
 namespace WayPoint.Core.Plugins.Contracts;
 
@@ -28,8 +30,19 @@ public sealed class Answer<T> where T : notnull
         return Known;
     }
 
+    /// <summary>What the core saw of it, when it came from outside or not in time.</summary>
+    internal OutsideMiss? Miss { get; init; }
+
+    /// <summary>This "can't tell" for another value, with all the core knows of it: for a plugin that read no answer and has none to give.</summary>
+    public Answer<TOther> As<TOther>() where TOther : notnull =>
+        Known ? throw new InvalidOperationException("It is known.") : new(CantTell!, Given) { Miss = Miss };
+
     public override string ToString() => Known ? "known" : $"can't tell: {CantTell}";
 }
+
+/// <summary>Why nothing came from outside.</summary>
+/// <param name="Held">With Refused: whose limit it is, and from when the site is asked again.</param>
+internal sealed record OutsideMiss(NoAnswerReason Why, OutsideHold? Held = null);
 
 public static class Answer
 {
@@ -38,6 +51,11 @@ public static class Answer
 
     public static Answer<T> CantTell<T>(string reason) where T : notnull =>
         string.IsNullOrWhiteSpace(reason) ? throw new ArgumentException("A reason is needed.", nameof(reason)) : new(reason, given: true);
+
+    /// <summary>Something came, and it is not what the service answers with.</summary>
+    public static Answer<T> Unreadable<T>() where T : notnull => Missed<T>("The answer can't be read.", new(NoAnswerReason.BadAnswer));
+
+    internal static Answer<T> Missed<T>(string reason, OutsideMiss miss) where T : notnull => new(reason, given: true) { Miss = miss };
 
     /// <summary>The answer of a part the plugin does not have.</summary>
     public static Answer<T> NotGiven<T>() where T : notnull => new("The service does not give that.", given: false);

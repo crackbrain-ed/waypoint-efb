@@ -108,6 +108,14 @@ public sealed class ManifestTests
         }) all.Add("it declares a file beside its program that is not valid", companion with { File = bad });
         all.Add("it declares a file beside its program that is not valid", companion with { Capabilities = [.. companion.Capabilities.Remove(Capability.PluginFile)] });
         all.Add("it declares a file beside its program that is not valid", Good with { Capabilities = [Capability.PluginFile], File = companion.File });
+        var map = Good with { Kind = PluginKind.Network, MapStart = "https://map.example/?pilot=" };
+        Assert.Null(ManifestCheck.Refuse(map));
+        all.Add("it declares a map that is not valid", map with { Kind = PluginKind.App });
+        foreach (var bad in new[]
+        {
+            "", "http://map.example/?pilot=", "https://map.example", "https://map.example:444/?pilot=", "https://user@map.example/", "https://map/?pilot=", "https://127.0.0.1/", "https://map.example/#",
+            "https://map.example/../a?b=", "https://map.example/%2f", "https://Map.example/", "https://map.example/\n", "javascript:alert(1)//", "https://map.example/" + new string('a', 200),
+        }) all.Add("it declares a map that is not valid", map with { MapStart = bad });
         all.Add("it claims something twice", Good with { Claims = [new(ClaimKind.Process, "Example"), new(ClaimKind.Process, "example")] });
         return all;
     }

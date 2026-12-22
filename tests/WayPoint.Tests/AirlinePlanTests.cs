@@ -289,14 +289,14 @@ public sealed class AirlinePlanTests
     public void The_same_filing_counts_for_the_replacement_only_once_it_is_filed_again()
     {
         var flow = HandTaken(Online with { At = At(3600) });
-        var network = new NetworkFlow("flight");
-        var id = VatsimId.Parse("9000001")!;
+        var network = new NetworkFlow("flight", OnVatsim);
+        var id = MemberId.Parse("9000001")!;
         void Apply(NetworkAnswer answer, double at)
         {
             network.Apply(answer, id, flow.Picked, At(at));
             flow.Network(network.Filed, null, network.NetworkCallsign, At(at));
         }
-        void Filings(double filed, double at) => Apply(new(Filings: new VatsimRead<FilingList>.Got(new([Filed(filed)]), At(at))), at);
+        void Filings(double filed, double at) => Apply(new(Filings: new NetworkRead<FilingList>.Got(new([Filed(filed)]), At(at))), at);
         NetworkView View(double at) => network.View(flow.Picked, flow.Start, flow.StateOf(AskId.SubmitFiling), false, false, new(null, null), At(at));
 
         // Filed at 10:40 for the 08:00 plan; the new plan is made at 11:05.
@@ -306,7 +306,7 @@ public sealed class AirlinePlanTests
 
         Filings(2400, 4101);
         // The connected entry's time is its last position update, not a filing.
-        Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(4102), [new(id.Value, "XAMPLE1", "2000", null, Filed(4102))], [], []), At(4102))), 4102);
+        Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(4102), [new(id.Value, "XAMPLE1", "2000", null, Filed(4102))], [], []), At(4102))), 4102);
         Assert.Equal("open", flow.StateOf(AskId.SubmitFiling));
         Assert.Equal(("waiting", "not filed yet"), (network.FilingCheck(flow.Picked, false)!.State, network.FilingCheck(flow.Picked, false)!.Note));
         Assert.Equal(("none", (DateTimeOffset?)null, (string?)null), (View(4102).Filing.State, View(4102).Filing.FiledAt, View(4102).Filing.Callsign));

@@ -263,7 +263,7 @@ public sealed class PinnedListsTests
             FinishedLater = true, SimBriefSkipped = true, Proof = new("XEXA", "XEXB", Support.T0), LastScenario = Tools.JustFly, LastScenarioAt = Support.T0,
             KeepOpen = ["vpilot"], DontStart = ["vpilot"], StartOrder = ["activeSky", "msfs2024"], PhoneAddress = "192.168.0.20",
             Apps = [new("example", "Example Tool", @"C:\ExampleApps\Example Tool\ExampleTool.exe", "AB12", true, AppMoment.BeforeSim, true, "--example")],
-            Wallpaper = new("example"), Notifications = new(),
+            Wallpaper = new("example"), Notifications = new(), SimTablet = true, CommunityFolder = @"C:\ExampleApps\Community", SimTabletPc = "example-pc",
         };
         new JsonSettingsStore(folder.Path, _ => { }).Save(all);
         var written = JsonNode.Parse(File.ReadAllText(Path.Combine(folder.Path, "settings.json")))!;
