@@ -1,0 +1,35 @@
+namespace WayPoint.Core.Plugins.Contracts;
+
+/// <summary>What only one plugin may hold: a second claim on the same name is refused.</summary>
+public enum ClaimKind
+{
+    /// <summary>A host as in an address, in lower case.</summary>
+    Host,
+    /// <summary>A program's process name, without ".exe".</summary>
+    Process,
+    /// <summary>The key of a sim variable.</summary>
+    Variable,
+    /// <summary>The key of a site the pilot signs in at.</summary>
+    SessionSite,
+    /// <summary>The key of a secret.</summary>
+    SecretSlot,
+    /// <summary>A path of wayPoint's own server.</summary>
+    Route,
+}
+
+public sealed record PluginClaim(ClaimKind Kind, string Name);
+
+/// <summary>What a plugin says of itself. The core checks it before anything of the plugin is used.</summary>
+/// <param name="Id">The id the pilot's settings hold.</param>
+/// <param name="Version">The plugin's own version, such as 1.0.13.</param>
+/// <param name="Contract">The version of these contracts it was made for: <see cref="CurrentContract"/>.</param>
+/// <param name="Icon">A name of the design system's set.</param>
+/// <param name="Tint">The colour of its tile, by name.</param>
+/// <param name="Benefit">One line: what it gives the pilot.</param>
+public sealed record PluginManifest(string Id, string Name, PluginKind Kind, string Version, int Contract, string Icon, string Tint, string Benefit)
+{
+    public const int CurrentContract = 1;
+
+    public IReadOnlyList<string> Capabilities { get; init; } = [];
+    public IReadOnlyList<PluginClaim> Claims { get; init; } = [];
+}
