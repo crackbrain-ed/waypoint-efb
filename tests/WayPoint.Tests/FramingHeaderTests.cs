@@ -49,10 +49,10 @@ public sealed class FramingHeaderTests
             parted: p => p with { Reset = reset, Updates = (updater, () => { }) });
     }
 
-    internal static async Task<HttpClient> Phone(Host host)
+    internal static async Task<HttpClient> Phone(Host host, string? pin = null)
     {
         using var on = new HttpRequestMessage(HttpMethod.Post, "/api/settings/phone") { Content = JsonContent.Create(new { on = true }) };
-        on.Headers.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, Pin));
+        on.Headers.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, pin ?? Pin));
         using var answer = await host.Http.SendAsync(on);
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
         return host.PhoneClient();

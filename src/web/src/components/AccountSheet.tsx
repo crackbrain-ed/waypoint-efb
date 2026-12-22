@@ -10,6 +10,7 @@ import { BAD_VATSIM_ID, isVatsimId } from '../vatsimId.ts';
 import { BookForMe, SwitchRow } from './SwitchRow.tsx';
 import { Icon } from './Icon.tsx';
 import { CloseButton } from './Modal.tsx';
+import { PcRow } from './PcOnly.tsx';
 import { FindHelp } from './FindHelp.tsx';
 import { Status } from './Reading.tsx';
 import { ToolTile } from './ToolTile.tsx';
@@ -303,12 +304,12 @@ function Fr24Row({ view, busy, send, replace }: { view: SetupView; busy: boolean
     <Row id="fr24" status={has ? 'ok' : 'waiting'} value={has ? `…${account!.last4}` : undefined} flows={toolOf('fr24').flows}
       state={has ? 'Key saved' : 'Not added'} stateIcon={has ? null : 'info'}>
       <div className="wp-conn__action">
-        {has && (
+        {!__TABLET__ && has && (
           <button type="button" className="wp-button wp-button--ghost wp-button--sm" disabled={busy} aria-label="Remove the Flightradar24 key"
             onClick={() => void press('fr24/remove')}>Remove key</button>
         )}
       </div>
-      {field && (
+      {__TABLET__ ? <div className="wp-conn__edit" id="fr24-edit"><PcRow icon="lock" title="Flightradar24 API token" /></div> : field && (
         <div className="wp-conn__edit" id="fr24-edit">
           <div className="wp-conn__edit-row">
             <label className="wp-conn__edit-label" htmlFor="fr24-in">{has ? 'New Flightradar24 API token' : 'Flightradar24 API token'}</label>
@@ -338,7 +339,7 @@ function Fr24Row({ view, busy, send, replace }: { view: SetupView; busy: boolean
         </div>
         {bad && <p className="wp-field__error" id="fr24-ceiling-bad">{BAD_CEILING}</p>}
       </div>
-      <div className="wp-conn__edit wp-conn__help"><FindHelp id="fr24" /></div>
+      {!__TABLET__ && <div className="wp-conn__edit wp-conn__help"><FindHelp id="fr24" /></div>}
     </Row>
   );
 }

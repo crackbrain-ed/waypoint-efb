@@ -114,6 +114,8 @@ In the tablet the page also does this, all of it behind `__TABLET__`:
 - **Put away** (`putAway.ts`). The tablet draws nothing then, but the script lives on. After 3 to 4 seconds without an animation frame the page closes its connection and holds its timers. At the first frame it asks for the lock's state, opens one connection and gets the state anew.
 - **Typing** (`finger.ts`). It tells the frame around it `field` when a text field is entered and `nofield` when it is left. Nothing else is ever sent.
 - **Titles** (`finger.ts`). A press on something with a `title` tells it, where a mouse would rest on it.
+- **The lock** (`LockScreen.tsx`). With a PIN set it starts locked. The PIN is pressed on the page's own keys, so the sim keeps its keyboard. The token stays in the page's memory: opened again, it asks again.
+- **On the PC** (`PcOnly.tsx`). What belongs to the PC is named with "On the PC." and not offered: reset, the PIN, phones, backups, the Flightradar24 key, which apps start and in which order, updates, pictures of your own and the window. This is the page's doing: the program can't tell the tablet from another page on this PC, and its routes answer both the same.
 
 The finger check walks every place at 1392 x 814: each control is at least `--hit-min` in both directions, each title is told by a press, and nothing moves without end. It also tries whether the page fits at 700 x 450, 1000 x 600 and 1824 x 1090. A control that stays smaller is named in the script with its reason.
 
@@ -125,6 +127,12 @@ The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC on
 
 ```
 cmd.exe /c "npm run test:tablet-hosts"
+```
+
+The lock check looks on every place for what belongs to the PC, and finds none of it in the tablet's version and all of it in today's. Then it sets a PIN and opens the tablet's version in a frame of another address with cookies off: nothing of the flight before the PIN, and nothing kept behind after it. A new control that belongs to the PC goes into its list.
+
+```
+cmd.exe /c "npm run test:tablet-lock"
 ```
 
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
