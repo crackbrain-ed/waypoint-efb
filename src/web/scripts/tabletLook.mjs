@@ -79,6 +79,9 @@ let slowest = { pass: 0 }, first = { longest: 0 };
 try {
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
+  // noFlexGap puts the styles in as an inline style, which the tablet's policy refuses.
+  await page.send('Page.setBypassCSP', { enabled: true });
+
   // Each kind of conversion on a small page of its own, then what the helper does and doesn't.
   await page.size(1392, 814, false);
   for (const check of [kinds, behaviour]) for await (const [ok, name, problems] of check(page)) say(ok, name, problems);
