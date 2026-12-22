@@ -1,4 +1,4 @@
-// The way to what stands on Flows: the accounts and the apps sheet.
+// The way to what stands on Flows: the accounts, the lines and the two main switches at its foot.
 import { act, type Page } from './dom.ts';
 
 const tick = () => act(async () => {});
@@ -20,9 +20,12 @@ export async function openAccount(page: Page, name: 'SimBrief' | 'vAMSYS' | 'VAT
   await tick();
 }
 
-export async function openApps(page: Page) {
-  page.click(link(page, 'Flows'));
-  await tick();
-  page.click(page.button('Add an app'));
-  await tick();
-}
+/** The two main switches, at the foot of the flow. */
+export const mains = '[aria-label="Starting and closing your apps"]';
+
+/** The line of an app or a program, by its name. */
+export const lineOf = (page: Page, name: string) => {
+  const found = page.all('.wp-flow-steps > li.wp-flow-step').find((r) => r.querySelector('.wp-flow-step__name')!.textContent === name);
+  if (!found) throw new Error(`no line ${name}`);
+  return found;
+};

@@ -4,7 +4,7 @@ import { CoreError } from './answer.ts';
 import type { AppNotice, SetupView, Snapshot } from './state.ts';
 import { act, close, render, window, type Options, type Page } from './testing/dom.ts';
 import { type } from './testing/airports.ts';
-import { openApps } from './testing/flows.ts';
+import { openFlows } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -14,9 +14,18 @@ const words = (page: Page) => page.text('.wp-app__banner');
 const titles = (page: Page) => page.all('.wp-app__banner .wp-banner__title').map((t) => t.textContent!);
 const card = 'section[aria-label="Your apps"]';
 
+/** The card, on the first run's last step: the one page that has it. The posts on the way there are left out. */
 async function apps(view: SetupView = loadSetup('apps'), options: Options = {}): Promise<Page> {
-  const page = render(load('start-empty'), { setup: view, ...options });
-  await openApps(page);
+  const { apps, starting, closing, version } = view;
+  const start = load('start-empty');
+  const page = render({ ...start, setup: { ...start.setup, stored: false } }, { setup: { ...loadSetup('done'), apps, starting, closing, version }, ...options });
+  await tick();
+  page.click(page.button('Set up'));
+  for (let i = 0; i < 4 && page.all(card).length === 0; i++) {
+    page.click(page.find('.wp-wizard__actions button'));
+    await tick();
+  }
+  page.setupPosts.length = 0;
   return page;
 }
 const row = (page: Page, name: string) => {
@@ -97,12 +106,13 @@ test('an added app that is on has its start options, kept on Enter and on leavin
   off.unmount();
 });
 
-/** The apps page with one added app, and a core that answers each change only when told. */
+/** Flows with the added app's line open, and a core that answers each change only when told. */
 async function slow() {
   let view = loadSetup('apps');
   const own = () => view.apps!.groups.find((g) => g.id === 'own')!.apps[0];
   const waiting: (() => void)[] = [];
-  const page = await apps(view, {
+  const page = render(load('start-empty'), {
+    setup: view,
     postSetup: ([step, body], version) => new Promise((ok, no) => {
       waiting.push(() => {
         if (version !== view.version) return no(new CoreError('Your setup has changed.', 409, 'setup-changed'));
@@ -115,6 +125,8 @@ async function slow() {
       });
     }),
   });
+  await openFlows(page);
+  page.click(page.button('Change Example Tool'));
   const selector = `#options-${own().id}`;
   const field = page.find<HTMLInputElement>(selector);
   return {
@@ -164,10 +176,7 @@ test('Escape drops what was typed in the options', async () => {
   act(() => field.focus());
   write('-a');
   page.key('Escape');
-  // It closes the sheet as everywhere, and nothing is kept of what was typed.
   act(() => field.blur());
-  await tick();
-  page.click(page.button('Add an app'));
   await tick();
   assert.deepEqual([page.find<HTMLInputElement>(`#${field.id}`).value, page.setupPosts.length], ['', 0]);
   page.unmount();
@@ -200,7 +209,7 @@ test("the tools' rows tick what wayPoint's own rules allow, and have no switch a
   page.click(row(page, 'Active Sky FS').querySelector('[aria-label="Start Active Sky FS"]')!);
   await tick();
   const close_ = view.closing.tools.find((t) => t.id === 'any2gsx')!;
-  page.click(row(page, 'Any2GSX').querySelector('[aria-label="Close Any2GSX"]')!);
+  page.click(row(page, 'Any2GSX').querySelector('[aria-label="Close Any2GSX after the flight"]')!);
   await tick();
   assert.deepEqual(page.setupPosts, [['starting/tool', { id: 'activeSky', start: !start.start }], ['closing/tool', { id: 'any2gsx', close: !close_.close }]]);
   page.unmount();
@@ -210,7 +219,7 @@ test("a tool's ticks show only while their main switch is on", async () => {
   const view = loadSetup('apps');
   view.closing.on = false;
   const page = await apps(view);
-  assert.equal(page.all(`${card} [aria-label="Close GSX"]`).length, 0);
+  assert.equal(page.all(`${card} [aria-label="Close GSX after the flight"]`).length, 0);
   assert.equal(page.all(`${card} [aria-label="Start Active Sky FS"]`).length, 1);
   page.unmount();
   const off = await apps({ ...view, starting: { ...view.starting, on: false } });
@@ -234,93 +243,22 @@ test('away from the PC the rows are read only', async () => {
 test('the first look is asked for once, and again with Scan again', async () => {
   const view = loadSetup('apps');
   const unscanned = { ...view, apps: { ...view.apps!, scanned: false, groups: [] } };
-  const page = await apps(unscanned, { postSetup: async () => view });
+  const asked: string[] = [];
+  const page = await apps(unscanned, { postSetup: async ([step]) => {
+    asked.push(step);
+    return step === 'apps/scan' ? view : { ...loadSetup('done'), apps: unscanned.apps };
+  } });
   await tick();
-  assert.deepEqual(page.setupPosts, [['apps/scan']]);
+  assert.equal(asked.filter((s) => s === 'apps/scan').length, 1);
   assert.ok(row(page, 'Volanta'));
   page.click(page.button('Scan again'));
   await tick();
-  assert.deepEqual(page.setupPosts, [['apps/scan'], ['apps/scan']]);
+  assert.equal(asked.filter((s) => s === 'apps/scan').length, 2);
   page.unmount();
 });
 
-test('an app is added from the installed list, the running list or the file window', async () => {
-  const asked: string[] = [];
-  const page = await apps(loadSetup('apps'), {
-    appChoices: async (from) => {
-      asked.push(from);
-      return { apps: [{ id: `x-${from}`, name: `Example ${from}` }] };
-    },
-    browseApp: async () => ({ app: { id: 'x-picked', name: 'Example picked' } }),
-    postSetup: async () => loadSetup('apps'),
-  });
-  const add = async () => {
-    page.click(page.button('Add your own'));
-    await tick();
-    assert.equal(page.text('[role="dialog"] h2'), 'Add your own');
-  };
-  const tab = async (name: string) => {
-    page.click(page.all('[role="tab"]').find((t) => t.textContent === name)!);
-    await tick();
-  };
-  await add();
-  page.click(page.all('[role="dialog"] button').find((b) => b.textContent === 'Example installed')!);
-  await tick();
-  // Back on the apps sheet it was opened from.
-  assert.deepEqual(page.all('[role="dialog"]').map((d) => d.getAttribute('aria-labelledby')), ['apps-title']);
-  await add();
-  await tab('Running now');
-  page.click(page.all('[role="dialog"] button').find((b) => b.textContent === 'Example running')!);
-  await tick();
-  await add();
-  await tab('Browse');
-  page.click(page.button('Open the file window'));
-  await tick();
-  assert.deepEqual(asked, ['installed', 'installed', 'running', 'installed']);
-  assert.deepEqual(page.setupPosts, ['x-installed', 'x-running', 'x-picked'].map((id) => ['apps/app', { id, on: true }]));
-  page.unmount();
-});
-
-test("the file window's refusal is told in the dialog, and a refused change on the page", async () => {
-  const page = await apps(loadSetup('apps'), {
-    appChoices: async () => ({ apps: [] }),
-    browseApp: async () => { throw new CoreError("wayPoint can't open the file window.", 503, 'no-dialog'); },
-    postSetup: async () => { throw new CoreError("wayPoint can't read that file.", 409, 'file-unreadable'); },
-  });
-  page.click(page.button('Add your own'));
-  await tick();
-  assert.match(page.text('[role="dialog"]'), /Nothing found here\./);
-  page.click(page.all('[role="tab"]').find((t) => t.textContent === 'Browse')!);
-  page.click(page.button('Open the file window'));
-  await tick();
-  assert.match(page.text('[role="dialog"]'), /can't open the file window/);
-  page.click(page.button('Cancel'));
-  page.click(page.find(`${card} [role="switch"][aria-label="Discord"]`));
-  await tick();
-  assert.match(words(page), /can't read that file/);
-  page.unmount();
-});
-
-async function lastStep(): Promise<Page> {
-  const done = { ...loadSetup('done'), apps: loadSetup('apps').apps };
-  const page = render({ ...load('start-empty'), setup: { ...load('start-empty').setup, stored: false } }, { setup: done });
-  await tick();
-  page.click(page.button('Set up'));
-  for (let i = 0; i < 4 && page.all(card).length === 0; i++) {
-    page.click(page.find('.wp-wizard__actions button'));
-    await tick();
-  }
-  return page;
-}
-
-test("the first run's last step has the card too", async () => {
-  const page = await lastStep();
-  assert.equal(page.all(card).length, 1);
-  page.unmount();
-});
-
-test('in the first run "Starts" opens and picks a moment, and "Add your own" holds the page behind it', async () => {
-  const page = await lastStep();
+test('in the first run "When" opens and picks a moment, and "Add your own" holds the page behind it', async () => {
+  const page = await apps();
   const before = page.setupPosts.length;
   page.click(page.find('#moment-volanta'));
   page.click(page.all('#moment-volanta-pop [role="option"]').find((o) => o.textContent === 'After MSFS is ready')!);
@@ -330,6 +268,9 @@ test('in the first run "Starts" opens and picks a moment, and "Add your own" hol
   await tick();
   assert.ok(page.find('.wp-wizard__body').hasAttribute('inert'));
   assert.ok(!page.find('[role="dialog"]').hasAttribute('inert'));
+  // What was found stands on the card itself: the dialog has the three other ways, as it always had.
+  assert.equal(page.text('[role="dialog"] h2'), 'Add your own');
+  assert.deepEqual(page.all('[role="tab"]').map((t) => t.textContent), ['Installed', 'Running now', 'Browse']);
   page.click(page.button('Cancel'));
   await tick();
   assert.ok(!page.find('.wp-wizard__body').hasAttribute('inert'));

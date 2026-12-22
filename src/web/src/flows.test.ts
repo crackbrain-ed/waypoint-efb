@@ -213,6 +213,8 @@ test('every control of a line is inside its row and its spoken name holds the li
     assert.ok(place.children.length <= 1, name);
     if (row.querySelector('.wp-switch')) assert.ok(place.querySelector('.wp-switch'), `${name}: the switch keeps the control place`);
     for (const press of row.querySelectorAll('.wp-button')) {
+      // "Change" stands beside the name on every line, never in the control place.
+      if (press.classList.contains('wp-flow-step__toggle')) assert.ok(press.parentElement!.classList.contains('wp-flow-step__head'), spoken(press));
       assert.ok(press.parentElement === place || press.parentElement!.classList.contains('wp-flow-step__head'), `${spoken(press)} beside the name or in the control place`);
     }
   }
@@ -221,10 +223,10 @@ test('every control of a line is inside its row and its spoken name holds the li
   assert.equal(spoken(row('Active Sky').querySelector('.wp-flow-step__head .wp-button')!), 'Locate Active Sky');
   assert.equal(spoken(row('GSX').querySelector('.wp-flow-step__control .wp-button')!), 'Locate GSX');
   assert.equal(spoken(row('Volanta').querySelector('.wp-flow-step__control .wp-button')!), 'Swap Volanta');
-  // Nothing changes in what a press does: Locate opens Your apps, Connect vPilot's sheet, the switch its own post.
+  // Locate opens "Add an app", where a program is looked for again or picked by hand.
   page.click(page.button('Locate Active Sky'));
   await tick();
-  assert.deepEqual(page.all('[role="dialog"]').map((d) => d.getAttribute('aria-labelledby')), ['apps-title']);
+  assert.equal(page.text('[role="dialog"] h2'), 'Add an app');
   page.unmount();
 });
 
