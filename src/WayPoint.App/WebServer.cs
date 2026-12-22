@@ -140,11 +140,11 @@ public static class WebServer
             return;
         }
         // The small app in the sim asks this to learn whether wayPoint runs. It reads nothing.
-        app.MapGet("/tablet/here", (HttpContext context) =>
+        PcOnlyRoute(app.MapGet("/tablet/here", (HttpContext context) =>
         {
             context.Response.Headers.CacheControl = "no-store";
             return Results.NoContent();
-        }).WithMetadata(new OpenWhileLocked());
+        }).WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
         app.UseWhen(c => c.GetEndpoint() is null && ForTheTablet(c), tablet =>
         {
             if (Directory.Exists(folder))
