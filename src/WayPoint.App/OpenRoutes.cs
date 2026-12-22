@@ -72,7 +72,7 @@ internal static class OpenRoutes
             if (Early())
             {
                 opening.Log($"Open on the PC: {name}, refused, too soon after the last.");
-                return WebServer.Refused(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Press again in 2 seconds.");
+                return WebServer.Refused(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Wait a moment, then press again.");
             }
             var opened = opening.Opener.OpenClicked(checkedAddress);
             opening.Log($"Open on the PC: {name}, {(opened ? "opened" : "not opened")}.");

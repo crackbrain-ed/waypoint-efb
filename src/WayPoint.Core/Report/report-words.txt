@@ -818,7 +818,6 @@ screen
 script
 search
 second
-seconds
 sector
 sectors
 security
