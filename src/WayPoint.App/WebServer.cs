@@ -15,6 +15,7 @@ using WayPoint.Core.Insights;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Session;
 
 namespace WayPoint.App;
@@ -287,8 +288,8 @@ public static class WebServer
             "vatsim" => Answer(await worker.SignInAsync(SessionSite.Vatsim)),
             _ => Refusal(CommandResult.UnknownSite),
         });
-        if (setup is not null) SetupRoutes(app, setup, worker, apps, history, parts.RealWorld);
-        if (setup is not null && parts.RealWorld is { } realWorld) RealRoutes(app, realWorld, setup, apps);
+        if (setup is not null) SetupRoutes(app, setup, worker, apps, history, parts.RealWorld, parts.Plugins);
+        if (setup is not null && parts.RealWorld is { } realWorld) RealRoutes(app, realWorld, setup, apps, parts.Plugins);
         if (history is not null) HistoryRoutes(app, history);
         if (apps is not null) AppRoutes(app, apps, worker);
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
@@ -296,7 +297,7 @@ public static class WebServer
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
-        if (parts.Plugins is { } plugins) PluginRoutes.Map(app, plugins);
+        if (parts.Plugins is { } plugins) PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions));
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
     }
 
@@ -474,13 +475,13 @@ public static class WebServer
     };
 
     /// <summary>The key's routes are for the PC alone: the token is a paid account's secret.</summary>
-    private static void RealRoutes(WebApplication app, RealWorldService real, SetupService setup, AppsService? apps)
+    private static void RealRoutes(WebApplication app, RealWorldService real, SetupService setup, AppsService? apps, PluginRegistry? plugins)
     {
         const string onThePc = "The Flightradar24 key is changed on the PC.";
         PcOnlyRoute(app.MapPost("/api/setup/fr24", async (HttpRequest request) =>
         {
             if (await Body<Fr24Body>(request) is not { } body) return BadRequest();
-            var (outcome, _) = await real.SaveKeyAsync(body.Token, body.Version);
+            var (outcome, _) = await real.SaveKeyAsync(Checked(plugins, SavedSettings.Fr24Key, body.Token), body.Version);
             return outcome.Result == RealResult.Ok ? new SetupAnswer(setup, apps) : RealRefusal(outcome, setup.Settings.Fr24Ceiling, false);
         }), onThePc);
         PcOnlyRoute(app.MapPost("/api/setup/fr24/remove", async (HttpRequest request) =>
@@ -501,13 +502,19 @@ public static class WebServer
         });
     }
 
+    /// <summary>What was typed, if it is what the plugin with this saved value declares; else an empty text, which today's code refuses in its own words.</summary>
+    private static string Checked(PluginRegistry? plugins, string saved, string? typed) => typed is not null && Fits(plugins, saved, typed) ? typed : "";
+
+    private static bool Fits(PluginRegistry? plugins, string saved, object value) =>
+        plugins?.Declared(saved) is not { } declared || SettingCheck.Fits(declared.Manifest, declared.Setting, value);
+
     private static void SetupRoutes(WebApplication app, SetupService setup, SessionWorker worker, AppsService? apps,
-        HistoryService? history, RealWorldService? real)
+        HistoryService? history, RealWorldService? real, PluginRegistry? plugins)
     {
         app.MapPost("/api/setup/fr24-ceiling", async (HttpRequest request) =>
         {
             if (await Body<CeilingBody>(request) is not { Ceiling: { } ceiling } body) return BadRequest();
-            var result = await setup.Fr24CeilingAsync(ceiling, body.Version);
+            var result = await setup.Fr24CeilingAsync(Fits(plugins, SavedSettings.Fr24Ceiling, ceiling) ? ceiling : -1, body.Version);
             if (result == SetupResult.Ok && real is not null) await real.KeyOrCeilingChanged();
             return result switch
             {
@@ -593,7 +600,7 @@ public static class WebServer
             var body = await Body<SimBriefBody>(request);
             if (body?.Value is not { } value || body.From is not ("firstRun" or "connections")) return Told(SetupResult.BadIdentifier);
             var reason = body.From == "firstRun" ? ReadReason.FirstRunProof : ReadReason.ConnectionsSave;
-            return Told(await setup.SimBriefAsync(value, body.Version, reason, CancellationToken.None));
+            return Told(await setup.SimBriefAsync(Checked(plugins, SavedSettings.SimBrief, value), body.Version, reason, CancellationToken.None));
         });
         app.MapPost("/api/setup/simbrief/skip", async (HttpRequest request) =>
             Told(await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
@@ -611,7 +618,7 @@ public static class WebServer
         }
         app.MapPost("/api/setup/vatsim", async (HttpRequest request) =>
             await Body<VatsimIdBody>(request) is { Value: { } value } body
-                ? await VatsimId(value, body.Version, body.History) : Told(SetupResult.BadVatsimId));
+                ? await VatsimId(Checked(plugins, SavedSettings.Vatsim, value), body.Version, body.History) : Told(SetupResult.BadVatsimId));
         app.MapPost("/api/setup/vatsim/skip", async (HttpRequest request) =>
         {
             var body = await Body<VatsimSkipBody>(request);
@@ -627,7 +634,7 @@ public static class WebServer
                 : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/airline", async (HttpRequest request) =>
             await Body<VatsimBody>(request) is { Value: { } value } body
-                ? Told(await setup.AirlineAsync(value, body.Version)) : Told(SetupResult.BadAirlineSite));
+                ? Told(await setup.AirlineAsync(Checked(plugins, SavedSettings.Airline, value), body.Version)) : Told(SetupResult.BadAirlineSite));
         app.MapPost("/api/setup/airline/skip", async (HttpRequest request) =>
             Told(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
         app.MapPost("/api/setup/airline/window", async (HttpRequest request) =>

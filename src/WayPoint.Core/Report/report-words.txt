@@ -301,6 +301,7 @@ days
 debrief
 debriefs
 declare
+declares
 default
 degrees
 delete

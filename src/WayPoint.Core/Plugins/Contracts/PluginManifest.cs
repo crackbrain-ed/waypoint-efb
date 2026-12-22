@@ -17,6 +17,8 @@ public enum ClaimKind
     SecretSlot,
     /// <summary>A path of wayPoint's own server.</summary>
     Route,
+    /// <summary>One of the pilot's saved values. A plugin holds it by declaring a setting, never by a claim of its own.</summary>
+    SavedValue,
 }
 
 public sealed record PluginClaim(ClaimKind Kind, string Name);
@@ -34,4 +36,5 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     public ImmutableList<string> Capabilities { get; init; } = [];
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
+    public ImmutableList<PluginSetting> Settings { get; init; } = [];
 }

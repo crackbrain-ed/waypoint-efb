@@ -106,7 +106,7 @@ public sealed class PluginRegistry
             var id = ManifestCheck.IsId(manifest?.Id) && !registry._all.Any(p => p.Id.Equals(manifest!.Id, StringComparison.OrdinalIgnoreCase))
                 ? manifest!.Id : $"refused.{registry._all.Count + 1}";
             if (refused is null && id != manifest!.Id) refused = "another one has its id";
-            if (refused is null && manifest!.Claims.Any(c => held.Contains(ManifestCheck.KeyOf(c)))) refused = "it claims what another one holds";
+            if (refused is null && ManifestCheck.Holds(manifest!).Any(held.Contains)) refused = "it claims what another one holds";
             var entry = refused is null ? Entry(id, manifest!.Name, manifest, plugin)
                 : Entry(id, ManifestCheck.IsName(manifest?.Name) ? manifest!.Name : id);
             registry._all.Add(entry);
@@ -116,7 +116,7 @@ public sealed class PluginRegistry
                 refused = InTime(() => plugin!.Start(host), bounds.Elsewhere);
             }
             if (refused is not null) entry.Fail(refused);
-            else held.UnionWith(manifest!.Claims.Select(ManifestCheck.KeyOf));
+            else held.UnionWith(ManifestCheck.Holds(manifest!));
         }
         return registry;
     }
@@ -148,6 +148,10 @@ public sealed class PluginRegistry
 
     /// <summary>Also one that was left out, by the id it has here.</summary>
     public PluginEntry? Find(string id) => _all.FirstOrDefault(p => p.Id == id);
+
+    /// <summary>The setting that is this saved value, with its plugin; null when no plugin that wayPoint took declares it.</summary>
+    public (PluginManifest Manifest, PluginSetting Setting)? Declared(string saved) => _all.Select(p => p.Manifest).OfType<PluginManifest>()
+        .SelectMany(m => m.Settings.Where(s => s.Saved == saved && s.Kind != SettingKind.Info).Select(s => ((PluginManifest, PluginSetting)?)(m, s))).FirstOrDefault();
 
     /// <summary>Those that fill a contract or a role, in the order of the list. One that has failed is still among them, and says so when asked.</summary>
     public IReadOnlyList<Filled<T>> Filling<T>() where T : class, IContract =>
