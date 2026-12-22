@@ -79,7 +79,7 @@ public sealed partial class FlightSession
         var sample = state is SimState.Running or SimState.Paused ? _sample : null;
         var flight = _flight!;
         var loaded = sample is not null && _presence.IsUsable(sample) && !_presence.MainMenu;
-        bool? At(Plans.PlanAirport? airport) => loaded && airport is { Lat: { } lat, Lon: { } lon }
+        bool? At(PlanAirport? airport) => loaded && airport is { Lat: { } lat, Lon: { } lon }
             && sample is { Latitude: { } y, Longitude: { } x }
                 ? Geo.DistanceNm(y, x, lat, lon) <= PlanFlow.AtOriginNm : null;
         bool? engines = sample is null ? null

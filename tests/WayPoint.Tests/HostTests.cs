@@ -43,7 +43,7 @@ internal sealed class Host : IAsyncDisposable
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.INetworkHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.INetworkEventsSource? events,
-        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief,
+        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<IPlanReads, IPlanReads>? simBrief,
         Func<TempFolder, StoreBackup>? backup, WayPoint.Core.Plugins.PluginRegistry? plugins, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds, WayPoint.Core.NetworkClient.IClientLink? client)
     {
         void Note(string line)
@@ -64,9 +64,9 @@ internal sealed class Host : IAsyncDisposable
         // A test turns on what it is about; a test with its own settings file keeps it.
         if (!File.Exists(Path.Combine(options.DataFolder, "settings.json"))) services.Settings.Save(Plans.Off with { StartTools = true, BookForMe = booksForMe });
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
-        SimBrief = (FixtureSimBriefSource)services.SimBrief;
+        SimBrief = (FixturePlans)services.Plans;
         Opener = (RecordingUrlOpener)services.Opener;
-        var reader = new PlanReader(simBrief?.Invoke(services.SimBrief) ?? services.SimBrief, Note);
+        var reader = new PlanReader(simBrief?.Invoke(services.Plans) ?? services.Plans, Note);
         var setup = new SetupService(services.Settings, reader, services.Detector, source.Clock)
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = services.FakeNetwork!;
@@ -80,7 +80,7 @@ internal sealed class Host : IAsyncDisposable
             {
                 Clock = rounds ?? TimeProvider.System,
                 Networks = vatsim is null ? services.Networks : id => id == Support.OnVatsim.Id ? vatsim : null, Sky = weather, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
-                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? new(pegasus, tracker) : null, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
+                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside, services.Plans.Site), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? new(pegasus, tracker) : null, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 Client = new(client ?? services.Client, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
@@ -225,6 +225,7 @@ internal sealed class Host : IAsyncDisposable
     }
     /// <summary>Cancelled once the web host is told to stop.</summary>
     public CancellationToken Stopping => _web.Lifetime.ApplicationStopping;
+    public Task<T> WithPlans<T>(Func<FlightSession, DateTimeOffset, T> look) => _worker.WithPlans(look);
     public Task PollApps() => _worker.PollAppsAsync();
     /// <summary>Every app started so far has been answered for, and the page's state says so.</summary>
     public async Task AppsAnswered()
@@ -281,7 +282,7 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>Stops the worker alone, as the program does before it ends.</summary>
     public async Task StopWorker() => await _worker.DisposeAsync();
     public FixtureNetwork Vatsim { get; private set; } = null!;
-    public FixtureSimBriefSource SimBrief { get; private set; } = null!;
+    public FixturePlans SimBrief { get; private set; } = null!;
     public RecordingUrlOpener Opener { get; private set; } = null!;
 
     public Uri Address { get; private set; } = null!;
@@ -302,7 +303,7 @@ internal sealed class Host : IAsyncDisposable
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
         TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool quick = false, bool booksForMe = false,
         WayPoint.Core.Events.INetworkEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
-        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null,
+        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<IPlanReads, IPlanReads>? simBrief = null,
         Func<TempFolder, StoreBackup>? backup = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
         TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null)
     {

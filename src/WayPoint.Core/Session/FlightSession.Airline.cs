@@ -17,8 +17,10 @@ public sealed partial class FlightSession
     /// Where the newest flight in the logbook ended, if that is known: the flight is completed, has a plan and this source,
     /// and the aircraft was last seen near the plan's destination. Anything else is "not known": an older flight is never used.
     /// </summary>
-    private string? LastArrival()
+    /// <param name="unread">That flight's plan can't be read now, so where it ended may still be told.</param>
+    private string? LastArrival(out bool unread)
     {
+        unread = false;
         try
         {
             StoredFlight? flight = null;
@@ -31,7 +33,9 @@ public sealed partial class FlightSession
                     || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.Client is null)) break;
             }
             if (newest is not { Status: FlightStatus.Completed } || flight is null || flight.Source != _source) return null;
-            if (_recorder.Store.LoadPlan(newest.Id) is not { } record || PlanDocument.Parse(record.RawJson) is not PlanParse.Ok { Plan: var plan }) return null;
+            var held = PlanOf(newest.Id, _recorder.Store.LoadPlan(newest.Id));
+            unread = held.Unread;
+            if (held.Plan is not { } plan) return null;
             if (flight.State.Detector is not { Latitude: { } lat, Longitude: { } lon }
                 || plan.Destination is not { Lat: { } dLat, Lon: { } dLon }) return null;
             return Geo.DistanceNm(lat, lon, dLat, dLon) <= ArrivedNm ? plan.Destination.Icao : null;
@@ -40,6 +44,30 @@ public sealed partial class FlightSession
         {
             return null;
         }
+    }
+
+    /// <summary>The flight whose Start could not tell where the last one ended, as its plan was not read.</summary>
+    private string? _arrivalLateFor;
+
+    /// <summary>Tells the flight that waits in Prepare where the last one ended, once that flight's plan is read.</summary>
+    private void LateArrival(DateTimeOffset now)
+    {
+        if (_arrivalLateFor is not { } id || _keptPlans.Resting) return;
+        if (_flight is not { Status: FlightStatus.Open, Active: false, Start: { } start } flight || flight.Id != id || flight.State.Booking is not null)
+        {
+            _arrivalLateFor = null;
+            return;
+        }
+        if (_rowsUnread || Plan is not { } plan) return;
+        var arrived = LastArrival(out var unread);
+        if (unread) return;
+        _arrivalLateFor = null;
+        if (arrived is null || arrived == start.From) return;
+        flight.State.LastArrival = arrived;
+        plan.ArrivedAt(arrived);
+        _recorder.Touch();
+        Apply(PlanEffects.None, now);
+        _recorder.Flush(now);
     }
 
     /// <summary>The plans completed flights were made on: one of them is not tonight's.</summary>

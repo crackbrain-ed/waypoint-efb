@@ -16,8 +16,6 @@ namespace WayPoint.Tests.Plugins;
 /// </summary>
 public sealed class PluginFlightTests(ITestOutputHelper output)
 {
-    private static readonly SourcePlan Plan = new("1", null, null, "XEXA", "XEXB", null, null, null);
-
     private static readonly int SamplesOfTheFlight = Support.Example().Signals().OfType<SimSampled>().Count();
 
     private static async Task<(JsonElement Debrief, int Samples)> Fly(PluginRegistry registry, Action<SimSample> onTheLoop)
@@ -78,8 +76,8 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Loop(airline, p => Answer.Of(p.Facts)), Long(airline, (p, ct) => p.PlaceAsync(ct)), Long(airline, (p, ct) => p.FlightsAsync("XEXA", ct)),
             Long(airline, (p, ct) => p.AircraftAsync(new(null, "XEXA", "XEXB", [], null), ct)), Long(airline, (p, ct) => p.BookingsAsync(ct)),
             Long(airline, (p, ct) => p.AirlinesAsync(ct)), Long(airline, (p, ct) => p.EventsAsync(ct)),
-            Loop(plans, p => Answer.Of(p.Facts)), Long(plans, (p, ct) => p.ProveAsync("example", ct)), Long(plans, (p, ct) => p.LatestAsync("example", ct)),
-            Long(plans, (p, ct) => p.TaggedAsync("example", "tag", ct)), Long(plans, (p, ct) => p.TypesAsync(ct)), Long(plans, (p, ct) => p.AirframesAsync("XTWN", ct)),
+            Loop(plans, p => Answer.Of(p.Facts)), Long(plans, (p, ct) => p.LatestAsync("example", ct)),
+            Long(plans, (p, ct) => p.TaggedAsync("example", "tag", ct)), Long(plans, (p, ct) => p.RecentAsync("example", ct)), Long(registry.Filling<IReadsKeptPlans>().Single(), (p, ct) => p.KeptAsync("{}", ct)), Long(plans, (p, ct) => p.AirframesAsync(ct)),
             Loop(client, p => Answer.Of(p.Facts)), Loop(client, p => p.Hear("hello")),
             Act<IConnects>((p, ct) => p.ConnectAsync(new(1, "WPT101", "XTWN", null), ct)), Act<IDisconnects>((p, ct) => p.DisconnectAsync(2, ct)),
             Loop(signIn, p => p.Judge(new("https://site.example/", "https://site.example/", false, "{}"))),

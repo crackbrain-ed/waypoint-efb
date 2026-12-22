@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Session;
 
 /// <summary>A read the session asks for, with what decides whether it may be made and whose it is.</summary>
-public sealed record ReadTicket(string FlightId, int Generation, ReadReason Reason, ReadContext Context, SimBriefIdentity Identity, string? StaticId = null)
+public sealed record ReadTicket(string FlightId, int Generation, ReadReason Reason, ReadContext Context, PlannerId Identity, string? StaticId = null)
 {
     public string Owner => $"{FlightId} {Generation}";
 }
@@ -106,6 +106,13 @@ public sealed partial class FlightSession
             _readBackLogged = true;
             return false;
         }
+        var held = PlanOf(flight.Id, record);
+        if (held.Unread)
+        {
+            if (!_readBackLogged) _log?.Invoke($"The plan can't be read back: no answer from {_planner.Planner}");
+            _readBackLogged = true;
+            return false;
+        }
         var forgotten = events.Where(e => e.Kind == EventKind.NetworkForgotten).Select(ForgottenAt).DefaultIfEmpty().Max();
         var kept = forgotten is { } cut ? rows.External.Where(r => Millis(r.FetchedAt) >= Millis(cut)).ToList() : rows.External.ToList();
         var plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival, cancelled);
@@ -113,7 +120,7 @@ public sealed partial class FlightSession
         // settings of now, which may know less of the loading tools: a flow that never raised it must not raise it later.
         var filingClosed = rows.Asks.Any(a => a.Id == "submitFiling" && a.ClosedAt is not null);
         var connectRaised = rows.Asks.Any(a => a.Id == "connect");
-        plan.Restore(record, events, kept.Any(r => r.Kind == "vatsimConnected") || (filingClosed && !connectRaised));
+        plan.Restore(record, held.Plan, events, kept.Any(r => r.Kind == "vatsimConnected") || (filingClosed && !connectRaised));
         (flight.Plan, flight.External, flight.Checks, flight.Asks) = (record, rows.External, rows.Checks, rows.Asks);
         if (Network is { } network)
         {
@@ -155,6 +162,11 @@ public sealed partial class FlightSession
         if (!ReadBack(flight)) return;
         // Judged late: the pilot had closed a restored booking ask with "Not this time".
         if (DropSkipped()) return;
+        if (LeaveAnswered())
+        {
+            _generation++;
+            return;
+        }
         // A flight that has not moved waits for the aircraft afresh, as after a restart with its rows read.
         if (flight is { Status: FlightStatus.Open, Active: false })
         {
@@ -165,6 +177,14 @@ public sealed partial class FlightSession
         _recorder.Touch();
         _recorder.Flush(now);
         Apply(PlanEffects.None, now);
+    }
+
+    /// <summary>The planner has read kept plans, or failed to: what waited for one is looked at again. A page's look comes by itself.</summary>
+    public void KeptPlansRead(DateTimeOffset now)
+    {
+        _readBackTriedAt = null;
+        RetryReadBack(now);
+        LateArrival(now);
     }
 
     private void Apply(PlanEffects effects, DateTimeOffset now)
@@ -232,11 +252,11 @@ public sealed partial class FlightSession
     private bool Current(ReadTicket ticket) => ticket.FlightId == _flight?.Id && ticket.Generation == _generation
         && _flight.Status == FlightStatus.Open && Plan is not null;
 
-    public void PlanArrived(ReadTicket ticket, SimBriefRead read, DateTimeOffset now)
+    public void PlanArrived(ReadTicket ticket, PlanAnswer read, DateTimeOffset now)
     {
         if (!Current(ticket))
         {
-            _log?.Invoke($"A SimBrief answer for an earlier state of the flight was dropped ({ticket.Reason}).");
+            _log?.Invoke($"An answer of {_planner.Planner} for an earlier state of the flight was dropped ({ticket.Reason}).");
             if (ticket.FlightId == _flight?.Id && ticket.Generation == _generation) Plan?.Idle();
             return;
         }
@@ -371,9 +391,9 @@ public sealed partial class FlightSession
         };
     }
 
-    private static DebriefPlan? DebriefPlanOf(PlanRecord? record)
+    private static DebriefPlan? DebriefPlanOf(PlanSummary? plan)
     {
-        if (record is null || PlanDocument.Parse(record.RawJson) is not PlanParse.Ok { Plan: var p }) return null;
+        if (plan is not { } p) return null;
         var times = PlanTimes.From(p);
         static int? Minutes(DateTimeOffset? from, DateTimeOffset? to) =>
             from is { } a && to is { } b ? (int)Math.Round((b - a).TotalMinutes) : null;

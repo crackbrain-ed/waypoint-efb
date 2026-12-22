@@ -1,7 +1,8 @@
+using WayPoint.Core.Plugins;
+using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
-using WayPoint.Core.Plugins;
-using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -20,7 +21,7 @@ public sealed class ReportKeptTests : IDisposable
     private FlightSession _session;
     private int _now = 5000;
     private int _presses;
-    private PluginRegistry _plugins = Support.BuiltIns();
+    private PluginRegistry _plugins = SimBriefPlugged.QuietWithTracker;
     private readonly List<string> _log = [];
     private readonly ManualClock _clock = new();
     private readonly SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
@@ -188,6 +189,52 @@ public sealed class ReportKeptTests : IDisposable
         // Finishing without it leaves the reminder, as before a restart.
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
         Assert.Equal(id, Snap().UnsentReportFlight);
+    }
+
+    /// <summary>Whether the ask still stands is not known before the plan is read, so the flight is not let go.</summary>
+    [Fact]
+    public void After_a_restart_without_the_planner_the_flight_is_held_for_its_report()
+    {
+        var id = Fly();
+        _plugins = PluginRegistry.Start([], _ => { });
+        Restart();
+        Assert.Equal((id, false), (Snap().Flight!.Id, Snap().Flight!.Report!.CanSend));
+        Assert.Null(Snap().Flight!.Plan);
+        Assert.True(File.Exists(Kept));
+        _plugins = SimBriefPlugged.QuietWithTracker;
+        Restart();
+        Assert.Equal(new ReportView(false, true, true), Snap().Flight!.Report);
+    }
+
+    /// <summary>The report was seen as sent just before the end, and only the read-back can tell.</summary>
+    [Fact]
+    public void A_flight_held_for_its_report_is_let_go_when_a_late_read_finds_the_report_answered()
+    {
+        var id = Fly();
+        var file = File.ReadAllText(Kept);
+        Log(TrackerSign.ReportSending);
+        Second();
+        File.WriteAllText(Kept, file);
+        // The same with the planner there from the start.
+        Restart();
+        Assert.Null(Snap().Flight);
+        _session.Tick(At(_now));
+        Assert.False(File.Exists(Kept));
+
+        File.WriteAllText(Kept, file);
+        var planner = new KeepingPlanner { Down = true };
+        _plugins = PluginRegistry.Start([() => planner], _ => { });
+        Restart();
+        Assert.Equal(id, Snap().Flight!.Id);
+        planner.Down = false;
+        _clock.Advance(TimeSpan.FromSeconds(10));
+        _now += 10;
+        _session.Tick(At(_now));
+        Assert.Null(Snap().Flight);
+        Assert.Null(Snap().UnsentReport);
+        _session.Tick(At(++_now));
+        Assert.False(File.Exists(Kept));
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(_now)));
     }
 
     [Fact]

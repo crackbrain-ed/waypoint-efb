@@ -104,6 +104,11 @@ public sealed class PluginRegistry
     /// <summary>What a flying network said of itself at the start; null when it said nothing, or is not in use.</summary>
     public FlyingNetworkFacts? FactsOf(PluginEntry network) => network.Failed is null ? _networks.GetValueOrDefault(network) : null;
 
+    private readonly Dictionary<PluginEntry, PlanSourceFacts> _planners = [];
+
+    /// <summary>What a plan source said of itself at the start; null when it said nothing, or is not in use.</summary>
+    public PlanSourceFacts? PlannerFactsOf(PluginEntry planner) => planner.Failed is null ? _planners.GetValueOrDefault(planner) : null;
+
     /// <param name="builtIn">Makes each plugin. One that throws is left out.</param>
     /// <param name="services">The host service of this type, for this plugin alone; null when wayPoint has none.</param>
     public static PluginRegistry Start(IEnumerable<Func<IPlugin>> builtIn, Action<string> log, Func<PluginManifest, Type, IHostService?>? services = null,
@@ -145,6 +150,7 @@ public sealed class PluginRegistry
         {
             if (entry.Plugin is IFlyingNetwork network && Said(() => network.Facts) is { Clients: not null } facts) _networks[entry] = facts;
             if (entry.Plugin is INetworkClient client && Said(() => client.Facts) is { } served) clients.Add((entry, served));
+            if (entry.Plugin is IPlanSource planner && Said(() => planner.Facts) is { Types: { Count: <= PlanLimits.MostTypes } } said) _planners[entry] = said;
         }
         List<NetworkPair> pairs = [];
         foreach (var (network, facts) in _networks)

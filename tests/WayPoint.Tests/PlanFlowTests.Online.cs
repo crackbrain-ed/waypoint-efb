@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -56,7 +57,7 @@ public sealed partial class PlanFlowTests
         differs.Read(Plans.Read("matching.json", Static), At(60));
         Assert.Contains("submitFiling", Ids(differs));
 
-        var skipped = new PlanFlow(Id, OnVatsim, All);
+        var skipped = new PlanFlow(Id, OnVatsim, All, plugins: SimBriefPlugged.Quiet);
         skipped.Skip(AskId.MakePlan, At(1));
         skipped.Network(Filed, true, "XAMPLE1", At(2));
         Assert.Equal(["makePlan"], Ids(skipped));
@@ -201,7 +202,7 @@ public sealed partial class PlanFlowTests
         flow.Network(null, false, null, At(1620));
         Assert.Equal(("seen", "Off VATSIM"), (flow.StateOf(AskId.Disconnect)!, flow.Asks()[^1].Fact));
 
-        var offline = new PlanFlow(Id, Typed, All);
+        var offline = new PlanFlow(Id, Typed, All, plugins: SimBriefPlugged.Quiet);
         offline.Parked(At(0), true, At(900));
         Assert.Null(offline.StateOf(AskId.Disconnect));
     }
@@ -219,7 +220,7 @@ public sealed partial class PlanFlowTests
         var written = Parked(BuiltIns());
         var rows = written.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList();
         Assert.Contains(rows, r => r.Detail!.Contains("Off VATSIM"));
-        var again = new PlanFlow(Id, OnVatsim, All);
+        var again = new PlanFlow(Id, OnVatsim, All, plugins: SimBriefPlugged.Quiet);
         again.Restore(written.Record, rows);
         // Parked and off the network, as at each feed after it.
         again.Parked(At(1000), true, At(1700));
@@ -238,7 +239,7 @@ public sealed partial class PlanFlowTests
         flow.Sample(Loaded(), true, At(50));
         var rows = flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList();
 
-        var again = new PlanFlow(Id, OnVatsim, All);
+        var again = new PlanFlow(Id, OnVatsim, All, plugins: SimBriefPlugged.Quiet);
         again.Restore(flow.Record, rows);
         Assert.Equal("seen", again.StateOf(AskId.SubmitFiling));
         again.Network(null, true, "XAMPLE1", At(60));

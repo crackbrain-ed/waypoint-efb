@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 
@@ -11,7 +12,7 @@ public sealed class FilingTextTests
     private static Uri Link(string fpl) => new("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString(fpl).Replace("%20", "+"));
 
     private static PlanSummary Plan() => new(
-        "1", null, DateTimeOffset.Parse("2026-01-10T10:00:30Z"), "kgs", new("XEXA", null, null), new("XEXB", null, null),
+        "1", null, DateTimeOffset.Parse("2026-01-10T10:00:30Z"), false, new("XEXA", null, null), new("XEXB", null, null),
         "XEXC", "XAMPLE1", "XTWN", "XX-EXA", 25000,
         new(DateTimeOffset.Parse("2026-01-10T10:03:00Z"), null, null, null, null, null) { SchedOut = DateTimeOffset.Parse("2026-01-10T10:05:00Z") },
         new(null, null, null), 120, [])
@@ -77,8 +78,8 @@ public sealed class FilingTextTests
     [InlineData("vamsys")]
     public void Every_example_plan_carries_a_text_that_agrees_with_it(string name)
     {
-        var plan = Assert.IsType<PlanParse.Ok>(PlanDocument.Parse(File.ReadAllText(
-            Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief", name + ".json")).Replace("{static_id}", "x"))).Plan;
+        var plan = WayPoint.Tests.Plugins.SimBriefPlugged.Plan(File.ReadAllText(
+            Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief", name + ".json")).Replace("{static_id}", "x"));
         var text = FilingText.Parse(FilingAddress.Parse(plan.FilingLink)!)!;
         Assert.Null(FilingText.AgainstPlan(text, plan));
     }

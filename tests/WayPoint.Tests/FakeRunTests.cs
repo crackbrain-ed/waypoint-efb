@@ -397,13 +397,13 @@ public sealed class WiringTests : IDisposable
         var options = AppOptions.Parse(["--sim", "fake", "--fixture", ExamplePath, "--data", _folder.Path]);
         var s = Services.Build(options, Example(), _ => { });
         Assert.Equal(
-            [typeof(ReplaySimSource), typeof(FixtureSimBriefSource), typeof(WayPoint.Core.Plugins.FixtureLoopback), typeof(FixedProgramDetector),
+            [typeof(ReplaySimSource), typeof(FixturePlans), typeof(WayPoint.Core.Plugins.FixtureLoopback), typeof(FixedProgramDetector),
                 typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixtureProgramLog),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolCloser),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(ScriptedTracker), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
+            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
                 s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.NotNull(s.FakeNetwork);
@@ -424,12 +424,12 @@ public sealed class WiringTests : IDisposable
     {
         var s = Services.Build(AppOptions.Parse(["--sim", "real", "--data", _folder.Path]), null, _ => { });
         Assert.Equal(
-            [typeof(SimLinkSource), typeof(SimBriefHttpSource), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
+            [typeof(SimLinkSource), typeof(PluginPlans), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
                 typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(CommunityAircraft), typeof(DailyLogFiles),
                 typeof(ProcessWatch), typeof(WindowsToolCloser),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(PluginTrackerWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
+            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
                 s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.Same(s.Networks("vatsim"), s.History);
         Assert.Null(s.FakeNetwork);
@@ -599,7 +599,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|OwnWindows|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
+        @"new (LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|OwnWindows|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
 
     /// <summary>Behind the files of <see cref="PluginPc.Local"/>, which is the real PC's.</summary>
     [Fact]
@@ -695,7 +695,7 @@ public sealed class WiringTests : IDisposable
         Assert.Equal(["WayPoint.App.csproj", "WayPoint.VPilotPlugin.csproj"], naming);
         // One pipe server, and the plugin is only ever its client.
         Only(@"NamedPipeServerStream", "ClientPipe.cs");
-        Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs");
+        Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs", "Reading.cs");
         // Nothing is written into the sim. Package files are read in one file, never written.
         Only(@"SetDataOnSimObject|TransmitClientEvent|SetInputEvent|SetClientData|WriteClientData|MapClientEventToSimEvent|SetInputGroup|SetSystemState");
         // X8: one file speaks to it (by which calls, PluginVariableTests sees in the built program), and nothing runs calculator code or reaches a module that could.

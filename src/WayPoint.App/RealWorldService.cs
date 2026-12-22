@@ -12,7 +12,7 @@ namespace WayPoint.App;
 public enum RealResult
 {
     Ok, BadFormat, BadKey, Unreachable, NotSaved, NotRemoved, NoFlight, NoTwin, NotCompleted, Ceiling, RateLimited, DailyLimit,
-    StoreUnavailable, Busy, SettingsUnread, NoKey, SetupChanged, NotInUse,
+    StoreUnavailable, Busy, SettingsUnread, NoKey, SetupChanged, NotInUse, PlanUnread,
 }
 
 /// <param name="WaitSeconds">For RateLimited and DailyLimit: how long until a call may be made.</param>
@@ -27,6 +27,9 @@ public readonly record struct RealOutcome(RealResult Result, int WaitSeconds = 0
 public interface ISessionCommands
 {
     Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run);
+
+    /// <summary>For a look that may need a flight's plan: made again when plans were being read, after they are.</summary>
+    Task<T> WithPlans<T>(Func<FlightSession, DateTimeOffset, T> look) => Command(look);
 }
 
 /// <summary>How side work reaches the flight store: as a command of the session, so its connection is used by one thread.</summary>
@@ -249,12 +252,13 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         lock (_gate) if (!_comparing.Add(flightId)) return new(RealResult.Busy);
         try
         {
-            var (result, facts) = await worker.Command((s, _) => s.CompareFacts(flightId));
+            var (result, facts) = await worker.WithPlans((s, _) => s.CompareFacts(flightId));
             if (result != CommandResult.Ok || facts is null)
                 return new(result switch
                 {
                     CommandResult.NoFlight => RealResult.NoFlight,
                     CommandResult.NotCompleted => RealResult.NotCompleted,
+                    CommandResult.PlanUnread => RealResult.PlanUnread,
                     _ => RealResult.StoreUnavailable,
                 });
             var (freeLive, freeTrace) = (RealRows.Free(calls.Free.Key, RealRows.Live), RealRows.Free(calls.Free.Key, RealRows.Trace));
@@ -392,6 +396,7 @@ internal static class RealFlightRoutes
             "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
         RealResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         RealResult.NotCompleted => Failure(409, "not-completed", "This flight is not finished yet."),
+        RealResult.PlanUnread => Failure(503, "real-plan-unread", "wayPoint can't read this flight's plan now. Nothing was fetched; try again."),
         RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
         RealResult.NoKey => Failure(409, "real-no-key", $"Add a {source.Name} key in Settings, Plugins to compare with the real flight."),
         RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),

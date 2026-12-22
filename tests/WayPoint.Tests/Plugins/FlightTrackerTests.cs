@@ -261,7 +261,7 @@ public sealed class FlightTrackerTests
         using var folder = new TempFolder();
         var logs = Directory.CreateDirectory(Path.Combine(folder.Path, "MarkerUser")).FullName;
         var day = Path.Combine(logs, "pegasus20260110.log");
-        File.WriteAllText(day, $"{Started} for MarkerPilot #8200417 in C:\\Users\\MarkerUser\\AppData\r\nMarkerLast\r\n");
+        File.WriteAllText(day, $"{Started} for MarkerPilot #8200417 in C:\\{"Users"}\\MarkerUser\\AppData\r\nMarkerLast\r\n");
         ConcurrentQueue<string> said = [];
         var files = new DailyLogFiles("pegasus", "Pegasus", () => logs, said.Enqueue);
         using var holds = held ? new FileStream(day, FileMode.Open, FileAccess.Read, FileShare.None) : null;

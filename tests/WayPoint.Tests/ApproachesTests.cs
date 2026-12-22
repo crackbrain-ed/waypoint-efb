@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -70,7 +71,7 @@ public sealed class ApproachesTests : IDisposable
     }
 
     private static FlightSession Session(IFlightStore store, List<string>? log = null) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), log: log is null ? null : log.Add);
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), log: log is null ? null : log.Add, plugins: SimBriefPlugged.Quiet);
 
     private static ApproachesView Read(FlightSession session)
     {

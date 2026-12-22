@@ -15,6 +15,9 @@ public sealed class OutsideSites
     /// <summary>Which wayPoint is the latest; GitHub sends each read on to the file itself.</summary>
     public const string Latest = "WayPoint", LatestFile = "WayPointFile";
 
+    /// <summary>In place of a key when no plugin is in use that would have a site. Nobody can declare it.</summary>
+    public const string NotDeclared = "not declared";
+
     private static readonly OutsideSite[] Own =
     [
         new(null, new(Latest, "GitHub", TimeSpan.FromMinutes(1), 6, 24, "checked for a new version", "check")),

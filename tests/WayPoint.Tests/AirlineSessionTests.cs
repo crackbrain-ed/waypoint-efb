@@ -1,6 +1,7 @@
+using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
-using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Recording;
@@ -255,10 +256,10 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.Equal("seen", Flight().Asks.Single(a => a.Id == "startPegasus").State);
     }
 
-    private static SimBriefRead.Got Older(string request = "900000001")
+    private static PlanAnswer.Got Older(string request = "900000001")
     {
         var raw = Plans.Text("matching.json", "vamsys-900001").Replace("2026-01-10T10:00:30Z", "2026-01-10T08:00:00Z").Replace("900000002", request);
-        return new(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw);
+        return new(SimBriefPlugged.Plan(raw), raw);
     }
 
     private ReadTicket Press(string id, ReadReason reason = ReadReason.MadeThePlan)
@@ -343,7 +344,7 @@ public sealed class AirlineSessionTests : IDisposable
         _session.PlanArrived(Press(id), Older("900000005"), At(3702));
         Assert.False(Taken());
         var raw = Plans.Text("matching.json", "vamsys-900001").Replace("2026-01-10T10:00:30Z", At(3650).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")).Replace("900000002", "900000006");
-        _session.PlanArrived(Press(id), new SimBriefRead.Got(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), At(3703));
+        _session.PlanArrived(Press(id), new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), At(3703));
         // Made after the cancel and before this Dispatch: offered, and taken by name.
         Assert.False(Taken());
         Assert.Equal(CommandResult.Ok, _session.UseOffered(id, "900000006", At(3704)));
@@ -371,7 +372,7 @@ public sealed class AirlineSessionTests : IDisposable
         // Made after this Start, but with the id wayPoint gave the cancelled flight.
         var raw = Plans.Text("matching.json", SimBriefAddress.StaticId(cancelled))
             .Replace("2026-01-10T10:00:30Z", At(3750).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ"));
-        _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new SimBriefRead.Got(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), At(3760));
+        _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), At(3760));
         Assert.Null(Flight(3761).Plan);
         Assert.Equal("cancelled", Flight(3761).PlanRead!.Latest!.Verdict);
     }

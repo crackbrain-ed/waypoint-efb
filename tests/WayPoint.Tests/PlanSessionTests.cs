@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -315,7 +316,7 @@ public sealed partial class PlanSessionTests : IDisposable
         var id = _session.PressedTicket().FlightId;
         _session.OpenPlanPage(id);
         var ticket = Pressed(id);
-        var reader = new PlanReader(new SimBriefHttpSource(new HttpClient(new SimBriefSite(site)), "1"));
+        var reader = new PlanReader(SimBriefPlugged.Over(new HttpClient(new SimBriefSite(site))));
         _session.PlanArrived(ticket, await reader.ReadAsync(ticket.Reason, ticket.Identity, ticket.Owner, default, ticket.StaticId), At(30));
         return Flight();
     }

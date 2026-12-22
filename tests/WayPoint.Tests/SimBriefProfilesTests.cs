@@ -5,6 +5,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Reset;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using WayPoint.Tests.Plugins;
 
 namespace WayPoint.Tests;
 
@@ -15,7 +16,7 @@ public sealed class SimBriefProfilesTests : IDisposable
     {
         public string? Text = File.ReadAllText(ExampleList);
         public int Reads;
-        public Task<string?> ReadAsync(CancellationToken ct) { Reads++; return Task.FromResult(Text); }
+        public Task<ProfilesRead> ReadAsync(CancellationToken ct) { Reads++; return SimBriefPlugged.Listed(Text); }
     }
 
     private static string ExampleList => Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief", "airframes.json");
@@ -30,24 +31,24 @@ public sealed class SimBriefProfilesTests : IDisposable
     private ProfileShelf Shelf() => new(_source, _folder.Path, _clock, _log.Add);
     private string Cache => Path.Combine(_folder.Path, ProfileShelf.FileName);
 
-    private static IReadOnlyList<SimBriefProfile> Example => ProfileCatalogue.Parse(File.ReadAllText(ExampleList))!;
+    private static IReadOnlyList<AirframeProfile> Example => SimBriefPlugged.Listed(File.ReadAllText(ExampleList)).GetAwaiter().GetResult().All!;
 
     [Fact]
     public void Profiles_for_MSFS_and_those_that_name_no_sim_are_offered_the_other_sims_and_the_default_are_not()
     {
-        var offered = ProfileCatalogue.For(Example, "XTWN");
+        var offered = AirframeProfile.For(Example, "XTWN");
         Assert.Equal(["10_1001", "10_1002", "12_1006"], offered.Select(p => p.Id));
         Assert.Contains(offered, p => p.Name == "Example Twin, high gross weight");
-        Assert.Empty(ProfileCatalogue.For(Example, "XONE"));
-        Assert.Empty(ProfileCatalogue.For(Example, "XNIL"));
+        Assert.Empty(AirframeProfile.For(Example, "XONE"));
+        Assert.Empty(AirframeProfile.For(Example, "XNIL"));
     }
 
     [Fact]
     public void A_profile_under_another_SimBrief_type_is_found_by_both_names()
     {
         // SimBrief's type XJTF is for aircraft whose ICAO type is XJTL.
-        Assert.Equal(["30_3001"], ProfileCatalogue.For(Example, "XJTF").Select(p => p.Id));
-        var jets = ProfileCatalogue.For(Example, "XJTL");
+        Assert.Equal(["30_3001"], AirframeProfile.For(Example, "XJTF").Select(p => p.Id));
+        var jets = AirframeProfile.For(Example, "XJTL");
         Assert.Equal(19, jets.Count);
         Assert.Contains(jets, p => p.Id == "30_3001");
     }
@@ -75,7 +76,7 @@ public sealed class SimBriefProfilesTests : IDisposable
     [InlineData("""{"XTWN":{"airframes":5}}""")]
     public async Task A_broken_list_is_no_list(string text)
     {
-        Assert.Null(ProfileCatalogue.Parse(text));
+        Assert.Null((await SimBriefPlugged.Listed(text)).All);
         _source.Text = text;
         var kept = await Shelf().ReadAsync(default);
         Assert.Null(kept.ReadAt);

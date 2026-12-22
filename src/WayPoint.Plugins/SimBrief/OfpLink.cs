@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace WayPoint.Core.Plans;
+namespace WayPoint.Plugins.SimBrief;
 
 /// <summary>
 /// The plan's PDF on SimBrief's site. The address is made here and only the file's name is taken from the plan, letters,
