@@ -271,7 +271,8 @@ public sealed class AirlinePressHostTests
         var yes = new HeldYes();
         Set(running, "MayPress", new Func<Task<bool>>(() => yes.Hold(asked())));
         await yes.Reached(a.Pages.Clock, lists.LookAsync);
-        var window = Assert.Single(a.Pages.Windows);
+        // The one of the events, read after the flights, may have opened late.
+        var window = Assert.Single(a.Pages.Windows, w => ReferenceEquals(w, Get<object>(running, "Window")));
         switch (goes)
         {
             case "flight": await a.Host.Command((s, _) => { Fly(s); return true; }); break;
