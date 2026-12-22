@@ -414,6 +414,10 @@ public sealed partial class FlightSession
         }
     }
 
+    /// <summary>What a press asked of vPilot is not sent: the pilot does it there, and is told so at once.</summary>
+    private void AwayByHand() =>
+        (_away.Send, _away.SentAt, _away.Failed, _away.Reason) = (null, null, true, VPilotHandling.LinkLine(new VPilotState.None()));
+
     private void FollowPlan(StoredFlight flight, AwayRecord away, DateTimeOffset now)
     {
         _away.WaitsSince ??= now;

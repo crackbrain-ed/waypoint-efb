@@ -1,12 +1,16 @@
 using System.Text.Json;
 using WayPoint.App;
+using WayPoint.Core.Pegasus;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.VPilot;
 
 namespace WayPoint.Tests.Plugins;
 
 /// <summary>
-/// X30, K2b.6, risk 5: a plugin switched off in a flight. A filing has no such tick: that its own switch stops the job, and that
+/// X30, K2b.6, risk 5: a plugin switched off in a flight. Only the tick taken away during the flight counts: one that was off
+/// before it changes nothing. A filing has no such tick: that its own switch stops the job, and that
 /// nothing is pressed once it is on again, is held by FilingWindowHostTests.A_job_wayPoint_stops_before_the_press.
 /// </summary>
 public sealed class SwitchedOffTests
@@ -32,10 +36,10 @@ public sealed class SwitchedOffTests
         await run.Turns(15);
         await Asked();
 
-        // Switched on again, the step is still the pilot's.
+        // Switched on again, the step is still the pilot's, for the whole flight.
         await Tick(run.Host);
         await run.Turns(15);
-        Assert.True(run.VPilot.Listening);
+        Assert.False(run.VPilot.Listening);
         await Asked();
 
         async Task Asked()
@@ -61,6 +65,190 @@ public sealed class SwitchedOffTests
         Assert.Empty(run.VPilot.Sent);
         Assert.Null(await run.Round("connect"));
         IsOpen(await run.Ask("connect"));
+    }
+
+    /// <summary>A pilot who never had vPilot ticked: it is connected and disconnected as before there were plugins.</summary>
+    [Fact]
+    public async Task VPilot_unticked_before_the_flight_is_connected_and_disconnected_as_ever()
+    {
+        await using var run = await VPilotHostTests.Run.Start();
+        await Tick(run.Host, without: "vpilot");
+        await run.Filed();
+        await run.Turns(3);
+        await run.Counting("connect");
+        // Saved once more in the flight, still without it: nothing was taken away.
+        await Tick(run.Host, without: "vpilot");
+        await run.Turns(5);
+        await VPilotHostTests.Until(() => Task.FromResult(run.VPilot.State is VPilotState.Connected));
+        Assert.True(run.VPilot.Listening);
+        await run.Fly();
+        await run.Turns(8);
+        await VPilotHostTests.Until(() => Task.FromResult(run.VPilot.Sent.Count == 2));
+        Assert.Equal([true, false], run.VPilot.Sent.Select(c => c.Connect));
+    }
+
+    /// <summary>It holds to the end of the flight: what wayPoint connected it does not disconnect any more, with the tick back or not.</summary>
+    [Fact]
+    public async Task VPilot_switched_off_after_the_connect_is_not_disconnected_on_the_stand()
+    {
+        await using var run = await VPilotHostTests.Run.Start();
+        await Tick(run.Host);
+        await run.Filed();
+        await run.Turns(8);
+        await VPilotHostTests.Until(() => Task.FromResult(run.VPilot.State is VPilotState.Connected));
+        await Tick(run.Host, without: "vpilot");
+        await Tick(run.Host);
+        await run.Fly();
+        await run.Turns(15);
+        Assert.Single(run.VPilot.Sent);
+        Assert.Null(await run.Round("disconnect"));
+    }
+
+    [Fact]
+    public async Task VPilot_switched_off_stays_off_after_a_restart_in_the_flight()
+    {
+        using var folder = new TempFolder();
+        await using (var first = await VPilotHostTests.Run.Start(folder: folder))
+        {
+            await Tick(first.Host);
+            await first.Filed();
+            await first.Turns(3);
+            await first.Counting("connect");
+            await Tick(first.Host, without: "vpilot");
+            await first.Turns(1);
+        }
+        // The set-up of the run ticks vPilot again.
+        await using var run = await VPilotHostTests.Run.Start(folder: folder);
+        await run.Sim(40);
+        await run.Turns(15);
+        Assert.False(run.VPilot.Listening);
+        Assert.Empty(run.VPilot.Sent);
+        Assert.Null(await run.Round("connect"));
+    }
+
+    /// <summary>The tick is still off: for the next flight that is no change.</summary>
+    [Fact]
+    public async Task The_flight_after_the_one_VPilot_was_switched_off_in_is_as_ever()
+    {
+        await using var run = await VPilotHostTests.Run.Start();
+        await Tick(run.Host);
+        var first = (await run.Host.Ok("/api/flights", new { scenario = "justFly", from = "XEXA" })).GetProperty("flight").GetProperty("id").GetString()!;
+        await run.Turns(1);
+        Assert.True(run.VPilot.Listening);
+        await Tick(run.Host, without: "vpilot");
+        await run.Turns(1);
+        Assert.False(run.VPilot.Listening);
+        Assert.Equal(CommandResult.Ok, (await run.Host.Cancel(first)).Result);
+        await run.Filed();
+        await run.Turns(3);
+        Assert.True(run.VPilot.Listening);
+        await run.Counting("connect");
+    }
+
+    private sealed class Watched(IFlightStore inner) : Wrapped(inner)
+    {
+        public bool Fail;
+        /// <summary>Runs once, inside the save that says the connect is used: after it was decided and before it is sent.</summary>
+        public Action? Used;
+        public override void Save(FlightBatch batch)
+        {
+            if (Fail) throw new StoreException("store-unavailable", "no");
+            base.Save(batch);
+            if (batch.Flight.State.VPilot?.ConnectUsedAt is not null) Interlocked.Exchange(ref Used, null)?.Invoke();
+        }
+    }
+
+    /// <summary>The countdown is over and the command decided on when the tick or the switch goes: it is not sent.</summary>
+    [Theory]
+    [InlineData("tick")]
+    [InlineData("switch")]
+    public async Task VPilot_switched_off_between_the_decision_and_the_sending_is_sent_nothing(string what)
+    {
+        Watched? store = null;
+        await using var run = await VPilotHostTests.Run.Start(store: f => store = new Watched(FlightStore.Open(f.Db)));
+        await Tick(run.Host);
+        var reached = false;
+        store!.Used = () =>
+        {
+            var setup = run.Host.Setup;
+            var saved = what == "tick" ? setup.ToolsAsync([.. All.Where(t => t != "vpilot")], setup.View().Version) : setup.ConnectForMeAsync(false, setup.View().Version);
+            reached = saved.GetAwaiter().GetResult() == SetupResult.Ok;
+        };
+        await run.Filed();
+        await run.Turns(20);
+        Assert.True(reached);
+        Assert.Empty(run.VPilot.Sent);
+        Assert.DoesNotContain("Asking vPilot to connect.", run.Host.Log);
+        IsOpen(await run.Ask("connect"));
+        await (what == "tick" ? Tick(run.Host) : run.Host.Setup("vpilot/connect", new { on = true }));
+        await run.Turns(20);
+        Assert.Empty(run.VPilot.Sent);
+        Assert.Null(await run.Round("connect"));
+        IsOpen(await run.Ask("connect"));
+    }
+
+    /// <summary>A save that fails is made up for: after a restart the file says what memory said.</summary>
+    [Fact]
+    public async Task VPilot_switched_off_while_the_file_can_t_be_written_is_saved_later()
+    {
+        using var folder = new TempFolder();
+        Watched? store = null;
+        await using (var first = await VPilotHostTests.Run.Start(folder: folder, store: f => store = new Watched(FlightStore.Open(f.Db))))
+        {
+            await Tick(first.Host);
+            await first.Filed();
+            await first.Turns(3);
+            await first.Counting("connect");
+            store!.Fail = true;
+            await Tick(first.Host, without: "vpilot");
+            await first.Turns(10);
+            Assert.Empty(first.VPilot.Sent);
+            store.Fail = false;
+            await first.Feed();
+        }
+        await using var run = await VPilotHostTests.Run.Start(folder: folder);
+        await run.Sim(40);
+        await run.Turns(15);
+        Assert.True(run.Used().Connect);
+        Assert.False(run.VPilot.Listening);
+        Assert.Empty(run.VPilot.Sent);
+    }
+
+    /// <summary>A time away: what is asked of vPilot is the pilot's at once, and not said to have failed half a minute later.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task VPilot_switched_off_while_the_pilot_is_away_is_connected_by_hand(bool pressedBefore)
+    {
+        await using var run = await VPilotHostTests.Run.Start();
+        await Tick(run.Host);
+        await run.Filed();
+        await run.Turns(1);
+        await run.Counting("connect");
+        await run.Host.Ok($"/api/flights/{run.Id}/vpilot/stop", new { round = (await run.Round("connect"))!.Value });
+        run.VPilot.Say(new VPilotState.Connected("XAMPLE1", "XTWN"));
+        run.Vatsim.Connected = run.Vatsim.Filed;
+        await run.Sim(1450);
+        await run.Turns(1);
+        var says = (string step) => VPilotHostTests.Until(async () =>
+            (await run.Host.State()).GetProperty("flight").TryGetProperty("away", out var away) && away.GetProperty("step").GetString() == step);
+        run.VPilot.Say(new VPilotState.Disconnected());
+        await run.Turns(1);
+        await says("away");
+        run.Vatsim.Connected = null;
+
+        if (!pressedBefore) await Tick(run.Host, without: "vpilot");
+        await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        if (pressedBefore) await Tick(run.Host, without: "vpilot");
+        await run.Sim(1500);
+        await run.Host.PollNetwork();
+        await run.Turns(1);
+        await says("connectByHand");
+        await run.Turns(5);
+        Assert.Empty(run.VPilot.Sent);
+        await Tick(run.Host);
+        await run.Turns(5);
+        Assert.Empty(run.VPilot.Sent);
     }
 
     /// <summary>What would ask vPilot again by itself is over too.</summary>
@@ -144,6 +332,54 @@ public sealed class SwitchedOffTests
         await run.Run(30);
         Assert.Empty(run.Pressed);
         IsOpen(await run.Ask("completePegasus"));
+    }
+
+    /// <summary>The press is about to be made while the worker has not come to the change yet: what is saved is asked, and nothing is pressed.</summary>
+    [Theory]
+    [InlineData("tick")]
+    [InlineData("tick and back")]
+    [InlineData("switch")]
+    public async Task Pegasus_switched_off_just_before_the_press_is_not_pressed(string what)
+    {
+        await using var run = await HandledRun.Start();
+        run.Window.Gate = new();
+        await run.Fly(() => run.Window.PressBegan.Task.IsCompleted);
+        Assert.True(run.Window.PressBegan.Task.IsCompleted);
+        using var busy = new ManualResetEventSlim();
+        using var stands = new ManualResetEventSlim();
+        var held = run.Host.Command((_, _) => { stands.Set(); return busy.Wait(TimeSpan.FromSeconds(30)); });
+        Assert.True(stands.Wait(TimeSpan.FromSeconds(30)));
+        try
+        {
+            var setup = run.Host.Setup;
+            Assert.Equal(SetupResult.Ok, what != "switch" ? await setup.ToolsAsync([.. All.Where(t => t != "pegasus")], setup.View().Version)
+                : await setup.PegasusAsync(false, setup.View().Version));
+            if (what == "tick and back") Assert.Equal(SetupResult.Ok, await setup.ToolsAsync(All, setup.View().Version));
+            run.Window.Gate.SetResult();
+            await run.Window.Made.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            // The worker had not taken it back: the press itself asked.
+            Assert.False(run.Window.PressCancelled.Task.IsCompleted);
+            Assert.Equal([PressResult.NotPressed], run.Window.Results);
+        }
+        finally { busy.Set(); }
+        Assert.True(await held);
+        await run.Finish();
+        run.Window.Gate = null;
+        await run.Run(30);
+        Assert.Empty(run.Pressed);
+        IsOpen(await run.Ask("completePegasus"));
+    }
+
+    /// <summary>As before there were plugins: a flight that began without the tick has no Pegasus, and one saved again without it keeps it so.</summary>
+    [Fact]
+    public async Task Pegasus_unticked_before_the_flight_is_left_alone_as_ever()
+    {
+        await using var run = await HandledRun.Start();
+        await Tick(run.Host, without: "pegasus");
+        await run.Fly(() => false);
+        await run.Run(20);
+        Assert.Equal((0, 0), (run.Window.Looks, run.Window.Attempts.Count));
+        Assert.DoesNotContain((await run.Flight()).GetProperty("asks").EnumerateArray(), a => a.GetProperty("id").GetString()!.EndsWith("Pegasus", StringComparison.Ordinal));
     }
 
     /// <summary>In a flight whose programs are being started: the switch itself starts and closes none.</summary>

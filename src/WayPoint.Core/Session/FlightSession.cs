@@ -791,7 +791,7 @@ public sealed partial class FlightSession
             State = new SavedState
             {
                 Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking,
-                Starts = flight.State.Starts, Filing = flight.State.Filing, VPilot = flight.State.VPilot,
+                Starts = flight.State.Starts, Filing = flight.State.Filing, VPilot = flight.State.VPilot, TakenOff = flight.State.TakenOff,
             },
             Plan = flight.Plan, External = flight.External, Checks = flight.Checks, Asks = flight.Asks,
         };
@@ -1217,7 +1217,7 @@ public sealed partial class FlightSession
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
                 Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, Starts = flight.State.Starts,
-                Filing = flight.State.Filing, VPilot = flight.State.VPilot, Away = flight.State.Away,
+                Filing = flight.State.Filing, VPilot = flight.State.VPilot, Away = flight.State.Away, TakenOff = flight.State.TakenOff,
             },
         };
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };

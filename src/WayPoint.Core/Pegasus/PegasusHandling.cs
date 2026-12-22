@@ -874,7 +874,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (step == PegasusStep.Submit) _holds = false;
     }
 
-    /// <summary>Pegasus was switched off: a countdown, or a press not made yet, is the pilot's, as after "Leave it to me".</summary>
+    /// <summary>Pegasus's tick was taken away: a countdown, or a press not made yet, is the pilot's, as after "Leave it to me".</summary>
     public void GiveUp()
     {
         foreach (var step in Enum.GetValues<PegasusStep>())

@@ -238,8 +238,11 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
         return true;
     }
 
+    /// <summary>A command that was due and is not sent after all: the step is the pilot's, as after Stop.</summary>
+    public void NotSent(bool connect) => (connect ? _connect : _disconnect).End = End.Stopped;
+
     /// <summary>
-    /// vPilot was switched off: what counts down, waits to, or would ask again by itself is the pilot's, for good.
+    /// vPilot's tick was taken away: what counts down, waits to, or would ask again by itself is the pilot's, for good.
     /// </summary>
     /// <returns>Whether it was the connect; null when there was nothing to give up.</returns>
     public bool? GiveUp()

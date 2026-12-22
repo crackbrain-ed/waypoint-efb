@@ -54,9 +54,6 @@ public sealed record SetupSettings(
     [System.Text.Json.Serialization.JsonIgnore]
     public bool SubmitsReport => HandlePegasus && SubmitReport;
 
-    /// <summary>The pilot was asked about this program and does not use it. One that was not found was not asked about.</summary>
-    public bool SwitchedOff(ToolId tool) => Tools.TryGetValue(Setup.Tools.Id(tool), out var ticked) && !ticked;
-
     /// <summary>A first start: everything wayPoint can do is on.</summary>
     public static SetupSettings Empty { get; } =
         new SetupSettings(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null).WithDefaults();
