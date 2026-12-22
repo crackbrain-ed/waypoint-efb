@@ -16,7 +16,7 @@ const reads = (s: Snapshot, from: number | null, kt: number | null, air: number 
 };
 const told = (s: Snapshot, sector: Partial<SectorWeather>): SectorWeather => (s.flight!.sector = {
   gate: 'topOfDescent', winds: [{ ident: 'TALGA', fromDeg: 285, kt: 40 }, { ident: 'ARLIS', fromDeg: 290, kt: 44 }, { ident: 'DENOV', fromDeg: 290, kt: 36 }, { ident: 'TOD', fromDeg: 295, kt: 31 }],
-  warnings: [], read: 'whole', readAt: at(s, '19:12'), ...sector,
+  more: 4, warnings: [], read: 'whole', readAt: at(s, '19:12'), ...sector,
 });
 const warning = (s: Snapshot, more: Partial<SectorWeather['warnings'][number]> = {}): SectorWeather['warnings'][number] =>
   ({ kind: 'turbulence', near: 'ARLIS', aheadNm: 195, from: null, until: at(s, '22:00'), topFt: 38000, levelTold: true, ...more });
@@ -38,12 +38,13 @@ const lines = (s: Snapshot, lost = false) => {
 test('the box is that of the frames: climb, cruise with a warning and without one, not placed, paused', () => {
   const climb = (s: Snapshot) => {
     reads(s, 262, 41, -29);
-    told(s, { gate: 'topOfClimb', winds: [{ ident: 'MIRVO', fromDeg: 268, kt: 46 }, { ident: 'TOC', fromDeg: 275, kt: 52 }] });
+    told(s, { gate: 'topOfClimb', winds: [{ ident: 'MIRVO', fromDeg: 268, kt: 46 }, { ident: 'TOC', fromDeg: 275, kt: 52 }], more: 0 });
   };
   const cases: [string, Snapshot][] = [
     ['17 f6', cruise(climb, 'vatsim-climb')],
     ['17 f7', cruise((s) => { s.flight!.sector!.warnings = [warning(s)]; })],
-    ['17 f50', cruise()],
+    // ARLIS has no wind on the plan, nor has the gate.
+    ['17 f50', cruise((s) => { told(s, { winds: [{ ident: 'TALGA', fromDeg: 285, kt: 40 }, { ident: 'DENOV', fromDeg: 290, kt: 36 }, { ident: 'TOD', fromDeg: null, kt: null }], more: 1 }); })],
     ['17 f51', cruise((s) => { delete s.flight!.sector; s.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' }; })],
     ['17 f43', cruise((s) => { climb(s); Object.assign(s.sim, { state: 'paused', since: new Date(Date.parse(s.now) - 6 * 60_000).toISOString() }); }, 'vatsim-climb')],
   ];
@@ -144,5 +145,25 @@ test('a warning says where, how high and until when, and what was not read is sa
   assert.deepEqual(read({ read: 'part' }), ['Warnings not read in full']);
   assert.deepEqual(read({ read: 'none', readAt: null }), ['Warnings not read']);
   assert.deepEqual(read({ read: 'over' }), ["Can't tell the warnings: those read are over"]);
-  assert.deepEqual(read({ winds: [] }), ['The plan gives no wind ahead', 'No storm or turbulence warnings on this stretch']);
+  // Over midnight UTC the time stays a plain one.
+  assert.deepEqual(lines(cruise((s) => {
+    s.now = '2026-01-10T23:50:00+00:00';
+    s.flight!.sector!.warnings = [warning(s, { until: '2026-01-11T00:30:00+00:00' })];
+  })), ['Severe turbulence near ARLIS, up to FL380, until 00:30Z']);
+});
+
+test('waypoints left out are counted, and a gate without a wind says so', () => {
+  const said = (more: Partial<SectorWeather>) => {
+    const page = render(cruise((s) => { told(s, more); }));
+    const b = box(page.app)!;
+    const found = [b.querySelector('.ol-rows + .ol-read')?.textContent ?? null, [...b.querySelectorAll('.ol-rows li')].at(-1)!.textContent];
+    page.unmount();
+    return found;
+  };
+  const [talga, gate, bare] = [{ ident: 'TALGA', fromDeg: 285, kt: 40 }, { ident: 'TOD', fromDeg: 295, kt: 31 }, { ident: 'XEXB', fromDeg: null, kt: null }];
+  assert.deepEqual(said({}), ['4 more waypoints before top of descent', 'Wind at top of descent295° 31 kt plan']);
+  assert.deepEqual(said({ winds: [talga, gate], more: 0 }), [null, 'Wind at top of descent295° 31 kt plan']);
+  assert.deepEqual(said({ gate: 'landing', winds: [talga, bare], more: 1 }), ['1 more waypoint before landing', 'Wind at XEXBNot on the plan']);
+  // With none of them named there is no "more".
+  assert.deepEqual(said({ gate: 'landing', winds: [bare], more: 3 }), ['3 waypoints before landing, no wind on the plan', 'Wind at XEXBNot on the plan']);
 });

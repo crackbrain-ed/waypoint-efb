@@ -140,11 +140,13 @@ export interface WarningAhead { kind: 'storms' | 'turbulence'; near: string | nu
 /** The weather up to the next gate, in climb and cruise (WayPoint.Core/Session/Snapshot.cs). Absent where the aircraft can't be placed on the plan route. */
 export interface SectorWeather {
   gate: 'topOfClimb' | 'topOfDescent' | 'landing';
-  /** The plan's winds at the next fixes and at the gate; `TOC` and `TOD` for the tops. */
-  winds: { ident: string; fromDeg: number; kt: number }[];
+  /** The plan's winds at the next few waypoints and at the gate; `TOC` and `TOD` for the tops. Null where the plan gives none at the gate. */
+  winds: { ident: string; fromDeg: number | null; kt: number | null }[];
+  /** How many waypoints before the gate are not among them. */
+  more: number;
   /** Those that are not over. `aheadNm` 0 while the aircraft is in it; `from` null once it holds. */
   warnings: { kind: 'storms' | 'turbulence'; near: string | null; aheadNm: number; from: string | null; until: string; topFt: number | null; levelTold: boolean }[];
-  /** `whole`: only then "none" may be said. `over`: every warning that was read is over. */
+  /** `whole`: only then "none" may be said. `over`: there were some on this stretch, and all are over. */
   read: 'whole' | 'part' | 'over' | 'none';
   readAt: string | null;
 }

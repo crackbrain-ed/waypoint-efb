@@ -379,9 +379,25 @@ public sealed partial class PlanFlowTests
         Assert.Equal("landing", end.Gate);
         Assert.Null(PlanRoute.Stretch(plan, -33, -23.4, climbing: false));
         Assert.Null(PlanRoute.Stretch(plan, null, null, climbing: false));
-        // A fix the plan gives no wind for is left out, not made up.
-        var still = plan with { Fixes = [.. plan.Fixes.Select(f => f with { WindSpeedKt = null })] };
-        Assert.Empty(PlanRoute.Stretch(still, -35, -23.4, climbing: false)!.Winds);
+    }
+
+    [Fact]
+    public void Three_waypoints_with_a_wind_are_named_and_the_others_counted()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        PlanFix Fix(string ident, double lon, double? kt = 20) => plan.Fixes[0] with { Ident = ident, Lat = -35, Lon = lon, WindFromDeg = 270, WindSpeedKt = kt };
+        (string, int) Said(params PlanFix[] fixes)
+        {
+            var s = PlanRoute.Stretch(plan with { Fixes = fixes }, -35, -24.95, climbing: false)!;
+            return (string.Join(" ", s.Winds.Select(w => $"{w.Ident}{(w.Kt is null ? "?" : "")}")), s.More);
+        }
+        var start = Fix("START", -25);
+        // B has no wind and takes no slot: A, C and D stand, B and E are the two more.
+        Assert.Equal(("A C D TOD", 2), Said(start, Fix("A", -24.5), Fix("B", -24, null), Fix("C", -23.5), Fix("D", -23), Fix("E", -22.5), Fix("TOD", -22), Fix("Z", -21)));
+        Assert.Equal(("A C D TOD", 0), Said(start, Fix("A", -24.5), Fix("C", -23.5), Fix("D", -23), Fix("TOD", -22), Fix("Z", -21)));
+        // The gate keeps its place without one.
+        Assert.Equal(("A TOD?", 0), Said(start, Fix("A", -24.5), Fix("TOD", -22, null), Fix("Z", -21)));
+        Assert.Equal(("TOD?", 1), Said(start, Fix("A", -24.5, null), Fix("TOD", -22, null), Fix("Z", -21)));
     }
 
     [Fact]

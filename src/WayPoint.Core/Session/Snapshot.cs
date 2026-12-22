@@ -329,11 +329,12 @@ public sealed record ApproachPoint(double DistanceNm, double? HeightFt, double? 
 
 /// <summary>The weather of the part of the route being flown, from the plan and the warnings already read: nothing is asked for it.</summary>
 /// <param name="Gate">topOfClimb, topOfDescent or landing: where it ends.</param>
-/// <param name="Winds">The plan's, at the next fixes and at the gate.</param>
+/// <param name="Winds">The plan's, at the next few waypoints and at the gate; without a value where the plan gives none at the gate.</param>
+/// <param name="More">How many waypoints before the gate are not among them.</param>
 /// <param name="Warnings">Those that are not over.</param>
-/// <param name="Read">whole: only then "none" may be said; part; over: every warning that was read is over; none: not read.</param>
+/// <param name="Read">whole: only then "none" may be said; part; over: there were warnings on this stretch, and all of them are over; none: not read.</param>
 /// <param name="ReadAt">When the warnings were read; null without a read.</param>
-public sealed record SectorWeatherView(string Gate, IReadOnlyList<PlanWind> Winds, IReadOnlyList<SectorWarningView> Warnings, string Read, DateTimeOffset? ReadAt);
+public sealed record SectorWeatherView(string Gate, IReadOnlyList<PlanWind> Winds, int More, IReadOnlyList<SectorWarningView> Warnings, string Read, DateTimeOffset? ReadAt);
 /// <param name="AheadNm">0 while the aircraft is in it.</param>
 /// <param name="From">Null once it holds.</param>
 public sealed record SectorWarningView(string Kind, string? Near, double AheadNm, DateTimeOffset? From, DateTimeOffset Until, double? TopFt, bool LevelTold);

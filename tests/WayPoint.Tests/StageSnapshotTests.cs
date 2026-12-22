@@ -954,6 +954,33 @@ public sealed class StageSnapshotTests
     }
 
     [Fact]
+    public void Those_read_are_over_is_said_of_the_warnings_on_the_stretch()
+    {
+        string Read(DateTimeOffset now, params AreaWarning[] warnings)
+        {
+            using var drive = Cruising(new Given(new(null, warnings, true, At(0))));
+            var sector = drive.Session.Snapshot(now).Flight!.Sector!;
+            return $"{sector.Warnings.Count} {sector.Read}";
+        }
+        // Another one, half a world away, holds on: it says nothing of this stretch.
+        var far = Rough(At(90000)) with { Area = [(40, 100), (40, 110), (50, 110), (50, 100)] };
+        Assert.Equal("1 whole", Read(At(1459), Rough(At(1460)), far));
+        Assert.Equal("0 over", Read(At(1460), Rough(At(1460)), far));
+        // None was on it: that far ones are over takes nothing from "none".
+        Assert.Equal("0 whole", Read(At(1460), far));
+        Assert.Equal("0 whole", Read(At(1460), far with { To = At(1400) }));
+    }
+
+    [Fact]
+    public void A_warning_that_ends_after_midnight_stands_until_then()
+    {
+        var end = new DateTimeOffset(2026, 1, 11, 0, 30, 0, TimeSpan.Zero);
+        using var drive = Cruising(new Given(new(null, [Rough(end)], true, At(0))));
+        int Shown(DateTimeOffset now) => drive.Session.Snapshot(now).Flight!.Sector!.Warnings.Count;
+        Assert.Equal([1, 1, 0], new[] { end.AddMinutes(-40), end.AddMinutes(-1), end }.Select(Shown));
+    }
+
+    [Fact]
     public void Only_warnings_read_in_whole_let_none_be_said_and_only_those_on_the_stretch_are_told()
     {
         string Read(RealWeatherRead read) { using var d = Cruising(new Given(read)); return d.Snapshot.Flight!.Sector!.Read; }

@@ -47,6 +47,7 @@ export function SectorCard({ card }: { card: SectorCardView }) {
           </li>
         ))}
       </ul>
+      {card.more && <p className="ol-read">{card.more}</p>}
       {card.lines.length > 0 && (
         <ul className="ol-wx__rows ol-wx__warned">
           {card.lines.map((l, i) => <li key={i} data-warn={l.strong ? '' : undefined}><Icon name={l.icon} /><span>{l.strong && <b>{l.strong}</b>}{l.text}</span></li>)}
