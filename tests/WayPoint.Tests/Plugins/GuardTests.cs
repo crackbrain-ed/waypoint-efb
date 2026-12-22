@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using WayPoint.Core.Network;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using static WayPoint.Tests.Plugins.TestPlugin;
@@ -219,6 +220,62 @@ public sealed class GuardTests
         never.SetResult(Answer.CantTell<PlanFound>("There is no plan."));
         while ((await Latest(part)).CantTell != "There is no plan.") Assert.False(part.Plugin.Counts["IPlanSource"].Off);
     }
+
+    /// <summary>The PC slept or was very busy: one call stays out a little past its limit, and those who ask in between find it busy.</summary>
+    [Fact]
+    public async Task A_stall_of_eleven_seconds_with_a_caller_every_half_second_switches_nothing_off()
+    {
+        var stalled = new TaskCompletionSource<Answer<PlanFound>>();
+        var (part, clock, log) = Plans(() => stalled.Task);
+        var first = Latest(part);
+        await Waiting(clock, 1);
+        clock.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal("Example one did not answer in time.", (await first).CantTell);
+        for (var i = 0; i < 2; i++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(0.5));
+            var busy = await Latest(part);
+            Assert.Equal(("Example one did not answer in time.", NoAnswerReason.Timeout), (busy.CantTell, busy.Miss!.Why));
+        }
+        Assert.Equal((1L, 1L, false), Counted(part));
+        stalled.SetResult(Answer.CantTell<PlanFound>("There is no plan."));
+        var until = DateTime.UtcNow.AddSeconds(30);
+        while ((await Latest(part)).CantTell != "There is no plan.") Assert.True(DateTime.UtcNow < until);
+        Assert.Equal((2L, 1L, false), Counted(part));
+        Assert.Single(log);
+    }
+
+    [Theory]
+    [InlineData(false, null, 10)]
+    [InlineData(false, 4, 4)]
+    // The core changed its mind about it: from the same time on, and for the same.
+    [InlineData(true, null, 10)]
+    public async Task A_call_that_never_returns_switches_the_contract_off_after_three_of_its_limits(bool cancelled, int? within, int limit)
+    {
+        var never = new TaskCompletionSource<Answer<PlanFound>>();
+        var (part, clock, log) = Plans(() => never.Task);
+        using var mind = new CancellationTokenSource();
+        var first = Latest(part, within is { } s ? TimeSpan.FromSeconds(s) : null, mind.Token);
+        await Waiting(clock, 1);
+        if (cancelled)
+        {
+            mind.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        }
+        clock.Advance(TimeSpan.FromSeconds(limit));
+        if (!cancelled) await first;
+        for (var past = TimeSpan.FromSeconds(limit); past < TimeSpan.FromSeconds(3 * limit); past += TimeSpan.FromSeconds(0.5), clock.Advance(TimeSpan.FromSeconds(0.5)))
+        {
+            Assert.Equal("Example one did not answer in time.", (await Latest(part)).CantTell);
+            Assert.Equal((1L, (long)(past.TotalSeconds / limit), false), Counted(part));
+        }
+        await Latest(part);
+        Assert.Equal((1L, 3L, true), Counted(part));
+        Assert.Contains("stopped answering", (await Latest(part)).CantTell);
+        Assert.Contains("off until wayPoint restarts, after 3 failures in a row", log.Last());
+    }
+
+    private static (long, long, bool) Counted(Filled<IPlanSource> part) => part.Plugin.Counts["IPlanSource"] is var c ? (c.Calls, c.Failures, c.Off) : default;
 
     [Fact]
     public async Task A_long_call_that_throws_at_once_or_later_or_answers_nothing_is_cant_tell()

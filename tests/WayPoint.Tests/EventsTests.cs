@@ -1,10 +1,12 @@
 using WayPoint.Core.Booking;
+using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Events;
 using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
+using WayPoint.Plugins.Vamsys;
 using WayPoint.Plugins.Vatsim;
 
 namespace WayPoint.Tests;
@@ -82,15 +84,19 @@ public sealed class EventsTests
     [InlineData("soon to later UTC")]
     public void A_period_that_cant_be_told_is_none(string text) => Assert.Null(EventText.Period(text));
 
-    private static readonly Uri Origin = new("https://va.example.com/phoenix/flight-center/routes");
+    private static readonly Uri Origin = new("https://va.example.com/phoenix/events");
 
-    private static EventCard Card(string id = "42") => new(id, $"/phoenix/events/{id}", "Invented Horizons",
+    /// <summary>What the core makes of a card, and of the event's own page, on the pilot's network.</summary>
+    private static AirlineEvent EventOf(AirlineEventCard card, IReadOnlyList<string>? page = null) =>
+        (page is null ? AirlineEvent.Of(card, Origin) : AirlineEvent.Of(card, Origin).With(EventText.Page(page))).For(["VATSIM"]);
+
+    private static AirlineEventCard Card(string id = "42") => EventText.Card(id, $"/phoenix/events/{id}", "Invented Horizons",
         ["Invented Horizons", "Event", "10th January 26 09:00 to 10th January 26 15:00 UTC", "2,500 points", "3 registrations", "You're Not Registered", "Flight time min 50m - 3h"]);
 
     [Fact]
     public void A_card_gives_the_name_kind_points_and_period()
     {
-        var e = EventText.Card(Card(), Origin);
+        var e = EventOf(Card());
         Assert.Equal(("42", "Invented Horizons", AirlineEventKind.Event, (int?)2500), (e.Id, e.Name, e.Kind, e.Points));
         Assert.Equal((Now.AddHours(-1), Now.AddHours(5)), (e.Start!.Value, e.End!.Value));
         Assert.Equal("Flight time min 50m - 3h", e.FlightTime);
@@ -104,14 +110,14 @@ public sealed class EventsTests
     [InlineData("")]
     public void Whether_the_pilot_is_registered_is_never_the_name_kind_or_points(string link)
     {
-        var e = EventText.Card(new("8", "/phoenix/events/8", link, ["You're Not Registered", "Invented Horizons", "Tour", "12"]), Origin);
+        var e = EventOf(EventText.Card("8", "/phoenix/events/8", link, ["You're Not Registered", "Invented Horizons", "Tour", "12"]));
         Assert.Equal(("Invented Horizons", AirlineEventKind.Tour, (int?)null), (e.Name, e.Kind, e.Points));
     }
 
     [Fact]
     public void A_card_without_points_or_period_says_nothing_of_them()
     {
-        var e = EventText.Card(new("7", "/phoenix/events/7", "Invented", ["Invented", "Tour", "12"]), Origin);
+        var e = EventOf(EventText.Card("7", "/phoenix/events/7", "Invented", ["Invented", "Tour", "12"]));
         Assert.Equal((AirlineEventKind.Tour, (int?)null, (DateTimeOffset?)null), (e.Kind, e.Points, e.Start));
     }
 
@@ -127,7 +133,7 @@ public sealed class EventsTests
     [Fact]
     public void The_details_block_gives_the_airports_connected_airports_and_networks()
     {
-        var e = EventText.Detail(EventText.Card(new("41", "/phoenix/events/41", "Focus on Example Harbour", []), Origin), DetailPage);
+        var e = EventOf(EventText.Card("41", "/phoenix/events/41", "Focus on Example Harbour", []), DetailPage);
         Assert.Equal((AirlineEventKind.Focus, (int?)100), (e.Kind, e.Points));
         Assert.Equal(["XEXB"], e.Airports);
         Assert.Equal(["XEXA", "XEXD"], e.Connected);
@@ -140,7 +146,7 @@ public sealed class EventsTests
     public void Airports_are_read_from_the_description_only_when_the_block_is_empty()
     {
         var page = DetailPage.Where(l => !l.Contains('|')).ToList();
-        var e = EventText.Detail(EventText.Card(Card("43"), Origin), page);
+        var e = EventOf(Card("43"), page);
         Assert.Equal(["XEXZ"], e.Airports);
         Assert.Empty(e.Connected);
     }
@@ -148,7 +154,7 @@ public sealed class EventsTests
     [Fact]
     public void An_event_without_a_restriction_does_not_require_vatsim()
     {
-        var e = EventText.Detail(EventText.Card(Card(), Origin), DetailPage.Where(l => l != "VATSIM").ToList());
+        var e = EventOf(Card(), DetailPage.Where(l => l != "VATSIM").ToList());
         Assert.False(e.VatsimRequired);
     }
 
@@ -295,7 +301,7 @@ public sealed class EventsTests
             if (Fails) throw new InvalidOperationException();
             if (Reloads) _document++;
             if (_closed || Silent) return Task.FromResult<PageAnswer?>(null);
-            var ids = _at.AbsolutePath == EventsPageScript.ListPath && Status(_at.AbsolutePath) < 400 ? Enumerable.Range(1, Events).Select(i => $"{i}").ToList() : [];
+            var ids = _at.AbsolutePath == VamsysPages.Events && Status(_at.AbsolutePath) < 400 ? Enumerable.Range(1, Events).Select(i => $"{i}").ToList() : [];
             return Task.FromResult<PageAnswer?>(new(_document, _at, System.Text.Json.JsonSerializer.Serialize(new
             {
                 ready = true, path = _at.AbsolutePath, signIn = SignedOut, robot = Robot, more = false, mark = string.Join(',', ids),
@@ -323,7 +329,7 @@ public sealed class EventsTests
         public Reading()
         {
             Calls = new(null, Clock, _ => { }, OutsideLimits.Sites);
-            Window = new(new OutsidePages(Pages, Calls, Clock), Clock, s => s, session: Sessions.Add);
+            Window = new(new OutsidePages(Pages, Calls, Clock), Clock, VamsysPages.At, session: Sessions.Add, network: () => ["VATSIM"]);
         }
 
         public int Turns => Calls.Today().GetValueOrDefault(OutsideSite.VamsysPage);
@@ -557,8 +563,8 @@ public sealed class EventsTests
     [InlineData("https://elsewhere.example/phoenix/events/42")]
     public void A_link_that_is_not_the_airlines_own_page_is_none(string href)
     {
-        Assert.Null(EventText.Card(new("42", href, "Invented", []), Origin).Link);
-        Assert.NotNull(EventText.Card(Card(), Origin).Link);
+        Assert.Null(EventOf(EventText.Card("42", href, "Invented", [])).Link);
+        Assert.NotNull(EventOf(Card()).Link);
         if (href.StartsWith("https://elsewhere")) return;
         Assert.Null(VatsimEvents.Parse($$"""[{"id":1,"name":"Invented","link":"{{href}}","start_time":"2026-01-10T09:00:00Z","end_time":"2026-01-10T12:00:00Z"}]""")!.Single().Link);
     }
@@ -566,9 +572,9 @@ public sealed class EventsTests
     // The pages, look by look.
     private static readonly Uri List = new("https://va.example.com/phoenix/events");
 
-    private static EventsLook Look(string path, IReadOnlyList<EventCard>? cards = null, bool more = false, IReadOnlyList<string>? lines = null,
+    private static AirlineEventsLook Look(string path, IReadOnlyList<AirlineEventCard>? cards = null, bool more = false, IReadOnlyList<string>? lines = null,
         bool signIn = false) =>
-        new(true, path, signIn, false, cards ?? [], more, string.Join(',', (cards ?? []).Select(c => c.Id)), lines ?? []);
+        new(true, path, signIn, false, [.. cards ?? []], more, string.Join(',', (cards ?? []).Select(c => c.Id)), lines?.Count ?? 0, lines is null ? null : EventText.Page(lines));
 
     [Fact]
     public void The_list_its_next_page_and_each_events_page_are_read_and_only_next_is_pressed()
@@ -578,7 +584,7 @@ public sealed class EventsTests
         var page1 = Look("/phoenix/events", [Card("41"), Card("42")], more: true);
         Assert.IsType<EventsNext.Wait>(steps.Look(page1, List, 1, t));
         var next = Assert.IsType<EventsNext.Act>(steps.Look(page1, List, 1, t = t.AddSeconds(4)));
-        Assert.Equal(EventsPageScript.Next, next.Command);
+        Assert.Equal(AirlineCommand.NextEvents, next.Command);
         // The same page until Livewire draws the next.
         Assert.IsType<EventsNext.Wait>(steps.Look(page1, List, 1, t = t.AddSeconds(1)));
         var page2 = Look("/phoenix/events", [Card("43")]);
@@ -618,12 +624,12 @@ public sealed class EventsTests
     [Fact]
     public void The_scripts_answer_is_parsed_and_a_wrong_one_is_none()
     {
-        var look = EventsPageScript.Parse("""
+        var look = VamsysPages.EventsOf("""
             {"ready":true,"path":"/phoenix/events","signIn":false,"robot":false,"more":true,"mark":"41",
              "cards":[{"id":"41","href":"/phoenix/events/41","name":"Invented","lines":["Invented","Event"]}],"lines":[]}
             """)!;
         Assert.Equal(("/phoenix/events", true, "41"), (look.Path, look.More, look.Cards.Single().Id));
-        Assert.Null(EventsPageScript.Parse("{\"ready\":true}"));
-        Assert.False(EventsPageScript.Parse("{\"ready\":false}")!.Ready);
+        Assert.Null(VamsysPages.EventsOf("{\"ready\":true}"));
+        Assert.False(VamsysPages.EventsOf("{\"ready\":false}")!.Ready);
     }
 }

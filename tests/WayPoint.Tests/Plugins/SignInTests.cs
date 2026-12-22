@@ -61,6 +61,26 @@ public sealed class SignInTests
 
     public static TheoryData<string> Keys => [SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim];
 
+    /// <summary>What a sign-in carries in its address, such as a code, is the pilot's session: the plugin gets the page and no more.</summary>
+    [Fact]
+    public async Task A_plugin_gets_the_page_s_address_without_its_query()
+    {
+        SeenPage? seen = null;
+        var (_, pages, _) = Made(null, new Judges(With("one"), page => seen = page));
+        await pages.SignIn("one")!.Judge(new(1, new("https://login.one.example/back?code=made-up-code&state=x#made-up-code"), "{}"));
+        Assert.Equal(("https://login.one.example/back", "https://one.example/start"), (seen!.Address, seen.Start));
+    }
+
+    private sealed class Judges(PluginManifest manifest, Action<SeenPage> sees) : IPlugin, ISignInPage
+    {
+        public PluginManifest Manifest => manifest;
+        public Answer<SignInLook> Judge(SeenPage page)
+        {
+            sees(page);
+            return Answer.Of(new SignInLook(true));
+        }
+    }
+
     // X15, risk 1: a window stays with its plugin, and gives only what its script returned.
 
     [Theory]
@@ -175,8 +195,8 @@ public sealed class SignInTests
     {
         var plugins = typeof(BuiltIn).Assembly;
         var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
-        // The planning page's and the filing form's own presses have their tests: PlanningPluginTests, and one below.
+        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.events.js", "WayPoint.Plugins.Vamsys.list.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
+        // The planning page's, the lists' and the filing form's own presses have their tests: PlanningPluginTests, AirlinePagesTests, and one below.
         foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files.Where(f => f.EndsWith(".signIn.js", StringComparison.Ordinal))))
         {
             using var text = new StreamReader(plugins.GetManifestResourceStream(file)!);

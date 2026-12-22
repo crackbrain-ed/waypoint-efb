@@ -1,4 +1,6 @@
 using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Plugins.Vamsys;
 
 namespace WayPoint.Tests;
 
@@ -8,8 +10,8 @@ public sealed class AirlineListTextTests
     // A Thursday.
     private static readonly DateTimeOffset Today = new(2026, 12, 17, 8, 0, 0, TimeSpan.Zero);
 
-    private static RawRow Row(string departs = "10:05", string? days = "Daily", params string[] zones) =>
-        new("XEXB", "XEXA", "XAMPLE101", "Example Air", "XTWN, XJET", departs, "12:05", "2:00", days, zones);
+    private static AirlineRow Row(string departs = "10:05", string? days = "Daily", params string[] zones) =>
+        new("XEXB", "XEXA", "XAMPLE101", "Example Air", "XTWN, XJET", departs, "12:05", "2:00", days, [.. zones]);
 
     [Theory]
     [InlineData("Daily", true)]
@@ -45,5 +47,5 @@ public sealed class AirlineListTextTests
     [InlineData("X-EXMP XTWN", "X-EXMP", null, false)]
     [InlineData("X-EXMP | booked by another pilot", "X-EXMP", null, true)]
     public void An_aircraft_option_is_split_at_the_bar(string option, string registration, string? type, bool booked) =>
-        Assert.Equal(new FleetRow(registration, type, booked), ListText.Aircraft(option));
+        Assert.Equal(new AirlineAircraft(registration, type, booked), VamsysPlugin.Aircraft(option));
 }

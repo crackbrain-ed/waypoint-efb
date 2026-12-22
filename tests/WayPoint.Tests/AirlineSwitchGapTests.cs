@@ -61,7 +61,7 @@ public sealed class AirlineSwitchGapTests
 
         public Reading()
         {
-            Lists = new(this, Clock, s => s);
+            Lists = new(this, Clock, VamsysPages.At);
             Lists.Changed = () =>
             {
                 if (BusyInTheGap is not null || Told.Count == 0) return;
@@ -375,7 +375,7 @@ public sealed class AirlineSwitchGapTests
             // The worker's turn on what was told last.
             await host.Command((_, _) => true);
         }
-        List<string> Open() => pages.Windows.Where(w => !w.Closed).Select(w => w.Request.Start.AbsolutePath == EventsPageScript.ListPath ? "events" : "lists").ToList();
+        List<string> Open() => pages.Windows.Where(w => !w.Closed).Select(w => w.Request.Start.AbsolutePath == VamsysPages.Events ? "events" : "lists").ToList();
 
         await host.Post("/api/airline/read", new { again = false });
         await Looks(async () => await At() == "ready");

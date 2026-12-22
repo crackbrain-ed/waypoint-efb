@@ -40,12 +40,15 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
         return new(Titled(signIn.Title), place.Start, place.Rules, script, Look, async answer =>
         {
             if (answer.Json is not { Length: <= LongestAnswer } json) return default;
-            var seen = new SeenPage(answer.Address.AbsoluteUri, place.Start.AbsoluteUri, SignInPages.Is(answer.Address, hosts: steps), json);
+            var seen = new SeenPage(PageOf(answer.Address), PageOf(place.Start), SignInPages.Is(answer.Address, hosts: steps), json);
             if (!(await page.AskAsync((p, _) => Task.FromResult(p.Judge(seen)), CancellationToken.None)).Is(out var look)) return default;
             if (look.Airframes is { Count: > 0 } airframes) listed?.Invoke(site, airframes);
             return (look.SignedIn switch { true => SessionState.SignedIn, false => SessionState.SignedOut, _ => null }, look.MoreToCome);
         }) { Plugin = plugin.Id, StepHosts = steps };
     }
+
+    /// <summary>What a plugin is told of where a page is: a sign-in carries a code of the pilot's in the rest of its address.</summary>
+    internal static string PageOf(Uri address) => address.GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped);
 
     private static IReadOnlyList<string> StepsOf(PluginEntry plugin) => plugin.Manifest!.SignIn is { HostsAreSteps: true } signIn ? signIn.Hosts : [];
 
@@ -59,6 +62,23 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
         if (plugins().Find(on.Plugin) is not { Manifest: { } manifest } plugin || Place(plugin, address) is not { } place
             || on.Script is not { } name || ScriptOf(plugin, name) is not { } script) return null;
         return new(Titled(manifest.SignIn?.Title ?? on.Site), Titled(on.Site), place.Start, place.Rules, script, StepsOf(plugin));
+    }
+
+    /// <summary>
+    /// The airline in use, at the address the pilot saved. Null for any other address, for one another plugin holds, and without
+    /// its pages' scripts: then nothing is opened. Nothing is asked of the plugin.
+    /// </summary>
+    // The first that is one, until a flight chooses its own (K24).
+    public Booking.Lists.AirlineSource? Airline(Uri on)
+    {
+        if (plugins().Filling<IAirline>().FirstOrDefault(a => a.Plugin.Failed is null) is not { Plugin: { Manifest: { } manifest } plugin } airline) return null;
+        if (manifest.Airline is not { } declared) return new(airline, null, null);
+        Uri? At(string? path) => path is null ? null : Place(plugin, new Uri(on, path))?.Start;
+        if (Place(plugin, new Uri(on, declared.Flights)) is not { } place || At(declared.Events) is not { } events
+            || ScriptOf(plugin, declared.Script) is not { } script || ScriptOf(plugin, declared.EventsScript) is not { } eventsScript) return null;
+        var name = manifest.Sites.First(s => s.Use == SiteUse.PilotsPages).Name;
+        return new(airline, plugins().Filling<IAirlinePages>().FirstOrDefault(p => p.Plugin == plugin),
+            new(name, Titled(manifest.SignIn!.Title), place.Rules, place.Start, events, script, eventsScript, At(declared.Choice), At(declared.Booking)));
     }
 
     /// <summary>

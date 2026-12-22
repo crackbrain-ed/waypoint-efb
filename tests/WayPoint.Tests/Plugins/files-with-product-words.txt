@@ -24,11 +24,7 @@ src/WayPoint.Core/Aircraft/FlightPick.cs
 src/WayPoint.Core/Aircraft/StartOffer.cs
 src/WayPoint.Core/Apps/FixedApps.cs
 src/WayPoint.Core/Apps/known-apps.json
-src/WayPoint.Core/Booking/AirlineIdentity.cs
-src/WayPoint.Core/Booking/AirlineListWindow.cs
-src/WayPoint.Core/Booking/AirlineLists.cs
 src/WayPoint.Core/Booking/AirlinePages.cs
-src/WayPoint.Core/Booking/AirlineSwitchSteps.cs
 src/WayPoint.Core/Booking/BookingAddress.cs
 src/WayPoint.Core/Booking/BookingHand.cs
 src/WayPoint.Core/Booking/BookingPageScript.cs
@@ -39,7 +35,6 @@ src/WayPoint.Core/Booking/JumpseatPageScript.cs
 src/WayPoint.Core/Booking/JumpseatSteps.cs
 src/WayPoint.Core/Booking/JumpseatWindow.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
-src/WayPoint.Core/Events/AirlineEventsWindow.cs
 src/WayPoint.Core/Insights/FlightScores.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
 src/WayPoint.Core/Network/NetworkFlow.cs

@@ -111,7 +111,7 @@ public sealed class JumpseatPageScriptTests
             using (var host = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true))
             {
                 // The script itself, and the clicks the page saw.
-                var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({BookingPageScript.Source})(c) : ({JumpseatPageScript.Source})(c); }}";
+                var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({VamsysPages.Place.Script})(c) : ({JumpseatPageScript.Source})(c); }}";
                 var window = host.Open(new("Test", new Uri(pages.Origin, "/start"), new PageRules([pages.Origin]), script), _ => { });
                 async Task<string> Ask(string command, string path)
                 {
@@ -129,7 +129,7 @@ public sealed class JumpseatPageScriptTests
                 {
                     window.Go(new Uri(pages.Origin, "/" + name));
                     var look = JumpseatPageScript.Parse(await Ask(JumpseatPageScript.Look(JumpseatStepsTests.Ask), "/" + name))!;
-                    var read = BookingPageScript.ParseList(await Ask(BookingPageScript.LookList, "/" + name))!.Pilot;
+                    var read = VamsysPages.List(await Ask(WayPoint.Core.Booking.Lists.AirlineCommand.List, "/" + name))!.Pilot;
                     Assert.Equal((name, name switch { "another-airline" => "EXB0001", "no-header" or "names-differ" or "no-username" or "one-copy" or "two-headers" => null, _ => "EXA0000" }), (name, read));
                     Assert.Equal((name, read == "EXA0000"), (name, look.Same));
                     Assert.Equal((name, true, name == "two-boxes" ? 2 : 1), (name, look.Ready, look.Buttons));

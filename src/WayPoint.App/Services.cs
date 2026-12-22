@@ -212,7 +212,7 @@ public sealed record Services(
                 _ => (false, null),
             };
             var window = new PlanWindow(host, planClock ?? TimeProvider.System, job => standIns.Planning(job.On, job.Address), log, airframes.Seen);
-            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, BookingPages, log, sim.Clock.GetUtcNow,
+            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
@@ -241,7 +241,7 @@ public sealed record Services(
                 KeyedFlights = new KeyedPluginSource(WayPoint.Plugins.BuiltIn.KeyedFlights, plugins, savedFlights, log),
                 FreeFlights = new FreePluginSource(WayPoint.Plugins.BuiltIn.FreeFlights, plugins, savedFlights, log),
                 Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SignInSites.Airline, s)),
-                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s)),
+                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s), () => NamesOf(plugins)),
                 NetworkEvents = played is null ? new NoNetwork() : played,
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
                 Front = new ScriptedAppFront(), History = played is null ? new NoNetwork() : vatsim.PastOf(played), FakeNetwork = vatsim, NetworkStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = vpilot,
@@ -310,15 +310,18 @@ public sealed record Services(
                     () => WindowsSimStart.UserConfig(WindowsProgramDetector.Sim()), Msfs, log), Msfs, new WindowsCommunityPicker(o.Sim, post));
             },
             Filing = new FilingWindow(gated, TimeProvider.System, job => own.Filing(job.On, job.Address), log, s => checks.Seen(SignInSites.Network, s)),
-            Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
+            Lists = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s)),
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SignInSites.Airline, s)),
-            AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
+            AirlineEvents = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s), network: () => NamesOf(plugins)),
             NetworkEvents = member is null ? new NoNetwork() : member,
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),
         };
     }
+
+    /// <summary>What others, such as the airline's list of events, call the pilot's network.</summary>
+    private static IReadOnlyCollection<string> NamesOf(PluginRegistry plugins) => plugins.Find(SignInSites.Network) is { } network && plugins.FactsOf(network) is { } facts ? facts.Names : [];
 
     /// <summary>The flight tracker with the log it declares; null when no plugin is one.</summary>
     private static FlightTracking? TrackingOf(PluginRegistry plugins, PluginPc pc) =>

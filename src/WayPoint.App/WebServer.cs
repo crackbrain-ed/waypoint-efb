@@ -326,7 +326,7 @@ public static class WebServer
         app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker)).WithMetadata(new OpensWindow());
         // An id as the choice page gives it, and the name it was shown with: anything else is refused before a window opens.
         app.MapPost("/api/airline/switch", async (HttpRequest request) =>
-            await Body<SwitchBody>(request) is not { Id: { } id, Name: { Length: > 0 } name } || !WayPoint.Core.Booking.Lists.AirlineCard.IsId(id)
+            await Body<SwitchBody>(request) is not { Id: { } id, Name: { Length: > 0 } name } || !WayPoint.Core.Plugins.Contracts.AirlineCard.IsId(id)
                 ? Refusal(CommandResult.BadCode) : ListsAnswer(await worker.SwitchAirlineAsync(id, name), worker)).WithMetadata(new OpensWindow());
         // Four letters and nothing else, before anything is opened. NotThrough: the pilot looked, and the last one did nothing.
         app.MapPost("/api/airline/jumpseat", async (HttpRequest request) =>

@@ -3,6 +3,7 @@ using WayPoint.App;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests;
@@ -71,7 +72,7 @@ public sealed class AirlinePickScriptTests
             var browser = new Browser();
             browser._pages = await LocalPages.Start(_ => browser.Html);
             browser._host = new WebViewPageHost(browser._folder.Path, browser._ui.Post, new RecordingUrlOpener(), localOnly: true);
-            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : ({BookingPageScript.Source})(c); }}";
+            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : ({AirlineListWindow.Picking(VamsysPages.Place.Script)})(c); }}";
             browser._window = browser._host.Open(new("Test", new Uri(browser._pages.Origin, "/start"), new PageRules([browser._pages.Origin]), script), _ => { });
             return browser;
         }
@@ -95,7 +96,7 @@ public sealed class AirlinePickScriptTests
             throw new TimeoutException(command);
         }
 
-        public async Task<ListLook> Look() => BookingPageScript.ParseList(await Ask(BookingPageScript.LookList))!;
+        public async Task<AirlineLook> Look() => VamsysPages.List(await Ask(AirlineCommand.List))!;
         public Task<string> Clicks() => Ask("""{"do":"clicks"}""");
 
         public async ValueTask DisposeAsync()

@@ -1,3 +1,5 @@
+using WayPoint.Core.Plugins.Contracts;
+
 namespace WayPoint.Core.Booking.Lists;
 
 /// <summary>What is to be done after a look in a switch.</summary>
@@ -39,7 +41,7 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
     /// <summary>The picked airline's name, as it was shown.</summary>
     public string Name => picked.Name;
 
-    public SwitchNext Look(ListLook? look, Uri? address, int document, DateTimeOffset now)
+    public SwitchNext Look(AirlineLook? look, Uri? address, int document, DateTimeOffset now)
     {
         var since = _since ??= now;
         var valid = look is { Ready: true } && address is not null && look.Path == address.AbsolutePath;
@@ -50,14 +52,14 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
             {
                 if (!valid) return now - since >= limits.Load ? Over(AirlineSwitchAt.NoAnswer) : Wait;
                 if (look!.SignIn) return Over(AirlineSwitchAt.SignedOut);
-                var kind = BookingAddress.Kind(address!);
-                // vAMSYS has the pilot at no airline: the first choice is the pilot's own, in the window.
-                if (kind == BookingPageKind.AirlineChoice) return Over(AirlineSwitchAt.ChooseInWindow);
+                var kind = look.Page;
+                // The site has the pilot at no airline: the first choice is the pilot's own, in the window.
+                if (kind == AirlinePage.Choice) return Over(AirlineSwitchAt.ChooseInWindow);
                 var seen = string.Join('\n', document, look.Path, look.Mark, look.ListRead, look.BookingOpen, look.Robot);
                 if (seen != _same) (_same, _sameSince) = (seen, now);
                 var still = now - _sameSince;
                 // Whether a booking is open is read on the route list alone, once it settled.
-                if (kind != BookingPageKind.Routes || !look.ListRead || look.Robot)
+                if (kind != AirlinePage.Flights || !look.ListRead || look.Robot)
                     return now - since >= limits.Trouble && still >= limits.Trouble ? Over(AirlineSwitchAt.BookingUnknown) : Wait;
                 if (still < limits.Settled) return Wait;
                 if (look.BookingOpen) return Over(AirlineSwitchAt.BookingOpen);
@@ -68,9 +70,9 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
             case Stage.Choice:
             {
                 if (!valid || document == _document) return now - since >= limits.Trouble ? Over(AirlineSwitchAt.Unreadable) : Wait;
-                if (BookingAddress.Kind(address!) != BookingPageKind.AirlineChoice)
+                if (look!.Page != AirlinePage.Choice)
                     return look!.SignIn ? Over(AirlineSwitchAt.SignedOut) : Over(AirlineSwitchAt.Unreadable);
-                if (look!.Airlines is not { } cards) return Over(AirlineSwitchAt.Unreadable);
+                if (look.Airlines is not { } cards) return Over(AirlineSwitchAt.Unreadable);
                 var found = cards.Where(c => c.Id == picked.Id).ToList();
                 if (found is not [var card] || card.Name != picked.Name || card.Prefix != picked.Prefix) return Over(AirlineSwitchAt.NotListed);
                 _picked = card.Pilot;
