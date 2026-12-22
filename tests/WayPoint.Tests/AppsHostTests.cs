@@ -174,7 +174,7 @@ public sealed class AppsHostTests
         var pc = new InventedPc();
         await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
         Assert.Equal(
-            new[] { "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/setup/apps/app", "/api/setup/apps/scan", "/api/setup/flows/swap",
+            new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/setup/apps/app", "/api/setup/apps/scan", "/api/setup/flows/swap",
                 "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove" }
                 .Order().ToList(),
             host.PcOnlyRoutes().Order().ToList());
