@@ -1,4 +1,5 @@
 import { createContext, useContext, type MouseEvent } from 'react';
+import type { SetupPost } from '../answer.ts';
 import type { OwnPage, PageId } from '../page.ts';
 import type { Snapshot } from '../state.ts';
 import { navFoot } from '../viewModel.ts';
@@ -6,8 +7,15 @@ import { Mark } from './Mark.tsx';
 import { Icon } from './Icon.tsx';
 
 export type { OwnPage };
-/** What a place opens on arrival: in Flows, Flightradar24's sheet with the field for a new key. */
-export type OpenOnArrival = 'fr24Key';
+/** What a place opens on arrival. */
+export interface OpenOnArrival {
+  /** In Settings: this plugin's row in Plugins, and whether its service refused the key saved for it. */
+  plugin?: string; refused?: boolean;
+  /** Asked once with it: a look the press that led here always made. */
+  look?: SetupPost;
+  /** In Flows: the line that takes the focus; `back` where the pilot comes back to the press they left by. */
+  line?: string; back?: boolean;
+}
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
 export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});
 

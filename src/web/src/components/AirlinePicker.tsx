@@ -9,8 +9,9 @@ export const SWITCH_NOTE = 'Switching changes the airline in every vAMSYS window
  * The pick list of the pilot's airlines, "Example Air · XEXA", the active one chosen. Only with two or more airlines read whole;
  * while a switch or a reading runs nothing can be picked. Picking the active one again does nothing.
  */
-export function AirlinePicker({ id, labelId, identity, busy, pick }: {
-  id: string; labelId: string; identity: AirlineIdentity | null | undefined; busy: boolean; pick: (id: string, name: string) => void;
+export function AirlinePicker({ id, labelId, identity, busy, pick, bare }: {
+  /** Without the note: the place that shows it says it itself. */
+  bare?: boolean; id: string; labelId: string; identity: AirlineIdentity | null | undefined; busy: boolean; pick: (id: string, name: string) => void;
 }) {
   const { list, working } = airlineSays(identity);
   if (!list) return null;
@@ -23,7 +24,7 @@ export function AirlinePicker({ id, labelId, identity, busy, pick }: {
           const card = list.find((c) => c.id === value);
           if (card && card !== current) pick(card.id, card.name);
         }} />
-      <small id={`${id}-note`}>{SWITCH_NOTE}</small>
+      {!bare && <small id={`${id}-note`}>{SWITCH_NOTE}</small>}
     </>
   );
 }

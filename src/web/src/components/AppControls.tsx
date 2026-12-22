@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { SetupPost } from '../answer.ts';
 import type { AppMoment, AppRow, SetupView } from '../state.ts';
 import { Icon } from './Icon.tsx';
+import { FindHelp } from './FindHelp.tsx';
 import { Select } from './Select.tsx';
+import { BookForMe, SwitchRow } from './SwitchRow.tsx';
 
 export const appStates: Record<AppRow['state'], string> = {
   running: 'Running', notRunning: 'Not running', cantTell: "Can't tell if it runs", startedBySim: 'Started by the sim',
@@ -101,11 +103,47 @@ export const ticksOf = (view: SetupView, id: string) => ({
 /** The controls of a program wayPoint starts and closes by its own rules. */
 export function ToolControls({ id, name, view, busy, post }: { id: string; name: string; view: SetupView; busy: boolean; post: (...sent: SetupPost) => void }) {
   const { starts, closes } = ticksOf(view, id);
+  if (!starts && !closes) return null;
   return (
     <div className="wp-conn__edit-row">
       {starts && <Tick label={`Start ${name}`} words="Start it" checked={starts.start} busy={busy} tick={(start) => post('starting/tool', { id, start })} />}
       {closes && <Tick label={`Close ${name} after the flight`} words="Close after the flight" checked={closes.close} busy={busy} tick={(close) => post('closing/tool', { id, close })} />}
     </div>
+  );
+}
+
+interface ForMe { view: SetupView; busy: boolean; post: (...sent: SetupPost) => void }
+
+/** vAMSYS's opened line: booking, with what it means for the account beside the switch. */
+export const BookingControls = ({ view, busy, post }: ForMe) => (
+  <>
+    <BookForMe on={view.bookForMe === true} busy={busy} set={(on) => post('airline/window', { on })} />
+    <p className="wp-conn__quiet">Off, you pick the flight and book it yourself, in wayPoint's window.</p>
+  </>
+);
+
+/** What wayPoint's plugin in vPilot's folder is up to, in one line. */
+const pluginWords: Record<SetupView['vPilot']['state'], string> = {
+  ready: "wayPoint's plugin is in vPilot.",
+  nextStart: "It works from vPilot's next start.",
+  waits: 'vPilot is running: wayPoint changes its plugin once vPilot has closed.',
+  leftOut: 'This build of wayPoint holds no vPilot plugin.',
+  notFound: "wayPoint can't find vPilot on this PC.",
+  foreign: "Another file of that name is in vPilot's Plugins folder: wayPoint leaves it alone.",
+  failed: "wayPoint couldn't change vPilot's Plugins folder.",
+};
+
+/** Connecting vPilot, in its opened line: the line's own switch starts it. */
+export function ConnectControls({ view, busy, post }: ForMe) {
+  const { on, state, older } = view.vPilot;
+  return (
+    <>
+      <SwitchRow id="connect-for-me" label="Connect vPilot for me" on={on} busy={busy} set={(next) => post('vpilot/connect', { on: next })}
+        help="wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop." />
+      {(on || state !== 'ready') && <p className="wp-conn__quiet">{on && older
+        ? "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start." : pluginWords[state]}</p>}
+      <FindHelp id="vpilot" />
+    </>
   );
 }
 

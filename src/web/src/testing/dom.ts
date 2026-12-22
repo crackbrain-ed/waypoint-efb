@@ -6,7 +6,8 @@ import { createServer } from 'vite';
 import type { AppChoice, ListCalls, LockState, PhoneView, PlanPost, SetupPost, StartRequest } from '../answer.ts';
 import type { PhoneApi, PinApi } from '../components/LockButton.tsx';
 import type { ReportCalls } from '../useReport.ts';
-import type { AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
+import { catalogueFor } from './plugins.ts';
+import type { PluginCatalogue, AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
 export const { window } = dom;
@@ -130,6 +131,8 @@ export interface Options {
   debrief?: (flightId: string) => Promise<Debrief>;
   /** What the core says of the setup, and what it answers each post with. */
   setup?: SetupView | (() => SetupView);
+  /** The plugins; what the setup says, unless told. */
+  plugins?: () => Promise<PluginCatalogue>;
   postSetup?: (post: SetupPost, version: string) => Promise<SetupView>;
   plan?: () => Promise<void>;
   /** Refuses the look for a SimBrief plan by rejecting. */
@@ -167,7 +170,7 @@ export interface Options {
   report?: ReportCalls;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, plugins, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -195,6 +198,8 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
   const compared: string[] = [];
   const setupVersions: string[] = [];
   const getSetup = () => (setup ? Promise.resolve(typeof setup === 'function' ? setup() : setup) : new Promise<SetupView>(() => {}));
+  // What the last post answered, and the snapshot on the page: the plugins are told from them.
+  let latest: SetupView | null = null, shown: Snapshot | null = snapshot;
   const never = <T>() => new Promise<T>(() => {});
   const coached: unknown[][] = [];
   const listed: unknown[][] = [];
@@ -270,10 +275,11 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
       return plan ? plan() : Promise.resolve();
     },
     setup: getSetup,
+    plugins: () => (plugins ? plugins() : (latest ? Promise.resolve(latest) : getSetup()).then((view) => catalogueFor(view, shown?.sessions, current_lock.here === 'device'))),
     postSetup: (version: string, ...post: SetupPost) => {
       setupPosts.push(post);
       setupVersions.push(version);
-      return postSetup ? postSetup(post, version) : getSetup();
+      return (postSetup ? postSetup(post, version) : getSetup()).then((view) => (latest = view));
     },
     keepOpen: (round: number) => {
       keeps.push(round);
@@ -334,6 +340,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
   });
   const update = (next: Snapshot | null, nowLost = false, nextLock?: LockState) => {
     if (nextLock) current_lock = nextLock;
+    shown = next;
     act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, ...core, ...lockCalls() })));
   };
   update(snapshot, lost);

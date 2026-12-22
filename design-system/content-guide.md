@@ -897,7 +897,7 @@ A tip opens on hover with a mouse (after 500 ms, as a tooltip, §8), on tap, and
 | hint.fly.noflight | Fly, aircraft list before a flight is picked | Hint | Pick a flight first. The aircraft allowed on it show here. | |
 | hint.fly.dispatch | Fly, the bar's sub line | (fly.bar, §27) | vAMSYS opens in wayPoint's window. Your apps start once the flight is booked, planned and filed. | The sub line is the Dispatch hint; it names what this scenario does |
 | hint.fly.busy | Fly, while dispatching, top of the page | Hint, `role="status"` | You can leave this screen. wayPoint keeps going and opens the flight when it is ready. | The bar's sub line says the step (fly.bar.busy) |
-| flows.simbrief.tip | Flows, SimBrief line, where wayPoint makes the plan | Tip | On: wayPoint fills in SimBrief, checks the values and presses Generate Flight once. Off: you press it there. | 1.0.13 |
+| tip.flows.simbrief | Flows, SimBrief line, where wayPoint makes the plan | Tip | On: wayPoint fills in SimBrief, checks the values and presses Generate Flight once. Off: you press it there. | 1.0.13 |
 | tip.flows.vatsim | Flows, VATSIM line | Tip | On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself. | |
 | conn.vpilot.older | Connections, vPilot, the quiet line | Text | vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start. | 1.0.6. In place of the line on where the plugin stands |
 | tip.flows.vpilot | Flows, vPilot line | Tip | On: once the sim is ready, wayPoint connects vPilot with your callsign through vPilot's plugin. Off: you press Connect in vPilot. | |
