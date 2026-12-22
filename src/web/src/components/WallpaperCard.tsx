@@ -5,6 +5,7 @@ import { useOwnPictures } from '../useOwnPictures.ts';
 import { ACCEPT, prepare } from '../wallpaperFile.ts';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
+import { PcRow } from './PcOnly.tsx';
 import { SwitchRow } from './Rows.tsx';
 import { shippedWallpapers, WallpaperContext } from './Wallpaper.tsx';
 
@@ -73,7 +74,7 @@ export function WallpaperCard({ view, snapshot, busy, post, thumb }: {
   }, [stored, busy, marks, preview]);
   useEffect(() => () => setPreview(null), []);
 
-  const picked = async () => {
+  const picked = __TABLET__ ? undefined : async () => {
     const input = file.current!;
     const chosen = input.files?.[0];
     // Emptied at once, so the same file can be picked again.
@@ -140,14 +141,14 @@ export function WallpaperCard({ view, snapshot, busy, post, thumb }: {
               onClick={() => void post('wallpapers/remove', { id })}>Remove</button>
           </div>
         ))}
-        {here === 'device' ? null : (
+        {__TABLET__ || here === 'device' ? null : (
           <>
             <Thumb name="Add your own" chosen={false} disabled={busy || preparing || full} press={() => file.current!.click()} />
-            <input type="file" ref={file} accept={ACCEPT} hidden onChange={() => void picked()} />
+            <input type="file" ref={file} accept={ACCEPT} hidden onChange={() => void picked!()} />
           </>
         )}
       </div>
-      {here === 'device' && <p className="wp-field__help">Add your own pictures on the PC.</p>}
+      {__TABLET__ ? <PcRow icon="plus" title="Add your own pictures" /> : here === 'device' && <p className="wp-field__help">Add your own pictures on the PC.</p>}
       {full && <p className="wp-field__help">You have six pictures. Remove one to add another.</p>}
       {refused && <p className="wp-field__error wp-wall__refused" role="alert">{refused}</p>}
       {picture !== null && (
