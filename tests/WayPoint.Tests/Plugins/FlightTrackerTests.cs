@@ -48,6 +48,7 @@ public sealed class FlightTrackerTests
     {
         private ImmutableList<string> _new = [];
         public int Reads { get; private set; }
+        public bool CutShort { get; set; }
         public void Add(params string[] lines) => _new = _new.AddRange(lines);
 
         public LogLines Since(string watch)
@@ -55,7 +56,7 @@ public sealed class FlightTrackerTests
             Reads++;
             var lines = _new;
             _new = [];
-            return new(true, lines);
+            return new(!CutShort, lines);
         }
 
         public bool? Back(Func<string, bool> found, CancellationToken ct = default) => false;
@@ -86,14 +87,14 @@ public sealed class FlightTrackerTests
         plugin.Hears = () => Fault(how);
         log.Add(Started);
         Assert.Equal(TrackerRead.Unreadable, await tracking.ReadAsync("f", default));
-        Assert.True(tracking.Behind);
+        Assert.True(tracking.Behind && tracking.Missed);
         // Nothing is read on before these are understood.
         log.Add(Sent);
         Assert.Equal(TrackerRead.Unreadable, await tracking.ReadAsync("f", default));
         Assert.Equal(2, log.Reads);
         plugin.Hears = null;
         Assert.Equal([TrackerSign.TrackingStarted], (await tracking.ReadAsync("f", default)).Signs);
-        Assert.False(tracking.Behind);
+        Assert.False(tracking.Behind || tracking.Missed);
         Assert.Equal([TrackerSign.ReportSending], (await tracking.ReadAsync("f", default)).Signs);
         Assert.DoesNotContain("marker", string.Join('\n', said));
     }
@@ -110,7 +111,46 @@ public sealed class FlightTrackerTests
         Assert.True(tracking.Behind);
         // Of another flight nothing was missed yet.
         Assert.True((await tracking.ReadAsync("g", default)).Readable);
-        Assert.False(tracking.Behind);
+        Assert.False(tracking.Behind || tracking.Missed);
+    }
+
+    /// <summary>The log broke off in the middle of a read. What was read of it waits, and is still not the whole.</summary>
+    [Fact]
+    public async Task Lines_given_again_keep_that_the_log_was_not_read_to_its_end()
+    {
+        var (plugin, log) = (new FaultyPegasus { Hears = () => Fault("throws") }, new Lines { CutShort = true });
+        var tracking = new FlightTracking(log, PegasusOn.Registry(() => plugin, log).Filler<IFlightTracker>()!);
+        log.Add(Started);
+        Assert.Equal(TrackerRead.Unreadable, await tracking.ReadAsync("f", default));
+        (plugin.Hears, log.CutShort) = (null, false);
+        var read = await tracking.ReadAsync("f", default);
+        Assert.Equal((false, TrackerSign.TrackingStarted), (read.Readable, Assert.Single(read.Signs)));
+        Assert.Equal(1, log.Reads);
+        // Read whole again.
+        Assert.Equal(TrackerRead.Nothing, await tracking.ReadAsync("f", default));
+    }
+
+    /// <summary>With the limits of the program: the round it is asked in goes on to the loading program.</summary>
+    [Fact]
+    public async Task A_plugin_that_hangs_holds_the_round_for_its_own_short_time_once_and_nothing_is_read_twice()
+    {
+        using var never = new ManualResetEventSlim();
+        var (plugin, log) = (new FaultyPegasus(), new Lines());
+        plugin.Hears = () => { never.Wait(); return null!; };
+        var tracking = new FlightTracking(log, PegasusOn.Registry(() => plugin, log).Filler<IFlightTracker>()!);
+        log.Add(Started);
+        var began = Stopwatch.GetTimestamp();
+        Assert.False((await tracking.ReadAsync("f", default)).Readable);
+        Assert.False((await tracking.ReadAsync("f", default)).Readable);
+        // Ten seconds is what any other call may take; twice the short time would be four.
+        Assert.InRange(Stopwatch.GetElapsedTime(began), FlightTracking.HearWait - TimeSpan.FromMilliseconds(100), TimeSpan.FromSeconds(8));
+        Assert.Equal(1, log.Reads);
+        plugin.Hears = null;
+        never.Set();
+        TrackerRead read;
+        for (var tries = 0; !(read = await tracking.ReadAsync("f", default)).Readable && tries < 1; tries++) await Task.Delay(200);
+        Assert.Equal([TrackerSign.TrackingStarted], read.Signs);
+        Assert.Equal(1, log.Reads);
     }
 
     [Fact]
@@ -268,8 +308,11 @@ public sealed class FlightTrackerTests
     /// The core's proof stands behind a sent report. It counts for nothing while lines wait that the plugin did not
     /// understand, and when it goes while the plugin is asked.
     /// </summary>
-    [Fact]
-    public async Task A_proof_that_may_be_out_of_date_closes_nothing()
+    /// <param name="off">The plugin throws until its tracker is off, instead of answering that it can't tell.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_proof_that_may_be_out_of_date_closes_nothing(bool off)
     {
         var plugin = new FaultyPegasus();
         var log = new SaidReport { Verdict = PegasusVerdict.SendUnproven };
@@ -283,15 +326,30 @@ public sealed class FlightTrackerTests
         Assert.True(await run.Host.Command((s, _) => s.PegasusReportProven));
 
         // Another line came, and nobody can say what it means.
-        plugin.Hears = () => Answer.CantTell<ImmutableList<TrackerSign>>("an example");
+        plugin.Hears = () => Fault(off ? "throws" : "can't tell");
         run.Log.Adds = "a line";
-        await run.Host.PollLocal();
+        for (var i = 0; i < 3; i++) await run.Host.PollLocal();
         await ClosingHostTests.Gone(run.Host, tools);
         await ClosingHostTests.Countdown(run.Host, tools);
         Assert.True(await run.Host.Command((s, _) => s.PegasusReportProven));
         Assert.All(plugin.Proven, Assert.False);
         Assert.NotEmpty(plugin.Proven);
         Assert.DoesNotContain(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
+
+        // It is not said that the report is unproven: nobody can tell.
+        async Task<string?> Why() => (await run.Host.State()).GetProperty("closing").GetProperty("tools").EnumerateArray()
+            .Single(t => t.GetProperty("id").GetString() == ProgramId.Pegasus).GetProperty("why").GetString();
+        Assert.Equal("pegasusCantTell", await Why());
+        if (off)
+        {
+            // For good, whatever it would answer now.
+            plugin.Hears = null;
+            await run.Host.PollLocal();
+            await ClosingHostTests.Countdown(run.Host, tools, 12);
+            Assert.Equal("pegasusCantTell", await Why());
+            Assert.DoesNotContain(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
+            return;
+        }
 
         // Understood again, but the proof goes in the middle of the question.
         plugin.Hears = null;

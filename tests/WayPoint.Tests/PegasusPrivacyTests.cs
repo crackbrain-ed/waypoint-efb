@@ -23,13 +23,16 @@ public sealed class PegasusPrivacyTests
 
         using var folder = new TempFolder();
         using var pegasus = new TempFolder();
-        var day = Path.Combine(pegasus.Path, "pegasus20260110.log");
+        var logs = Directory.CreateDirectory(Path.Combine(pegasus.Path, "MarkerUser", "MarkerLogs")).FullName;
+        needles = [.. needles, "MarkerUser", "MarkerLogs"];
+        var day = Path.Combine(logs, "pegasus20260110.log");
         File.WriteAllText(day, "");
         var fileLog = new FileLog(folder.Path);
+        fileLog.Write("Started at http://127.0.0.1:1/");
         var found = new StringBuilder();
         {
             var pumped = VamsysRunTests.AtTheStart();
-            await using var host = await Host.Start(pumped, folder: folder, pegasus: new DailyLogFiles("pegasus", "Pegasus", () => pegasus.Path, fileLog.Write), tee: fileLog.Write);
+            await using var host = await Host.Start(pumped, folder: folder, pegasus: new DailyLogFiles("pegasus", "Pegasus", () => logs, fileLog.Write), tee: fileLog.Write);
             await VamsysRunTests.SetUp(host);
             var id = (await host.Ok("/api/flights", VamsysRunTests.Booking())).GetProperty("flight").GetProperty("id").GetString()!;
             await host.Until(Calls.ReadIdle);
@@ -71,6 +74,10 @@ public sealed class PegasusPrivacyTests
                 using var response = await host.Http.GetAsync(pattern.Replace("{id}", id));
                 found.Append(await response.Content.ReadAsStringAsync());
             }
+            // The problem report, X13: what wayPoint puts into it of this run, its log included.
+            var report = (await host.Http.GetFromJsonAsync<JsonElement>("/api/report/facts?kind=problem")).ToString();
+            Assert.Contains("The Pegasus log was not read: IOException", report);
+            found.Append(report);
             found.Append(string.Join('\n', host.Log));
         }
 

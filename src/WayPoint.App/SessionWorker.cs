@@ -264,6 +264,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         {
             // The proof went while they were asked: what was said with it counts for nothing.
             if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
+            if (_plans?.Tracking is { Missed: true, Program: var tracked } && guards.TryGetValue(tracked, out var told)) guards[tracked] = ClosingRules.WithLinesMissed(told);
             var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ProgramList.Sim),
                 s.OffBlocksUnfinished(), running, guards)
             {
@@ -297,7 +298,14 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             .Select(g => (g.Plugin.Id, Answer: g.AskAsync((p, ct) => p.WaitAsync(proven, ct), _stop.Token))).ToList();
         if (asked.Count == 0) return said;
         foreach (var (id, answer) in asked) _guardsAsked[id] = answer;
-        await Task.WhenAny(Task.WhenAll(asked.Select(a => a.Answer)), Task.Delay(ClosingRules.GuardWait, _stop.Token));
+        var all = Task.WhenAll(asked.Select(a => a.Answer));
+        // One that fails after its moment is looked at by nobody else.
+        _ = all.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        using (var moment = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token))
+        {
+            await Task.WhenAny(all, Task.Delay(ClosingRules.GuardWait, moment.Token));
+            await moment.CancelAsync();
+        }
         _stop.Token.ThrowIfCancellationRequested();
         foreach (var (id, answer) in asked)
             if (answer.IsCompletedSuccessfully) said[id] = (await answer).Is(out var wait) ? wait : ClosingRules.NoAnswer;
