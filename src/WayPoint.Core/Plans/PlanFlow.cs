@@ -101,7 +101,9 @@ public sealed partial class PlanFlow
     private DateTimeOffset? _readAt;
     /// <summary>The last SimBrief read of this run gave a plan. A plan taken up from the file is no reading.</summary>
     private bool _readWorked;
-    private Any2GsxRead? _any2;
+    /// <summary>The program of this flow that loads by a plan of its own; null when it has none.</summary>
+    private readonly Filled<ILoadingStatus>? _loader;
+    private Answer<LoadingStatus>? _loaderSaid;
     private SimSample? _sample;
     private bool _flightLoaded;
     /// <summary>The ground handling of this flow; null when it has none.</summary>
@@ -132,6 +134,7 @@ public sealed partial class PlanFlow
         string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null, PluginRegistry? plugins = null)
     {
         _ground = plugins?.Filler<IGroundHandling>(tools.Select(Tools.Id));
+        _loader = plugins?.Filler<ILoadingStatus>(tools.Select(Tools.Id));
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
         _staticId = SimBriefAddress.StaticId(flightId);
@@ -187,7 +190,11 @@ public sealed partial class PlanFlow
 
     public ReadContext ReadContext => new(HasPlan: true, MakePlanSkipped);
 
-    public bool Any2GsxUnread => _any2 is null;
+    public Filled<ILoadingStatus>? Loader => _loader is { } loader && InUse(loader.Plugin.Id) ? loader : null;
+    public bool LoaderUnread => _loaderSaid is null;
+
+    /// <summary>What it said last; null while it is silent or not in use.</summary>
+    private LoadingStatus? Loads => Loader is not null && _loaderSaid is { } said && said.Is(out var status) ? status : null;
 
     public void Checking() => (_read, _message) = ("checking", null);
 
@@ -296,9 +303,9 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
-    public PlanEffects Any2Gsx(Any2GsxRead read, DateTimeOffset now)
+    public PlanEffects LoaderSaid(Answer<LoadingStatus> said, DateTimeOffset now)
     {
-        _any2 = read;
+        _loaderSaid = said;
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
@@ -438,13 +445,12 @@ public sealed partial class PlanFlow
 
     /// <summary>
     /// Loading is done as far as it can be followed: the aircraft is at the origin, or the load ask closed. When
-    /// Any2GSX holds tonight's plan, the ground handling also has nothing left; with the plan not seen there is nothing to wait for.
+    /// the loading program holds tonight's plan, the ground handling also has nothing left; with the plan not seen there is nothing to wait for.
     /// </summary>
     private bool Loaded()
     {
         if (!(StateOf(AskId.LoadAtOrigin) is not (null or "open") || (Standing && FromOriginNm <= AtOriginNm))) return false;
-        var holds = _ground is not null && _tools.Contains(ToolId.Any2Gsx)
-            && _any2 is Any2GsxRead.Answer a && a.OfpId.ToString(CultureInfo.InvariantCulture) == _picked?.RequestId;
+        var holds = _ground is not null && Loads?.PlanId is { } held && held == _picked?.RequestId;
         return !holds || _unanswered is not (> 0 and <= WaitsFor) && Loading() is { } loading
             && new[] { loading.Boarding.State, loading.Refuel.State }.All(x => x is not ("notYet" or "called" or "running"));
     }
@@ -654,9 +660,8 @@ public sealed partial class PlanFlow
             if (_picked is null || IsOpen(AskId.MakePlan) || MakePlanSkipped) return null;
             if (Newer && TonightsPlan.Judge(_latest!, _start, _staticId, _cancelled, Accepted) is not Verdict.Tonights)
                 return new("otherFlight", "SimBrief's latest plan is another flight");
-            var held = _tools.Contains(ToolId.Any2Gsx) && _any2 is Any2GsxRead.Answer a && a.OfpId != 0
-                ? a.OfpId.ToString(CultureInfo.InvariantCulture) : null;
-            if (held is not null && held != _picked.RequestId) return new("any2GsxOther", "Any2GSX holds another plan");
+            var held = Loads?.PlanId;
+            if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
             if (Newer) return new("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
             return held is not null || _readWorked ? new("current", "Plan is current") : new("cantTell", "Plan not read again yet");
         }
@@ -802,8 +807,8 @@ public sealed partial class PlanFlow
 
     public LoadingView? Loading()
     {
-        var (ground, any2) = (_ground?.Plugin.Name, _tools.Contains(ToolId.Any2Gsx));
-        if (ground is null && !any2) return null;
+        var ground = _ground?.Plugin.Name;
+        if (ground is null && _loader is null) return null;
         LoadItemView Item(HandlingState? state, bool done, string running, string finished)
         {
             if (ground is null) return new("absent", "");
@@ -823,7 +828,7 @@ public sealed partial class PlanFlow
         return new(boarding, refuel,
             _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running" or "done") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
-            any2 ? _any2 is Any2GsxRead.Answer a ? new(true, a.Phase) : new(false, null) : null,
+            _loader is null ? null : Loads is { } loads ? new(true, loads.Phase) : new(false, null),
             ground is null ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));
     }
 

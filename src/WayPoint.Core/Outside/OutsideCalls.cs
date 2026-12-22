@@ -256,8 +256,8 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     internal static void Hold(HttpRequestMessage request, OutsideHold hold) => request.Options.Set(Told, hold);
 
     /// <summary>The only way to a client: every request goes through the gate. Requests to this PC itself are not counted.</summary>
-    public HttpClient Client(bool redirects = false, bool cookies = true) =>
-        new(new OutsideHandler(this, clock, new HttpClientHandler { AllowAutoRedirect = redirects, UseCookies = cookies }));
+    public HttpClient Client(bool redirects = false, bool cookies = true, bool proxy = true) =>
+        new(new OutsideHandler(this, clock, new HttpClientHandler { AllowAutoRedirect = redirects, UseCookies = cookies, UseProxy = proxy }));
 }
 
 /// <summary>A call the gate did not let out.</summary>

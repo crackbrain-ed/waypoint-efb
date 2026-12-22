@@ -19,8 +19,8 @@ internal static class Support
     public static SimReadList Reads { get; } = new(Declared);
 
     /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
-    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns() =>
-        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
+    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null) =>
+        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, loopback is null ? null : WayPoint.App.Services.HostParts(loopback), limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
 
     /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
     public static SimSample Own(this SimSample sample, string key, int? value)

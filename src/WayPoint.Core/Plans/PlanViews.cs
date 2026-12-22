@@ -26,8 +26,12 @@ public sealed record PlanView(
 
 public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, string From, string To, string Verdict);
 
-/// <param name="State">current, otherFlight, any2GsxOther or cantTell.</param>
-public sealed record PlanStatusView(string State, string Line);
+/// <param name="State">current, otherFlight, <see cref="OtherInLoader"/> or cantTell.</param>
+public sealed record PlanStatusView(string State, string Line)
+{
+    /// <summary>The program that loads the aircraft holds another plan. The page knows the state by this name.</summary>
+    public const string OtherInLoader = "any2GsxOther";
+}
 
 /// <param name="State">idle, checking or failed.</param>
 public sealed record PlanReadView(string State, string? Message, DateTimeOffset? At, LatestPlanView? Latest)
@@ -109,11 +113,12 @@ public sealed record CheckView(string Id, string State, string Note, double? Dis
 /// <param name="State">absent, notYet, unavailable, called, running, done or cantTell.</param>
 public sealed record LoadItemView(string State, string Words);
 
-public sealed record Any2GsxView(bool Answering, string? Phase);
+/// <summary>What the program that loads the aircraft says.</summary>
+public sealed record LoaderView(bool Answering, string? Phase);
 
 /// <param name="FuelNowKg">The sim's fuel, only once a refuel proved it rising; else null (can't tell).</param>
 /// <param name="FuelPlanKg">The plan's block fuel: the target. More than planned is shown as it is.</param>
 /// <param name="CargoPercent">The cargo, 1 to 100, while boarding runs; 100 once boarding is done; else null (can't tell).</param>
 public sealed record LoadingView(
-    LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, Any2GsxView? Any2Gsx,
+    LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, [property: System.Text.Json.Serialization.JsonPropertyName("any2Gsx")] LoaderView? Loader,
     double? FuelNowKg = null, int? CargoPercent = null);

@@ -68,10 +68,10 @@ internal sealed class Host : IAsyncDisposable
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = (FixtureVatsimSource)services.Vatsim;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
-            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock, plugins ??= Support.BuiltIns());
+            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock, plugins ??= Support.BuiltIns(services.Loopback));
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
-            new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
+            new WorkerPlans(reader, services.Loopback, watch ?? services.Watch, services.Opener, setup)
             {
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,

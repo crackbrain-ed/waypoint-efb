@@ -97,7 +97,6 @@ src/WayPoint.Core/Pegasus/ScriptedPegasus.cs
 src/WayPoint.Core/Plans/Airframes.cs
 src/WayPoint.Core/Plans/ChartsLink.cs
 src/WayPoint.Core/Plans/FlightBrief.cs
-src/WayPoint.Core/Plans/IAny2GsxStatus.cs
 src/WayPoint.Core/Plans/IPlanHandOver.cs
 src/WayPoint.Core/Plans/ISimBriefSource.cs
 src/WayPoint.Core/Plans/OfpLink.cs

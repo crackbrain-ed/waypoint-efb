@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -19,7 +20,7 @@ public sealed partial class PlanFlowTests
     private static PlanFlow Flow(params ToolId[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools, plugins: BuiltIns());
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
     private static SimSample AtStand => Ground();
-    private static Any2GsxRead Status(long ofp) => new Any2GsxRead.Answer("Session", "Preparation", ofp);
+    private static Answer<LoadingStatus> Status(long ofp) => Answer.Of(new LoadingStatus("Preparation", ofp == 0 ? null : $"{ofp}"));
 
     private static PlanFlow Picked(params ToolId[] tools)
     {

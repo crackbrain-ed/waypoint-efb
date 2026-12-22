@@ -40,4 +40,7 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
     public ImmutableList<PluginSetting> Settings { get; init; } = [];
     public ImmutableList<PluginVariable> Variables { get; init; } = [];
+
+    /// <summary>For <see cref="Capability.LoopbackGet"/>; null reads nothing there.</summary>
+    public LoopbackAccess? Loopback { get; init; }
 }

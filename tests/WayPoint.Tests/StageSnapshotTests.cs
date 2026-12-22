@@ -216,7 +216,7 @@ public sealed class StageSnapshotTests
 
         public Drive Any2Gsx(long ofpId, string phase = "Preparation")
         {
-            Session.Any2GsxArrived(Session.Generation, new Any2GsxRead.Answer("Active", phase, ofpId), _now);
+            Session.LoaderArrived(Session.Generation, WayPoint.Core.Plugins.Contracts.Answer.Of(new WayPoint.Core.Plugins.Contracts.LoadingStatus(phase, ofpId == 0 ? null : $"{ofpId}")), _now);
             return this;
         }
 

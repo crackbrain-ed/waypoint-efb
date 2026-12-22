@@ -136,7 +136,7 @@ public sealed class PlanReplacedTests : IDisposable
     [Fact]
     public void A_corrected_plan_replaces_one_with_other_airports_and_survives_a_restore()
     {
-        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [ToolId.Any2Gsx]);
+        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [ToolId.Any2Gsx], plugins: BuiltIns());
         flow.Read(Plans.Read("differs.json", flow.StaticId), At(1));
         flow.Skip(AskId.LoadAtOrigin, At(2));
         flow.Read(Plans.Read("matching.json", flow.StaticId), At(4));
@@ -145,7 +145,7 @@ public sealed class PlanReplacedTests : IDisposable
         string[] Asks(PlanFlow f) => f.Asks().Select(a => $"{a.Id}:{a.State}").ToArray();
         Assert.Equal(["makePlan:seen", "loadAtOrigin:skipped"], Asks(flow));
 
-        var restored = new PlanFlow("0123456789abcdef0123", flow.Start, [ToolId.Any2Gsx]);
+        var restored = new PlanFlow("0123456789abcdef0123", flow.Start, [ToolId.Any2Gsx], plugins: BuiltIns());
         restored.Restore(flow.Record, flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
         Assert.Equal(Asks(flow), Asks(restored));
     }
@@ -457,10 +457,11 @@ public sealed class PlanRaceTests : IDisposable
         var setup = new SetupService(settings, reader, new FixedProgramDetector());
         var store = FlightStore.Open(_folder.Db);
         sim ??= new QuietSource();
+        var loopback = new WayPoint.Core.Plugins.FixtureLoopback(Path.Combine(AppContext.BaseDirectory, "fixtures"), () => TimeSpan.Zero);
         // These cover the SimBrief window, which the program itself no longer opens.
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), sim.Kind, () => setup.Settings, plugins: BuiltIns());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), sim.Kind, () => setup.Settings, plugins: BuiltIns(loopback));
         var worker = new SessionWorker(session, sim, new SnapshotHub(), null, new WorkerPlans(
-            reader, new FixtureAny2GsxStatus(Path.Combine(AppContext.BaseDirectory, "fixtures", "any2gsx", "example-status.jsonl"), () => TimeSpan.Zero),
+            reader, loopback,
             new FixedProgramWatch(), opener ?? new RecordingUrlOpener(_ => { }), setup)
             { HandOver = handOver, Booking = booking, BookedWait = bookedWait, Clock = clock ?? TimeProvider.System });
         worker.Start();

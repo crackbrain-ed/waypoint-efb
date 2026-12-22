@@ -28,8 +28,8 @@ public sealed partial class PlanFlowTests
     {
         var flow = Online();
         flow.Network(Filed, false, null, At(41));
-        flow.Any2Gsx(Status(0), At(42));
-        flow.Any2Gsx(Status(900000002), At(43));
+        flow.LoaderSaid(Status(0), At(42));
+        flow.LoaderSaid(Status(900000002), At(43));
         flow.Sample(Loaded(5, 5), true, At(44));
         return flow;
     }
@@ -92,9 +92,9 @@ public sealed partial class PlanFlowTests
     public void Connect_does_not_come_before_the_filing_is_over_and_a_skip_is_enough()
     {
         var flow = Online();
-        flow.Any2Gsx(Status(0), At(42));
+        flow.LoaderSaid(Status(0), At(42));
         flow.Sample(Loaded(), true, At(43));
-        flow.Any2Gsx(Status(900000002), At(44));
+        flow.LoaderSaid(Status(900000002), At(44));
         Assert.Null(flow.StateOf(AskId.Connect));
         flow.Skip(AskId.SubmitFiling, At(45));
         Assert.Equal(("skipped", "open"), (flow.StateOf(AskId.SubmitFiling), flow.StateOf(AskId.Connect)));
@@ -118,7 +118,7 @@ public sealed partial class PlanFlowTests
     {
         var flow = Online();
         flow.Skip(AskId.SubmitFiling, At(41));
-        flow.Any2Gsx(ofp is { } id ? Status(id) : new Any2GsxRead.Silent("off"), At(42));
+        flow.LoaderSaid(ofp is { } id ? Status(id) : WayPoint.Core.Plugins.Contracts.Answer.CantTell<WayPoint.Core.Plugins.Contracts.LoadingStatus>("off"), At(42));
         flow.Sample(Loaded(1, 1), true, At(43));
         Assert.Equal("open", flow.StateOf(AskId.Connect));
     }

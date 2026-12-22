@@ -381,13 +381,13 @@ public sealed class WiringTests : IDisposable
         var options = AppOptions.Parse(["--sim", "fake", "--fixture", ExamplePath, "--data", _folder.Path]);
         var s = Services.Build(options, Example(), _ => { });
         Assert.Equal(
-            [typeof(ReplaySimSource), typeof(FixtureSimBriefSource), typeof(FixtureAny2GsxStatus), typeof(FixedProgramDetector),
+            [typeof(ReplaySimSource), typeof(FixtureSimBriefSource), typeof(WayPoint.Core.Plugins.FixtureLoopback), typeof(FixedProgramDetector),
                 typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(FixtureVatsimSource), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixturePegasusLog),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolCloser), typeof(FixturePegasusReport),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(WayPoint.Core.VPilot.ScriptedVPilot),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.FixtureFr24Source), typeof(WayPoint.Core.RealWorld.FixtureAdsbLolSource)],
-            new object[] { s.Sim, s.SimBrief, s.Any2Gsx, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
+            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
                 s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.Network, s.Firewall, s.Fr24, s.AdsbLol }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.Same(s.Vatsim, s.History);
@@ -405,12 +405,12 @@ public sealed class WiringTests : IDisposable
     {
         var s = Services.Build(AppOptions.Parse(["--sim", "real", "--data", _folder.Path]), null, _ => { });
         Assert.Equal(
-            [typeof(SimLinkSource), typeof(SimBriefHttpSource), typeof(HttpAny2GsxStatus), typeof(WindowsProgramDetector),
+            [typeof(SimLinkSource), typeof(SimBriefHttpSource), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
                 typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(HttpVatsimSource), typeof(AskConnector), typeof(CommunityAircraft), typeof(PegasusLogFile),
                 typeof(ProcessWatch), typeof(WindowsToolCloser), typeof(PegasusReportFile),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(VPilotPipe), typeof(VPilotPluginFolder),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.HttpFr24Source), typeof(WayPoint.Core.RealWorld.HttpAdsbLolSource)],
-            new object[] { s.Sim, s.SimBrief, s.Any2Gsx, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
+            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
                 s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.PluginFolder!, s.Network, s.Firewall, s.Fr24, s.AdsbLol }.Select(x => x.GetType()));
         Assert.Same(s.Vatsim, s.History);
         // One process list for both.
@@ -576,7 +576,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|HttpAny2GsxStatus|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
+        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
 
     [Fact]
     public void Only_the_tray_ends_the_program()
@@ -635,7 +635,7 @@ public sealed class WiringTests : IDisposable
         // Windows' own close, for a tool that runs as administrator, in one file: taskkill asks, never forces.
         Only(@"taskkill|runas", "WindowsElevatedClose.cs");
         Only(@"/v1/(?!status)");
-        Only(@"/v1/status", "IAny2GsxStatus.cs");
+        Assert.Contains("class Any2GsxPlugin", Assert.Single(Sources(), s => s.Text.Contains("/v1/status")).Text);
         Only(@"(status|data|api)\.vatsim\.net", "HttpVatsimSource.cs", "OutsideCalls.cs");
         Only(@"my\.vatsim\.net", "FilingAddress.cs");
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.

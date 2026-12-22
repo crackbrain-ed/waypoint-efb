@@ -49,7 +49,7 @@ internal sealed class TableRig : IAsyncDisposable
         Setup = new SetupService(settings, new PlanReader(new NoSimBrief()), new FixedProgramDetector(), clock);
         var session = new FlightSession(new FlightRecorder(Store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Setup.Settings, plugins: BuiltIns());
         Worker = new SessionWorker(session, new TableSource(clock), new SnapshotHub(), null, new WorkerPlans(
-            new PlanReader(new NoSimBrief()), new SilentAny2Gsx(), new FixedProgramWatch(), new RecordingUrlOpener(_ => { }), Setup));
+            new PlanReader(new NoSimBrief()), new WayPoint.Core.Plugins.FixtureLoopback(folder.Path, () => TimeSpan.Zero), new FixedProgramWatch(), new RecordingUrlOpener(_ => { }), Setup));
         Worker.Start();
     }
 
@@ -58,11 +58,6 @@ internal sealed class TableRig : IAsyncDisposable
         public SimSourceKind Kind => SimSourceKind.Real;
         public TimeProvider Clock => clock;
         public async Task RunAsync(System.Threading.Channels.ChannelWriter<SimSignal> sink, CancellationToken ct) => await Task.Delay(Timeout.Infinite, ct);
-    }
-
-    private sealed class SilentAny2Gsx : IAny2GsxStatus
-    {
-        public Task<Any2GsxRead> ReadAsync(int port, CancellationToken ct) => Task.FromResult<Any2GsxRead>(new Any2GsxRead.Silent("none"));
     }
 
     public ManualClock Clock { get; }

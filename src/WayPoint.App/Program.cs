@@ -107,7 +107,7 @@ internal static class Program
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
             var worker = new SessionWorker(session, source, hub, log.Write,
-                new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
+                new WorkerPlans(reader, services.Loopback, services.Watch, services.Opener, setup)
                 {
                     Vatsim = services.Vatsim, Sky = services.Sky, RealWeather = services.RealWeather, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
