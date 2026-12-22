@@ -13,12 +13,14 @@ import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
 import { NavRail } from './NavRail.tsx';
 import { waitWords } from './LockScreen.tsx';
+import { PcCard } from './PcOnly.tsx';
 import { PhoneCard } from './PhoneCard.tsx';
 import { ResetCard } from './ResetCard.tsx';
 import { AboutCard } from './AboutCard.tsx';
 import { BackupCard } from './BackupCard.tsx';
 import { WallpaperCard } from './WallpaperCard.tsx';
 import { NotificationsCard } from './NotificationsCard.tsx';
+import { TabletCard } from './TabletCard.tsx';
 import { Tip } from './Tip.tsx';
 import { tips } from '../tips.ts';
 import { PinField, checkNew, codeOf, isPin, waitOf, wordsOf, BAD_PIN } from './PinFields.tsx';
@@ -51,7 +53,7 @@ const about: Record<(typeof tabs)[number][0], string> = {
   look: 'Wallpaper, transparency, tips and movement.',
   window: 'How the wayPoint window opens and closes.',
   notifications: 'Which Windows notifications wayPoint sends.',
-  pin: 'Open wayPoint on a phone or tablet on your Wi-Fi.',
+  pin: 'Open wayPoint on a phone or tablet on your Wi-Fi, or in the tablet inside MSFS.',
   logbook: 'A copy of your flights after every flight, in case the file breaks.',
   general: 'Start wayPoint again from the beginning.',
   about: 'The version, the source code, whose data wayPoint uses, and where to report a problem.',
@@ -177,8 +179,8 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
             <h2 className="wp-settings__title">{tabs.find(([id]) => id === tab)![1]}</h2>
             <p className="wp-settings__sub">{about[tab]}</p>
           </div>
-          {tab === 'pin' && <PhoneCard />}
-          {tab === 'pin' && settings && (
+          {tab === 'pin' && (__TABLET__ ? <PcCard label="Phone, tablet and PIN" rows={[['tablet', 'Open wayPoint on my phone or tablet'], ['lock', 'PIN, and when wayPoint locks'], ['tablet', "In the sim's tablet"]]} /> : <PhoneCard />)}
+          {tab === 'pin' && !__TABLET__ && settings && (
             <section className="wp-card wp-card--compact" aria-label="PIN">
               <div className="wp-list-row">
                 <span className="wp-list-row__lead"><span className="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><Icon name="lock" /></span></span>
@@ -244,12 +246,14 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
               )}
             </section>
           )}
+          {tab === 'pin' && !__TABLET__ && <TabletCard />}
           {tab === 'look' && setup.view && <WallpaperCard view={setup.view} snapshot={snapshot} busy={setup.busy} post={setup.post} thumb={wallpaperThumb} />}
           {tab === 'notifications' && setup.view && <NotificationsCard view={setup.view} busy={setup.busy} post={setup.post} />}
-          {tab === 'logbook' && <BackupCard notice={snapshot.backup} />}
-          {tab === 'general' && <ResetCard calls={calls.reset} />}
+          {tab === 'logbook' && (__TABLET__ ? <PcCard label="Backup" rows={[['logbook', 'Backups of your logbook']]} /> : <BackupCard notice={snapshot.backup} />)}
+          {tab === 'general' && (__TABLET__ ? <PcCard label="Reset" rows={[['undo', 'Reset wayPoint']]} /> : <ResetCard calls={calls.reset} />)}
           {tab === 'about' && <AboutCard update={snapshot.update} flying={!!snapshot.flight} onDevice={onDevice} />}
-          {tab === 'window' && setup.view && <WindowCard view={setup.view} busy={setup.busy} post={(...what) => void setup.post(...what)} />}
+          {tab === 'window' && (__TABLET__ ? <PcCard label="The window" rows={[['monitor', 'Keep wayPoint on top'], ['clock', 'Keep the PC awake during a flight']]} />
+            : setup.view && <WindowCard view={setup.view} busy={setup.busy} post={(...what) => void setup.post(...what)} />)}
           </div>
           </div>
         </div>

@@ -26,14 +26,14 @@
   "use strict";
 
   function fill(layer, d, op) {
-    return '<path style="fill:var(--color-skyline-' + layer + ')' + (op ? ";opacity:" + op : "") + '" d="' + d + '"/>';
+    return '<path data-look="fill:var(--color-skyline-' + layer + ')' + (op ? ";opacity:" + op : "") + '" d="' + d + '"/>';
   }
   function line(layer, d, w, op) {
-    return '<path style="fill:none;stroke:var(--color-skyline-' + layer + ");stroke-width:" + (w || 1.5) +
+    return '<path data-look="fill:none;stroke:var(--color-skyline-' + layer + ");stroke-width:" + (w || 1.5) +
       ";stroke-linecap:round;stroke-linejoin:round" + (op ? ";opacity:" + op : "") + '" d="' + d + '"/>';
   }
   function disc(cx, cy, r) {
-    return '<circle style="fill:var(--color-skyline-disc)" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+    return '<circle data-look="fill:var(--color-skyline-disc)" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
   }
   /* blocks: [x, top, width] or [x, top, width, roof] where roof is the
      height of a gable ("old town" houses). One path, ground at 120. */
@@ -157,7 +157,7 @@
     line("accent", "M8 116h.01M36 116h.01M64 116h.01M92 116h.01M120 116h.01M148 116h.01M176 116h.01", 2.5, 0.9);
 
   var names = Object.keys(S);
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false" data-wp-skylines>';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" data-wp-skylines>';
   for (var k = 0; k < names.length; k++) {
     svg += '<symbol id="sky-' + names[k] + '" viewBox="0 0 400 120">' + S[names[k]] + "</symbol>";
   }
@@ -166,6 +166,13 @@
   function inject() {
     if (document.querySelector("svg[data-wp-skylines]")) return;
     document.body.insertAdjacentHTML("afterbegin", svg);
+    /* By script, not in the markup: a page that allows no inline style (the tablet's) refuses it there. */
+    document.body.firstElementChild.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    var looks = document.body.firstElementChild.querySelectorAll("[data-look]");
+    for (var i = 0; i < looks.length; i++) {
+      looks[i].style.cssText = looks[i].getAttribute("data-look");
+      looks[i].removeAttribute("data-look");
+    }
   }
   if (document.body) inject();
   else document.addEventListener("DOMContentLoaded", inject);

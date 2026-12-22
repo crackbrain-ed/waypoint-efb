@@ -1,0 +1,52 @@
+// The tablet's version: the same page for the browser of 2017 in the MSFS tablet, in dist/tablet.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+import { convert } from './convert.mjs';
+
+const FONTS = new URL('../../../design-system/fonts/', import.meta.url);
+const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+const named = (name: string, type: string, text: string | Buffer) => `assets/${name}-${createHash('sha256').update(text).digest('base64url').slice(0, 8)}.${type}`;
+
+/**
+ * The tablet's index.html: plain scripts, the filler first, then the helper; the styles converted; no manifest and no
+ * icons, which the tablet has no use for. The fonts go along with their licence.
+ */
+const tabletPage = (): Plugin => ({
+  name: 'tablet-page',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { bundle }) {
+      const style = Object.values(bundle!).find((f) => f.type === 'asset' && f.fileName.endsWith('.css'))!;
+      const emit = (name: string, type: string, source: string | Buffer) => { const fileName = named(name, type, source); this.emitFile({ type: 'asset', fileName, source }); return fileName; };
+      const font = (file: string) => readFileSync(new URL(file, FONTS));
+      const fonts = (text: string) => text.replace(/\.\.\/\.\.\/\.\.\/design-system\/fonts\/([\w-]+)\.(woff2|ttf)/g, (_, name, type) => `/tablet/${emit(name, type, font(`${name}.${type}`))}`);
+      emit('OFL', 'txt', font('OFL.txt'));
+      const { css, page } = convert(String(style.type === 'asset' && style.source), fonts(read('tablet.css')));
+      const filler = read('filler.js'), helper = read('helper.js').replace(/\/\*PAGE\*\/.*;/, () => `${JSON.stringify(page)};`);
+      const names = { css: emit('index', 'css', css), filler: emit('filler', 'js', filler), helper: emit('helper', 'js', helper) };
+      delete bundle![style.fileName];
+      return html
+        .replace(style.fileName, names.css)
+        .replace('<html lang="en">', '<html lang="en" data-tablet data-density="touch">')
+        .replace(/\s*<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>/g, '')
+        .replace(/ crossorigin/g, '')
+        .replace('<script type="module"', `<script src="/tablet/${names.filler}"></script>\n    <script defer src="/tablet/${names.helper}"></script>\n    <script defer`);
+    },
+  },
+});
+
+export default defineConfig({
+  root: fileURLToPath(new URL('..', import.meta.url)),
+  base: '/tablet/',
+  plugins: [react(), tabletPage()],
+  define: { __TABLET__: 'true' },
+  build: {
+    outDir: 'dist/tablet', copyPublicDir: false,
+    // The styles are converted above, from the source as it is written: an error then names the rule as it stands there.
+    target: 'es2015', cssTarget: 'esnext', cssMinify: false, modulePreload: false, cssCodeSplit: false, chunkSizeWarningLimit: Infinity,
+    rolldownOptions: { output: { format: 'iife', codeSplitting: false, strict: true } },
+  },
+});

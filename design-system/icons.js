@@ -257,7 +257,7 @@
 
   var names = Object.keys(I);
   var apps = Object.keys(APPS);
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false" data-wp-icons>';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" data-wp-icons>';
   for (var k = 0; k < names.length; k++) {
     svg += '<symbol id="i-' + names[k] + '" viewBox="0 0 24 24">' + I[names[k]] + "</symbol>";
   }
@@ -269,6 +269,8 @@
   function inject() {
     if (document.querySelector("svg[data-wp-icons]")) return;
     document.body.insertAdjacentHTML("afterbegin", svg);
+    /* By script, not in the markup: a page that allows no inline style (the tablet's) refuses it there. */
+    document.body.firstElementChild.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
   }
   if (document.body) inject();
   else document.addEventListener("DOMContentLoaded", inject);

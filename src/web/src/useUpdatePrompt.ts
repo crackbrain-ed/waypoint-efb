@@ -10,7 +10,7 @@ import type { BannerText } from './viewModel.ts';
 export function useUpdatePrompt({ update, flight }: Snapshot, press: typeof postUpdate = postUpdate): BannerText[] {
   const { here } = useContext(LockContext);
   const [error, setError] = useState<string | null>(null);
-  if (!update || flight || here === 'device') return [];
+  if (__TABLET__ || !update || flight || here === 'device') return [];
   if (update.state === 'installing') {
     return [{ tone: 'info', icon: 'refresh', title: `Getting wayPoint ${update.version}`, body: 'It closes and starts again by itself.' }];
   }
