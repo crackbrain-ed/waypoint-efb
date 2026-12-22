@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading.Channels;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
@@ -232,7 +233,8 @@ internal sealed class QuietSource : ISimSource
 }
 
 /// <summary>The example flight, held back until released. Until then the time is its first moment.</summary>
-internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : ISimSource
+/// <param name="real">What the replay's seconds are counted on; the PC's clock without one.</param>
+internal sealed class GatedSource(double speed, FixtureFlight? flight = null, TimeProvider? real = null) : ISimSource
 {
     private sealed class Held(Func<ReplaySimSource?> source) : TimeProvider
     {
@@ -268,13 +270,17 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : 
     public TimeProvider Clock => _clock ??= new Held(() => Volatile.Read(ref _replay));
     public void Release() => _released.TrySetResult();
     /// <summary>Plays the rest so many times as fast as it began: the slow pace is for the part a test looks at closely.</summary>
-    public void Faster(int times) => _pace.Set(times);
+    public void Faster(int times)
+    {
+        if (real is not null) throw new InvalidOperationException("The test moves this clock itself.");
+        _pace.Set(times);
+    }
 
     public async Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         await _released.Task.WaitAsync(ct);
         // Built now, so its clock starts now.
-        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, _pace);
+        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, real ?? _pace);
         Volatile.Write(ref _replay, replay);
         await replay.RunAsync(sink, ct);
     }
@@ -409,6 +415,33 @@ internal sealed class ManualClock : TimeProvider
                 else _timers.Remove(t);
         }
         foreach (var t in due) t.Fire();
+    }
+
+    /// <summary>
+    /// A window waits for its next look. Not while a look is still at work: a longer wait or a round that comes again and again
+    /// does not count, or the time would go on during that look.
+    /// </summary>
+    private bool Awaited { get { lock (_gate) return _timers.Any(t => t.Period == Timeout.InfiniteTimeSpan && t.Due <= _now + Look); } }
+
+    /// <summary>How long the windows wait between two looks; all of them the same, which TestRunShapeTests checks.</summary>
+    internal static readonly TimeSpan Look = WayPoint.Core.Booking.JumpseatWindow.Every;
+
+    /// <summary>
+    /// Moves look by look until <paramref name="done"/>. The time stands while a look is still at work, so a busy PC makes no limit
+    /// of the program run out early. This clock and the PC's have <paramref name="seconds"/> each.
+    /// </summary>
+    /// <returns>Whether it was done in that time.</returns>
+    public async Task<bool> Until(Func<Task<bool>> done, int seconds)
+    {
+        var (from, real) = (GetTimestamp(), Stopwatch.StartNew());
+        var most = TimeSpan.FromSeconds(seconds);
+        while (!await done())
+        {
+            if (real.Elapsed >= most || GetElapsedTime(from) >= most) return false;
+            if (Awaited) Advance(Look);
+            await Task.Delay(5);
+        }
+        return true;
     }
 
     private sealed class Timer(ManualClock clock, TimerCallback callback, object? state) : ITimer
