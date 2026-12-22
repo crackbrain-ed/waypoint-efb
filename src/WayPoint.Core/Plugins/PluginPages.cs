@@ -40,12 +40,15 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
         return new(Titled(signIn.Title), place.Start, place.Rules, script, Look, async answer =>
         {
             if (answer.Json is not { Length: <= LongestAnswer } json) return default;
-            var seen = new SeenPage(answer.Address.AbsoluteUri, place.Start.AbsoluteUri, SignInPages.Is(answer.Address, hosts: steps), json);
+            var seen = new SeenPage(PageOf(answer.Address), PageOf(place.Start), SignInPages.Is(answer.Address, hosts: steps), json);
             if (!(await page.AskAsync((p, _) => Task.FromResult(p.Judge(seen)), CancellationToken.None)).Is(out var look)) return default;
             if (look.Airframes is { Count: > 0 } airframes) listed?.Invoke(site, airframes);
             return (look.SignedIn switch { true => SessionState.SignedIn, false => SessionState.SignedOut, _ => null }, look.MoreToCome);
         }) { Plugin = plugin.Id, StepHosts = steps, Account = AccountOf(plugin.Manifest!, place.Start) };
     }
+
+    /// <summary>What a plugin is told of where a page is: a sign-in carries a code of the pilot's in the rest of its address.</summary>
+    internal static string PageOf(Uri address) => address.GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped);
 
     private static IReadOnlyList<string> StepsOf(PluginEntry plugin) => plugin.Manifest!.SignIn is { HostsAreSteps: true } signIn ? signIn.Hosts : [];
 

@@ -55,18 +55,22 @@ public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirl
     {
         if (answer is { Check: true }) return AirlineLook.Checking(answer.Address) with
         {
-            Page = answer.Address.AbsolutePath == place?.Choice?.AbsolutePath ? AirlinePage.Choice : answer.Address.AbsolutePath == place?.Flights.AbsolutePath ? AirlinePage.Flights : AirlinePage.Other,
+            Page = Same(answer.Address, place?.Choice) ? AirlinePage.Choice : Same(answer.Address, place?.Flights) ? AirlinePage.Flights : AirlinePage.Other,
         };
         if (pages is null || answer?.Json is not { Length: <= AirlineLimits.LongestAnswer } json) return null;
-        return (await pages.AskAsync((p, _) => Task.FromResult(p.Read(answer.Address.AbsoluteUri, json)), CancellationToken.None)).Is(out var look) ? Held(look) : null;
+        return (await pages.AskAsync((p, _) => Task.FromResult(p.Read(PluginPages.PageOf(answer.Address), json)), CancellationToken.None)).Is(out var look) ? Held(look) : null;
     }
 
     public async Task<AirlineEventsLook?> ReadEventsAsync(PageAnswer? answer)
     {
         if (answer is { Check: true }) return AirlineEventsLook.Checking(answer.Address);
         if (pages is null || answer?.Json is not { Length: <= AirlineLimits.LongestAnswer } json) return null;
-        return (await pages.AskAsync((p, _) => Task.FromResult(p.ReadEvents(answer.Address.AbsoluteUri, json)), CancellationToken.None)).Is(out var look) ? Held(look) : null;
+        return (await pages.AskAsync((p, _) => Task.FromResult(p.ReadEvents(PluginPages.PageOf(answer.Address), json)), CancellationToken.None)).Is(out var look) ? Held(look) : null;
     }
+
+    /// <summary>By the path alone, with or without a slash at the end.</summary>
+    private static bool Same(Uri at, Uri? page) => page is not null && PathOf(at) == PathOf(page);
+    private static string PathOf(Uri address) => address.AbsolutePath is { Length: > 1 } path && path.EndsWith('/') ? path[..^1] : address.AbsolutePath;
 
     private static string Text(string text) => OutsideText.Cut(text, AirlineLimits.LongestText);
     private static string? Maybe(string? text) => text is null ? null : Text(text);
@@ -162,9 +166,11 @@ public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirl
         Ask((p, stop) => p.AircraftAsync(new(of.Callsign, of.From ?? "", of.To, [.. of.Types], of.ScheduledAt), stop),
             all => Some(all, IsAircraft)?.Take(AirlineLimits.MostAircraft).Select(a => a with { AircraftType = Maybe(a.AircraftType) }).ToImmutableList(), ct);
 
+    private static string Clean(string? name) => string.Concat((name ?? "").Where(c => !char.IsControl(c))).Trim();
+
     /// <summary>The events, each with a link only where it leads to a host the plugin declared.</summary>
     public Task<AirlineRead<ImmutableList<AirlineEvent>>> EventsAsync(CancellationToken ct) =>
-        Ask((p, stop) => p.EventsAsync(stop), all => Some(all, e => e is { Name.Length: > 0, Airports: not null })?.Take(NetworkLimits.MostEvents).Select((e, i) => new AirlineEvent(e.Id is { } id ? $"{id}" : $"n{i}", NameOf(e.Name), Enum.TryParse<AirlineEventKind>(e.Type, true, out var kind) && Enum.IsDefined(kind) ? kind : null, null,
+        Ask((p, stop) => p.EventsAsync(stop), all => Some(all, e => e is { Airports: not null } && Clean(e.Name) != "" && !(e.EndsAt < e.StartsAt))?.Take(NetworkLimits.MostEvents).Select((e, i) => new AirlineEvent(e.Id is { } id ? $"{id}" : $"n{i}", NameOf(Clean(e.Name)), Enum.TryParse<AirlineEventKind>(e.Type, true, out var kind) && Enum.IsDefined(kind) ? kind : null, null,
                 e.StartsAt, e.EndsAt, Codes(e.Airports), [], e.Network is { Length: > 0 and <= AirlineLimits.LongestText } on ? [on] : [], null,
                 e.Link is { } link ? PluginLink.Of(airline.Plugin.Manifest!, link) : null)).ToImmutableList(), ct);
 }

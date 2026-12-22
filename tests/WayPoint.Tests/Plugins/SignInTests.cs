@@ -61,6 +61,26 @@ public sealed class SignInTests
 
     public static TheoryData<string> Keys => [SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim];
 
+    /// <summary>What a sign-in carries in its address, such as a code, is the pilot's session: the plugin gets the page and no more.</summary>
+    [Fact]
+    public async Task A_plugin_gets_the_page_s_address_without_its_query()
+    {
+        SeenPage? seen = null;
+        var (_, pages, _) = Made(null, new Judges(With("one"), page => seen = page));
+        await pages.SignIn("one")!.Judge(new(1, new("https://login.one.example/back?code=made-up-code&state=x#made-up-code"), "{}"));
+        Assert.Equal(("https://login.one.example/back", "https://one.example/start"), (seen!.Address, seen.Start));
+    }
+
+    private sealed class Judges(PluginManifest manifest, Action<SeenPage> sees) : IPlugin, ISignInPage
+    {
+        public PluginManifest Manifest => manifest;
+        public Answer<SignInLook> Judge(SeenPage page)
+        {
+            sees(page);
+            return Answer.Of(new SignInLook(true));
+        }
+    }
+
     // X15, risk 1: a window stays with its plugin, and gives only what its script returned.
 
     [Theory]

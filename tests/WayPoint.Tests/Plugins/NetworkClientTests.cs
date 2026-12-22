@@ -165,9 +165,10 @@ public sealed class NetworkClientTests : IDisposable
         var pipe = Pipe(new("vpilot", "vatsim", line => hangs && held.Wait(TimeSpan.FromSeconds(20)) ? Answer.CantTell<ClientHeard>("late") : throw new InvalidOperationException(line)),
             new() { Elsewhere = TimeSpan.FromSeconds(1) });
         pipe.Listen(true);
-        // As the companion does it: it comes back each time.
+        // As the companion does it: it comes back each time. One call that hangs counts once for each limit it stays out.
         for (var i = 0; i < 3; i++)
         {
+            if (hangs && i > 0) await Task.Delay(1100);
             var client = await Attach("secretwords WPT101");
             Assert.Equal(0, await client.ReadAsync(new byte[16]).AsTask().WaitAsync(TimeSpan.FromSeconds(10)));
         }
