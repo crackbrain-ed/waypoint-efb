@@ -213,11 +213,9 @@ public sealed record Services(
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var invented = new FixtureLoopback(folder, Elapsed);
-            // Asked while it runs, when the plugins have said what there is.
-            ProgramList? listed = null;
-            var inventedPc = PluginPc.Invented(folder, process => listed!.All.Where(t => listed.ProcessName(t) == process).Select(t => tools.Running([t])[t]).FirstOrDefault());
+            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id]);
             var builtIn = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing));
-            listed = builtIn.Programs;
+            var listed = builtIn.Programs;
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                     unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,

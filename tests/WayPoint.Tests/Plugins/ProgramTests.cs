@@ -237,7 +237,7 @@ public sealed class ProgramTests : IDisposable
     [Fact]
     public async Task On_the_invented_flight_every_program_is_there_and_nothing_is_asked_of_this_PC()
     {
-        var pc = PluginPc.Invented(_pc.Home, name => name == "ExampleApp");
+        var pc = PluginPc.Invented(_pc.Home, plugin => plugin.Program!.Process == "ExampleApp");
         _pc.File(_pc.Home, "reads", "one.log");
         _pc.File(_pc.Home, "other", "two.log");
         var files = (IRootedFiles)pc.For(Reads, typeof(IRootedFiles))!;

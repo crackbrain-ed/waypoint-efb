@@ -2,6 +2,8 @@ using WayPoint.App;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
@@ -146,6 +148,71 @@ public sealed class ProgramListTests
         Assert.Equal(expected, string.Join(" ", Programs.Order.Of(setup.Settings)));
         Assert.Equal(["activeSky"], setup.ToStart);
         Assert.Equal(["any2gsx", "activeSky", "vpilot"], setup.ToClose);
+    }
+
+    /// <summary>The program's own plugins, with vPilot's as <paramref name="instead"/> makes it.</summary>
+    private static PluginRegistry WithVPilotAs(Func<PluginManifest, IPlugin> instead) => PluginRegistry.Start(
+        WayPoint.Plugins.BuiltIn.All.Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: ProgramId.VPilot } own ? instead(own.Manifest) : make())), _ => { });
+
+    [Fact]
+    public async Task A_plugin_that_failed_at_the_start_leaves_its_program_known_as_before()
+    {
+        var registry = WithVPilotAs(m => new TestPlugin(m, start: _ => throw new InvalidOperationException("broken")));
+        Assert.NotNull(registry.Find(ProgramId.VPilot)!.Failed);
+        Assert.Equal(Programs.All, registry.Programs.All);
+        Assert.Equal(Programs.Startable, registry.Programs.Startable);
+        Assert.Equal(Programs.Closable, registry.Programs.Closable);
+        using var folder = new TempFolder();
+        var path = Path.Combine(folder.Path, "vPilot.exe");
+        File.WriteAllText(path, "");
+        var created = 0;
+        var starter = new WindowsToolStarter(SimSourceKind.Real, registry.Programs, _ => path, new NoSim(), _ => { created++; return null; }, _ => DriveType.Fixed);
+        Assert.Equal(StartResult.Started, await starter.StartAsync(ProgramId.VPilot, default));
+        Assert.Equal(1, created);
+    }
+
+    /// <summary>The settings still tick it, and the flight's scenario has it in its flow.</summary>
+    [Fact]
+    public async Task The_program_of_a_refused_plugin_is_neither_started_nor_closed_and_nothing_breaks()
+    {
+        var registry = WithVPilotAs(m => new TestPlugin(m with { Program = m.Program! with { Process = "FlightSimulator2024" } }));
+        Assert.Equal(["msfs2024", "gsx", "any2gsx", "activeSky", "pegasus"], registry.Programs.All);
+
+        using var folder = new TempFolder();
+        var saved = SetupSettings.Empty with
+        {
+            Stored = true, StartTools = true, CloseTools = true, SimBrief = new(SimBriefIdKind.Username, "example"), Vatsim = VatsimId.Parse("9000001"),
+            Tools = Programs.All.ToDictionary(t => t, _ => true), StartOrder = ["vpilot", "activeSky", "msfs2024", "pegasus"],
+        };
+        Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(saved));
+        var setup = new SetupService(new JsonSettingsStore(folder.Path, _ => { }), new PlanReader(null!), new FixedProgramDetector(registry.Programs));
+        Assert.Equal(["activeSky", "msfs2024", "pegasus"], setup.ToStart);
+        Assert.Equal(["any2gsx", "gsx", "activeSky", "pegasus"], setup.ToClose);
+        Assert.NotNull(setup.View());
+
+        using var store = FlightStore.Open(folder.Db);
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), setup: () => setup.Settings, plugins: registry);
+        session.ToolsFound(setup.Found);
+        Assert.Equal(CommandResult.Ok, session.Start(Plans.Start(Tools.SimBriefVatsim, "XMP123"), At(1)));
+        session.BeginStarts(At(1), TimeSpan.FromSeconds(1));
+        List<string> started = [];
+        for (var t = 2; t < 60; t++)
+        {
+            var look = session.StartLook(TimeSpan.FromSeconds(t));
+            Assert.DoesNotContain(ProgramId.VPilot, look);
+            if (session.StartStep(look.ToDictionary(x => x, x => (bool?)started.Contains(x)), new HashSet<string>(), TimeSpan.FromSeconds(t), TimeSpan.FromSeconds(t), At(t)) is not var (id, entry)) continue;
+            started.Add(entry.Id);
+            session.StartAnswered(id, entry.Id, StartResult.Started, TimeSpan.FromSeconds(t), At(t));
+        }
+        Assert.Equal(["activeSky", "msfs2024"], started);
+        Assert.DoesNotContain(session.Snapshot(At(60)).Flight!.Starting!.Tools, t => t.Id == ProgramId.VPilot);
+
+        var created = 0;
+        var starter = new WindowsToolStarter(SimSourceKind.Real, registry.Programs, _ => @"C:\Example\vPilot.exe", new NoSim(), _ => { created++; return null; }, _ => DriveType.Fixed);
+        Assert.Equal(StartResult.NoFile, await starter.StartAsync(ProgramId.VPilot, default));
+        Assert.Equal(0, created);
+        var closer = new WindowsToolCloser(SimSourceKind.Real, registry.Programs, TimeSpan.Zero, TimeProvider.System, calls: null);
+        Assert.Equal(new WayPoint.Core.Closing.ToolClosed(WayPoint.Core.Closing.CloseResult.NotRunning), await closer.CloseAsync(ProgramId.VPilot, null, default));
     }
 
     private sealed class Guarding(Func<bool, Task<Answer<ClosingWait>>> says) : IPlugin, IClosingGuard
