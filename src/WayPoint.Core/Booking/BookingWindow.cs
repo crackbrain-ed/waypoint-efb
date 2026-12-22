@@ -156,11 +156,11 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         lock (_gate) return _running?.Press?.TakeBack() == true;
     }
 
-    // Callers hold _gate.
+    // Callers hold _gate. Off this thread, so what waits for it goes on only once the job is not the window's any more.
     private static void End(Running? running)
     {
         if (running is null) return;
-        running.Stop.Cancel();
+        _ = running.Stop.CancelAsync();
         running.Window?.Close();
     }
 
@@ -183,7 +183,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         {
             if (_running != running) return;
             _running = null;
-            running.Stop.Cancel();
+            _ = running.Stop.CancelAsync();
             // Told under the gate, so no step of this window is told after it.
             if (end != PageEnd.NotAvailable) running.Job.Told.Step(end == PageEnd.Limited ? new(BookingAt.Limited, Shown: host.Until(running.Start)?.Words) : new(BookingAt.Closed));
         }
@@ -288,9 +288,9 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
     private async Task Press(Running running, IPageWindow window, BookingNext.Press press)
     {
         // There before the flight is asked, so its yes can be taken back at any moment until the page has the press.
-        OnePress form = new(_gate, clock, () => _running == running, () => window.AskAsync(press.Command, acts: true, press.Document));
-        lock (_gate) running.Press = form;
         var told = running.Job.Told;
+        OnePress form = new(_gate, clock, () => _running == running, () => told.SwitchedOn, () => window.AskAsync(press.Command, acts: true, press.Document));
+        lock (_gate) running.Press = form;
         // The flight records the press before the click, and says no once it no longer wants the booking.
         bool may;
         try { may = await told.MayPressAsync(press.Values); }

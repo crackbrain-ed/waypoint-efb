@@ -13,8 +13,9 @@ internal enum Went { Nowhere, TakenBack, ToThePage }
 /// </summary>
 /// <param name="gate">The window's own: a stop, a take-back and the handing over are one after the other.</param>
 /// <param name="current">Whether the job it belongs to is still the window's. Asked under the gate.</param>
+/// <param name="wanted">Whether the pilot's switch for it is on. Asked at the moment of the handing over, on the plugin's thread.</param>
 /// <param name="toPage">Hands the core's command to the page. Called once at most.</param>
-internal sealed class OnePress(object gate, TimeProvider clock, Func<bool> current, Func<Task<PageAnswer?>> toPage) : IOpenForm
+internal sealed class OnePress(object gate, TimeProvider clock, Func<bool> current, Func<bool> wanted, Func<Task<PageAnswer?>> toPage) : IOpenForm
 {
     /// <summary>
     /// How long the session's yes is good for, if nothing takes it back. The plugin's part is one call without a wait, so this is for
@@ -60,6 +61,7 @@ internal sealed class OnePress(object gate, TimeProvider clock, Func<bool> curre
     public async Task<Answer<string>> PressAsync(CancellationToken ct)
     {
         static Answer<string> No(string why) => Answer.CantTell<string>(why);
+        if (!wanted()) return No("it is switched off");
         lock (gate)
         {
             if (_went || _over || _takenBack || !current() || _yes is not { } yes || clock.GetElapsedTime(yes) > YesLasts)

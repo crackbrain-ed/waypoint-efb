@@ -129,7 +129,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         {
             foreach (var running in new[] { _running, _left })
             {
-                running?.Stop.Cancel();
+                _ = running?.Stop.CancelAsync();
                 running?.Window?.Close();
             }
             (_running, _left) = (null, null);
@@ -174,7 +174,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         {
             if (_running != running) return;
             _running = null;
-            running.Stop.Cancel();
+            _ = running.Stop.CancelAsync();
             if (show)
             {
                 _left = running;
@@ -271,7 +271,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
             return;
         }
         var command = JumpseatCommand.Act("press", running.Ask, press.Look);
-        OnePress form = new(_gate, clock, () => _running == running, () => window.AskAsync(command, acts: true, press.Document));
+        OnePress form = new(_gate, clock, () => _running == running, () => running.Told.SwitchedOn, () => window.AskAsync(command, acts: true, press.Document));
         lock (_gate) running.Press = form;
         // A no is said by the session, which has stopped the window. So it is when its yes is taken back.
         if (!form.Yes(await running.Told.MayPressAsync()) || !Current(running)) return;

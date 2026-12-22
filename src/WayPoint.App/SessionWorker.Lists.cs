@@ -111,7 +111,8 @@ public sealed partial class SessionWorker
         if (!lists.Holds(id, name)) return ListsResult.AirlinesChanged;
         var host = site.Start.Host;
         // The window frees vAMSYS's one window; what is said of a jumpseat goes only once a press was made.
-        lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)), () => MaySwitchAsync(host));
+        lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)), () => MaySwitchAsync(host),
+            () => _plans is { } plans && AirlinePages.Automatic(plans.Setup.Settings));
         return result;
     });
 

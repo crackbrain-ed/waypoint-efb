@@ -79,6 +79,7 @@ public sealed partial class PlanFlow
         : step.At switch
         {
             BookingAt.NoRuntime or BookingAt.NoPlanYet => null,
+            BookingAt.NotPressed when step.NoPart && !PressMayHaveBooked => FormWords,
             BookingAt.NotPressed or BookingAt.NotRecorded when MayRetry => null,
             BookingAt.SignedOut => BookingSignInWords,
             BookingAt.RobotCheck => CheckWords,
@@ -159,7 +160,7 @@ public sealed partial class PlanFlow
             BookingAt.Limited => $"{step.Shown} Press {BookingAgainWords} then, or book in your browser and press I've booked it.",
             BookingAt.NotRecorded => $"wayPoint can't save right now, so it did not press. {again}",
             BookingAt.Moved => $"An engine ran or the aircraft moved, so wayPoint does not book it. Press {BookingLookWords} to see it there.",
-            BookingAt.NotPressed when step.NoPart => $"wayPoint could not press {BookButton}, so nothing was booked. {again}",
+            BookingAt.NotPressed when step.NoPart => $"wayPoint could not press {BookButton}." + (used ? whether : $" Press {FormWords} and press it there{(MayRetry ? ", or press Try again" : "")}."),
             BookingAt.NotPressed => $"The page changed, so wayPoint did not press. {again}",
             BookingAt.OtherAirline => $"{_site.Name} is open at another airline than the one you picked this flight from, so wayPoint did not press."
                 + (used ? whether : $" Press {BookingLookWords}, change the airline there, then press Try again."),

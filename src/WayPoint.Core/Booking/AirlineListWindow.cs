@@ -41,6 +41,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         /// <summary>Asks the session for the one press, and the press, from before it is asked.</summary>
         public Func<Task<bool>>? MayPress;
         public OnePress? Press;
+        public Func<bool>? SwitchedOn;
         /// <summary>The page has the press, and it has not said itself that it did not make it.</summary>
         public bool Pressed => Press is { } press ? press.WentToThePage : Switching?.Pressed == true;
         /// <summary>The reading that follows a switch: it keeps what the switch said.</summary>
@@ -221,7 +222,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// </summary>
     /// <param name="over">Told how it ended, once.</param>
     /// <param name="mayPress">Asked right before the press: a no ends the switch with nothing pressed. Null: nobody stands against it.</param>
-    public void Switch(BookingSite airline, string id, Action? opening = null, Action<AirlineSwitchAt>? over = null, Func<Task<bool>>? mayPress = null)
+    /// <param name="switchedOn">The pilot's switch for it is on: asked once more as the press goes out, on any thread.</param>
+    public void Switch(BookingSite airline, string id, Action? opening = null, Action<AirlineSwitchAt>? over = null, Func<Task<bool>>? mayPress = null, Func<bool>? switchedOn = null)
     {
         var from = source(airline);
         AirlineCard? card;
@@ -256,7 +258,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running is { } old) CutShort(old);
             running = _running = new(new AirlineListSteps(new BookingLimits(), null), from, null, clock.GetUtcNow())
             {
-                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over, MayPress = mayPress,
+                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over, MayPress = mayPress, SwitchedOn = switchedOn,
             };
             _airline = _airline with { Switch = new(AirlineSwitchAt.Working, card.Name) };
             Bump();
@@ -421,7 +423,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private static void End(Running? running)
     {
         if (running is null) return;
-        running.Stop.Cancel();
+        _ = running.Stop.CancelAsync();
         running.Window?.Close();
     }
 
@@ -470,7 +472,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             if (_running != running) return;
             _running = null;
-            running.Stop.Cancel();
+            _ = running.Stop.CancelAsync();
             if (end == PageEnd.Limited) _limit = host.Until(running.To.Flights);
             _ended = end switch { PageEnd.NotAvailable => ListsAt.NoWindow, PageEnd.Limited => ListsAt.Limited, _ => ListsAt.NoAnswer };
             Settle(running, _ended);
@@ -605,14 +607,14 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private async Task<SwitchNext> SwitchPress(Running running, IPageWindow window, AirlineSwitchSteps switching, SwitchNext.Act act)
     {
-        OnePress form = new(_gate, clock, () => _running == running, () =>
+        OnePress form = new(_gate, clock, () => _running == running, () => running.SwitchedOn?.Invoke() != false, () =>
         {
             log?.Invoke("airline switch: pressed");
             return window.AskAsync(act.Command, acts: true, act.Document);
         });
         lock (_gate) running.Press = form;
         if (!form.Yes(running.MayPress is null || await running.MayPress())) return switching.NotMade();
-        await running.Source.SwitchAsync(() => true, act.Name, form, running.Stop.Token);
+        await running.Source.SwitchAsync(() => running.SwitchedOn?.Invoke() != false, act.Name, form, running.Stop.Token);
         if (form.Over() != Went.ToThePage)
         {
             // Taken back, or the plugin asked for no press: nothing was pressed, and that is certain.
