@@ -15,7 +15,7 @@ public sealed partial class PlanFlowTests
 
     private static PlanFlow Online(string file = "matching.json", params ToolId[] tools)
     {
-        var flow = new PlanFlow(Id, OnVatsim, tools.Length == 0 ? All : tools);
+        var flow = new PlanFlow(Id, OnVatsim, tools.Length == 0 ? All : tools, plugins: BuiltIns());
         flow.Read(Plans.Read(file, Static), At(40));
         return flow;
     }

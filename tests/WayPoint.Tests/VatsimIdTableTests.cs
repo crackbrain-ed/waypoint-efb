@@ -47,7 +47,7 @@ internal sealed class TableRig : IAsyncDisposable
 
         Store = FlightStore.Open(folder.Db);
         Setup = new SetupService(settings, new PlanReader(new NoSimBrief()), new FixedProgramDetector(), clock);
-        var session = new FlightSession(new FlightRecorder(Store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Setup.Settings);
+        var session = new FlightSession(new FlightRecorder(Store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Setup.Settings, plugins: BuiltIns());
         Worker = new SessionWorker(session, new TableSource(clock), new SnapshotHub(), null, new WorkerPlans(
             new PlanReader(new NoSimBrief()), new SilentAny2Gsx(), new FixedProgramWatch(), new RecordingUrlOpener(_ => { }), Setup));
         Worker.Start();

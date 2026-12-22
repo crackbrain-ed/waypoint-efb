@@ -181,6 +181,9 @@ public sealed class PluginRegistry
     public IReadOnlyList<Filled<T>> Filling<T>() where T : class, IContract =>
         _all.Where(p => p.Manifest is not null).Select(p => (p, Part: p.Plugin as T)).Where(p => p.Part is not null).Select(p => new Filled<T>(p.p, p.Part!)).ToList();
 
+    /// <summary>The one that fills a role where these programs are in use; null when none of them does.</summary>
+    public Filled<T>? Filler<T>(IEnumerable<string> programs) where T : class, IRole => Filling<T>().FirstOrDefault(p => programs.Contains(p.Plugin.Id));
+
     private sealed class Host(PluginEntry plugin, Func<PluginManifest, Type, IHostService?>? services) : IPluginHost
     {
         public T Get<T>() where T : class, IHostService

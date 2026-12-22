@@ -99,8 +99,9 @@ internal sealed class PinnedRun : IAsyncDisposable
             },
         };
         var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
+        var plugins = Support.BuiltIns();
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
-            new ReportKeeperFile(DataFolder, Note), Clock) { Directory = airports };
+            new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
@@ -132,7 +133,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
             Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls),
-            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = services.Plugins,
+            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
         });
     }

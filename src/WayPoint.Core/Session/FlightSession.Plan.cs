@@ -52,6 +52,9 @@ public sealed partial class FlightSession
 
     private IReadOnlyList<ToolId> Flow(string scenario) => Tools.Flow(scenario, Settings);
 
+    private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
+        new(flight.Id, start, Flow(start.Scenario), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) };
+
     /// <summary>Goes up whenever an answer still under way stops being wanted.</summary>
     public int Generation => _generation;
 
@@ -62,7 +65,7 @@ public sealed partial class FlightSession
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (flight.Start is not { } start || !Tools.HasPlan(start.Scenario)) return;
         // A blank flow until the rows are read; it reads nothing meanwhile.
-        _plan = new PlanFlow(flight.Id, start, Flow(start.Scenario), flight.State.Pick, flight.State.LastArrival, FlownPlans());
+        _plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival);
         if (Tools.Online(start.Scenario))
         {
             _network = new NetworkFlow(flight.Id);
@@ -104,7 +107,7 @@ public sealed partial class FlightSession
         }
         var forgotten = events.Where(e => e.Kind == EventKind.NetworkForgotten).Select(ForgottenAt).DefaultIfEmpty().Max();
         var kept = forgotten is { } cut ? rows.External.Where(r => Millis(r.FetchedAt) >= Millis(cut)).ToList() : rows.External.ToList();
-        var plan = new PlanFlow(flight.Id, start, Flow(start.Scenario), flight.State.Pick, flight.State.LastArrival, FlownPlans(), cancelled);
+        var plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival, cancelled);
         // The connect ask is raised once, when loading is done after the filing closed. A restart rebuilds the flow from the
         // settings of now, which may know less of the loading tools: a flow that never raised it must not raise it later.
         var filingClosed = rows.Asks.Any(a => a.Id == "submitFiling" && a.ClosedAt is not null);

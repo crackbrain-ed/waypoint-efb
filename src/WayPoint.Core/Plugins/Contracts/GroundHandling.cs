@@ -1,0 +1,35 @@
+namespace WayPoint.Core.Plugins.Contracts;
+
+/// <summary>How far a service at the stand is.</summary>
+public enum HandlingState
+{
+    NotCalled,
+    /// <summary>It is not to be had here.</summary>
+    NotAvailable,
+    /// <summary>It was passed over.</summary>
+    Bypassed,
+    Called,
+    Running,
+    Done,
+}
+
+/// <summary>What the ground handling said at one sample. A part that is not known is null, never a state and never an amount.</summary>
+/// <param name="Refuel">The core measures the fuel on board from when this is called or running.</param>
+public sealed record HandlingStatus(HandlingState? Refuel, HandlingState? Boarding)
+{
+    /// <summary>The passengers on board. A 0 counts only once the boarding was called.</summary>
+    public int? Boarded { get; init; }
+
+    /// <summary>1 to 100, while the boarding runs.</summary>
+    public int? CargoPercent { get; init; }
+}
+
+/// <summary>
+/// The program that refuels and boards the aircraft. It is read and never told anything. What was done stays done for the
+/// flight, and what fuel counts as loaded: both are the core's rules.
+/// </summary>
+public interface IGroundHandling : IRole
+{
+    /// <summary>On the sim loop, at each sample: from the plugin's own variables and nothing else.</summary>
+    Answer<HandlingStatus> Read(OwnValues own);
+}

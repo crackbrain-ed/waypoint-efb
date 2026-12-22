@@ -57,6 +57,8 @@ public sealed partial class FlightSession
     private readonly FlightRecorder _recorder;
     private readonly StageRules _stageRules;
     private readonly SessionRules _rules;
+    /// <summary>Null where no plugin is known: then nothing fills a role.</summary>
+    private readonly Plugins.PluginRegistry? _plugins;
     private readonly string _source;
     private readonly SimSourceKind _kind;
     private readonly FlightPresence _presence = new();
@@ -107,8 +109,10 @@ public sealed partial class FlightSession
     private static readonly TimeSpan PickUpRetry = TimeSpan.FromSeconds(5);
 
     public FlightSession(FlightRecorder recorder, StageRules stageRules, SessionRules rules,
-        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Pegasus.IReportKeeper? reports = null, TimeProvider? clock = null)
+        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Pegasus.IReportKeeper? reports = null, TimeProvider? clock = null,
+        Plugins.PluginRegistry? plugins = null)
     {
+        _plugins = plugins;
         (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
         Restart(_recorder.Store.LoadUnfinished(), heldActive: false);
@@ -413,9 +417,7 @@ public sealed partial class FlightSession
         _recorder.Touch();
         if (planned)
         {
-            _plan = airline
-                ? new PlanFlow(_flight!.Id, start, Flow(start.Scenario), pick, _flight.State.LastArrival, FlownPlans(), cancelled)
-                : new PlanFlow(_flight!.Id, start, Flow(start.Scenario), pick, null, FlownPlans(), cancelled);
+            _plan = NewFlow(_flight!, start, pick, airline ? _flight.State.LastArrival : null, cancelled);
             // Only for the plan chosen on Fly: this press is the one that uses it. Any other plan is still to be made.
             _wanted = pick?.PlanId is not null ? ReadReason.Start : null;
         }

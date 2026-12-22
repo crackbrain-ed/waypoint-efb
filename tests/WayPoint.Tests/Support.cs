@@ -18,6 +18,10 @@ internal static class Support
     public static IReadOnlyList<DeclaredVariable> Declared { get; } = WayPoint.Core.Plugins.PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All);
     public static SimReadList Reads { get; } = new(Declared);
 
+    /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
+    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns() =>
+        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
+
     /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
     public static SimSample Own(this SimSample sample, string key, int? value)
     {
@@ -144,7 +148,7 @@ internal sealed class Rig : IDisposable
         Store = FlightStore.Open(_folder.Db);
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
-        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup) { Directory = directory };
+        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup, plugins: Support.BuiltIns()) { Directory = directory };
     }
 
     public FlightStore Store { get; }

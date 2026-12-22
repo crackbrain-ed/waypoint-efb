@@ -458,7 +458,7 @@ public sealed class PlanRaceTests : IDisposable
         var store = FlightStore.Open(_folder.Db);
         sim ??= new QuietSource();
         // These cover the SimBrief window, which the program itself no longer opens.
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), sim.Kind, () => setup.Settings);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), sim.Kind, () => setup.Settings, plugins: BuiltIns());
         var worker = new SessionWorker(session, sim, new SnapshotHub(), null, new WorkerPlans(
             reader, new FixtureAny2GsxStatus(Path.Combine(AppContext.BaseDirectory, "fixtures", "any2gsx", "example-status.jsonl"), () => TimeSpan.Zero),
             new FixedProgramWatch(), opener ?? new RecordingUrlOpener(_ => { }), setup)

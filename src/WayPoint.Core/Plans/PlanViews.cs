@@ -111,9 +111,9 @@ public sealed record LoadItemView(string State, string Words);
 
 public sealed record Any2GsxView(bool Answering, string? Phase);
 
-/// <param name="FuelNowKg">The sim's fuel, only once a GSX refuel proved it rising; else null (can't tell).</param>
+/// <param name="FuelNowKg">The sim's fuel, only once a refuel proved it rising; else null (can't tell).</param>
 /// <param name="FuelPlanKg">The plan's block fuel: the target. More than planned is shown as it is.</param>
-/// <param name="CargoPercent">GSX's cargo, 1 to 100, while boarding runs; 100 once boarding is done; else null (can't tell).</param>
+/// <param name="CargoPercent">The cargo, 1 to 100, while boarding runs; 100 once boarding is done; else null (can't tell).</param>
 public sealed record LoadingView(
     LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, Any2GsxView? Any2Gsx,
     double? FuelNowKg = null, int? CargoPercent = null);

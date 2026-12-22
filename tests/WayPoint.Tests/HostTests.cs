@@ -68,7 +68,7 @@ internal sealed class Host : IAsyncDisposable
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = (FixtureVatsimSource)services.Vatsim;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
-            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock);
+            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock, plugins ??= Support.BuiltIns());
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
             new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
@@ -113,7 +113,7 @@ internal sealed class Host : IAsyncDisposable
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
-            Plugins = plugins ?? services.Plugins,
+            Plugins = plugins,
         };
         parts = parted?.Invoke(parts) ?? parts;
         _web = WebServer.Build(options, parts);
