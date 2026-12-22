@@ -45,16 +45,11 @@ src/WayPoint.Core/Events/AirlineEvents.cs
 src/WayPoint.Core/Events/AirlineEventsWindow.cs
 src/WayPoint.Core/Insights/FlightScores.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
-src/WayPoint.Core/Network/FilingAddress.cs
-src/WayPoint.Core/Network/FilingSteps.cs
-src/WayPoint.Core/Network/FilingText.cs
-src/WayPoint.Core/Network/FilingWindow.cs
 src/WayPoint.Core/Network/NetworkFlow.cs
 src/WayPoint.Core/Notifications/Toasts.cs
 src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Pages/PageTitles.cs
 src/WayPoint.Core/Pages/SessionState.cs
-src/WayPoint.Core/Pages/SignInPages.cs
 src/WayPoint.Core/Pegasus/IPegasusWindow.cs
 src/WayPoint.Core/Pegasus/PegasusHandling.cs
 src/WayPoint.Core/Pegasus/PegasusNames.cs
@@ -86,7 +81,6 @@ src/WayPoint.Core/Session/FlightSession.Atc.cs
 src/WayPoint.Core/Session/FlightSession.Away.cs
 src/WayPoint.Core/Session/FlightSession.Booking.cs
 src/WayPoint.Core/Session/FlightSession.Debrief.cs
-src/WayPoint.Core/Session/FlightSession.Filing.cs
 src/WayPoint.Core/Session/FlightSession.Making.cs
 src/WayPoint.Core/Session/FlightSession.Offer.cs
 src/WayPoint.Core/Session/FlightSession.Pegasus.cs

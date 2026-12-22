@@ -10,7 +10,7 @@ public sealed class ActionTests
 {
     private static readonly string[] All = [.. Capability.Actions];
     private static readonly SendingHandOver Booking = new("1", "example");
-    private static readonly FilingHandOver Plan = new("WPT101", "XEXA", "XEXB", null, null, null, null, null, null, null, null, null, null);
+    private static readonly FilingHandOver Plan = new("WPT101", "XTWN", "XEXA", "XEXB", "", "F250", "1003", "DCT", null, null, null, null, null, null, null);
 
     private static IEverything Acting(string id, List<string> done, string[]? capabilities = null, Func<object>? answer = null) =>
         Whatever.Make(Manifested(id, PluginKind.Network, capabilities ?? All), m =>
@@ -34,7 +34,7 @@ public sealed class ActionTests
         (Capability.Book, "BookAsync", (a, f) => a.DoAsync<IBooksFlights>(f, (p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), ct), default)),
         (Capability.Jumpseat, "JumpseatAsync", (a, f) => a.DoAsync<IJumpseats>(f, (p, ct) => p.JumpseatAsync("XEXA", ct), default)),
         (Capability.File, "SendAsync", (a, f) => a.DoAsync<ISendsPlans>(f, (p, ct) => p.SendAsync(Booking, ct), default)),
-        (Capability.File, "FileAsync", (a, f) => a.DoAsync<IFilesPlans>(f, (p, ct) => p.FileAsync(Plan, ct), default)),
+        (Capability.File, "FileAsync", (a, f) => a.DoAsync<IFilesPlans>(f, (p, ct) => p.FileAsync(Plan, null!, ct), default)),
         (Capability.MakePlan, "MakeAsync", (a, f) => a.DoAsync<IMakesPlans>(f,
             (p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, "tag"), ct), default)),
         (Capability.Connect, "ConnectAsync", (a, f) => a.DoAsync<IConnects>(f, (p, ct) => p.ConnectAsync(new(1, "WPT101", "XTWN", null), ct), default)),

@@ -17,6 +17,7 @@ public sealed partial class PlanSessionTests
     {
         public void Step(FilingStep step) { }
         public Task<bool> MayPressAsync() => Task.FromResult(false);
+        public bool SwitchedOn => false;
         public void NoWindow() { }
     }
 

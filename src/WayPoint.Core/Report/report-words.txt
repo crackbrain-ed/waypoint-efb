@@ -1,7 +1,6 @@
 ATC
 ATIS
 Airplanes
-Airspeed
 Any2GSX
 Bearer
 Bringing
@@ -14,7 +13,6 @@ Connecting
 Continue
 Crashed
 Create
-Cruising
 Delivery
 Description
 Details
@@ -22,7 +20,6 @@ Discarding
 Disconnecting
 Each
 Enter
-Estimated
 Exception
 Fill
 Finds
@@ -34,7 +31,6 @@ Handling
 I'm
 I've
 ID
-Information
 Leaving
 Load
 Lock
@@ -63,7 +59,6 @@ SimBrief's
 Simulator
 Sky
 Store
-Surveillance
 Takeoff
 Telemetry
 They
@@ -282,7 +277,6 @@ copied
 copies
 copy
 cor
-core
 correct
 corrected
 coui
@@ -1103,7 +1097,6 @@ valid
 value
 values
 vamsys
-var
 variable
 variables
 varied
@@ -1119,6 +1112,7 @@ waits
 wallpaper
 wallpapers
 want
+wanted
 warning
 warnings
 was

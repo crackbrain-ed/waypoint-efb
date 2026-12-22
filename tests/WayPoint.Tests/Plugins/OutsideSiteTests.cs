@@ -77,10 +77,10 @@ public sealed class OutsideSiteTests : IDisposable
         ], said);
         // The names the core still asks by.
         Assert.Equal((OutsideSite.SimBrief, OutsideSite.VatsimEvents, OutsideSite.VamsysBooking, OutsideSite.VamsysJumpseat),
-            (SimBriefPlugged.Over(PluginOutside.Nothing).Site, FilingAddress.EventsSite, BookingAddress.PressSite, BookingAddress.JumpseatSite));
+            (SimBriefPlugged.Over(PluginOutside.Nothing).Site, SignInSites.NetworkEvents, BookingAddress.PressSite, BookingAddress.JumpseatSite));
         Assert.Equal((RealWorldBudget.FreePerDay, NetworkPace.Round), (OutsideLimits.Of(OutsideSite.AdsbLol).PerDay, OutsideLimits.Of(OutsideSite.VatsimFeed).Gap));
         Assert.Equal(OutsideSite.RealWeather, OutsideLimits.Of(new Uri("https://aviationweather.gov/")));
-        Assert.Equal(OutsideSite.VatsimEvents, OutsideLimits.Of(new Uri($"https://{FilingAddress.Host}/")));
+        Assert.Equal(OutsideSite.VatsimEvents, OutsideLimits.Of(new Uri("https://my.vatsim.net/")));
         // A page is counted apart from the calls to the same host, and one with any other name is the airline's.
         Assert.Equal([OutsideSite.SimBriefPage, OutsideSite.SimBriefPage, OutsideSite.VatsimPage, OutsideSite.VamsysPage],
             new[] { "https://www.simbrief.com/", "https://dispatch.simbrief.com/", "https://my.vatsim.net/", "https://airline.example/" }

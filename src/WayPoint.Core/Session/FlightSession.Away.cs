@@ -207,7 +207,7 @@ public sealed partial class FlightSession
     {
         var picked = Plan!.Picked!;
         return new(at, picked.Callsign!.ToUpperInvariant(), (type ?? picked.AircraftIcao)?.ToUpperInvariant(),
-            FilingAddress.Parse(picked.FilingLink) is { } link ? FilingText.Parse(link)?.Selcal : null, squawk, seen, differed);
+            OnNetwork.Filing?.TextOf(picked)?.Selcal, squawk, seen, differed);
     }
 
     /// <summary>The connection ended by itself: the one record made without a press. It sends nothing.</summary>
@@ -474,7 +474,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>Not when the client connected after "Stay away": nothing is filed for a pilot who is not there.</summary>
-    private bool CanFileAgain => FilesForMe && AwayOf(_flight) is not { Stayed: true } && Plan?.Picked is { } picked && FilingAddress.Parse(picked.FilingLink) is not null;
+    private bool CanFileAgain => FilesForMe && AwayOf(_flight) is not { Stayed: true } && Plan?.Picked is { } picked && OnNetwork.Filing?.AddressOf(picked) is not null;
 
     /// <summary>The plugin's answer to a command of a time away. False when there is none.</summary>
     private bool AwayAnswered(bool connect, ClientAnswer answer)
@@ -492,31 +492,36 @@ public sealed partial class FlightSession
 
     private FilingJob? AwayFilingDue(IFilingJobTold told, DateTimeOffset now)
     {
-        if (_flight is not { } flight || !FilesForMe || AwayFiling(flight.Id) is not { FiledAt: null, ByHand: false } || Plan?.Picked is not { } picked) return null;
+        if (_flight is not { } flight || !FilesForMe || AwayFiling(flight.Id) is not { FiledAt: null, ByHand: false } || Plan?.Picked is not { } picked
+            || OnNetwork.Filing is not { } on) return null;
         if (_filing is { Step: { At: FilingAt.Limited, Until: { } until } } held && held.FlightId == flight.Id && _away.Filing && now >= until) _away.Filing = false;
         if (_away.Filing) return null;
         _away.Filing = true;
-        var text = FilingAddress.Parse(picked.FilingLink) is { } address ? FilingText.Parse(address) : null;
-        if (text is null) Say(flight.Id, new(FilingAt.NoText));
+        if (on.AddressOf(picked) is not { } address || on.TextIn(address) is not { } text) Say(flight.Id, new(FilingAt.NoText));
         else if (FilingText.AgainstPlan(text, picked) is { } d)
             Say(flight.Id, new(FilingAt.TextDiffers, d.CantCompare ? "?" + d.Field : d.Field, d.Planned, d.Filed));
         else
         {
             _filing = (flight.Id, new(FilingAt.Working));
-            return new(flight.Id, picked.RequestId, FilingAddress.Parse(picked.FilingLink)!, text, false, told, FiledValues.From(text, picked));
+            return new(flight.Id, picked.RequestId, address, text, false, told, FiledValues.From(text, picked)) { On = on };
         }
         return null;
     }
 
     /// <summary>The one press of this return, with everything judged again and in the file first.</summary>
+    private FilingAt? WhyNoPressAgain(AwayRecord away, string planId, DateTimeOffset now)
+    {
+        var plan = AwayPlan.Of(Network?.OwnPlan);
+        if (!PlanKnown(away, now)) return FilingAt.Unread;
+        return Plan?.Picked?.RequestId != planId || away.ByHand || plan is not null && !(_away.Over is { } over && plan.Same(over)) || Network?.Prefiled == true
+            ? FilingAt.NoLongerFits : null;
+    }
+
     private bool MayFileAgain(AwayRecord away, string planId, DateTimeOffset now)
     {
         var flight = _flight!;
         if (away.FiledAt is not null) return false;
-        var plan = AwayPlan.Of(Network?.OwnPlan);
-        if (!PlanKnown(away, now)) return Held(FilingAt.Unread);
-        if (Plan?.Picked?.RequestId != planId || away.ByHand || plan is not null && !(_away.Over is { } over && plan.Same(over)) || Network?.Prefiled == true)
-            return Held(FilingAt.NoLongerFits);
+        if (WhyNoPressAgain(away, planId, now) is { } not) return Held(not);
         return KeepAway(flight, away with { FiledAt = now, FiledOver = _away.Over }, now) || Held(FilingAt.NotRecorded);
 
         bool Held(FilingAt why)
@@ -534,7 +539,7 @@ public sealed partial class FlightSession
         // While wayPoint looks for the plan there is nothing to file, unless the pilot is at it themselves.
         if (step is < AwayStep.LookingForPlan or AwayStep.Back
             || !away.ByHand && step is AwayStep.LookingForPlan or AwayStep.PlanUnread or AwayStep.PlanWaits) return null;
-        if (Plan?.Picked is not { } picked || FilingAddress.Parse(picked.FilingLink) is not { } address) return (CommandResult.NoFilingLink, null, null);
+        if (Plan?.Picked is not { } picked || OnNetwork.Filing is not { } on || on.AddressOf(picked) is not { } address) return (CommandResult.NoFilingLink, null, null);
         var pressed = away.FiledAt is not null;
         if (pressed) address = new UriBuilder(address) { Query = "" }.Uri;
         var noWindow = !FilesForMe || _filing is { } f && f.FlightId == id && f.Step.At == FilingAt.NoRuntime;
@@ -544,11 +549,11 @@ public sealed partial class FlightSession
             return (CommandResult.Ok, address, null);
         }
         var going = _filing is { } h && h.FlightId == id && (h.Step.Works || h.Step.Waits);
-        if (!pressed && going && FilingText.Parse(address) is { } text)
-            return (CommandResult.Ok, null, new(id, picked.RequestId, address, text, false, told, FiledValues.From(text, picked)));
+        if (!pressed && going && on.TextIn(address) is { } text)
+            return (CommandResult.Ok, null, new(id, picked.RequestId, address, text, false, told, FiledValues.From(text, picked)) { On = on });
         // Opened after a stop, the form is the pilot's to file.
         if (!pressed) ByHand();
-        return (CommandResult.Ok, null, new(id, picked.RequestId, address, null, true, told));
+        return (CommandResult.Ok, null, new(id, picked.RequestId, address, null, true, told) { On = on });
 
         void ByHand()
         {

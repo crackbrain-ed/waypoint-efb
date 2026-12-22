@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using WayPoint.Core.Network;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
 
@@ -9,7 +11,7 @@ public sealed class FilingStepsTests
     private static readonly DateTimeOffset T0 = DateTimeOffset.Parse("2026-01-10T10:00:00Z");
     private static readonly FilingText Text = new("XAMPLE1", "XTWN", "XEXA", "1003", "F250", "XAAAB DCT XAAAC", "XEXB", "XEXC");
 
-    private readonly FilingSteps _steps = new(Start, Text);
+    private readonly FilingSteps _steps = new(Start, Text, signInHosts: VatsimForm.SignInHosts);
     private DateTimeOffset _now = T0;
 
     private static Dictionary<string, string?> Values() => new()
@@ -19,7 +21,7 @@ public sealed class FilingStepsTests
     };
 
     private static FilingLook Page(Dictionary<string, string?>? fields = null, double origin = 1, int errors = 0, int buttons = 1,
-        int usable = 1, bool signIn = false) => new(true, signIn, false, origin, errors, buttons, usable, fields ?? Values());
+        int usable = 1, bool signIn = false) => new(true, signIn, false, origin, errors, buttons, usable, (fields ?? Values()).ToImmutableDictionary());
 
     private FilingNext Look(FilingLook? look, double seconds = 0, Uri? address = null)
     {
@@ -201,7 +203,7 @@ public sealed class FilingStepsTests
     private static Dictionary<string, string?> WithMore(string? field = null, string? value = null)
     {
         var values = Values();
-        foreach (var (name, _, _) in FilingPageScript.More) values[name] = Filed.Fields[name];
+        foreach (var (name, _) in FilingFields.More) values[name] = Filed.Fields[name];
         // A page without an endurance field, and one value the plan does not carry: neither is demanded.
         values["endurance"] = "0400";
         values.Remove("pob");

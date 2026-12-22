@@ -38,6 +38,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
     private DateTimeOffset? _seenAt, _connectedAt, _disconnectedAt;
     private string? _connectedAs;
     private bool _planAttached;
+    /// <summary>The network doesn't tell a pilot's filed plans: that none was seen says nothing.</summary>
+    private bool _filingsUntold;
     private string? _forId;
     /// <summary>A fresh feed showed the pilot's ID not connected.</summary>
     private bool _absent;
@@ -159,6 +161,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
         {
             CheckPending = false;
             if (filings is NetworkRead<FilingList>.Got list) _members = list.Value.Filings;
+            _filingsUntold = filings is NetworkRead<FilingList>.NoAnswer { Why: NoAnswerReason.NotGiven };
         }
         Take(plan, now);
     }
@@ -233,7 +236,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
     public CheckView? FilingCheck(PlanSummary? plan, bool skipped)
     {
         if (plan is null || skipped) return null;
-        if (FiledFor(plan) is not { } filed) return new("filing", "waiting", "not filed yet");
+        if (FiledFor(plan) is not { } filed)
+            return _filingsUntold ? new("filing", "cantTell", $"Can't tell: {on.Name} doesn't show what is filed") : new("filing", "waiting", "not filed yet");
         var verdict = FilingComparison.Judge(plan, filed);
         return verdict.State switch
         {
@@ -401,7 +405,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
         var filed = FiledFor(plan);
         var verdict = plan is null || filed is null ? null : FilingComparison.Judge(plan, filed);
         var filing = new FilingView(
-            filingAsk == "skipped" ? "skipped" : filed is null ? "none" : "seen", FilingAddress.Parse(plan?.FilingLink) is not null,
+            filingAsk == "skipped" ? "skipped" : filed is null ? "none" : "seen", false,
             CheckPending, filed?.FiledAt, filed is null ? null : _seenAt, filed?.Callsign, verdict?.Differences ?? [],
             verdict is not null && verdict.CantTell.Count == 0 && verdict.Differences.All(d => d.Field == "level"));
         var destination = plan?.Destination.Icao ?? start.To;

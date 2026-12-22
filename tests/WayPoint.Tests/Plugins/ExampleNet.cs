@@ -8,7 +8,7 @@ namespace WayPoint.Tests.Plugins;
 /// An invented network that is like VATSIM in nothing but its role: ids of two letters and four digits, a feed of lines made once
 /// a minute and perhaps without a time, stations named the other way round, and no outlines, history, events or map.
 /// </summary>
-internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginRoute>? routes = null) : IPlugin, IFlyingNetwork
+internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginRoute>? routes = null, bool filings = true) : IPlugin, IFlyingNetwork
 {
     public const string Host = "data.example-net.example";
     private IPluginHost _host = null!;
@@ -61,6 +61,7 @@ internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginR
 
     public async Task<Answer<ImmutableList<FiledPlan>>> FiledAsync(string memberId, CancellationToken ct)
     {
+        if (!filings) return Answer.NotGiven<ImmutableList<FiledPlan>>();
         var answer = await _host.Get<IOutsideClient>().GetAsync($"https://{Host}/plans/{memberId}", ct);
         return !answer.Is(out var text) ? answer.As<ImmutableList<FiledPlan>>()
             : Answer.Of<ImmutableList<FiledPlan>>([.. Lines(text).Select(l => Plan(l[1], l[2]) with { FiledAt = DateTimeOffset.Parse(l[3], CultureInfo.InvariantCulture) })]);

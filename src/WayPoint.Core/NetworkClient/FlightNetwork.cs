@@ -55,6 +55,9 @@ public sealed class FlightNetwork
 
     private Filled<IFlyingNetwork>? Network { get; init; }
 
+    /// <summary>How a plan is filed there; null when it can't be, and the pilot is asked. It needs no client.</summary>
+    public NetworkFiling? Filing { get; private init; }
+
     /// <summary>The network says that a pilot may leave it in a flight and come back.</summary>
     public bool MayStepAway { get; private init; }
 
@@ -70,7 +73,7 @@ public sealed class FlightNetwork
         return new()
         {
             Network = roles.Of<IFlyingNetwork>(), Names = new(client?.Name ?? ClientNames.Unknown.Client, network.Name), Roles = paired ? roles : null,
-            MayStepAway = plugins.FactsOf(network)?.StepAway == true,
+            MayStepAway = plugins.FactsOf(network)?.StepAway == true, Filing = NetworkFiling.Of(plugins, id),
         };
     }
 

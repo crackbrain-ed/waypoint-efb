@@ -20,6 +20,9 @@ public sealed record PluginSignIn(string Site, string Title, string? Host, strin
     /// <summary>Where its sign-in leads besides its own pages. No other plugin can have one of them.</summary>
     public ImmutableList<string> Hosts { get; init; } = [];
 
+    /// <summary>Nothing but signing in is done on those hosts: every page there is a step of it.</summary>
+    public bool HostsAreSteps { get; init; }
+
     /// <summary>The pilot can open the window by a press of its own.</summary>
     public bool ByPress { get; init; }
 }

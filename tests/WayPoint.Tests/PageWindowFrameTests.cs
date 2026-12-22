@@ -17,7 +17,7 @@ public sealed class PageWindowFrameTests
     [Theory]
     [InlineData(PageTitles.SignInVamsys)]
     [InlineData(PageTitles.ChooseAirline)]
-    [InlineData(PageTitles.SignInVatsim)]
+    [InlineData("Sign in to VATSIM · wayPoint")]
     public void The_page_window_carries_the_diamond_and_the_title(string title)
     {
         using var diamond = TrayIcon.Draw();
@@ -36,6 +36,7 @@ public sealed class PageWindowFrameTests
     {
         Assert.Equal("Sign in to vAMSYS · wayPoint", PageTitles.SignInVamsys);
         Assert.Equal("Choose your airline · wayPoint", PageTitles.ChooseAirline);
-        Assert.Equal("Sign in to VATSIM · wayPoint", PageTitles.SignInVatsim);
+        Assert.Equal("Sign in to VATSIM · wayPoint", VatsimForm.Place.Title);
+        Assert.Equal("myVATSIM · wayPoint", VatsimForm.Place.LookTitle);
     }
 }

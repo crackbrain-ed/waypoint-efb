@@ -101,7 +101,7 @@ public sealed partial class FlightSession
         if (state != "open" || _flight.Status != FlightStatus.Open) return (CommandResult.AskClosed, null);
         if (Tools.Airline(Plan.Start.Scenario))
             return Settings.Airline is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
-        return FilingAddress.Parse(Plan.Picked?.FilingLink) is { } address
+        return OnNetwork.Filing?.AddressOf(Plan.Picked) is { } address
             ? (CommandResult.Ok, address) : (CommandResult.NoFilingLink, null);
     }
 
@@ -174,7 +174,7 @@ public sealed partial class FlightSession
         if (view is null) return null;
         // "Online" alone is not enough: the data stays when the ID is removed, or another is saved after the flight.
         if (view.State == "online" && Member is { } id && Network!.ConnectionOf(id) && OnNetwork.HasMap) view = view with { CanTrack = true };
-        view = view with { Filing = view.Filing with { Copy = FilingCopy(flight.Id, plan) } };
+        view = view with { Filing = view.Filing with { CanOpen = OnNetwork.Filing?.AddressOf(plan.Picked) is not null, Copy = FilingCopy(flight.Id, plan) } };
         // On an airline flight the filing page is the airline's site, so it opens whenever one is saved.
         return Tools.Airline(plan.Start.Scenario) ? view with { Filing = view.Filing with { CanOpen = Settings.Airline is not null } } : view;
     }
