@@ -125,7 +125,7 @@ const middle = async (selector) => {
 const excused = new Set(), told = new Map();
 try {
   await page.size(...OWN, false);
-  for (const [name, reach] of chosen(only)) {
+  for (const [name, reach] of chosen(only, true)) {
     try {
       await open(reach);
       const problems = [];
@@ -201,7 +201,7 @@ try {
   say(away.open === 0 && later.sockets === away.sockets && later.asked.length === away.asked.length, 'put away it has no connection and asks for nothing');
   say(again.open === 1 && again.sockets === later.sockets + 1 && again.asked.slice(later.asked.length).filter((u) => u === '/api/lock').length === 1, 'back in sight: one read and one connection', [JSON.stringify(again)]);
 
-  // The words to the frame's parent, with a marker typed as a PIN and as an airport.
+  // The words to the frame's parent, with a marker typed as a VATSIM ID. tabletLock.mjs does the same with the PIN.
   await page.go(program.url);
   await page.until(drawn, 'the page');
   await page.evaluate(`(() => {
@@ -220,19 +220,16 @@ try {
     await page.send('Input.insertText', { text });
     await sleep(200);
   };
-  await go('Settings');
-  await go('Phone and tablet');
-  await go('Set');
-  await type('input[type=password]', '73519264');
-  const typing = await heard();
-  await page.evaluate(`${inside}.querySelectorAll('input[type=password]')[1].focus()`);
-  await sleep(200);
-  const next = await heard();
-  // The place is left with the field in it.
   await go('Flows');
+  await go('VATSIM account');
+  await go('Change VATSIM');
+  await type('#vatsim-in', '73519264');
+  const typing = await heard();
+  // The sheet is closed with the field in it.
+  await go('Close account');
   await sleep(500);
   const all = await heard();
-  say(typing === 'field' && next === 'field' && all === 'field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, next, all]);
+  say(typing === 'field' && all === 'field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, all]);
 } finally {
   await stop();
   await program.stop();

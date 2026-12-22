@@ -906,6 +906,77 @@ public class LockHostTests
             Assert.DoesNotContain(secret, text.ToString());
     }
 
+    /// <summary>Calls every route of the PC's listener with this token, its cookie too, and hands on each answer.</summary>
+    private static async Task CallEverything(Host host, string? token, Func<string, HttpResponseMessage, Task> look)
+    {
+        foreach (var (method, path) in FramingHeaderTests.Routes(host).Select(r => (r.Method, r.Path)).Append(("GET", "/")).Append(("GET", "/tablet/")))
+        {
+            using var request = new HttpRequestMessage(new(method), path);
+            if (token is not null) request.Headers.Add("X-WayPoint-Token", token);
+            request.Headers.Add("Cookie", $"wp_device={token ?? "nope"}");
+            if (method == "POST") request.Content = JsonContent.Create(new { });
+            using var answer = await host.Http.SendAsync(request);
+            await look($"{method} {path} {(int)answer.StatusCode}", answer);
+        }
+    }
+
+    [Fact]
+    public async Task No_answer_of_the_PCs_listener_sets_a_cookie()
+    {
+        await using var host = await FramingHeaderTests.Whole(Pin);
+        var set = new List<string>();
+        var seen = 0;
+        Task Look(string what, HttpResponseMessage answer)
+        {
+            seen++;
+            if (answer.Headers.Contains("Set-Cookie")) set.Add(what);
+            return Task.CompletedTask;
+        }
+        // Locked, on a wrong PIN and on the right one, then with every route open; the last of them locks again.
+        await CallEverything(host, null, Look);
+        using (var wrong = await Send(host, HttpMethod.Post, "/api/lock/unlock", null, new { pin = Other })) await Look("wrong PIN", wrong);
+        using var right = await Send(host, HttpMethod.Post, "/api/lock/unlock", null, new { pin = Pin });
+        await Look("unlock", right);
+        Assert.Equal(HttpStatusCode.OK, right.StatusCode);
+        var token = (await right.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        var open = 0;
+        await CallEverything(host, token, (what, answer) => { if (answer.IsSuccessStatusCode) open++; return Look(what, answer); });
+        Assert.True(open > 30, $"{open} of {seen}");
+        Assert.Equal([], set);
+    }
+
+    [Fact]
+    public async Task No_answer_of_the_PCs_listener_holds_a_key_or_a_token()
+    {
+        await using var host = await FramingHeaderTests.Whole(Pin);
+        // Marks for every secret the program keeps: the PIN, the key, the token of another screen and of a phone.
+        var key = "tok-marker-abcdefghijklmnop-WXYZ";
+        var other = await Unlock(host);
+        using var setup = await Send(host, HttpMethod.Get, "/api/setup", other);
+        var version = (await setup.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("version").GetString();
+        using var saved = await Send(host, HttpMethod.Post, "/api/setup/fr24", other, new { token = key, version });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        using var phone = await FramingHeaderTests.Phone(host, Pin);
+        using var let = await phone.PostAsJsonAsync("/api/lock/unlock", new { pin = Pin });
+        var device = (await let.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        var hash = host.PinStore.Record!.Pin;
+        // Allowed by name: the screen's own token, once, in the answer to the PIN; and the key's last four characters.
+        var own = await Unlock(host);
+        string[] secrets = [Pin, key, other, own, device, Convert.ToBase64String(hash.Hash), Convert.ToBase64String(hash.Salt)];
+        var held = new List<string>();
+        var text = new StringBuilder();
+        await CallEverything(host, own, async (what, answer) =>
+        {
+            var said = $"{answer.Headers}{await answer.Content.ReadAsStringAsync()}";
+            text.Append(said);
+            held.AddRange(secrets.Select((secret, i) => (secret, i)).Where(s => said.Contains(s.secret)).Select(s => $"{what}: secret {s.i}"));
+        });
+        held.AddRange(secrets.Where((await saved.Content.ReadAsStringAsync()).Contains).Select(_ => "saving the key"));
+        // The key was really there: its last four are told.
+        Assert.Contains("\"last4\":\"WXYZ\"", text.ToString());
+        Assert.Equal([], held);
+    }
+
     /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
     [Collection(WebView2Tests.Name)]
     public sealed class InTheBrowser

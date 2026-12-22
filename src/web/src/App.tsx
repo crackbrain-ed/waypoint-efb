@@ -304,8 +304,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
+  // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
-    <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: lock.here ?? 'pc' }}>
+    <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: __TABLET__ ? 'device' : lock.here ?? 'pc' }}>
       <ClosingContext.Provider value={closing}>
         <AppAnswersContext.Provider value={appAnswers}>
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>

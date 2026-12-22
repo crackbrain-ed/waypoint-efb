@@ -189,15 +189,9 @@
       },
       {
         "name": "_blank",
-        "uses": 12,
+        "uses": 11,
         "until": "E9",
         "source": "the links to other pages; E9 opens them on the PC"
-      },
-      {
-        "name": "createImageBitmap",
-        "uses": 1,
-        "until": "E8",
-        "source": "the wallpaper of one's own, which would fail in the tablet; E8 takes the file picker away there"
       },
       {
         "name": "visualViewport",
