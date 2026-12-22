@@ -70,12 +70,16 @@
     var s = window.getComputedStyle(el, which);
     return !!s.content && s.content !== 'none' && s.content !== 'normal' && !out(s);
   }
-  /** What stands in a flex box, in its order: { el, style }; { text } for bare text; { put } for what a style puts in. */
+  /** What stands in a flex box, in its order: { el, style }; { text }, its first and last node, for bare text; { put } for what a style puts in. */
   function items(box) {
     var list = [];
     if (drawn(box, '::before')) list.push({ put: 'Before' });
     for (var n = box.firstChild; n; n = n.nextSibling) {
-      if (n.nodeType === 3) { if (/\S/.test(n.nodeValue) && !(list.length && list[list.length - 1].text)) list.push({ text: true }); continue; }
+      if (n.nodeType === 3) {
+        var last = list[list.length - 1];
+        if (/\S/.test(n.nodeValue)) { if (last && last.text) last.text[1] = n; else list.push({ text: [n, n] }); }
+        continue;
+      }
       if (n.nodeType !== 1) continue;
       var style = window.getComputedStyle(n);
       if (!out(style)) list.push({ el: n, style: style, order: +style.order || 0 });
@@ -88,8 +92,16 @@
     return list;
   }
   function auto(item, side) { return (item.style.counterIncrement + ' ' + item.style.counterReset).indexOf('auto-' + side.toLowerCase()) >= 0; }
-  function own(item, side) { return px(item.style['margin' + side]); }
+  function own(item, side) { return item.el ? px(item.style['margin' + side]) : 0; }
+  function place(item) {
+    if (item.el) return item.el.getBoundingClientRect();
+    var range = document.createRange();
+    range.setStartBefore(item.text[0]);
+    range.setEndAfter(item.text[1]);
+    return range.getBoundingClientRect();
+  }
   function margin(item, side, value) {
+    if (!item.el) return;
     var el = item.el, sides = el.getAttribute('data-gap') || '';
     if (sides.indexOf(side) < 0) el.setAttribute('data-gap', sides + side + ' ');
     el.style['margin' + side] = value + 'px';
@@ -118,7 +130,7 @@
         else if (by && (before.put || at.put)) { el.setAttribute('data-gap-' + (before.put || at.put).toLowerCase(), ''); el.style.setProperty('--gap-text', by + 'px'); }
       }
       if (across && s.flexWrap === 'wrap' && list.length > 1) {
-        wrapped.push({ el: el, list: list.filter(function (item) { return item.el; }), row: row, col: col, turned: turned, side: side, at: 1, begun: 0 });
+        wrapped.push({ el: el, list: list.filter(function (item) { return item.el || item.text; }), row: row, col: col, turned: turned, side: side, at: 1, begun: 0 });
       }
     });
     work.forEach(function (w) { margin(w[0], w[1], w[2]); });
@@ -127,9 +139,10 @@
   /**
    * Lines of a flex box that wraps. All stand as if in one line, so the first line breaks where it should. Then line by
    * line: what begins the next one loses its gap to the side and gets the one above.
+   * Bare text can't have a margin: where it begins a line, the gap above it is missing.
    */
   function begins(box, i) {
-    var a = box.list[i - 1], b = box.list[i], from = a.el.getBoundingClientRect(), to = b.el.getBoundingClientRect();
+    var a = box.list[i - 1], b = box.list[i], from = place(a), to = place(b);
     if (b.lead === undefined) return to.top >= from.bottom - 0.5;
     var lead = b.lead + (box.begun === i ? 0 : box.col), end = a.end;
     return box.turned ? to.right + lead > from.left - end + 0.5 : to.left - lead < from.right + end - 0.5;

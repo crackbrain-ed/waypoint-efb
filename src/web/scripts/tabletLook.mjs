@@ -32,6 +32,17 @@ const boxes = `(() => {
   });
 })()`;
 
+// Five passes on the page as it stands, the middle one; and the longest there was, which also paid for the drawing of a new page.
+const timed = `(async () => {
+  const longest = tabletHelper.longest, h1 = document.querySelector('main h1'), times = [];
+  for (let i = 0; i < 6; i++) {
+    h1.classList.toggle('timed');
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    if (i) times.push(tabletHelper.last);
+  }
+  return { pass: times.sort((a, b) => a - b)[2], longest, nodes: document.getElementsByTagName('*').length };
+})()`;
+
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
 let failed = 0;
@@ -50,7 +61,7 @@ async function drawn(address, reach) {
   await sleep(200);
   await reach(page);
   await sleep(500);
-  return { list: await page.evaluate(boxes), picture: pictures && await page.shot() };
+  return { list: await page.evaluate(boxes), words: await page.evaluate(`document.querySelector('#root').innerText`), picture: pictures && await page.shot() };
 }
 /** Two pictures in one, today's on the left. */
 async function sideBySide(name, today, tablet, [width, height]) {
@@ -63,7 +74,7 @@ async function sideBySide(name, today, tablet, [width, height]) {
 }
 
 const worst = [];
-let pass = { last: 0 }, first = { longest: 0 };
+let slowest = { pass: 0 }, first = { longest: 0 };
 try {
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
@@ -77,9 +88,14 @@ try {
       const label = `${name} ${width}x${height}`;
       try {
         const as = async (source, address) => { const script = await before(source); try { return await drawn(address, reach); } finally { await no(script); } };
-        const today = await as(touch, program.url), there = await as(noFlexGap, `${program.url}tablet/`);
-        const time = await page.evaluate('({ ...tabletHelper, nodes: document.getElementsByTagName("*").length })');
-        if (time.last > pass.last) pass = { ...time, label };
+        // The example flight goes on: when it moved between the two, both are drawn again.
+        let today, there;
+        for (let turn = 0; turn < 4 && (!turn || today.words !== there.words || today.list.length !== there.list.length); turn++) {
+          today = await as(touch, program.url);
+          there = await as(noFlexGap, `${program.url}tablet/`);
+        }
+        const time = await page.evaluate(timed);
+        if (time.pass > slowest.pass) slowest = { ...time, label };
         if (time.longest > first.longest) first = { ...time, label };
         const problems = [], other = there.list.findIndex((b, i) => b[0] !== today.list[i]?.[0]);
         if (other >= 0 || there.list.length !== today.list.length) problems.push(`another page: ${there.list[other]?.[0]} for ${today.list[other]?.[0]}`);
@@ -101,8 +117,8 @@ try {
   const largest = worst.filter(([by]) => by > 0.5).sort((a, b) => b[0] - a[0]);
   console.log(`${worst.length} named boxes; the largest differences:`);
   for (const [by, what, label] of largest.slice(0, 8)) console.log(`  ${by.toFixed(2)} px ${what} in ${label}`);
-  console.log(`the longest pass of all, the first of a page included: ${first.longest.toFixed(1)} ms, ${first.nodes} elements, ${first.label}`);
-  say(pass.last <= 20, `the longest last pass of the helper: ${pass.last.toFixed(1)} ms, ${pass.nodes} elements, ${pass.label}`);
+  console.log(`the longest pass, with the drawing of a new page in it: ${first.longest.toFixed(1)} ms, ${first.nodes} elements, ${first.label}`);
+  say(slowest.pass <= 20, `one pass of the helper on the slowest screen: ${slowest.pass.toFixed(1)} ms, ${slowest.nodes} elements, ${slowest.label}`);
 } finally {
   await stop();
   await program.stop();
