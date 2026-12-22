@@ -831,6 +831,42 @@ public sealed class PegasusPagesHostTests
         Assert.Empty(run.Script.Presses);
     }
 
+    /// <summary>
+    /// The plan the press was matched against can't be read any more: whose flight it is, is not known. The program reads a kept
+    /// plan only when it takes a flight up, so that is done here by hand, with a planner that does not answer.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_press_decided_before_the_kept_plan_became_unreadable_is_taken_back(bool atTheStand)
+    {
+        const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        await using var run = await HandledRun.Start();
+        if (atTheStand) run.Window.Gate = new();
+        else run.Window.PrepareGate = new();
+        await run.Fly(() => (atTheStand ? run.Window.PressBegan : run.Window.PrepareBegan).Task.IsCompleted);
+        var before = run.Script.Presses.Count;
+        await run.Host.Command((s, _) =>
+        {
+            object Of(object from, string field) => from.GetType().GetField(field, Own)!.GetValue(from)!;
+            var plans = Of(s, "_keptPlans");
+            ((System.Collections.IList)Of(plans, "_held")).Clear();
+            plans.GetType().GetField("_failedAt", Own)!.SetValue(plans, run.Source.Hand.GetTimestamp());
+            Assert.NotNull(s.TrackedFlight());
+            s.GetType().GetMethod("RestorePlan", Own)!.Invoke(s, [Of(s, "_flight")]);
+            Assert.Null(s.TrackedFlight());
+            return true;
+        });
+        (atTheStand ? run.Window.Gate : run.Window.PrepareGate)!.SetResult();
+        await run.Finish().WaitAsync(TimeSpan.FromSeconds(10));
+        for (var i = 0; i < 30; i++)
+        {
+            run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
+            await run.Turn();
+        }
+        Assert.Equal(before, run.Script.Presses.Count);
+    }
+
     [Fact]
     public async Task A_window_that_never_answers_does_not_hold_the_session_or_the_exit()
     {

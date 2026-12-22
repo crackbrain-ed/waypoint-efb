@@ -61,18 +61,23 @@ public sealed class ReportKeptTests : IDisposable
     }
 
     /// <summary>The example flight to its stand, booked and planned, with nothing of its report seen.</summary>
-    private string Fly()
+    /// <param name="from">The second it begins at.</param>
+    private string Fly(int from = 0)
     {
         string? id = null;
-        foreach (var signal in Example().Signals())
+        foreach (var flown in Example().Signals())
         {
+            var signal = flown with { At = flown.At + TimeSpan.FromSeconds(from) };
             _session.Handle(signal);
             if (signal is not SimSampled sampled) continue;
             _session.Tick(sampled.At);
-            if (id is not null || sampled.At < At(2)) continue;
+            if (id is not null || sampled.At < At(from + 2)) continue;
             Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), sampled.At));
             id = _session.FlightId!;
-            _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, Plans.Read("vamsys.json"), sampled.At);
+            // A flown plan, or one made before, is no later flight's.
+            var raw = Plans.Text("vamsys.json").Replace("900000002", $"{900000002 + from}").Replace("2026-01-10T10:00:30Z", $"{At(from + 30):yyyy-MM-ddTHH:mm:ssZ}");
+            _session.SkipAsk(id, AskId.Jumpseat, sampled.At);
+            _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new Core.Plans.PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), sampled.At);
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
         }
         Assert.Equal(FlightStatus.Completed, Snap().Flight!.Status);
@@ -318,6 +323,56 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal(held, File.Exists(Kept));
         Second();
         Assert.False(File.Exists(Kept));
+    }
+
+    /// <summary>"It's sent" is about the flight the pilot answered for, and the file may hold another one's reminder.</summary>
+    [Fact]
+    public void Its_sent_for_a_later_flight_leaves_the_reminder_of_the_one_before()
+    {
+        var first = Fly();
+        var was = File.ReadAllText(Kept);
+        _plugins = Without("failed");
+        Restart();
+        Assert.Equal(first, Snap().UnsentReportFlight);
+        var later = Fly(_now + 10);
+        _now += 5010;
+        Assert.NotEqual(first, later);
+        Assert.Null(Snap().UnsentReportFlight);
+        Assert.Equal(CommandResult.Ok, _session.Done(later, At(_now), without: true));
+        Assert.Equal(later, Snap().UnsentReportFlight);
+        Assert.Equal(CommandResult.AskClosed, _session.ReportSent(first));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(later));
+        Assert.Null(Snap().UnsentReportFlight);
+        Second();
+        Assert.Equal(was, File.ReadAllText(Kept));
+
+        _plugins = SimBriefPlugged.QuietWithTracker;
+        Restart();
+        Assert.Equal(first, Snap().UnsentReportFlight);
+    }
+
+    /// <summary>One that is not valid is nobody's reminder: it stays until the next report takes its place. One that can't be opened may be one.</summary>
+    [Theory]
+    [InlineData("{ not", true)]
+    [InlineData("null", true)]
+    [InlineData("{}", true)]
+    [InlineData("{ not", false)]
+    public void An_invalid_file_does_not_keep_a_later_report_out_and_one_that_is_held_does(string text, bool opens)
+    {
+        File.WriteAllText(Kept, text);
+        _plugins = Without("failed");
+        using (opens ? null : File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.None)) Restart();
+        Second();
+        Assert.Equal(text, File.ReadAllText(Kept));
+        var id = Fly(_now + 10);
+        _now += 5010;
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Second();
+        if (opens) Assert.Contains(id, File.ReadAllText(Kept));
+        else Assert.Equal(text, File.ReadAllText(Kept));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Second();
+        Assert.Equal(!opens, File.Exists(Kept));
     }
 
     /// <summary>Which of two files it would be nobody can tell, so neither is told or touched.</summary>

@@ -16,7 +16,8 @@ public interface IReportKeeper
     string Tracker { get; }
     /// <summary>
     /// What is kept is of a tracker that is not here in this run: it is told and stays as it is. Over once <see cref="Save"/> was
-    /// given null, as it is by the pilot's own word that the report was sent.
+    /// given null, as it is by the pilot's own word that the report was sent, or when <see cref="Load"/> read a file that is not valid:
+    /// that is nobody's reminder, and the next report takes its place. One that can't be opened may well be one.
     /// </summary>
     bool Away { get; }
     ReportKept? Load();
@@ -68,9 +69,11 @@ public sealed class ReportKeeperFile(string folder, string tracker, string name,
             if (JsonSerializer.Deserialize<ReportKept>(File.ReadAllText(Path_), Json) is { FlightId.Length: > 0 and <= MaxId } kept)
                 return kept.Callsign is { Length: <= MaxCallsign } callsign && callsign.All(char.IsAsciiLetterOrDigit) ? kept : kept with { Callsign = "" };
             log("The report reminder is not valid.");
+            Away = false;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
+            if (e is JsonException) Away = false;
             log($"The report reminder can't be read: {e.GetType().Name}");
         }
         return null;
