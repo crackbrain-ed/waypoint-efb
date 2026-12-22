@@ -63,10 +63,7 @@ public sealed class VPilotHostTests
             Sink.TryWrite(signal);
             if (signal is not SimSampled) return;
             // The sample has to be in before anything else is asked of the worker.
-            var state = await Host.State();
-            for (var tries = 0; !(state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
-                && at.GetDateTimeOffset() >= signal.At); state = await Host.State())
-                Assert.True(++tries < 5000, "the sample never arrived");
+            await Host.SampleIn(signal.At);
         }
 
         /// <summary>The fixture's signals up to this time into the flight.</summary>
@@ -483,7 +480,7 @@ public sealed class VPilotHostTests
     public async Task A_stop_that_cannot_be_saved_is_still_marked_to_be_saved_later()
     {
         Failing? failing = null;
-        await using var run = await Run.Start(store: f => failing = new Failing(WayPoint.Core.Recording.FlightStore.Open(f.Db)));
+        await using var run = await Run.Start(store: f => failing = new Failing(QuickStore.Open(f.Db)));
         await run.Filed();
         failing!.Fail = true;
         // The first stop's save fails, so the recorder knows of it when the second is pressed.
@@ -577,7 +574,7 @@ public sealed class VPilotHostTests
     public async Task Fly_on_sends_no_disconnect_it_cannot_save()
     {
         Failing? failing = null;
-        await using var run = await Landed(store: f => failing = new Failing(WayPoint.Core.Recording.FlightStore.Open(f.Db)));
+        await using var run = await Landed(store: f => failing = new Failing(QuickStore.Open(f.Db)));
         failing!.Fail = true;
         await run.Host.Ok($"/api/flights/{run.Id}/next", new { disconnect = true });
         await run.Turns(8);

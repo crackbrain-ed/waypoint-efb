@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Plugins;
 using WayPoint.Core.RealWorld;
 
 namespace WayPoint.Tests.Plugins;
@@ -70,7 +71,7 @@ public sealed class PluginSettingsHostTests
         Assert.Null((await Plugin(host, "vatsim"))["ticked"]);
 
         // A sign-in as the last state had it.
-        await host.Command((s, _) => { s.SessionsSeen(new("signedOut", "signedIn")); return true; });
+        await host.Command((s, _) => { s.SessionsSeen(new Dictionary<string, string> { [SessionSite.SimBrief] = "signedOut", [SessionSite.Vamsys] = "signedIn" }); return true; });
         await host.State();
         Assert.Equal(("signInNeeded", "signedOut"), (await State(host, "simbrief"), Text(await Setting(host, "simbrief", "signIn"), "session")));
         Assert.Equal(("on", "/api/sessions/vamsys/sign-in"), (await State(host, "vamsys"), Text((await Setting(host, "vamsys", "signIn"))["save"], "route")));
@@ -196,18 +197,18 @@ public sealed class PluginSettingsHostTests
     [Fact]
     public async Task What_is_declared_decides()
     {
-        var manifest = TestPlugin.Manifested("example", PluginKind.Network) with
-        {
-            Settings =
-            [
-                new("name", SettingKind.Account, "Name") { Saved = SavedSettings.SimBrief, Shapes = [new(ShapeKind.Digits, 7, 7)] },
-                new("id", SettingKind.Account, "ID") { Saved = SavedSettings.Vatsim, Shapes = [new(ShapeKind.Digits, 7, 7)] },
-                new("site", SettingKind.Account, "Site") { Saved = SavedSettings.Airline, Shapes = [new(ShapeKind.Address, 1, 20)] },
-                new("key", SettingKind.Secret, "Key") { Saved = SavedSettings.Fr24Key, Shapes = [new(ShapeKind.Token, 100, 100)] },
-                new("limit", SettingKind.Number, "Limit") { Saved = SavedSettings.Fr24Ceiling, Min = 0, Max = 10 },
-            ],
-        };
-        await using var host = await Host.Start(new QuietSource(), plugins: TestPlugin.Started([new TestPlugin(manifest)]).Registry);
+        // In place of what the program's own plugins declare for these values. Their paths stay theirs.
+        PluginSetting[] narrow =
+        [
+            new("name", SettingKind.Account, "Name") { Saved = SavedSettings.SimBrief, Shapes = [new(ShapeKind.Digits, 7, 7)] },
+            new("id", SettingKind.Account, "ID") { Saved = SavedSettings.Vatsim, Shapes = [new(ShapeKind.Digits, 7, 7)] },
+            new("site", SettingKind.Account, "Site") { Saved = SavedSettings.Airline, Shapes = [new(ShapeKind.Address, 1, 20)] },
+            new("key", SettingKind.Secret, "Key") { Saved = SavedSettings.Fr24Key, Shapes = [new(ShapeKind.Token, 100, 100)] },
+            new("limit", SettingKind.Number, "Limit") { Saved = SavedSettings.Fr24Ceiling, Min = 0, Max = 10 },
+        ];
+        var plugins = BuiltIn.All.Select(make => make().Manifest)
+            .Select(m => new TestPlugin(m with { Settings = [.. m.Settings.Select(s => narrow.FirstOrDefault(n => n.Saved == s.Saved) ?? s)] }));
+        await using var host = await Host.Start(new QuietSource(), plugins: TestPlugin.Started(plugins).Registry);
         async Task<string?> Code(string path, object body)
         {
             var node = JsonSerializer.SerializeToNode(body)!;
@@ -239,7 +240,7 @@ public sealed class PluginSettingsHostTests
             .Select(n => n!.GetValue<string>().Split(':')[0].Split('.', '[')[0]).Distinct().ToList();
         Assert.Contains("backUp", file);
         await using var host = await Host.Start(new QuietSource());
-        var facts = new SavedSettings(host.Setup, () => null);
+        var facts = new SavedSettings(host.Setup, () => null, Support.BuiltIns());
         Assert.All(own.Concat(file.Except(SavedSettings.Names)).Append(""), name => Assert.Null(facts.Saved(name)));
         Assert.All(SavedSettings.Names, name => Assert.NotNull(facts.Saved(name)));
 
@@ -250,6 +251,21 @@ public sealed class PluginSettingsHostTests
         })]);
         Assert.Null(registry.All[0].Failed);
         Assert.Null(PluginCatalogue.Of(registry, facts, _ => true).Plugins[0].Settings);
+    }
+
+    /// <summary>The press of a sign-in is there where its plugin declares one, whichever plugin that is.</summary>
+    [Fact]
+    public async Task The_press_of_a_sign_in_comes_from_the_declaration()
+    {
+        await using var host = await Host.Start(new QuietSource());
+        IReadOnlyList<string> Pressed(Func<PluginSignIn, PluginSignIn> change)
+        {
+            var (registry, _) = TestPlugin.Started(BuiltIn.All.Select(make => make().Manifest).Select(m => new TestPlugin(m.SignIn is { } s ? m with { SignIn = change(s) } : m)));
+            var facts = new SavedSettings(host.Setup, () => null, registry);
+            return [.. new[] { "simbrief", "vamsys", "vatsim", "example" }.Where(s => facts.SignIn(s)?.Route == "/api/sessions/{site}/sign-in")];
+        }
+        Assert.Equal(["vamsys", "vatsim"], Pressed(s => s));
+        Assert.Equal(["simbrief", "vatsim"], Pressed(s => s with { ByPress = s.Site != "vamsys" }));
     }
 
     /// <summary>X31, risk 6: locked it says what the setup says locked; open it holds nothing the setup view does not, and it changes nothing.</summary>

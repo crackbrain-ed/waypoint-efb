@@ -1,5 +1,6 @@
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 
 namespace WayPoint.Tests;
 
@@ -15,13 +16,17 @@ public sealed class SiteSessionsTests
 
     public SiteSessionsTests()
     {
-        _sessions = new(_pages, _clock, site => new SessionPage($"{site} · wayPoint", Start, new PageRules(SimBriefAddress.Origins),
-            PlanPageScript.Source, PlanPageScript.Look([]),
-            a => a.Json is { } json && PlanPageScript.Parse(json) is { } look ? PlanSteps.Session(look, a.Address, Start) : null));
+        var plugins = Support.BuiltIns();
+        var pages = new PluginPages(_pages, () => plugins);
+        _sessions = new(_pages, _clock, site => pages.SignIn(site) is not { } page ? null
+            // These pages list no airframe, for which the window would stay five seconds more.
+            : page with { Judge = async a => ((await page.Judge(a)).State, false) });
         _sessions.Changed = () => Interlocked.Increment(ref _changes);
     }
 
-    private string? SimBrief => _sessions.View()?.Simbrief;
+    private string? SimBrief => State(SessionSite.SimBrief);
+
+    private string? State(string site) => _sessions.View()?.GetValueOrDefault(site);
 
     private async Task Pass(double seconds)
     {
@@ -43,7 +48,7 @@ public sealed class SiteSessionsTests
         _pages.Window.SignIn = signIn;
         await Pass(1);
         Assert.Equal((state, true, 0), (SimBrief, _pages.Window.Closed, _pages.Window.Fronts));
-        Assert.Null(_sessions.View()!.Vamsys);
+        Assert.Null(State(SessionSite.Vamsys));
         Assert.True(_changes >= 2);
     }
 
@@ -65,9 +70,9 @@ public sealed class SiteSessionsTests
     public async Task VATSIMs_check_is_its_own_and_never_vAMSYSs()
     {
         _sessions.Check(SessionSite.Vatsim, now: false);
-        Assert.Equal(("checking", null), (_sessions.View()!.Vatsim, _sessions.View()!.Vamsys));
+        Assert.Equal(("checking", null), (State(SessionSite.Vatsim), State(SessionSite.Vamsys)));
         await _sessions.LookAsync(SessionSite.Vatsim);
-        Assert.Equal(("signedIn", null, null), (_sessions.View()!.Vatsim, _sessions.View()!.Vamsys, _sessions.View()!.Simbrief));
+        Assert.Equal(("signedIn", null, null), (State(SessionSite.Vatsim), State(SessionSite.Vamsys), SimBrief));
     }
 
     [Fact]
@@ -143,7 +148,7 @@ public sealed class SiteSessionsTests
     [Fact]
     public async Task A_two_factor_page_is_left_to_the_pilot_and_signing_in_brings_wayPoint_back()
     {
-        var fronted = new List<SessionSite>();
+        var fronted = new List<string>();
         _sessions.SignedInByPilot += fronted.Add;
         _sessions.SignIn(SessionSite.SimBrief);
         _pages.Window.SignIn = true;

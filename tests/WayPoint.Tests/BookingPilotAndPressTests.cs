@@ -10,7 +10,7 @@ namespace WayPoint.Tests;
 /// The booking runner on the real window and the invented form, with something else changing the page: the pilot, or
 /// the site while the press is being recorded.
 /// </summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Pilot)]
 public sealed class BookingPilotAndPressTests
 {
     private static readonly DateTimeOffset Today = new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero);
@@ -77,7 +77,7 @@ public sealed class BookingPilotAndPressTests
     private static async Task Book(string mode, Func<Meddling, Told, FakeBookingPages, Task> run, string to = "XEXB", RowKey? row = null, string? pilot = null, Action<string>? log = null)
     {
         using var ui = new UiThread();
-        var folder = new TempFolder();
+        var folder = new TempFolder(browser: true);
         try
         {
             await using var pages = new FakeBookingPages(Path.Combine(AppContext.BaseDirectory, "fixtures", "vamsys-page"), mode, () => Today, (_, _) => { }, QuickClock.Times);
@@ -98,17 +98,7 @@ public sealed class BookingPilotAndPressTests
                 ui.Stop();
             }
         }
-        finally { Remove(folder); }
-    }
-
-    /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>
-    private static void Remove(TempFolder folder)
-    {
-        for (var i = 0; i < 40; i++)
-        {
-            try { folder.Dispose(); return; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
-        }
+        finally { folder.Dispose(); }
     }
 
     private static async Task Until(Func<bool> done, Told told)
@@ -121,32 +111,37 @@ public sealed class BookingPilotAndPressTests
         }
     }
 
-    [RuntimeTheory]
-    [InlineData("zone")]
-    [InlineData("kind")]
-    [InlineData("field")]
-    [InlineData("day")]
-    [InlineData("network")]
-    [InlineData("ready")]
-    [InlineData("alert")]
-    [InlineData("open")]
-    [InlineData("none")]
-    public Task A_page_that_changes_between_look_and_press_gets_no_click(string what) => Book("ok", async (host, told, pages) =>
+    /// <summary>A class of its own, so it runs in another lane.</summary>
+    [Collection(WebView2Tests.Changes)]
+    public sealed class WhileThePageChanges
     {
-        // A change that did not take place would prove nothing.
-        told.Recording = async () => Assert.NotNull(await host.Meddle(what));
-        if (what == "none")
+        [RuntimeTheory]
+        [InlineData("zone")]
+        [InlineData("kind")]
+        [InlineData("field")]
+        [InlineData("day")]
+        [InlineData("network")]
+        [InlineData("ready")]
+        [InlineData("alert")]
+        [InlineData("open")]
+        [InlineData("none")]
+        public Task A_page_that_changes_between_look_and_press_gets_no_click(string what) => Book("ok", async (host, told, pages) =>
         {
-            // The control: with nothing changed the same way does click.
-            await Until(() => told.Number is not null, told);
-            Assert.Equal(1, pages.Created);
-            return;
-        }
-        await Until(() => told.Said(BookingAt.NotPressed), told);
-        await QuickClock.Passes(1.5);
-        Assert.Equal(0, pages.Created);
-        Assert.DoesNotContain("Create Booking", pages.Presses);
-    });
+            // A change that did not take place would prove nothing.
+            told.Recording = async () => Assert.NotNull(await host.Meddle(what));
+            if (what == "none")
+            {
+                // The control: with nothing changed the same way does click.
+                await Until(() => told.Number is not null, told);
+                Assert.Equal(1, pages.Created);
+                return;
+            }
+            await Until(() => told.Said(BookingAt.NotPressed), told);
+            await QuickClock.Passes(1.5);
+            Assert.Equal(0, pages.Created);
+            Assert.DoesNotContain("Create Booking", pages.Presses);
+        });
+    }
 
     [RuntimeTheory]
     [InlineData("EXB0001", "none", false, null)]

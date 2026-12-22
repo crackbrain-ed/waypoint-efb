@@ -10,6 +10,7 @@ using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Reset;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
@@ -71,7 +72,7 @@ public sealed class PinnedListsTests
     }
 
     /// <summary>
-    /// Through the one place that makes the sign-in pages, given the real sites as the program gives them. The window host is
+    /// Through the one place that makes the sign-in pages, from what the program's own plugins declare. The window host is
     /// a stand-in: no page is opened.
     /// </summary>
     [Fact]
@@ -79,21 +80,19 @@ public sealed class PinnedListsTests
     {
         var airline = AirlineSite.Parse(PinnedRun.Site)!;
         var pages = new ScriptedPages();
-        var checks = typeof(Services).GetMethod("Checks", BindingFlags.NonPublic | BindingFlags.Static);
-        Assert.True(checks is not null, "Services.Checks is gone: read the sign-in pages where they are made now.");
-        var sessions = (SiteSessions)checks.Invoke(null, [pages, () => PlanSite.SimBrief, (BookingSite s) => s, () => FilingAddress.Site,
-            (Action<string>)(_ => { }), new ManualClock()])!;
-        sessions.Airline = () => airline;
+        var plugins = Support.BuiltIns();
+        var sessions = new SiteSessions(pages, new ManualClock(), new PluginPages(pages, () => plugins) { PilotsHost = () => airline.Host }.SignIn);
         // Every origin of every page, asked of each page, with an address made to look like it and a plain one.
         var asked = SimBriefAddress.Origins.Concat(BookingAddress.Origins(airline)).Concat(FilingAddress.Origins).Select(o => o.AbsoluteUri)
             .Append("https://example.com/").Append("http://my.vatsim.net/").Append("https://my.vatsim.net.example.com/").ToList();
-        PinnedFile.Check("sign-in-pages", new JsonArray(Enum.GetValues<SessionSite>().Select(site =>
+        PinnedFile.Check("sign-in-pages", new JsonArray(new[] { ("SimBrief", SessionSite.SimBrief), ("Vamsys", SessionSite.Vamsys), ("Vatsim", SessionSite.Vatsim) }.Select(s =>
         {
-            sessions.SignIn(site);
+            var (site, key) = s;
+            sessions.SignIn(key);
             var request = pages.Window.Request;
             return (JsonNode)new JsonObject
             {
-                ["site"] = site.ToString(), ["title"] = request.Title, ["start"] = request.Start.AbsoluteUri,
+                ["site"] = site, ["title"] = request.Title, ["start"] = request.Start.AbsoluteUri,
                 ["pages"] = new JsonObject(asked.Select(a => KeyValuePair.Create(a, (JsonNode?)request.Rules.Page(new(a), clicked: true).ToString()))),
             };
         }).ToArray()));
@@ -264,7 +263,7 @@ public sealed class PinnedListsTests
             FinishedLater = true, SimBriefSkipped = true, Proof = new("XEXA", "XEXB", Support.T0), LastScenario = Tools.JustFly, LastScenarioAt = Support.T0,
             KeepOpen = ["vpilot"], DontStart = ["vpilot"], StartOrder = ["activeSky", "msfs2024"], PhoneAddress = "192.168.0.20",
             Apps = [new("example", "Example Tool", @"C:\ExampleApps\Example Tool\ExampleTool.exe", "AB12", true, AppMoment.BeforeSim, true, "--example")],
-            Wallpaper = new("example"), Notifications = new(),
+            Wallpaper = new("example"), Notifications = new(), SimTablet = true, CommunityFolder = @"C:\ExampleApps\Community", SimTabletPc = "example-pc",
         };
         new JsonSettingsStore(folder.Path, _ => { }).Save(all);
         var written = JsonNode.Parse(File.ReadAllText(Path.Combine(folder.Path, "settings.json")))!;

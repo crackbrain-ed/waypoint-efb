@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
@@ -20,6 +21,7 @@ using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Session;
+using static WayPoint.App.CommandAnswers;
 
 namespace WayPoint.App;
 
@@ -50,14 +52,23 @@ public static class WebServer
         /// <summary>The backups of the flight file; none in a test that leaves it out.</summary>
         public BackupService? Backups { get; init; }
 
+        /// <summary>The card "In the sim's tablet"; none in a test that leaves it out.</summary>
+        public TabletService? Tablet { get; init; }
+
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }
 
         /// <summary>The plugins this wayPoint was built with; none in a test that leaves it out.</summary>
         public WayPoint.Core.Plugins.PluginRegistry? Plugins { get; init; }
 
+        /// <summary>Where a plugin's path that is not used is written down; none in a test that leaves it out.</summary>
+        public Action<string>? Log { get; init; }
+
         /// <summary>The pilot's own aircraft profiles; none in a test that leaves it out.</summary>
         public OwnAircraft? Own { get; init; }
+
+        /// <summary>A link pressed in the tablet opens in the PC's browser; none in a test that leaves it out.</summary>
+        public PcOpening? Opening { get; init; }
     }
 
     internal const string WhereItem = "wp-where";
@@ -105,8 +116,14 @@ public static class WebServer
     /// <summary>Who may show an answer in a frame: wayPoint's own pages.</summary>
     private const string FramedByItself = "frame-ancestors 'self'";
 
-    /// <summary>The tablet's version: the sim's pages too. X-Frame-Options can't name the sim, so it stays away there.</summary>
-    private const string FramedByTheSimToo = "frame-ancestors 'self' coui:";
+    /// <summary>
+    /// The tablet's version: the sim's pages may show it too, and it loads nothing but wayPoint's own files, on this PC.
+    /// data: is for pictures only: the page draws the booked aircraft into the wallpaper itself. The socket is named
+    /// because an old browser doesn't count it as 'self'.
+    /// </summary>
+    private static string TabletPolicy(int port) =>
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+        + $"connect-src 'self' ws://127.0.0.1:{port}; base-uri 'none'; form-action 'none'; frame-ancestors 'self' coui:";
 
     /// <summary>
     /// Whether the address, as it was sent, is plainly one under /tablet. Other letter case, dots that lead elsewhere, a
@@ -118,11 +135,66 @@ public static class WebServer
         return sent == context.Request.Path.Value && Regex.IsMatch(sent, @"^/tablet(/[A-Za-z0-9._-]+)*/?\z");
     }
 
+    /// <summary>The one place that sets it. X-Frame-Options can't name the sim, so it stays away from the tablet's answers.</summary>
     private static void SayWhoMayFrame(HttpContext context, Where where)
     {
         var tablet = where == Where.Pc && ForTheTablet(context);
-        context.Response.Headers.ContentSecurityPolicy = tablet ? FramedByTheSimToo : FramedByItself;
+        context.Response.Headers.ContentSecurityPolicy = tablet ? TabletPolicy(context.Connection.LocalPort) : FramedByItself;
         if (!tablet) context.Response.Headers.XFrameOptions = "SAMEORIGIN";
+    }
+
+    /// <summary>
+    /// The files of today's page. What lies in the folder tablet is not one of them, however the address was written:
+    /// it has its own policy.
+    /// </summary>
+    private sealed class NotTheTablets(string root) : IFileProvider
+    {
+        private readonly PhysicalFileProvider _files = new(root);
+        private readonly string _tablet = Path.Combine(root, "tablet") + Path.DirectorySeparatorChar;
+
+        public IFileInfo GetFileInfo(string path) =>
+            _files.GetFileInfo(path) is var file && file.PhysicalPath?.StartsWith(_tablet, StringComparison.OrdinalIgnoreCase) == true ? new NotFoundFileInfo(file.Name) : file;
+        public IDirectoryContents GetDirectoryContents(string path) => _files.GetDirectoryContents(path);
+        public Microsoft.Extensions.Primitives.IChangeToken Watch(string filter) => _files.Watch(filter);
+    }
+
+    /// <summary>The tablet's version of the page: on this PC only, and open while locked, as the start page is.</summary>
+    private static void TabletFiles(WebApplication app, Where where, string folder)
+    {
+        if (where == Where.Device)
+        {
+            app.UseWhen(c => c.Request.Path.StartsWithSegments("/tablet"), phone => phone.Run(NotFound));
+            return;
+        }
+        // The small app in the sim asks this to learn whether wayPoint runs. It reads nothing.
+        PcOnlyRoute(app.MapGet("/tablet/here", (HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.NoContent();
+        }).WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
+        app.UseWhen(c => c.GetEndpoint() is null && ForTheTablet(c), tablet =>
+        {
+            if (Directory.Exists(folder))
+            {
+                var files = new PhysicalFileProvider(folder);
+                var types = new FileExtensionContentTypeProvider();
+                types.Mappings[".ttf"] = "font/ttf";
+                tablet.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files, RequestPath = "/tablet" });
+                tablet.UseStaticFiles(new StaticFileOptions
+                {
+                    FileProvider = files, RequestPath = "/tablet", ContentTypeProvider = types,
+                    // The other files have a hash in their names.
+                    OnPrepareResponse = c => { if (c.File.Name == "index.html") c.Context.Response.Headers.CacheControl = "no-store"; },
+                });
+            }
+            tablet.Run(NotFound);
+        });
+
+        static Task NotFound(HttpContext context)
+        {
+            context.Response.StatusCode = 404;
+            return Task.CompletedTask;
+        }
     }
 
     private static void Configure(WebApplication app, Where where, WebParts parts)
@@ -186,30 +258,18 @@ public static class WebServer
         app.UseWebSockets();
         if (Directory.Exists(webRoot))
         {
-            var files = new PhysicalFileProvider(Path.GetFullPath(webRoot));
+            var files = new NotTheTablets(Path.GetFullPath(webRoot));
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
+
+        TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")));
 
         // Everything from here on is behind the gate: it refuses by default, and only marked endpoints are open.
         LockRoutes.Gate(app, pin, where);
         LockRoutes.Map(app, pin, () => hub.Latest.Wallpaper, where);
         app.MapGet("/api/state", () => Results.Json(hub.Latest, Snapshot.Json));
         // Airports: up to eight for what was typed, and the names of the codes the page shows. Only reads.
-        app.MapGet("/api/simbrief/profiles", async (string? type, string? registration) =>
-            WayPoint.Core.Aircraft.FlightPick.ParseType(type) is { } known
-                ? Results.Json(await worker.ProfilesAsync(known, WayPoint.Core.Aircraft.FlightPick.ParseRegistration(registration)), Snapshot.Json)
-                : Refusal(CommandResult.BadType));
-        // The same, read again in SimBrief because the pilot pressed.
-        app.MapPost("/api/simbrief/profiles/read", async (ProfilesBody? body) =>
-            WayPoint.Core.Aircraft.FlightPick.ParseType(body?.Type) is not { } known ? Refusal(CommandResult.BadType)
-                : await worker.ReadProfilesAsync(known, WayPoint.Core.Aircraft.FlightPick.ParseRegistration(body!.Registration)) switch
-                {
-                    ({ } view, _, _) => Results.Json(view, Snapshot.Json),
-                    (_, _, { } held) => TooEarly(held),
-                    (_, CommandResult.ReadRefused, _) => Failure(409, "profiles-not-read", "SimBrief's profiles could not be read."),
-                    var (_, refused, _) => Refusal(refused),
-                });
         app.MapGet("/api/airports", (string? q) =>
             Results.Json((parts.Airports?.Search(q) ?? []).Select(AirportView.Of), Snapshot.Json));
         app.MapGet("/api/airports/names", (string? codes) =>
@@ -221,11 +281,9 @@ public static class WebServer
         app.MapPost("/api/flights", async (HttpRequest request) =>
             await Body<StartRequest>(request) is { } typed
                 ? Answer(await worker.StartFlightAsync(typed))
-                : Refusal(CommandResult.BadCode));
+                : Refusal(CommandResult.BadCode)).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/done", async (string id, HttpRequest request) =>
             Answer(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true)));
-        app.MapPost("/api/flights/{id}/report/send", async (string id) => Answer(await worker.SendReportAsync(id)));
-        app.MapPost("/api/flights/{id}/report/sent", async (string id) => Answer(await worker.ReportSentAsync(id)));
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
@@ -238,7 +296,7 @@ public static class WebServer
                 ? Failure(503, "store-unavailable", "wayPoint can't read the flight file.")
                 : Refusal(result);
         });
-        app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id)));
+        app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id))).WithMetadata(new OpensWindow());
         app.MapGet("/api/events", async (HttpContext c) => parts.Events is { } events
             ? Results.Json(await events.ViewAsync(), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
         app.MapPost("/api/events/read", async (HttpContext c) =>
@@ -247,7 +305,7 @@ public static class WebServer
             if (await worker.AtWorkAsync() is var busy and not CommandResult.Ok) return Refusal(busy);
             var (read, held) = await events.ReadNetworkAsync();
             return read ? Results.Json(await events.ViewAsync(), Snapshot.Json)
-                : held is not null ? TooEarly(held) : Failure(409, "events-not-read", "VATSIM's events could not be read.");
+                : held is not null ? TooEarly(held) : Failure(409, "events-not-read", EventsService.NotRead);
         });
         // The body says only whether it was pressed: the airline is the one in the settings.
         app.MapPost("/api/airline/events/read", async (ReadListsBody? body) => await worker.ReadEventsAsync(body?.Again == true) switch
@@ -263,26 +321,26 @@ public static class WebServer
         });
         app.MapPost("/api/airline/aircraft", async (FleetBody? body) => body?.To is not { } to ? Refusal(CommandResult.BadCode)
             : ListsAnswer(await worker.ReadFleetAsync(new(to, body.Callsign, body.Departs), body.Version), worker));
-        app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker));
-        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync()));
-        app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker));
+        app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker)).WithMetadata(new OpensWindow());
+        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync())).WithMetadata(new OpensWindow());
+        app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker)).WithMetadata(new OpensWindow());
         // An id as the choice page gives it, and the name it was shown with: anything else is refused before a window opens.
         app.MapPost("/api/airline/switch", async (HttpRequest request) =>
             await Body<SwitchBody>(request) is not { Id: { } id, Name: { Length: > 0 } name } || !WayPoint.Core.Booking.Lists.AirlineCard.IsId(id)
-                ? Refusal(CommandResult.BadCode) : ListsAnswer(await worker.SwitchAirlineAsync(id, name), worker));
+                ? Refusal(CommandResult.BadCode) : ListsAnswer(await worker.SwitchAirlineAsync(id, name), worker)).WithMetadata(new OpensWindow());
         // Four letters and nothing else, before anything is opened. NotThrough: the pilot looked, and the last one did nothing.
         app.MapPost("/api/airline/jumpseat", async (HttpRequest request) =>
             await Body<JumpseatBody>(request) is not { Icao: { } icao } body || !WayPoint.Core.Aircraft.KnownAirports.IsCode(icao) ? Refusal(CommandResult.BadCode)
-                : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker));
-        app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id)));
+                : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker)).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
-            Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true)));
+            Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/read", async (string id) =>
         {
             var (result, snapshot) = await worker.CheckFilingAsync(id);
             return result == CommandResult.Ok ? Results.Json(snapshot, Snapshot.Json, statusCode: 202) : Refusal(result);
         });
-        app.MapPost("/api/flights/{id}/plan/browser", async (string id) => Answer(await worker.UseBrowserAsync(id)));
+        app.MapPost("/api/flights/{id}/plan/browser", async (string id) => Answer(await worker.UseBrowserAsync(id))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/plan/read", async (string id, HttpRequest request) =>
             (await Body<ReadBody>(request))?.Reason switch
             {
@@ -292,7 +350,7 @@ public static class WebServer
             });
         app.MapPost("/api/flights/{id}/plan/use", async (string id, HttpRequest request) =>
             Answer(await worker.UseOfferedPlanAsync(id, (await Body<UsePlanBody>(request))?.RequestId)));
-        // "Check SimBrief for a plan" on Fly: one press, one read.
+        // The press on Fly that looks for a plan: one press, one read.
         app.MapPost("/api/plan/check", async () =>
         {
             var (result, snapshot, held) = await worker.CheckPlanAsync();
@@ -313,39 +371,33 @@ public static class WebServer
         app.MapPost("/api/closing/keep", async (HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.KeepToolsOpenAsync(round)) : Refusal(CommandResult.ClosingOver));
-        app.MapPost("/api/flights/{id}/pegasus/leave", async (string id, HttpRequest request) =>
-            (await Body<KeepBody>(request))?.Round is { } round
-                ? Answer(await worker.LeavePegasusAsync(id, round)) : Refusal(CommandResult.PegasusOver));
-        app.MapPost("/api/flights/{id}/pegasus/open", async (string id) => Answer(await worker.OpenPegasusAsync(id)));
-        app.MapPost("/api/flights/{id}/vpilot/stop", async (string id, HttpRequest request) =>
-            (await Body<KeepBody>(request))?.Round is { } round
-                ? Answer(await worker.StopVPilotAsync(id, round)) : Refusal(CommandResult.VPilotOver));
-        app.MapPost("/api/flights/{id}/vpilot/anyway", async (string id) => Answer(await worker.ConnectAnywayAsync(id)));
-        app.MapPost("/api/flights/{id}/vpilot/again", async (string id) => Answer(await worker.ConnectAgainAsync(id)));
         app.MapPost("/api/flights/{id}/away/{press}", async (string id, string press) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
                 ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));
         app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
-        app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id)));
+        app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id))).WithMetadata(new OpensWindow());
         InsightsRoutes(app, worker);
         app.MapPost("/api/sessions/check", async () => Answer(await worker.CheckSessionsAsync()));
-        app.MapPost("/api/sessions/{site}/sign-in", async (string site) => site switch
-        {
-            "vamsys" => Answer(await worker.SignInAsync(SessionSite.Vamsys)),
-            "vatsim" => Answer(await worker.SignInAsync(SessionSite.Vatsim)),
-            _ => Refusal(CommandResult.UnknownSite),
-        });
-        if (setup is not null) SetupRoutes(app, setup, worker, apps, history, parts.RealWorld, parts.Plugins);
-        if (setup is not null && parts.RealWorld is { } realWorld) RealRoutes(app, realWorld, setup, apps, parts.Plugins);
-        if (history is not null) HistoryRoutes(app, history);
+        // By the key of a declared site: the address is never the caller's.
+        app.MapPost("/api/sessions/{site}/sign-in", async (string site) =>
+            parts.Plugins?.SignedInByPress(site) is not { } plugin
+                ? parts.Plugins is { } some && PluginRoutes.AnyRefused(some) ? PluginRoutes.OfARefusedOne() : Refusal(CommandResult.UnknownSite)
+                : plugin.Failed is not null ? Failure(409, "not-in-use", plugin.Trouble!) : Answer(await worker.SignInAsync(site))).WithMetadata(new OpensWindow());
+        if (setup is not null) SetupRoutes(app, parts, setup);
+        if (history is not null) HistoryRoutes.Map(app, history);
         if (apps is not null) AppRoutes(app, apps, worker);
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
-        if (parts.Plugins is { } plugins) PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions), parts.Own);
+        if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
+        if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
+        if (parts.Plugins is not { } plugins) return;
+        PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions, plugins), parts.Own);
+        // Last: a path wayPoint has itself is never a plugin's.
+        PluginRoutes.MapDeclared(app, plugins, SetupAnswers.Routes(parts), parts.Log);
     }
 
     private sealed record ResetBody(string? Kind, string? Word, bool? Copy);
@@ -368,7 +420,7 @@ public static class WebServer
                 ResetService.Result.CopyClosed => Failure(409, "copy-closed", "No place was chosen for the copy. Nothing was reset."),
                 _ => Failure(503, "copy-failed", "The copy could not be saved there. Nothing was reset."),
             };
-        }), OnThePc);
+        }).WithMetadata(new OpensWindow()), OnThePc);
     }
 
     /// <summary>Check now, Later, and Update and restart: only on the PC; the last never during a flight. Each answers with what the updater says.</summary>
@@ -390,37 +442,29 @@ public static class WebServer
     private sealed record UsePlanBody(string? RequestId);
     private sealed record FilingOpenBody(bool? Site);
     private sealed record ReadListsBody(bool? Again);
-    private sealed record ProfilesBody(string? Type, string? Registration);
     private sealed record JumpseatBody(string? Icao, bool? NotThrough);
     private sealed record SwitchBody(string? Id, string? Name);
     private sealed record FleetBody(string? To, string? Callsign, string? Departs, string? Version);
     private sealed record GoalsBody(GoalChoice[]? Goals, string? Version);
     private sealed record MuteBody(string? Topic, bool? ForGood);
     private sealed record UnmuteBody(string? Topic);
-    private sealed record KeepBody(int? Round);
+    internal sealed record KeepBody(int? Round);
     private sealed record NextBody(bool? Disconnect);
-    /// <param name="Without">"Finish without it": the Pegasus report was not seen as sent.</param>
+    /// <param name="Without">"Finish without it": the report was not seen as sent.</param>
     private sealed record FinishBody(bool? Without);
     private sealed record ScenariosBody(string[]? Scenarios, string? Version);
     private sealed record ToolsBody(string[]? Ticked, string? Version);
-    private sealed record SimBriefBody(string? Value, string? From, string? Version);
-    private sealed record SkipBody(string? Version);
-    private sealed record VatsimBody(string? Value, string? Version);
-    private sealed record VatsimIdBody(string? Value, string? Version, string? History);
-    private sealed record VatsimSkipBody(string? Version, string? History);
-    private sealed record BringInBody(string? Preview);
+    internal sealed record SkipBody(string? Version);
+    private sealed record ValueBody(string? Value, string? Version);
     private sealed record DoneBody(bool? Later, string? Version);
     private sealed record ClosingBody(bool? On, string? Version);
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
-    private sealed record WindowBody(bool? On, string? Version);
+    internal sealed record WindowBody(bool? On, string? Version);
     private sealed record OwnWindowBody(bool? On, bool? KeepAwake, string? Version);
-    private sealed record PegasusBody(bool? On, string? Version);
     private sealed record StartingBody(bool? On, string? Version);
     private sealed record StartingToolBody(string? Id, bool? Start, string? Version);
     private sealed record WallpaperBody(string? Picture, int? Strength, string? Tint, bool? PlainInFlight, bool? ShowAircraft, string? Version,
         int? PanelOpacity = null, bool? ShowTips = null, bool? ReduceMotion = null);
-    private sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null,
-        bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, bool? OffVatsim = null, bool? Away = null);
     private sealed record RemoveWallpaperBody(string? Id, string? Version);
 
     private static AskId? AskNamed(string ask) =>
@@ -445,7 +489,7 @@ public static class WebServer
         route.WithMetadata(new PcOnly()).AddEndpointFilter(async (context, next) => await OnThisPc(message)(context, next));
 
     /// <summary>The setup view for one connection: what it may change depends on where it is.</summary>
-    private sealed class SetupAnswer(SetupService setup, AppsService? apps, bool look = false) : IResult
+    internal sealed class SetupAnswer(SetupService setup, AppsService? apps, bool look = false) : IResult
     {
         public Task ExecuteAsync(HttpContext context)
         {
@@ -490,89 +534,14 @@ public static class WebServer
         {
             var (result, picked) = await apps.BrowseAsync();
             return result == AppResult.Ok ? Results.Json(new { app = picked }, Snapshot.Json) : AppRefusal(result);
-        }));
+        }).WithMetadata(new OpensWindow()));
         PcOnlyRoute(app.MapPost("/api/apps/notices/{key}", async (string key, HttpRequest request) =>
             await Body<NoticeBody>(request) is { Start: { } start } ? Answer(await worker.AnswerAppAsync(key, start)) : BadRequest()));
     }
 
-    private sealed record Fr24Body(string? Token, string? Version);
-    private sealed record Fr24VersionBody(string? Version);
-    private sealed record CeilingBody(int? Ceiling, string? Version);
-
-    private static IResult RealRefusal(RealOutcome outcome, int ceiling, bool compare) => outcome.Result switch
+    private static void SetupRoutes(WebApplication app, WebParts parts, SetupService setup)
     {
-        RealResult.BadFormat => Failure(400, "fr24-bad-format", "That does not look like a Flightradar24 token."),
-        RealResult.BadKey when compare => Failure(400, "fr24-bad-key", "Flightradar24 did not accept the key. Nothing was fetched."),
-        RealResult.BadKey => Failure(400, "fr24-bad-key", "Flightradar24 did not accept this token. Nothing was saved."),
-        RealResult.Unreachable when compare => Failure(503, "real-unreachable", "The real flight's source did not answer. Try again."),
-        RealResult.Unreachable => Failure(503, "fr24-unreachable", "Flightradar24 did not answer. Nothing was saved; try again."),
-        RealResult.NotSaved => Failure(503, "fr24-not-saved", "The key could not be saved on this PC."),
-        RealResult.NotRemoved => Failure(503, "fr24-not-removed", "The key could not be removed. Try again."),
-        RealResult.SetupChanged => Failure(409, "setup-changed",
-            "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
-        RealResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
-        RealResult.NotCompleted => Failure(409, "not-completed", "This flight is not finished yet."),
-        RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
-        RealResult.NoKey => Failure(409, "real-no-key", "Add a Flightradar24 key in Settings, Plugins to compare with the real flight."),
-        RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),
-        RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
-        RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),
-        RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = outcome.Words ?? "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
-        RealResult.DailyLimit => Results.Json(new { error = new { code = "adsblol-daily-limit", message = "The free source's daily limit is reached. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
-        _ => Failure(503, "store-unavailable", "wayPoint can't read the flight file."),
-    };
-
-    /// <summary>The key's routes are for the PC alone: the token is a paid account's secret.</summary>
-    private static void RealRoutes(WebApplication app, RealWorldService real, SetupService setup, AppsService? apps, PluginRegistry? plugins)
-    {
-        const string onThePc = "The Flightradar24 key is changed on the PC.";
-        PcOnlyRoute(app.MapPost("/api/setup/fr24", async (HttpRequest request) =>
-        {
-            if (await Body<Fr24Body>(request) is not { } body) return BadRequest();
-            var (outcome, _) = await real.SaveKeyAsync(Checked(plugins, SavedSettings.Fr24Key, body.Token), body.Version);
-            return outcome.Result == RealResult.Ok ? new SetupAnswer(setup, apps) : RealRefusal(outcome, setup.Settings.Fr24Ceiling, false);
-        }), onThePc);
-        PcOnlyRoute(app.MapPost("/api/setup/fr24/remove", async (HttpRequest request) =>
-        {
-            if (await Body<Fr24VersionBody>(request) is not { } body) return BadRequest();
-            var (outcome, _) = await real.RemoveKeyAsync(body.Version);
-            return outcome.Result == RealResult.Ok ? new SetupAnswer(setup, apps) : RealRefusal(outcome, setup.Settings.Fr24Ceiling, false);
-        }), onThePc);
-        app.MapPost("/api/setup/fr24/usage", async () =>
-        {
-            await real.AccountAsync(true);
-            return (IResult)new SetupAnswer(setup, apps);
-        });
-        app.MapPost("/api/flights/{id}/real/compare", async (string id) =>
-        {
-            var outcome = await real.CompareAsync(id);
-            return outcome.Result == RealResult.Ok ? Results.Json(new { ok = true }) : RealRefusal(outcome, setup.Settings.Fr24Ceiling, true);
-        });
-    }
-
-    /// <summary>What was typed, if it is what the plugin with this saved value declares; else an empty text, which today's code refuses in its own words.</summary>
-    private static string Checked(PluginRegistry? plugins, string saved, string? typed) => typed is not null && Fits(plugins, saved, typed) ? typed : "";
-
-    private static bool Fits(PluginRegistry? plugins, string saved, object value) =>
-        plugins?.Declared(saved) is not { } declared || SettingCheck.Fits(declared.Manifest, declared.Setting, value);
-
-    private static void SetupRoutes(WebApplication app, SetupService setup, SessionWorker worker, AppsService? apps,
-        HistoryService? history, RealWorldService? real, PluginRegistry? plugins)
-    {
-        app.MapPost("/api/setup/fr24-ceiling", async (HttpRequest request) =>
-        {
-            if (await Body<CeilingBody>(request) is not { Ceiling: { } ceiling } body) return BadRequest();
-            var result = await setup.Fr24CeilingAsync(Fits(plugins, SavedSettings.Fr24Ceiling, ceiling) ? ceiling : -1, body.Version);
-            if (result == SetupResult.Ok && real is not null) await real.KeyOrCeilingChanged();
-            return result switch
-            {
-                SetupResult.Ok => new SetupAnswer(setup, apps),
-                SetupResult.BadCeiling => Failure(400, "bad-ceiling", "Choose a whole number of credits from 0 to 100,000."),
-                SetupResult.SetupChanged => Failure(409, "setup-changed",
-                    "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
-                _ => Failure(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
-            };
-        });
+        var (apps, plugins) = (parts.Apps, parts.Plugins);
         if (apps is not null)
         {
             PcOnlyRoute(app.MapPost("/api/setup/apps/scan", async () =>
@@ -609,87 +578,23 @@ public static class WebServer
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));
         }
-        // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
-        // a settings file read late fires that too.
-        IResult Switched(SetupResult result, bool on, SessionSite site)
-        {
-            if (result == SetupResult.Ok && on) worker.CheckSessions(site);
-            return Told(result);
-        }
-
-        IResult Told(SetupResult result) => result switch
-        {
-            SetupResult.Ok => new SetupAnswer(setup, apps),
-            SetupResult.UnknownScenario => Refusal(CommandResult.UnknownScenario),
-            SetupResult.UnknownTool => Failure(400, "unknown-tool", "wayPoint doesn't know that tool."),
-            SetupResult.BadIdentifier => Failure(400, "bad-identifier", "Type your SimBrief name or pilot ID."),
-            SetupResult.BadVatsimId => Failure(400, "bad-vatsim-id", "Digits only: the number you sign in to VATSIM with."),
-            SetupResult.BadAirlineSite => Failure(400, "bad-airline-site", "That is not a site address. Copy it from the address bar; it starts with https."),
-            SetupResult.UnknownWallpaper => Failure(400, "unknown-wallpaper", "wayPoint doesn't know that wallpaper. Nothing was changed."),
-            SetupResult.BadCeiling => Failure(400, "bad-ceiling", "Choose a whole number of credits from 0 to 100,000."),
-            SetupResult.BadPanel => Failure(400, "bad-panel", "Panels go from 70 to 100 %."),
-            SetupResult.BadTint => Failure(400, "bad-tint", "Pick a tint from 0 to 90 % and one of the colours. Nothing was changed."),
-            SetupResult.NotAPicture => Failure(400, "not-a-picture", "That file is not a picture wayPoint can use. Nothing was saved."),
-            SetupResult.BadPictureName => Failure(400, "bad-picture-name", "That file name can't be used. Nothing was saved."),
-            SetupResult.PictureTooLarge => Failure(413, "picture-too-large", "The picture is too large: 20 MB at most. Nothing was saved."),
-            SetupResult.WallpapersFull => Failure(409, "wallpapers-full", "You have six pictures. Remove one to add another."),
-            SetupResult.PictureNotRemoved => Failure(503, "picture-not-removed", "wayPoint can't delete that picture now. Try again."),
-            SetupResult.SetupChanged => Failure(409, "setup-changed",
-                "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
-            _ => Failure(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
-        };
+        IResult Told(SetupResult result) => SetupAnswers.Told(setup, apps, result);
+        Task<IResult> Applied(SetupResult result) => SetupAnswers.Applied(parts, setup, result);
         app.MapGet("/api/setup", IResult () => new SetupAnswer(setup, apps, look: true));
         app.MapPost("/api/setup/scenarios", async (HttpRequest request) =>
             await Body<ScenariosBody>(request) is { Scenarios: { } picked } body
                 ? Told(await setup.ScenariosAsync(picked, body.Version)) : Told(SetupResult.UnknownScenario));
         app.MapPost("/api/setup/tools", async (HttpRequest request) =>
             await Body<ToolsBody>(request) is { Ticked: { } ticked } body
-                ? Told(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
-        app.MapPost("/api/setup/simbrief", async (HttpRequest request) =>
-        {
-            var body = await Body<SimBriefBody>(request);
-            if (body?.Value is not { } value || body.From is not ("firstRun" or "connections")) return Told(SetupResult.BadIdentifier);
-            var reason = body.From == "firstRun" ? ReadReason.FirstRunProof : ReadReason.ConnectionsSave;
-            return Told(await setup.SimBriefAsync(Checked(plugins, SavedSettings.SimBrief, value), body.Version, reason, CancellationToken.None));
-        });
-        app.MapPost("/api/setup/simbrief/skip", async (HttpRequest request) =>
-            Told(await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
-        app.MapPost("/api/setup/simbrief/make", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body ? Told(await setup.MakePlanAsync(on, body.Version)) : BadRequest());
-        app.MapPost("/api/setup/simbrief/browser", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body ? Told(await setup.SimBriefInBrowserAsync(on, body.Version)) : BadRequest());
-        // The imported history belongs to an ID: its service asks what becomes of it before the ID changes.
-        async Task<IResult> VatsimId(string? typed, string? shown, string? choice)
-        {
-            if (history is null)
-                return Told(typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown));
-            var (result, saved) = await history.ChangeIdAsync(typed, shown, choice);
-            return result == HistoryResult.Ok ? Told(saved) : HistoryRefusal(result);
-        }
-        app.MapPost("/api/setup/vatsim", async (HttpRequest request) =>
-            await Body<VatsimIdBody>(request) is { Value: { } value } body
-                ? await VatsimId(Checked(plugins, SavedSettings.Vatsim, value), body.Version, body.History) : Told(SetupResult.BadVatsimId));
-        app.MapPost("/api/setup/vatsim/skip", async (HttpRequest request) =>
-        {
-            var body = await Body<VatsimSkipBody>(request);
-            return await VatsimId(null, body?.Version, body?.History);
-        });
-        app.MapPost("/api/setup/vatsim/window", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body
-                ? Switched(await setup.FileForMeAsync(on, body.Version), on, SessionSite.Vatsim)
-                : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
-        app.MapPost("/api/setup/vpilot/connect", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body
-                ? Told(await setup.ConnectForMeAsync(on, body.Version))
-                : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
+                ? await Applied(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
         app.MapPost("/api/setup/airline", async (HttpRequest request) =>
-            await Body<VatsimBody>(request) is { Value: { } value } body
-                ? Told(await setup.AirlineAsync(Checked(plugins, SavedSettings.Airline, value), body.Version)) : Told(SetupResult.BadAirlineSite));
+            await Body<ValueBody>(request) is { Value: { } value } body
+                ? await Applied(await setup.AirlineAsync(SetupAnswers.Checked(plugins, SavedSettings.Airline, value), body.Version)) : Told(SetupResult.BadAirlineSite));
         app.MapPost("/api/setup/airline/skip", async (HttpRequest request) =>
-            Told(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
+            await Applied(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
         app.MapPost("/api/setup/airline/window", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
-                ? Switched(await setup.BookForMeAsync(on, body.Version), false, SessionSite.Vamsys)
+                ? await Applied(await setup.BookForMeAsync(on, body.Version))
                 : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/done", async (HttpRequest request) =>
             await Body<DoneBody>(request) is { Later: { } later } body
@@ -709,12 +614,6 @@ public static class WebServer
         app.MapPost("/api/setup/closing/tool", async (HttpRequest request) =>
             await Body<ClosingToolBody>(request) is { Close: { } close } body
                 ? Told(await setup.ClosingToolAsync(body.Id!, close, body.Version)) : BadRequest());
-        app.MapPost("/api/setup/pegasus", async (HttpRequest request) =>
-            await Body<PegasusBody>(request) is { On: { } on } body
-                ? Told(await setup.PegasusAsync(on, body.Version)) : BadRequest());
-        app.MapPost("/api/setup/pegasus/submit", async (HttpRequest request) =>
-            await Body<PegasusBody>(request) is { On: { } on } body
-                ? Told(await setup.PegasusSubmitAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/starting", async (HttpRequest request) =>
             await Body<StartingBody>(request) is { On: { } on } body
                 ? Told(await setup.StartingAsync(on, body.Version)) : BadRequest());
@@ -729,10 +628,7 @@ public static class WebServer
                     || body.ShowAircraft is not null || body.PanelOpacity is not null || body.ShowTips is not null || body.ReduceMotion is not null)
                 ? Told(await setup.WallpaperAsync(body.Picture, body.Strength, body.Tint, body.PlainInFlight, body.ShowAircraft, body.Version, body.PanelOpacity, body.ShowTips, body.ReduceMotion)) : BadRequest());
         app.MapPost("/api/setup/notifications", async (HttpRequest request) =>
-            await Body<NotificationsBody>(request) is { } body
-                && (body.NeedsYou ?? body.Countdown ?? body.FlightDone ?? body.Updates ?? body.AtcAhead ?? body.AtcOnline ?? body.AtcMessages ?? body.OffVatsim ?? body.Away) is not null
-                ? Told(await setup.NotificationsAsync(body.NeedsYou, body.Countdown, body.FlightDone, body.Version, body.Updates,
-                    body.AtcAhead, body.AtcOnline, body.AtcMessages, body.OffVatsim, body.Away)) : BadRequest());
+            await Body<NotificationsBody>(request) is { Empty: false } body ? Told(await body.SaveAsync(setup)) : BadRequest());
         app.MapPost("/api/setup/wallpapers/add", async (HttpRequest request) =>
         {
             if (!request.HasFormContentType) return BadRequest();
@@ -773,38 +669,7 @@ public static class WebServer
         return Results.Bytes(bytes, "image/jpeg");
     }
 
-    private static IResult HistoryRefusal(HistoryResult result) => result switch
-    {
-        HistoryResult.NoId => Failure(409, "history-no-id", "Save your VATSIM ID in Settings, Plugins first."),
-        HistoryResult.Running => Failure(409, "history-running", "wayPoint is already reading your VATSIM history."),
-        HistoryResult.Wait => Failure(409, "history-wait", "wayPoint waits between two reads of VATSIM. Try again in a few minutes."),
-        HistoryResult.Changed => Failure(409, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),
-        HistoryResult.Question => Failure(409, "history-question", "Your imported VATSIM history is still here. Choose what happens to it."),
-        HistoryResult.BadChoice => BadRequest(),
-        HistoryResult.NotRemoved => Failure(503, "history-not-removed",
-            "Your VATSIM ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Insights."),
-        _ => Failure(503, "store-unavailable", "wayPoint can't save that. Nothing was changed."),
-    };
-
-    /// <summary>The pilot's VATSIM history. Nothing is read from VATSIM but on the read route.</summary>
-    private static void HistoryRoutes(WebApplication app, HistoryService history)
-    {
-        static IResult Told((HistoryResult Result, HistoryStateView? View) answer, int status = 200) =>
-            answer.Result == HistoryResult.Ok ? Results.Json(answer.View, Snapshot.Json, statusCode: status) : HistoryRefusal(answer.Result);
-        app.MapGet("/api/history", async () =>
-        {
-            var (result, view) = await history.ViewAsync();
-            return result == HistoryResult.Ok ? Results.Json(view, Snapshot.Json)
-                : Failure(503, "store-unavailable", "wayPoint can't read the flight file.");
-        });
-        app.MapPost("/api/history/read", async () => Told(await history.ReadAsync(), 202));
-        app.MapPost("/api/history/bring-in", async (HttpRequest request) =>
-            await Body<BringInBody>(request) is { } body ? Told(await history.BringInAsync(body.Preview)) : BadRequest());
-        app.MapPost("/api/history/drop", async () => Told(await history.DropAsync()));
-        app.MapPost("/api/history/remove", async () => Told(await history.RemoveAsync()));
-    }
-
-    private static IResult BadRequest() => Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.");
+    internal static IResult BadRequest() => Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.");
 
     /// <summary>The logbook and its coaching. None of these is open while a screen is locked.</summary>
     private static void InsightsRoutes(WebApplication app, SessionWorker worker)
@@ -842,85 +707,14 @@ public static class WebServer
         catch (JsonException) { return null; }
     }
 
-    private static IResult Answer((CommandResult Result, Snapshot Snapshot) answer) =>
+    internal static IResult Answer((CommandResult Result, Snapshot Snapshot) answer) =>
         answer.Result == CommandResult.Ok ? Results.Json(answer.Snapshot, Snapshot.Json) : Refusal(answer.Result);
 
-    /// <summary>202: the reading goes on after the answer. The view says where it stands.</summary>
-    private static IResult ListsAnswer(ListsResult result, SessionWorker worker) => result switch
-    {
-        ListsResult.Ok => Results.Json(worker.ListsView, Snapshot.Json, statusCode: 202),
-        ListsResult.SetupNeeded => Refusal(CommandResult.SetupNeeded),
-        ListsResult.FlightOpen => Refusal(CommandResult.FlightOpen),
-        ListsResult.ListsChanged => Failure(409, "lists-changed", "The list was read again. Pick the flight once more."),
-        ListsResult.AirlinesChanged => Failure(409, "lists-changed", "Your airlines were read again. Pick the airline once more."),
-        ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press again."),
-        ListsResult.Switching => Failure(409, "switch-busy", "wayPoint is still switching the airline. Nothing was changed."),
-        ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
-        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", "wayPoint does not know yet what the last jumpseat did. Press Read vAMSYS again first."),
-        ListsResult.NoAirport => Failure(409, "no-airport", "wayPoint must know where vAMSYS has you first. Press Read vAMSYS again."),
-        _ => Failure(409, "nothing-to-show", "There is nothing to show."),
-    };
-
-    /// <summary>The press that reads again. After the flight the page reads by itself.</summary>
-    private static IResult ReadAnswer(ListsResult result, WayPoint.Core.Outside.OutsideHold? held, SessionWorker worker) =>
-        held is not null ? TooEarly(held)
-        : result == ListsResult.FlightOpen ? Failure(409, "flight-open", "vAMSYS is read again after this flight.") : ListsAnswer(result, worker);
-
     /// <summary>A service that may not be asked now: nothing was opened. Whose limit it is, and how long.</summary>
-    private static IResult TooEarly(WayPoint.Core.Outside.OutsideHold held) =>
+    internal static IResult TooEarly(WayPoint.Core.Outside.OutsideHold held) =>
         Results.Json(new { error = new { code = "too-early", message = held.Words }, waitSeconds = (int)Math.Ceiling(held.In.TotalSeconds) }, statusCode: 409);
 
-    private static IResult Refusal(CommandResult result) => result switch
-    {
-        CommandResult.BadCode => Failure(400, "bad-code", "Type a four-letter airport code."),
-        CommandResult.SameAirports => Failure(400, "same-airports", "From and To are the same airport. SimBrief needs two."),
-        CommandResult.BadRegistration => Failure(400, "bad-registration", "Type the registration: letters, digits and a hyphen."),
-        CommandResult.BadType => Failure(400, "bad-type", "Pick this aircraft's SimBrief type, or type it as 2 to 4 letters or digits."),
-        CommandResult.BadCallsign => Failure(400, "bad-callsign", "Type the callsign as 2 to 7 letters and digits, or leave it empty."),
-        CommandResult.BadDeparture => Failure(400, "bad-departure", "Type the departure time as hours and minutes, like 10:40."),
-        CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
-        CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
-        CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
-        CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),
-        CommandResult.Jumpseating => Failure(409, "jumpseating", "wayPoint is jumpseating in vAMSYS. It takes about a minute."),
-        CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
-        CommandResult.ToolNotFound => Failure(409, "tool-not-found", "wayPoint can't find Pegasus on this PC."),
-        CommandResult.ToolNotStarted => Failure(409, "tool-not-started", "wayPoint couldn't start Pegasus. Start it yourself, then press Done."),
-        CommandResult.ToolHidden => Failure(409, "tool-hidden", "Pegasus's window is hidden: open it from its tray icon."),
-        CommandResult.NotCompleted => Failure(409, "not-completed", "The flight is not finished."),
-        CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Settings, Plugins."),
-        CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),
-        CommandResult.AskClosed => Failure(409, "ask-closed", "That ask is already closed."),
-        CommandResult.ReadRefused => Failure(409, "read-refused", "wayPoint reads SimBrief only when you ask."),
-        CommandResult.NotPlanFlight => Failure(409, "not-plan-flight", "This flight has no SimBrief plan to work with."),
-        CommandResult.NoFilingLink => Failure(409, "no-filing-link", "The plan has no VATSIM filing link."),
-        CommandResult.NotOnlineFlight => Failure(409, "not-online-flight", "The filing is checked before the flight moves, or only for a flight on VATSIM."),
-        CommandResult.NotCancellable => Failure(409, "not-cancellable",
-            "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."),
-        CommandResult.NotOpen => Failure(409, "not-open", "This flight is no longer open. Nothing was changed."),
-        CommandResult.BadGoal => Failure(400, "bad-goal", "Pick one or two goals from the list. Nothing was changed."),
-        CommandResult.GoalsNotYet => Failure(409, "goals-not-yet", "Goals start after 20 flights."),
-        CommandResult.CoachingChanged => Failure(409, "coaching-changed",
-            "Your goals have changed since this page showed them. Nothing was saved: check them and try again."),
-        CommandResult.BadTopic => Failure(400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed."),
-        CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
-        CommandResult.ReportOpen => Failure(409, "report-open", "The Pegasus report was not seen as sent. Nothing was changed."),
-        CommandResult.ReportYours => Failure(409, "report-yours", "wayPoint can't press it now. Send it in Pegasus."),
-        CommandResult.PegasusOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
-        CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
-        CommandResult.VPilotOver => Failure(409, "vpilot-over", "That countdown is over. Look in vPilot."),
-        CommandResult.NotOnline => Failure(409, "not-online", "VATSIM doesn't show you online now."),
-        CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),
-        CommandResult.NoticeOver => Failure(409, "notice-over", "That question is over. Nothing was started."),
-        CommandResult.UnknownSite => Failure(400, "unknown-site", "wayPoint doesn't know that site."),
-        CommandResult.SwitchOff => Failure(409, "switch-off", "Add it in Settings, Plugins first."),
-        CommandResult.NotInterrupted => Failure(409, "not-interrupted", "This flight is no longer waiting for an answer."),
-        CommandResult.QuestionChanged => Failure(409, "question-changed",
-            "What this answer does has changed. Nothing was done: read it again."),
-        _ => Failure(503, "store-unavailable", "wayPoint can't save the flight. Nothing was changed."),
-    };
-
-    private static IResult Failure(int status, string code, string message) =>
+    internal static IResult Failure(int status, string code, string message) =>
         Results.Json(new { error = new { code, message } }, statusCode: status);
 
     internal static IResult Refused(int status, string code, string message) => Failure(status, code, message);

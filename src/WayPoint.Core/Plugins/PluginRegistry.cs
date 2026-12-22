@@ -196,6 +196,9 @@ public sealed class PluginRegistry
     /// <summary>Also one that was left out, by the id it has here.</summary>
     public PluginEntry? Find(string id) => _all.FirstOrDefault(p => p.Id == id);
 
+    /// <summary>The plugin whose sign-in with this key has a press of its own; null when none that wayPoint took declares one.</summary>
+    public PluginEntry? SignedInByPress(string site) => _all.FirstOrDefault(p => p.Manifest?.SignIn is { ByPress: true } s && s.Site == site);
+
     /// <summary>The setting that is this saved value, with its plugin; null when no plugin that wayPoint took declares it.</summary>
     public (PluginManifest Manifest, PluginSetting Setting)? Declared(string saved) => _all.Select(p => p.Manifest).OfType<PluginManifest>()
         .SelectMany(m => m.Settings.Where(s => s.Saved == saved && s.Kind != SettingKind.Info).Select(s => ((PluginManifest, PluginSetting)?)(m, s))).FirstOrDefault();

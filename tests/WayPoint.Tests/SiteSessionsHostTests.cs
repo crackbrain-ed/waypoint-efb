@@ -51,6 +51,30 @@ public sealed class SiteSessionsHostTests
         Assert.Equal(open, pages.Windows.Count);
     }
 
+    /// <summary>The airline's address is the one in memory: a settings file that is held, or damaged, is not even looked at.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_airline_s_press_opens_its_window_whatever_the_settings_file_does(bool held)
+    {
+        using var folder = new TempFolder();
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new QuietSource(), folder: folder, pages: pages);
+        await host.SetUp();
+        await host.Setup("airline", new { value = "https://airline.example" });
+        await host.Command((_, _) => true);
+        var file = Path.Combine(folder.Path, "replay", "settings.json");
+        if (!held) File.WriteAllText(file, "{");
+        var logged = host.Log.Count;
+        using (var lockedOut = held ? new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None) : null)
+            await host.Ok("/api/sessions/vamsys/sign-in");
+        var window = Assert.Single(pages.Windows);
+        Assert.Equal(("/phoenix/flight-center/routes", 1), (window.Request.Start.AbsolutePath, window.Fronts));
+        // Read, it would have been renamed, or said to be unreadable.
+        if (!held) Assert.Equal("{", File.ReadAllText(file));
+        Assert.DoesNotContain(host.Log.Skip(logged), l => l.Contains("settings file", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Dispatch_opens_SimBriefs_filled_page_in_the_window_and_nothing_in_the_browser()
     {
@@ -109,12 +133,13 @@ public sealed class SiteSessionsHostTests
     public async Task With_the_switch_off_the_window_opens_and_nothing_is_pressed()
     {
         var pages = new ScriptedPages();
-        await using var host = await Host.Start(new QuietSource(), pages: pages);
+        await using var host = await Host.Start(new QuietSource(), pages: pages, windows: pages.Clock);
         await host.SetUp();
         await host.Setup("simbrief/make", new { on = false });
         var state = await host.Ok("/api/flights", Calls.Offline);
         Assert.StartsWith("SimBrief is filled in. Press Generate it in SimBrief, then Generate Flight there", MakeAsk(state).GetProperty("line").GetString());
-        await Task.Delay(TimeSpan.FromSeconds(5));
+        await host.Pass(10);
+        await host.Rounds();
         Assert.Equal(0, pages.Window.Clicks);
         Assert.DoesNotContain(pages.Window.Commands, c => c.EndsWith('!'));
     }

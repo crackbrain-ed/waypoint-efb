@@ -15,6 +15,8 @@ internal sealed class ScriptedPages : IPageWindowHost
     /// <summary>What a filing page shows instead of the link's values.</summary>
     public Dictionary<string, string?> Shown { get; } = [];
     public Func<bool> MayShow { get; set; } = () => true;
+    /// <summary>For a host started with it: the windows look only as a test moves it.</summary>
+    public ManualClock Clock { get; } = new();
     /// <summary>wayPoint's own limit on the site, while it lasts.</summary>
     public OutsideHold? Limit;
     /// <summary>With it every page is one of the airline's site: counted, and held back as there.</summary>
@@ -130,7 +132,8 @@ internal sealed class ScriptedWindow : IPageWindow
             }
             else
             {
-                var names = root.GetProperty("fields").EnumerateArray().Select(n => n.GetString()!);
+                // The look of the sign-in asks for no field.
+                var names = root.TryGetProperty("fields", out var sent) ? sent.EnumerateArray().Select(n => n.GetString()!) : [];
                 answer = new { ready = true, signIn = SignIn, robot = Robot, buttons = Buttons, origin = _document, fields = names.ToDictionary(n => n, n => Fields.GetValueOrDefault(n)),
                     airframes = Airframes.Select(a => new { value = a.Value, text = a.Text }).ToArray() };
             }

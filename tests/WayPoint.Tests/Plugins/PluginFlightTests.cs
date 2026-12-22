@@ -45,6 +45,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         flight.Choose<IPlanSource>(id);
         var (samples, network, airline, plans) = (registry.Filling<IReadsSample>().Single(), flight.Of<IFlyingNetwork>()!, flight.Of<IAirline>()!, flight.Of<IPlanSource>()!);
         var (ground, loader) = (registry.Filling<IGroundHandling>().Single(), registry.Filling<ILoadingStatus>().Single());
+        var signIn = registry.Filling<ISignInPage>().Single();
         var guard = registry.Filling<IClosingGuard>().Single();
         var (sky, forecast, charts) = (registry.Filler<ISimWeather>()!, registry.Filler<IForecast>()!, registry.Filler<ICharts>()!);
         var actions = new PluginActions(_ => true);
@@ -70,6 +71,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Long(airline, (p, ct) => p.AirlinesAsync(ct)), Long(airline, (p, ct) => p.EventsAsync(ct)),
             Loop(plans, p => Answer.Of(p.Facts)), Long(plans, (p, ct) => p.ProveAsync("example", ct)), Long(plans, (p, ct) => p.LatestAsync("example", ct)),
             Long(plans, (p, ct) => p.TaggedAsync("example", "tag", ct)), Long(plans, (p, ct) => p.TypesAsync(ct)), Long(plans, (p, ct) => p.AirframesAsync("XTWN", ct)),
+            Loop(signIn, p => p.Judge(new("https://site.example/", "https://site.example/", false, "{}"))),
             Act<IFilesPlans>((p, ct) => p.FileAsync(new("WPT101", "XEXA", "XEXB", null, null, null, null, null, null, null, null, null, null), ct)),
             Act<IBooksFlights>((p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), ct)), Act<IJumpseats>((p, ct) => p.JumpseatAsync("XEXA", ct)),
             Act<ISendsPlans>((p, ct) => p.SendAsync(new("1", "example"), ct)),

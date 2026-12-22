@@ -39,7 +39,7 @@ internal static class StandIns
     public static Filled<IForecast> Forecast(HttpClient http, string version) => Forecast(PluginOutside.Through(http, OutsideLimits.Sites, version));
 
     public static Filled<IForecast> Forecast(PluginOutside outside) => PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { },
-        Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), outside), new() { Elsewhere = TimeSpan.FromSeconds(30) }).Filler<IForecast>()!;
+        Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), outside, PluginPages.Nothing), new() { Elsewhere = TimeSpan.FromSeconds(30) }).Filler<IForecast>()!;
 
     private sealed class Says(string? taf, string? world, string? states) : HttpMessageHandler
     {

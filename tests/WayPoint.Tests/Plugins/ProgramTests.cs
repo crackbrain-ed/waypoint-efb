@@ -370,7 +370,7 @@ public sealed class ProgramTests : IDisposable
         var log = new System.Collections.Concurrent.ConcurrentQueue<string>();
         IPluginHost? given = null;
         List<Func<IPlugin>> plugins = [.. WayPoint.Plugins.BuiltIn.All, () => new TestPlugin(Reads, start: h => given = h)];
-        var registry = PluginRegistry.Start(plugins, log.Enqueue, Services.HostParts(new FixtureLoopback(_pc.Home, () => TimeSpan.Zero), PluginPc.Local(_pc.Finder, _ => null), PluginOutside.Nothing));
+        var registry = PluginRegistry.Start(plugins, log.Enqueue, Services.HostParts(new FixtureLoopback(_pc.Home, () => TimeSpan.Zero), PluginPc.Local(_pc.Finder, _ => null), PluginOutside.Nothing, PluginPages.Nothing));
         List<string> said = [];
         foreach (var path in new[] { "app.log", "folder.log", "none.log", @"..\app.log" }) said.Add((await given!.Get<IRootedFiles>().ReadAsync(path, default)).CantTell!);
         Assert.Equal(["IOException", "UnauthorizedAccessException", "FileNotFoundException", "not a path below its folder"], said);

@@ -61,7 +61,7 @@ function ServiceLine({ s, at, still }: { s: Service; at: number; still: boolean 
           <>
             <rect className="ol-g-tape" {...bar} width="248" rx="3" />
             {s.share !== null ? <rect className="ol-g-fill ol-a-grow" {...bar} width={Math.floor(s.share * 2480) / 10} rx="3" />
-              : s.state === 'running' && !still && <svg {...bar} width="248"><rect className="ol-g-fill ol-a-run" width="64" height="6" rx="3" /></svg>}
+              : s.state === 'running' && !still && <svg {...bar} width="248"><rect className="ol-g-fill ol-a-run" width={__TABLET__ ? '248' : '64'} height="6" rx="3" /></svg>}
           </>
         )}
       {/* The check is the word: a done service shows no 'Done' beside it. The picture's label still says it. */}

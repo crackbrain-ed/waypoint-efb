@@ -33,7 +33,7 @@ public sealed class SimWeatherTests : IDisposable
     private void Write(string text) => Write(Encoding.Latin1.GetBytes(text));
 
     private PluginRegistry Registry(IEnumerable<Func<IPlugin>>? plugins = null) => PluginRegistry.Start(plugins ?? WayPoint.Plugins.BuiltIn.All, _log.Enqueue,
-        Services.HostParts(new FixtureLoopback(_pc.Home, () => TimeSpan.Zero), PluginPc.Local(_pc.Finder, _ => true), PluginOutside.Nothing));
+        Services.HostParts(new FixtureLoopback(_pc.Home, () => TimeSpan.Zero), PluginPc.Local(_pc.Finder, _ => true), PluginOutside.Nothing, PluginPages.Nothing));
 
     private async Task<Answer<SimWeather>> Read(params string[] airports) =>
         await Registry().Filler<ISimWeather>()!.AskAsync((p, ct) => p.ReadAsync([.. airports], ct), default);

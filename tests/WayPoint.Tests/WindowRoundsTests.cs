@@ -14,7 +14,7 @@ internal sealed class LongRoundsTheoryAttribute : TheoryAttribute
 /// The real window host opened and closed many times, in a process of its own, to reproduce the CLR crash that ended
 /// a test run once. The windows stay hidden, but for those of the desktop window, which show for a moment.
 /// </summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Shown)]
 public sealed class WindowRoundsTests(ITestOutputHelper output)
 {
     internal static int? Long => int.TryParse(Environment.GetEnvironmentVariable("WAYPOINT_WINDOW_ROUNDS"), out var n) && n > 0 ? n : null;
@@ -35,7 +35,8 @@ public sealed class WindowRoundsTests(ITestOutputHelper output)
 
     private async Task Rounds(string name, int rounds)
     {
-        var folder = Directory.CreateTempSubdirectory("waypoint-rounds-").FullName;
+        using var temp = new TempFolder(browser: true);
+        var folder = temp.Path;
         var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "WayPoint.WindowRounds.exe"))
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -59,17 +60,12 @@ public sealed class WindowRoundsTests(ITestOutputHelper output)
             Assert.Fail($"{name} did not end. Last: {Last(await said)}");
         }
 
-        var dump = Path.Combine(folder, "crash.dmp");
+        // The dump stays for whoever reads the failure; everything else goes.
+        var dump = Path.Combine(Path.GetTempPath(), $"waypoint-rounds-{Guid.NewGuid():N}.dmp");
+        if (child.ExitCode != 0 && File.Exists(Path.Combine(folder, "crash.dmp"))) File.Move(Path.Combine(folder, "crash.dmp"), dump);
         var told = $"{name}: {rounds} rounds, exit 0x{child.ExitCode:X8}, {clock.Elapsed.TotalSeconds:0} s, dump {(File.Exists(dump) ? dump : "none")}";
         output.WriteLine(told);
         var (text, wrong) = (await said, await errors);
-        // The dump stays for whoever reads the failure; everything else goes.
-        if (child.ExitCode == 0)
-        {
-            try { Directory.Delete(folder, true); }
-            // The browser may still hold its profile for a moment.
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
         Assert.True(child.ExitCode == 0 && text.Contains($"done {rounds} failed 0"), $"{told}\n{Last(text)}\n{Last(wrong)}");
     }
 

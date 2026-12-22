@@ -51,7 +51,7 @@ public sealed class OutsideSiteTests : IDisposable
         var plugins = Made(all);
         var calls = new OutsideCalls(null, _clock, _ => { }, PluginRegistry.SitesDeclaredBy(plugins));
         var outside = PluginOutside.Through(new(new OutsideHandler(calls, _clock, server)), calls.Sites, "1.0.0");
-        var parts = Services.HostParts(new FixtureLoopback(_folder.Path, () => TimeSpan.Zero), PluginPc.Invented(_folder.Path, _ => null), outside);
+        var parts = Services.HostParts(new FixtureLoopback(_folder.Path, () => TimeSpan.Zero), PluginPc.Invented(_folder.Path, _ => null), outside, PluginPages.Nothing);
         var hosts = new Dictionary<string, IPluginHost>();
         PluginRegistry.Start(all.Select(m => (Func<IPlugin>)(() => new TestPlugin(m, start: h => hosts[m.Id] = h))), _ => { }, parts);
         return hosts.ToDictionary(h => h.Key, h => h.Value.Get<IOutsideClient>());
