@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.Http;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.VPilot;
+using static WayPoint.App.CommandAnswers;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
@@ -149,4 +153,21 @@ public sealed partial class SessionWorker
     /// <summary>"Stop", for the countdown the page showed.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> StopVPilotAsync(string id, int round) =>
         Command((s, now) => s.StopVPilot(id, round, now));
+}
+
+/// <summary>Behind the paths the pilot client's plugin declares.</summary>
+internal static class ClientRoutes
+{
+    private const string Id = "vpilot";
+
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        var worker = parts.Worker;
+        yield return new(Id, "stop", RouteMethod.Post, async (string id, HttpRequest request) =>
+            (await Body<KeepBody>(request))?.Round is { } round
+                ? Answer(await worker.StopVPilotAsync(id, round)) : Refusal(CommandResult.VPilotOver));
+        yield return new(Id, "anyway", RouteMethod.Post, async (string id) => Answer(await worker.ConnectAnywayAsync(id)));
+        yield return new(Id, "again", RouteMethod.Post, async (string id) => Answer(await worker.ConnectAgainAsync(id)));
+        if (parts.Setup is { } setup) yield return new(Id, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync));
+    }
 }

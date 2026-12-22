@@ -67,7 +67,6 @@ Simulator
 Sky
 Sky's
 Store
-Submit
 Surveillance
 Takeoff
 Telemetry
@@ -362,6 +361,7 @@ every
 everything
 example
 exe
+exists
 exit
 expected
 extra
@@ -491,6 +491,7 @@ icon
 id
 idea
 ident
+identity
 idle
 if
 ignored
@@ -516,6 +517,7 @@ its
 itself
 job
 jpg
+js
 jsonl
 jumpseat
 jumpseating
@@ -881,6 +883,7 @@ sink
 sinking
 site
 six
+skip
 skipped
 slew
 slow
@@ -922,6 +925,7 @@ storm
 storms
 streak
 stuck
+submit
 submits
 such
 summary

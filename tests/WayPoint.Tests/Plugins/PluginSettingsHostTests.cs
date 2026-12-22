@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Plugins;
 using WayPoint.Core.RealWorld;
 
 namespace WayPoint.Tests.Plugins;
@@ -196,18 +197,18 @@ public sealed class PluginSettingsHostTests
     [Fact]
     public async Task What_is_declared_decides()
     {
-        var manifest = TestPlugin.Manifested("example", PluginKind.Network) with
-        {
-            Settings =
-            [
-                new("name", SettingKind.Account, "Name") { Saved = SavedSettings.SimBrief, Shapes = [new(ShapeKind.Digits, 7, 7)] },
-                new("id", SettingKind.Account, "ID") { Saved = SavedSettings.Vatsim, Shapes = [new(ShapeKind.Digits, 7, 7)] },
-                new("site", SettingKind.Account, "Site") { Saved = SavedSettings.Airline, Shapes = [new(ShapeKind.Address, 1, 20)] },
-                new("key", SettingKind.Secret, "Key") { Saved = SavedSettings.Fr24Key, Shapes = [new(ShapeKind.Token, 100, 100)] },
-                new("limit", SettingKind.Number, "Limit") { Saved = SavedSettings.Fr24Ceiling, Min = 0, Max = 10 },
-            ],
-        };
-        await using var host = await Host.Start(new QuietSource(), plugins: TestPlugin.Started([new TestPlugin(manifest)]).Registry);
+        // In place of what the program's own plugins declare for these values. Their paths stay theirs.
+        PluginSetting[] narrow =
+        [
+            new("name", SettingKind.Account, "Name") { Saved = SavedSettings.SimBrief, Shapes = [new(ShapeKind.Digits, 7, 7)] },
+            new("id", SettingKind.Account, "ID") { Saved = SavedSettings.Vatsim, Shapes = [new(ShapeKind.Digits, 7, 7)] },
+            new("site", SettingKind.Account, "Site") { Saved = SavedSettings.Airline, Shapes = [new(ShapeKind.Address, 1, 20)] },
+            new("key", SettingKind.Secret, "Key") { Saved = SavedSettings.Fr24Key, Shapes = [new(ShapeKind.Token, 100, 100)] },
+            new("limit", SettingKind.Number, "Limit") { Saved = SavedSettings.Fr24Ceiling, Min = 0, Max = 10 },
+        ];
+        var plugins = BuiltIn.All.Select(make => make().Manifest)
+            .Select(m => new TestPlugin(m with { Settings = [.. m.Settings.Select(s => narrow.FirstOrDefault(n => n.Saved == s.Saved) ?? s)] }));
+        await using var host = await Host.Start(new QuietSource(), plugins: TestPlugin.Started(plugins).Registry);
         async Task<string?> Code(string path, object body)
         {
             var node = JsonSerializer.SerializeToNode(body)!;

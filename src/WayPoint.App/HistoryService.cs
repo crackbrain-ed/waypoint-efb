@@ -1,9 +1,13 @@
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
@@ -278,5 +282,80 @@ public sealed class HistoryService(
     {
         lock (_gate) _disposed = true;
         await Forget(of: _ => true);
+    }
+}
+
+/// <summary>The pilot's VATSIM history. Nothing is read from VATSIM but on the read route.</summary>
+internal static class HistoryRoutes
+{
+    private sealed record BringInBody(string? Preview);
+
+    internal static IResult Refusal(HistoryResult result) => result switch
+    {
+        HistoryResult.NoId => Failure(409, "history-no-id", "Save your VATSIM ID in Flows first."),
+        HistoryResult.Running => Failure(409, "history-running", "wayPoint is already reading your VATSIM history."),
+        HistoryResult.Wait => Failure(409, "history-wait", "wayPoint waits between two reads of VATSIM. Try again in a few minutes."),
+        HistoryResult.Changed => Failure(409, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),
+        HistoryResult.Question => Failure(409, "history-question", "Your imported VATSIM history is still here. Choose what happens to it."),
+        HistoryResult.BadChoice => BadRequest(),
+        HistoryResult.NotRemoved => Failure(503, "history-not-removed",
+            "Your VATSIM ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Insights."),
+        _ => Failure(503, "store-unavailable", "wayPoint can't save that. Nothing was changed."),
+    };
+
+    public static void Map(WebApplication app, HistoryService history)
+    {
+        static IResult Told((HistoryResult Result, HistoryStateView? View) answer, int status = 200) =>
+            answer.Result == HistoryResult.Ok ? Results.Json(answer.View, Snapshot.Json, statusCode: status) : Refusal(answer.Result);
+        app.MapGet("/api/history", async () =>
+        {
+            var (result, view) = await history.ViewAsync();
+            return result == HistoryResult.Ok ? Results.Json(view, Snapshot.Json)
+                : Failure(503, "store-unavailable", "wayPoint can't read the flight file.");
+        });
+        app.MapPost("/api/history/read", async () => Told(await history.ReadAsync(), 202));
+        app.MapPost("/api/history/bring-in", async (HttpRequest request) =>
+            await Body<BringInBody>(request) is { } body ? Told(await history.BringInAsync(body.Preview)) : BadRequest());
+        app.MapPost("/api/history/drop", async () => Told(await history.DropAsync()));
+        app.MapPost("/api/history/remove", async () => Told(await history.RemoveAsync()));
+    }
+}
+
+/// <summary>Behind the paths the network's plugin declares.</summary>
+internal static class NetworkRoutes
+{
+    private const string Id = "vatsim";
+
+    private sealed record IdBody(string? Value, string? Version, string? History);
+    private sealed record SkipBody(string? Version, string? History);
+
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        if (parts.Setup is not { } setup) yield break;
+        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result);
+        // The imported history belongs to an ID: its service asks what becomes of it before the ID changes.
+        async Task<IResult> VatsimId(string? typed, string? shown, string? choice)
+        {
+            if (parts.History is not { } history)
+                return Told(typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown));
+            var (result, saved) = await history.ChangeIdAsync(typed, shown, choice);
+            return result == HistoryResult.Ok ? Told(saved) : HistoryRoutes.Refusal(result);
+        }
+        yield return new(Id, "id", RouteMethod.Post, async (HttpRequest request) =>
+            await Body<IdBody>(request) is { Value: { } value } body
+                ? await VatsimId(SetupAnswers.Checked(parts.Plugins, SavedSettings.Vatsim, value), body.Version, body.History) : Told(SetupResult.BadVatsimId));
+        yield return new(Id, "skip", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            var body = await Body<SkipBody>(request);
+            return await VatsimId(null, body?.Version, body?.History);
+        });
+        // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
+        // a settings file read late fires that too.
+        yield return new(Id, "fileForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, async (on, shown) =>
+        {
+            var result = await setup.FileForMeAsync(on, shown);
+            if (result == SetupResult.Ok && on) parts.Worker.CheckSessions(SignInSites.Network);
+            return result;
+        }));
     }
 }

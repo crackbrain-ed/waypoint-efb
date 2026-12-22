@@ -18,6 +18,15 @@ public sealed partial class SimBriefPlugin : IPlugin
             new("SimBriefPage", "SimBrief", TimeSpan.FromSeconds(2), 20, 80, "opened SimBrief", "open it") { Use = SiteUse.Pages, Hosts = ["www.simbrief.com", "dispatch.simbrief.com"] },
         ],
         SignIn = new("simbrief", "Sign in to SimBrief", "dispatch.simbrief.com", "/options/custom", "signIn") { Hosts = [SignInHost] },
+        Routes =
+        [
+            new("profiles", RouteMethod.Get, "/api/simbrief/profiles"),
+            new("readProfiles", RouteMethod.Post, "/api/simbrief/profiles/read"),
+            new("identity", RouteMethod.Post, "/api/setup/simbrief"),
+            new("skip", RouteMethod.Post, "/api/setup/simbrief/skip"),
+            new("makePlan", RouteMethod.Post, "/api/setup/simbrief/make"),
+            new("browser", RouteMethod.Post, "/api/setup/simbrief/browser"),
+        ],
         Settings =
         [
             new("identity", SettingKind.Account, "SimBrief Pilot ID or username")

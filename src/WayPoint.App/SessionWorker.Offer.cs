@@ -1,7 +1,12 @@
+using Microsoft.AspNetCore.Http;
+using WayPoint.Core.Aircraft;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using static WayPoint.App.CommandAnswers;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
@@ -65,5 +70,45 @@ public sealed partial class SessionWorker
             catch (OperationCanceledException) { }
         });
         return CommandResult.Ok;
+    }
+}
+
+/// <summary>Behind the paths the planner's plugin declares.</summary>
+internal static class PlannerRoutes
+{
+    private const string Id = "simbrief";
+
+    private sealed record ProfilesBody(string? Type, string? Registration);
+    private sealed record IdentityBody(string? Value, string? From, string? Version);
+
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        var worker = parts.Worker;
+        yield return new(Id, "profiles", RouteMethod.Get, async (string? type, string? registration) =>
+            FlightPick.ParseType(type) is { } known
+                ? Results.Json(await worker.ProfilesAsync(known, FlightPick.ParseRegistration(registration)), Snapshot.Json)
+                : Refusal(CommandResult.BadType));
+        // The same, read again in SimBrief because the pilot pressed.
+        yield return new(Id, "readProfiles", RouteMethod.Post, async (ProfilesBody? body) =>
+            FlightPick.ParseType(body?.Type) is not { } known ? Refusal(CommandResult.BadType)
+                : await worker.ReadProfilesAsync(known, FlightPick.ParseRegistration(body!.Registration)) switch
+                {
+                    ({ } view, _, _) => Results.Json(view, Snapshot.Json),
+                    (_, _, { } held) => TooEarly(held),
+                    (_, CommandResult.ReadRefused, _) => Failure(409, "profiles-not-read", "SimBrief's profiles could not be read."),
+                    var (_, refused, _) => Refusal(refused),
+                });
+        if (parts.Setup is not { } setup) yield break;
+        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result);
+        yield return new(Id, "identity", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            var body = await Body<IdentityBody>(request);
+            if (body?.Value is not { } value || body.From is not ("firstRun" or "connections")) return Told(SetupResult.BadIdentifier);
+            var reason = body.From == "firstRun" ? ReadReason.FirstRunProof : ReadReason.ConnectionsSave;
+            return Told(await setup.SimBriefAsync(SetupAnswers.Checked(parts.Plugins, SavedSettings.SimBrief, value), body.Version, reason, CancellationToken.None));
+        });
+        yield return new(Id, "skip", RouteMethod.Post, async (HttpRequest request) => Told(await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
+        yield return new(Id, "makePlan", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.MakePlanAsync));
+        yield return new(Id, "browser", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.SimBriefInBrowserAsync));
     }
 }

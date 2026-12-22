@@ -23,6 +23,12 @@ public sealed partial class VatsimPlugin : IPlugin
             new("VatsimPage", "myVATSIM", TimeSpan.FromSeconds(2), 20, 80, "opened myVATSIM", "open it") { Use = SiteUse.Pages, Hosts = ["my.vatsim.net"] },
         ],
         SignIn = new("vatsim", "Sign in to VATSIM", "my.vatsim.net", "/pilots/flightplan", "signIn") { Hosts = [SignInHost], ByPress = true },
+        Routes =
+        [
+            new("id", RouteMethod.Post, "/api/setup/vatsim"),
+            new("skip", RouteMethod.Post, "/api/setup/vatsim/skip"),
+            new("fileForMe", RouteMethod.Post, "/api/setup/vatsim/window"),
+        ],
         Settings =
         [
             new("id", SettingKind.Account, "VATSIM ID")

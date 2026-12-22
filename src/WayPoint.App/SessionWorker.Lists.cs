@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Events;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Session;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
@@ -185,4 +187,79 @@ public sealed partial class SessionWorker
 
     public Task<ListsResult> ShowListsAsync() => Command((_, _) =>
         (Jumpseating ? _plans!.Jumpseat!.Show() : _plans?.Lists?.Show() == true) ? ListsResult.Ok : ListsResult.NothingToShow);
+}
+
+/// <summary>What a press is answered with. The sentences that name a product go to its plugin with its code.</summary>
+internal static class CommandAnswers
+{
+    /// <summary>202: the reading goes on after the answer. The view says where it stands.</summary>
+    internal static IResult ListsAnswer(ListsResult result, SessionWorker worker) => result switch
+    {
+        ListsResult.Ok => Results.Json(worker.ListsView, Snapshot.Json, statusCode: 202),
+        ListsResult.SetupNeeded => Refusal(CommandResult.SetupNeeded),
+        ListsResult.FlightOpen => Refusal(CommandResult.FlightOpen),
+        ListsResult.ListsChanged => Failure(409, "lists-changed", "The list was read again. Pick the flight once more."),
+        ListsResult.AirlinesChanged => Failure(409, "lists-changed", "Your airlines were read again. Pick the airline once more."),
+        ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press again."),
+        ListsResult.Switching => Failure(409, "switch-busy", "wayPoint is still switching the airline. Nothing was changed."),
+        ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
+        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", "wayPoint does not know yet what the last jumpseat did. Press Read vAMSYS again first."),
+        ListsResult.NoAirport => Failure(409, "no-airport", "wayPoint must know where vAMSYS has you first. Press Read vAMSYS again."),
+        _ => Failure(409, "nothing-to-show", "There is nothing to show."),
+    };
+
+    /// <summary>The press that reads again. After the flight the page reads by itself.</summary>
+    internal static IResult ReadAnswer(ListsResult result, WayPoint.Core.Outside.OutsideHold? held, SessionWorker worker) =>
+        held is not null ? TooEarly(held)
+        : result == ListsResult.FlightOpen ? Failure(409, "flight-open", "vAMSYS is read again after this flight.") : ListsAnswer(result, worker);
+
+    internal static IResult Refusal(CommandResult result) => result switch
+    {
+        CommandResult.BadCode => Failure(400, "bad-code", "Type a four-letter airport code."),
+        CommandResult.SameAirports => Failure(400, "same-airports", "From and To are the same airport. SimBrief needs two."),
+        CommandResult.BadRegistration => Failure(400, "bad-registration", "Type the registration: letters, digits and a hyphen."),
+        CommandResult.BadType => Failure(400, "bad-type", "Pick this aircraft's SimBrief type, or type it as 2 to 4 letters or digits."),
+        CommandResult.BadCallsign => Failure(400, "bad-callsign", "Type the callsign as 2 to 7 letters and digits, or leave it empty."),
+        CommandResult.BadDeparture => Failure(400, "bad-departure", "Type the departure time as hours and minutes, like 10:40."),
+        CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
+        CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
+        CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
+        CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),
+        CommandResult.Jumpseating => Failure(409, "jumpseating", "wayPoint is jumpseating in vAMSYS. It takes about a minute."),
+        CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
+        CommandResult.ToolNotFound => Failure(409, "tool-not-found", "wayPoint can't find Pegasus on this PC."),
+        CommandResult.ToolNotStarted => Failure(409, "tool-not-started", "wayPoint couldn't start Pegasus. Start it yourself, then press Done."),
+        CommandResult.ToolHidden => Failure(409, "tool-hidden", "Pegasus's window is hidden: open it from its tray icon."),
+        CommandResult.NotCompleted => Failure(409, "not-completed", "The flight is not finished."),
+        CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Flows."),
+        CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),
+        CommandResult.AskClosed => Failure(409, "ask-closed", "That ask is already closed."),
+        CommandResult.ReadRefused => Failure(409, "read-refused", "wayPoint reads SimBrief only when you ask."),
+        CommandResult.NotPlanFlight => Failure(409, "not-plan-flight", "This flight has no SimBrief plan to work with."),
+        CommandResult.NoFilingLink => Failure(409, "no-filing-link", "The plan has no VATSIM filing link."),
+        CommandResult.NotOnlineFlight => Failure(409, "not-online-flight", "The filing is checked before the flight moves, or only for a flight on VATSIM."),
+        CommandResult.NotCancellable => Failure(409, "not-cancellable",
+            "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."),
+        CommandResult.NotOpen => Failure(409, "not-open", "This flight is no longer open. Nothing was changed."),
+        CommandResult.BadGoal => Failure(400, "bad-goal", "Pick one or two goals from the list. Nothing was changed."),
+        CommandResult.GoalsNotYet => Failure(409, "goals-not-yet", "Goals start after 20 flights."),
+        CommandResult.CoachingChanged => Failure(409, "coaching-changed",
+            "Your goals have changed since this page showed them. Nothing was saved: check them and try again."),
+        CommandResult.BadTopic => Failure(400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed."),
+        CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
+        CommandResult.ReportOpen => Failure(409, "report-open", "The Pegasus report was not seen as sent. Nothing was changed."),
+        CommandResult.ReportYours => Failure(409, "report-yours", "wayPoint can't press it now. Send it in Pegasus."),
+        CommandResult.PegasusOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
+        CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
+        CommandResult.VPilotOver => Failure(409, "vpilot-over", "That countdown is over. Look in vPilot."),
+        CommandResult.NotOnline => Failure(409, "not-online", "VATSIM doesn't show you online now."),
+        CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),
+        CommandResult.NoticeOver => Failure(409, "notice-over", "That question is over. Nothing was started."),
+        CommandResult.UnknownSite => Failure(400, "unknown-site", "wayPoint doesn't know that site."),
+        CommandResult.SwitchOff => Failure(409, "switch-off", "Add it in Flows first."),
+        CommandResult.NotInterrupted => Failure(409, "not-interrupted", "This flight is no longer waiting for an answer."),
+        CommandResult.QuestionChanged => Failure(409, "question-changed",
+            "What this answer does has changed. Nothing was done: read it again."),
+        _ => Failure(503, "store-unavailable", "wayPoint can't save the flight. Nothing was changed."),
+    };
 }

@@ -1,8 +1,11 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Outside;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
@@ -326,4 +329,73 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         lock (_gate) jobs = [.. _jobs];
         await Task.WhenAll(jobs.Append(_loop));
     }
+}
+
+/// <summary>Behind the paths the real flight's plugin declares. The key's are for the PC alone, whatever it declares: the token is a paid account's secret.</summary>
+internal static class RealFlightRoutes
+{
+    private const string Id = "fr24";
+
+    private sealed record KeyBody(string? Token, string? Version);
+    private sealed record VersionBody(string? Version);
+    private sealed record CeilingBody(int? Ceiling, string? Version);
+
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        if (parts.Setup is not { } setup) yield break;
+        var (apps, plugins) = (parts.Apps, parts.Plugins);
+        yield return new(Id, "ceiling", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            if (await Body<CeilingBody>(request) is not { Ceiling: { } ceiling } body) return BadRequest();
+            var result = await setup.Fr24CeilingAsync(SetupAnswers.Fits(plugins, SavedSettings.Fr24Ceiling, ceiling) ? ceiling : -1, body.Version);
+            if (result == SetupResult.Ok && parts.RealWorld is { } shown) await shown.KeyOrCeilingChanged();
+            return SetupAnswers.Told(setup, apps, result);
+        });
+        if (parts.RealWorld is not { } real) yield break;
+        yield return new(Id, "key", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            if (await Body<KeyBody>(request) is not { } body) return BadRequest();
+            var (outcome, _) = await real.SaveKeyAsync(SetupAnswers.Checked(plugins, SavedSettings.Fr24Key, body.Token), body.Version);
+            return outcome.Result == RealResult.Ok ? new SetupAnswer(setup, apps) : RealRefusal(outcome, setup.Settings.Fr24Ceiling, false);
+        }, ThisPcOnly: true);
+        yield return new(Id, "removeKey", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            if (await Body<VersionBody>(request) is not { } body) return BadRequest();
+            var (outcome, _) = await real.RemoveKeyAsync(body.Version);
+            return outcome.Result == RealResult.Ok ? new SetupAnswer(setup, apps) : RealRefusal(outcome, setup.Settings.Fr24Ceiling, false);
+        }, ThisPcOnly: true);
+        yield return new(Id, "usage", RouteMethod.Post, async () =>
+        {
+            await real.AccountAsync(true);
+            return (IResult)new SetupAnswer(setup, apps);
+        });
+        yield return new(Id, "compare", RouteMethod.Post, async (string id) =>
+        {
+            var outcome = await real.CompareAsync(id);
+            return outcome.Result == RealResult.Ok ? Results.Json(new { ok = true }) : RealRefusal(outcome, setup.Settings.Fr24Ceiling, true);
+        });
+    }
+
+    private static IResult RealRefusal(RealOutcome outcome, int ceiling, bool compare) => outcome.Result switch
+    {
+        RealResult.BadFormat => Failure(400, "fr24-bad-format", "That does not look like a Flightradar24 token."),
+        RealResult.BadKey when compare => Failure(400, "fr24-bad-key", "Flightradar24 did not accept the key. Nothing was fetched."),
+        RealResult.BadKey => Failure(400, "fr24-bad-key", "Flightradar24 did not accept this token. Nothing was saved."),
+        RealResult.Unreachable when compare => Failure(503, "real-unreachable", "The real flight's source did not answer. Try again."),
+        RealResult.Unreachable => Failure(503, "fr24-unreachable", "Flightradar24 did not answer. Nothing was saved; try again."),
+        RealResult.NotSaved => Failure(503, "fr24-not-saved", "The key could not be saved on this PC."),
+        RealResult.NotRemoved => Failure(503, "fr24-not-removed", "The key could not be removed. Try again."),
+        RealResult.SetupChanged => Failure(409, "setup-changed",
+            "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
+        RealResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
+        RealResult.NotCompleted => Failure(409, "not-completed", "This flight is not finished yet."),
+        RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
+        RealResult.NoKey => Failure(409, "real-no-key", "Add a Flightradar24 key in Flows to compare with the real flight."),
+        RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),
+        RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
+        RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),
+        RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = outcome.Words ?? "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
+        RealResult.DailyLimit => Results.Json(new { error = new { code = "adsblol-daily-limit", message = "The free source's daily limit is reached. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
+        _ => Failure(503, "store-unavailable", "wayPoint can't read the flight file."),
+    };
 }
