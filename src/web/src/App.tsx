@@ -5,6 +5,7 @@ import { FlowsPage } from './components/FlowsPage.tsx';
 import { FirstRun, type SetupCalls } from './components/FirstRun.tsx';
 import { LockContext, type PhoneApi, type PinApi } from './components/LockButton.tsx';
 import { LockScreen } from './components/LockScreen.tsx';
+import { OnThePc } from './components/OnThePc.tsx';
 import { ReportSheet } from './components/ReportSheet.tsx';
 import { Settings } from './components/Settings.tsx';
 import { PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
@@ -317,7 +318,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
               {/* After the page: the styles find it as the page's next sibling. */}
               <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
               {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
-              {!lock.locked && reporting && (
+              {__TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
                 <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = { ...now, last: reporting.last }; }} load={report.facts}
                   snapshot={snapshot} lost={lost} onClose={(done) => {
                     if (done) drafts.current[reporting.kind] = noDraft;
