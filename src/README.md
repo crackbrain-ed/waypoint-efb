@@ -91,6 +91,12 @@ The top-layer check opens every small popover of the main places (tips, How meas
 cmd.exe /c "npm run test:ontop"
 ```
 
+The build makes the page twice: today's version in `dist`, and the tablet's version in `dist/tablet`, for the MSFS tablet's browser of 2017. It is the same source; `__TABLET__` is true in the second one. Its script is lowered to ES2015 in one file, and `tablet/filler.js` goes first and adds what that browser lacks. The tablet check opens the places of the page in Edge without those functions, against the built program. It is a stand-in, not the tablet's browser.
+
+```
+cmd.exe /c "npm run test:tablet"
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run
