@@ -104,7 +104,7 @@ public sealed partial class SessionWorker
         else
         {
             StopReading();
-            plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+            plans.Sessions?.Stop(SignInSites.Airline);
             (_proven, _refusal, _keepWords) = (false, null, false);
             Say(s, new(JumpseatAt.Working, icao));
             JumpseatAsk ask = new(icao, from, lists.Pilot);

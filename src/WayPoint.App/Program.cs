@@ -111,7 +111,7 @@ internal static class Program
                 {
                     Vatsim = services.Vatsim, Sky = services.Sky, RealWeather = services.RealWeather, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
-                    Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
+                    Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
                     VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
@@ -168,7 +168,7 @@ internal static class Program
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
                 { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
-                    Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Own = ownAircraft };
+                    Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)

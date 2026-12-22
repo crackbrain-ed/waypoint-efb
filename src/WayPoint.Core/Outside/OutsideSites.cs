@@ -49,6 +49,9 @@ public sealed class OutsideSites
         _all.Values.FirstOrDefault(s => s.Limit.Use == SiteUse.Pages && s.Limit.Hosts.Contains(address.Host))
         ?? _all.Values.FirstOrDefault(s => s.Limit.Use == SiteUse.PilotsPages);
 
+    /// <summary>The same for a page that this plugin opens: a site of its own, and never one that another plugin declared.</summary>
+    public OutsideSite? OfPage(Uri address, string plugin) => OfPage(address) is { } site && site.Plugin == plugin ? site : null;
+
     /// <summary>What no plugin may declare.</summary>
     internal static bool IsOwnKey(string key) => Own.Any(s => s.Limit.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
     internal static bool IsOwnHost(string host) => Updates.LatestFile.Allowed(new Uri("https://" + host));

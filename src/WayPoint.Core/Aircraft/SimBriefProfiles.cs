@@ -193,6 +193,35 @@ public sealed class SavedAirframesFile(string folder, Action<string> log)
     private sealed record Stored(string Pilot, List<Plans.RawAirframe>? Airframes);
 
     private string Path_ => Path.Combine(folder, FileName);
+    private readonly object _gate = new();
+    private IReadOnlyList<Plans.RawAirframe> _listed = [];
+
+    /// <summary>As SimBrief's page listed them last. In memory only, until they are saved.</summary>
+    public IReadOnlyList<Plans.RawAirframe> Listed
+    {
+        get { lock (_gate) return _listed; }
+    }
+
+    /// <summary>Told when <see cref="Listed"/> has changed.</summary>
+    public Action Changed { get; set; } = () => { };
+
+    /// <summary>What a look at the planning page listed. A page that lists none takes nothing back.</summary>
+    public void Seen(IReadOnlyList<Plans.RawAirframe> seen)
+    {
+        if (seen.Count > 0) Hold(seen);
+    }
+
+    public void Forget() => Hold([]);
+
+    private void Hold(IReadOnlyList<Plans.RawAirframe> airframes)
+    {
+        lock (_gate)
+        {
+            if (airframes.SequenceEqual(_listed)) return;
+            _listed = airframes;
+        }
+        Changed();
+    }
 
     /// <summary>Nothing for another pilot's.</summary>
     public IReadOnlyList<Plans.RawAirframe> Load(string? pilot)

@@ -17,6 +17,15 @@ public sealed class PegasusPlugin : IPlugin
             // Its logs: beside the program, else where its maker says they are.
             Reads = [new(FolderRoot.Install, ["Logs"]), new(FolderRoot.LocalData, ["vAMSYS-Pegasus", "Logs"])],
         },
+        Routes =
+        [
+            new("handle", RouteMethod.Post, "/api/setup/pegasus"),
+            new("submit", RouteMethod.Post, "/api/setup/pegasus/submit"),
+            new("leave", RouteMethod.Post, "/api/flights/{id}/pegasus/leave"),
+            new("open", RouteMethod.Post, "/api/flights/{id}/pegasus/open"),
+            new("sendReport", RouteMethod.Post, "/api/flights/{id}/report/send"),
+            new("reportSent", RouteMethod.Post, "/api/flights/{id}/report/sent"),
+        ],
         Settings =
         [
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },

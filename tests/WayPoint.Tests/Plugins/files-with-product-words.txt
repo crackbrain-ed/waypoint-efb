@@ -26,7 +26,6 @@ src/WayPoint.App/ShellUrlOpener.cs
 src/WayPoint.App/ToolProcess.cs
 src/WayPoint.App/VPilotPipe.cs
 src/WayPoint.App/VPilotPluginFolder.cs
-src/WayPoint.App/WebServer.cs
 src/WayPoint.App/WindowsPegasusWindow.cs
 src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
@@ -82,7 +81,6 @@ src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Pages/PageTitles.cs
 src/WayPoint.Core/Pages/SessionState.cs
 src/WayPoint.Core/Pages/SignInPages.cs
-src/WayPoint.Core/Pages/SiteSessions.cs
 src/WayPoint.Core/Pegasus/IPegasusWindow.cs
 src/WayPoint.Core/Pegasus/PegasusHandling.cs
 src/WayPoint.Core/Pegasus/PegasusLog.cs

@@ -28,7 +28,7 @@ public sealed partial class SessionWorker
         // An open window keeps what it said: Open SimBrief only brings it to the front.
         if (!session.WindowUp(id)) session.Making(id, new(job.Pressed ? MakingAt.Pressed : job.Presses ? MakingAt.Working : MakingAt.Yours));
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.SimBrief);
+        _plans?.Sessions?.Stop(SignInSites.Plan);
         session.HandOver.Make(job);
         return true;
     }

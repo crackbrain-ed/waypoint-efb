@@ -111,7 +111,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             Vatsim = vatsim, Sky = services.Sky, RealWeather = new HttpRealWeather(http, version, Clock), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
-            Pegasus = hands?.Pegasus ?? services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists,
+            Pegasus = hands?.Pegasus ?? services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
             Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, VPilot = new(hands?.VPilot ?? services.VPilot, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
             Closing = new(Programs, Programs, services.Detector.Executable, hands?.Pegasus ?? services.PegasusReport, Clock),
             Starting = new(Programs, Programs, Clock),

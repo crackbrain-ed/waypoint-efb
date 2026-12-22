@@ -80,14 +80,14 @@ internal sealed class Host : IAsyncDisposable
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
-                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
+                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
         _windows = windows as ManualClock;
         _looks =
         [
             ((WayPoint.Core.Plans.PlanWindow)services.HandOver).LookAsync, ((WayPoint.Core.Network.FilingWindow)services.Filing).LookAsync,
             services.Lists!.LookAsync, ((WayPoint.Core.Booking.BookingWindow)services.Booking!).LookAsync, services.Jumpseat!.LookAsync, services.AirlineEvents!.LookAsync,
-            .. Enum.GetValues<WayPoint.Core.Pages.SessionSite>().Select(site => (Func<Task>)(() => services.Sessions!.LookAsync(site))),
+            .. SessionSite.All.Select(site => (Func<Task>)(() => services.Sessions!.LookAsync(site))),
         ];
         FakeBooking = services.FakeBooking!;
         Front = (WayPoint.Core.Starting.ScriptedAppFront)services.Front!;

@@ -2,7 +2,7 @@ using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Plugins.Vamsys;
 
-public sealed class VamsysPlugin : IPlugin
+public sealed partial class VamsysPlugin : IPlugin
 {
     public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "ticket", "plum",
         "Your airline's booking page.")
@@ -16,6 +16,7 @@ public sealed class VamsysPlugin : IPlugin
             // Its own line: a booking right after a jumpseat is not held back.
             new("VamsysJumpseat", "vAMSYS", TimeSpan.FromMinutes(2), 6, 12, "pressed Jumpseat", "press") { Use = SiteUse.Presses },
         ],
+        SignIn = new("vamsys", "Sign in to vAMSYS", null, Routes, "signIn") { Hosts = ["vamsys.io"], ByPress = true },
         Settings =
         [
             new("site", SettingKind.Account, "Your airline's site address")

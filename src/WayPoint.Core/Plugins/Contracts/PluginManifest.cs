@@ -5,7 +5,7 @@ namespace WayPoint.Core.Plugins.Contracts;
 /// <summary>What only one plugin may hold: a second claim on the same name is refused.</summary>
 public enum ClaimKind
 {
-    /// <summary>A host as in an address, in lower case. Also held by declaring a site.</summary>
+    /// <summary>A host as in an address, in lower case. Also held by declaring a site or a sign-in.</summary>
     Host,
     /// <summary>A program's process name, without ".exe". Also held by declaring the program.</summary>
     Process,
@@ -15,7 +15,7 @@ public enum ClaimKind
     SessionSite,
     /// <summary>The key of a secret.</summary>
     SecretSlot,
-    /// <summary>A path of wayPoint's own server.</summary>
+    /// <summary>A path of wayPoint's own server. Also held by declaring the route.</summary>
     Route,
     /// <summary>One of the pilot's saved values. A plugin holds it by declaring a setting, never by a claim of its own.</summary>
     SavedValue,
@@ -26,6 +26,17 @@ public enum ClaimKind
 }
 
 public sealed record PluginClaim(ClaimKind Kind, string Name);
+
+public enum RouteMethod { Get, Post }
+
+/// <summary>A path of wayPoint's own server. wayPoint runs what is behind it, and puts its own guards before it: a plugin can ask for one more, never for one less.</summary>
+/// <param name="Key">What is behind it, by the name wayPoint knows it by.</param>
+/// <param name="Path">Such as /api/flights/{id}/example. One path is one route.</param>
+public sealed record PluginRoute(string Key, RouteMethod Method, string Path)
+{
+    /// <summary>For this PC only, with the line another device is told; null for every device that is signed in.</summary>
+    public string? OnThePc { get; init; }
+}
 
 /// <summary>What a plugin says of itself. The core checks it before anything of the plugin is used.</summary>
 /// <param name="Id">The id the pilot's settings hold.</param>
@@ -45,6 +56,12 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     /// <summary>For <see cref="Capability.OutsideHttp"/>, and for <see cref="Capability.PageWindow"/> where no call is made: the sites it asks or opens.</summary>
     public ImmutableList<PluginSite> Sites { get; init; } = [];
+
+    /// <summary>For <see cref="Capability.PageWindow"/>: where the pilot signs in; null when nobody does.</summary>
+    public PluginSignIn? SignIn { get; init; }
+
+    /// <summary>The paths of wayPoint's own server that are for this plugin.</summary>
+    public ImmutableList<PluginRoute> Routes { get; init; } = [];
 
     /// <summary>For <see cref="Capability.LoopbackGet"/>; null reads nothing there.</summary>
     public LoopbackAccess? Loopback { get; init; }

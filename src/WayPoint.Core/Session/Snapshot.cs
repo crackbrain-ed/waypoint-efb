@@ -82,7 +82,7 @@ public sealed record Snapshot(
 
     /// <summary>Whether the pilot is signed in to the sites; null while nothing is known.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public SessionsView? Sessions { get; init; }
+    public IReadOnlyDictionary<string, string>? Sessions { get; init; }
 
     /// <summary>Whether wayPoint came with the installer, and a newer version ready for a restart; null where no updater runs.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

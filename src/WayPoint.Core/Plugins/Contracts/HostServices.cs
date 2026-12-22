@@ -29,7 +29,23 @@ public interface IOutsideClient : IHostService
 }
 
 /// <summary><c>page.window</c>: a window of wayPoint's own for the declared hosts. It never gives a cookie or the profile folder.</summary>
-public interface IOwnPages : IHostService;
+public interface IOwnPages : IHostService
+{
+    /// <summary>Opens a page in a window that is not shown. No turn at the site, no window on this PC and an address that is not the plugin's are "can't tell".</summary>
+    /// <param name="address">On a host of one of <see cref="PluginManifest.Sites"/>.</param>
+    /// <param name="script">The name of a file of the plugin's own folder, as <see cref="PluginSignIn.Script"/> is.</param>
+    Answer<IOwnWindow> Open(string address, string script);
+}
+
+/// <summary>One window of a plugin's own. All it gives is what the plugin's script returned.</summary>
+public interface IOwnWindow
+{
+    /// <summary>What the script returned, as JSON. No page yet, a security check and a window that is gone are "can't tell".</summary>
+    /// <param name="command">JSON, handed to the script as the value <c>command</c>. It is never a part of the script.</param>
+    Task<Answer<string>> AskAsync(string command, CancellationToken ct);
+
+    void Close();
+}
 
 /// <summary><c>files.read</c>: the text of files in the folder of <see cref="ProgramAccess.Reads"/>, read only.</summary>
 public interface IRootedFiles : IHostService

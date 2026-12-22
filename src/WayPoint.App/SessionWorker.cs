@@ -36,6 +36,8 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public WayPoint.Core.Events.AirlineEventsWindow? Events { get; init; }
     /// <summary>The session checks and the sign-in window. Without it nothing is ever checked.</summary>
     public WayPoint.Core.Pages.SiteSessions? Sessions { get; init; }
+    /// <summary>The windows of the plugins, which ask here for the airline's address.</summary>
+    public WayPoint.Core.Plugins.PluginPages? OwnPages { get; init; }
     /// <summary>How long after the booking page the plan is read: vAMSYS made it within about 15 s, seen once.</summary>
     public TimeSpan BookedWait { get; init; } = TimeSpan.FromSeconds(20);
     public AircraftMemoryFile? Aircraft { get; init; }
@@ -839,11 +841,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.HandOver?.Stop();
         _plans?.Booking?.Stop();
         _plans?.Filing?.Stop();
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vatsim);
+        _plans?.Sessions?.Stop(SignInSites.Network);
         _plans?.Lists?.Stop();
         _plans?.Jumpseat?.Stop();
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.SimBrief);
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+        _plans?.Sessions?.Stop(SignInSites.Plan);
+        _plans?.Sessions?.Stop(SignInSites.Airline);
         await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);
         // The pipe closes and nothing is sent: vPilot stays as it is.
         _plans?.VPilot?.Link.Listen(false);

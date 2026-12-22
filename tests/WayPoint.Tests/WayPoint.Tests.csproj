@@ -28,6 +28,8 @@
     <ProjectReference Include="..\WayPoint.TestWindow\WayPoint.TestWindow.csproj" />
     <ProjectReference Include="..\WayPoint.WindowRounds\WayPoint.WindowRounds.csproj" />
     <Using Include="Xunit" />
+    <!-- The page script of the tests' own plugins, built in as a real one is. -->
+    <EmbeddedResource Include="Plugins\look.js" />
     <None Include="..\fixtures\*.jsonl" Link="fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\simbrief\*.json" Link="fixtures\simbrief\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\report\*.json" Link="fixtures\report\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

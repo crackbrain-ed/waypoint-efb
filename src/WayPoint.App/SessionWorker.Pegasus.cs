@@ -1,7 +1,11 @@
+using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Starting;
+using static WayPoint.App.CommandAnswers;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
@@ -197,4 +201,24 @@ public sealed partial class SessionWorker
     /// <summary>"Leave it to me", for the countdown the page showed.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> LeavePegasusAsync(string id, int round) =>
         Command((s, _) => s.LeavePegasus(id, round));
+}
+
+/// <summary>Behind the paths the tracker's plugin declares.</summary>
+internal static class TrackerRoutes
+{
+    private const string Id = "pegasus";
+
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        var worker = parts.Worker;
+        yield return new(Id, "leave", RouteMethod.Post, async (string id, HttpRequest request) =>
+            (await Body<KeepBody>(request))?.Round is { } round
+                ? Answer(await worker.LeavePegasusAsync(id, round)) : Refusal(CommandResult.PegasusOver));
+        yield return new(Id, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenPegasusAsync(id)), OpensWindow: true);
+        yield return new(Id, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
+        yield return new(Id, "reportSent", RouteMethod.Post, async (string id) => Answer(await worker.ReportSentAsync(id)));
+        if (parts.Setup is not { } setup) yield break;
+        yield return new(Id, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.PegasusAsync));
+        yield return new(Id, "submit", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.PegasusSubmitAsync));
+    }
 }
