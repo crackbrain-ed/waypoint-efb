@@ -75,12 +75,16 @@ public sealed class OwnAircraft
         return saved == SetupResult.Ok ? OwnAnswer.Ok : OwnAnswer.NotSaved;
     }
 
-    /// <summary>False when Windows could not open it.</summary>
+    /// <summary>False when Windows could not open it, or something else stands in its place.</summary>
     public bool OpenFolder()
     {
         try
         {
-            Directory.CreateDirectory(_profiles.Folder);
+            if (!_profiles.Make())
+            {
+                _log("The folder of the aircraft profiles is a link and was not opened.");
+                return false;
+            }
             _openFolder(_profiles.Folder);
             return true;
         }

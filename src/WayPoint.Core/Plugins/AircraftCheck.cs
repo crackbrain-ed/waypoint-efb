@@ -87,7 +87,8 @@ public static class AircraftCheck
         List<PluginSetting> says = reads.Count == 0 ? [] : [new("reads", SettingKind.Info, "Reads") { Words = $"{string.Join("; ", reads)}." }];
         // The sim is told what to read when it connects, and not again.
         if (p is { Own: not null, Variables.IsEmpty: false })
-            says.Add(new("counts", SettingKind.Info, "Once switched on") { Words = p.FlapNames.IsEmpty ? "it counts from the next start of the sim." : "the flap names count at once, the rest from the next start of the sim." });
+            says.Add(new("counts", SettingKind.Info, "Once switched on")
+                { Words = $"{(p.FlapNames.IsEmpty ? "it counts" : "the flap names count at once, the rest")} from the next start of the sim. No automatic step goes by it." });
         return new(p.Id, p.Name, PluginKind.Aircraft, "1.0.13", p.Contract, "plane", "slate", $"Types: {string.Join(", ", p.Match.IcaoTypes)}")
         {
             Variables = p.Variables, Profile = p,

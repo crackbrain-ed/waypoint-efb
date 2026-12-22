@@ -73,7 +73,7 @@ public sealed class OwnProfilesHostTests
                 (row["id"]!.GetValue<string>(), row["name"]!.GetValue<string>(), row["group"]!.GetValue<string>(), row["state"]!.GetValue<string>(), row["benefit"]!.GetValue<string>()));
             Assert.Equal(
                 ["Reads: flap names; parking brake from the aircraft's own switch; autopilot from the aircraft's own switch.",
-                    "Once switched on: the flap names count at once, the rest from the next start of the sim."],
+                    "Once switched on: the flap names count at once, the rest from the next start of the sim. No automatic step goes by it."],
                 row["settings"]!.AsArray().Select(s => $"{s!["label"]}: {s["words"]}"));
             Assert.Null(await Flaps(host));
             var version = host.Setup.View().Version;
@@ -178,6 +178,16 @@ public sealed class OwnProfilesHostTests
             Assert.Equal((body, HttpStatusCode.BadRequest, code), (body, status, Code(answer)));
         }
         Assert.Equal(HttpStatusCode.Conflict, (await Send(host.Http, HttpMethod.Post, Route(Id), """{"key":"use","value":true}""")).Status);
+        // Another type of body, however good its words; and a large one, of which nothing comes back.
+        var good = $$"""{"key":"use","value":true,"version":"{{version}}"}""";
+        foreach (var type in new[] { "text/plain", "application/x-www-form-urlencoded", "multipart/form-data" })
+        {
+            var (status, answer) = await Send(host.Http, HttpMethod.Post, Route(Id), good, change: r => r.Content!.Headers.ContentType = new(type));
+            Assert.Equal((type, HttpStatusCode.BadRequest, "bad-request"), (type, status, Code(answer)));
+        }
+        var large = await Send(host.Http, HttpMethod.Post, Route(Id), $$"""{"key":"{{new string('x', 1024 * 1024)}}","value":true}""");
+        Assert.Equal((HttpStatusCode.BadRequest, "unknown-setting"), (large.Status, Code(large.Body)));
+        Assert.DoesNotContain("xxxx", large.Body);
         Assert.Same(before, host.Setup.Settings);
         Assert.Empty(host.FoldersOpened);
     }
@@ -235,6 +245,23 @@ public sealed class OwnProfilesHostTests
         foreach (var words in new[] { said.ToString(), log })
             Assert.All(new[] { data.Path, data.Path.Replace("\\", "\\\\"), Path.GetFileName(data.Path), "profiles\\" }, place => Assert.DoesNotContain(place, words, StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotMatch(@"[A-Za-z]:\\", said.ToString());
+    }
+
+    /// <summary>Risk 2: what stands in the folder's place is not opened.</summary>
+    [Theory]
+    [InlineData("link")]
+    [InlineData("file")]
+    public async Task Something_else_in_the_folder_s_place_is_not_opened(string what)
+    {
+        using var data = new TempFolder();
+        using var away = new TempFolder();
+        await using var host = await Host.Start(new QuietSource(), folder: data);
+        if (what == "link") Junction(Folder(data), away.Path);
+        else File.WriteAllText(Folder(data), "");
+        var (status, answer) = await Send(host.Http, HttpMethod.Post, FolderRoute, """{"key":"open"}""");
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "folder-not-opened"), (status, Code(answer)));
+        Assert.Empty(host.FoldersOpened);
+        if (what == "link") Directory.Delete(Folder(data));
     }
 
     /// <summary>Risk 9, X39: the list of what is on is in the settings file and nowhere in the logbook's.</summary>

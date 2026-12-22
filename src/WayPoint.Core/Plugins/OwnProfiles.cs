@@ -26,6 +26,8 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
 {
     public const string FolderName = "profiles";
     public const int MostFiles = 20, LongestFileName = 64;
+    /// <summary>What is looked at of a folder that holds far more than belongs there.</summary>
+    public const int MostListed = 200;
 
     private volatile IReadOnlyList<OwnProfile> _files = [];
     private volatile IReadOnlyList<AircraftProfile> _inUse = [];
@@ -67,6 +69,9 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
     /// <summary>Whether this one can be asked of the sim beside those in use.</summary>
     public bool Fits(AircraftProfile profile) => InUse.Where(p => p.Own != profile.Own).Sum(p => p.Variables.Count) + profile.Variables.Count <= Room;
 
+    /// <summary>Makes the folder where there is none. False when what stands there is a link: nothing is opened through it.</summary>
+    public bool Make() => !IsLink(Directory.CreateDirectory(Folder));
+
     /// <summary>Reads the folder anew. It makes and changes nothing there.</summary>
     public void Read() => _files = ReadAll();
 
@@ -75,6 +80,7 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
         List<OwnProfile> read = [];
         void NotUsed(string name, string why) => read.Add(new($"yours.{read.Count + 1}", name, name, null, why));
         List<FileInfo> files;
+        bool full;
         try
         {
             var folder = new DirectoryInfo(Folder);
@@ -84,7 +90,9 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
                 NotUsed("Your profiles folder", "it is a link, which wayPoint doesn't follow");
                 return read;
             }
-            files = folder.EnumerateFiles().Where(f => f.Extension.Equals(".json", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            var listed = folder.EnumerateFileSystemInfos().Take(MostListed + 1).ToList();
+            full = listed.Count > MostListed;
+            files = listed.Take(MostListed).OfType<FileInfo>().Where(f => f.Extension.Equals(".json", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -109,7 +117,8 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
             if (why is null) read.Add(new(profile!.Id, profile.Name, file.Name, profile, null));
             else NotUsed(file.Name, why);
         }
-        if (files.Count - MostFiles is > 0 and var more)
+        if (full) NotUsed("Many more files", $"wayPoint looks at no more than {MostListed} files in the folder and reads at most {MostFiles} profiles");
+        else if (files.Count - MostFiles is > 0 and var more)
             NotUsed(more == 1 ? "1 more file" : $"{more} more files", $"wayPoint reads at most {MostFiles} profiles, the first ones by name");
         return read;
     }

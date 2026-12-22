@@ -1678,6 +1678,30 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         if (why is not null) Assert.Equal(why, _why);
     }
 
+    /// <summary>K28.4: the pilot's own file says the brake is set, and the sim does not: Complete is not pressed, as without the file.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_brake_only_the_pilots_own_file_says_is_set_allows_no_press(bool withFile)
+    {
+        using var data = new TempFolder();
+        var own = new WayPoint.Core.Plugins.OwnProfiles(data.Path, Plugins.TestPlugin.Started([]).Registry);
+        Directory.CreateDirectory(own.Folder);
+        File.WriteAllText(Path.Combine(own.Folder, "example.json"), Plugins.OwnProfilesTests.Example);
+        own.Read();
+        own.Use([new("example.json", own.Files[0].Sha256!)]);
+        if (withFile) _session.AircraftProfiles = new(own.InUse);
+        var last = Stand(0);
+        SimSample Said(SimSample s) => s with { AtcModel = "XTWN", AircraftTitle = "Example Twin", ParkingBrakeSet = null, Declared = own.Variables.ToDictionary(v => v.Key, _ => 1d) };
+        Feed(last, Said);
+        // The page shows the file's, in the place of the "off" the flight ended with.
+        Assert.Equal(withFile, _session.Snapshot(_now).Values["autopilot"].Value);
+        Assert.False(Turns(15));
+        // The sim's own 1 is what it waited for.
+        Feed(last, s => Said(s) with { ParkingBrakeSet = true });
+        Assert.True(Turns(15));
+    }
+
     [Fact]
     public void Leave_it_to_me_for_another_flight_is_refused()
     {

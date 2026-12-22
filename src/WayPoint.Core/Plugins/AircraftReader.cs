@@ -58,12 +58,17 @@ public sealed class AircraftReader(Action<string>? log)
         Say(says);
         if (sample.Declared.Keys.Any(others.Contains)) sample = sample with { Declared = sample.Declared.Where(d => !others.Contains(d.Key)).ToDictionary() };
         foreach (var (profile, _) in facts.Matched) if (profile.NoteChanges) Note(profile, sample);
-        // The sim's own 1 counts beside the aircraft's, as on every aircraft.
         var (brake, autopilot) = (One(AircraftReading.ParkingBrake), One(AircraftReading.Autopilot));
+        // No step of wayPoint's may go by a file of the pilot's: what that reads stands apart.
+        if (Pilots(AircraftReading.ParkingBrake) && brake is not null) (sample, brake) = (sample with { PilotsFile = sample.PilotsFile with { ParkingBrakeSet = brake } }, null);
+        if (Pilots(AircraftReading.Autopilot) && autopilot is not null) (sample, autopilot) = (sample with { PilotsFile = sample.PilotsFile with { AutopilotMaster = autopilot } }, null);
+        // The sim's own 1 counts beside the aircraft's, as on every aircraft.
         return brake is null && autopilot is null ? sample : sample with
         {
             ParkingBrakeSet = brake == true ? true : sample.ParkingBrakeSet ?? brake, AutopilotMaster = autopilot == true ? true : sample.AutopilotMaster ?? autopilot,
         };
+
+        bool Pilots(string name) => facts.Readings.TryGetValue(name, out var from) && from.Pilots;
 
         bool? One(string name)
         {

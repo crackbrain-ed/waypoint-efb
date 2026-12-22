@@ -839,6 +839,8 @@ An invented aircraft with everything a profile can hold:
 
 What wayPoint knows itself always comes first: your profile adds what is missing and changes nothing. Flap names count at once. What is read from the sim counts from the next time the sim connects, because the sim is told what to read only then.
 
+No automatic step of wayPoint's ever goes by your profile: presses, stages and the end of loading go by the sim's own values and wayPoint's own profiles alone. An autopilot reading shows on the page; a parking brake reading shows nowhere yet.
+
 A file wayPoint can't take is listed as **Not used**, with the reason. At most 20 files are read, the first ones by name, each up to 64 KB, with plain letters, digits, spaces and `_ . - ( )` in its name. Links and sub-folders are not followed. All profiles that are on, wayPoint's own included, may ask for 40 values together.
 
 ## Data and logs
@@ -853,7 +855,7 @@ A file wayPoint can't take is listed as **Not used**, with the reason. At most 2
 - The window's place: `window.json` beside `settings.json`. Its browser profile: the folder `app-profile` there.
 - The PIN: `pin.dat` beside `settings.json`. It is protected for your Windows account and holds a salted hash, never the PIN.
 - Your own wallpapers: the folder `wallpapers` in the data folder, two files per picture.
-- Your own aircraft profiles: the folder `profiles` in the data folder. **Reset settings** leaves the files and switches them off; **Erase everything** removes them. "Save a copy" holds them, a backup of the flights does not.
+- Your own aircraft profiles: the folder `profiles` in the data folder. **Reset settings** leaves the files and switches them off; **Erase everything** removes them. "Save a copy" holds them, but nothing behind a link there; a backup of the flights does not.
 
 ## Stop
 

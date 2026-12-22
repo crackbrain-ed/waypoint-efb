@@ -266,6 +266,25 @@ public sealed partial class PlanFlowTests
         Assert.Equal(3200, flow.Loading()!.FuelNowKg);
     }
 
+    /// <summary>K28.4: a brake the pilot's own file says was set and released ends no loading; the built-in's does.</summary>
+    [Theory]
+    [InlineData(true, 4600d)]
+    [InlineData(false, 5000d)]
+    public void The_pilots_own_file_ends_no_loading(bool own, double fuel)
+    {
+        var made = Plugins.AircraftProfileTests.Profile();
+        var profile = own ? made with { Own = "0A" } : made;
+        var reader = new WayPoint.Core.Plugins.AircraftReader(null) { Profiles = new([profile]) };
+        var flow = Picked();
+        void Feed(int t, int brake, double kg) => flow.Sample(reader.Read((AtStand with { AtcModel = "XTWN", AircraftTitle = "Example Twin", FuelKg = kg })
+            .Own("gsx.refuel", 6).Own("gsx.boarding", 6) is var s ? s with { Declared = new Dictionary<string, double>(s.Declared) { [profile.KeyOf("brake")] = brake } } : s), true, At(t));
+        flow.Sample(AtStand.Own("gsx.refuel", 5).Own("gsx.boarding", 5) with { FuelKg = 3000 }, true, At(50));
+        Feed(51, 1, 5000);
+        Feed(52, 0, 5000);
+        Feed(53, 0, 4600);
+        Assert.Equal(fuel, flow.Loading()!.FuelNowKg);
+    }
+
     [Fact]
     public void Loading_does_not_end_before_boarding_is_done()
     {

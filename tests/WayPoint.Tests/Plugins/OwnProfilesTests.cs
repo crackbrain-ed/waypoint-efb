@@ -96,14 +96,28 @@ public sealed class OwnProfilesTests : IDisposable
             .. new[] { "own", "yours", "script", "role", "sites", "settings", "actions", "capabilities", "program" }
                 .Select(field => ("it has a field wayPoint doesn't know", (Action<JsonNode>)(f => f[field] = "x"))),
             ("it was made for another wayPoint", f => f["contract"] = 99),
+            .. new[] { "L:EXAMPLE;1", "EXAMPLE_PARK_BRAKE", "K:PARKING_BRAKES", "L:EXAMPLE\nX", "" }
+                .Select(name => ("one of its variables is not valid", (Action<JsonNode>)(f => f["variables"]![0]!["name"] = name))),
+            ("it has too many entries", f => f["variables"] = new JsonArray([.. Enumerable.Range(0, 41).Select(i =>
+                (JsonNode)new JsonObject { ["key"] = $"v{i}", ["name"] = $"L:EXAMPLE_{i}", ["unit"] = "number", ["min"] = 0, ["max"] = 1 })])),
         ];
         Assert.All(wrong, w =>
         {
             Put("one.json", Changed(w.Change));
             Assert.Equal([("one.json", w.Reason)], Look());
         });
-        Put("one.json", "{");
-        Assert.Equal([("one.json", "it is not written as a profile is")], Look());
+        // A field said twice could be checked as the one and used as the other.
+        string[] broken =
+        [
+            "{", Example.Replace("\"contract\": 1,", "\"contract\": 1, \"noteChanges\": false, \"noteChanges\": true,"), Example.Replace("\"contract\": 1,", "\"contract\": 1, \"contract\": 1,"),
+            Example.Replace("\"autopilot\": {", "\"parkingBrake\": {"),
+        ];
+        Assert.All(broken, text =>
+        {
+            Assert.NotEqual(Example, text);
+            Put("one.json", text);
+            Assert.Equal([("one.json", "it is not written as a profile is")], Look());
+        });
     }
 
     /// <summary>Risk 1: the id or the name of a built-in, however it is written, and an id twice.</summary>
@@ -152,26 +166,18 @@ public sealed class OwnProfilesTests : IDisposable
 
         // A folder that leads elsewhere, in the place of the folder itself: a junction needs no rights of its own.
         Directory.Delete(_own.Folder, true);
-        using (var made = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{_own.Folder}\" \"{away.Path}\"") { CreateNoWindow = true, RedirectStandardOutput = true })!) made.WaitForExit();
+        Junction(_own.Folder, away.Path);
         Assert.True(File.Exists(Path.Combine(_own.Folder, "outside.json")));
         Assert.Equal([("Your profiles folder", "it is a link, which wayPoint doesn't follow")], Look());
         Directory.Delete(_own.Folder);
         Assert.True(File.Exists(outside));
     }
 
-    /// <summary>Risk 2: a link to a file. Windows lets only some accounts make one.</summary>
+    /// <summary>Risk 2: a link to a file, told from its mark alone, before it is opened.</summary>
     [Fact]
     public void A_link_to_a_file_is_not_followed()
     {
-        using var away = new TempFolder();
-        var outside = Path.Combine(away.Path, "outside.json");
-        File.WriteAllText(outside, Example);
-        try { File.CreateSymbolicLink(Path.Combine(_own.Folder, "link.json"), outside); }
-        catch (IOException e)
-        {
-            Console.WriteLine($"Not tested here, as this Windows account may not make a link to a file: {e.GetType().Name}");
-            return;
-        }
+        using var link = MarkedAsLink(Path.Combine(_own.Folder, "link.json"));
         Assert.Equal([("link.json", "it is a link, which wayPoint doesn't follow")], Look());
     }
 
@@ -184,6 +190,129 @@ public sealed class OwnProfilesTests : IDisposable
         Assert.Equal(21, read.Count);
         Assert.Equal(("Example 19", null), read[19]);
         Assert.Equal(("2 more files", "wayPoint reads at most 20 profiles, the first ones by name"), read[20]);
+    }
+
+    /// <summary>Risk 2: a folder that holds far more than belongs there is not listed to its end, and the list says so.</summary>
+    [Fact]
+    public void A_folder_full_of_files_is_listed_only_so_far()
+    {
+        for (var i = 0; i < OwnProfiles.MostListed; i++) Put($"p{i:000}.txt", "");
+        Assert.Empty(Look());
+        Put("z.json", Example);
+        Assert.Equal([("Many more files", "wayPoint looks at no more than 200 files in the folder and reads at most 20 profiles")], Look());
+    }
+
+    /// <summary>What "Save a copy" holds, by its names in the zip.</summary>
+    private List<string> Copied()
+    {
+        using var away = new TempFolder();
+        var zip = Path.Combine(away.Path, "copy.zip");
+        new FolderReset(_data.Path).SaveCopy(zip);
+        using var copy = System.IO.Compression.ZipFile.OpenRead(zip);
+        return copy.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>Risk 2, risk 8: what stands behind a link in the folder, or behind the folder itself, is neither copied nor erased, and one run takes all.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_link_leads_neither_the_copy_nor_the_erasing_out_of_the_folder(bool theFolderItself)
+    {
+        using var away = new TempFolder();
+        var outside = Path.Combine(away.Path, "outside.json");
+        File.WriteAllText(outside, "not wayPoint's");
+        IDisposable? link = null;
+        if (theFolderItself)
+        {
+            Directory.Delete(_own.Folder);
+            Junction(_own.Folder, away.Path);
+        }
+        else
+        {
+            Put("example.json", Example);
+            Directory.CreateDirectory(Path.Combine(_own.Folder, "sub"));
+            File.WriteAllText(Path.Combine(_own.Folder, "sub", "note.txt"), "");
+            Junction(Path.Combine(_own.Folder, "deeper"), away.Path);
+            Junction(Path.Combine(_own.Folder, "sub", "deeper"), away.Path);
+            link = MarkedAsLink(Path.Combine(_own.Folder, "link.json"));
+        }
+        Assert.Equal(theFolderItself ? [] : ["profiles/example.json", "profiles/sub/note.txt"], Copied());
+        var done = new FolderReset(_data.Path).Run(ResetKind.Everything);
+        Assert.Equal((0, "profiles"), (done.Failed.Count, Assert.Single(done.Removed)));
+        Assert.Empty(Directory.GetFileSystemEntries(_data.Path));
+        Assert.Equal("not wayPoint's", File.ReadAllText(outside));
+        link?.Dispose();
+    }
+
+    /// <summary>A folder the pilot moved to another disk is still copied whole: a copy without it, and then an erase, would lose flights.</summary>
+    [Fact]
+    public void A_link_elsewhere_in_the_data_folder_is_copied_as_ever()
+    {
+        using var away = new TempFolder();
+        File.WriteAllText(Path.Combine(away.Path, "one.jpg"), "a picture");
+        Junction(Path.Combine(_data.Path, "wallpapers"), away.Path);
+        Assert.Equal(["wallpapers/one.jpg"], Copied());
+        Directory.Delete(Path.Combine(_data.Path, "wallpapers"));
+    }
+
+    /// <summary>Any account may make this one: Windows marks a socket's name in a folder as it marks a link. It is there until the socket is closed.</summary>
+    private static IDisposable MarkedAsLink(string at)
+    {
+        var socket = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.Unix, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Unspecified);
+        socket.Bind(new System.Net.Sockets.UnixDomainSocketEndPoint(at));
+        Assert.True(File.GetAttributes(at).HasFlag(FileAttributes.ReparsePoint));
+        return socket;
+    }
+
+    /// <summary>It needs no rights of its own.</summary>
+    internal static void Junction(string at, string to)
+    {
+        using var made = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{at}\" \"{to}\"") { CreateNoWindow = true, RedirectStandardOutput = true })!;
+        made.WaitForExit();
+        Assert.True(File.GetAttributes(at).HasFlag(FileAttributes.ReparsePoint));
+    }
+
+    /// <summary>K28.4: a file that says "set" and "on" where neither is so changes what the page shows of the autopilot, and not one stage, ask or other value of a whole flight.</summary>
+    [Fact]
+    public void A_whole_flight_goes_the_same_with_a_file_that_reads_wrongly()
+    {
+        Put("example.json", Changed(f => ((JsonObject)f).Remove("flapNames")));
+        var with = With();
+        var (brake, pilot) = (_own.Variables[0].Key, _own.Variables[1].Key);
+        using var plainRig = new Rig();
+        using var ownRig = new Rig();
+        ownRig.Session.AircraftProfiles = with;
+        var shown = 0;
+        var stages = new HashSet<WayPoint.Core.Stages.FlightStage?>();
+        var n = 0;
+        foreach (var signal in Support.Example().Signals())
+        {
+            // On, off and on again, whatever the aircraft does; and nothing of the sim's own.
+            var value = n / 40 % 2 == 0 ? 1 : 0;
+            var given = signal is SimSampled s ? s with { Sample = s.Sample with { AtcModel = "XTWN", AircraftTitle = "Example Twin", ParkingBrakeSet = null, AutopilotMaster = null,
+                Declared = new Dictionary<string, double>(s.Sample.Declared) { [brake] = value, [pilot] = value } } } : signal;
+            foreach (var rig in new[] { plainRig, ownRig })
+            {
+                rig.Session.Handle(given);
+                rig.Session.Tick(given.At);
+            }
+            if (n++ % 20 != 0) continue;
+            JsonNode Said(Rig rig, out bool on)
+            {
+                var text = JsonSerializer.Serialize(rig.Session.Snapshot(given.At), WayPoint.Core.Session.Snapshot.Json);
+                var node = JsonNode.Parse(rig.Session.FlightId is { } id ? text.Replace(id, "flight") : text)!;
+                on = node["values"]!["autopilot"]!["value"]?.GetValue<bool>() == true;
+                node["values"]!.AsObject().Remove("autopilot");
+                return node;
+            }
+            var (a, b) = (Said(plainRig, out var plainOn), Said(ownRig, out var ownOn));
+            Assert.False(plainOn);
+            if (ownOn) shown++;
+            stages.Add(ownRig.Session.Snapshot(given.At).Stage.Id);
+            Assert.Equal(a.ToJsonString(), b.ToJsonString());
+        }
+        Assert.True(shown > 10);
+        Assert.Contains(WayPoint.Core.Stages.FlightStage.OnStand, stages);
     }
 
     /// <summary>Risk 4, X8: the pilot's share the room one plugin has with all that is built in.</summary>
@@ -245,8 +374,8 @@ public sealed class OwnProfilesTests : IDisposable
         var changed = With();
         Assert.NotEqual(before, _own.Variables[0].Key);
         SimSample Sample(string key) => Support.Ground() with { AtcModel = "XTWN", AircraftTitle = "Example Twin", Declared = new Dictionary<string, double> { [key] = 1 } };
-        Assert.Equal((null, true), (new AircraftReader(null) { Profiles = changed }.Read(Sample(before)).ParkingBrakeSet,
-            new AircraftReader(null) { Profiles = changed }.Read(Sample(_own.Variables[0].Key)).ParkingBrakeSet));
+        Assert.Equal((null, true), (new AircraftReader(null) { Profiles = changed }.Read(Sample(before)).PilotsFile.ParkingBrakeSet,
+            new AircraftReader(null) { Profiles = changed }.Read(Sample(_own.Variables[0].Key)).PilotsFile.ParkingBrakeSet));
     }
 
     /// <summary>K28.3, risk 1: an A320 file of the pilot's, nearer by its title, takes away and changes nothing; what is missing it adds.</summary>
@@ -265,8 +394,8 @@ public sealed class OwnProfilesTests : IDisposable
             var pilot = _own.Variables[1].Key;
             SimSample On(string key) => Support.Ground() with { AtcModel = "A320", AircraftTitle = "Example", Declared = new Dictionary<string, double> { [key] = 1 } };
             // The parking brake is read by a built-in; the autopilot by none.
-            Assert.NotEqual(true, new AircraftReader(null) { Profiles = profiles }.Read(On(brake)).ParkingBrakeSet);
-            Assert.Equal(true, new AircraftReader(null) { Profiles = profiles }.Read(On(pilot)).AutopilotMaster);
+            Assert.Equal((null, (null, null)), (new AircraftReader(null) { Profiles = profiles }.Read(On(brake)).ParkingBrakeSet, new AircraftReader(null) { Profiles = profiles }.Read(On(brake)).PilotsFile));
+            Assert.Equal((null, (null, true)), (new AircraftReader(null) { Profiles = profiles }.Read(On(pilot)).AutopilotMaster, new AircraftReader(null) { Profiles = profiles }.Read(On(pilot)).PilotsFile));
         }
         // Two of the pilot's that match equally give nothing, as two built in.
         Put("mine.json", Example);

@@ -55,6 +55,9 @@ public sealed record SimSample
 
     /// <summary>The sim's autopilot master as read, 0 as false: the session judges what a 0 means. Not stored with the track.</summary>
     public bool? AutopilotMaster { get; init; }
+
+    /// <summary>What a profile of the pilot's own reads, for the page alone: whatever decides something goes by the two above. Not stored with the track.</summary>
+    public (bool? ParkingBrakeSet, bool? AutopilotMaster) PilotsFile { get; init; }
     public bool? GearDown { get; init; }
     public double? SimRate { get; init; }
     public bool? Slew { get; init; }
