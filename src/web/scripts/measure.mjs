@@ -12,6 +12,8 @@ export function measure(phoneWidth) {
     const r = el.getBoundingClientRect();
     // Text squeezed into a column of no width still counts: its letters are drawn one per line.
     if (r.width < 1 && r.height < 1) return false;
+    // What a closed "Where do I find it?" holds has a place, and is not drawn.
+    if (el.closest('details:not([open])') && !el.closest('summary')) return false;
     for (let e = el; e; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0' || e.inert || e.getAttribute('aria-hidden') === 'true') return false;

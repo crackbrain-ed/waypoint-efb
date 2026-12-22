@@ -10,7 +10,7 @@ export const SWITCH_NOTE = 'Switching changes the airline in every vAMSYS window
  * while a switch or a reading runs nothing can be picked. Picking the active one again does nothing.
  */
 export function AirlinePicker({ id, labelId, identity, busy, pick, bare }: {
-  /** Without the note: the place that shows it says it itself. */
+  /** In a field: as wide as it, and without the note, which the field says itself. */
   bare?: boolean; id: string; labelId: string; identity: AirlineIdentity | null | undefined; busy: boolean; pick: (id: string, name: string) => void;
 }) {
   const { list, working } = airlineSays(identity);
@@ -19,7 +19,7 @@ export function AirlinePicker({ id, labelId, identity, busy, pick, bare }: {
   return (
     <>
       <Select id={id} labelId={labelId} choices={list.map((c) => ({ value: c.id, label: `${c.name} · ${c.prefix}` }))} value={current?.id ?? null}
-        placeholder="Can't tell which" disabled={working || busy}
+        placeholder="Can't tell which" fill={bare} disabled={working || busy}
         onPick={(value) => {
           const card = list.find((c) => c.id === value);
           if (card && card !== current) pick(card.id, card.name);

@@ -368,7 +368,7 @@ export const views = [
   ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
   // The page Plugins: as it opens, a row of each kind, and what needs the pilot.
   ['settings-plugins', then(plugins({ realWorld: key() }), place('Settings'), settingsPlugins)],
-  ['settings-plugins-unset', then(plugins({ simbrief: 'none', identifier: null, airline: 'none', airlineSite: null, vatsim: 'none', vatsimId: null }), place('Settings'), settingsPlugins, openRow('SimBrief'))],
+  ['settings-plugins-unset', then(plugins({ simbrief: 'none', identifier: null, proof: null, airline: 'none', airlineSite: null, vatsim: 'none', vatsimId: null }), place('Settings'), settingsPlugins, openRow('SimBrief'))],
   ['settings-plugin-vamsys', then(pluginRow('vAMSYS'), (page) => page.until(noteUnderList('.wp-conn-group .wp-flow-step__panel', 'airline-pick'), 'the note under the pick list, inside the row'))],
   ['settings-plugin-vatsim', pluginRow('VATSIM', {}, { vatsim: 'signedOut' })],
   ['settings-plugin-simbrief', pluginRow('SimBrief')],

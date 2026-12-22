@@ -14,7 +14,7 @@ export function AirlineLines({ airline, choose, switchTo, busy }: {
       {says.list && switchTo ? (
         <div className="wp-field">
           <span className="wp-field__label" id="airline-pick-l">Airline</span>
-          <div className="wp-field__row"><AirlinePicker id="airline-pick" labelId="airline-pick-l" identity={airline} busy={busy} pick={switchTo} bare /></div>
+          <AirlinePicker id="airline-pick" labelId="airline-pick-l" identity={airline} busy={busy} pick={switchTo} bare />
           <p className="wp-field__help" id="airline-pick-note">{SWITCH_NOTE}</p>
         </div>
       ) : <p className="wp-conn__quiet" id="airline-name">Airline: {airlineName(airline)}</p>}
