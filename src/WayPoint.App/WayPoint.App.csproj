@@ -20,6 +20,8 @@
   <ItemGroup>
     <!-- The wayPoint diamond: the program file, the window and the tray. -->
     <EmbeddedResource Include="wayPoint.ico" LogicalName="wayPoint.ico" />
+    <!-- Every file wayPoint may put into the sim's Community folder or take out of it. -->
+    <EmbeddedResource Include="..\..\tablet\package-files.json" LogicalName="package-files.json" />
     <!-- The diamond Windows draws at the head of each notification (WindowsToasts.Register). -->
     <None Include="..\..\design-system\brand\mark-256.png" Link="wayPoint.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
