@@ -1,0 +1,130 @@
+using System.Text.RegularExpressions;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using static WayPoint.Tests.Plugins.TestPlugin;
+
+namespace WayPoint.Tests.Plugins;
+
+/// <summary>X4: a manifest that is not in order, and what a kind may ask for.</summary>
+public sealed class ManifestTests
+{
+    private static readonly PluginManifest Good = Manifested("example");
+
+    public static TheoryData<string, PluginManifest> Wrong()
+    {
+        const string id = "its id is not valid", name = "its name is not valid", claim = "it claims something that is not valid";
+        var all = new TheoryData<string, PluginManifest>();
+        foreach (var bad in new[] { "", "a", "Example", "1example", "-example", "exa mple", "exa_mple", "exa.mple", "../example", "example\n", "exämple", new string('a', 33), null! })
+            all.Add(id, Good with { Id = bad });
+        foreach (var bad in new[] { "", " ", " Example", "Exam\nple", "Exam\u0000ple", "Exam\u202Eple", "Exam\u200Bple", "Exam\u2028ple", "Exam\uD800ple", new string('e', 41), null! })
+            all.Add(name, Good with { Name = bad });
+        all.Add("its kind is not known", Good with { Kind = (PluginKind)9 });
+        foreach (var bad in new[] { "", "1", "1.0-beta", "1.0.0\n", "v1.0", null! }) all.Add("its version is not valid", Good with { Version = bad });
+        foreach (var bad in new[] { 0, 2, -1 }) all.Add("it was made for another wayPoint", Good with { Contract = bad });
+        foreach (var bad in new[] { "", "none", "Globe", "i-globe", null! }) all.Add("its icon is not known", Good with { Icon = bad });
+        foreach (var bad in new[] { "", "red", "#fff", null! }) all.Add("its tint is not known", Good with { Tint = bad });
+        foreach (var bad in new[] { "", "Two\nlines", new string('e', 121), null! }) all.Add("its line of benefit is not valid", Good with { Benefit = bad });
+        foreach (var bad in new[] { "sim.write", "action.cancel", "action.unpause", "action.", "Sim.Read", "", null! })
+            all.Add("it asks for something wayPoint does not have", Good with { Capabilities = [bad] });
+        all.Add("it asks for something wayPoint does not have", Good with { Capabilities = null! });
+        all.Add("it asks for something twice", Good with { Capabilities = [Capability.SimRead, Capability.SimRead] });
+        foreach (var bad in new PluginClaim[]
+        {
+            new(ClaimKind.Host, "https://one.example"), new(ClaimKind.Host, "One.example"), new(ClaimKind.Host, "one.example."), new(ClaimKind.Host, "one.example:443"),
+            new(ClaimKind.Host, "one.example\n"), new(ClaimKind.Host, "127.0.0.1"), new(ClaimKind.Host, "localhost"), new(ClaimKind.Process, "example.exe"),
+            new(ClaimKind.Process, "folder\\example"), new(ClaimKind.Variable, "two words"), new(ClaimKind.SecretSlot, ""), new(ClaimKind.SessionSite, null!),
+            new(ClaimKind.Route, "api/example"), new(ClaimKind.Route, "/example"), new(ClaimKind.Route, "/api/Example"), new((ClaimKind)99, "example"), null!,
+        }) all.Add(claim, Good with { Claims = [bad] });
+        all.Add(claim, Good with { Claims = null! });
+        all.Add(claim, Good with { Claims = Enumerable.Range(0, 101).Select(i => new PluginClaim(ClaimKind.Variable, $"v{i}")).ToList() });
+        all.Add("it claims something twice", Good with { Claims = [new(ClaimKind.Process, "Example"), new(ClaimKind.Process, "example")] });
+        return all;
+    }
+
+    [Theory]
+    [MemberData(nameof(Wrong), DisableDiscoveryEnumeration = true)]
+    public void A_manifest_that_is_not_in_order_is_refused_and_wayPoint_starts_without_it(string why, PluginManifest manifest)
+    {
+        Assert.Equal(why, ManifestCheck.Refuse(manifest));
+
+        var asked = false;
+        var (registry, log) = Started([new TestPlugin(manifest, start: _ => asked = true), new TestPlugin(Manifested("beside"))]);
+        Assert.False(asked);
+        Assert.Equal(why, registry.All[0].Failed);
+        Assert.Equal("beside", Assert.Single(registry.Filling<IReadsSample>()).Plugin.Id);
+        // The line and the page get nothing as it came: an id and a name in order only.
+        Assert.Equal($"Plugin {registry.All[0].Id} is not used: {why}.", Assert.Single(log));
+        var shown = PluginCatalogue.Of(registry).Plugins[0];
+        Assert.True(ManifestCheck.IsId(shown.Id) && ManifestCheck.IsName(shown.Name), shown.ToString());
+        Assert.Equal((PluginState.Failed, null, null, null, null), (shown.State, shown.Group, shown.Icon, shown.Tint, shown.Benefit));
+    }
+
+    [Fact]
+    public void A_plugin_without_a_manifest_or_that_throws_when_made_is_left_out()
+    {
+        var log = new List<string>();
+        var registry = PluginRegistry.Start([() => new TestPlugin(null!), () => throw new InvalidOperationException(@"C:\Example\marker"), () => null!], log.Add);
+        Assert.Equal(["it has no manifest", "it failed at the start (InvalidOperationException)", "it failed at the start (NullReferenceException)"], registry.All.Select(p => p.Failed));
+        Assert.Equal(["plugin-1", "plugin-2", "plugin-3"], registry.All.Select(p => p.Id));
+        Assert.DoesNotContain(log, l => l.Contains("marker"));
+    }
+
+    [Theory]
+    [InlineData("a1")]
+    [InlineData("ab")]
+    [InlineData("camelCase")]
+    [InlineData("with-hyphen-1")]
+    [InlineData("abcdefghijklmnopqrstuvwxyzabcdef")]
+    public void Ids_of_the_right_shape_pass(string id) => Assert.Null(ManifestCheck.Refuse(Good with { Id = id }));
+
+    /// <summary>The ids the pilots' settings already hold: they go on being the plugins' ids.</summary>
+    [Fact]
+    public void Every_id_a_pilot_s_settings_hold_today_passes()
+    {
+        var ids = Enum.GetValues<Core.Setup.ToolId>().Select(Core.Setup.Tools.Id).ToList();
+        Assert.Contains(ids, i => i.Any(char.IsAsciiLetterUpper));
+        Assert.All(ids, i => Assert.True(ManifestCheck.IsId(i), i));
+    }
+
+    [Fact]
+    public void A_kind_may_ask_for_its_own_and_for_nothing_else()
+    {
+        string[] network = [Capability.OutsideHttp, Capability.PageWindow, Capability.Secret, .. Capability.Actions];
+        foreach (var kind in Enum.GetValues<PluginKind>())
+            foreach (var capability in Capability.All)
+            {
+                var may = kind == PluginKind.App || (kind == PluginKind.Network && network.Contains(capability));
+                Assert.Equal(may ? null : "it asks for something its kind may not have", ManifestCheck.Refuse(Manifested("example", kind, capability)));
+            }
+    }
+
+    [Fact]
+    public void The_group_follows_from_the_kind_alone()
+    {
+        Assert.Equal([PluginGroup.Aircraft, PluginGroup.Apps, PluginGroup.Networks], Enum.GetValues<PluginKind>().Select(PluginCatalogue.GroupOf));
+        Assert.DoesNotContain(typeof(PluginManifest).GetProperties(), p => p.Name.Contains("Group"));
+    }
+
+    [Fact]
+    public void Icons_and_tints_are_the_design_system_s()
+    {
+        var design = Path.Combine(PluginScanTests.Root(), "design-system");
+        var icons = File.ReadAllText(Path.Combine(design, "icons.js"));
+        Assert.All(ManifestCheck.Icons, i => Assert.Matches($"(?m)^\\s*\"?{i}\"?:", icons));
+        var tints = Regex.Matches(File.ReadAllText(Path.Combine(design, "tokens.css")), @"--color-tint-([a-z]+)-bg\s*:").Select(m => m.Groups[1].Value).Distinct();
+        Assert.Equal(tints.Order(), ManifestCheck.Tints.Order());
+    }
+
+    /// <summary>What a plugin was checked with is what counts, whatever it says afterwards.</summary>
+    [Fact]
+    public void A_manifest_changed_after_the_check_changes_nothing()
+    {
+        List<string> capabilities = [Capability.SimRead];
+        List<PluginClaim> claims = [new(ClaimKind.Host, "one.example")];
+        var (registry, _) = Started([new TestPlugin(Manifested("example") with { Capabilities = capabilities, Claims = claims })]);
+        capabilities.Add(Capability.WindowPress);
+        claims.Clear();
+        Assert.Equal([Capability.SimRead], registry.All[0].Manifest!.Capabilities);
+        Assert.Single(registry.All[0].Manifest!.Claims);
+    }
+}

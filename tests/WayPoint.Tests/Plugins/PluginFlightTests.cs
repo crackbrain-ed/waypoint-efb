@@ -1,0 +1,164 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Net;
+using System.Text.Json;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Sim;
+using Xunit.Abstractions;
+using static WayPoint.Tests.Plugins.TestPlugin;
+
+namespace WayPoint.Tests.Plugins;
+
+/// <summary>
+/// X19, X20 and risk 2: the example flight with plugins that are asked at each sample, on the worker's own loop, as the
+/// contracts will be once a product stands behind one.
+/// </summary>
+public sealed class PluginFlightTests(ITestOutputHelper output)
+{
+    private static readonly SourcePlan Plan = new("1", null, null, "XEXA", "XEXB", null, null, null);
+
+    private static readonly int SamplesOfTheFlight = Support.Example().Signals().OfType<SimSampled>().Count();
+
+    private static async Task<(JsonElement Debrief, int Samples)> Fly(PluginRegistry registry, Action<SimSample> onTheLoop)
+    {
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, plugins: registry);
+        var asked = new List<Task>();
+        var state = await host.Fly(source, Support.Example(), s => s.GetProperty("flight").ValueKind != JsonValueKind.Null
+            && s.GetProperty("flight").GetProperty("status").GetString() == "completed" && s.GetProperty("recorder").GetProperty("state").GetString() == "idle",
+            sent: s => asked.Add(host.Command((_, _) => { onTheLoop(s.Sample); return true; })));
+        await Task.WhenAll(asked);
+        using var debrief = await host.Http.GetAsync($"/api/flights/{state.GetProperty("flight").GetProperty("id").GetString()}/debrief");
+        Assert.Equal(HttpStatusCode.OK, debrief.StatusCode);
+        return (JsonDocument.Parse(await debrief.Content.ReadAsStringAsync()).RootElement, asked.Count);
+    }
+
+    /// <summary>One call for each member of each contract and action.</summary>
+    private static Func<SimSample, IEnumerable<(string Contract, Func<Task<string?>> Ask)>> EveryCall(PluginRegistry registry)
+    {
+        static string? Said<T>(Answer<T> answer) where T : notnull => answer.CantTell;
+        var flight = new FlightRoles(registry);
+        var id = registry.All.Single().Id;
+        flight.Choose<IFlyingNetwork>(id);
+        flight.Choose<IAirline>(id);
+        flight.Choose<IPlanSource>(id);
+        var (samples, network, airline, plans) = (registry.Filling<IReadsSample>().Single(), flight.Of<IFlyingNetwork>()!, flight.Of<IAirline>()!, flight.Of<IPlanSource>()!);
+        var actions = new PluginActions(_ => true);
+
+        (string, Func<Task<string?>>) Loop<T, TValue>(Filled<T> part, Func<T, Answer<TValue>> call) where T : class, IContract where TValue : notnull =>
+            (typeof(T).Name, () => Task.FromResult(Said(part.Ask(call))));
+        (string, Func<Task<string?>>) Long<T, TValue>(Filled<T> part, Func<T, CancellationToken, Task<Answer<TValue>>> call) where T : class, IContract where TValue : notnull =>
+            (typeof(T).Name, async () => Said(await part.AskAsync(call, default)));
+        (string, Func<Task<string?>>) Act<T>(Func<T, CancellationToken, Task<Answer<ActState>>> call) where T : class, IAct =>
+            (typeof(T).Name, async () => Said(await actions.DoAsync(flight, call, default)));
+
+        return sample =>
+        [
+            Loop(samples, p => p.Height(sample)),
+            Loop(network, p => Answer.Of(p.Facts)), Long(network, (p, ct) => p.OnlineAsync(ct)), Long(network, (p, ct) => p.MineAsync("1", ct)),
+            Long(network, (p, ct) => p.FiledAsync("1", ct)), Long(network, (p, ct) => p.StationsAsync(ct)), Loop(network, p => p.KindOf("XEXA")),
+            Long(network, (p, ct) => p.OutlinesAsync(ct)), Long(network, (p, ct) => p.AtisAsync("XEXA", ct)), Long(network, (p, ct) => p.HistoryAsync("1", ct)),
+            Long(network, (p, ct) => p.EventsAsync(ct)), Loop(network, p => p.MapLink("WPT101")),
+            Loop(airline, p => Answer.Of(p.Facts)), Long(airline, (p, ct) => p.PlaceAsync(ct)), Long(airline, (p, ct) => p.FlightsAsync("XEXA", ct)),
+            Long(airline, (p, ct) => p.AircraftAsync(new(null, "XEXA", "XEXB", [], null), ct)), Long(airline, (p, ct) => p.BookingsAsync(ct)),
+            Long(airline, (p, ct) => p.AirlinesAsync(ct)), Long(airline, (p, ct) => p.EventsAsync(ct)),
+            Loop(plans, p => Answer.Of(p.Facts)), Long(plans, (p, ct) => p.ProveAsync("example", ct)), Long(plans, (p, ct) => p.LatestAsync("example", ct)),
+            Long(plans, (p, ct) => p.TaggedAsync("example", "tag", ct)), Long(plans, (p, ct) => p.TypesAsync(ct)), Long(plans, (p, ct) => p.AirframesAsync("XTWN", ct)),
+            Act<IFilesPlans>((p, ct) => p.FileAsync(new("WPT101", "XEXA", "XEXB", null, null, null, null, null, null, null, null, null, null), ct)),
+            Act<IBooksFlights>((p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), ct)), Act<IJumpseats>((p, ct) => p.JumpseatAsync("XEXA", ct)),
+            Act<ISendsPlans>((p, ct) => p.SendAsync(new("1", "example"), ct)),
+            Act<IMakesPlans>((p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, "tag"), ct)),
+        ];
+    }
+
+    [Fact]
+    public async Task With_a_plugin_that_throws_in_every_contract_the_example_flight_runs_to_its_debrief()
+    {
+        const string marker = @"C:\Example\marker";
+        var (registry, log) = Started([Whatever.Make(Manifested("throws", PluginKind.App, [.. Capability.Actions]), _ => throw new InvalidOperationException(marker))],
+            new() { SimLoop = TimeSpan.FromSeconds(30) });
+        var calls = EveryCall(registry);
+        // No contract and no member is left out of this test.
+        var parts = typeof(IPlugin).Assembly.GetTypes().Append(typeof(IReadsSample))
+            .Where(t => t.IsInterface && (t.IsAssignableTo(typeof(IContract)) || t.IsAssignableTo(typeof(IAct))) && t.GetMethods().Length > 0).ToList();
+        Assert.Equal(parts.Select(t => (t.Name, t.GetMethods().Length)).Order(), calls(Support.Ground()).GroupBy(c => c.Contract).Select(g => (g.Key, g.Count())).Order());
+
+        var answers = new ConcurrentBag<Task<string?>>();
+        var (debrief, samples) = await Fly(registry, sample => { foreach (var (_, ask) in calls(sample)) answers.Add(ask()); });
+
+        Assert.Equal(JsonValueKind.Object, debrief.ValueKind);
+        Assert.True(samples >= SamplesOfTheFlight, $"{samples} samples");
+        var said = await Task.WhenAll(answers);
+        // Not one value came of it, and each answer has its reason.
+        Assert.All(said, s => Assert.StartsWith("Example throws ", s));
+        Assert.All(parts, p => Assert.True(registry.All[0].Counts[p.Name].Off, p.Name));
+        // For each contract the failure once, by its kind, and that it is off now.
+        Assert.Equal(parts.SelectMany(p => new[]
+        {
+            $"Plugin throws: {p.Name} failed (InvalidOperationException).",
+            $"Plugin throws: {p.Name} is off until wayPoint restarts, after 3 failures in a row (InvalidOperationException).",
+        }).Order(), log.Order());
+    }
+
+    [Fact]
+    public async Task A_plugin_that_never_returns_holds_the_sim_loop_for_one_call_of_the_whole_flight()
+    {
+        using var never = new ManualResetEventSlim();
+        var plugin = new TestPlugin(Manifested("hangs"), _ => { never.Wait(); return Answer.Of(1.0); });
+        // The program's own limits.
+        var (registry, log) = Started([plugin]);
+        var part = registry.Filling<IReadsSample>().Single();
+        var known = 0;
+        var (_, samples) = await Fly(registry, sample => known += part.Ask(p => p.Height(sample)).Known ? 1 : 0);
+        var count = part.Plugin.Counts["IReadsSample"];
+        never.Set();
+
+        // Every sample was taken. The plugin was called once, given up at the limit, and twice more not waited for: then it was off.
+        Assert.True(samples >= SamplesOfTheFlight, $"{samples} samples");
+        Assert.Equal((0, 1, 1L, 3L, true), (known, plugin.Asked, count.Calls, count.Failures, count.Off));
+        Assert.True(count.Longest >= TimeSpan.FromMilliseconds(49), count.Longest.ToString());
+        Assert.Equal(["Plugin hangs: IReadsSample failed (no answer in time).", "Plugin hangs: IReadsSample failed (still busy).",
+            "Plugin hangs: IReadsSample is off until wayPoint restarts, after 3 failures in a row (still busy)."], log);
+        Assert.Contains("stopped answering", PluginCatalogue.Of(registry).Plugins[0].Reason);
+    }
+
+    /// <summary>
+    /// One replay, not two: what ten plugins add is timed by itself after each sample's own work, so no small difference of two
+    /// long times is looked for. The middle one of those times stands for each, so a moment in which the PC was busy
+    /// elsewhere does not count; and a busy PC gets further rounds, of which one has to do.
+    /// </summary>
+    [Fact]
+    public void Ten_plugins_that_do_nothing_add_less_than_a_twentieth_to_the_replay()
+    {
+        var plugins = Enumerable.Range(0, 10).Select(i => new TestPlugin(Manifested($"idle{i}"))).ToList();
+        var (registry, _) = Started(plugins, new() { SimLoop = TimeSpan.FromSeconds(30) });
+        var parts = registry.Filling<IReadsSample>();
+        var signals = Support.Example().Signals().ToList();
+        List<double> shares = [];
+        while (shares.Count < 8 && shares.All(s => s > 0.05))
+        {
+            using var rig = new Rig();
+            var work = TimeSpan.Zero;
+            List<TimeSpan> added = [];
+            foreach (var signal in signals)
+            {
+                var began = Stopwatch.GetTimestamp();
+                rig.Session.Handle(signal);
+                JsonSerializer.SerializeToUtf8Bytes(rig.Session.Snapshot(signal.At), Core.Session.Snapshot.Json);
+                work += Stopwatch.GetElapsedTime(began);
+                if (signal is not SimSampled { Sample: var sample }) continue;
+                began = Stopwatch.GetTimestamp();
+                foreach (var part in parts) part.Ask(p => p.Height(sample));
+                added.Add(Stopwatch.GetElapsedTime(began));
+            }
+            added.Sort();
+            shares.Add(added[added.Count / 2] * added.Count / work);
+        }
+        output.WriteLine($"added in each round: {string.Join(", ", shares.Select(s => s.ToString("P1")))}");
+        Assert.True(shares[^1] <= 0.05, $"Ten idle plugins added {string.Join(", ", shares.Select(s => s.ToString("P1")))} to the replay.");
+        // Counted, not timed: each was called once for a sample, and nothing was given up.
+        Assert.All(plugins, p => Assert.Equal(SamplesOfTheFlight * shares.Count, p.Asked));
+        Assert.All(registry.All, p => Assert.Equal(0, p.Counts["IReadsSample"].Failures));
+    }
+}
