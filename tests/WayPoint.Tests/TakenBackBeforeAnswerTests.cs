@@ -54,12 +54,14 @@ public sealed class TakenBackBeforeAnswerTests
         }
     }
 
-    /// <summary>The scripted Pegasus; every press waits at the gate before it is made.</summary>
+    /// <summary>The scripted Pegasus; a press waits at the gate before it is made.</summary>
     private sealed class HeldPress(IPegasusWindow inner) : IPegasusWindow
     {
         public TaskCompletionSource<CancellationToken> Began { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Gate { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource<PressResult> Over { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>The only press that waits; null for the first of all.</summary>
+        public PegasusControl? Only { get; set; }
         /// <summary>Taking the press back fails.</summary>
         public bool CancelThrows { get; set; }
 
@@ -68,6 +70,7 @@ public sealed class TakenBackBeforeAnswerTests
         public async Task<PressAnswer> PressAsync(
             PegasusControl control, PegasusLook seen, string? executable, PegasusFlight? flight, Func<bool> may, CancellationToken ct)
         {
+            if (Only is { } only && control != only) return await inner.PressAsync(control, seen, executable, flight, may, ct);
             if (CancelThrows) ct.Register(() => throw new InvalidOperationException("the take-back failed"));
             Began.TrySetResult(ct);
             await Gate.Task;
@@ -77,7 +80,7 @@ public sealed class TakenBackBeforeAnswerTests
         }
     }
 
-    /// <summary>A flight in Prepare whose first press in Pegasus is decided and not made yet.</summary>
+    /// <summary>A flight with a press in Pegasus that is decided and not made yet: the first one, in Prepare, or Submit on stand.</summary>
     private sealed class PressOut : IAsyncDisposable
     {
         public PumpedSource Source { get; } = VamsysRunTests.AtTheStart();
@@ -96,14 +99,16 @@ public sealed class TakenBackBeforeAnswerTests
             Window = new(Script);
         }
 
-        public static async Task<PressOut> Start(bool cancelThrows = false)
+        public static async Task<PressOut> Start(bool cancelThrows = false, bool submit = false)
         {
             var run = new PressOut();
             run.Window.CancelThrows = cancelThrows;
+            if (submit) run.Window.Only = PegasusControl.Submit;
             run.Host = await Host.Start(run.Source, pegasus: run.Script, tee: run.Loop.Logged, watch: new FixedProgramWatch(),
                 handling: new(run.Window, new FixedProgramDetector().Executable, PegasusNames.Shipped, run.Source.Hand));
             await VamsysRunTests.SetUp(run.Host);
             await run.Host.Setup("pegasus", new { on = true });
+            if (submit) await run.Host.Setup("pegasus/submit", new { on = true });
             run.Host.Page();
             var began = run.Window.Began.Task;
             var flown = await VamsysRunTests.Fly(run.Host, run.Source, "vamsysVatsim", (_, seconds) => began.IsCompleted || seconds > 3000, async () =>
@@ -178,19 +183,25 @@ public sealed class TakenBackBeforeAnswerTests
     [Theory]
     [InlineData("pegasus")]
     [InlineData("tools")]
+    [InlineData("pegasus/submit")]
     public async Task A_press_is_taken_back_before_the_setting_that_ends_it_answers(string step)
     {
-        await using var run = await PressOut.Start();
+        await using var run = await PressOut.Start(submit: step == "pegasus/submit");
+        var before = run.Script.Presses.ToList();
         var version = (await run.Host.Http.GetFromJsonAsync<JsonElement>("/api/setup")).GetProperty("version").GetString();
         using var go = new ManualResetEventSlim();
         var busy = run.Host.Command((_, _) => go.Wait(Limit));
-        var saved = run.Host.Ok($"/api/setup/{step}", step == "pegasus" ? new { on = false, version } : new { ticked = new[] { "msfs2024", "vpilot" }, version });
-        // An answer now would be one before the worker knows of the change.
-        if (await Task.WhenAny(saved, Task.Delay(TimeSpan.FromSeconds(2))) != saved) go.Set();
-        await saved;
-        Assert.Equal(PressResult.NotPressed, await run.GoOn());
-        Assert.Empty(run.Script.Presses);
-        go.Set();
+        var saved = run.Host.Ok($"/api/setup/{step}", step == "tools" ? new { ticked = new[] { "msfs2024", "vpilot" }, version } : new { on = false, version });
+        try
+        {
+            // An answer now would be one before the worker knows of the change.
+            if (await Task.WhenAny(saved, Task.Delay(TimeSpan.FromSeconds(2))) != saved) go.Set();
+            await saved;
+            Assert.Equal(PressResult.NotPressed, await run.GoOn());
+            Assert.Equal(before, run.Script.Presses);
+        }
+        // Also when a check fails, or the worker could not stop and that would be the failure told.
+        finally { go.Set(); }
         await busy;
     }
 
