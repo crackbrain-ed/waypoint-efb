@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
@@ -42,7 +41,7 @@ public sealed class StageSnapshotTests
             // The first run is done, so the older states land on their own pages.
             (_noStore, _setup) = (noStore, setup ?? (() => Plans.Off with { Stored = true, StartTools = true }));
             _folder = new TempFolder();
-            _store = FlightStore.Open(_folder.Db);
+            _store = QuickStore.Open(_folder.Db);
             foreach (var flight in held)
             {
                 _store.Save(new FlightBatch(flight, [], flight.Stages, []));
@@ -132,7 +131,7 @@ public sealed class StageSnapshotTests
         {
             Session.Shutdown(_now);
             _store.Dispose();
-            _store = FlightStore.Open(_folder.Db);
+            _store = QuickStore.Open(_folder.Db);
             Session = Open();
             return this;
         }
@@ -847,7 +846,7 @@ public sealed class StageSnapshotTests
         // The example logbook as `--logbook` writes it; "four" is its first four flights.
         using var folder = new TempFolder();
         var fixtures = Path.Combine(AppContext.BaseDirectory, "fixtures");
-        using var store = FlightStore.Open(folder.Db);
+        using var store = QuickStore.Open(folder.Db);
         if (set is not null)
         {
             Directory.CreateDirectory(Path.Combine(folder.Path, "logbook"));
@@ -1053,6 +1052,5 @@ public sealed class StageSnapshotTests
             $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
     }
 
-    private static string Source(string folder, [CallerFilePath] string here = "") =>
-        Path.Combine(Path.GetDirectoryName(here)!, "..", "fixtures", folder);
+    private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
 }

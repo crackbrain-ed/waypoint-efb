@@ -125,11 +125,12 @@ internal sealed class Rig : IDisposable
     private readonly TempFolder _folder;
     private readonly bool _ownsFolder;
 
-    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null)
+    /// <param name="quick">For a whole flight whose file is not what the test is about: see <see cref="QuickStore"/>.</param>
+    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null, bool quick = false)
     {
         _ownsFolder = folder is null;
         _folder = folder ?? new TempFolder();
-        Store = FlightStore.Open(_folder.Db);
+        Store = quick ? QuickStore.Open(_folder.Db) : FlightStore.Open(_folder.Db);
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
         Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup) { Directory = directory };
