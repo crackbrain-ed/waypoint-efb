@@ -9,7 +9,7 @@ import { PopupsContext, usePopups } from '../usePopups.ts';
 import { isAirline, leftOpenReason, scenarioName, shortDate, type BannerText, type ScenarioId } from '../viewModel.ts';
 import { NextBar } from './ActionBar.tsx';
 import { AddApp, type AppCalls } from './AddApp.tsx';
-import { AppControls, appStates, BookingControls, ConnectControls, ticksOf, ToolControls, WinctrlNote } from './AppControls.tsx';
+import { AppControls, appStates, BookingControls, ConnectControls, ForgetApp, ticksOf, ToolControls, WinctrlNote } from './AppControls.tsx';
 import { Banner } from './Banner.tsx';
 import { useSetup, type SetupCalls } from './FirstRun.tsx';
 import { StartHeader } from './Header.tsx';
@@ -109,8 +109,18 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
     backTo.current = [moveId(id, up), moveId(id, !up)];
     return post('flows/move', { scenario, id, up });
   };
+  // The app being forgotten: what was typed in its options and not saved yet is not sent after it.
+  const forgetting = useRef<string | null>(null);
   /** A press on an open line's own controls. */
   const changeApp = (...what: SetupPost) => {
+    if (what[0] === 'apps/app' && what[1].id === forgetting.current) return;
+    if (what[0] === 'apps/app' && what[1].forget) {
+      const { id } = what[1];
+      forgetting.current = id;
+      backTo.current = [`change-${id}`, 'flow-title'];
+      void post(...what).finally(() => { forgetting.current = null; });
+      return;
+    }
     if (what[0] === 'apps/app' && what[1].on === false) backTo.current = [`change-${what[1].id}`, 'flow-title'];
     else if (what[0] === 'apps/app' && what[1].moment) backTo.current = [`moment-${what[1].id}`];
     void post(...what);
@@ -281,6 +291,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                               disabled={busy} onClick={() => changeApp('apps/app', { id: line.id, on: false })}>Take off every flow</button>
                           </div>
                         )}
+                        {takesOff && <ForgetApp app={details.app!} busy={busy} post={changeApp} />}
                       </div>
                     )}
                   </li>

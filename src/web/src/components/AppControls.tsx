@@ -82,6 +82,33 @@ function StartOptions({ app, busy, post }: { app: AppRow; busy: boolean; post: (
   );
 }
 
+/** Forgetting an app the pilot added. It is asked once, in the line itself, and only "Forget it" sends anything. */
+export function ForgetApp({ app, busy, post }: { app: AppRow; busy: boolean; post: (...sent: SetupPost) => void }) {
+  // Null until the first press: the line opens with the focus where it was.
+  const [asks, setAsks] = useState<boolean | null>(null);
+  const press = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (asks !== null) (asks ? keep : press).current?.focus(); }, [asks]);
+  if (!asks) {
+    return (
+      <div className="wp-flow-step__about">
+        <p id={`forgets-${app.id}`}>wayPoint forgets its options and the file you approved. It asks first.</p>
+        <button type="button" ref={press} className="wp-button wp-button--ghost wp-button--sm" aria-label={`Forget this app: ${app.name}`} aria-describedby={`forgets-${app.id}`}
+          disabled={busy} onClick={() => setAsks(true)}>Forget this app</button>
+      </div>
+    );
+  }
+  return (
+    <div className="wp-flow-step__about" role="group" aria-labelledby={`forget-${app.id}`} onKeyDown={(e) => { if (e.key === 'Escape') setAsks(false); }}>
+      <p id={`forget-${app.id}`}>
+        Forget {app.name}? wayPoint forgets its start options, where its file is and the file you approved, on this PC. The app itself is not removed or closed. Flights you have flown keep its name, and a copy you saved earlier with Reset still holds its options.
+      </p>
+      <button type="button" ref={keep} className="wp-button wp-button--ghost wp-button--sm" onClick={() => setAsks(false)}>Keep it</button>
+      <button type="button" className="wp-button wp-button--sm" disabled={busy} onClick={() => { setAsks(false); post('apps/app', { id: app.id, forget: true }); }}>Forget it</button>
+    </div>
+  );
+}
+
 /** SimAppPro and SimAppPro2, both switched on; one added by hand before wayPoint knew it goes by its name. */
 const bothWinctrl = (apps: AppRow[]) => [['simapppro', 'SimAppPro'], ['simapppro2', 'SimAppPro2']]
   .every(([id, name]) => apps.some((a) => a.on && (a.id === id || a.name === name)));

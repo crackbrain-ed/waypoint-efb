@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using WayPoint.Core.Apps;
 
 namespace WayPoint.Core.Setup;
 
@@ -9,10 +11,13 @@ public interface ISettingsStore
     SetupSettings? Load();
     /// <summary>False when it could not be written; nothing was changed then.</summary>
     bool Save(SetupSettings settings);
+    /// <summary>Saves settings these apps were taken out of, and leaves nothing of them in the store's other files either.</summary>
+    /// <returns>False when that could not be done; the settings are then as they were.</returns>
+    bool SaveWithout(SetupSettings settings, IReadOnlyList<PilotApp> forgotten) => Save(settings);
 }
 
 /// <summary>settings.json in the data folder, replaced whole.</summary>
-public sealed class JsonSettingsStore(string folder, Action<string> log) : ISettingsStore
+public sealed partial class JsonSettingsStore(string folder, Action<string> log) : ISettingsStore
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -21,6 +26,9 @@ public sealed class JsonSettingsStore(string folder, Action<string> log) : ISett
     };
 
     private string File_ => Path.Combine(folder, "settings.json");
+
+    /// <summary>The file set aside as unreadable. Nothing reads it again but <see cref="SaveWithout"/>.</summary>
+    private string Aside => Path.Combine(folder, "settings.unreadable.json");
 
     public SetupSettings? Load()
     {
@@ -60,7 +68,7 @@ public sealed class JsonSettingsStore(string folder, Action<string> log) : ISett
     private void SetAside(string why)
     {
         log($"The settings file is unreadable ({why}); it was renamed and setup starts over.");
-        try { File.Move(File_, Path.Combine(folder, "settings.unreadable.json"), true); }
+        try { File.Move(File_, Aside, true); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             log($"The settings file can't be renamed: {e.GetType().Name}");
@@ -83,4 +91,39 @@ public sealed class JsonSettingsStore(string folder, Action<string> log) : ISett
             return false;
         }
     }
+
+    public bool SaveWithout(SetupSettings settings, IReadOnlyList<PilotApp> forgotten)
+    {
+        // First: a file that can't be looked at or deleted refuses the whole, and nothing is forgotten by half.
+        try
+        {
+            if (forgotten.Any(new Text(File.ReadAllText(Aside)).Holds)) File.Delete(Aside);
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log($"The settings file set aside can't be looked at or deleted: {e.GetType().Name}");
+            return false;
+        }
+        return Save(settings);
+    }
+
+    /// <summary>A file that is no JSON any more, as it stands and with its escapes read.</summary>
+    private sealed class Text(string raw)
+    {
+        private readonly string[] _read =
+        [
+            Slashes(raw),
+            Slashes(Escape().Replace(raw, m => m.Groups[1].Success ? ((char)Convert.ToUInt16(m.Groups[1].Value, 16)).ToString() : m.Groups[2].Value)),
+        ];
+
+        private static string Slashes(string text) => text.Replace('/', '\\');
+
+        /// <summary>The app's path, hash or start options are in it. Options there are none of are in no file.</summary>
+        public bool Holds(PilotApp app) => new[] { app.Path, app.Sha256, app.Options }
+            .Any(value => value is { Length: > 0 } && _read.Any(t => t.Contains(Slashes(value), StringComparison.OrdinalIgnoreCase)));
+    }
+
+    [GeneratedRegex(@"\\(?:u([0-9a-fA-F]{4})|(.))", RegexOptions.Singleline)]
+    private static partial Regex Escape();
 }

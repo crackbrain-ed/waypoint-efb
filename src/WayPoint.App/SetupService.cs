@@ -295,7 +295,8 @@ public sealed class SetupService
     /// <summary>The core's own write is made from the current settings, so no version is asked of it.</summary>
     private Task<SetupResult> FromCore(Func<SetupSettings, SetupSettings> change) => Write(change, _ => true);
 
-    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed)
+    /// <param name="save">How the store keeps them; as ever without one.</param>
+    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed, Func<SetupSettings, bool>? save = null)
     {
         await _writing.WaitAsync();
         var refused = false;
@@ -305,7 +306,7 @@ public sealed class SetupService
             refused = !allowed(_held.Version);
             if (refused) return SetupResult.SetupChanged;
             var next = change(_held.Settings);
-            if (!_store.Save(next)) return SetupResult.Unavailable;
+            if (!(save ?? _store.Save)(next)) return SetupResult.Unavailable;
             // One that is only no longer found has no tick in the new list, and was not taken away.
             var taken = Tools.Programs.Where(t => _held.Settings.Tools.GetValueOrDefault(Tools.Id(t)) && next.Tools.TryGetValue(Tools.Id(t), out var on) && !on).ToList();
             if (taken.Count > 0) TicksTaken(taken);
@@ -326,6 +327,17 @@ public sealed class SetupService
 
     /// <summary>A page's change to the pilot's apps or to the start order, with the same version check as any other.</summary>
     internal Task<SetupResult> AppsAsync(Func<SetupSettings, SetupSettings> change, string? shown) => FromPage(shown, change);
+
+    /// <summary>An app's entry and its place in the start order go, from every file the store keeps. The other lists hold wayPoint's own programs alone.</summary>
+    internal Task<SetupResult> ForgetAppAsync(string id, string? shown)
+    {
+        List<WayPoint.Core.Apps.PilotApp> gone = [];
+        return Write(s =>
+        {
+            gone = (s.Apps ?? []).Where(a => a.Id == id).ToList();
+            return s with { Apps = (s.Apps ?? []).Where(a => a.Id != id).ToList(), StartOrder = s.StartOrder?.Where(k => k != id).ToList() };
+        }, held => shown == held, next => _store.SaveWithout(next, gone));
+    }
 
     /// <summary>The pilot approved another file of an app: its path and hash are kept.</summary>
     internal Task<SetupResult> ApproveAppAsync(string id, string path, string sha256) =>

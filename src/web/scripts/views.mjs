@@ -352,6 +352,7 @@ export const views = [
   ['flows-vpilot-older', then(plugins({ vPilot: { on: true, state: 'waits', older: true } }), place('Flows'), openLine('vPilot'))],
   // With apps of the pilot's: the lines, one open on its controls, the foot, and what "Add an app" found.
   ['flows-row', then(withApps, place('Flows'), openLine('Example Tool'))],
+  ['flows-row-forget', then(withApps, place('Flows'), openLine('Example Tool'), tab('Forget this app'))],
   ['flows-row-left', then(fed('start-recent.json', 'main h1', both(flyAs('vamsysVatsim'), (s) => ({ ...s, closing: fixture('snapshots/closing-left-open.json').closing })), { '/api/setup': fixture('setup/apps.json') }),
     place('Flows'), openLine('Active Sky'))],
   ['flows-row-device', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': onDevice(fixture('setup/apps.json')) }), place('Flows'), openLine('Example Tool', 'Details'))],

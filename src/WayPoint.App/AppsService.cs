@@ -245,6 +245,24 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         }, shown));
     }
 
+    /// <summary>
+    /// Everything wayPoint keeps of an app the pilot added goes: its entry, its place in the order and what is remembered of its
+    /// file here. The app itself is not touched, and nothing is started or closed by it.
+    /// </summary>
+    public async Task<AppResult> ForgetAsync(string id, string? shown)
+    {
+        if (Tools.Parse(id) is { } own && Tools.Programs.Contains(own)) return AppResult.OwnRules;
+        if (_known.Find(id) is not null || Stored.FirstOrDefault(a => a.Id == id) is not { } app) return AppResult.UnknownApp;
+        var result = Told(await setup.ForgetAppAsync(id, shown));
+        if (result != AppResult.Ok) return result;
+        // Found again or picked again, it is a new app.
+        if (_scan is { } scan) _scan = scan with { Found = scan.Found.Where(f => !SamePath(f.Path, app.Path)).ToList() };
+        _listed = _listed.Where(a => !SamePath(a.Value.Path, app.Path)).ToDictionary(a => a.Key, a => a.Value);
+        if (_browsed is { } browsed && SamePath(browsed.Path, app.Path)) _browsed = null;
+        log?.Invoke("An app you added was forgotten.");
+        return result;
+    }
+
     /// <summary>What is kept with the app: whether it starts with wayPoint or with a flight.</summary>
     private static AppMoment KeptMoment(AppMoment moment) => moment == AppMoment.WithWayPoint ? moment : AppMoment.OnStart;
 
