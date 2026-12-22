@@ -10,10 +10,12 @@ public abstract record Verdict
     public sealed record NotTonights(TimeSpan Age) : Verdict;
     /// <summary>On an airline flight: the plan does not carry the airline's tag, so it is not the airline's.</summary>
     public sealed record NoAirlineTag : Verdict;
+    /// <summary>On an airline flight whose airline's plugin was not taken: nobody can tell whether the plan is the booking's.</summary>
+    public sealed record Unsure : Verdict;
     /// <summary>The plan of a cancelled flight, or on an airline flight one that could be.</summary>
     public sealed record Cancelled : Verdict;
 
-    public string Word => this switch { Tonights => "tonights", Differs => "differs", NoAirlineTag => "notAirline", Cancelled => "cancelled", _ => "notTonights" };
+    public string Word => this switch { Tonights => "tonights", Differs => "differs", NoAirlineTag => "notAirline", Unsure => "cantTell", Cancelled => "cancelled", _ => "notTonights" };
 }
 
 /// <summary>Tonight's plan: made after Start or carrying this flight's static_id, with the typed airports. Of a planner that keeps no tag, <see cref="PlanMatch"/> found it first.</summary>
@@ -39,13 +41,15 @@ public static class TonightsPlan
     /// counts even when it was a cancelled flight's: choosing it again says so.</param>
     /// <param name="tag">On an airline flight: what the tag of its plans begins with. Null when they are not known by one, because the pilot
     /// makes them, they are matched by their values, or the planner keeps no tag.</param>
+    /// <param name="unsure">Nothing says how the airline's plans are known: none counts but the one the pilot chose.</param>
     public static Verdict Judge(PlanSummary plan, StartInfo start, string staticId, IReadOnlyList<CancelledFlight> cancelled,
-        string? accepted = null, string? tag = null)
+        string? accepted = null, string? tag = null, bool unsure = false)
     {
         var airline = Setup.Tools.Airline(start.Scenario);
         if (airline && tag is not null && !IsAirlinePlan(plan, tag)) return new Verdict.NoAirlineTag();
         var chosen = plan.RequestId == accepted;
         if (!(chosen && !airline) && OfCancelled(plan, airline, cancelled)) return new Verdict.Cancelled();
+        if (unsure && !chosen) return new Verdict.Unsure();
         var own = chosen || (!airline && plan.StaticId == staticId);
         if (plan.MadeAt <= start.At && !own) return new Verdict.NotTonights(start.At - plan.MadeAt);
         // The flight is picked at the airline: until its plan is there, no airport is known that it could differ from.

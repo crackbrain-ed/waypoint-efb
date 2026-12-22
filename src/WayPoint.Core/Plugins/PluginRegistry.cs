@@ -111,8 +111,11 @@ public sealed class PluginRegistry
 
     private readonly Dictionary<PluginEntry, AirlineFacts> _airlines = [];
 
-    /// <summary>What an airline said of itself at the start; null when it said nothing, or is not in use.</summary>
-    public AirlineFacts? AirlineFactsOf(PluginEntry airline) => airline.Failed is null ? _airlines.GetValueOrDefault(airline) : null;
+    /// <summary>
+    /// What an airline said of itself before it was started; null when it said nothing that is in order. It counts also once the plugin
+    /// has failed: how the plans of its bookings are known does not change with that.
+    /// </summary>
+    public AirlineFacts? AirlineFactsOf(PluginEntry airline) => _airlines.GetValueOrDefault(airline);
 
     /// <param name="builtIn">Makes each plugin. One that throws is left out.</param>
     /// <param name="services">The host service of this type, for this plugin alone; null when wayPoint has none.</param>
@@ -137,6 +140,7 @@ public sealed class PluginRegistry
             registry._all.Add(entry);
             if (refused is null)
             {
+                if (plugin is IAirline airline && Said(() => airline.Facts, bounds.Elsewhere) is { } own && ManifestCheck.IsAirlineFacts(own)) registry._airlines[entry] = own;
                 var host = new Host(entry, services);
                 refused = InTime(() => plugin!.Start(host), bounds.Elsewhere);
             }
@@ -153,10 +157,9 @@ public sealed class PluginRegistry
         List<(PluginEntry Plugin, NetworkClientFacts Facts)> clients = [];
         foreach (var entry in _all.Where(p => p.Failed is null))
         {
-            if (entry.Plugin is IFlyingNetwork network && Said(() => network.Facts) is { Clients: not null } facts) _networks[entry] = facts;
-            if (entry.Plugin is INetworkClient client && Said(() => client.Facts) is { } served) clients.Add((entry, served));
-            if (entry.Plugin is IPlanSource planner && Said(() => planner.Facts) is { Types: { Count: <= PlanLimits.MostTypes } } said) _planners[entry] = said;
-            if (entry.Plugin is IAirline airline && Said(() => airline.Facts) is { } own && ManifestCheck.IsAirlineFacts(own)) _airlines[entry] = own;
+            if (entry.Plugin is IFlyingNetwork network && Said(() => network.Facts, limit) is { Clients: not null } facts) _networks[entry] = facts;
+            if (entry.Plugin is INetworkClient client && Said(() => client.Facts, limit) is { } served) clients.Add((entry, served));
+            if (entry.Plugin is IPlanSource planner && Said(() => planner.Facts, limit) is { Types: { Count: <= PlanLimits.MostTypes } } said) _planners[entry] = said;
         }
         List<NetworkPair> pairs = [];
         foreach (var (network, facts) in _networks)
@@ -167,12 +170,12 @@ public sealed class PluginRegistry
                 else if (names || named) log($"Plugin {client.Id} is not used with {network.Id}: only one of the two names the other.");
             }
         Pairs = pairs;
+    }
 
-        T? Said<T>(Func<T> ask) where T : class
-        {
-            T? said = null;
-            return InTime(() => said = ask(), limit) is null ? said : null;
-        }
+    private static T? Said<T>(Func<T> ask, TimeSpan limit) where T : class
+    {
+        T? said = null;
+        return InTime(() => said = ask(), limit) is null ? said : null;
     }
 
     /// <summary>The manifest is read once and can't change, so what was checked is what counts from then on.</summary>
