@@ -1,10 +1,10 @@
 // Every place of the page and how to get there, with the program that shows it: shared by the responsive check and the
 // check for stacked panels.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { someApproaches } from '../src/testing/approaches.ts';
 import { ended, gone, sleep } from './edge.mjs';
@@ -18,6 +18,22 @@ const freePort = () => new Promise((ok) => {
   s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
 });
 
+const DRAWN = ['tokens.css', 'components.css', 'icons.js', 'skylines.js', 'wallpapers', 'fonts'].map((f) => `design-system/${f}`);
+/** The newest of the files a build is made of. The scripts of this folder and the tests are none of them. */
+const newest = (...parts) => parts.flatMap((folder) => statSync(join(root, folder)).isFile() ? [join(root, folder)] : readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile() && !/[\\/](node_modules|dist|bin|obj|scripts|testing)([\\/]|$)/.test(f.parentPath) && !/\.(test\.m?[jt]s|md)$/.test(f.name))
+  .map((f) => join(f.parentPath, f.name))).reduce((last, file) => { const at = statSync(file).mtimeMs; return at > last.at ? { at, file } : last; }, { at: 0 });
+/** A check of an older program says nothing of today's: it stops, and names the file that is newer. */
+function current(folder) {
+  for (const [made, ...from] of [
+    ['WayPoint.App.dll', 'src/WayPoint.App'], ['WayPoint.Core.dll', 'src/WayPoint.Core'],
+    ['wwwroot/index.html', 'src/web', ...DRAWN], ['wwwroot/tablet/index.html', 'src/web', ...DRAWN], ['tablet-package/waypoint-toolbar/manifest.json', 'tablet'],
+  ]) {
+    const { at, file } = newest(...from);
+    if (!existsSync(join(folder, made)) || statSync(join(folder, made)).mtimeMs < at) throw new Error(`the built program is older than ${relative(root, file)}: run dotnet.exe build first`);
+  }
+}
+
 /**
  * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
  * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for. `port` starts it where one ran before.
@@ -26,6 +42,7 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
   dressed = dress;
   const exe = named ?? join(root, 'src', 'WayPoint.App', 'bin', 'x64', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.App.exe');
   if (!existsSync(exe)) throw new Error(`${exe} is not there: run dotnet.exe build first`);
+  if (!named) current(dirname(exe));
   const data = mkdtempSync(join(tmpdir(), 'wp-responsive-'));
   // First run done, with example identities only: the places are what is checked, not the wizard.
   mkdirSync(join(data, 'replay'), { recursive: true });
