@@ -38,12 +38,16 @@ const wait = async (look, ms = 15000) => {
   return undefined;
 };
 
-let program = await startProgram({ exe });
+// All that is started or made here, and goes in the end however far it came.
+let program, made, server, stranger;
+const both = [];
+try {
+program = await startProgram({ exe });
 const url = program.url, own = url.slice(0, -1), port = Number(new URL(url).port);
 const post = (path, body, headers = {}) => fetch(`${url}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
 
 // --- The packages: the ones tried here know this test's port, the ones beside the program know 9317.
-const made = mkdtempSync(join(tmpdir(), 'wp-tablet-'));
+made = mkdtempSync(join(tmpdir(), 'wp-tablet-'));
 const roots = await buildPackages(made, '1.0.0.1', own);
 const filesOf = (root) => readdirSync(root, { recursive: true }).map(String).filter((f) => statSync(join(root, f)).isFile()).sort();
 {
@@ -87,7 +91,7 @@ const STRANGER = `<!DOCTYPE html><script>
   window.done = true;
 </script>`;
 const KINDS = { js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', html: 'text/html' };
-const server = createServer((request, answer) => {
+server = createServer((request, answer) => {
   const { pathname } = new URL(request.url, 'http://x');
   const kind = KINDS[pathname.split('.')[1]] ?? 'text/html';
   const root = roots.find((r) => filesOf(r).includes(pathname.slice(1).replaceAll('/', join('/'))));
@@ -100,6 +104,8 @@ const outer = `http://localhost:${server.address().port}`;
 /** One stand-in in an Edge of its own. */
 async function standIn(as, path, width, height) {
   const { page, stop } = await startEdge({ args: FRAMED });
+  const one = { stop };
+  both.push(one);
   const asked = [], refused = [];
   page.on(({ method, params }) => {
     if (method === 'Network.requestWillBeSent') asked.push(params.request.url);
@@ -111,8 +117,8 @@ async function standIn(as, path, width, height) {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${makeOld})(window);` });
   await page.size(width, height, false);
   const frame = framed(page, url, outer);
-  return {
-    ...as, page, stop, asked, refused, ...frame,
+  return Object.assign(one, {
+    ...as, page, asked, refused, ...frame,
     async open() {
       await page.go(`${outer}${path}`);
       await page.until('!!window.show', path);
@@ -124,15 +130,13 @@ async function standIn(as, path, width, height) {
     sim: () => page.evaluate('sim.splice(0)'),
     box: () => page.evaluate(`(() => { const f = document.querySelector('iframe'); if (!f) return null; const { left, top, width, height } = f.getBoundingClientRect(); return { left, top, width, height }; })()`),
     line: () => page.evaluate(`(() => { const l = document.querySelector('.waypoint-app__line, #waypoint-off'); return l.checkVisibility?.() ?? l.offsetHeight > 0 ? l.textContent : ''; })()`),
-  };
+  });
 }
 
 const drawn = `!!document.querySelector('main h1')`, locked = `!!document.querySelector('#unlock-pin')`, words = 'document.body.innerText';
 const stage = `document.querySelector('main h1')?.textContent`;
 const field = `document.querySelector('#simbrief-in')`, away = `document.querySelector('[role="dialog"] h2')`;
-const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standIn(TOOLBAR, PANEL, 1000, 700), both = [tablet, panel];
-let stranger;
-try {
+const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standIn(TOOLBAR, PANEL, 1000, 700);
   // --- Who may show it. No switch lets this test in: Edge changes the answer on its way, and the program sends what it always sends.
   const policy = (await fetch(`${url}tablet/`)).headers.get('content-security-policy') ?? '';
   say(/; frame-ancestors 'self' coui:$/.test(policy), 'the program this test runs names wayPoint and the sim, and nobody else', [policy]);
@@ -227,6 +231,7 @@ try {
   }
 
   // --- The PIN. Set on the PC, asked in each.
+  await Promise.all(both.map((s) => s.until(`${words}.includes('${FLIGHT}')`, `the flight in ${s.name} before the PIN`)));
   const set = await post('api/settings/pin', { pin: PIN });
   if (!set.ok) throw new Error(`the PIN was not set: ${set.status}`);
   await Promise.all(both.map((s) => s.until(locked, `the lock in ${s.name}`)));
@@ -244,14 +249,14 @@ try {
 
   // --- wayPoint stopped, another program in its place, and wayPoint again.
   const gives = async (s) => (await s.box()) === null && (await s.line()) === LINE;
-  const lines = async (what) => {
-    const from = Date.now();
+  const lines = async (what, from) => {
     const all = await wait(async () => (await gives(tablet)) && await gives(panel), 25000);
     say(all && Date.now() - from < 20000, `${what}: the line in both within 20 s`, [`${Date.now() - from} ms`, await tablet.line(), await panel.line()]);
   };
+  let from = Date.now();
   await program.stop();
   program = null;
-  await lines('wayPoint stopped');
+  await lines('wayPoint stopped', from);
   await Promise.all(both.map((s) => s.sim()));
 
   stranger = createServer((request, answer) => { answer.writeHead(200, { 'Content-Type': 'text/html' }).end(request.url === '/tablet/' ? STRANGER : ''); });
@@ -262,10 +267,11 @@ try {
     const calls = await s.sim(), got = await s.inside('window.got');
     say(same(calls, [s.hold, s.release]) && !got.length, `another program on wayPoint's port gets the two words from ${s.name}, and no more`, [JSON.stringify(calls), got]);
   }
+  from = Date.now();
   stranger.closeAllConnections();
   await new Promise((ok) => stranger.close(ok));
   stranger = null;
-  await lines('that one stopped');
+  await lines('that one stopped', from);
 
   program = await startProgram({ exe, port });
   await Promise.all(both.map((s) => s.until(`${drawn} && ${words}.includes('${FLIGHT}')`, `the flight again in ${s.name}`, 30000)));
@@ -274,14 +280,14 @@ try {
   // --- Whom they asked, over all of it.
   for (const s of both) {
     const foreign = [...new Set(s.asked)].filter((u) => !u.startsWith(url) && !u.startsWith(`${outer}/`) && u !== `${url.replace('http', 'ws')}ws` && !u.startsWith('data:image/'));
-    say(!foreign.length && !s.refused.length, `${s.name}: ${s.asked.length} requests, all to wayPoint, and Edge had nothing to refuse`, [...foreign, ...new Set(s.refused)]);
+    say(!foreign.length && !s.refused.length, `${s.name}: ${s.asked.length} requests, all to wayPoint and the stand-in, and Edge had nothing to refuse`, [...foreign, ...new Set(s.refused)]);
   }
 } catch (e) { say(false, 'the way ends here', [e.message]); } finally {
   for (const s of both) await s.stop();
   await program?.stop();
   stranger?.close();
-  server.close();
-  gone(made);
+  server?.close();
+  if (made) gone(made);
 }
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
