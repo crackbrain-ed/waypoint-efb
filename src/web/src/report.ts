@@ -25,7 +25,7 @@ export const reportWords: Record<ReportKind, { heading: string; what: string }> 
 const details = (facts: ReportFact[]) => facts.map((f) => `${f.name}: ${f.text}`).join('\n');
 
 /** One value behind its "=": nothing in it can end it or begin another. Half a character, as a cut paste leaves, has no encoding. */
-const coded = (text: string) => encodeURIComponent(text.replace(/\r\n?/g, '\n').replace(/\p{Cs}/gu, ''))
+const coded = (text: string) => encodeURIComponent(text.replace(/\r\n?/g, '\n').replace(/[\uD800-\uDFFF]/gu, ''))
   .replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 
 /** The text cut at a whole character so that it takes at most `room` characters encoded, with "…" at its end. */
