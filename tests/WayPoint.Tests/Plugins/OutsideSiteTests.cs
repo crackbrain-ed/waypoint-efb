@@ -358,6 +358,8 @@ public sealed class OutsideSiteTests : IDisposable
             good with { Hosts = [] }, good with { Hosts = null! }, good with { Hosts = [null!] }, good with { Hosts = [.. Enumerable.Range(0, 11).Select(i => $"h{i}.example")] },
             .. new[] { "", "https://feed.example", "Feed.example", "feed.example.", "feed.example:443", "user@feed.example", "feed.example/a", "*.example", "127.0.0.1", "[::1]", "localhost", "feed.example\n" }.Select(h => good with { Hosts = [h] }),
             good with { PathPart = "" }, good with { PathPart = "a/b" }, good with { Use = SiteUse.Pages, PathPart = "atis" }, good with { Use = SiteUse.Presses },
+            good with { LongestAnswer = 0 }, good with { LongestAnswer = -1 }, good with { LongestAnswer = PluginOutside.MostBytes + 1 }, good with { Use = SiteUse.Pages, LongestAnswer = 1000 },
+            good with { LongestWait = TimeSpan.Zero }, good with { LongestWait = PluginOutside.Limit + TimeSpan.FromSeconds(1) }, good with { Use = SiteUse.Pages, LongestWait = TimeSpan.FromSeconds(1) },
             // The pilot's address, where the pilot is asked for none.
             good with { Use = SiteUse.PilotsPages, Hosts = [] },
         ];
