@@ -67,7 +67,9 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
     save: async (route: PluginRoute, value, told) => {
       const step = stepOf(route);
       if (!step) return false;
-      const body = { ...route.with, ...(value !== null && route.field ? { [route.field]: value } : {}) };
+      // Not `route.with`: the tablet check takes it for the method of a list, which that browser has not.
+      const { with: always, field } = route;
+      const body = { ...always, ...(value !== null && field ? { [field]: value } : {}) };
       const what = (Object.keys(body).length > 0 ? [step, body] : [step]) as SetupPost;
       const next = await (told ? setup.postTelling(told, ...what) : setup.post(...what));
       // The row changes in one go: what was typed stays until the saved value is there.
