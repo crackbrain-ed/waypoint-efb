@@ -4452,6 +4452,7 @@
   .wp-sheet--wide .wp-conn__edit-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-1); }
   .wp-sheet--wide .wp-conn__edit-row > .wp-input { flex: none; width: 100%; max-width: none; min-width: 0; box-sizing: border-box; }
   .wp-sheet--wide .wp-conn__edit-row > .wp-button { align-self: flex-end; margin-top: var(--space-1); }
+  .wp-sheet--wide .wp-conn > .wp-conn__proof { grid-column: 1 / -1; }
   .wp-sheet--wide .wp-conn__proof { display: block; }
   .wp-sheet--wide .wp-conn__proof > .wp-icon { display: inline-block; vertical-align: text-bottom; margin-inline-end: var(--space-1); }
   @media (max-width: 1100px) {

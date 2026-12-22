@@ -198,6 +198,11 @@ const keptRoute = (scenario, more = {}) => ({
 const EARLY = 'wayPoint read vAMSYS a moment ago. It can read again at 10:06Z.';
 /** The airline's lists as read, with what is changed in them. */
 const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('airline/ready.json'), ...change } });
+/** A pilot of several airlines, one with a long name: the pick list and its note stand inside the card, the note under the list. */
+const airlines = { name: 'Example International Virtual Airlines', from: 'select', choices: 2, list: [
+  { id: '901', name: 'Example International Virtual Airlines', prefix: 'XEXA', current: true }, { id: '902', name: 'Sample Air', prefix: 'XEXB', current: false }] };
+const noteUnderList = `(() => { const at = (q) => document.querySelector(q)?.getBoundingClientRect(); const [card, list, note] = [at('.fx-here'), at('#fly-airline'), at('#fly-airline-note')];
+  return !!note && note.top >= list.bottom && note.left >= card.left && note.right <= card.right && list.right <= card.right; })()`;
 /** The sim linked, with a flight loaded and the aircraft standing at this airport. */
 const simAt = (icao) => (s) => ({
   ...s, sim: { ...s.sim, state: 'running', flightLoaded: true, mainMenu: false }, offer: { ...s.offer, from: { icao, source: 'sim' } },
@@ -318,6 +323,8 @@ export const views = [
   ['flows', place('Flows')],
   ...['vAMSYS account', 'SimBrief account', 'VATSIM account', 'vPilot connect', 'Flightradar24 account']
     .map((a) => [`flows-${a.split(' ')[0].toLowerCase()}`, then(place('Flows'), sheet(a))]),
+  ['flows-vamsys-several', then(fed('start-recent.json', 'main h1', both(flyAs('vamsysVatsim'), (s) => ({ ...s, lists: { ...s.lists, version: '1', at: null, airline: airlines } })),
+    { '/api/setup': fixture('setup/vamsys-connections.json') }), place('Flows'), sheet('vAMSYS account'))],
   ['flows-vpilot-older', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/vamsys-connections.json'), vPilot: { on: true, state: 'waits', older: true } } }),
     place('Flows'), sheet('vPilot connect'))],
   // With apps of the pilot's: the lines, one open on its controls, the foot, and what "Add an app" found.
@@ -376,6 +383,8 @@ export const views = [
   ['fly-airline-agree', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), simAt('XEXA'), listed), airlineSays), pressRow)],
   ['fly-airline-differs', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), airlineSays), pressRow)],
   ['fly-airline-old', fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), airlineWith({ readAt: '2026-01-08T09:58:00Z' }))],
+  ['fly-airline-several', then(fed('start-recent.json', '#fly-airline-note', both(flyAs('vamsysVatsim'), simAt('XEXA'), listed, (s) => ({ ...s, lists: { ...s.lists, airline: airlines } })), airlineWith({ airline: airlines })),
+    (page) => page.until(noteUnderList, 'the note under the pick list, inside the card'))],
   ['fly-airline-unread', fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), { ...directory, '/api/airline/': fixture('airline/reading.json') })],
   // An airport typed on the pass: the list under the field, and a code nobody knows.
   ['fly-airline-typing', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), airlineSays), typeTo('samp', '.wp-airport-suggest'))],
