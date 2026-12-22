@@ -81,19 +81,23 @@ function place(html, answers, more) {
   };
 }
 
-/** The app, installed and drawn as the tablet does it, but not opened yet. */
-export async function tablet(script, { answers = () => true, sdk = msfssdk } = {}) {
-  const t = place('<!DOCTYPE html><head></head><body></body>', answers, ({ document }) => ({ msfssdk: sdk(document) }));
-  const { window, document } = t;
+/** Installs the app that `run` brings and draws it, as the tablet does. Runs in a real page too, so it names nothing from outside. */
+export async function installed(window, run) {
   let kept;
   Object.defineProperty(window, 'EFB_API', { get: () => kept, set: (made) => { kept = made; made.setBus({}); } });
-  t.run(script);
-  const css = document.querySelector('link');
-  css.onload();
+  await run();
   await Promise.all(kept._registeredAppsPromises);
   const app = kept.apps().get(0), view = app.render().instance, node = view.render();
-  document.body.append(node.instance);
+  window.document.body.append(node.instance);
   view.onAfterRender(node);
+  return { app, view };
+}
+
+/** The app, installed and drawn, but not opened yet. */
+export async function tablet(script, { answers = () => true, sdk = msfssdk } = {}) {
+  const t = place('<!DOCTYPE html><head></head><body></body>', answers, ({ document }) => ({ msfssdk: sdk(document) }));
+  let css;
+  const { app, view } = await installed(t.window, () => { t.run(script); css = t.document.querySelector('link'); css.onload(); });
   return Object.assign(t, {
     app, view, css, installed: t.sim.splice(0),
     async open() { view.onOpen(); view.onResume(); await t.settle(); },
