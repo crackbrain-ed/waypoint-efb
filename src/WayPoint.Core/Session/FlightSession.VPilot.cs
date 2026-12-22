@@ -132,6 +132,7 @@ public sealed partial class FlightSession
     /// </summary>
     public void TicksTaken(IReadOnlyList<ToolId> tools, DateTimeOffset now)
     {
+        Plan?.TicksTaken(tools);
         if (_flight is not { Start: not null, Status: not FlightStatus.Incomplete } flight || flight.Id == _doneId) return;
         var taken = tools.Where(t => t is ToolId.VPilot or ToolId.Pegasus).Select(Tools.Id).Except(flight.State.TakenOff ?? []).ToList();
         if (taken.Count == 0) return;

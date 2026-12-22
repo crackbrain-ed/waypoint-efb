@@ -106,7 +106,7 @@ public sealed class BookingRestartTests : IDisposable
 
     private FlightSession New(IFlightStore store)
     {
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
         session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
         return session;
     }

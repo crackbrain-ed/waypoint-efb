@@ -91,7 +91,7 @@ public sealed partial class SessionWorker
         if (_plans is not { Jumpseat: { } window, Lists: { } lists } plans) return ListsResult.SetupNeeded;
         if (_pressed is not null) return ListsResult.JumpseatOpen;
         if (lists.View is not { At: ListsAt.Ready, From: { } from } || from == icao) return ListsResult.NoAirport;
-        if ((plans.Outside?.Until(OutsideSite.VamsysJumpseat) ?? window.Until(site)) is { } limited) Say(s, Limited(icao, limited));
+        if ((plans.Outside?.Until(BookingAddress.JumpseatSite) ?? window.Until(site)) is { } limited) Say(s, Limited(icao, limited));
         else
         {
             StopReading();
@@ -115,14 +115,14 @@ public sealed partial class SessionWorker
         if (AirlinePages.Automatic(plans.Setup.Settings) && session.CanStart && _pressed is null && Jumpseating
             && string.Equals(plans.Setup.Settings.Airline!.Host, host, StringComparison.OrdinalIgnoreCase))
         {
-            if (plans.Outside?.Until(OutsideSite.VamsysJumpseat) is { } held) no = Limited(icao, held);
+            if (plans.Outside?.Until(BookingAddress.JumpseatSite) is { } held) no = Limited(icao, held);
             else
             {
                 JumpseatPress press = new(host, icao, plans.Clock.GetUtcNow());
                 if (plans.JumpseatPress?.Save(press) == true)
                 {
                     (_pressed, _pressedAs, _readBefore) = (press, ask.Pilot, plans.Lists?.Began);
-                    plans.Outside?.Take(OutsideSite.VamsysJumpseat);
+                    plans.Outside?.Take(BookingAddress.JumpseatSite);
                     return true;
                 }
                 no = new(JumpseatAt.NotSaved, icao);
@@ -200,7 +200,7 @@ public sealed partial class SessionWorker
         // After a restart nobody knows whose reading it is: only where it has the pilot is said.
         if (restarted) return new(JumpseatAt.Elsewhere, press.Icao) { Says = $"vAMSYS has you at {from}{(from == press.Icao ? "" : $", not {press.Icao}")}." };
         if (from is null || from == press.Icao) return new(JumpseatAt.Done, press.Icao);
-        var until = plans.Outside?.Until(OutsideSite.VamsysJumpseat)?.At;
+        var until = plans.Outside?.Until(BookingAddress.JumpseatSite)?.At;
         return _refusal is { } says ? new(JumpseatAt.Refused, press.Icao) { Says = says, Until = until } : new(JumpseatAt.NotDone, press.Icao) { Until = until };
     }
 

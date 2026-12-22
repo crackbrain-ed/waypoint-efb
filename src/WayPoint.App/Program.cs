@@ -102,12 +102,12 @@ internal static class Program
             var setup = new SetupService(services.Settings, reader, services.Detector)
                 { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write, new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, log.Write), source.Clock) { Directory = airports, PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
+                () => setup.Settings, log.Write, new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
             var worker = new SessionWorker(session, source, hub, log.Write,
-                new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
+                new WorkerPlans(reader, services.Loopback, services.Watch, services.Opener, setup)
                 {
                     Vatsim = services.Vatsim, Sky = services.Sky, RealWeather = services.RealWeather, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
@@ -155,7 +155,7 @@ internal static class Program
             var installer = new VelopackUpdates(log.Write);
             var updater = new WayPoint.Core.Updates.Updater(installer, services.Latest, VelopackUpdates.ThisBuild(),
                 () => hub.Latest.Flight is not null, TimeProvider.System, log.Write,
-                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSite.WayPoint));
+                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSites.Latest));
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On
@@ -173,6 +173,7 @@ internal static class Program
                 log.Write(e.Message);
                 return Fail(3, $"Port {options.Port} is in use. Start wayPoint with another --port.", log);
             }
+            if (services.Loopback is WayPoint.Core.Plugins.LocalLoopback loopback) loopback.OwnPorts = () => WebServer.BoundPorts(web, phoneListener);
             phone.RestoreAsync().GetAwaiter().GetResult();
             worker.Start();
             realWorld.Start();

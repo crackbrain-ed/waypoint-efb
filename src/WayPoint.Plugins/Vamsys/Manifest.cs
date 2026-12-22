@@ -7,6 +7,15 @@ public sealed class VamsysPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "ticket", "plum",
         "Your airline's booking page.")
     {
+        Capabilities = [Capability.PageWindow],
+        // It publishes no limit; these are wayPoint's own, modest choice (integrations.md 26).
+        Sites =
+        [
+            new("VamsysPage", "vAMSYS", TimeSpan.FromSeconds(2), 60, 200, "read vAMSYS", "read") { Use = SiteUse.PilotsPages },
+            new("VamsysBooking", "vAMSYS", TimeSpan.FromMinutes(2), 6, 12, "pressed Book", "press") { Use = SiteUse.Presses },
+            // Its own line: a booking right after a jumpseat is not held back.
+            new("VamsysJumpseat", "vAMSYS", TimeSpan.FromMinutes(2), 6, 12, "pressed Jumpseat", "press") { Use = SiteUse.Presses },
+        ],
         Settings =
         [
             new("site", SettingKind.Account, "Your airline's site address")

@@ -7,6 +7,8 @@ public sealed class VPilotPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("vpilot", "vPilot", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "headset", "indigo",
         "Started for you after MSFS is ready.")
     {
+        Capabilities = [Capability.InstallRead],
+        Program = new("vPilot") { Record = new(RecordBy.UserKey, "vPilot"), IconIsFile = true },
         Settings =
         [
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },

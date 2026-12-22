@@ -8,9 +8,6 @@ public interface IProgramDetector
 {
     IReadOnlyList<DetectedTool> Detect();
 
-    /// <summary>The Pegasus log folder, or null. It holds the Windows user name, so it is never put in a view.</summary>
-    string? PegasusLogs();
-
     /// <summary>
     /// The full path of a closable tool's program file, read afresh, or null when it can't be derived. It can hold the
     /// Windows user name, so it is never put in a view or a log.
@@ -26,8 +23,6 @@ public interface IProgramWatch
 
 public sealed class FixedProgramDetector : IProgramDetector
 {
-    public string? PegasusLogs() => null;
-
     /// <summary>Invented places: nothing is ever there.</summary>
     public string? Executable(ToolId tool) =>
         Tools.Closable.Contains(tool) ? $@"C:\ExampleTools\{Tools.Id(tool)}\{Tools.ProcessName(tool)}.exe" : null;

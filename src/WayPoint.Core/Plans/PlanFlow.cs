@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.Json;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -99,15 +101,22 @@ public sealed partial class PlanFlow
     private DateTimeOffset? _readAt;
     /// <summary>The last SimBrief read of this run gave a plan. A plan taken up from the file is no reading.</summary>
     private bool _readWorked;
-    private Any2GsxRead? _any2;
+    /// <summary>The program of this flow that loads by a plan of its own; null when it has none.</summary>
+    private readonly Filled<ILoadingStatus>? _loader;
+    private Answer<LoadingStatus>? _loaderSaid;
     private SimSample? _sample;
     private bool _flightLoaded;
-    private int? _boardingState, _refuelState, _boarded;
+    /// <summary>The ground handling of this flow; null when it has none.</summary>
+    private readonly Filled<IGroundHandling>? _ground;
+    /// <summary>What it said at the last sample; null when it did not, or is not in use now.</summary>
+    private HandlingStatus? _handled;
+    /// <summary>How often in a row it was asked and gave no answer. That many times nothing is made of it; then nothing is waited for.</summary>
+    private int _unanswered;
+    private const int WaitsFor = 2;
     private bool _boardingDone, _refuelDone;
-    /// <summary>The sim's fuel when GSX's refuel was first seen called or running, and now; GSX's cargo as last read.</summary>
+    /// <summary>The sim's fuel when the refuel was first seen called or running, and now.</summary>
     private double? _fuelAtRefuel, _fuelNow;
-    private int? _cargo;
-    /// <summary>A cargo percent of 1 to 100 was read while this boarding ran: the variable says something.</summary>
+    /// <summary>A cargo percent was read while this boarding ran: the program gives one.</summary>
     private bool _cargoSeen;
     /// <summary>Loading ended (boarding done and the aircraft moved on); the fuel as it was at that moment.</summary>
     private bool _loadingEnded, _brakeSeenSet;
@@ -122,8 +131,10 @@ public sealed partial class PlanFlow
     private DateTimeOffset? _connectDue;
 
     public PlanFlow(string flightId, StartInfo start, IReadOnlyList<ToolId> tools, FlightPick? pick = null,
-        string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null)
+        string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null, PluginRegistry? plugins = null)
     {
+        _ground = plugins?.Filler<IGroundHandling>(tools.Select(Tools.Id));
+        _loader = plugins?.Filler<ILoadingStatus>(tools.Select(Tools.Id));
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
         _staticId = SimBriefAddress.StaticId(flightId);
@@ -134,6 +145,9 @@ public sealed partial class PlanFlow
         _asks[AskId.MakePlan] = new() { RaisedAt = start.At };
         _asks[AskId.LoadAtOrigin] = new() { RaisedAt = start.At };
     }
+
+    /// <summary>Whether a program of the flow is in use now: its tick may go during the flight, and then nothing is asked of it.</summary>
+    public Func<string, bool> InUse { get; init; } = _ => true;
 
     private bool WithPegasus => _airline && _tools.Contains(ToolId.Pegasus);
 
@@ -176,7 +190,11 @@ public sealed partial class PlanFlow
 
     public ReadContext ReadContext => new(HasPlan: true, MakePlanSkipped);
 
-    public bool Any2GsxUnread => _any2 is null;
+    public Filled<ILoadingStatus>? Loader => _loader is { } loader && InUse(loader.Plugin.Id) ? loader : null;
+    public bool LoaderUnread => _loaderSaid is null;
+
+    /// <summary>What it said last; null while it is silent or not in use.</summary>
+    private LoadingStatus? Loads => Loader is not null && _loaderSaid is { } said && said.Is(out var status) ? status : null;
 
     public void Checking() => (_read, _message) = ("checking", null);
 
@@ -204,9 +222,9 @@ public sealed partial class PlanFlow
     {
         (_sample, _flightLoaded) = (null, false);
         _tracking = false;
-        (_boardingState, _refuelState, _boarded) = (null, null, null);
+        (_handled, _unanswered) = (null, 0);
         (_boardingDone, _refuelDone) = (false, false);
-        (_fuelAtRefuel, _fuelNow, _cargo, _cargoSeen) = (null, null, null, false);
+        (_fuelAtRefuel, _fuelNow, _cargoSeen) = (null, null, false);
         (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
     }
 
@@ -260,35 +278,41 @@ public sealed partial class PlanFlow
         (_sample, _flightLoaded) = (sample, flightLoaded);
         if (sample is not null)
         {
-            _boardingState = sample.Whole("gsx.boarding");
-            _refuelState = sample.Whole("gsx.refuel");
-            _boarded = sample.Whole("gsx.boarded");
-            // Done is latched: boarding goes back to 1 at pushback.
-            _boardingDone |= _boardingState == 6;
-            _refuelDone |= _refuelState == 6;
+            var said = _ground is { } ground && InUse(ground.Plugin.Id) ? ground.Ask(g => g.Read(new OwnValues(ground.Plugin.Id, sample))) : null;
+            _handled = said is not null && said.Is(out var status) ? status : null;
+            _unanswered = said is { Known: false } ? _unanswered + 1 : 0;
+            // Done is latched: the program goes back to its start at pushback.
+            _boardingDone |= _handled?.Boarding == HandlingState.Done;
+            _refuelDone |= _handled?.Refuel == HandlingState.Done;
             // Fuel says what was loaded only measured against the fuel when the refuel began (or was first seen going).
             _fuelNow = sample.FuelKg;
-            // A refuel called off and called again begins again: the old start point says nothing about it.
-            if (!_refuelDone && _refuelState is not (4 or 5 or 6)) _fuelAtRefuel = null;
-            if (_fuelAtRefuel is null && !_refuelDone && _refuelState is 4 or 5) _fuelAtRefuel = sample.FuelKg;
+            // A refuel called off and called again begins again: the old start point says nothing about it. No answer calls nothing off.
+            var begun = _handled?.Refuel is HandlingState.Called or HandlingState.Running;
+            if (!_refuelDone && !begun && _unanswered == 0) _fuelAtRefuel = null;
+            if (!_refuelDone && begun) _fuelAtRefuel ??= sample.FuelKg;
             // Loading ends once boarding is done and the aircraft moves on: off the ground, an engine running or the
             // brake released after it was seen set. The fuel is then held as it was, never followed into the flight.
             _brakeSeenSet |= sample.ParkingBrakeSet == true;
             if (!_loadingEnded && _boardingDone
                 && (sample.OnGround == false || sample.EnginesRunning.Any(e => e == true) || (_brakeSeenSet && sample.ParkingBrakeSet != true)))
-                (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _refuelState == 5 ? "running" : ""));
-            // An absent variable reads 0, so only 1 to 100 while boarding runs is a percent.
-            _cargo = _boardingState == 5 && sample.Whole("gsx.cargo") is >= 1 and <= 100 and var cargo ? cargo : null;
-            _cargoSeen |= _cargo is not null;
+                (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _handled?.Refuel == HandlingState.Running ? "running" : ""));
+            _cargoSeen |= _handled?.CargoPercent is not null;
         }
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
     }
 
-    public PlanEffects Any2Gsx(Any2GsxRead read, DateTimeOffset now)
+    /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
+    public void TicksTaken(IEnumerable<ToolId> tools)
     {
-        _any2 = read;
+        if (tools.Select(Tools.Id).Contains(_loader?.Plugin.Id)) _loaderSaid = null;
+    }
+
+    public PlanEffects LoaderSaid(Answer<LoadingStatus> said, DateTimeOffset now)
+    {
+        // One that came in after its tick was taken away says nothing.
+        _loaderSaid = Loader is null ? null : said;
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
@@ -428,14 +452,13 @@ public sealed partial class PlanFlow
 
     /// <summary>
     /// Loading is done as far as it can be followed: the aircraft is at the origin, or the load ask closed. When
-    /// Any2GSX holds tonight's plan, GSX also has nothing left; with the plan not seen there is nothing to wait for.
+    /// the loading program holds tonight's plan, the ground handling also has nothing left; with the plan not seen there is nothing to wait for.
     /// </summary>
     private bool Loaded()
     {
         if (!(StateOf(AskId.LoadAtOrigin) is not (null or "open") || (Standing && FromOriginNm <= AtOriginNm))) return false;
-        var holds = _tools.Contains(ToolId.Gsx) && _tools.Contains(ToolId.Any2Gsx)
-            && _any2 is Any2GsxRead.Answer a && a.OfpId.ToString(CultureInfo.InvariantCulture) == _picked?.RequestId;
-        return !holds || Loading() is { } loading
+        var holds = _ground is not null && Loads?.PlanId is { } held && held == _picked?.RequestId;
+        return !holds || _unanswered is not (> 0 and <= WaitsFor) && Loading() is { } loading
             && new[] { loading.Boarding.State, loading.Refuel.State }.All(x => x is not ("notYet" or "called" or "running"));
     }
 
@@ -644,9 +667,8 @@ public sealed partial class PlanFlow
             if (_picked is null || IsOpen(AskId.MakePlan) || MakePlanSkipped) return null;
             if (Newer && TonightsPlan.Judge(_latest!, _start, _staticId, _cancelled, Accepted) is not Verdict.Tonights)
                 return new("otherFlight", "SimBrief's latest plan is another flight");
-            var held = _tools.Contains(ToolId.Any2Gsx) && _any2 is Any2GsxRead.Answer a && a.OfpId != 0
-                ? a.OfpId.ToString(CultureInfo.InvariantCulture) : null;
-            if (held is not null && held != _picked.RequestId) return new("any2GsxOther", "Any2GSX holds another plan");
+            var held = Loads?.PlanId;
+            if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
             if (Newer) return new("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
             return held is not null || _readWorked ? new("current", "Plan is current") : new("cantTell", "Plan not read again yet");
         }
@@ -792,46 +814,46 @@ public sealed partial class PlanFlow
 
     public LoadingView? Loading()
     {
-        var (gsx, any2) = (_tools.Contains(ToolId.Gsx), _tools.Contains(ToolId.Any2Gsx));
-        if (!gsx && !any2) return null;
-        LoadItemView Item(int? state, bool done, string running, string finished)
+        var ground = _ground?.Plugin.Name;
+        if (ground is null && _loader is null) return null;
+        LoadItemView Item(HandlingState? state, bool done, string running, string finished)
         {
-            if (!gsx) return new("absent", "");
-            if (done) return new("done", $"{finished} in GSX");
+            if (ground is null) return new("absent", "");
+            if (done) return new("done", $"{finished} in {ground}");
             return state switch
             {
-                1 => new("notYet", "Not yet"),
-                2 => new("unavailable", "Not available in GSX"),
-                3 => new("unavailable", "Bypassed in GSX"),
-                4 => new("called", "Called in GSX"),
-                5 => new("running", $"{running} in GSX"),
-                _ => new("cantTell", "GSX state not known"),
+                HandlingState.NotCalled => new("notYet", "Not yet"),
+                HandlingState.NotAvailable => new("unavailable", $"Not available in {ground}"),
+                HandlingState.Bypassed => new("unavailable", $"Bypassed in {ground}"),
+                HandlingState.Called => new("called", $"Called in {ground}"),
+                HandlingState.Running => new("running", $"{running} in {ground}"),
+                _ => new("cantTell", $"{ground} state not known"),
             };
         }
-        var boarding = Item(_boardingState, _boardingDone, "Boarding", "Boarding done");
-        var refuel = Item(_refuelState, _refuelDone, "Refuelling", "Refuel done");
+        var boarding = Item(_handled?.Boarding, _boardingDone, "Boarding", "Boarding done");
+        var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuel done");
         return new(boarding, refuel,
-            gsx && (_boarded > 0 || boarding.State is "called" or "running" or "done") ? _boarded : null,
+            _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running" or "done") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
-            any2 ? _any2 is Any2GsxRead.Answer a ? new(true, a.Phase) : new(false, null) : null,
-            !gsx ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));
+            _loader is null ? null : Loads is { } loads ? new(true, loads.Phase) : new(false, null),
+            ground is null ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));
     }
 
     /// <summary>The fuel that rises by at least this much in a refuel is taken as the aircraft's own (a placeholder).</summary>
     public const double FuelRiseProvesKg = 50;
 
     /// <summary>
-    /// The sim's fuel as loaded, only while GSX's refuel runs or is done and the fuel rose by
+    /// The sim's fuel as loaded, only while the refuel runs or is done and the fuel rose by
     /// <see cref="FuelRiseProvesKg"/> since it began: at the stand the sim's figure alone is not proven the aircraft's own.
     /// </summary>
     private double? FuelNow(string refuel) =>
         refuel is "running" or "done" && _fuelNow is { } now && _fuelAtRefuel is { } began && now - began >= FuelRiseProvesKg
             ? now : null;
 
-    /// <summary>GSX's cargo percent while boarding runs; when boarding is done, all of it, if the percent was ever read.</summary>
+    /// <summary>The cargo percent while boarding runs; when boarding is done, all of it, if the percent was ever read.</summary>
     private int? Cargo(string boarding) => boarding switch
     {
-        "running" => _cargo,
+        "running" => _handled?.CargoPercent,
         "done" => _cargoSeen ? 100 : null,
         _ => null,
     };

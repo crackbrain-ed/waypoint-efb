@@ -68,10 +68,10 @@ internal sealed class Host : IAsyncDisposable
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = (FixtureVatsimSource)services.Vatsim;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
-            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock) { AircraftProfiles = (plugins ?? services.Plugins).Profiles };
+            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock, plugins ??= Support.BuiltIns(services.Loopback)) { AircraftProfiles = plugins.Profiles };
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
-            new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
+            new WorkerPlans(reader, services.Loopback, watch ?? services.Watch, services.Opener, setup)
             {
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
@@ -113,8 +113,8 @@ internal sealed class Host : IAsyncDisposable
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
-            Plugins = plugins ?? services.Plugins,
-            Own = new(services.Own, plugins ?? services.Plugins, setup, _worker, FoldersOpened.Enqueue, Note),
+            Plugins = plugins,
+            Own = new(new(options.DataFolder, plugins), plugins, setup, _worker, FoldersOpened.Enqueue, Note),
         };
         parts = parted?.Invoke(parts) ?? parts;
         _web = WebServer.Build(options, parts);
@@ -123,6 +123,7 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>None unless a test gives one.</summary>
     public BackupService? Backups { get; }
     public System.Collections.Concurrent.ConcurrentQueue<string> FoldersOpened { get; } = new();
+    public IReadOnlyCollection<int>? BoundPorts => WebServer.BoundPorts(_web, PhoneListener);
     public Func<bool> ScreenSeen => _worker.ScreenSeen;
     public RealWorldService RealWorld { get; private set; } = null!;
     public MemoryKeys Keys { get; private set; } = null!;

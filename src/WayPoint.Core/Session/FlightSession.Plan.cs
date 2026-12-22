@@ -52,6 +52,9 @@ public sealed partial class FlightSession
 
     private IReadOnlyList<ToolId> Flow(string scenario) => Tools.Flow(scenario, Settings);
 
+    private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
+        new(flight.Id, start, Flow(start.Scenario), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) };
+
     /// <summary>Goes up whenever an answer still under way stops being wanted.</summary>
     public int Generation => _generation;
 
@@ -62,7 +65,7 @@ public sealed partial class FlightSession
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (flight.Start is not { } start || !Tools.HasPlan(start.Scenario)) return;
         // A blank flow until the rows are read; it reads nothing meanwhile.
-        _plan = new PlanFlow(flight.Id, start, Flow(start.Scenario), flight.State.Pick, flight.State.LastArrival, FlownPlans());
+        _plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival);
         if (Tools.Online(start.Scenario))
         {
             _network = new NetworkFlow(flight.Id);
@@ -104,7 +107,7 @@ public sealed partial class FlightSession
         }
         var forgotten = events.Where(e => e.Kind == EventKind.NetworkForgotten).Select(ForgottenAt).DefaultIfEmpty().Max();
         var kept = forgotten is { } cut ? rows.External.Where(r => Millis(r.FetchedAt) >= Millis(cut)).ToList() : rows.External.ToList();
-        var plan = new PlanFlow(flight.Id, start, Flow(start.Scenario), flight.State.Pick, flight.State.LastArrival, FlownPlans(), cancelled);
+        var plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival, cancelled);
         // The connect ask is raised once, when loading is done after the filing closed. A restart rebuilds the flow from the
         // settings of now, which may know less of the loading tools: a flow that never raised it must not raise it later.
         var filingClosed = rows.Asks.Any(a => a.Id == "submitFiling" && a.ClosedAt is not null);
@@ -297,17 +300,15 @@ public sealed partial class FlightSession
         return result;
     }
 
-    /// <summary>The port to ask Any2GSX on, while it is worth asking; null otherwise.</summary>
-    public int? Any2GsxPort() =>
-        _flight is { Status: FlightStatus.Open, Active: false } && Plan is { } plan && Flow(plan.Start.Scenario).Contains(ToolId.Any2Gsx)
-            ? _sample?.Whole("any2gsx.port") ?? 0
-            : null;
+    /// <summary>The program that loads the aircraft, while it is worth asking, with the sample its port is in; null otherwise.</summary>
+    public (Plugins.Filled<Plugins.Contracts.ILoadingStatus> Loader, Sim.SimSample? Sample)? LoaderToAsk() =>
+        _flight is { Status: FlightStatus.Open, Active: false } && Plan?.Loader is { } loader ? (loader, _sample) : null;
 
-    public bool Any2GsxUnread => Plan is { Any2GsxUnread: true };
+    public bool LoaderUnread => Plan is { LoaderUnread: true };
 
-    public void Any2GsxArrived(int generation, Any2GsxRead read, DateTimeOffset now)
+    public void LoaderArrived(int generation, Plugins.Contracts.Answer<Plugins.Contracts.LoadingStatus> said, DateTimeOffset now)
     {
-        if (generation == _generation && Plan is { } plan) Apply(plan.Any2Gsx(read, now), now);
+        if (generation == _generation && Plan is { } plan) Apply(plan.LoaderSaid(said, now), now);
     }
 
     /// <param name="at">When the look was read, on the run's clock, so an older one can't undo a newer.</param>
@@ -361,7 +362,7 @@ public sealed partial class FlightSession
         {
             StaticId = plan.StaticId, Plan = plan.Plan,
             // The asks live in Prepare: a flight that moves, ends or waits for an answer has none to read for.
-            // Any2GSX is no longer read then, so there is no status to give.
+            // The loading program is no longer read then, so there is no status to give.
             PlanRead = flight is { Status: FlightStatus.Open, Active: false } ? read : read with { Status = null },
             Place = place, Asks = asks, Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
             Network = NetworkViewOf(flight, plan, now),

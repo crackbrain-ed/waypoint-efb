@@ -334,7 +334,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
                     break;
                 // The rest waits: the turns left are the booking's.
                 case EventsNext.Go go when host.Until(go.Address, KeptForBooking) is { } limited:
-                    Finish(running, host.Until(go.Address) ?? OutsideCalls.Stopped(OutsideSite.VamsysPage, limited));
+                    Finish(running, host.Until(go.Address) ?? OutsideCalls.Stopped("vAMSYS", limited));
                     break;
                 case EventsNext.Go go:
                     window.Go(go.Address);

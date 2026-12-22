@@ -49,10 +49,10 @@ Package
 Panels
 Pegasus
 Pegasus's
+Phase
 Plugins
 Points
 Pressing
-Pro
 Reconnect
 Refuel
 Refuelling
@@ -184,7 +184,6 @@ benefit
 beside
 beta
 between
-bin
 bind
 block
 blocks
@@ -305,6 +304,7 @@ days
 debrief
 debriefs
 declare
+declared
 declares
 default
 degrees
@@ -719,7 +719,6 @@ pegasus
 pellets
 per
 persons
-phase
 phone
 phones
 pick
@@ -759,6 +758,7 @@ private
 probability
 problem
 process
+processes
 profile
 profiles
 program

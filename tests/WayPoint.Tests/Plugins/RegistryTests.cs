@@ -81,6 +81,16 @@ public sealed class RegistryTests
     }
 
     [Fact]
+    public void The_process_of_another_one_s_program_is_refused()
+    {
+        static PluginManifest With(string id, string process) => Manifested(id, PluginKind.App, Capability.InstallRead) with
+        { Program = new(process) { Record = new(RecordBy.UserKey, id) } };
+        var (registry, _) = Started([new TestPlugin(With("one", "ExampleApp")), new TestPlugin(With("two", "exampleapp")),
+            new TestPlugin(Manifested("three") with { Claims = [new(ClaimKind.Process, "ExampleApp")] }), new TestPlugin(With("four", "OtherApp"))]);
+        Assert.Equal([null, "it claims what another one holds", "it claims what another one holds", null], registry.All.Select(p => p.Failed));
+    }
+
+    [Fact]
     public void The_same_name_for_two_kinds_of_thing_is_no_clash()
     {
         var (registry, _) = Started([new TestPlugin(Manifested("one") with { Claims = [new(ClaimKind.SecretSlot, "example")] }),
@@ -106,7 +116,14 @@ public sealed class RegistryTests
     }
 
     private sealed class Service : ISimReader, ILoopbackReader, IOutsideClient, IOwnPages, IRootedFiles, IInstallReader, IOwnProcess, IOwnWindowReader,
-        IOwnWindowPresser, IOwnSecrets, ICompanionFile, ICompanionPipe;
+        IOwnWindowPresser, IOwnSecrets, ICompanionFile, ICompanionPipe
+    {
+        Task<Answer<string>> ILoopbackReader.GetAsync(string path, CancellationToken ct) => throw new NotSupportedException();
+        Task<Answer<string>> IOutsideClient.GetAsync(string address, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Answer<string>> ReadAsync(string path, CancellationToken ct) => throw new NotSupportedException();
+        public Answer<bool> Found() => throw new NotSupportedException();
+        public Answer<bool> Running() => throw new NotSupportedException();
+    }
 
     private static Action<IPluginHost> Asks(string capability) => host =>
     {

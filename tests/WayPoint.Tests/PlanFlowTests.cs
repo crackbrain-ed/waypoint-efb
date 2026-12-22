@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -16,10 +17,10 @@ public sealed partial class PlanFlowTests
     private static readonly StartInfo Typed = new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0));
     private static readonly ToolId[] All = [ToolId.SimBrief, ToolId.ActiveSky, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx];
 
-    private static PlanFlow Flow(params ToolId[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools);
+    private static PlanFlow Flow(params ToolId[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools, plugins: BuiltIns());
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
     private static SimSample AtStand => Ground();
-    private static Any2GsxRead Status(long ofp) => new Any2GsxRead.Answer("Session", "Preparation", ofp);
+    private static Answer<LoadingStatus> Status(long ofp) => Answer.Of(new LoadingStatus("Preparation", ofp == 0 ? null : $"{ofp}"));
 
     private static PlanFlow Picked(params ToolId[] tools)
     {
@@ -344,10 +345,15 @@ public sealed partial class PlanFlowTests
         var hits = Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories)
             .Where(f => !f.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(p => p is "node_modules" or "bin" or "obj" or "dist"))
             .Where(f => Path.GetExtension(f) is ".cs" or ".ts" or ".tsx" or ".js" or ".json" or ".html")
-            .Where(f => File.ReadAllText(f) is var text && new[] { "service.trigger", "menu.pick", "/v1/external" }.Any(text.Contains))
+            .Where(f => File.ReadAllText(f) is var text && Commands.IsMatch(text))
             .ToList();
         Assert.Empty(hits);
+        Assert.All(new[] { "\"service.trigger\"", "'menu.pick'", "\"menu.open\"", "gate.select", "settings.set\"", "command.run", "http://localhost:1/v1/external/x" }, c => Assert.Matches(Commands, c));
     }
+
+    /// <summary>The words that command. A menu's own properties in code are not: those of the wire stand in quotes.</summary>
+    private static readonly System.Text.RegularExpressions.Regex Commands =
+        new(@"service\.trigger|menu\.pick|[""'`]menu\.|gate\.select|settings\.set\b|command\.run\b|/v1/external");
 
     [Fact]
     public void Planned_times_are_the_estimates_and_the_navlog_tops()

@@ -26,7 +26,6 @@ src/WayPoint.App/VPilotPipe.cs
 src/WayPoint.App/VPilotPluginFolder.cs
 src/WayPoint.App/WebServer.cs
 src/WayPoint.App/WindowsPegasusWindow.cs
-src/WayPoint.App/WindowsProgramDetector.cs
 src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
 src/WayPoint.Core/Aircraft/FlightPick.cs
@@ -77,8 +76,6 @@ src/WayPoint.Core/Network/VatsimPace.cs
 src/WayPoint.Core/Network/VatsimRadar.cs
 src/WayPoint.Core/Network/sectors.LICENSE.txt
 src/WayPoint.Core/Notifications/Toasts.cs
-src/WayPoint.Core/Outside/OutsideCalls.cs
-src/WayPoint.Core/Outside/OutsidePages.cs
 src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Pages/PageTitles.cs
 src/WayPoint.Core/Pages/SessionState.cs
@@ -97,7 +94,6 @@ src/WayPoint.Core/Pegasus/ScriptedPegasus.cs
 src/WayPoint.Core/Plans/Airframes.cs
 src/WayPoint.Core/Plans/ChartsLink.cs
 src/WayPoint.Core/Plans/FlightBrief.cs
-src/WayPoint.Core/Plans/IAny2GsxStatus.cs
 src/WayPoint.Core/Plans/IPlanHandOver.cs
 src/WayPoint.Core/Plans/ISimBriefSource.cs
 src/WayPoint.Core/Plans/OfpLink.cs

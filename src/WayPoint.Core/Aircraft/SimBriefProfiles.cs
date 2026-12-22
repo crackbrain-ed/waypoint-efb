@@ -157,7 +157,7 @@ public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvi
                 }
                 _tries++;
             }
-            return new(_copy?.At, _copy?.Profiles ?? [], !_failed, _failed ? outside?.Until(OutsideSite.SimBrief) : null);
+            return new(_copy?.At, _copy?.Profiles ?? [], !_failed, _failed ? outside?.Until(Plans.SimBriefAddress.Site) : null);
         }
         finally { _one.Release(); }
     }

@@ -129,7 +129,7 @@ public sealed class AirlineListsWholeWayTests
         using var folder = new BrowserFolder();
         var clock = new ManualClock();
         await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "other-airline", booksForMe: true,
-            outside: new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { }));
+            outside: new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites));
         var flight = (await ReadAll(host)).GetProperty("flights")[0];
         var id = (await host.Ok("/api/flights", new
         {

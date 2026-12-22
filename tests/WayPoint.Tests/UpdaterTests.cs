@@ -131,8 +131,8 @@ public sealed class UpdaterTests
     public async Task Check_now_says_from_when_it_may_and_reads_nothing_before()
     {
         var (clock, latest) = (new ManualClock(), new FakeLatest { Published = Own });
-        var calls = new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { });
-        const WayPoint.Core.Outside.OutsideSite site = WayPoint.Core.Outside.OutsideSite.WayPoint;
+        var calls = new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
+        const string site = OutsideSite.WayPoint;
         await using var updater = new Updater(new FakeSource(), latest, Own, () => false, clock, _ => { }, () => calls.Until(site));
         calls.Take(site);
         for (var i = 0; i < 100; i++)

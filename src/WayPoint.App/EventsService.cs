@@ -31,8 +31,8 @@ public sealed class EventsService(NetworkEventsCache network, IVatsimSource? fee
     /// <returns>Whether they were read, and why they can't be read before a time.</returns>
     public async Task<(bool Read, OutsideHold? Held)> ReadNetworkAsync()
     {
-        if (outside?.Until(OutsideSite.VatsimEvents, pressed: true) is { } held) return (false, held);
-        return await network.ReadAsync(CancellationToken.None) ? (true, null) : (false, outside?.Until(OutsideSite.VatsimEvents));
+        if (outside?.Until(FilingAddress.EventsSite, pressed: true) is { } held) return (false, held);
+        return await network.ReadAsync(CancellationToken.None) ? (true, null) : (false, outside?.Until(FilingAddress.EventsSite));
     }
 
     private async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>?> Atc()

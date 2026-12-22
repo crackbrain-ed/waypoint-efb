@@ -10,6 +10,7 @@ using WayPoint.Core.Pages;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Replay;
 using WayPoint.Core.Setup;
@@ -21,7 +22,7 @@ namespace WayPoint.App;
 
 /// <summary>The one place that chooses between the real world and fixtures. Real clients only with --sim real.</summary>
 public sealed record Services(
-    ISimSource Sim, ISimBriefSource SimBrief, IAny2GsxStatus Any2Gsx, IProgramDetector Detector, IProgramWatch Watch,
+    ISimSource Sim, ISimBriefSource SimBrief, ILoopback Loopback, IProgramDetector Detector, IProgramWatch Watch,
     IUrlOpener Opener, ISettingsStore Settings, IVatsimSource Vatsim, INetworkConnector Connector,
     IInstalledAircraft Installed, IPegasusLog Pegasus, AircraftMemoryFile Aircraft,
     IProgramWatch ClosingWatch, IToolCloser Closer, IPegasusReport PegasusReport,
@@ -34,6 +35,11 @@ public sealed record Services(
     public IAppFront? Front { get; init; }
     /// <summary>Told each closing round, so Windows' question for programs that run as administrator is asked once per round.</summary>
     public Action<int>? ClosingRound { get; init; }
+
+    /// <summary>The host service of this type for this plugin alone; null for one wayPoint does not have yet.</summary>
+    public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback, PluginPc pc, PluginOutside outside) =>
+        (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin)
+            : service == typeof(IOutsideClient) ? outside.For(plugin) : pc.For(plugin, service);
 
     /// <summary>The plugins this wayPoint was built with, the same on every source.</summary>
     public required PluginRegistry Plugins { get; init; }
@@ -206,14 +212,14 @@ public sealed record Services(
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
-            var builtIn = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log);
+            var invented = new FixtureLoopback(folder, Elapsed);
+            var inventedPc = PluginPc.Invented(folder, process => Tools.Programs.Where(t => Tools.ProcessName(t) == process).Select(t => tools.Running([t])[t]).FirstOrDefault());
+            var builtIn = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing));
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                     unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
                     bookedFlight: () => bookingPages.BookedFlight),
-                new FixtureAny2GsxStatus(Path.Combine(folder, "any2gsx", "example-status.jsonl"),
-                    () => sim.Clock.GetUtcNow() - fixture!.StartUtc),
-                new FixedProgramDetector(), tools, opener, settings, vatsim, new AskConnector(),
+                invented, new FixedProgramDetector(), tools, opener, settings, vatsim, new AskConnector(),
                 new FixtureAircraft(Path.Combine(folder, "packages")),
                 o.Pegasus == "example" ? new FixturePegasusLog(pegasus, Elapsed) : script, memory,
                 tools, new ScriptedToolCloser(closing),
@@ -235,10 +241,15 @@ public sealed record Services(
             };
         }
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0";
-        var calls = new OutsideCalls(Path.Combine(o.DataFolder, OutsideCalls.FileName), TimeProvider.System, log);
+        var calls = new OutsideCalls(Path.Combine(o.DataFolder, OutsideCalls.FileName), TimeProvider.System, log, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All));
         var http = calls.Client(redirects: true);
-        var detector = new WindowsProgramDetector();
         var processes = new ProcessWatch();
+        var finder = new ProgramFinder(new WindowsRegistry());
+        var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls));
+        var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, processes.Runs),
+            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version)));
+        var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
+        string? PegasusLogs() => plugins.Find(Tools.Id(ToolId.Pegasus))?.Manifest?.Program is { } program ? finder.ReadFolder(program) : null;
         var shell = new ShellUrlOpener(log);
         var real = pages ?? new WebViewPageHost(o.DataFolder, post, shell, localOnly: false, log);
         // Every page opened by wayPoint takes its turn here; only the gated host is handed to the windows.
@@ -249,18 +260,17 @@ public sealed record Services(
         var closer = new WindowsToolCloser(o.Sim, Tools.ProcessName, ClosingRules.AnswerWait, TimeProvider.System, elevated);
         var starter = new WindowsToolStarter(o.Sim, Tools.ProcessName, detector.Executable, new WindowsSimStart(o.Sim));
         var sources = new WindowsAppSources(o.Sim);
-        var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log);
         var own = new OwnProfiles(o.DataFolder, plugins);
         return new(
             new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. own.Variables]), TimeProvider.System, new SimLinkTiming(), log),
-            new SimBriefHttpSource(http, version), new HttpAny2GsxStatus(http),
+            new SimBriefHttpSource(http, version), loopback,
             detector, processes, shell, settings,
             network, new AskConnector(),
             new CommunityAircraft(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Packages", WindowsSimStart.StorePackage, "LocalCache", "UserCfg.opt"), log),
-            new PegasusLogFile(detector.PegasusLogs, log), memory,
+            new PegasusLogFile(PegasusLogs, log), memory,
             processes, closer,
-            new PegasusReportFile(detector.PegasusLogs, log),
+            new PegasusReportFile(PegasusLogs, log),
             real, new PlanWindow(gated, TimeProvider.System, () => PlanSite.SimBrief, log, a => checks.SeenAirframes(a)),
             new BookingWindow(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
             processes, starter,
