@@ -73,7 +73,7 @@ public sealed class SignInStepsTests
 }
 
 /// <summary>A sign-in step on the page itself, read by the same script the windows run.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Cases)]
 public sealed class SignInSignsTests : IDisposable
 {
     private const string Eval = "function (command) { return eval(command.js); }";
