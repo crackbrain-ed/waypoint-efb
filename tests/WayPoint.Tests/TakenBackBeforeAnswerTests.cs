@@ -192,12 +192,16 @@ public sealed class TakenBackBeforeAnswerTests
         using var go = new ManualResetEventSlim();
         var busy = run.Host.Command((_, _) => go.Wait(Limit));
         var saved = run.Host.Ok($"/api/setup/{step}", step == "tools" ? new { ticked = new[] { "msfs2024", "vpilot" }, version } : new { on = false, version });
-        // An answer now would be one before the worker knows of the change.
-        if (await Task.WhenAny(saved, Task.Delay(TimeSpan.FromSeconds(2))) != saved) go.Set();
-        await saved;
-        Assert.Equal(PressResult.NotPressed, await run.GoOn());
-        Assert.Equal(before, run.Script.Presses);
-        go.Set();
+        try
+        {
+            // An answer now would be one before the worker knows of the change.
+            if (await Task.WhenAny(saved, Task.Delay(TimeSpan.FromSeconds(2))) != saved) go.Set();
+            await saved;
+            Assert.Equal(PressResult.NotPressed, await run.GoOn());
+            Assert.Equal(before, run.Script.Presses);
+        }
+        // Also when a check fails, or the worker could not stop and that would be the failure told.
+        finally { go.Set(); }
         await busy;
     }
 
