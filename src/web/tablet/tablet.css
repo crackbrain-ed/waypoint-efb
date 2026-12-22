@@ -68,8 +68,9 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 /* A bar at work slides without end; still, it is the whole bar, half as strong. */
 .ol-a-run { opacity: 0.5; }
 
-/* For a finger: the network badge as on a phone, and more room around the airport to pick, a word in a sentence. */
+/* For a finger: the network badge and what an ask copies as on a phone, and more room around the airport to pick, a word in a sentence. */
 .ol-net { min-height: var(--hit-min); }
+.ol-ask__copy button { min-height: var(--hit-min); align-items: center; }
 .fx-go__sub button { position: relative; }
 .fx-go__sub button::after { content: ""; position: absolute; top: 50%; left: 50%; width: 100%; min-width: var(--hit-min); height: var(--hit-min); transform: translate(-50%, -50%); }
 
@@ -92,4 +93,10 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 }
 
 /* A dash for a value that is not there tells its cause by a press: room for a finger, without moving anything. */
-span[title] > [aria-hidden="true"]:first-child { padding: var(--space-3) var(--space-4); margin: 0 calc(var(--space-4) * -1); }
+span[title] > span:first-child { padding: var(--space-3) var(--space-4); margin: 0 calc(var(--space-4) * -1); }
+
+/* In a narrow panel the bar at the top has room for one: that a newer wayPoint is out, not what the place is for. */
+@media (max-width: 780px) {
+  .wp-place__line:has(> .wp-place__update) { font-size: 0; }
+  .wp-place__line > .wp-place__update { font-size: var(--type-label-size); }
+}

@@ -21,6 +21,8 @@ const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
 
 // Controls smaller than --hit-min, each with its reason.
 const SMALL = {
+  '.wp-about__note a': 'three links in the small print; larger they would lie over each other, and "Licences of what wayPoint ships" leads there too',
+  '.wp-events__spot': 'an airport on the map; its button in the list beside it does the same',
 };
 
 /** In the page: every control in sight with its box; what a style puts over it to be pressed counts. */
