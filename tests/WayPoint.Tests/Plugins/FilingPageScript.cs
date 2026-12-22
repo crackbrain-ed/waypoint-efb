@@ -1,24 +1,15 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 
-namespace WayPoint.Core.Network;
-
-/// <summary>What the filing page said about itself. A field that is absent or ambiguous is null. No page text but these values.</summary>
-/// <param name="Errors">How many error marks are visible; never their words.</param>
-/// <param name="Buttons">Visible "File Plan (FPL)" buttons.</param>
-/// <param name="Usable">Those of them that can be pressed.</param>
-public sealed record FilingLook(
-    bool Ready, bool SignIn, bool Robot, double Origin, int Errors, int Buttons, int Usable, IReadOnlyDictionary<string, string?> Fields)
-{
-    /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
-    public static FilingLook Checking { get; } = new(true, false, true, 0, 0, 0, 0, new Dictionary<string, string?>());
-}
+namespace WayPoint.Tests.Plugins;
 
 /// <summary>
-/// The only script wayPoint runs on the filing page. It reads the eight labelled fields, counts error marks and the one
+/// The filing page's script as the core had it before it was the plugin's, for the comparison with that one. It reads the eight labelled fields, counts error marks and the one
 /// button, and clicks nothing but that button, after reading everything again in the same call.
 /// </summary>
-public static class FilingPageScript
+internal static class FilingPageScript
 {
     private const int Longest = 4000;
 
@@ -163,7 +154,7 @@ public static class FilingPageScript
                 if (v.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)) return null;
                 fields[name] = v.GetString() is { Length: <= Longest } value ? value : null;
             }
-            return new(ready, signIn, robot, origin, errors, buttons, usable, fields);
+            return new(ready, signIn, robot, origin, errors, buttons, usable, fields.ToImmutableDictionary());
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { return null; }
     }

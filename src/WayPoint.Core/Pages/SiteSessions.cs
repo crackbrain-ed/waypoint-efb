@@ -11,6 +11,8 @@ public sealed record SessionPage(string Title, Uri Start, PageRules Rules, strin
 {
     /// <summary>The plugin whose site it is.</summary>
     public string? Plugin { get; init; }
+    /// <summary>Where every page is a step of signing in.</summary>
+    public IReadOnlyList<string> StepHosts { get; init; } = [];
 }
 
 /// <summary>
@@ -265,7 +267,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
                     break;
                 // Signed in and left somewhere else: the start page is opened once.
                 // A step of the sign-in with no password on it (a code, a forgotten password, a choice of account): the pilot finishes it.
-                case null when answer is not null && SignInPages.Is(answer.Address):
+                case null when answer is not null && SignInPages.Is(answer.Address, hosts: running.Page.StepHosts):
                     running.LostSince = null;
                     break;
                 case null when answer?.Json is not null && running.SignInSeen:

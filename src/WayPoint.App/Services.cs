@@ -146,7 +146,7 @@ public sealed record Services(
         {
             var folder = Path.GetDirectoryName(Path.GetFullPath(o.Fixture!))!;
             var sim = source ?? new ReplaySimSource(fixture!, o.Speed, TimeSpan.FromSeconds(o.From));
-            var opener = new RecordingUrlOpener(log);
+            var opener = new RecordingUrlOpener(log) { Plugins = () => plugins };
             var vatsim = new FixtureNetwork(Path.Combine(folder, "vatsim"), sim.Clock, history: o.VatsimHistory);
             TimeSpan Elapsed() => sim.Clock.GetUtcNow() - fixture!.StartUtc;
             // The handled flight needs room for two countdowns before MSFS goes.
@@ -175,19 +175,13 @@ public sealed record Services(
                 return new(new PageRules([origin]), new Uri(origin, real.Start.PathAndQuery));
             }
             var filingPage = new FakeFilingPage(Path.Combine(folder, "vatsim-page"), o.FilePage, sim.Clock.GetUtcNow);
-            PlanSite FilingPages()
-            {
-                var origin = filingPage.Start();
-                // The real host is dropped before the window sees an address.
-                return new(new PageRules([origin]), address => new Uri(origin, address.PathAndQuery));
-            }
             // Every window of a plugin shows the invented pages that stand for its site.
             var standIns = PagesOf(host, () => plugins, airframes, log, plugin => plugin switch
             {
                 SignInSites.Plan => page.Start(), SignInSites.Airline => bookingPages.Start(), SignInSites.Network => filingPage.Start(), _ => null,
             });
             var sessions = new SiteSessions(host, clock, standIns.SignIn, log);
-            var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, FilingPages, log, s => sessions.Seen(SignInSites.Network, s));
+            var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, job => standIns.Filing(job.On, job.Address), log, s => sessions.Seen(SignInSites.Network, s));
             var vpilot = new ScriptedClient();
             DateTimeOffset? connected = null, disconnected = null, back = null;
             ITimer? drop = null;
@@ -321,7 +315,7 @@ public sealed record Services(
                 return new(new TabletPackage(o.Sim, Path.Combine(AppContext.BaseDirectory, TabletPackage.SourceFolder), chosen,
                     () => WindowsSimStart.UserConfig(WindowsProgramDetector.Sim()), Msfs, log), Msfs, new WindowsCommunityPicker(o.Sim, post));
             },
-            Filing = new FilingWindow(gated, TimeProvider.System, () => FilingAddress.Site, log, s => checks.Seen(SignInSites.Network, s)),
+            Filing = new FilingWindow(gated, TimeProvider.System, job => own.Filing(job.On, job.Address), log, s => checks.Seen(SignInSites.Network, s)),
             Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SignInSites.Airline, s)),
             AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
@@ -358,4 +352,7 @@ public sealed record Services(
 internal static class SignInSites
 {
     public const string Plan = "simbrief", Airline = "vamsys", Network = "vatsim";
+
+    /// <summary>The site the network's plugin declares for its events.</summary>
+    public const string NetworkEvents = "VatsimEvents";
 }

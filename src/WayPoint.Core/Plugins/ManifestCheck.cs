@@ -245,6 +245,13 @@ public static partial class ManifestCheck
         && (s.Host is null ? manifest.Sites.Any(x => x.Use == SiteUse.PilotsPages) : manifest.Sites.Any(x => x.Use == SiteUse.Pages && x.Hosts.Contains(s.Host)))
         && s.Hosts is { Count: <= MostHosts } hosts && hosts.All(h => IsClaim(new(ClaimKind.Host, h)));
 
+    /// <summary>On a page of the plugin's own; its link has a value for the plan.</summary>
+    private static bool IsFiling(PluginFiling f, PluginManifest manifest) => manifest.Kind == PluginKind.Network && manifest.Capabilities.Contains(Capability.File)
+        && f.Host is not null && manifest.Sites.Any(s => s.Use == SiteUse.Pages && s.Hosts.Contains(f.Host))
+        && f.Path is { Length: <= LongestPath } && PathShape().IsMatch(f.Path) && f.Text is not null && KeyShape().IsMatch(f.Text)
+        && (f.Endurance is null || KeyShape().IsMatch(f.Endurance)) && (f.Script is null) == (f.Button is null)
+        && (f.Script is null || (IsScript(f.Script) && IsLine(f.Button, LongestLabel)));
+
     private static bool IsRoute(PluginRoute? r) => r is { Key: { } key, Path: { Length: <= LongestPath } path } && KeyShape().IsMatch(key) && Enum.IsDefined(r.Method)
         && IsClaim(new(ClaimKind.Route, path)) && (r.OnThePc is null || IsLine(r.OnThePc, LongestLabel));
 
@@ -309,6 +316,7 @@ public static partial class ManifestCheck
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";
+        if (manifest.Filing is { } filing && !IsFiling(filing, manifest)) return "it declares a filing page that is not valid";
         if (manifest.Routes is not { Count: <= MostRoutes } routes || !routes.All(IsRoute)) return "it declares a route that is not valid";
         if (Twice(routes.Select(r => r.Key)) || Twice(routes.Select(r => KeyOf(new(ClaimKind.Route, r.Path)).Name))) return "it declares a route twice";
         if (manifest.Keeps is { } keeps && !IsKept(keeps)) return "it declares how long its answers are kept in a way that is not valid";

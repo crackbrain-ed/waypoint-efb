@@ -133,8 +133,8 @@ public sealed partial class FlightSession
             handling.NotRecorded(command.Connect);
             return null;
         }
-        if (command.Connect && PassSelcal && FilingAddress.Parse(plan.Picked?.FilingLink) is { } filing)
-            command = command with { Selcal = FilingText.Parse(filing)?.Selcal };
+        if (command.Connect && PassSelcal && OnNetwork.Filing is { } filing)
+            command = command with { Selcal = filing.TextOf(plan.Picked)?.Selcal };
         return (flight.Id, command);
     }
 

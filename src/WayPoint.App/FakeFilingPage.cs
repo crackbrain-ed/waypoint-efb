@@ -106,7 +106,7 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
 
     private string Page(string query)
     {
-        var text = FilingText.Parse(new Uri($"https://{FilingAddress.Host}/pilots/flightplan{query}"));
+        var text = FilingText.Parse(new Uri($"http://localhost/pilots/flightplan{query}"), "raw", "fuel_time");
         var fields = new StringBuilder();
         foreach (var (field, own, label, other) in Form)
         {
