@@ -23,7 +23,8 @@ export function OpenLeg({ leg, band, callsign, route, ends, type, letterAt, onDe
   const { next } = band;
   const parked = leg.leg === 'onStand';
   const report = !parked && !leg.instrument;
-  const columns = leg.values.length > 4 ? 3 : 2;
+  // Three beside each other on the pass only: in flight a fifth value starts a third row.
+  const columns = leg.leg === 'prepare' && leg.values.length > 4 ? 3 : 2;
   return (
     <section className={['ol-open', parked && 'ol-open--parked', report && 'ol-open--report'].filter(Boolean).join(' ')}
       aria-label={`${leg.title}, where you are now`} style={{ '--share': band.share ?? 0 } as CSSProperties}>
