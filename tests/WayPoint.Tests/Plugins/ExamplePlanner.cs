@@ -6,7 +6,7 @@ namespace WayPoint.Tests.Plugins;
 
 /// <summary>
 /// An invented planner that is like SimBrief in nothing but its role: it answers with lines, keeps no tag, has several plans of a
-/// pilot, and gives no types, airframes, winds or filing links.
+/// pilot, and gives no types, airframes or winds, and a filing link only when its line has one.
 /// </summary>
 internal sealed class ExamplePlanner : IPlugin, IPlanSource
 {
@@ -55,6 +55,7 @@ internal sealed class ExamplePlanner : IPlugin, IPlanSource
         {
             Callsign = Of("callsign"), Airline = Of("airline"), FlightNumber = Of("number"), Alternate = Of("alternate"), Route = Of("route"),
             DepartureRunway = Of("out"), ArrivalRunway = Of("in"), Briefing = Of("briefing"), InitialAltitudeFt = double.TryParse(Of("level"), CultureInfo.InvariantCulture, out var level) ? level : null,
+            FilingLinks = Of("link") is { } link ? ImmutableDictionary<string, string>.Empty.Add("examplenet", link) : ImmutableDictionary<string, string>.Empty,
             AircraftType = Said(type), Registration = Said(registration), Times = PlanTimesRaw.None with { EstOut = Time(off) },
             Fixes = [new(Of("fix") ?? "XAAAB", -35, -24, 25000, 600, null), new("XAAAC", -35, -22, 25000, 1200, null)],
         };

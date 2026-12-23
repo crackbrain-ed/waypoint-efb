@@ -223,6 +223,12 @@ internal sealed class PinnedRun : IAsyncDisposable
         return JsonNode.Parse(text)!;
     }
 
+    /// <summary>The airline's page showed the number of the flight's booking.</summary>
+    public Task<bool> Booked(string number) => _worker.Command((s, now) => s.Booked(FlightId!, number, now));
+
+    /// <summary>The flight as its file has it.</summary>
+    public Task<StoredFlight?> Stored() => _worker.Command((_, _) => _store.Load(FlightId!));
+
     /// <summary>A press that is to be refused: the status and the code of the refusal.</summary>
     public async Task<(int Status, string? Code)> Refused(string path, object? body = null)
     {

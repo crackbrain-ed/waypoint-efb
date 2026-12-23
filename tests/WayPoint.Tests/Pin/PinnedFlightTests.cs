@@ -86,12 +86,13 @@ public sealed class PinnedFlightTests
         PinnedFile.Check(pin, flight);
     }
 
-    private static async Task<string> Begin(PinnedRun run, string scenario)
+    private static async Task<string> Begin(PinnedRun run, string scenario, Func<Task>? started = null)
     {
         var body = scenario == Tools.JustFly ? (object)new { scenario, from = "XEXA", to = "XEXB" }
             : new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" };
         var id = (await run.Post("/api/flights", body))["flight"]!["id"]!.GetValue<string>();
         run.FlightId = id;
+        if (started is not null) await started();
         if (!Tools.HasPlan(scenario)) return id;
         await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle", "The first look at SimBrief");
         run.Outside.Made = true;
@@ -103,7 +104,7 @@ public sealed class PinnedFlightTests
 
     /// <summary>Start in the third second and the plan right after it, then the flight second by second.</summary>
     internal static async Task<JsonArray> Fly(PinnedRun run, string scenario, FixtureFlight flight, string? type = null, int until = End,
-        Func<int, Task>? each = null, bool pilot = true)
+        Func<int, Task>? each = null, bool pilot = true, Func<Task>? started = null)
     {
         var all = flight.Signals().ToList();
         var last = all.OfType<SimSampled>().Last();
@@ -115,7 +116,7 @@ public sealed class PinnedFlightTests
         {
             await run.Feed(second.Select(s => s is SimSampled sampled ? sampled with { Sample = Flown(sampled.Sample, type) } : s),
                 flight.StartUtc.AddSeconds(second.Key));
-            if (second.Key == 3) id = await Begin(run, scenario);
+            if (second.Key == 3) id = await Begin(run, scenario, started);
             await run.Second(second.Key);
             if (each is not null) await each(second.Key);
             // The pilot's own press, once Pegasus waits for it.
