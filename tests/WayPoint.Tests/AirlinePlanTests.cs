@@ -211,6 +211,8 @@ public sealed class AirlinePlanTests
     {
         Assert.All(new[] { AskId.TrackerComplete, AskId.Disconnect }, id => Assert.True(AskIds.OnStand(id)));
         Assert.All(new[] { "completePegasus", "disconnect" }, id => Assert.True(AskIds.OnStand(id)));
+        // In the case they are kept in, and no other.
+        Assert.All(new[] { "CompletePegasus", "Disconnect" }, id => Assert.False(AskIds.OnStand(id)));
         Assert.All(Enum.GetValues<AskId>().Where(id => id is not (AskId.TrackerComplete or AskId.Disconnect)), id => Assert.False(AskIds.OnStand(id)));
     }
 

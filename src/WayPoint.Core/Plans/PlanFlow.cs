@@ -34,7 +34,7 @@ public static class AskIds
 {
     public static bool OnStand(AskId id) => id is AskId.TrackerComplete or AskId.Disconnect;
 
-    public static bool OnStand(string id) => OldNames.Read<AskId>(id) is { } known && OnStand(known);
+    public static bool OnStand(string id) => id is OldNames.TrackerComplete or "disconnect";
 
     /// <summary>The ask to start one program of a flight.</summary>
     public static bool Starts(AskId id) => id is AskId.StartWeather or AskId.StartMsfs or AskId.StartClient or AskId.StartTracker;
