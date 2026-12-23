@@ -105,7 +105,8 @@ public static class WebServer
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(listen);
         builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(2));
-        builder.Services.AddSingleton(parts.Worker);
+        // For the names a refusal says. A listener that is only tried has none.
+        if (parts.Worker is { } worker) builder.Services.AddSingleton(worker);
         var app = builder.Build();
         Configure(app, where, parts);
         return app;
