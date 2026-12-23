@@ -241,9 +241,9 @@ public sealed class OwnProfilesHostTests
         Assert.DoesNotContain("<script>", said.ToString());
         var log = string.Join("\n", host.Log);
         Assert.Contains("Aircraft profiles of the pilot's own: 5, of them 1 in use and 4 not usable.", log);
-        // Neither the folder, in any writing, nor the account's name; the temp folder's own name stands in for the whole path.
+        // Neither the folder, in any writing, nor the account's name; the run's folder stands in for the whole path (the test's own is a number).
         foreach (var words in new[] { said.ToString(), log })
-            Assert.All(new[] { data.Path, data.Path.Replace("\\", "\\\\"), Path.GetFileName(data.Path), "profiles\\" }, place => Assert.DoesNotContain(place, words, StringComparison.OrdinalIgnoreCase));
+            Assert.All(new[] { data.Path, data.Path.Replace("\\", "\\\\"), Path.GetFileName(Path.GetDirectoryName(data.Path)!), "profiles\\" }, place => Assert.DoesNotContain(place, words, StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotMatch(@"[A-Za-z]:\\", said.ToString());
     }
 
