@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -18,9 +17,8 @@ internal static class PinnedFile
 
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    public static string Folder { get; } = Path.GetFullPath(Path.Combine(Here(), "..", "..", "fixtures", "pin"));
-
-    private static string Here([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
+    /// <summary>Not by the compiler's path of this file: a Release build writes the repository as /_/.</summary>
+    public static string Folder { get; } = Path.Combine(BuildOutputTests.Root(), "tests", "fixtures", "pin");
 
     public static bool Writes(Func<string, string?> environment) => environment(Switch) == "1";
 

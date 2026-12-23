@@ -297,7 +297,8 @@ public sealed class PluginSettingsHostTests
         Assert.All(values, v => Assert.Contains(v, setup));
         Assert.DoesNotContain("\\\\", open.Body);
         Assert.DoesNotMatch(@"\b[A-Za-z]:[\\/](?!/)", open.Body);
-        Assert.DoesNotContain(Path.GetFileName(host.DataFolder), open.Body);
+        // The run's folder stands in for the path: the test's own is a number, which any answer may hold.
+        Assert.DoesNotContain(Path.GetFileName(Path.GetDirectoryName(host.DataFolder)!), open.Body);
 
         var locked = await Send(host.Http, HttpMethod.Get, "/api/plugins");
         Assert.Equal(HttpStatusCode.Unauthorized, locked.Status);
