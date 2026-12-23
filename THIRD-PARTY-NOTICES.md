@@ -6260,7 +6260,7 @@ SOFTWARE.
 
 ### Lucide, with icons from Feather
 
-https://github.com/lucide-icons/lucide. Many of the line icons in `design-system/icons.js` and `design-system/line/icons` are Lucide's or drawn after them, some changed; the others, and the app icons, are wayPoint's own.
+https://github.com/lucide-icons/lucide. Many of the line icons in `design-system/icons.js` and `design-system/line/icons` are Lucide's or drawn after them, some changed; the others are wayPoint's own drawings. The icons of other programs in `design-system/app-icons` stand for those programs and belong to their owners.
 
 ````text
 ISC License
