@@ -126,6 +126,15 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         var metrics = run.Said["debrief"]["metrics"]!;
         foreach (var metric in new[] { "airTimePlan", "airTimeExpected", "tailwindPlan", "topOfClimbPlan", "topOfDescentPlan", "fuelBurn" })
             Assert.Equal((null, "cantTell"), (metrics[$"flight.{metric}"]!["value"], (string?)metrics[$"flight.{metric}"]!["confidence"]));
+        // The planner doesn't tell an alternate, and that is not "no alternate": the filing, which has none, is neither the same nor another.
+        foreach (var second in new[] { "state90", "state900" })
+        {
+            var flight = run.Said[second]["flight"]!;
+            Assert.Null(flight["plan"]!["alternate"]);
+            Assert.Equal((false, 0), ((bool)flight["network"]!["filing"]!["same"]!, flight["network"]!["filing"]!["differences"]!.AsArray().Count));
+            var filing = flight["checks"]!.AsArray().Single(c => (string?)c!["id"] == "filing")!;
+            Assert.Equal(("cantTell", "Can't tell: the alternate can't be compared"), ((string?)filing["state"], (string?)filing["note"]));
+        }
         // The network keeps no past and announces nothing.
         Assert.Equal(("failed", "Example Net doesn't give your history to read."), ((string?)run.Said["history"]["state"], (string?)run.Said["history"]["problem"]));
         Assert.Equal(("noAnswer", 0), ((string?)run.Said["events"]["networkAt"], run.Said["events"]["network"]!.AsArray().Count));

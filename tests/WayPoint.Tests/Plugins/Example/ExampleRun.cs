@@ -62,7 +62,7 @@ internal sealed class ExampleRun : IAsyncDisposable
         var (now, start) = (Run.Now, Support.Example().StartUtc);
         var route = T("XAAAB DCT XAAAC", $"XAAAB {Img} XAAAC");
         string Odd(string plain) => T(plain, Filed(Bold));
-        // As the plan has it, without an alternate: nothing but the missing client keeps wayPoint from connecting.
+        // As the plan has it. It was filed without an alternate, and the planner tells of none: whether that is the same can't be told.
         var plan = $"{Odd("XEXA")}>{Odd("XEXB")}>{Odd("")}>{T("FL250", Filed(Lost))}>{Odd("XTWN")}>{Filed(route)}";
         return (request.RequestUri!.Host, Uri.UnescapeDataString(request.RequestUri.AbsolutePath)) switch
         {
