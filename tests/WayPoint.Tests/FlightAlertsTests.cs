@@ -48,15 +48,16 @@ public class FlightAlertsTests
     }
 
     [Fact]
-    public void Message_then_off_VATSIM_then_away_then_ATC_and_the_newest_first()
+    public void Message_then_off_VATSIM_then_altimeter_then_away_then_ATC_and_the_newest_first()
     {
         Raise("online", ToastKind.AtcOnline, 9);
         Raise("ahead", ToastKind.AtcAhead, 8);
         Raise("away", ToastKind.Away, 7);
+        Raise("altimeter", ToastKind.WrongAltimeter, 0);
         Raise("off", ToastKind.OffNetwork, 6);
         Raise("msg:1", ToastKind.AtcMessage, 1);
         Raise("msg:2", ToastKind.AtcMessage, 2);
-        Assert.Equal(["msg:2", "msg:1", "off", "away", "ahead", "online"], Told());
+        Assert.Equal(["msg:2", "msg:1", "off", "altimeter", "away", "ahead", "online"], Told());
     }
 
     [Fact]

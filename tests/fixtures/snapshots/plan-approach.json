@@ -1600,7 +1600,14 @@
       "gsx",
       "any2gsx"
     ],
-    "quiet": true
+    "quiet": true,
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {
@@ -1707,6 +1714,18 @@
     },
     "autopilot": {
       "value": true,
+      "state": "ok",
+      "at": "2026-01-10T10:42:40\u002B00:00",
+      "reason": null
+    },
+    "pitchDeg": {
+      "value": 3.3488372093023258,
+      "state": "ok",
+      "at": "2026-01-10T10:42:40\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:41:40\u002B00:00",
       "state": "ok",
       "at": "2026-01-10T10:42:40\u002B00:00",
       "reason": null

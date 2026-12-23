@@ -44,17 +44,17 @@ public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, 
 
 /// <summary>The three Windows toast switches.</summary>
 public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true,
-    bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool OffNetwork = true, bool Away = true);
+    bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool OffNetwork = true, bool Away = true, bool WrongAltimeter = true);
 
 /// <summary>Which of its lines wayPoint sends to Windows too; one that is left out stays as it is.</summary>
 internal sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null,
-    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool? OffNetwork = null, bool? Away = null)
+    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool? OffNetwork = null, bool? Away = null, bool? WrongAltimeter = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffNetwork ?? Away) is null;
+    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffNetwork ?? Away ?? WrongAltimeter) is null;
 
     public Task<SetupResult> SaveAsync(SetupService setup) =>
-        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffNetwork, Away);
+        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffNetwork, Away, WrongAltimeter);
 }
 
 /// <summary>The account of the real flight's source as the settings page shows it. The key itself never leaves the PC.</summary>
@@ -299,7 +299,7 @@ public sealed class SetupService
     private static NotificationSetup NotificationsOf(SetupSettings s)
     {
         var n = s.Notifications ?? new();
-        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away);
+        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away, n.WrongAltimeter);
     }
 
     /// <summary>Looks at the PC again, for the pages that list what was found.</summary>
@@ -538,7 +538,7 @@ public sealed class SetupService
 
     /// <summary>A null switch stays as it is.</summary>
     public Task<SetupResult> NotificationsAsync(bool? needsYou, bool? countdown, bool? flightDone, string? shown, bool? updates = null,
-        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offNetwork = null, bool? away = null) =>
+        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offNetwork = null, bool? away = null, bool? wrongAltimeter = null) =>
         FromPage(shown, s =>
         {
             var n = s.Notifications ?? new();
@@ -548,7 +548,7 @@ public sealed class SetupService
                 {
                     NeedsYou = needsYou ?? n.NeedsYou, Countdown = countdown ?? n.Countdown, FlightDone = flightDone ?? n.FlightDone, Updates = updates ?? n.Updates,
                     AtcAhead = atcAhead ?? n.AtcAhead, AtcOnline = atcOnline ?? n.AtcOnline, AtcMessages = atcMessages ?? n.AtcMessages,
-                    OffNetwork = offNetwork ?? n.OffNetwork, Away = away ?? n.Away,
+                    OffNetwork = offNetwork ?? n.OffNetwork, Away = away ?? n.Away, WrongAltimeter = wrongAltimeter ?? n.WrongAltimeter,
                 },
             };
         });

@@ -574,7 +574,8 @@ export interface SetupView extends SetupBrief {
   /** "Wallpaper": the choice as saved, and the pilot's own pictures, oldest first. */
   wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
   notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
-    /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean };
+    /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
+    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */
@@ -758,7 +759,15 @@ export interface Starting {
 /** One passed-on value: a value with where it came from, or why there is none. */
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
-  id: string; kind: 'atcMessage' | 'offVatsim' | 'away' | 'atcAhead' | 'atcOnline'; title: string; body: string; at: string;
+  id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'; title: string; body: string; at: string;
+}
+
+/** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */
+export interface AltimeterSetting {
+  hpa: number; kind: 'std' | 'qnh' | 'qfe' | 'other';
+  wrong: 'setStandard' | 'setQnh' | null;
+  /** What the nearer airport reports; in inches of mercury too where it reports those. */
+  qnhHpa: number | null; qnhInHg: number | null;
 }
 
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
@@ -940,6 +949,8 @@ export interface Snapshot {
     away?: AwayView;
     /** When the connection to VATSIM ended in flight without wayPoint's doing, while it lasts. */
     offSince?: string;
+    /** Absent while the setting is not read or not seen to follow the aircraft: the page says "not read", and nothing is wrong. */
+    altimeter?: AltimeterSetting;
     start: Start | null;
     /** Done was pressed. */
     closed: boolean;
@@ -975,6 +986,7 @@ export interface Snapshot {
     simBriefProfile?: string;
     twin?: Twin;
   };
+  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only. Both are null until read. */
   values: Record<string, Value>;
   recorder: { state: 'idle' | 'recording' | 'waiting' | 'failed'; lastSavedAt: string | null; problem: string | null };
   /** At most three; null when the file can't be read. */

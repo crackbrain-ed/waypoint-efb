@@ -687,7 +687,14 @@
         "body": "126.700 \u00B7 on your route, you are likely in it",
         "at": "2026-01-10T10:02:00\u002B00:00"
       }
-    ]
+    ],
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "qnh",
+      "wrong": null,
+      "qnhHpa": 1012,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {
@@ -797,6 +804,18 @@
       "state": "unavailable",
       "at": "2026-01-10T10:01:55\u002B00:00",
       "reason": "notDriven"
+    },
+    "pitchDeg": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:01:55\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
     }
   },
   "recorder": {

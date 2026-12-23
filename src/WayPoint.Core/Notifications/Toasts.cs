@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, Away, AtcAhead, AtcOnline }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -120,6 +120,7 @@ public sealed class ToastRules
         ToastKind.AtcOnline => on.AtcOnline,
         ToastKind.AtcMessage => on.AtcMessages,
         ToastKind.OffNetwork => on.OffNetwork,
+        ToastKind.WrongAltimeter => on.WrongAltimeter,
         ToastKind.Away => on.Away,
         _ => on.FlightDone,
     };

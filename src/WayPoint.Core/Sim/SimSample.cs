@@ -30,6 +30,16 @@ public sealed record SimSample
     public double? TemperatureC { get; init; }
     public double? VisibilityM { get; init; }
     public double? SeaLevelPressureHpa { get; init; }
+
+    /// <summary>What the first altimeter is set to. Not every aircraft passes it on: see <see cref="AltimeterRule"/>. Not stored with the track.</summary>
+    public double? AltimeterHpa { get; init; }
+
+    /// <summary>Nose up is positive, unlike <see cref="TouchdownPitchDeg"/>. Not stored with the track.</summary>
+    public double? PitchDeg { get; init; }
+
+    /// <summary>The date and time in the sim, which the pilot chooses. For the light on the page only, never for a time of the flight. Not stored with the track.</summary>
+    public DateTimeOffset? SimTimeUtc { get; init; }
+
     public bool? OnGround { get; init; }
 
     /// <summary>

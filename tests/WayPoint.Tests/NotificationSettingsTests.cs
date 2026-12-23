@@ -40,6 +40,8 @@ public sealed class NotificationSettingsTests : IDisposable
         Assert.Equal(new NotificationSetup(true, true, true) with { AtcOnline = false }, setup.View().Notifications);
         Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(null, null, null, setup.View().Version, atcAhead: false, atcMessages: false, offNetwork: false, away: false));
         Assert.Equal(new NotificationSetup(true, true, true, true, false, false, false, false, false), setup.View().Notifications);
+        Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(null, null, null, setup.View().Version, wrongAltimeter: false));
+        Assert.Equal(new NotificationSetup(true, true, true, true, false, false, false, false, false, false), setup.View().Notifications);
     }
 
     [Fact]
