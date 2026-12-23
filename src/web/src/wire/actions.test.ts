@@ -1,0 +1,265 @@
+// press(): who may, once at a time, what the core answered and what it refused. The session is the page's own, with a socket of the test's.
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import type { LockState } from '../answer.ts';
+import { askWith, WINDOW_ROUTES } from '../onThePc.ts';
+import type { Snapshot } from '../state.ts';
+import { load } from '../testing/snapshots.ts';
+import { argsOf, sending } from '../testing/wire.ts';
+import { presses, rowOf, type PressId, type SentId } from './presses/index.ts';
+import type { Outcome } from './actions.ts';
+
+const { createSession } = await import('../session.ts');
+const { createActions } = await import('./actions.ts');
+const { may, placeOf } = await import('./place.ts');
+
+const tick = () => new Promise((ok) => setTimeout(ok, 0));
+interface Asked { url: string; body: unknown; answer: (body: unknown, status?: number) => Promise<void> }
+let sent: Asked[] = [];
+let lockSays: Partial<LockState>;
+beforeEach(() => {
+  sent = [];
+  lockSays = { here: 'pc' };
+  Object.assign(globalThis, { __TABLET__: false, fetch: (url: string, init?: RequestInit) => {
+    if (url === '/api/lock') return Promise.resolve(Response.json({ locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, ...lockSays }));
+    return new Promise<Response>((ok) => {
+      sent.push({ url, body: typeof init?.body === 'string' ? JSON.parse(init.body) : null, answer: async (body, status = 200) => { ok(Response.json(body, { status })); await tick(); } });
+    });
+  } });
+});
+const refusal = (message: string, code: string, more = {}) => ({ error: { message, code }, ...more });
+
+/** The page with a snapshot in it. */
+async function open(first: Snapshot | null = load('plan-cruise')) {
+  const socket = { onmessage: null as ((e: { data: string }) => void) | null, onclose: null as (() => void) | null, close() {} };
+  const session = createSession({ socket: () => socket, setTimeout: () => 0, clearTimeout: () => {} }, () => 'example.test');
+  session.start();
+  await tick();
+  const comes = (s: Snapshot) => socket.onmessage?.({ data: JSON.stringify(s) });
+  if (first) comes(first);
+  return { session, socket, comes, actions: createActions(session) };
+}
+/** press() for a test that goes through every row: the arguments are the samples. */
+const presser = (actions: ReturnType<typeof createActions>) => actions.press as unknown as (id: string, args?: unknown) => Promise<Outcome<unknown>>;
+const later = (s: Snapshot, seconds: number): Snapshot => ({ ...s, now: new Date(Date.parse(s.now) + seconds * 1000).toISOString() });
+const leading = (Object.keys(presses) as PressId[]).filter((id) => rowOf(id).leads) as SentId[];
+const pcOnly = (Object.keys(presses) as PressId[]).filter((id) => rowOf(id).who === 'pc');
+
+test('risk 1: a press for the PC sends nothing from a device, and nothing while nobody has said where the page is', async () => {
+  assert.ok(pcOnly.length > 25);
+  for (const here of ['device', undefined, 'else'] as (LockState['here'])[]) {
+    lockSays = { here };
+    const { actions } = await open();
+    const press = presser(actions);
+    for (const id of pcOnly.filter((p) => rowOf(p).send)) for (const args of argsOf(id)) assert.deepEqual(await press(id, args), { end: 'notHere' }, `${id} from ${here}`);
+    assert.deepEqual(sent, []);
+  }
+  // The same presses go out from the PC.
+  lockSays = { here: 'pc' };
+  const { actions } = await open();
+  void presser(actions)('set.backup.again');
+  await tick();
+  assert.deepEqual(sent.map((s) => s.url), ['/api/backup/again']);
+});
+
+test('risk 8: only the core\'s own word makes it the PC, and a page draws no press it may not use', () => {
+  for (const lock of [null, undefined, {}, { here: 'device' }, { here: 'else' }] as (LockState | null)[]) {
+    const place = placeOf(lock);
+    assert.equal(place, 'device');
+    assert.deepEqual(pcOnly.filter((id) => may(id, place)), []);
+    // What a page draws: the rows it may.
+    const drawn = (Object.keys(presses) as PressId[]).filter((id) => may(id, place));
+    assert.ok(drawn.includes('dis.open') && drawn.every((id) => rowOf(id).who === 'all'));
+  }
+  assert.equal(placeOf({ here: 'pc' } as LockState), 'pc');
+  assert.deepEqual((Object.keys(presses) as PressId[]).filter((id) => !may(id, 'pc')), []);
+});
+
+test('risk 2: two presses of any row send one request, and the control can be pressed again after the answer', async () => {
+  for (const id of sending) {
+    sent = [];
+    lockSays = id === 'lock.unlock' ? { here: 'pc', locked: true, pinSet: true } : { here: 'pc', pinSet: id === 'lock.input' };
+    const { session, actions } = await open(id === 'lock.unlock' ? null : load('plan-cruise'));
+    const press = presser(actions), args = argsOf(id)[0];
+    const first = press(id, args), second = await press(id, args);
+    await tick();
+    assert.equal(sent.length, 1, id);
+    // Lock covers the page at once: the second press finds it locked.
+    assert.equal(second.end, id === 'more.lock' ? 'locked' : 'dropped', id);
+    if (id !== 'more.lock' && id !== 'lock.input') {
+      assert.deepEqual(actions.running().map((r) => r.id), [id]);
+      await sent[0].answer({ token: null });
+    }
+    assert.equal((await first).end, 'done', id);
+    assert.deepEqual(actions.running(), []);
+    actions.stop();
+    session.stop();
+  }
+});
+
+test('while one press of the flight runs the others of it wait, and a countdown can still be stopped', async () => {
+  const { actions } = await open();
+  void actions.press('deb.done', { flight: 'f1' });
+  assert.equal(actions.waits('more.cancel', { flight: 'f1' }), true);
+  assert.deepEqual(await actions.press('more.cancel', { flight: 'f1' }), { end: 'dropped' });
+  void actions.press('dis.stop', { flight: 'f1', round: 1 });
+  void actions.press('dis.stop', { flight: 'f1', round: 1 });
+  void actions.press('dis.stop', { flight: 'f1', round: 2 });
+  await tick();
+  assert.deepEqual(sent.map((s) => s.body), [null, { round: 1 }, { round: 2 }]);
+  assert.deepEqual(actions.running().map((r) => r.works), ['act.press', 'act.press', 'act.press']);
+});
+
+test('the running press names its activity', async () => {
+  const { actions } = await open();
+  let told = 0;
+  const off = actions.subscribe(() => told++);
+  void actions.press('dis.read', { flight: 'f1' });
+  assert.deepEqual(actions.running().map((r) => [r.id, r.works]), [['dis.read', 'act.read']]);
+  await tick();
+  await sent[0].answer(load('plan-cruise'));
+  assert.deepEqual(actions.running(), []);
+  assert.equal(told, 2);
+  off();
+});
+
+test('risk 3: a refusal is told in the core\'s words, with its fix, and stays until the control is pressed again', async () => {
+  const { actions } = await open();
+  const flight = load('plan-cruise').flight!.id;
+  const first = actions.press('deb.done', { flight });
+  await tick();
+  await sent[0].answer(refusal('The report is still open.', 'report-open', { fix: 'Send it first.' }), 409);
+  const says = { says: 'The report is still open.', fix: 'Send it first.', waitSeconds: 0, code: 'report-open' };
+  assert.deepEqual(await first, { end: 'refused', ...says });
+  assert.deepEqual(actions.refusal('deb.done'), says);
+  void actions.press('deb.done', { flight, without: true });
+  assert.equal(actions.refusal('deb.done'), null);
+  await tick();
+  assert.deepEqual(sent[1].body, { without: true });
+});
+
+test('risk 3: no answer is a refusal too, and code `locked` gives the lock, without a sentence', async () => {
+  const { session, actions } = await open();
+  Object.assign(globalThis, { fetch: async (url: string) => {
+    if (url === '/api/lock') return Response.json({ locked: true, pinSet: true, waitSeconds: 0, asksWaiting: 0 });
+    if (url.endsWith('/done')) throw new Error('gone');
+    return Response.json(refusal('wayPoint is locked. Enter the PIN.', 'locked'), { status: 401 });
+  } });
+  const flight = load('plan-cruise').flight!.id;
+  const gone = await actions.press('deb.done', { flight });
+  assert.equal(gone.end === 'refused' && gone.says, "wayPoint isn't answering");
+  assert.deepEqual(await actions.press('more.cancel', { flight }), { end: 'locked' });
+  assert.equal(session.getState().lock.locked, true);
+  assert.equal(actions.refusal('more.cancel'), null);
+  assert.equal(actions.refusal('deb.done'), null, 'the lock takes the sentences with it');
+  assert.deepEqual(await actions.press('more.cancel', { flight }), { end: 'locked' });
+  session.stop();
+});
+
+test('an error of the page\'s own is no refusal: it is not swallowed', async () => {
+  const { session, actions } = await open();
+  await assert.rejects(createActions({ ...session, input: () => { throw new TypeError('a fault'); } }).press('lock.input'), TypeError);
+  assert.deepEqual(actions.running(), []);
+});
+
+test('the round guard: a refusal ends with its countdown, with its flight, and when the page is left', async () => {
+  const cruise = load('plan-cruise'), flight = cruise.flight!.id;
+  const count = (round: number, seconds: number, id = flight): Snapshot => ({ ...later(cruise, seconds), flight: { ...cruise.flight!, id }, pegasus: { flightId: id, step: 'complete', round, secondsLeft: 9 } });
+  const { comes, actions } = await open(count(1, 0));
+  const refuse = async (press: Promise<unknown>) => { await tick(); await sent.at(-1)!.answer(refusal('Too late.', 'gone'), 409); await press; };
+  await refuse(actions.press('deb.leave', { flight, round: 1 }));
+  comes({ ...later(cruise, 1), flight: cruise.flight });
+  assert.equal(actions.refusal('deb.leave')?.says, 'Too late.', 'its countdown is over: that is why it was refused');
+  comes(count(2, 2));
+  assert.equal(actions.refusal('deb.leave'), null);
+
+  await refuse(actions.press('deb.done', { flight }));
+  comes(later(cruise, 3));
+  assert.ok(actions.refusal('deb.done'));
+  comes(count(2, 4, 'another-flight'));
+  assert.equal(actions.refusal('deb.done'), null);
+
+  await refuse(actions.press('fly.checkPlan'));
+  assert.ok(actions.refusal('fly.checkPlan'));
+  actions.leave();
+  assert.equal(actions.refusal('fly.checkPlan'), null);
+});
+
+test('the question guard: the interruption goes back as it was shown', async () => {
+  const { actions } = await open();
+  const [args] = argsOf('int.end') as [{ flight: string; question: never }];
+  void actions.press('int.end', args);
+  await tick();
+  assert.deepEqual([sent[0].url, sent[0].body], [`/api/flights/${args.flight}/end`, args.question]);
+});
+
+test('risk 6: answers out of order: the newer state stays', async () => {
+  const cruise = load('plan-cruise'), flight = cruise.flight!.id;
+  const { session, comes, actions } = await open(cruise);
+  const older = actions.press('dis.stop', { flight, round: 1 }), newer = actions.press('dis.stop', { flight, round: 2 });
+  await tick();
+  await sent[1].answer(later(cruise, 20));
+  assert.equal(session.getState().snapshot!.now, later(cruise, 20).now);
+  await sent[0].answer(later(cruise, 10));
+  assert.deepEqual([(await older).end, (await newer).end], ['done', 'done']);
+  assert.equal(session.getState().snapshot!.now, later(cruise, 20).now, 'the late answer of the first press did not take its place');
+  comes(later(cruise, 5));
+  assert.equal(session.getState().snapshot!.now, later(cruise, 20).now);
+});
+
+test('risk 6: of two reads only the newer one is told, whatever comes first and however it ends', async () => {
+  const { actions } = await open();
+  const first = actions.press('fly.airports.find', { typed: 'XE' }), second = actions.press('fly.airports.find', { typed: 'XEXA' });
+  await tick();
+  await sent[1].answer([]);
+  await sent[0].answer(refusal('Not now.', 'busy'), 409);
+  assert.deepEqual([(await first).end, (await second).end], ['overtaken', 'done']);
+  assert.equal(actions.refusal('fly.airports.find'), null);
+});
+
+test('with the connection lost nothing is sent', async () => {
+  const { session, socket, actions } = await open();
+  socket.onclose!();
+  await tick();
+  assert.equal(session.getState().lost, true);
+  assert.deepEqual(await actions.press('dis.open', { flight: 'f1' }), { end: 'lost' });
+  assert.equal(actions.waits('dis.open', { flight: 'f1' }), true);
+  assert.deepEqual(sent, []);
+});
+
+test('risk 11: in the tablet a press that opens a window waits for the question, and Not now sends nothing', async () => {
+  const windows = [...sending.filter((id) => rowOf(id).opens === 'yes'), ...leading];
+  assert.ok(windows.length > 15);
+  Object.assign(globalThis, { __TABLET__: true });
+  for (const id of windows) {
+    sent = [];
+    const { session, actions } = await open();
+    const press = presser(actions), args = argsOf(id)[0];
+    let asked = 0;
+    let away = askWith(async () => { asked++; return false; });
+    assert.deepEqual(await press(id, args), { end: 'notNow' }, id);
+    assert.deepEqual([asked, sent], [1, []], id);
+    assert.equal(actions.refusal(id as SentId), null, 'there is nothing to say');
+    away();
+    away = askWith(async () => true);
+    void press(id, args);
+    await tick();
+    assert.equal(sent.length, 1, id);
+    away();
+    session.stop();
+  }
+});
+
+test('a link is followed by the browser; in the tablet the PC opens it by its name', async () => {
+  const { session, actions } = await open();
+  assert.deepEqual(await actions.press('out.charts', { flight: 'f1' }), { end: 'link' });
+  assert.deepEqual(sent, []);
+  Object.assign(globalThis, { __TABLET__: true });
+  const away = askWith(async () => true);
+  void actions.press('out.charts', { flight: 'f1' });
+  await tick();
+  assert.deepEqual([sent[0].url, sent[0].body], [WINDOW_ROUTES[0], { name: 'charts', id: 'f1' }]);
+  away();
+  Object.assign(globalThis, { __TABLET__: false });
+  session.stop();
+});

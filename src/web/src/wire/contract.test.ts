@@ -287,9 +287,11 @@ test('risk 11: a press is marked as one that opens a window exactly where its ro
 
 /** Pinned files that no page is answered with: they hold where programs lie on a PC. All of it is invented. Every other file is looked through. */
 const ofThePc = /^tests\/fixtures\/(pin\/(detector|flight-\w+|handled-\w+)|report\/links)\.json$/;
-/** `key` is also what a notice or a setting of a plugin goes by: beside an id, a name, a kind or the version it is no secret. Nor is an airport's code. */
+/** `key` is also what a notice or a setting of a plugin goes by: beside an id, a name, a kind or the version it is no secret. Nor is the
+ * code of an invented airport or aircraft, or a setting's short name in the body a control sends. */
 const namesOne = (key: string, within: object, value: string) =>
-  (key === 'key' && ['kind', 'id', 'name', 'label', 'version'].some((k) => k in within)) || (key === 'code' && /^[A-Z]{4}$/.test(value));
+  (key === 'key' && ['kind', 'id', 'name', 'label', 'version'].some((k) => k in within)) || (key === 'code' && /^(X[A-Z]{3}|X{1,2}-[A-Z]{3,4})$/.test(value))
+  || (key === 'key' && Object.keys(within).length === 1 && /^[a-z]{2,3}$/.test(value));
 /** What a phone may not see in an answer: the place of a file, an address that carries a secret, a secret, and words of the example design. */
 function unfit(value: unknown, at = ''): string[] {
   if (Array.isArray(value)) return value.flatMap((v, i) => unfit(v, `${at}[${i}]`));
@@ -320,7 +322,7 @@ test('risk 9: a planted one of each kind is found', () => {
   const found = (planted: unknown) => unfit({ flight: { note: 'Example Air', planted } }).length;
   for (const planted of [
     'C:\\Example\\flight.json', 'in /Users/example/x', '\\\\example\\share', 'https://example.test/a?token=abc', 'https://example.test/a?x=1&sid=4',
-    'https://example.test/a?key=4', 'https://example.test/a?code=4', { token: 'abc' }, { apiKey: 'abc' }, { password: 'abc' }, { pin: '2468' }, { key: 'abc' }, { code: '123456' }, 'Danube 42',
+    'https://example.test/a?key=4', 'https://example.test/a?code=4', { token: 'abc' }, { apiKey: 'abc' }, { password: 'abc' }, { pin: '2468' }, { key: 'abcd1' }, { code: '123456' }, 'Danube 42',
   ]) assert.equal(found(planted), 1, JSON.stringify(planted));
   for (const fine of ['https://example.test/a?page=2', { token: null }, { pinSet: true }, { key: 'k1', id: 'example' }, { code: 'XEXA' }, 'XEXA to XEXB']) assert.equal(found(fine), 0, JSON.stringify(fine));
 });

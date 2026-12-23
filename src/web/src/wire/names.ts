@@ -23,8 +23,9 @@ export function calledFor(role: Role): string {
   return roleOf(id) === role && knownTool(id) ? called(id) : plain[role];
 }
 
-/** Fills the jobs of a sentence with their names: "Signed out of {airline}." A sentence begins with a capital, a name stays as it is. */
-export function say(sentence: string): string {
-  const filled = sentence.replace(/\{(\w+)\}/g, (whole, role: string) => (Object.hasOwn(plain, role) ? calledFor(role as Role) : whole));
-  return sentence.startsWith('{') && Object.values(plain).some((word) => filled.startsWith(word)) ? filled[0].toUpperCase() + filled.slice(1) : filled;
-}
+/** Fills the jobs of a sentence with their names: "Signed out of {airline}." A plain word that begins it gets a capital, a name stays as it is. */
+export const say = (sentence: string): string => sentence.replace(/\{(\w+)\}/g, (whole, role: string, at: number) => {
+  if (!Object.hasOwn(plain, role)) return whole;
+  const word = calledFor(role as Role);
+  return at === 0 && word === plain[role as Role] ? word[0].toUpperCase() + word.slice(1) : word;
+});

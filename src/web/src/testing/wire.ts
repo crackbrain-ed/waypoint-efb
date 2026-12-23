@@ -35,6 +35,7 @@ const flight = 'example-flight', version = 'v1', on = { version, on: true };
 const question = { cause: 'simClosed', at: '2026-01-02T10:00:00Z' };
 /** What each press is called with: more than once where it sends more than one thing. Invented. */
 export const samples: Record<string, unknown[]> = {
+  'evt.site': [{ page: ['airline-event', '1'] }],
   'fly.dispatch': [{ scenario: 'justFly', from: 'XEXA', to: 'XEXB' }, { scenario: 'other', from: 'XEXA', to: 'XEXB' }],
   'fly.signIn': [{ site: 'example' }],
   'fly.lists.read': [{ again: true }],
@@ -44,7 +45,6 @@ export const samples: Record<string, unknown[]> = {
   'fly.profiles.read': [{ type: 'XTWN', registration: 'X-AAAA' }],
   'fly.events.read.airline': [{ again: true }],
   'fly.airports.find': [{ typed: 'XE' }],
-  'evt.site': [{ page: ['airline-event', '1'] }],
   'dis.usePlan': [{ flight, requestId: 'r1' }],
   'dis.useAirports': [{ flight, requestId: 'r1', from: 'XEXA', to: 'XEXB' }],
   'dis.filingOpen': [{ flight }, { flight, site: true }],

@@ -49,12 +49,13 @@ test('the SimBrief, Any2GSX and VATSIM fixtures are invented', () => {
   }
 });
 
-test('the page keeps nothing in the browser', () => {
+test('the page keeps nothing in the browser, but what wire/keep.ts may', () => {
   const here = fileURLToPath(new URL('./', import.meta.url));
   const files = readdirSync(here, { recursive: true, encoding: 'utf8' }).filter((file) => /\.tsx?$/.test(file) && !/(^|[\\/])testing[\\/]|\.test\.ts$/.test(file));
   assert.ok(files.length > 30, 'the scan reaches the page');
   const found = files.filter((file) => /localStorage|sessionStorage|indexedDB|document\.cookie/.test(readFileSync(`${here}/${file}`, 'utf8')));
-  assert.deepEqual(found, []);
+  // The new pages keep four choices of the window there, through one file that can write no other key (wire/keep.test.ts).
+  assert.deepEqual(found.map((f) => f.replaceAll('\\', '/')), ['wire/keep.ts']);
 });
 
 test('no tool cache lies in the page\'s source', () => {
