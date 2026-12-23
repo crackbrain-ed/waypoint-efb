@@ -104,7 +104,7 @@ public sealed class ExampleShapeTests
         [("vamsys", new ExampleAir(), typeof(IAirline)), ("simbrief", new ExamplePlanner(), typeof(IPlanSource)), ("vatsim", new ExampleNet(), typeof(IFlyingNetwork))];
 
     /// <summary>The parts of a role that a plugin has: those its contract lets out and it does not.</summary>
-    private static List<string> Parts(IPlugin plugin, Type role)
+    internal static List<string> Parts(IPlugin plugin, Type role)
     {
         var map = plugin.GetType().GetInterfaceMap(role);
         return map.InterfaceMethods.Zip(map.TargetMethods).Where(m => !m.First.IsAbstract && m.Second.DeclaringType != role).Select(m => m.First.Name).ToList();
