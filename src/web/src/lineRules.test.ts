@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { isBuiltin } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -80,7 +81,6 @@ function names(text: string) {
   const out = new Set<string>();
   const root = postcss.parse(text);
   root.walkRules((rule) => {
-    if (rule.parent?.type === 'atrule' && /keyframes$/.test((rule.parent as postcss.AtRule).name)) return;
     for (const [, name] of rule.selector.replace(/\[[^\]]*\]/g, '').matchAll(/\.(-?[a-z_][\w-]*)/gi)) out.add(`.${name}`);
   });
   root.walkAtRules(/keyframes$/, (rule) => { out.add(`@keyframes ${rule.params}`); });
@@ -92,7 +92,16 @@ function names(text: string) {
 /** What of a file of Line could reach a page that is not Line's: a name without the prefix, or a rule not held by one. */
 function reaches(file: string, text: string) {
   const out = [...names(text)].filter((name) => !/^(\.|@keyframes |@layer |--)wl-/.test(name) && !name.startsWith('--color-skyline-'));
-  postcss.parse(text).walkRules((rule) => {
+  const root = postcss.parse(text);
+  // What an at-rule gives is there for the whole page: a typeface, a property's type, a way to count, the paper.
+  root.walkAtRules((rule) => {
+    if (rule.name === 'font-face') {
+      const family = rule.nodes?.find((d) => d.type === 'decl' && d.prop.toLowerCase() === 'font-family') as postcss.Declaration | undefined;
+      const name = family?.value.replace(/["']/g, '') ?? 'without a name';
+      if (!['B612', 'B612 Mono'].includes(name)) out.push(`@font-face ${name}`);
+    } else if (!/^(layer|keyframes|media|import)$/.test(rule.name) && !(/^(property|counter-style)$/.test(rule.name) && /^(--)?wl-/.test(rule.params))) out.push(`@${rule.name} ${rule.params}`.trim());
+  });
+  root.walkRules((rule) => {
     if (rule.parent?.type === 'atrule' && /keyframes$/.test((rule.parent as postcss.AtRule).name)) return;
     for (const one of rule.selectors) {
       if (file === 'tokens.css') { if (!/^(:root|\[data-wl-(theme|motion)="[a-z]+"\])$/.test(one)) out.push(one); }
@@ -100,7 +109,7 @@ function reaches(file: string, text: string) {
     }
     rule.each((decl) => {
       if (decl.type !== 'decl') return;
-      // The one plain property on the root: V1 sets data-wl-theme from the same choice as today's theme.
+      // The one plain property on the root: data-wl-theme has to be set from the same choice as today's theme.
       if (file === 'tokens.css' && !decl.prop.startsWith('--wl-') && decl.prop !== 'color-scheme') out.push(`${rule.selector} ${decl.prop}`);
       // Line gives the city drawings its colours, only inside its own parts.
       if (decl.prop.startsWith('--color-skyline-') && !rule.selectors.every((s) => s.includes('.wl-'))) out.push(`${rule.selector} ${decl.prop}`);
@@ -123,8 +132,18 @@ test('nothing of Line reaches a page of today: every name has the prefix, every 
     ['tokens.css', ':root { font-size: 20px; }', ':root font-size'],
     ['tokens.css', 'body { --wl-x: 0; }', 'body'],
     ['tokens.css', ':root { --color-skyline-a: #fff; }', ':root --color-skyline-a'],
+    ['fonts.css', '@font-face { font-family: "Geist"; src: url("fonts/B612-Regular.ttf"); }', '@font-face Geist'],
+    ['components/button.css', '@layer wl-components { @font-face { font-family: Geist; } }', '@font-face Geist'],
+    ['tokens.css', '@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }', '@property --turn'],
+    ['components/button.css', '@counter-style steps { system: cyclic; symbols: "-"; }', '@counter-style steps'],
+    ['base.css', '@page { margin: 0; }', '@page'],
   ]) assert.ok(reaches(file, text).includes(found), `${text} is found`);
-  assert.deepEqual(reaches('base.css', '@layer wl-base { .wl-root a { color: inherit; } }'), []);
+  for (const [file, text] of [
+    ['base.css', '@layer wl-base { .wl-root a { color: inherit; } }'],
+    ['fonts.css', '@font-face { font-family: "B612 Mono"; }'],
+    ['tokens.css', '@property --wl-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }'],
+    ['components/button.css', '@counter-style wl-steps { system: cyclic; symbols: "-"; }'],
+  ]) assert.deepEqual(reaches(file, text), [], text);
 });
 
 test('no class, movement, layer or property of Line has a name of today\'s styles', () => {
@@ -166,15 +185,33 @@ test('every component has its style, its words and its place in COMPONENTS.md', 
   assert.deepEqual(compare(without), ['globe is not in components/']);
 });
 
-/** The files a tool imports, or names to read, that are not there. What a tool writes need not be there. */
+/**
+ * The files and folders a tool imports, or names to read, that are not there. What a tool writes need not be there.
+ * Read as text: a path put together from a template or a variable is not seen here, only when the tool runs.
+ */
 function missing(folder: string) {
   return readdirSync(join(folder, 'tools')).flatMap((tool) => {
     const text = readFileSync(join(folder, 'tools', tool), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-    const writes = [...text.matchAll(/writeFileSync\(path\.join\(\w+, "([^"]+)"/g)].map((m) => m[1]);
-    const imports = [...text.matchAll(/(?:from|import\()\s*["'](\.[^"']+)["']/g)].map((m) => join('tools', m[1]));
-    const named = [...text.matchAll(/(["'`])(\w[\w./-]*\.(?:css|json|md|svg|js|mjs)|\.\.\/[\w./-]+\.\w+)\1/g)].map((m) => m[2]).filter((f) => !writes.includes(f));
-    const folders = [...text.matchAll(/path\.join\(line, ((?:"[\w.-]+"(?:, )?)+)\)/g)].map((m) => join(...m[1].split(', ').map((s) => s.slice(1, -1))));
-    return [...new Set([...imports, ...named, ...folders])].filter((f) => !writes.includes(f) && !existsSync(join(folder, f))).map((f) => `${tool}: ${f.replaceAll('\\', '/')}`);
+    const all = (pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[1]);
+    const words = (list: string) => [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const writes = all(/writeFileSync\(path\.join\(\w+, "([^"]+)"/g);
+    const loads = [
+      ...all(/\b(?:from|import)\s*\(?\s*["']([^"'\\]+)["']/g),
+      ...all(/(\w+)\s*=\s*createRequire\(/g).flatMap((name) => all(new RegExp(`\\b${name}\\(\\s*["']([^"'\\\\]+)["']`, 'g'))),
+      ...all(/new URL\(\s*["'](\.[^"'\\]+)["']/g),
+    ];
+    const reads = [
+      ...[...text.matchAll(/(["'`])(\w[\w./-]*\.(?:css|json|md|svg|js|mjs|txt|html)|\.\.\/[\w./-]+\.\w+)\1/g)].map((m) => m[2]),
+      // Folders read whole: path.join(line, "icons"), at("components"), ["components", "pages"].flatMap(... path.join(line, d)).
+      ...all(/path\.join\(line, ("[^"]+"(?:, "[^"]+")*)\)/g).map((list) => join(...words(list))),
+      ...all(/readdirSync\(at\("([^"]+)"\)/g),
+      ...all(/\[("[\w-]+"(?:,\s*"[\w-]+")*)\]\.\w+\(\(\w+\) =>[^;\n]*path\.join\(line, \w+/g).flatMap(words),
+    ];
+    const gone = [
+      ...loads.filter((f) => (f.startsWith('.') ? !existsSync(join(folder, 'tools', f)) : !isBuiltin(f))).map((f) => (f.startsWith('.') ? join('tools', f) : f)),
+      ...reads.filter((f) => !writes.includes(f) && !existsSync(join(folder, f))),
+    ];
+    return [...new Set(gone)].map((f) => `${tool}: ${f.replaceAll('\\', '/')}`);
   });
 }
 
@@ -184,7 +221,29 @@ test('every file a tool of Line imports or reads is in the repository', () => {
   const folder = copy();
   cpSync(join(design, 'wallpapers/aircraft/a320.svg'), join(folder, '../wallpapers/aircraft/a320.svg'));
   assert.deepEqual(missing(folder), []);
+  for (const [text, gone] of [
+    ['import "./gone.mjs";', 'tools/gone.mjs'],
+    ['import gone from "gone-package";', 'gone-package'],
+    ['const load = createRequire(import.meta.url); load("./gone.cjs");', 'tools/gone.cjs'],
+    ['fs.readFileSync(new URL("./gone.bin", import.meta.url));', 'tools/gone.bin'],
+    ['read("gone.txt");', 'gone.txt'],
+    ['read("gone.html");', 'gone.html'],
+    ['fs.readdirSync(path.join(line, "gone"));', 'gone'],
+    ['fs.readdirSync(at("gone"));', 'gone'],
+    ['["components", "gone"].flatMap((d) => fs.readdirSync(path.join(line, d)));', 'gone'],
+  ]) {
+    writeFileSync(join(folder, 'tools/planted-tool.mjs'), `${text}\n`);
+    assert.deepEqual(missing(folder), [`planted-tool.mjs: ${gone}`], text);
+  }
+  rmSync(join(folder, 'tools/planted-tool.mjs'));
   for (const file of ['tools/css.mjs', 'land.json', 'fonts.css']) rmSync(join(folder, file));
   assert.deepEqual(missing(folder).sort(), ['check-line.mjs: fonts.css', 'check-tokens.mjs: tools/css.mjs', 'gallery-data.mjs: land.json', 'planted.mjs: fonts.css', 'rules.mjs: fonts.css', 'rules.mjs: tools/css.mjs']);
   assert.match(refused(folder, 'check-line.mjs'), /css\.mjs/);
+});
+
+test('the notices name the set the line icons come from, with both its licences', () => {
+  const notices = readFileSync(join(design, '../THIRD-PARTY-NOTICES.md'), 'utf8').replaceAll('\r\n', '\n');
+  assert.match(notices, /^\| Lucide, with icons from Feather \|.*ISC; MIT/m);
+  const text = notices.split('### Lucide, with icons from Feather\n')[1].split('\n### ')[0];
+  for (const said of ['ISC License', 'Copyright (c) 2026 Lucide Icons and Contributors', 'The MIT License (MIT) (for the icons listed above)', 'Copyright (c) 2013-present Cole Bemis']) assert.ok(text.includes(said), said);
 });

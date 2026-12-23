@@ -71,11 +71,12 @@ public class BuildOutputTests
         var watched = string.Join(';', XDocument.Load(Path.Combine(Root(), "src", "WayPoint.App", "WayPoint.App.csproj")).Descendants("WebSource").Select(s => s.Attribute("Include")!.Value));
         var imported = Regex.Matches(File.ReadAllText(Path.Combine(Root(), "src", "web", "src", "main.tsx")), @"'(?:\.\./)+design-system/([^']+)'").Select(m => design + m.Groups[1].Value).ToList();
         Assert.Contains(design + "flight.css", imported);
-        var line = Path.Combine(Root(), "design-system", "line");
-        var ofLine = Directory.EnumerateFiles(line, "*", SearchOption.AllDirectories).Select(f => design + "line/" + Path.GetRelativePath(line, f).Replace('\\', '/')).ToList();
-        Assert.Contains(design + "line/components/button.css", ofLine);
+        var system = Path.Combine(Root(), "design-system");
+        var whole = new[] { "line", "app-icons" }.SelectMany(d => Directory.EnumerateFiles(Path.Combine(system, d), "*", SearchOption.AllDirectories)).Select(f => design + Path.GetRelativePath(system, f).Replace('\\', '/')).ToList();
+        Assert.Contains(design + "line/components/button.css", whole);
+        Assert.Contains(design + "app-icons/gsx.svg", whole);
 
-        Assert.Empty(NotWatched([.. imported, .. ofLine], watched));
+        Assert.Empty(NotWatched([.. imported, .. whole], watched));
 
         // A list without a style and without the new folder is found out.
         const string before = design + "tokens.css;" + design + "wallpapers/**/*.svg;" + design + "fonts/**";
