@@ -88,6 +88,9 @@ public sealed class AdsbLolDocumentTests : IDisposable
         Assert.NotEmpty(Assert.IsType<RealRead<IReadOnlyList<RealTrackPoint>>.Got>(await source.RecentTraceAsync("abc123", default)).Value);
         Assert.Equal(Enumerable.Repeat("adsb.lol trace: answer not read", 3), log);
         Assert.Null(plugins.All.Single().Trouble);
+        var count = Assert.Single(plugins.All.Single().Counts).Value;
+        Assert.True(count.Calls >= 4);
+        Assert.Equal(0, count.Failures);
     }
 
     [Theory]
