@@ -1,5 +1,5 @@
 # The files of the program that name a product today. A task that moves a product takes its files off; no line is added.
-# Two came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name, with their addresses; OpenRoutes.cs, which looks up what such a name leads to.
+# One came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name: what is left there is a public name and a credit.
 src/WayPoint.App/AppOptions.cs
 src/WayPoint.App/FakeBookingPages.cs
 src/WayPoint.App/FakeFilingPage.cs
