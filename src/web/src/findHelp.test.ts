@@ -2,9 +2,10 @@
 // host, and a "can't find it?" line.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { findHelp, findHosts } from './findHelp.ts';
+import { findHelp, findLink } from './findHelp.ts';
 import { act, close, render } from './testing/dom.ts';
 import { openAccount, openFlows } from './testing/flows.ts';
+import { helps } from './testing/plugins.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -12,19 +13,20 @@ after(close);
 const tick = () => act(async () => {});
 
 test('every help has steps, a can\'t-find-it line, and a link that is https on an official host', () => {
-  for (const [id, help] of Object.entries(findHelp)) {
+  for (const [id, help] of Object.entries(helps())) {
     assert.ok(help.steps.length >= 1 && help.steps.length <= 2, id);
     assert.match(help.cant, /\S/, id);
-    if (!help.link) continue;
-    const url = new URL(help.link.url);
-    assert.equal(url.protocol, 'https:', id);
-    assert.ok(findHosts.includes(url.hostname), `${id}: ${url.hostname}`);
+    assert.deepEqual(findHelp(id), help, id);
+    assert.deepEqual(findLink(help), help.link ? { url: help.link, words: help.words } : null, id);
+    if (help.link) assert.equal(new URL(help.link).protocol, 'https:', id);
   }
-  assert.equal(findHelp.pegasus.link, null);
+  const { pegasus, vamsys } = helps();
+  assert.equal(findLink(pegasus), null);
   // Several airlines are switched in wayPoint, not chosen on vAMSYS's page each time.
-  assert.equal(findHelp.vamsys.steps[1], 'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between.');
-  assert.ok(findHelp.vamsys.steps.every((s) => !/choose there each time/.test(s)));
-  assert.equal(findHelp.pin.link, null);
+  assert.equal(vamsys.steps[1], 'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between.');
+  assert.ok(vamsys.steps.every((s) => !/choose there each time/.test(s)));
+  assert.equal(findHelp('pin')!.link, undefined);
+  assert.equal(findHelp('example'), null);
 });
 
 test('each account and vPilot\'s line show their help, closed until pressed, with its link opening outside', async () => {
@@ -42,11 +44,12 @@ test('each account and vPilot\'s line show their help, closed until pressed, wit
     assert.equal(help.open, false, id);
     assert.equal(help.querySelector('summary')!.textContent, 'Where do I find it?');
     const a = help.querySelector('a');
-    if (findHelp[id].link) {
-      assert.equal(a!.getAttribute('href'), findHelp[id].link!.url, id);
+    const said = helps()[id];
+    if (said.link) {
+      assert.equal(a!.getAttribute('href'), said.link, id);
       assert.equal(a!.getAttribute('target'), '_blank', id);
     }
-    assert.equal(help.querySelector('.wp-find-help__cant')!.textContent, findHelp[id].cant, id);
+    assert.equal(help.querySelector('.wp-find-help__cant')!.textContent, said.cant, id);
     page.unmount();
   }
 });

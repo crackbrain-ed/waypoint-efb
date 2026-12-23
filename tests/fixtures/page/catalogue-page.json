@@ -131,6 +131,7 @@
         "vpilot",
         "pegasus"
       ],
+      "network": "vatsim",
       "asks": {
         "completePegasus": "pegasus",
         "connect": "vpilot",
@@ -185,6 +186,7 @@
         "any2gsx",
         "vpilot"
       ],
+      "network": "vatsim",
       "asks": {
         "completePegasus": "pegasus",
         "connect": "vpilot",

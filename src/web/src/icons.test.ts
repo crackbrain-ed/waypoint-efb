@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from './testing/dom.ts';
-import { groupIcon, tools } from './tools.ts';
+import { wholeCatalogue } from './testing/plugins.ts';
+import { groupIcon, toolOf } from './tools.ts';
 
 after(close);
 const { AppIcon } = await source('/src/components/AppIcon.tsx');
@@ -43,7 +44,8 @@ test("then the services' drawn icon, then the group's, then one plain app icon",
 test('every group of the known apps has an icon of the sprite, and so has every tool', () => {
   const known = JSON.parse(read('../../WayPoint.Plugins/Apps/known-apps.json')) as { groups: { id: string }[] };
   for (const { id } of known.groups) assert.notEqual(groupIcon(id), 'app', id);
-  for (const name of [...known.groups.map((g) => groupIcon(g.id)), ...tools.map((t) => t.icon), 'app'])
+  for (const name of [...known.groups.map((g) => groupIcon(g.id)), ...wholeCatalogue().plugins.map((p) => p.icon!), ...wholeCatalogue().page!.tiles.map((t) => t.icon),
+    ...['msfs2024', 'starting', 'nobody'].map((id) => toolOf(id).icon), 'app'])
     assert.ok(sprites.includes(`"${name}":`), name);
 });
 

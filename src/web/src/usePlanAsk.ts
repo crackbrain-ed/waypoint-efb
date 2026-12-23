@@ -7,6 +7,7 @@ import { SILENT } from './lost.ts';
 import { readingWords } from './reading.ts';
 import { clock } from './startFields.ts';
 import type { FlightValues, Snapshot } from './state.ts';
+import { networkOf, withRole } from './tools.ts';
 import { ClosingContext } from './useClosing.ts';
 import { formatTime, isAirline, isOnline, shortDate } from './viewModel.ts';
 
@@ -158,7 +159,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       close: 'Nothing is read until you press',
       closeIcon: 'hand',
       values: airline ? undefined : facts(values, snapshot.flight!.simBriefProfile),
-      remind: airline && flow.includes('pegasus') ? 'Pegasus flies your oldest open booking first.' : undefined,
+      remind: airline && flow.includes(withRole('tracker')) ? 'Pegasus flies your oldest open booking first.' : undefined,
       actions: [skip, ...(ask.open ? [...reads, open(opens)] : [open(opens), ...reads])],
     };
   }
@@ -169,9 +170,9 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       close: ask.window ? 'wayPoint sees the booking' : undefined,
       // Copied only where the pilot books: by their own choice, or to finish a booking that stopped.
       facts: ask.window === 'working' || ask.window === 'booked' ? undefined
-          : bookingFacts(values, ask.window && (isOnline(start!.scenario) ? 'VATSIM' : 'Offline'), ask.mayBeBooked),
+          : bookingFacts(values, ask.window && (isOnline(start!.scenario) ? networkOf(start!.scenario) : 'Offline'), ask.mayBeBooked),
       onCopy,
-      remind: flow.includes('pegasus') ? 'Pegasus flies your oldest open booking first.' : undefined,
+      remind: flow.includes(withRole('tracker')) ? 'Pegasus flies your oldest open booking first.' : undefined,
       actions: works ? [skip] : filledLast([
         skip,
         read(bookedWords),
@@ -197,7 +198,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
     const canOpen = !!network?.filing.canOpen;
     return {
       ...shared,
-      line: canOpen ? ask.line : "Press Send to VATSIM on your booking at your airline's site.",
+      line: canOpen ? ask.line : `Press Send to ${networkOf(start?.scenario)} on your booking at your airline's site.`,
       close: 'wayPoint will see it, about 2 min after Submit',
       actions: canOpen
         ? [skip, { words: myselfWords, primary: true, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }]

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import './plugins.ts';
 import type { Debrief, Insights, SetupView, Snapshot } from '../state.ts';
 
 /** Snapshots that draw the flight screen. */

@@ -4,7 +4,11 @@ import type { PcPage } from './onThePc.ts';
 import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
+import { toolOf, withRole } from './tools.ts';
 import { shortDate } from './viewModel.ts';
+
+/** The network the events are on. */
+export const networkName = () => toolOf(withRole('network')).name;
 
 /** Where a reading stands (WayPoint.Core/Events/NetworkEvents.cs). */
 export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck' | 'notInUse';
@@ -105,7 +109,7 @@ export function rowBadges(from: string | null, to: string, departure: string, vi
   }
   if (online) {
     for (const e of networkFor(view, served, false)) {
-      if (here(e.airports)) badges.push({ kind: 'vatsim', words: 'VATSIM event', title: `${e.name} · ${periodWords(e)}`, link: e.link });
+      if (here(e.airports)) badges.push({ kind: 'vatsim', words: `${networkName()} event`, title: `${e.name} · ${periodWords(e)}`, link: e.link });
     }
   }
   return badges;
@@ -144,11 +148,11 @@ export function passLines(from: string, to: string, departure: string, view: Eve
     const kind = e.kind === 'focus' ? 'Focus airport' : e.kind === 'tour' ? 'Tour' : 'Event';
     lines.push({
       kind: 'airline',
-      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? 'VATSIM required' : null, periodWords(e)].filter(Boolean).join(' · '),
+      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? `${networkName()} required` : null, periodWords(e)].filter(Boolean).join(' · '),
       link: e.link,
     });
     if (__TABLET__) lines[lines.length - 1].page = ['airline-event', e.id];
-    if (e.vatsimRequired && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on VATSIM`, link: null });
+    if (e.vatsimRequired && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on ${networkName()}`, link: null });
   }
   if (online) {
     for (const e of networkFor(view, served, true)) {

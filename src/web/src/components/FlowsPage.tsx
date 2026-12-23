@@ -24,11 +24,18 @@ import { SwapSheet } from './SwapSheet.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { Tip } from './Tip.tsx';
 import { tips } from '../tips.ts';
+import { roleOf, SIM, withRole, type Role } from '../tools.ts';
+
+/** The line of what the tracker's app is let to send. */
+const REPORT = 'report';
 
 /** The take-over lines, whose switch hands a job to wayPoint. */
+const lineTips: Partial<Record<Role, { about: string; words: string }>> = {
+  network: { about: 'filing on VATSIM', words: tips.vatsim }, client: { about: 'connecting vPilot', words: tips.vpilot },
+  tracker: { about: 'Pegasus', words: tips.pegasus }, planner: { about: 'making the plan in SimBrief', words: tips.simbrief },
+};
 function lineTip(id: string) {
-  const which = id === 'vatsim' ? { about: 'filing on VATSIM', words: tips.vatsim } : id === 'vpilot' ? { about: 'connecting vPilot', words: tips.vpilot }
-    : id === 'pegasus' ? { about: 'Pegasus', words: tips.pegasus } : id === 'simbrief' ? { about: 'making the plan in SimBrief', words: tips.simbrief } : null;
+  const which = lineTips[roleOf(id)!];
   return which && <Tip id={`tip-flow-${id}`} about={which.about}>{which.words}</Tip>;
 }
 
@@ -36,7 +43,7 @@ const sessionWords: Record<SessionState, string> = { checking: readingWords('ses
 
 /** What a line's state says; an account's is the live session's where wayPoint looks. */
 function stateWords(line: FlowLine, session?: SessionState, last4?: string | null): string {
-  if (line.id === 'fr24') return line.state === 'account' ? `Key …${last4 ?? ''}` : 'Not added · adsb.lol used';
+  if (roleOf(line.id) === 'realFlights') return line.state === 'account' ? `Key …${last4 ?? ''}` : 'Not added · adsb.lol used';
   if (line.state === 'found') return 'Found';
   if (line.state === 'missing') return 'Not found';
   if (line.state === 'notSetUp') return 'Not added';
@@ -47,7 +54,7 @@ function stateWords(line: FlowLine, session?: SessionState, last4?: string | nul
     reader still hears it from a plain hidden span. */
 function LineState({ line, session, last4 }: { line: FlowLine; session?: SessionState; last4?: string | null }) {
   const words = stateWords(line, session, last4);
-  if (line.state === 'found' && line.id !== 'fr24') {
+  if (line.state === 'found' && roleOf(line.id) !== 'realFlights') {
     return <span className="wp-flow-step__state wp-visually-hidden">{words}</span>;
   }
   return (
@@ -56,17 +63,19 @@ function LineState({ line, session, last4 }: { line: FlowLine; session?: Session
   );
 }
 
-/** The press behind a line's switch. */
-function switchPost(line: FlowLine): SetupPost {
+/** The press behind a line's switch; null while the core has not said what its plugin is. */
+function switchPost(line: FlowLine): SetupPost | null {
   const on = !line.control!.on;
-  if (line.id === 'pegasus') return ['pegasus', { on }];
-  if (line.id === 'report') return ['pegasus/submit', { on }];
-  if (line.id === 'activeSky' || line.id === 'msfs2024' || line.id === 'vpilot') return ['starting/tool', { id: line.id, start: on }];
-  return ['apps/app', { id: line.id, on }];
+  const role = roleOf(line.id);
+  if (role === 'tracker') return ['pegasus', { on }];
+  if (line.id === REPORT) return ['pegasus/submit', { on }];
+  if (role === 'weather' || role === 'client' || line.id === SIM) return ['starting/tool', { id: line.id, start: on }];
+  // An app of the pilot's has a group, and wayPoint's own lines have none.
+  return line.group || role ? ['apps/app', { id: line.id, on }] : null;
 }
 
 /** Whether a line's switch says what wayPoint starts: in the tablet that is changed on the PC. */
-const startsApp = (line: FlowLine) => /^(starting|apps)\//.test(switchPost(line)[0]);
+const startsApp = (line: FlowLine) => /^(starting|apps)\//.test(switchPost(line)?.[0] ?? '');
 
 export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appChoices, browseApp, opening, onOpened, ...calls }: SetupCalls & AppCalls & {
   snapshot: Snapshot; lost: boolean; draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
@@ -158,31 +167,32 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
   const detailsOf = (line: FlowLine): { app?: AppRow; state?: string; edits: boolean } | null => {
     if (!view) return null;
     // What booking means for the account stands beside its switch, so it is in the opened line.
-    if (line.id === 'vamsys') return !line.pluginOut && view.airline === 'saved' ? { edits: true } : null;
+    if (roleOf(line.id) === 'airline') return !line.pluginOut && view.airline === 'saved' ? { edits: true } : null;
     const row = appRows.get(line.id);
     const state = row && row.state !== 'missing' ? appStates[row.state] : undefined;
     if (row && !row.tool) return { app: row, state, edits: !!view.apps?.canChange };
     const { starts, closes } = ticksOf(view, line.id);
-    // Connecting is switched in vPilot's line, also when vPilot isn't found, so that it can be turned off; in the tablet too.
+    // Connecting is switched in the client's line, also when it isn't found, so that it can be turned off; in the tablet too.
     // Not while its plugin is out: then only the ticks for the program itself are left.
-    const connects = line.id === 'vpilot' && !line.pluginOut;
+    const connects = roleOf(line.id) === 'client' && !line.pluginOut;
     return starts || closes || connects ? { state, edits: !__TABLET__ || connects } : null;
   };
   /** What wayPoint does for the pilot at a service, where the line's own switch says it: only once the account is there. */
   const forMe = (line: FlowLine): { on: boolean; enabled: boolean; post: (on: boolean) => SetupPost } | null => {
     // Its plugin is not in use: there is nothing to switch.
     if (!line.control) return null;
-    if (line.id === 'vatsim' && view?.vatsim === 'saved') return { on: view.fileForMe === true, enabled: true, post: (on) => ['vatsim/window', { on }] };
-    // On an airline's flight vAMSYS makes the plan; in the pilot's own browser they press Generate themselves.
-    if (line.id === 'simbrief' && view?.simbrief === 'saved' && !isAirline(scenario)) {
+    const role = roleOf(line.id);
+    if (role === 'network' && view?.vatsim === 'saved') return { on: view.fileForMe === true, enabled: true, post: (on) => ['vatsim/window', { on }] };
+    // On an airline's flight its site makes the plan; in the pilot's own browser they press Generate themselves.
+    if (role === 'planner' && view?.simbrief === 'saved' && !isAirline(scenario)) {
       return { on: view.makePlan === true && !view.simBriefInBrowser, enabled: !view.simBriefInBrowser, post: (on) => ['simbrief/make', { on }] };
     }
     return null;
   };
   /** A line's text presses, in the order they always stood: Locate, Swap, Account. */
   const pressesOf = (line: FlowLine) => [
-    // A program that is not found is found again from Add an app: Scan again, or pick it by hand.
-    !__TABLET__ && line.state === 'missing' && line.control?.kind !== 'account' && (
+    // A program that is not found is found again from Add an app: Scan again, or pick it by hand. That is no help for one whose plugin is out.
+    !__TABLET__ && line.state === 'missing' && !line.pluginOut && line.control?.kind !== 'account' && (
       <button type="button" key="locate" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Locate ${line.name}`}
         disabled={!view} onClick={(e) => openAdd(e.currentTarget)}>Locate</button>
     ),
@@ -245,7 +255,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                     <span className="wp-flow-step__state">{line.control.on ? 'On' : 'Off'}</span>
                   ) : line.control?.kind === 'switch' ? (
                     <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
-                      disabled={busy || !line.control.enabled || details?.edits === false} onClick={() => void post(...switchPost(line))}><span className="wp-switch__thumb" /></button>
+                      disabled={busy || !line.control.enabled || details?.edits === false || !switchPost(line)} onClick={() => void post(...switchPost(line)!)}><span className="wp-switch__thumb" /></button>
                   ) : presses.shift();
                   const isOpen = !!details && opened === line.id;
                   const word = details?.edits ? 'Change' : 'Details';
@@ -256,12 +266,11 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                   {capOf(i) && <li className="wp-flow-cap"><h3>{capOf(i)}</h3></li>}
                   <li className="wp-flow-step" data-open={isOpen ? '' : undefined} data-state={line.state === 'missing' ? 'missing' : line.state === 'notSetUp' ? 'needs-you' : line.byWayPoint ? 'verified' : undefined}>
                     <span className="wp-flow-step__order">{i + 1}</span>
-                    {line.group ? <ToolTile id={line.id} group={line.group} tint="slate" size="sm" /> : <ToolTile id={line.id === 'report' ? 'pegasus' : line.id} size="sm" />}
+                    {line.group ? <ToolTile id={line.id} group={line.group} tint="slate" size="sm" /> : <ToolTile id={line.id === REPORT ? withRole('tracker') : line.id} size="sm" />}
                     <span className="wp-flow-step__text">
                       <span className="wp-flow-step__head">
                         <span className="wp-flow-step__name">{line.name}</span>
-                        <LineState line={line} last4={view?.realWorld?.last4} session={line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
-                          : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined} />
+                        <LineState line={line} last4={view?.realWorld?.last4} session={roleOf(line.id) === 'network' && !snapshot.setup.fileForMe ? undefined : snapshot.sessions?.[line.id]} />
                         {presses}
                         {details && (
                           <button type="button" className="wp-button wp-button--ghost wp-button--sm wp-flow-step__toggle" id={`change-${line.id}`}
@@ -269,9 +278,9 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                             onClick={() => { popups.close(); setOpened(isOpen ? null : line.id); }}>{word}<Icon name="chevron-down" /></button>
                         )}
                       </span>
-                      <span className="wp-flow-step__note">{line.does}{(line.id !== 'simbrief' || mine) && lineTip(line.id)}</span>
+                      <span className="wp-flow-step__note">{line.does}{(roleOf(line.id) !== 'planner' || mine) && lineTip(line.id)}</span>
                       {left.has(line.id) && <span className="wp-flow-step__left">Still open: {left.get(line.id)}</span>}
-                      {line.id === 'pegasus' && line.state === 'missing' && <FindHelp id="pegasus" />}
+                      {roleOf(line.id) === 'tracker' && line.state === 'missing' && <FindHelp id={line.id} />}
                     </span>
                     <span className="wp-flow-step__control">{control}</span>
                     {/* The arrows stand in one place on every line; a line that is not moved keeps the room. */}
@@ -289,10 +298,10 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                     ) : <span className="wp-flow-step__move" aria-hidden="true" />)}
                     {isOpen && (
                       <div className="wp-flow-step__panel" id={`line-${line.id}`} role="group" aria-label={line.name}>
-                        {line.id === 'vamsys' ? <BookingControls view={view!} busy={busy} post={changeApp} />
+                        {roleOf(line.id) === 'airline' ? <BookingControls view={view!} busy={busy} post={changeApp} />
                           : __TABLET__ ? null : !details.app ? <ToolControls id={line.id} name={line.name} view={view!} busy={busy} post={changeApp} />
                           : details.edits && <AppControls app={details.app} busy={busy} post={changeApp} start />}
-                        {line.id === 'vpilot' && !line.pluginOut && <ConnectControls view={view!} busy={busy} post={changeApp} />}
+                        {roleOf(line.id) === 'client' && !line.pluginOut && <ConnectControls view={view!} busy={busy} post={changeApp} />}
                         {about && <div className="wp-flow-step__about"><p>{about}</p></div>}
                         {/* One switch serves every flow, and nothing is forgotten by it: the words say both. */}
                         {takesOff && (

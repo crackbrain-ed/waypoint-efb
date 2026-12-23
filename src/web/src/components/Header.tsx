@@ -2,8 +2,8 @@ import { useContext, type ReactNode } from 'react';
 import { callsignOf, headerMeta, routeOf } from '../flightPage.ts';
 import { passShown } from '../flyModel.ts';
 import type { Snapshot, ToolState as Tool } from '../state.ts';
-import { askQueue, toolOfAsk } from '../asks.ts';
-import { toolOf } from '../tools.ts';
+import { askQueue } from '../asks.ts';
+import { toolOf, toolOfAsk, withRole } from '../tools.ts';
 import { twinLine } from '../twin.ts';
 import { formatTime, hasPlan, headerDate, isOnline, localTime, staleWords, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
 import { ChartsButton } from './ChartsButton.tsx';
@@ -114,7 +114,7 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
             {twin.repair === 'flows' ? <>
               <span className="wp-flight-header__words">{twin.words}</span>
               {__TABLET__ ? <span className="wp-flight-header__fix">Enter a new key on the PC.</span>
-                : <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('settings', { plugin: 'fr24', refused: true }); }}>Enter a new key</a>}
+                : <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('settings', { plugin: withRole('realFlights'), refused: true }); }}>Enter a new key</a>}
             </> : twin.words}
             {twin.attribution && <small className="wp-flight-header__source">{twin.attribution}</small>}
           </p>

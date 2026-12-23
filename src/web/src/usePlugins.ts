@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Plugin, PluginCatalogue } from './state.ts';
+import type { CataloguePage, Plugin, PluginCatalogue } from './state.ts';
+import { learn } from './tools.ts';
 
 /**
  * The plugins as the core has them now: read on opening the page, whenever `watch` changes, and on `read`. Only the newest answer
@@ -8,6 +9,7 @@ import type { Plugin, PluginCatalogue } from './state.ts';
  */
 export function usePlugins(get: () => Promise<PluginCatalogue>, watch: string, lost: boolean) {
   const [plugins, setPlugins] = useState<Plugin[] | null>(null);
+  const [kept, setKept] = useState<CataloguePage['kept']>();
   const [problem, setProblem] = useState<string | null>(null);
   const asked = useRef(0);
   const read = useCallback(async () => {
@@ -16,6 +18,8 @@ export function usePlugins(get: () => Promise<PluginCatalogue>, watch: string, l
       const next = await get();
       if (mine !== asked.current) return;
       setPlugins(next.plugins);
+      setKept(next.page?.kept);
+      learn(next);
       setProblem(null);
     } catch (e) {
       if (mine === asked.current) setProblem((e as Error).message);
@@ -24,5 +28,5 @@ export function usePlugins(get: () => Promise<PluginCatalogue>, watch: string, l
   useEffect(() => { if (!lost) void read(); }, [read, watch, lost]);
   // An answer that comes after the page is left is nobody's.
   useEffect(() => () => { asked.current++; }, []);
-  return { plugins, problem, read };
+  return { plugins, kept, problem, read };
 }

@@ -9,6 +9,7 @@ import { Banner } from './Banner.tsx';
 import { useSetup, type SetupCalls } from './FirstRun.tsx';
 import { StartHeader } from './Header.tsx';
 import { FindHelp } from './FindHelp.tsx';
+import { PIN } from '../findHelp.ts';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
 import { NavRail, PlacesContext, type OpenOnArrival } from './NavRail.tsx';
@@ -225,7 +226,7 @@ export function Settings({ snapshot, lost, wallpaperThumb, plugins, lists, signI
                 {area === 'set' && form(<>
                   <PinField id="pin-new" label="New PIN" help="4 to 8 digits." value={draft.pin} error={errorFor('pin')} disabled={disabled} onChange={type('pin')} />
                   <PinField id="pin-repeat" label="Repeat the PIN" value={draft.repeat} error={errorFor('repeat')} disabled={disabled} onChange={type('repeat')} onEnter={() => void save()} />
-                  <FindHelp id="pin" />
+                  <FindHelp id={PIN} />
                 </>, 'Save')}
                 {area === 'change' && form(<>
                   <PinField id="pin-current" label="Current PIN" value={draft.current} error={errorFor('current')} disabled={disabled} onChange={type('current')} />

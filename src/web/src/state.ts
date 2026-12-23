@@ -260,7 +260,8 @@ export interface PlanRead {
 
 export type SessionState = 'checking' | 'signedIn' | 'signedOut' | 'cantTell';
 
-export type SessionSite = 'simbrief' | 'vamsys' | 'vatsim';
+/** A site the pilot signs in at, by the key its plugin declares. */
+export type SessionSite = string;
 
 export type AskId = 'startRest' | 'startActiveSky' | 'startMsfs' | 'startVpilot' | 'startPegasusApp' | 'jumpseat' | 'makePlan' | 'submitFiling' | 'refreshPegasus' | 'loadAtOrigin' | 'startPegasus' | 'connect' | 'completePegasus' | 'disconnect';
 
@@ -409,8 +410,19 @@ export interface Plugin {
   use?: PluginRoute;
   settings?: PluginSetting[];
 }
-/** GET /api/plugins. */
-export interface PluginCatalogue { plugins: Plugin[] }
+/** "Where do I find it?" of one plugin: text, and a link that may lead to its own hosts only. */
+export interface CatalogueHelp { steps: string[]; cant: string; link?: string; words?: string; hosts?: string[] }
+/** What the page draws every tool from (WayPoint.Core/Plugins/CataloguePage.cs). All of it is text. */
+export interface CataloguePage {
+  about: { id: string; role?: string; called?: string; help?: CatalogueHelp }[];
+  tiles: { id: string; name: string; icon: string; tint: string }[];
+  scenarios: { id: string; tools: string[]; network?: string; asks: Record<string, string> }[];
+  asks: Record<string, string>;
+  /** Keys that are saved while their plugin can't be used, each with the press that takes it away. */
+  kept?: { id: string; name: string; label: string; remove: PluginRoute; canChange: boolean }[];
+}
+/** GET /api/plugins; `page` where it was asked for. */
+export interface PluginCatalogue { plugins: Plugin[]; page?: CataloguePage }
 
 export interface SetupBrief {
   stored: boolean;
