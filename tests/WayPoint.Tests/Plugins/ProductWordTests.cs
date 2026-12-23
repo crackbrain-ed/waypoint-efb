@@ -20,8 +20,11 @@ public sealed class ProductWordTests
     /// </summary>
     private static readonly Regex Words = new(
         "fenix|a220|gsx|fsdt|couatl|pegasus|vamsys|vpilot|simbrief|navigraph|active[ _-]?sky|as_fs|vatsim|ivao|flightradar|fr24|ads-?b|aviationweather|discord|pmdg"
-        + "|example[ _-]?net(?!work)|example[ _-]?planner",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        + "|" + InventedNames, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>"Example Air" as it is written is no such name: the example flight that ships with the program flies for it.</summary>
+    private const string InventedNames = "example[ _-]?net(?!work)|example[ _-]?planner|exampleair";
+    internal static readonly Regex Invented = new(InventedNames, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private const string Saved = "saved by 1.0.12", Read = "read by an older page", Used = "a start option that people use", Address = "an address that is not a plugin's",
         Shown = "shown until the page has read the plugins";
@@ -156,6 +159,19 @@ public sealed class ProductWordTests
         Assert.True(core.Count > 350 && page.Count > 100, $"{core.Count} and {page.Count} files were found");
         var wrong = Wrong(core, page, Kept);
         Assert.True(wrong.Count == 0, $"A product's name belongs to its plugin, or go by the role. The table of kept names does not grow:\n{string.Join('\n', wrong)}");
+    }
+
+    /// <summary>K24b, risk 6: the invented services are in no file of the product at all, those of the plugins and the screens' sentences among them.</summary>
+    [Fact]
+    public void No_source_of_the_product_names_an_invented_service()
+    {
+        // The page's own tests lie beside it and are no part of it: they may use the names.
+        var source = Path.Combine(PluginScanTests.Root(), "src");
+        var files = Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
+            .Where(f => !Regex.IsMatch(Path.GetRelativePath(source, f), @"(^|[\\/])(bin|obj|node_modules|dist)[\\/]|\.test\.tsx?$")).ToList();
+        Assert.Contains(files, f => f.EndsWith("Scenarios.cs"));
+        Assert.Contains(files, f => f.EndsWith("App.tsx"));
+        Assert.Empty(files.Where(f => Invented.IsMatch(Path.GetFileName(f)) || ExampleShapeTests.Holds(f)).Select(f => Path.GetRelativePath(source, f)));
     }
 
     /// <summary>What a change would have to look like to get past the check, on the real files: each is found.</summary>

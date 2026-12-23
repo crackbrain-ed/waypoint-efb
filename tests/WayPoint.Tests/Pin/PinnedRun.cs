@@ -57,11 +57,16 @@ internal sealed class PinnedRun : IAsyncDisposable
     private HttpClient? _http;
     private int _commands;
 
-    private ManualClock Clock => _source.Hand;
+    public ManualClock Clock => _source.Hand;
     public DateTimeOffset Now => Clock.GetUtcNow();
     public PinnedWeb Outside { get; }
     public PinnedTools Programs { get; } = new();
     public FixedApps Pc { get; } = new(WayPoint.App.Services.KnownApps);
+    /// <summary>Every window that was opened, and what was asked of the client.</summary>
+    public ScriptedPages Pages { get; } = new();
+    public ScriptedVPilot Client { get; }
+    /// <summary>The plugins of the flight, and those behind the program's windows.</summary>
+    public IReadOnlyList<PluginRegistry> Plugins { get; }
     /// <summary>The flight started last.</summary>
     public string? FlightId { get; set; }
     public string DataFolder { get; }
@@ -86,7 +91,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         void Note(string line) => Log.Enqueue(line);
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = Support.ExamplePath, Data = _folder.Path };
         DataFolder = options.DataFolder;
-        var services = Services.Build(options, fixture, Note, _source, pages: new ScriptedPages(), filingClock: Clock, listsClock: Clock, windowsClock: Clock);
+        var services = Services.Build(options, fixture, Note, _source, pages: Pages, filingClock: Clock, listsClock: Clock, windowsClock: Clock);
         if (settings is not null) services.Settings.Save(settings);
 
         const string version = "0.0.0";
@@ -97,6 +102,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version).WithKeys(guests?.Keys ?? (_ => null)), _ => hands?.Pegasus ?? services.Tracking[0].Log, guests, Note);
         // The pilot's settings are read by what these plugins declare.
         IProgramDetector detector = guests is null ? services.Detector : new FixedProgramDetector(plugins.Programs);
+        (Client, Plugins) = (hands?.VPilot ?? (ScriptedVPilot)services.Client, [plugins, services.Plugins]);
         var reader = new PlanReader(PluginPlans.Of(plugins), Note)
         {
             Seen = plan =>
@@ -110,14 +116,20 @@ internal sealed class PinnedRun : IAsyncDisposable
             ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, detector, Note);
+        // The lists, the events and the past of the pilot are at the first plugins of the ways to fly, as in Program.
+        var pilots = guests is null ? null : new PluginPages(Pages, () => plugins);
+        var on = guests is null ? Support.OnVatsim : FlightNetwork.Flown(plugins, plugins.Scenarios.Pilots.Network!);
+        var lists = pilots is null ? services.Lists! : new(Pages, Clock, at => pilots.Airline(at.Start, at.Airline), Note, Clock.GetUtcNow);
+        var airlineEvents = pilots is null ? services.AirlineEvents! : new(Pages, Clock, at => pilots.Airline(at.Start, at.Airline), Note, Clock.GetUtcNow,
+            network: () => plugins.Find(on.Id) is { } its && plugins.FactsOf(its) is { } facts ? facts.Names : []);
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note, plugins);
         _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Loopback), new OnTurn(Programs), services.Opener, setup)
         {
             Networks = PluginNetwork.Of(plugins, Clock), Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>, RealWeather = _ => StandIns.Forecast(http, version), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
-            Tracking = hands is null ? services.Tracking : [new(hands.Pegasus, plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()!)], HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
-            Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, Client = new(hands?.VPilot ?? services.Client, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
+            Tracking = hands is null ? services.Tracking : [new(hands.Pegasus, plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()!)], HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = lists,
+            Events = airlineEvents, Filing = hands?.Filing ?? services.Filing, Client = new(hands?.VPilot ?? services.Client, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
             Closing = new(Programs, Programs, detector.Executable, plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), Clock),
             Starting = new(Programs, Programs, Clock),
             Handling = hands is null ? null : new(hands.Pegasus, Clock),
@@ -129,8 +141,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             () => setup.Settings.CreditCeiling, Clock, Note);
         _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
         (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);
-        var vatsim = _plans.Networks!(Support.OnVatsim.Id)!;
-        _history = new((INetworkHistorySource)vatsim, Support.OnVatsim, _worker, setup, Clock, Note);
+        var network = _plans.Networks!(on.Id)!;
+        _history = new((INetworkHistorySource)network, on, _worker, setup, Clock, Note);
         _worker.Backups = _backups = new(new StoreBackup(_folder.Db, Clock, _ => hands?.FreeBytes, Note), _worker, _hub, setup, _ => { }, Note);
         var pin = new PinLock(new InMemoryPinStore(), Clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
         _worker.ScreenSeen = () => true;
@@ -140,7 +152,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         _web = WebServer.Build(options, new WebServer.WebParts(_worker, _hub, TimeSpan.FromSeconds(1), "none", pin, setup, apps, _history,
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
-            Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls, Support.OnVatsim.Name),
+            Events = new(new(guests is null ? services.NetworkEvents! : (WayPoint.Core.Events.INetworkEventsSource)network, Clock, null), network, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls, on.Name),
             Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
             Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
@@ -210,6 +222,12 @@ internal sealed class PinnedRun : IAsyncDisposable
         Assert.True(answer.IsSuccessStatusCode, $"{path}: {text}");
         return JsonNode.Parse(text)!;
     }
+
+    /// <summary>The airline's page showed the number of the flight's booking.</summary>
+    public Task<bool> Booked(string number) => _worker.Command((s, now) => s.Booked(FlightId!, number, now));
+
+    /// <summary>The flight as its file has it.</summary>
+    public Task<StoredFlight?> Stored() => _worker.Command((_, _) => _store.Load(FlightId!));
 
     /// <summary>A press that is to be refused: the status and the code of the refusal.</summary>
     public async Task<(int Status, string? Code)> Refused(string path, object? body = null)

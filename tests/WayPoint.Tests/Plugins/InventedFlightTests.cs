@@ -74,6 +74,7 @@ public sealed class InventedFlightTests
         // Only the services of this flight were asked, and nothing was started, sent or pressed anywhere else.
         Assert.Equal([ExampleNet.Host, ExamplePlanner.Host], run.Outside.Asked.Select(a => a.Split(' ')[^1].Split('/')[0]).Distinct().Order());
         Assert.DoesNotContain(run.Log, l => l.Contains("is not used") || l.Contains("stopped answering"));
+        ExampleServicesTests.NothingIsDoneElsewhere(run);
 
         string Fact(string ask) => state["asks"]!.AsArray().Single(a => a!["id"]!.GetValue<string>() == ask)!["fact"]!.GetValue<string>();
     }

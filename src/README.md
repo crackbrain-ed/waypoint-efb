@@ -893,7 +893,7 @@ A file wayPoint can't take is listed as **Not used**, with the reason. At most 2
 
 Everything wayPoint knows of one product stands in `WayPoint.Plugins`, a folder for each. The core and the app know roles only (airline, planner, flying network, its client, tracker, ground handling, loading, weather), and `ProductWordTests` fails on a product's name in them. Plugins are built in and listed in `BuiltIn.cs`: none is loaded from a folder, and there are none from others. A pilot's own aircraft profile (above) is the one thing that is added without a build.
 
-A complete example is in the tests: `ExampleTool.cs` (a program), the profile in `AircraftProfileTests.cs`, and `AddedPluginsTests.cs`, which flies with both. `ExampleAir.cs`, `ExamplePlanner.cs` and `ExampleNet.cs` are an airline, a planner and a network.
+A complete example is in the tests: `ExampleTool.cs` (a program), the profile in `AircraftProfileTests.cs`, and `AddedPluginsTests.cs`, which flies with both. An invented airline, planner and network lie beside them in the same folder.
 
 ### An aircraft
 

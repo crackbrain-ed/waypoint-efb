@@ -11,6 +11,8 @@ namespace WayPoint.Tests.Plugins;
 internal sealed class ExampleAir : IPlugin, IAirline
 {
     public const string Host = "ops.example-air.example", Links = "www.example-air.example";
+    /// <summary>How each of the three invented services begins an answer that says why there is none. The plugin hands its words on.</summary>
+    public const string Sorry = "sorry|";
     private IPluginHost _host = null!;
 
     public PluginManifest Manifest { get; } = new("exampleair", "Example Air", PluginKind.Network, "1.0.0", PluginManifest.CurrentContract, "ticket", "teal", "An example.")
@@ -42,6 +44,7 @@ internal sealed class ExampleAir : IPlugin, IAirline
     {
         var answer = await _host.Get<IOutsideClient>().GetWithKeyAsync($"https://{Host}/{what}", ct);
         if (!answer.Is(out var text)) return answer.As<T>();
+        if (text.StartsWith(Sorry)) return Answer.CantTell<T>(text[Sorry.Length..]);
         try { return Answer.Of(read(text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(l => l.Split('|')).ToList())); }
         catch (Exception e) when (e is FormatException or IndexOutOfRangeException or InvalidOperationException) { return Answer.Unreadable<T>(); }
     }

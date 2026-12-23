@@ -8,7 +8,8 @@ namespace WayPoint.Tests.Plugins;
 /// An invented network that is like VATSIM in nothing but its role: ids of two letters and four digits, a feed of lines made once
 /// a minute and perhaps without a time, stations named the other way round, and no outlines, history, events or map.
 /// </summary>
-internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginRoute>? routes = null, bool filings = true, string? eventsSite = null) : IPlugin, IFlyingNetwork
+/// <param name="keeps">It hands on what it read within the minute; without that it asks outside whenever it is asked.</param>
+internal class ExampleNet(string id = "examplenet", ImmutableList<PluginRoute>? routes = null, bool filings = true, string? eventsSite = null, bool keeps = true) : IPlugin, IFlyingNetwork
 {
     public const string Host = "data.example-net.example";
     private IPluginHost _host = null!;
@@ -45,9 +46,10 @@ internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginR
 
     public async Task<Answer<NetworkLook>> LookAsync(string? memberId, DateTimeOffset now, CancellationToken ct)
     {
-        if (_kept is { } kept && now - kept.Asked < TimeSpan.FromSeconds(60)) return Look(kept.Text, memberId, kept.Asked);
+        if (keeps && _kept is { } kept && now - kept.Asked < TimeSpan.FromSeconds(60)) return Look(kept.Text, memberId, kept.Asked);
         var answer = await _host.Get<IOutsideClient>().GetAsync($"https://{Host}/online", ct);
         if (!answer.Is(out var text)) return answer.As<NetworkLook>();
+        if (text.StartsWith(ExampleAir.Sorry)) return Answer.CantTell<NetworkLook>(text[ExampleAir.Sorry.Length..]);
         _kept = (now, text);
         return Look(text, memberId, null);
     }
@@ -74,5 +76,5 @@ internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginR
 
     private static FiledPlan Plan(string callsign, string plan) => plan.Split('>') is var p ? new(callsign, p[0], p[1], p[2], p[3], p[4], p[5], null) : null!;
 
-    private static IEnumerable<string[]> Lines(string text) => text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(l => l.Split('|'));
+    protected static IEnumerable<string[]> Lines(string text) => text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(l => l.Split('|'));
 }
