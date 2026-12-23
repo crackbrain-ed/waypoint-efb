@@ -71,7 +71,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
 
     /// <summary>
     /// The file's text with what is wrong about a plugin's value put right, so that it takes nothing else down and turns nothing on: a
-    /// switch that is no yes or no is off, and so is one that is missing where every file of that age has it. Then the switches that are off.
+    /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then the switches that are off.
     /// </summary>
     private static (byte[] Text, IReadOnlyList<string> Off) Mended(string text)
     {
@@ -90,7 +90,6 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         var keepsCount = counted is not null || (Of(count) is null && !together.Any(all.ContainsKey));
         var switches = PluginNames.Switches.ToHashSet(StringComparer.OrdinalIgnoreCase);
         List<string> off = [.. switches.Where(s => Of(s) is { ValueKind: not JsonValueKind.True })];
-        if (!keepsCount || counted >= 1) off.AddRange(together.Where(t => Of(t) is null));
 
         using var into = new MemoryStream();
         using (var writer = new Utf8JsonWriter(into))

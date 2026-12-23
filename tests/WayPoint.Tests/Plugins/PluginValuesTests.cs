@@ -74,7 +74,50 @@ public sealed class PluginValuesTests : IDisposable
         }
     }
 
-    /// <summary>A value that is not there, or is no yes or no, is off; the rest of the file stands.</summary>
+    private static readonly JsonSerializerOptions Then1012 = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    /// <summary>
+    /// The two that came with 1.0.4 are on in a file from before it, as 1.0.12 read them: such a file has no such names, whatever its count
+    /// of defaults, and a pilot who never touched the settings since must not lose the filing without a word. A name that is there says
+    /// what the pilot chose: broken, it is off.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void A_file_from_before_filing_and_connecting_reads_as_in_1_0_12(int? defaults)
+    {
+        string[] two = ["fileForMe", "connectForMe"];
+        foreach (var gone in new[] { two, two[..1], two[1..] })
+        {
+            var file = Of1012(true);
+            foreach (var name in gone) file.Remove(name);
+            // Off where it is still there, so that each is seen to be read by itself; a count that is lost beside one of them is another case.
+            foreach (var name in two.Except(gone)) file[name] = false;
+            if (defaults is null && gone.Length < 2) continue;
+            if (defaults is { } n) file["defaults"] = n;
+            else file.Remove("defaults");
+            Put(file);
+            // 1.0.12 gave the text to the serializer as it was, and then the same defaults.
+            var then = JsonSerializer.Deserialize<SetupSettings>(file.ToJsonString(), Then1012)!.WithDefaults(BuiltIns.Programs);
+            var read = Store().Load()!.WithDefaults(BuiltIns.Programs);
+            Assert.All(gone, name => Assert.True(On(read, name), name));
+            Assert.Equal(Switches.Select(s => (s, On(then, s))), Switches.Select(s => (s, On(read, s))));
+
+            foreach (var name in gone) file[name] = "true";
+            Put(file);
+            read = Store().Load()!.WithDefaults(BuiltIns.Programs);
+            Assert.All(gone, name => Assert.False(On(read, name), name));
+        }
+        Assert.Empty(_log);
+    }
+
+    /// <summary>A value that is not there is as it always was, and one that is no yes or no is off; the rest of the file stands.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("null")]
@@ -82,7 +125,7 @@ public sealed class PluginValuesTests : IDisposable
     [InlineData("1")]
     [InlineData("{}")]
     [InlineData("[true]")]
-    public void A_missing_or_broken_switch_is_off_and_takes_nothing_else_down(string? broken)
+    public void A_missing_or_broken_switch_takes_nothing_else_down(string? broken)
     {
         foreach (var name in Switches)
         {
@@ -91,7 +134,7 @@ public sealed class PluginValuesTests : IDisposable
             else file[name] = JsonNode.Parse(broken);
             Put(file);
             var read = Store().Load()!.WithDefaults(BuiltIns.Programs);
-            Assert.False(On(read, name), name);
+            Assert.Equal((name, broken is null && name is ("fileForMe" or "connectForMe")), (name, On(read, name)));
             Assert.Equal((true, "example-pilot", 7), (read.Stored, read.SimBrief?.Value, read.Fr24Ceiling));
             Assert.All(Switches.Where(s => s != name && !(name == "handlePegasus" && s == "submitReport")), s => Assert.True(On(read, s), $"{name} took {s}"));
         }

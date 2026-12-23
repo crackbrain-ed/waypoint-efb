@@ -28,6 +28,7 @@ public static class PluginNames
     internal static IEnumerable<string> Switches => Places.Where(p => p.Value.PropertyType == typeof(bool)).Select(p => p.Key);
 
     /// <summary>Whether this plugin may save under this name.</summary>
+    // To be settled before plugins load from folders: any plugin may take an old name, and only the order they load in keeps two of them apart.
     public static bool May(PluginManifest plugin, string name) =>
         Places.ContainsKey(name) || (name.StartsWith(plugin.Id, StringComparison.OrdinalIgnoreCase) && !Own.Contains(name));
 
