@@ -337,6 +337,34 @@ public sealed class KeptPlansTests : IDisposable
         Assert.Equal((KeptState.Read, KeptState.Read), (kept.Look("a", plan).State, kept.Look("b", plan).State));
     }
 
+    /// <summary>One planner's failure is its own: another's plan is read at once, and its answer ends nobody else's rest.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_planner_that_failed_holds_no_other_planners_plans_back(bool behind)
+    {
+        var other = new KeepingPlanner("other");
+        var kept = new KeptPlans(PluginPlans.Of(TestPlugin.Started([_planner, other]).Registry), _clock);
+        if (behind) kept.Behind(() => { });
+        var plan = Plans.Text("matching.json");
+        KeptPlan Look(string flight, string by)
+        {
+            var said = kept.Look(flight, plan, by);
+            if (!behind) return said;
+            Assert.True(SpinWait.SpinUntil(() => kept.Reading is null, TimeSpan.FromSeconds(10)));
+            return kept.Look(flight, plan, by);
+        }
+        _planner.Down = true;
+        Assert.Equal(KeptPlan.NotNow, Look("a", "simbrief"));
+        Assert.Equal((true, false), (kept.RestingFor("simbrief"), kept.RestingFor("other")));
+        Assert.Equal(KeptState.Read, Look("b", "other").State);
+        // Its own rest goes on.
+        _planner.Down = false;
+        Assert.Equal((true, KeptPlan.NotNow, 1), (kept.RestingFor("simbrief"), Look("a", "simbrief"), _planner.Looked));
+        _clock.Advance(KeptPlans.Rest);
+        Assert.Equal(KeptState.Read, Look("a", "simbrief").State);
+    }
+
     private KeptPlans Memory(out string document)
     {
         document = Plans.Text("matching.json");
