@@ -15,6 +15,12 @@ internal sealed class FolderReset(string folder) : WayPoint.Core.Reset.FolderRes
     public static new WayPoint.Core.Reset.ResetOutline Outline(WayPoint.Core.Reset.ResetKind kind) => Built.Outline(kind);
 }
 
+/// <summary>What may pass into a report, as the program has it.</summary>
+internal static class ReportWords
+{
+    public static string Clean(string text, bool numbers = true) => Services.ReportWords.Clean(text, numbers);
+}
+
 /// <summary>The weather to come, for a flight that is driven without the program.</summary>
 internal interface IRealWeatherSource
 {

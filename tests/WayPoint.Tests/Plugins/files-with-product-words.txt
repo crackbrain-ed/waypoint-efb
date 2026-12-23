@@ -28,7 +28,6 @@ src/WayPoint.Core/Plans/TonightsPlan.cs
 src/WayPoint.Core/Recording/FlightRecords.cs
 src/WayPoint.Core/Recording/FlightStore.cs
 src/WayPoint.Core/Report/ReportFacts.cs
-src/WayPoint.Core/Report/report-words.txt
 src/WayPoint.Core/Session/FlightSession.Atc.cs
 src/WayPoint.Core/Session/FlightSession.Away.cs
 src/WayPoint.Core/Session/FlightSession.Offer.cs

@@ -1,7 +1,6 @@
 ATC
 ATIS
 Airplanes
-Any2GSX
 Bearer
 Bringing
 Bypassed
@@ -22,9 +21,7 @@ Enter
 Exception
 Fill
 Finds
-Flightradar24
 Forgot
-GSX
 GitHub
 Handling
 I'm
@@ -37,12 +34,10 @@ Logged
 MSFS
 Microsoft
 Minimise
-Navigraph
 Networks
 Notifications
 PIN
 Panels
-Pegasus
 Plugins
 Points
 Pressing
@@ -52,8 +47,6 @@ Registrations
 Restrictions
 Saving
 Selection
-SimBrief
-SimBrief's
 Simulator
 Sky
 Store
@@ -62,8 +55,6 @@ Telemetry
 They
 Tower
 Unlock
-VATSIM
-VATSIM's
 Velopack
 Windows
 World
@@ -83,7 +74,6 @@ address
 addresses
 adds
 administrator
-adsblol
 advfirewall
 affected
 after
@@ -461,7 +451,6 @@ gone
 good
 ground
 gspeed
-gsx
 gust
 gusts
 hail
@@ -653,7 +642,6 @@ myself
 name
 named
 names
-navigraph
 navlog
 ndv
 near
@@ -732,7 +720,6 @@ path
 paused
 pc
 pdf
-pegasus
 pellets
 per
 persons
@@ -922,7 +909,6 @@ signing
 signs
 sim
 sim's
-simbrief
 since
 sink
 sinking
@@ -1093,22 +1079,16 @@ use
 used
 username
 uses
-vAMSYS
-vAMSYS's
-vPilot
 valid
 value
 values
-vamsys
 variable
 variables
 varied
-vatsim
 version
 version's
 view
 visibility
-vpilot
 wait
 waiting
 waits
