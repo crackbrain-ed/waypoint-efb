@@ -3,6 +3,7 @@ using WayPoint.Core.Plugins.Contracts;
 namespace WayPoint.Core.Plans;
 
 /// <summary>The flight plan as the core has it, whichever planner made it. A value the plan does not carry is null.</summary>
+/// <param name="Alternate">Empty when the plan says that it has none; null when it says nothing of one.</param>
 public sealed record PlanSummary(
     string RequestId, string? StaticId, DateTimeOffset MadeAt, bool InPounds, PlanAirport Origin, PlanAirport Destination,
     string? Alternate, string? Callsign, string? AircraftIcao, string? Registration, double? InitialAltitudeFt,
