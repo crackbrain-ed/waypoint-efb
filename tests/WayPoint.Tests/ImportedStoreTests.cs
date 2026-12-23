@@ -44,6 +44,26 @@ public sealed class ImportedStoreTests : IDisposable
         Assert.Equal(At(900), held[2].ImportedAt);
     }
 
+    /// <summary>A row that 1.0.12 wrote stays as it is and is read as before, beside another network's.</summary>
+    [Fact]
+    public void Each_networks_sessions_keep_their_own_source()
+    {
+        Open().Dispose();
+        using (var db = new SqliteConnection($"Data Source={_folder.Db};Pooling=False"))
+        {
+            db.Open();
+            using var old = db.CreateCommand();
+            old.CommandText = "INSERT INTO imported_sessions VALUES ('real','a','VATSIM',$at,'XAMPLE1',$at,$at + 3600000,NULL,NULL)";
+            old.Parameters.AddWithValue("$at", At(0).ToUnixTimeMilliseconds());
+            old.ExecuteNonQuery();
+        }
+        using var store = Open();
+
+        Assert.Equal(1, store.SaveImported("real", "Example Net", [Session("a", 0, "XEXA", "XEXB"), Session("b", 100)], At(900)));
+
+        Assert.Equal([new ImportedSession(Session("a", 0, "XEXA", "XEXB"), "VATSIM", At(0)), new ImportedSession(Session("b", 100), "Example Net", At(900))], store.LoadImported("real"));
+    }
+
     [Fact]
     public void Origins_are_apart()
     {

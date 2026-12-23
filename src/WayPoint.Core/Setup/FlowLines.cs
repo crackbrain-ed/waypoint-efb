@@ -19,6 +19,10 @@ public sealed record FlowLine(string Id, string Name, string Does, bool ByWayPoi
     /// <summary>The plugin it is of is missing, was refused or failed: nothing the plugin does can be switched. A program that is only not found is not that.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool PluginOut { get; init; }
+
+    /// <summary>What went wrong in its plugin, in the words of the Plugins section, where <see cref="Does"/> doesn't say it already.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Trouble { get; init; }
 }
 
 /// <summary>What the lines need to know of the pilot's apps and of the weather programs on this PC.</summary>
@@ -147,7 +151,7 @@ public static class FlowLines
         if (programs.Scenarios.RealFlights is { } realFlights)
             lines.Add(new(realFlights, Name(realFlights), "Finds the real flight on your route for the debrief; without a key a free source is used", true,
                 keyed ? "account" : "notSetUp", new("account", keyed)));
-        return lines;
+        return [.. lines.Select(l => Entry(l.Id)?.Trouble is { } trouble && trouble != l.Does ? l with { Trouble = trouble } : l)];
     }
 
     /// <summary>The line of the flying network's client, on its own: connecting for the pilot changes here alone.</summary>

@@ -279,6 +279,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                         )}
                       </span>
                       <span className="wp-flow-step__note">{line.does}{(roleOf(line.id) !== 'planner' || mine) && lineTip(line.id)}</span>
+                      {line.trouble && <span className="wp-flow-step__left">{line.trouble}</span>}
                       {left.has(line.id) && <span className="wp-flow-step__left">Still open: {left.get(line.id)}</span>}
                       {roleOf(line.id) === 'tracker' && line.state === 'missing' && <FindHelp id={line.id} />}
                     </span>

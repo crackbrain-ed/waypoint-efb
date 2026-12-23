@@ -1,6 +1,7 @@
 using WayPoint.Core.Apps;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
@@ -134,6 +135,35 @@ public sealed class FlowLinesTests
         Assert.All(three, id => Assert.Equal(("missing", false), (gone.Single(l => l.Id == id).State, gone.Single(l => l.Id == id).PluginOut)));
         Assert.DoesNotContain("pluginOut", System.Text.Json.JsonSerializer.Serialize(gone, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
         Assert.Equal(("wayPoint starts it; you press Connect", "You handle it", "You press Submit"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
+    }
+
+    /// <summary>K27.3: whichever plugin failed, its Flows line gives the reason of the Plugins section, word for word, and no other line does.</summary>
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("simbrief")]
+    [InlineData("vatsim")]
+    [InlineData("activeSky")]
+    [InlineData("gsx")]
+    [InlineData("any2gsx")]
+    [InlineData("vpilot")]
+    [InlineData("pegasus")]
+    [InlineData("fr24")]
+    public void A_failed_plugin_gives_its_reason_on_its_line_in_the_words_of_the_section(string id)
+    {
+        foreach (var stopped in new[] { false, true })
+        {
+            var plugins = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { });
+            string? Said(FlowLine line) => line.Trouble ?? (line.Does.Contains("is not used") ? line.Does : null);
+            IReadOnlyList<FlowLine> Now() => FlowLines.For(plugins.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []);
+            Assert.All(Now(), l => Assert.Null(Said(l)));
+            var plugin = plugins.Find(id)!;
+            // Refused or failed as a whole, or one of its parts stopped answering three times.
+            if (stopped) for (var i = 0; i < 3; i++) PluginGuard.AskEach<string>([(plugin.Guard(typeof(ILoadingStatus)), () => throw new InvalidOperationException())]);
+            else plugin.Fail("it did not start in time");
+            var section = PluginCatalogue.Of(plugins).Plugins.Single(p => p.Id == id);
+            Assert.Equal((PluginState.Failed, stopped ? $"{plugin.Name} stopped answering. It is off until wayPoint restarts." : $"{plugin.Name} is not used: it did not start in time."), (section.State, section.Reason));
+            Assert.Equal([(id, section.Reason)], Now().Where(l => Said(l) is not null).Select(l => (l.Id, Said(l))));
+        }
     }
 
     /// <summary>Risk 2, X5: the switch of a line is its own plugin's alone, whatever another one of its role has saved.</summary>
