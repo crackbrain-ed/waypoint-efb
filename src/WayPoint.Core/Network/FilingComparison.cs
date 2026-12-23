@@ -33,8 +33,9 @@ public static partial class FilingComparison
 
         Text("departure", filed.Departure, plan.Origin.Icao);
         Text("arrival", filed.Arrival, plan.Destination.Icao);
-        var (alternate, planned) = (filed.Alternate?.Trim() ?? "", plan.Alternate?.Trim() ?? "");
-        if (!alternate.Equals(planned, StringComparison.OrdinalIgnoreCase))
+        // Empty says that there is none; null, that it was not told.
+        if (filed.Alternate?.Trim() is not { } alternate || plan.Alternate?.Trim() is not { } planned) cantTell.Add("alternate");
+        else if (!alternate.Equals(planned, StringComparison.OrdinalIgnoreCase))
             differences.Add(new("alternate", alternate.Length == 0 ? "no alternate" : alternate, planned.Length == 0 ? "no alternate" : planned));
 
         if (Level(filed.Altitude) is not { } level || plan.InitialAltitudeFt is not { } cruise) cantTell.Add("level");

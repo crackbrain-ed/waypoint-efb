@@ -4,6 +4,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Network;
 
 /// <summary>A flight plan on the network, from whichever of its shapes. What could not be read is null.</summary>
+/// <param name="Alternate">Empty when it was filed without one; null when that is not told.</param>
 public sealed record Filing(
     string? Callsign, string? Departure, string? Arrival, string? Alternate, string? Altitude, string? Aircraft, string? Route,
     DateTimeOffset? FiledAt);

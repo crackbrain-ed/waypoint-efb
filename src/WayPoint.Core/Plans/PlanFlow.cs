@@ -738,7 +738,7 @@ public sealed partial class PlanFlow
 
     public PlanView? Plan => _picked is null || Record is null ? null : new(
         _picked.RequestId, _picked.MadeAt, Record.PickedAt, _picked.Origin.Icao, _picked.Destination.Icao,
-        _picked.Origin is { Lat: not null, Lon: not null }, _picked.Alternate, _picked.Callsign, _picked.AircraftIcao,
+        _picked.Origin is { Lat: not null, Lon: not null }, _picked.Alternate is { Length: > 0 } alternate ? alternate : null, _picked.Callsign, _picked.AircraftIcao,
         _picked.Registration, _picked.InitialAltitudeFt, _picked.Fuel.RampKg, _picked.Fuel.TakeoffKg, _picked.Fuel.LandingKg,
         _picked.PaxCount, _picked.InPounds, PlanTimes.From(_picked),
         Fixes(_picked))

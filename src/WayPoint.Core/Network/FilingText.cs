@@ -9,6 +9,7 @@ namespace WayPoint.Core.Network;
 public sealed record TextDifference(string Field, string Filed, string Planned, bool CantCompare = false);
 
 /// <summary>The ICAO flight plan inside a plan's filing link: the eight things the form is checked against.</summary>
+/// <param name="Alternate">Null when it names none: the text always tells.</param>
 public sealed partial record FilingText(
     string Callsign, string Type, string Departure, string OffBlock, string Level, string Route, string Destination, string? Alternate)
 {
@@ -86,7 +87,7 @@ public sealed partial record FilingText(
     public static TextDifference? AgainstPlan(FilingText text, PlanSummary plan)
     {
         var verdict = FilingComparison.Judge(plan, new Filing(
-            text.Callsign, text.Departure, text.Destination, text.Alternate, text.Level, text.Type, text.Route, null));
+            text.Callsign, text.Departure, text.Destination, text.Alternate ?? "", text.Level, text.Type, text.Route, null));
         if (verdict.Differences.Count > 0)
         {
             var first = verdict.Differences[0];
@@ -99,6 +100,7 @@ public sealed partial record FilingText(
             {
                 "departure" => (text.Departure, plan.Origin.Icao),
                 "arrival" => (text.Destination, plan.Destination.Icao),
+                "alternate" => (text.Alternate ?? "no alternate", plan.Alternate),
                 "level" => (text.Level, plan.InitialAltitudeFt?.ToString(CultureInfo.InvariantCulture)),
                 "aircraft" => (text.Type, plan.AircraftIcao),
                 _ => (text.Route, plan.Route),

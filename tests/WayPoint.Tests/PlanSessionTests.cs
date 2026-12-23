@@ -86,6 +86,20 @@ public sealed partial class PlanSessionTests : IDisposable
         return ticket.FlightId;
     }
 
+    /// <summary>The page has no value to draw either way, as in 1.0.12.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(null)]
+    public void The_page_is_given_no_empty_alternate(string? none)
+    {
+        Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(0)));
+        var ticket = _session.PressedTicket();
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
+        _session.PlanArrived(ticket, read with { Plan = read.Plan with { Alternate = none } }, At(1));
+        Assert.NotNull(Flight().Plan);
+        Assert.Null(Flight().Plan!.Alternate);
+    }
+
     [Fact]
     public void Start_offline_needs_To_and_an_identifier_and_a_refusal_changes_nothing()
     {

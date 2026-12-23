@@ -153,7 +153,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     {
         if (plan is not { Document.Length: > 0 and <= PlanLimits.LongestDocument, Fixes: { Count: <= PlanLimits.MostFixes } fixes, Times: { } times, Fuel: { } fuel }
             || Text(plan.Id, PlanLimits.LongestId) is not { } id || !PlanLimits.IsTime(plan.MadeAt) || Airport(plan.From) is not { } from || Airport(plan.To) is not { } to) return null;
-        return new(id, Text(plan.Tag, PlanLimits.LongestId), plan.MadeAt, plan.InPounds, from, to, Code(plan.Alternate), Code(plan.Callsign), Code(plan.AircraftType),
+        return new(id, Text(plan.Tag, PlanLimits.LongestId), plan.MadeAt, plan.InPounds, from, to, string.IsNullOrWhiteSpace(plan.Alternate) && plan.Alternate is not null ? "" : Code(plan.Alternate), Code(plan.Callsign), Code(plan.AircraftType),
             Code(plan.Registration), Altitude(plan.InitialAltitudeFt),
             new(Time(times.EstOut), Time(times.EstOff), Time(times.EstOn), Time(times.EstIn), Seconds(times.EnrouteSeconds), Seconds(times.TaxiOutSeconds))
             {

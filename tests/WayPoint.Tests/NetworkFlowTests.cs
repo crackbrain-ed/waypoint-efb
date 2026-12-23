@@ -3,6 +3,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using WayPoint.Core.Weather;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -251,6 +252,68 @@ public sealed class NetworkFlowTests
         Assert.Equal(_flow.Filed, again.Filed);
         Assert.Equal(records, again.Records());
         Assert.Equal("matches", again.CallsignCheck(Plan, false)!.State);
+    }
+
+    /// <summary>An alternate that is empty was filed as none; one that is null was not told. Both come back as they were.</summary>
+    [Theory]
+    [InlineData("", "differs", "alternate filed no alternate, plan XEXC")]
+    [InlineData(null, "cantTell", "Can't tell: the alternate can't be compared")]
+    public void A_filing_without_an_alternate_and_one_that_does_not_tell_it_are_two_things(string? alternate, string state, string note)
+    {
+        Filings(50, Attached with { Alternate = alternate });
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+        again.Restore(_flow.Records());
+        foreach (var flow in new[] { _flow, again })
+        {
+            var check = flow.FilingCheck(Plan, false)!;
+            Assert.Equal((state, note, alternate), (check.State, check.Note, flow.Filed!.Alternate));
+        }
+        Assert.Equal(_flow.Records(), again.Records());
+        Assert.False(View(50).Filing.Same);
+    }
+
+    [Fact]
+    public void A_stored_filing_of_1_0_12_without_an_alternate_still_says_that_it_has_none()
+    {
+        const string stored = """{"callsign":"XAMPLE1","departure":"XEXA","arrival":"XEXB","alternate":null,"level":"25000","aircraft":"XTWN","route":"XAAAB XAAAC XAAAD XAAAE"}""";
+        _flow.Restore([new("vatsimFiling", At(40), "VATSIM", At(40), false, stored)]);
+        Assert.Equal("alternate filed no alternate, plan XEXC", _flow.FilingCheck(Plan, false)!.Note);
+        Assert.Equal("matches", _flow.FilingCheck(Plan with { Alternate = "" }, false)!.State);
+    }
+
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("", null)]
+    public void Where_one_place_tells_that_there_is_no_alternate_the_others_silence_counts_for_nothing(string? first, string? then)
+    {
+        Filings(50, Attached with { Alternate = first });
+        Filings(60, Attached with { Alternate = first }, Attached with { Alternate = then, FiledAt = At(55) });
+        Assert.Equal(("", At(40)), (_flow.Filed!.Alternate, _flow.Filed.FiledAt));
+        // Read again without it, what was told stays.
+        Filings(70, Attached with { Alternate = null, FiledAt = At(65) });
+        Assert.Equal(("", At(40)), (_flow.Filed!.Alternate, _flow.Filed.FiledAt));
+    }
+
+    [Fact]
+    public void A_network_that_gives_no_atis_is_not_one_whose_list_can_t_be_read()
+    {
+        string Why(double at) => AirportWeather.At("XEXA", _flow.AtisText("XEXA", true, At(at)), null, null, null, null, At(at)).Why!;
+        void Atis(double at, NetworkRead<AtisList> read) => _flow.Apply(new(Atis: read), Id, Plan, At(at));
+        const string unread = "The ATIS list can't be read now. wayPoint has nothing to read the sim's weather with.";
+
+        Assert.Equal(unread, Why(0));
+        Atis(10, new NetworkRead<AtisList>.NoAnswer(NoAnswerReason.NotGiven));
+        Assert.Equal("VATSIM gives no ATIS. wayPoint has nothing to read the sim's weather with.", Why(10));
+        // A round that reads the feed alone says nothing of it.
+        Feed(20, null);
+        Assert.StartsWith("VATSIM gives no ATIS.", Why(20));
+        foreach (var why in Enum.GetValues<NoAnswerReason>().Where(w => w != NoAnswerReason.NotGiven))
+        {
+            Atis(30, new NetworkRead<AtisList>.NoAnswer(why));
+            Assert.Equal(unread, Why(30));
+        }
+        Atis(40, new NetworkRead<AtisList>.Got(new([]), At(40)));
+        Assert.StartsWith("No ATIS online.", Why(40));
     }
 
     [Fact]
