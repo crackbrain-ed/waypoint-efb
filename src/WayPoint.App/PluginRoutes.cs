@@ -40,7 +40,11 @@ internal static class PluginRoutes
         IResult Now(HttpContext context)
         {
             var here = WebServer.FromThisPc(context);
-            return Results.Json(PluginCatalogue.Of(plugins, facts, route => MayUse(app, route, here), own?.Look()), Snapshot.Json);
+            var shown = PluginCatalogue.Of(plugins, facts, route => MayUse(app, route, here), own?.Look());
+            // Asked for by name: a page of an earlier wayPoint gets the answer it knows.
+            if (context.Request.Method == HttpMethods.Get && context.Request.Query["with"] == "page")
+                shown = shown with { Page = CataloguePage.Of(plugins, parts is null ? null : [.. RealFlightRoutes.Kept(parts, route => MayUse(app, route, here))]) };
+            return Results.Json(shown, Snapshot.Json);
         }
         app.MapGet("/api/plugins", Now);
         // For what has no route of its own: a plugin's settings, and the pilot's own aircraft profiles. The key is looked up at the plugin in the path only.

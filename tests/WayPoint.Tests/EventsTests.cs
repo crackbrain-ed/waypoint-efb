@@ -138,7 +138,7 @@ public sealed class EventsTests
         Assert.Equal(["XEXB"], e.Airports);
         Assert.Equal(["XEXA", "XEXD"], e.Connected);
         Assert.Equal(["VATSIM"], e.Networks);
-        Assert.True(e.VatsimRequired);
+        Assert.True(e.NetworkRequired);
         Assert.Equal(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), e.Start);
     }
 
@@ -155,7 +155,7 @@ public sealed class EventsTests
     public void An_event_without_a_restriction_does_not_require_vatsim()
     {
         var e = EventOf(Card(), DetailPage.Where(l => l != "VATSIM").ToList());
-        Assert.False(e.VatsimRequired);
+        Assert.False(e.NetworkRequired);
     }
 
     private sealed class Answers(params NetworkRead<NetworkEventsRead>[] answers) : INetworkEventsSource

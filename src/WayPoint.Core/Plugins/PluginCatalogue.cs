@@ -68,6 +68,10 @@ public sealed record CataloguePlugin(string Id, string Name, PluginGroup? Group,
 /// <summary>What <c>GET /api/plugins</c> answers: how each plugin is shown, how it stands and what is set, and nothing of what it may do or reach.</summary>
 public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
 {
+    /// <summary>Only for a page that asked for it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CataloguePage? Page { get; init; }
+
     /// <param name="facts">Null where nothing is known but the plugins: then there are no settings.</param>
     /// <param name="mayUse">Whether the page that asked may use this route. Without it nothing may be changed.</param>
     /// <param name="own">The pilot's own aircraft profiles, each with whether it is in use.</param>

@@ -3,8 +3,6 @@
 src/WayPoint.App/AppOptions.cs
 src/WayPoint.App/FakeBookingPages.cs
 src/WayPoint.App/FakeFilingPage.cs
-src/WayPoint.App/HistoryService.cs
-src/WayPoint.App/OpenRoutes.cs
 src/WayPoint.App/SessionWorker.Booking.cs
 src/WayPoint.App/SessionWorker.Filing.cs
 src/WayPoint.App/SessionWorker.Jumpseat.cs
@@ -20,7 +18,6 @@ src/WayPoint.Core/Aircraft/StartOffer.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
 src/WayPoint.Core/Notifications/Toasts.cs
-src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Plans/Airframes.cs
 src/WayPoint.Core/Plans/PlanFlow.cs
 src/WayPoint.Core/Plans/PlanViews.cs

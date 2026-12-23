@@ -16,17 +16,16 @@ Description
 Details
 Discarding
 Disconnecting
-Each
 Enter
 Exception
+Explorer
 Fill
-Finds
 Forgot
 GitHub
-Handling
 I'm
 I've
 ID
+Install
 Leaving
 Load
 Lock
@@ -97,6 +96,7 @@ all
 allow
 along
 already
+also
 alt
 alternate
 altitude
@@ -188,6 +188,7 @@ briefings
 broke
 brought
 browser
+browser's
 browsers
 buffer
 build
@@ -243,6 +244,7 @@ coaching
 code
 colours
 come
+comes
 command
 comment
 common
@@ -286,6 +288,7 @@ cruise
 current
 daily
 damaged
+dashboard
 data
 date
 day
@@ -327,12 +330,14 @@ doesn't
 don't
 done
 down
+download
 draft
 dropped
 dry
 due
 duration
 during
+each
 earlier
 early
 eet
@@ -357,6 +362,7 @@ event
 events
 every
 everything
+exact
 example
 exe
 exists
@@ -390,6 +396,7 @@ filled
 fills
 find
 finding
+finds
 finish
 finished
 firewall
@@ -437,6 +444,7 @@ gear
 general
 generate
 generated
+get
 gforce
 give
 given
@@ -457,6 +465,7 @@ hail
 handle
 handled
 handles
+handling
 hangar
 happens
 hardly
@@ -471,9 +480,11 @@ heavy
 heights
 held
 hello
+help
 here
 hex
 hidden
+higher
 history
 hold
 holds
@@ -507,6 +518,7 @@ inside
 insights
 installed
 installer
+installing
 instead
 international
 interrupted
@@ -532,6 +544,7 @@ keeping
 keeps
 kept
 key
+key's
 keyboard
 kg
 kgs
@@ -602,6 +615,7 @@ main
 make
 makes
 making
+management
 manifest
 many
 map
@@ -611,6 +625,7 @@ matched
 matches
 may
 me
+member
 menu
 message
 messages
@@ -692,6 +707,7 @@ opened
 opening
 opens
 operator
+optional
 options
 or
 orig
@@ -1049,6 +1065,7 @@ types
 unable
 unauthorised
 unavailable
+unchecked
 under
 understand
 understood
@@ -1106,8 +1123,10 @@ wayPoint's
 waypoint
 waypoints
 weather
+website
 wed
 weights
+welcome
 well
 went
 were
@@ -1129,10 +1148,12 @@ windows
 with
 without
 word
+wording
 words
 work
 worked
 working
+works
 would
 write
 written

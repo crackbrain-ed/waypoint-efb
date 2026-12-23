@@ -49,7 +49,7 @@ internal static class OpenRoutes
             {
                 PcLinks.Ofp => flight?.Plan?.Ofp,
                 PcLinks.Charts => flight?.Plan?.Charts,
-                PcLinks.VatsimEvent => events is null ? null : (await events.ViewAsync()).Network.FirstOrDefault(e => $"{e.Id}" == id)?.Link,
+                PcLinks.NetworkEvent => events is null ? null : (await events.ViewAsync()).Network.FirstOrDefault(e => $"{e.Id}" == id)?.Link,
                 PcLinks.AirlineEvent => events is null ? null : (await events.ViewAsync()).Airline.Events.FirstOrDefault(e => e.Id == id)?.Link,
                 _ => null,
             };
@@ -65,7 +65,7 @@ internal static class OpenRoutes
                 return WebServer.Refused(400, "unknown-page", "wayPoint doesn't know that page. Nothing was opened.");
             }
             var address = PcLinks.IsKind(name) ? await Held(name, body.Id!) : pages[name];
-            if (PcLinks.Check(name, address, setup?.Settings.Airline, plugins) is not { } checkedAddress)
+            if (PcLinks.Check(name, address, setup?.Settings.Airline, plugins, plugins?.Scenarios.Of(hub.Latest.Flight?.Start?.Scenario)) is not { } checkedAddress)
             {
                 opening.Log($"Open on the PC: {name}, {(address is null ? "not there" : "refused, not one of its hosts")}.");
                 return address is null ? WebServer.Refused(404, "no-page", "That page is no longer there. Nothing was opened.")

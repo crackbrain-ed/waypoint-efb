@@ -22,7 +22,15 @@ public sealed record PluginFiling(string Host, string Path, string Text)
 
     /// <summary>For <see cref="DoneBy.Page"/>: what the button that files is called, in a sentence.</summary>
     public string? Button { get; init; }
+
+    /// <summary>The page's own tile, where the pilot knows it by another name than the network; null: the plugin's.</summary>
+    public PluginTile? Tile { get; init; }
 }
+
+/// <summary>A tile beside the plugin's own, in the plugin's tint.</summary>
+/// <param name="Id">No plugin's id.</param>
+/// <param name="Icon">One of the design system's.</param>
+public sealed record PluginTile(string Id, string Name, string Icon);
 
 /// <param name="Name">As a sentence calls it.</param>
 public sealed record FilingField(string Key, string Name);

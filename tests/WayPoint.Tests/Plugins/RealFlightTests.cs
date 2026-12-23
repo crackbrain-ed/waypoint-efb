@@ -231,13 +231,15 @@ public sealed class RealFlightTests : IDisposable
 
     /// <summary>With Flightradar24's plugin out of use its key can still be taken away, and the other source's flight compared.</summary>
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task The_key_can_be_removed_and_a_free_flight_compared_while_the_other_plugin_is_out(bool refused)
+    [InlineData("refused")]
+    [InlineData("failed")]
+    [InlineData("missing")]
+    public async Task The_key_can_be_removed_and_a_free_flight_compared_while_the_other_plugin_is_out(string how)
     {
-        var registry = Registries.Start(BuiltIn.All.Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: "fr24" } p
+        var (refused, missing) = (how == "refused", how == "missing");
+        var registry = Registries.Start(BuiltIn.All.Where(make => !missing || make().Manifest.Id != "fr24").Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: "fr24" } p
             ? refused ? Whatever.Make(p.Manifest with { Version = "" }, _ => null) : p : make())), _log.Add);
-        if (!refused) registry.Find("fr24")!.Fail("an example");
+        if (how == "failed") registry.Find("fr24")!.Fail("an example");
         var slot = RealSources.Slot(_folder.Path, new FakeProtector(), _log.Add);
         Assert.True(slot.Save(Key));
         RealWorldService real = null!;
@@ -258,14 +260,17 @@ public sealed class RealFlightTests : IDisposable
             var store = new WorkerRealStore(parts.Worker, TimeProvider.System);
             var calls = new RealWorldCalls(RealSources.Keyed(answers, _log.Add, registry), RealSources.Free(answers, _log.Add, registry), slot, store, () => 2000, TimeProvider.System, _log.Add);
             real = new(calls, new TwinFinder(calls, store, TimeProvider.System), store, parts.Worker, parts.Setup!, slot, TimeProvider.System, _log.Add);
+            parts.Setup!.RealWorld = real.View;
             return parts with { RealWorld = real };
         });
         await using var _ = real;
 
         Assert.Equal(HttpStatusCode.OK, (await host.Post("/api/flights/free/real/compare", new { })).Status);
         var (status, body) = await host.Post("/api/flights/byKey/real/compare", new { });
-        Assert.Equal((HttpStatusCode.Conflict, "not-in-use", registry.Find("fr24")!.Trouble), (status, body.Code(), body.GetProperty("error").GetProperty("message").GetString()));
-        Assert.Equal("not-in-use", (await host.Post("/api/setup/fr24", new { token = Token, version = host.Setup.View().Version })).Body.Code());
+        Assert.Equal((HttpStatusCode.Conflict, "not-in-use", registry.Find("fr24")?.Trouble ?? WayPoint.App.PluginRoutes.NotInUse), (status, body.Code(), body.GetProperty("error").GetProperty("message").GetString()));
+        // A new key is not taken: of a plugin that is missing there is not even the path.
+        using (var save = await host.Http.PostAsJsonAsync("/api/setup/fr24", new { token = Token, version = host.Setup.View().Version }))
+            Assert.Equal(how switch { "missing" or "refused" => HttpStatusCode.NotFound, _ => HttpStatusCode.Conflict }, save.StatusCode);
 
         // The guards are the same: this PC, its own page, and the setup the page showed.
         const string remove = "/api/setup/fr24/remove";
@@ -277,11 +282,31 @@ public sealed class RealFlightTests : IDisposable
         }
         Assert.Equal("setup-changed", (await host.Post(remove, new { version = "stale" })).Body.Code());
         Assert.Equal(Key, slot.Load());
+        // The page has the press whatever became of the plugin, with nothing of the key.
+        async Task<(JsonElement Plugins, JsonElement? Kept)> Shown()
+        {
+            var text = await host.Http.GetStringAsync("/api/plugins?with=page");
+            Assert.DoesNotContain(Token, text);
+            if (how != "failed") Assert.DoesNotContain(Token[^4..], text);
+            var root = JsonDocument.Parse(text).RootElement;
+            return (root.GetProperty("plugins"), root.GetProperty("page").TryGetProperty("kept", out var kept) ? kept : null);
+        }
+        JsonElement? Remove(JsonElement plugins) => plugins.EnumerateArray().FirstOrDefault(p => p.GetProperty("id").GetString() == "fr24") is { ValueKind: JsonValueKind.Object } row
+            && row.TryGetProperty("settings", out var of) ? of.EnumerateArray().Single(s => s.GetProperty("key").GetString() == "key").TryGetProperty("remove", out var press) ? press : null : null;
+        var before = await Shown();
+        if (how == "failed") Assert.Equal(remove, Remove(before.Plugins)!.Value.GetProperty("route").GetString());
+        else Assert.Equal($$"""[{"id":"fr24","name":"Flightradar24","label":"Flightradar24 API token","remove":{"route":"{{remove}}"},"canChange":true}]""", before.Kept!.Value.GetRawText());
+        File.WriteAllText(Path.Combine(_folder.Path, "other.dat"), "stays");
+        string Rest() => JsonSerializer.Serialize(host.Setup.Settings) + string.Join('|', Directory.EnumerateFiles(_folder.Path).Select(Path.GetFileName).Where(f => f != "fr24.dat").Order());
+        var rest = Rest();
         Assert.Equal(HttpStatusCode.OK, (await host.Post(remove, new { version = host.Setup.View().Version })).Status);
         Assert.False(File.Exists(Path.Combine(_folder.Path, "fr24.dat")));
-        // The page has the press while the plugin is known, and none once it was refused.
-        var shown = (await host.Http.GetFromJsonAsync<JsonElement>("/api/plugins")).GetProperty("plugins").EnumerateArray().Single(p => p.GetProperty("id").GetString() == "fr24");
-        Assert.Equal(!refused, shown.TryGetProperty("settings", out var settings) && settings.ValueKind == JsonValueKind.Array);
+        // Nothing else went, and the press went with the key. No line of the log has any of it.
+        Assert.Equal(rest, Rest());
+        var after = await Shown();
+        Assert.Null(after.Kept);
+        Assert.Null(Remove(after.Plugins));
+        Assert.All(_log.Concat(host.Log), line => Assert.DoesNotContain(Token[^4..], line));
     }
 
     [Theory]

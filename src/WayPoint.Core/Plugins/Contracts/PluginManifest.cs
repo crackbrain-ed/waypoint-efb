@@ -115,6 +115,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     /// <summary>For <see cref="Capability.PluginFile"/>; null puts nothing beside the program.</summary>
     public OwnFile? File { get; init; }
 
+    /// <summary>What the page says under "Where do I find it?"; null when there is nothing to find.</summary>
+    public PluginHelp? Help { get; init; }
+
     /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
     public AircraftProfile? Profile { get; init; }
 }

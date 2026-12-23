@@ -22,6 +22,12 @@ public sealed partial class VamsysPlugin : IPlugin
             Choice = Choice, Booking = OpenBooking, SwitchScript = "switch", Jumpseats = new("jumpseat", "VamsysJumpseat"),
             Books = new("booking", "VamsysBooking", "/phoenix/flight-center/dispatch", 2, "Create Booking", "Offline"),
         },
+        Help = new(
+        [
+            "Sign in at vAMSYS, choose your airline, then copy the address in the browser's address bar.",
+            "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between.",
+        ], "Can't find it? The airline list shows only after sign-in, so wayPoint couldn't check it from outside. Your airline's Discord or website links its vAMSYS page.")
+            { Link = "https://vamsys.io/select", Words = "vamsys.io/select" },
         // The airport its page had the pilot at.
         SetupFiles = ["vamsys-airport.json"],
         Routes =

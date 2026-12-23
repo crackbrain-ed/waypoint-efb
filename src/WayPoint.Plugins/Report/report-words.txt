@@ -9,7 +9,6 @@ VATSIM
 VATSIM's
 adsblol
 gsx
-navigraph
 pegasus
 simbrief
 vAMSYS

@@ -45,6 +45,24 @@ public static class AskIds
 
     public static bool Tracker(AskId id) => TrackerAsk(id) is not null;
 
+    /// <summary>
+    /// The tool an ask is at, for its tile. An airline's flight is booked, planned and filed at the airline. A role the flight has not is
+    /// the pilot's.
+    /// </summary>
+    /// <param name="filing">What a network's filing page goes by.</param>
+    public static string? At(AskId id, Plugins.Contracts.FlightPlugins on, Plugins.Contracts.FlightPlugins pilots, Func<string?, string?> filing) => id switch
+    {
+        AskId.StartRest => Plugins.CataloguePage.Starting,
+        AskId.StartMsfs or AskId.LoadAtOrigin => ProgramList.Sim,
+        AskId.StartActiveSky => on.Weather ?? pilots.Weather,
+        AskId.StartVpilot or AskId.Connect or AskId.Disconnect => on.Client ?? pilots.Client,
+        AskId.StartPegasusApp or AskId.RefreshPegasus or AskId.StartPegasus or AskId.CompletePegasus => on.Tracker ?? pilots.Tracker,
+        AskId.Jumpseat => on.Airline ?? pilots.Airline,
+        AskId.MakePlan => on.Airline ?? on.Planner ?? pilots.Planner,
+        AskId.SubmitFiling => on.Airline ?? filing(on.Network ?? pilots.Network),
+        _ => null,
+    };
+
     /// <summary>The name an ask has on the page.</summary>
     public static string Shown(AskId id) => JsonNamingPolicy.CamelCase.ConvertName(id.ToString());
 

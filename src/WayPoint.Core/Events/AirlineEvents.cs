@@ -9,12 +9,13 @@ namespace WayPoint.Core.Events;
 public sealed record AirlineEvent(string Id, string Name, AirlineEventKind? Kind, int? Points, DateTimeOffset? Start, DateTimeOffset? End,
     IReadOnlyList<string> Airports, IReadOnlyList<string> Connected, IReadOnlyList<string> Networks, string? FlightTime, string? Link)
 {
-    /// <summary>It counts on the pilot's network alone: an offline flight earns nothing.</summary>
-    public bool VatsimRequired { get; init; }
+    /// <summary>It counts on the pilot's network alone: an offline flight earns nothing. Its name in the answer is the one every page knows.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("vatsimRequired")]
+    public bool NetworkRequired { get; init; }
 
     /// <param name="names">The names the pilot's network declares that others know it by.</param>
     public AirlineEvent For(IReadOnlyCollection<string> names) =>
-        this with { VatsimRequired = Networks is [var only] && names.Contains(only, StringComparer.OrdinalIgnoreCase) };
+        this with { NetworkRequired = Networks is [var only] && names.Contains(only, StringComparer.OrdinalIgnoreCase) };
 
     /// <summary>What a card of the list says. The event's own page fills in the airports.</summary>
     public static AirlineEvent Of(AirlineEventCard card, Uri site) =>
