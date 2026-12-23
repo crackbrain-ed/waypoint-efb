@@ -1,0 +1,23 @@
+<Project>
+  <!-- For the program that carries the plugin (WayPoint.App): builds it and copies it into vpilot-plugin beside the program. -->
+  <Import Project="VPilot.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\WayPoint.VPilotPlugin\WayPoint.VPilotPlugin.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="VPilotPluginBuild" GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />
+  </ItemGroup>
+
+  <!-- Only the plugin's own DLL, and only when it holds the plugin: without vPilot's API the project still builds a DLL
+       without the plugin class, which must never be installed. -->
+  <Target Name="CopyVPilotPlugin" AfterTargets="Build">
+    <ItemGroup>
+      <OldVPilotPlugin Include="$(OutDir)vpilot-plugin\*.dll" />
+    </ItemGroup>
+    <Delete Files="@(OldVPilotPlugin)" Condition="'$(VPilotPluginIncluded)' != 'true'" />
+    <Copy SourceFiles="@(VPilotPluginBuild)" DestinationFolder="$(OutDir)vpilot-plugin" SkipUnchangedFiles="true" Condition="'$(VPilotPluginIncluded)' == 'true'" />
+  </Target>
+
+  <!-- A build that should carry vPilot's plugin and does not is broken: it fails here, not only in a test. -->
+  <Target Name="CheckVPilotPlugin" AfterTargets="CopyVPilotPlugin">
+    <Error Condition="'$(VPilotPluginIncluded)' == 'true' And !Exists('$(OutDir)vpilot-plugin\WayPoint.VPilotPlugin.dll')" Text="vpilot-plugin\WayPoint.VPilotPlugin.dll is missing from the build output." />
+  </Target>
+</Project>

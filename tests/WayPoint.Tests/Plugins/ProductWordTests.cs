@@ -4,12 +4,13 @@ namespace WayPoint.Tests.Plugins;
 
 /// <summary>
 /// R10, the standing check: the core and the app name no product, in no comment and no file name, and no table of the page does.
-/// A product's words belong to its plugin in WayPoint.Plugins. The one thing beside that is <see cref="Kept"/>: the exact names
-/// that 1.0.12 saved or answered with. No source and no text built into the program is left out, and there is no pattern.
+/// A product's words belong to its plugin in WayPoint.Plugins. What is beside that is in <see cref="Kept"/>, name by name: what
+/// 1.0.12 saved, answered with or was started with, and two paths of the build. ProgramNames.cs is looked through as the core is, as
+/// the program takes its old names from there. No source and no text built into the program is left out, and there is no pattern.
 /// </summary>
 /// <remarks>
 /// Not covered, on purpose: the sentences on the page's screens ("Connect VATSIM to fly online"). They stay for the design release.
-/// Nor the two project files: WayPoint.App.csproj names the folder of vPilot's plugin, which it builds and copies.
+/// Nor a list or a map of the page that has no name of its own, such as one that is returned: it is part of a screen's work.
 /// In a table of the page a text counts when it is a name: it has no space, or nothing is left of it without the products' names.
 /// </remarks>
 public sealed class ProductWordTests
@@ -27,8 +28,10 @@ public sealed class ProductWordTests
     internal static readonly Regex Invented = new(InventedNames, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private const string Saved = "saved by 1.0.12", Read = "read by an older page", Used = "a start option that people use", Address = "an address that is not a plugin's",
-        Shown = "shown until the page has read the plugins";
-    private const string Core = "src/WayPoint.Core/OldNames.cs", Options = "src/WayPoint.App/appsettings.json", Page = "src/web/src/oldNames.ts", Windows = "src/web/src/onThePc.ts";
+        Shown = "shown until the page has read the plugins",
+        Fact = "the id of a fact in a report that was kept", Example = "the network of the example run", Build = "a path of the build";
+    private const string Core = "src/WayPoint.Core/OldNames.cs", Options = "src/WayPoint.App/appsettings.json", Page = "src/web/src/oldNames.ts", Windows = "src/web/src/onThePc.ts",
+        Program = "src/WayPoint.Plugins/ProgramNames.cs", Project = "src/WayPoint.App/WayPoint.App.csproj";
 
     /// <summary>
     /// The names that can't change any more. The table is closed: 1.0.12 is out, so nothing can be added to what it saved.
@@ -40,30 +43,37 @@ public sealed class ProductWordTests
         ("simBriefInBrowser", Core, Saved), ("handlePegasus", Core, Saved), ("fr24Ceiling", Core, Saved), ("offVatsim", Core, Saved),
         ("startActiveSky", Core, Saved), ("startVpilot", Core, Saved), ("startPegasusApp", Core, Saved), ("refreshPegasus", Core, Saved),
         ("startPegasus", Core, Saved), ("completePegasus", Core, Saved), ("pegasusPressed", Core, Saved), ("vPilot", Core, Saved),
-        ("simbrief", Core, Read), ("simBriefProfile", Core, Read), ("pegasus", Core, Read), ("pegasusLook", Core, Read), ("any2Gsx", Core, Read),
+        ("simbrief", Core, Read), ("simBriefProfile", Core, Read), ("pegasus", Core, Read), ("pegasusLook", Core, Fact), ("any2Gsx", Core, Read),
         ("any2GsxOther", Core, Read), ("vatsimRequired", Core, Read), ("vatsim-event", Core, Read), ("https://github.com/vatsimnetwork/", Core, Address),
         ("VPilot", Options, Used),
+        ("vatsimId", Program, Read), ("fr24Last30Days", Program, Read), ("pegasus-over", Program, Read), ("pegasus", Program, Used), ("vatsim-history", Program, Used),
+        ("vpilot-drop", Program, Used), ("VPilot:PassSelcal", Program, Used), ("VATSIM", Program, Example),
+        (@"..\WayPoint.VPilotPlugin\VPilot.targets", Project, Build), (@"..\WayPoint.Plugins\Vatsim\sectors.LICENSE.txt", Project, Build),
         ("startActiveSky", Page, Read), ("startVpilot", Page, Read), ("startPegasusApp", Page, Read), ("refreshPegasus", Page, Read), ("startPegasus", Page, Read),
         ("completePegasus", Page, Read), ("vamsysVatsim", Page, Read), ("vamsysOffline", Page, Read), ("simbriefVatsim", Page, Read), ("simbriefOffline", Page, Read),
         ("vamsys", Page, Read), ("simbrief", Page, Read), ("vatsim", Page, Read), ("fr24", Page, Read), ("fr24/usage", Page, Read), ("fr24-ceiling", Page, Read),
         ("offVatsim", Page, Read), ("pegasusCantTell", Page, Read), ("/api/simbrief/profiles", Page, Read), ("/api/flights/{id}/pegasus/open", Windows, Read),
         ("vAMSYS", Page, Shown), ("SimBrief", Page, Shown), ("VATSIM", Page, Shown), ("vPilot", Page, Shown),
     ];
-    private const int KeptBy1012 = 50;
+    private const int KeptInAll = 60;
 
-    private static readonly string[] Kinds = [".cs", ".json", ".txt"];
+    private static readonly string[] Kinds = [".cs", ".json", ".txt", ".js", ".html", ".resx", ".props", ".targets", ".csproj"];
 
-    private static IEnumerable<(string Path, string Text)> Under(string folder, string[] kinds)
+    /// <summary>What the build makes; for the page also its own tests, which lie beside it.</summary>
+    private const string Built = "/(bin|obj)/", Tests = "/(testing|node_modules)/|[.]test[.]";
+
+    private static IEnumerable<(string Path, string Text)> Under(string folder, string[] kinds, string without)
     {
         var root = PluginScanTests.Root();
         return Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories)
             .Select(f => (Full: f, Path: Path.GetRelativePath(root, f).Replace('\\', '/')))
-            .Where(f => !Regex.IsMatch(f.Path, "/(bin|obj|testing|node_modules)/|[.]test[.]"))
+            .Where(f => !Regex.IsMatch(f.Path, without))
             .Select(f => (f.Path, kinds.Contains(Path.GetExtension(f.Path)) ? File.ReadAllText(f.Full) : ""));
     }
 
-    private static List<(string Path, string Text)> CoreFiles() => [.. Under("src/WayPoint.Core", Kinds), .. Under("src/WayPoint.App", Kinds)];
-    private static List<(string Path, string Text)> PageFiles() => [.. Under("src/web/src", [".ts", ".tsx"]), .. Under("src/web/tablet", [".ts", ".tsx"])];
+    private static List<(string Path, string Text)> CoreFiles() => [.. Under("src/WayPoint.Core", Kinds, Built), .. Under("src/WayPoint.App", Kinds, Built),
+        .. Under("src/WayPoint.Plugins", Kinds, Built).Where(f => f.Path == Program)];
+    private static List<(string Path, string Text)> PageFiles() => [.. Under("src/web/src", [".ts", ".tsx"], Tests), .. Under("src/web/tablet", [".ts", ".tsx"], Tests)];
 
     /// <summary>What is wrong in these files: a product's word, a kept name that is gone, one that is named twice.</summary>
     private static List<string> Wrong(IEnumerable<(string Path, string Text)> core, IEnumerable<(string Path, string Text)> page, IReadOnlyList<(string Name, string File, string Why)> kept)
@@ -107,7 +117,7 @@ public sealed class ProductWordTests
     private static List<(string Name, int Line, string Table)> Named(string text)
     {
         var found = new List<(string, int, string)>();
-        var starts = Regex.Matches(text, @"\b(?:const|let)\s+(\w+)[^;\n]*?=\s*(?:(?:new\s+)?[\w.]+(?:<[^\n]*?>)?\()?(?=[\[{])");
+        var starts = Regex.Matches(text, @"\b(?:const|let)\s+(\w+)(?:[^;\n]*?|\s*:(?:[^=;{]|\{[^{}=]*\})*?)=\s*(?:(?:new\s+)?[\w.]+(?:<[^\n]*?>)?\()?(?=[\[{])");
         void Add(string name, int at, string table) => found.Add((name, text.AsSpan(0, at).Count('\n') + 1, table));
         foreach (Match start in starts)
         {
@@ -178,11 +188,15 @@ public sealed class ProductWordTests
     [Theory]
     [InlineData("a comment of the core", "src/WayPoint.Core/Example.cs", "// as Active Sky does", ":1: Active Sky")]
     [InlineData("a file name", "src/WayPoint.App/PegasusFile.cs", "", "the name of the file")]
+    [InlineData("a page beside the core", "src/WayPoint.Core/testing/example.test.html", "<p>GSX</p>", ":1: GSX")]
+    [InlineData("a name in the project file", Project, "<!-- vPilot -->", ": vPilot")]
+    [InlineData("a new name in the file of the program's names", Program, "const string A = \"fr24-new\";", ": fr24")]
     [InlineData("an invented service", "src/WayPoint.Core/Example.cs", "if (id == \"examplenet\")", ":1: examplenet")]
     [InlineData("a kept name in another file", "src/WayPoint.Core/Example.cs", "var a = \"offVatsim\";", ":1: Vatsim")]
     [InlineData("a kept name twice", Core, "\"vatsim\"", "stands there 2 times")]
     [InlineData("a kept name in a comment", Core, "// \"IVAO\"", ": IVAO")]
     [InlineData("a key of a page's table", "src/web/src/example.ts", "const icons: Record<string, string> = {\n  a: 'x', // the pilot's\n  gsx: 'truck',\n};", ":3: gsx, in the table icons")]
+    [InlineData("a table whose type goes over lines", "src/web/src/example.ts", "const rows: {\n  id: string;\n  a?: number;\n}[] = [\n  { id: 'gsx' },\n];", ":5: gsx, in the table rows")]
     [InlineData("a name in a page's table", "src/web/src/example.ts", "export const called = new Map([['a', 'Active Sky']]);", "Active Sky, in the table called")]
     [InlineData("a key in quotes of a page's table", "src/web/tablet/example.ts", "const helps = {\n  'fr24-ceiling': 1 };", ":2: fr24-ceiling, in the table helps")]
     [InlineData("the name of a page's table", "src/web/src/example.ts", "const gsxHelp = ['a'];", "gsxHelp, in the table gsxHelp")]
@@ -216,13 +230,13 @@ public sealed class ProductWordTests
     [Fact]
     public void The_table_of_kept_names_is_closed()
     {
-        Assert.Equal(KeptBy1012, Kept.Length);
+        Assert.Equal(KeptInAll, Kept.Length);
         Assert.Equal(Kept.Length, Kept.Select(k => (k.Name, k.File)).Distinct().Count());
         Assert.All(Kept, k =>
         {
-            Assert.Contains(k.File, new[] { Core, Options, Page, Windows });
-            Assert.Contains(k.Why, new[] { Saved, Read, Used, Address, Shown });
-            Assert.Matches(@"^[\w/:.{}-]+$", k.Name);
+            Assert.Contains(k.File, new[] { Core, Options, Page, Windows, Program, Project });
+            Assert.Contains(k.Why, new[] { Saved, Read, Used, Address, Shown, Fact, Example, Build });
+            Assert.Matches(@"^[\w/\\:.{}-]+$", k.Name);
             Assert.Matches(Words, k.Name);
         });
     }

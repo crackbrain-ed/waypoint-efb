@@ -6,7 +6,8 @@ namespace WayPoint.Core;
 
 /// <summary>
 /// The names from before there were plugins that a flight file, a settings file or a page of an earlier wayPoint still holds. They
-/// can't change; the code goes by the role of each. The only place of the core that has them: the test of the products' words
+/// can't change; the code goes by the role of each. The only place of the core that has them; those the program itself answers with or takes at
+/// its start are in ProgramNames of the plugins. The test of the products' words
 /// (ProductWordTests) knows each one, with its reason.
 /// </summary>
 public static class OldNames
@@ -21,8 +22,11 @@ public static class OldNames
         TrackerPressed = "pegasusPressed", Client = "vPilot";
 
     // The answers to the page.
-    public const string PlannerSaved = "simbrief", AircraftProfile = "simBriefProfile", Tracker = "pegasus", TrackerLook = "pegasusLook",
+    public const string PlannerSaved = "simbrief", AircraftProfile = "simBriefProfile", Tracker = "pegasus",
         Loader = "any2Gsx", OtherInLoader = "any2GsxOther", NetworkRequired = "vatsimRequired";
+
+    // A fact of the report, which a report that was kept holds by its id.
+    public const string TrackerLook = "pegasusLook";
 
     // What a page asks to have opened in the PC's browser, and where the sources of the sectors' outlines are.
     public const string NetworkEvent = "vatsim-event", SectorSources = "https://github.com/vatsimnetwork/";

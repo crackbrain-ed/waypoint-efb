@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <Import Project="..\WayPoint.VPilotPlugin\VPilot.props" />
+  <!-- The network client's own plugin: built with the program and put beside it. -->
+  <Import Project="..\WayPoint.VPilotPlugin\VPilot.targets" />
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -38,13 +39,12 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <!-- UI Automation, for reading and pressing in Pegasus's window. No package and no UseWPF. -->
+    <!-- UI Automation, for reading and pressing in the tracker's window. No package and no UseWPF. -->
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <PackageReference Include="Velopack" Version="1.2.161" />
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
     <ProjectReference Include="..\WayPoint.Plugins\WayPoint.Plugins.csproj" />
-    <ProjectReference Include="..\WayPoint.VPilotPlugin\WayPoint.VPilotPlugin.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="VPilotPluginBuild" GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />
     <Reference Include="Microsoft.FlightSimulator.SimConnect">
       <HintPath>$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll</HintPath>
     </Reference>
@@ -57,21 +57,6 @@
     <InternalsVisibleTo Include="WayPoint.Tests" />
     <InternalsVisibleTo Include="WayPoint.WindowRounds" />
   </ItemGroup>
-
-  <!-- Only the plugin's own DLL, and only when it holds the plugin: without vPilot's API the project still builds a DLL
-       without the plugin class, which must never be installed. -->
-  <Target Name="CopyVPilotPlugin" AfterTargets="Build">
-    <ItemGroup>
-      <OldVPilotPlugin Include="$(OutDir)vpilot-plugin\*.dll" />
-    </ItemGroup>
-    <Delete Files="@(OldVPilotPlugin)" Condition="'$(VPilotPluginIncluded)' != 'true'" />
-    <Copy SourceFiles="@(VPilotPluginBuild)" DestinationFolder="$(OutDir)vpilot-plugin" SkipUnchangedFiles="true" Condition="'$(VPilotPluginIncluded)' == 'true'" />
-  </Target>
-
-  <!-- A build that should carry vPilot's plugin and does not is broken: it fails here, not only in a test. -->
-  <Target Name="CheckVPilotPlugin" AfterTargets="CopyVPilotPlugin">
-    <Error Condition="'$(VPilotPluginIncluded)' == 'true' And !Exists('$(OutDir)vpilot-plugin\WayPoint.VPilotPlugin.dll')" Text="vpilot-plugin\WayPoint.VPilotPlugin.dll is missing from the build output." />
-  </Target>
 
   <Target Name="CheckSimConnect" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll')" Text="Managed SimConnect library not found in '$(SimConnectManaged)'. Install the MSFS 2024 SDK or pass -p:SimConnectManaged=..." />

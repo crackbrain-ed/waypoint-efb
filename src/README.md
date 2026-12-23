@@ -891,7 +891,7 @@ A file wayPoint can't take is listed as **Not used**, with the reason. At most 2
 
 ## Adding a plugin
 
-Everything wayPoint knows of one product stands in `WayPoint.Plugins`, a folder for each. The core and the app know roles only (airline, planner, flying network, its client, tracker, ground handling, loading, weather), and `ProductWordTests` fails on a product's name in them. Plugins are built in and listed in `BuiltIn.cs`: none is loaded from a folder, and there are none from others. A pilot's own aircraft profile (above) is the one thing that is added without a build.
+What wayPoint does with one product stands in `WayPoint.Plugins`, a folder for each. The core and the app go by roles (airline, planner, flying network, its client, tracker, ground handling, loading, weather). A product's name stands elsewhere only as an old name that files, start options and older pages hold (`OldNames.cs`, `ProgramNames.cs`, `oldNames.ts`), in the sentences of the page's screens, and where the build puts vPilot's plugin and the outlines' licence. `ProductWordTests` holds the list of the old names and fails on any other in the core, the app and the page's tables. Plugins are built in and listed in `BuiltIn.cs`: none is loaded from a folder, and there are none from others. A pilot's own aircraft profile (above) is the one thing that is added without a build.
 
 A complete example is in the tests: `ExampleTool.cs` (a program), the profile in `AircraftProfileTests.cs`, and `AddedPluginsTests.cs`, which flies with both. An invented airline, planner and network lie beside them in the same folder.
 
@@ -906,7 +906,7 @@ Put one `.json` file into `WayPoint.Plugins/Aircraft`, in the shape shown under 
 3. The contracts it can fill, such as `ILoadingStatus`, `IGroundHandling`, `ISimWeather`, `INetworkClient`, `IFlightTracker` or `IClosingGuard`. An answer it can't give is `Answer.CantTell`, never a guess.
 4. A line in `BuiltIn.cs`, and its id in the role of a way to fly in `Scenarios.cs`. Without that it is only shown in Settings.
 
-A program that is only started and closed needs no plugin: one entry in `Apps/known-apps.json` does.
+A program that is only started and closed needs no plugin: one entry in `Apps/known-apps.json` does. wayPoint then finds and offers it, and starts it once the pilot has switched it on.
 
 ### A network, an airline or a planner
 
