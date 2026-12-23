@@ -373,6 +373,8 @@ export const airports = {
   icao: (a: AirportInfo) => a.icao,
   name: (a: AirportInfo) => a.name,
   country: (a: AirportInfo) => a.country,
+  lat: (a: AirportInfo) => a.lat,
+  lon: (a: AirportInfo) => a.lon,
 };
 
 export const lock = {

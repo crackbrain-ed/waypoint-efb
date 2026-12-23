@@ -41,8 +41,8 @@ test('risk 5: the list has four keys, and only the three choices can be written'
 test('what is there and is not one of its values is not taken', () => {
   local.map.set('wl-theme', 'purple');
   assert.equal(read('theme'), null);
-  local.map.set('wl-theme', 'system');
-  assert.equal(read('theme'), 'system');
+  local.map.set('wl-theme', 'windows');
+  assert.equal(read('theme'), 'windows');
   session.map.set('wl-started', '1');
   assert.equal(read(byTheStart), '1');
 });

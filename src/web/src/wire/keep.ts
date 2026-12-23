@@ -3,7 +3,7 @@
 
 /** What may be kept, and under which name. The start picture's is written before the page is there, by start.js and startPicture.ts. */
 export const kept = {
-  theme: { key: 'wl-theme', values: ['dark', 'light', 'system'], as: 'local' },
+  theme: { key: 'wl-theme', values: ['dark', 'light', 'windows'], as: 'local' },
   weatherFrom: { key: 'wl-weather-from', values: ['brief', 'metar'], as: 'local' },
   weatherTo: { key: 'wl-weather-to', values: ['brief', 'metar'], as: 'local' },
   started: { key: 'wl-started', values: ['1'], as: 'session' },

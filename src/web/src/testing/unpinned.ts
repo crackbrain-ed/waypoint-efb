@@ -43,6 +43,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string]>>
   'history.total': [HISTORY, 'HistoryStateView.Total'], 'history.problem': [HISTORY, 'HistoryStateView.Problem'], 'history.preview': [HISTORY, 'HistoryStateView.Preview'],
   'profiles.listed': [PROFILES, 'ProfilesView.Listed'], 'profiles.saved': [PROFILES, 'ProfilesView.Saved'], 'profiles.remembered': [PROFILES, 'ProfilesView.Remembered'],
   'airports.icao': [AIRPORT, 'AirportView.Icao'], 'airports.name': [AIRPORT, 'AirportView.Name'], 'airports.country': [AIRPORT, 'AirportView.Country'],
+  'airports.lat': [AIRPORT, 'AirportView.Lat'], 'airports.lon': [AIRPORT, 'AirportView.Lon'],
   'lock.here': [LOCK, 'LockAnswer.Here'], 'lock.locked': [LOCK, 'LockAnswer.Locked'], 'lock.waitSeconds': [LOCK, 'LockAnswer.WaitSeconds'], 'lock.asksWaiting': [LOCK, 'LockAnswer.AsksWaiting'],
   // Both are written where they are answered, without a record of their own.
   'pin.set': [LOCK, 'LockRoutes.pinSet'], 'pin.lockAfter': [LOCK, 'LockRoutes.lockAfterMinutes'],

@@ -1,7 +1,6 @@
 // Before the flight: the form, its cases, the recent flights, and the events.
 import type { ValueRow } from '../rows.ts';
 
-const PLACES = [{ source: 'AirportInfo.latitude', task: 'C4' }, { source: 'AirportInfo.longitude', task: 'C4' }] as const;
 
 export const before = {
   'pre.hello': { shows: 'The greeting, with the name on the PC', reads: [], shape: ['stage/before.ts'], missing: { says: 'Hi, where do you want to go today?' }, pace: 'press', newInCore: [{ source: 'SetupView.callMe', task: 'C6' }], until: 'E9a' },
@@ -11,7 +10,7 @@ export const before = {
   },
   'pre.how.note': { shows: 'How many flights leave here, and where the airline has the pilot', reads: ['lists.flights', 'lists.cut', 'live.airlineAirport'], shape: ['flyModel.airlineSays', 'flyModel.airlineMeta'], missing: 'hide', pace: 'press', until: 'E9a' },
   'pre.flight': { shows: 'The flight: callsign, route, time', reads: ['lists.flights'], shape: ['airlineRows.ordered', 'airlineRows.matching'], missing: { says: 'Choose' }, pace: 'press', until: 'E9a' },
-  'pre.flight.dist': { shows: 'The distance in a row', reads: ['airports.icao'], shape: ['stage/between.ts'], missing: 'hide', pace: 'once', newInCore: PLACES, until: 'E9a' },
+  'pre.flight.dist': { shows: 'The distance in a row', reads: ['airports.icao', 'airports.lat', 'airports.lon'], shape: ['airports.distanceNm', 'stage/between.ts'], missing: 'hide', pace: 'once', until: 'E9a' },
   'pre.craft': { shows: 'Registration and type', reads: ['lists.fleet', 'live.offerAircraft'], shape: ['flyModel.fleetGroups', 'startFields.aircraftLabel'], missing: { says: 'Choose' }, pace: 'press', until: 'E9a' },
   'pre.craft.note': { shows: 'In the sim, or booked by someone', reads: ['live.offerAircraft', 'live.offerScan', 'lists.bookedByAnother'], shape: ['flyModel.isOf', 'flyModel.fitting'], missing: 'hide', pace: 'press', until: 'E9a' },
   'pre.dep': { shows: 'Off blocks, with Z', reads: ['lists.departs', 'live.offerDeparture'], shape: ['startFields.normaliseDeparture', 'startFields.departureFor'], missing: { says: "the airline's time or the offer's" }, pace: 'press', until: 'E9a' },
@@ -22,7 +21,7 @@ export const before = {
   'pre.call': { shows: 'Callsign', reads: ['live.offerCallsign'], page: 'the draft', shape: ['startFields.cleanCallsign', 'startFields.callsignOk'], missing: { says: 'Choose online, Not needed offline' }, pace: 'press', until: 'E9a' },
   'pre.prof': { shows: "The planner's profile of the aircraft", reads: ['profiles.listed', 'profiles.saved', 'profiles.remembered'], shape: ['useProfiles.useProfiles'], missing: { says: 'Default' }, pace: 'press', until: 'E9a' },
   'pre.set': { shows: 'What the airline has set: passengers, level, alternate', reads: ['lists.figures'], shape: ['stage/before.ts'], missing: 'hide', pace: 'press', until: 'E9a' },
-  'pre.mid': { shows: 'Distance and time between the airports', reads: ['live.planFixes', 'live.planTakeOff', 'live.planLanding', 'lists.duration'], shape: ['stage/between.ts'], missing: 'hide', pace: 'once', newInCore: PLACES, until: 'E9a' },
+  'pre.mid': { shows: 'Distance and time between the airports', reads: ['live.planFixes', 'live.planTakeOff', 'live.planLanding', 'lists.duration', 'airports.lat', 'airports.lon'], shape: ['airports.distanceNm', 'stage/between.ts'], missing: 'hide', pace: 'once', until: 'E9a' },
   'pre.ideas': { shows: 'Three airports to go to from here', reads: ['lists.flights', 'live.offerFlown'], shape: ['flyModel.flownMeta'], missing: 'hide', pace: 'press', until: 'E9a' },
   'pre.case.signedOut': { shows: "Signed out of the airline's site", reads: ['live.sessions', 'lists.at'], shape: ['reading.readingWords'], missing: 'never', pace: 'press', until: 'E9b' },
   'pre.case.blocked': { shows: 'The airline has a notice to read before a booking', reads: ['lists.at'], shape: ['flyModel.airlineSays'], missing: 'never', pace: 'press', until: 'E9b' },

@@ -2,9 +2,7 @@
 import type { ValueRow } from '../rows.ts';
 
 // Each airport is read by its own report; the departure's reader stands for both, as the two hold the same fields.
-const PLACES = [{ source: 'AirportInfo.latitude', task: 'C4' }, { source: 'AirportInfo.longitude', task: 'C4' }] as const;
 const SIM_TIME = [{ source: 'values.simTime', task: 'C2' }] as const;
-const LIGHT = [...PLACES, ...SIM_TIME] as const;
 const NOTHING = { says: 'nothing drawn' } as const;
 const GROUND = { says: 'the ground tone' } as const;
 const NONE = { sign: 'No report' } as const;
@@ -16,12 +14,12 @@ export const weather = {
   'wx.source': { shows: 'Source and age', reads: ['live.weatherSource', 'live.weatherAt', 'live.weatherReadAt', 'live.weatherLetter'], shape: ['weatherWords.sourceWords', 'wire/format.ts'], missing: 'hide', pace: '15 s', until: 'E12' },
   'wx.differs': { shows: 'The sim differs from the report', reads: ['live.weatherDiffers'], shape: ['weatherWords.differsWords'], missing: 'hide', pace: '15 s', until: 'E12' },
   'wx.light.dep': {
-    shows: "The light at the departure, at the planned off blocks; from off blocks on at the sim's time", reads: ['live.planOffBlocks', 'lists.departs'], page: "the draft's time, before a plan",
-    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute', newInCore: LIGHT, until: 'E6',
+    shows: "The light at the departure, at the planned off blocks; from off blocks on at the sim's time", reads: ['live.planOffBlocks', 'lists.departs', 'airports.lat', 'airports.lon'], page: "the draft's time, before a plan",
+    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute', newInCore: SIM_TIME, until: 'E6',
   },
   'wx.light.arr': {
-    shows: 'The light at the arrival, at the planned landing', reads: ['live.planLanding', 'live.landingAbout', 'lists.arrives'],
-    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute', newInCore: LIGHT, until: 'E6',
+    shows: 'The light at the arrival, at the planned landing', reads: ['live.planLanding', 'live.landingAbout', 'lists.arrives', 'airports.lat', 'airports.lon'],
+    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute', newInCore: SIM_TIME, until: 'E6',
   },
   'wx.clear': { shows: 'Clear sky: the light and nothing over it', reads: ['live.noClouds', 'live.clouds', 'live.weatherUnread'], shape: ['stage/weather.ts'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
   'wx.cloud': { shows: 'Cloud by its cover, at its height above the field', reads: ['live.clouds'], shape: ['stage/weather.ts', 'weatherWords.cloudWords'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
@@ -37,7 +35,7 @@ export const weather = {
     newInCore: [{ source: 'Plan.originZone', task: 'C7' }, { source: 'Plan.destinationZone', task: 'C7' }], until: 'E12',
   },
   'foot.zulu': { shows: 'Zulu time at the airport: now, and the landing', reads: ['live.now', 'live.landingAbout', 'live.planLanding'], shape: ['stage/foot.ts'], missing: { says: 'now, with the word "now"' }, pace: 'minute', until: 'E12' },
-  'foot.daydark': { shows: 'Landing by day, in the dark, with the sun just up or going down', reads: ['live.now', 'live.landingAbout'], shape: ['stage/foot.ts', 'stage/sun.ts'], missing: { says: 'only "landing"' }, pace: 'minute', newInCore: LIGHT, until: 'E12' },
+  'foot.daydark': { shows: 'Landing by day, in the dark, with the sun just up or going down', reads: ['live.now', 'live.landingAbout', 'airports.lat', 'airports.lon'], shape: ['stage/foot.ts', 'stage/sun.ts'], missing: { says: 'only "landing"' }, pace: 'minute', newInCore: SIM_TIME, until: 'E12' },
   'foot.wind': {
     shows: 'Wind, gusts, and the part across the runway', reads: ['live.wind', 'live.windKt', 'live.windGust'], shape: ['stage/foot.ts', 'weatherWords.windWords'], missing: 'hide', pace: '15 s',
     newInCore: [{ source: 'AirportWeather.acrossKt', task: 'C7' }, { source: 'AirportWeather.acrossGustKt', task: 'C7' }, { source: 'AirportWeather.acrossSide', task: 'C7' }], until: 'E12',
@@ -50,9 +48,9 @@ export const weather = {
   'foot.atis': { shows: 'ATIS letter, and that it is new', reads: ['live.weatherLetter', 'live.weatherWas', 'live.weatherSource'], shape: ['stage/foot.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: '15 s', until: 'E12' },
 
   'sky.page': {
-    shows: 'The one sky behind the whole page', reads: ['live.planFixes', 'live.planFixPlaces', 'live.planFixMinutes'], shape: ['stage/sun.ts', 'stage/light.ts', 'stage/sky.ts'],
-    missing: { says: 'the flat ground tone' }, pace: 'minute', newInCore: LIGHT, until: 'E6',
+    shows: 'The one sky behind the whole page', reads: ['live.planFixes', 'live.planFixPlaces', 'live.planFixMinutes', 'airports.lat', 'airports.lon'], shape: ['stage/sun.ts', 'stage/light.ts', 'stage/sky.ts'],
+    missing: { says: 'the flat ground tone' }, pace: 'minute', newInCore: SIM_TIME, until: 'E6',
   },
   'sky.mark': { shows: 'Sunset or sunrise on the route, with its UTC time', reads: ['live.planFixPlaces', 'live.planFixMinutes', 'live.planTakeOff'], shape: ['stage/sun.ts'], missing: { says: 'no mark' }, pace: 'once', newInCore: SIM_TIME, until: 'E6' },
-  'sky.other': { shows: 'The same sky on the other pages', reads: ['live.now'], page: 'the last known place', shape: ['stage/light.ts'], missing: { says: 'the flat ground tone' }, pace: 'snap', newInCore: PLACES, until: 'E6' },
+  'sky.other': { shows: 'The same sky on the other pages', reads: ['live.now', 'airports.lat', 'airports.lon'], page: 'the last known place', shape: ['stage/light.ts'], missing: { says: 'the flat ground tone' }, pace: 'snap', until: 'E6' },
 } as const satisfies Record<string, ValueRow>;

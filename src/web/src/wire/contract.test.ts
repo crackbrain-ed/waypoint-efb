@@ -19,7 +19,7 @@ const rows: [string, ValueRow][] = Object.entries(values);
 const acts: [string, ActivityRow][] = Object.entries(activities);
 const pressRows = Object.entries(presses) as unknown as [string, PressRow<unknown>][];
 
-const pageTypes = file('src/web/src/state.ts'), airportTypes = file('src/web/src/airports.ts');
+const pageTypes = file('src/web/src/state.ts');
 const core = (path: string) => file(`src/WayPoint.Core/${path}`);
 const sorted = (list: string[]) => [...list].sort();
 
@@ -73,7 +73,6 @@ const known: Record<string, string> = {
   PluginCatalogue: 'plugins page',
   PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked reads mayBeFiled canRetry inRest',
   'Insights.home': 'week scores form latest',
-  AirportInfo: 'icao iata name city country',
 };
 const knownValues = 'aircraft altitude autopilot enginesRunning flapName flapPositions flaps fuel groundSpeed heading heightAboveGround indicatedSpeed mach '
   + 'pressureAltitude temperature verticalSpeed windFrom windSpeed';
@@ -81,16 +80,16 @@ const knownValues = 'aircraft altitude autopilot enginesRunning flapName flapPos
 const comings: [string, Coming][] = [...rows, ...acts].flatMap(([id, r]) => (r.newInCore ?? []).map((c): [string, Coming] => [id, c]));
 const liveValues = () => new Set(answers().live.flatMap(([, s]) => Object.keys((s as { values: object }).values)));
 /** Whether a source has come. "flight.x" is a field of the snapshot's flight, "catalogue.x" one of a plugin that is not the pilot's own. */
-function come(source: string, types: string, airports: string, live: Set<string>): boolean {
+function come(source: string, types: string, live: Set<string>): boolean {
   const [on, ...path] = source.split('.');
   if (on === 'values') return live.has(path[0]);
   if (on === 'catalogue') return answers().plugins.some(([, c]) => (c as { plugins: Record<string, unknown>[] }).plugins.some((p) => p[path[0]] !== undefined && !p.yours));
-  const fields = fieldsOf(on === 'AirportInfo' ? airports : types, [on === 'flight' ? 'Snapshot.flight' : on, ...path.slice(0, -1)].join('.'));
+  const fields = fieldsOf(types, [on === 'flight' ? 'Snapshot.flight' : on, ...path.slice(0, -1)].join('.'));
   assert.ok(fields, `${source}: the page has its type`);
   return fields.has(path.at(-1)!);
 }
-const arrived = (types = pageTypes, airports = airportTypes, live = liveValues()) =>
-  [...new Set(comings.filter(([, c]) => come(c.source, types, airports, live)).map(([id, c]) => `${id}: ${c.source} (${c.task}) is there: take the mark off and name the reader`))];
+const arrived = (types = pageTypes, live = liveValues()) =>
+  [...new Set(comings.filter(([, c]) => come(c.source, types, live)).map(([id, c]) => `${id}: ${c.source} (${c.task}) is there: take the mark off and name the reader`))];
 
 test('a source marked as still to come is not there yet', () => {
   assert.ok(comings.length > 20);
@@ -103,18 +102,18 @@ const planted = (text: string, at: RegExp, more: string) => {
   return copy;
 };
 
-test('a source that has come turns its mark red: a live value, a field of the flight, a field of an airport, and one inside another', () => {
+test('a source that has come turns its mark red: a live value, a field of the flight, a field of the plan, and one inside another', () => {
   const told = (source: string, ...given: Parameters<typeof arrived>) => assert.ok(arrived(...given).some((w) => w.includes(source)), source);
-  told('values.pitchDeg', pageTypes, airportTypes, new Set([...liveValues(), 'pitchDeg']));
+  told('values.pitchDeg', pageTypes, new Set([...liveValues(), 'pitchDeg']));
   told('flight.altimeter', planted(pageTypes, /interface Snapshot \{[\s\S]*?\n {2}flight: null \| \{/, '\n    altimeter?: { hpa: number };'));
-  told('AirportInfo.latitude', pageTypes, planted(airportTypes, /interface AirportInfo \{/, ' latitude: number | null;'));
+  told('Plan.originZone', planted(pageTypes, /interface Plan \{/, ' originZone: string | null;'));
   told('Insights.home.run', planted(pageTypes, /interface Insights \{[\s\S]*?home: \{/, ' run: number;'));
 });
 
 /** Where a field has come, or gone, under any name: the names of the marks are the plan's words, not the core's. */
-const changed = (types = pageTypes, airports = airportTypes, live = liveValues()) => [
+const changed = (types = pageTypes, live = liveValues()) => [
   ...Object.entries(known).flatMap(([type, names]) => {
-    const now = [...fieldsOf(type === 'AirportInfo' ? airports : types, type)?.keys() ?? []], held = names.split(' ');
+    const now = [...fieldsOf(types, type)?.keys() ?? []], held = names.split(' ');
     return [...now.filter((n) => !held.includes(n)).map((n) => `${type}.${n} is new`), ...held.filter((n) => !now.includes(n)).map((n) => `${type}.${n} is gone`)];
   }),
   ...[...live].filter((n) => !knownValues.split(' ').includes(n)).map((n) => `values.${n} is new`),
@@ -127,7 +126,7 @@ test('a new field where one is awaited is looked at, also under another name tha
     if (type !== 'values' && type !== 'catalogue') assert.ok(known[type === 'flight' ? 'Snapshot.flight' : type], `${source}: its type is watched`);
   }
   assert.deepEqual(changed(planted(pageTypes, /interface AwayView \{/, '\n  returnBy: string | null;')), ['AwayView.returnBy is new']);
-  assert.deepEqual(changed(pageTypes, airportTypes, new Set([...liveValues(), 'pitch'])), ['values.pitch is new']);
+  assert.deepEqual(changed(pageTypes, new Set([...liveValues(), 'pitch'])), ['values.pitch is new']);
 });
 
 test('a function of today that shapes a value is where the map says', () => {
