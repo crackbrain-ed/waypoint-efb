@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Recording;
@@ -46,12 +47,12 @@ public sealed class DebriefSessionTests : IDisposable
     }
 
     private static FlightSession Session(IFlightStore store, Action<string>? log = null) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), log: log);
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), log: log, plugins: SimBriefPlugged.Quiet);
 
     [Fact]
     public void The_metrics_are_stored_when_a_flight_completes_and_are_the_same_from_the_file()
     {
-        using var rig = new Rig(_folder);
+        using var rig = new Rig(_folder, quick: true);
         var fixture = Flown.Fixture(Approach);
         foreach (var signal in fixture.Signals())
         {
@@ -73,7 +74,7 @@ public sealed class DebriefSessionTests : IDisposable
     [Fact]
     public void Metrics_of_another_method_are_worked_out_again()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         Store(store, "a", 0);
         store.SaveMetrics("a", [new("landing.rate", 999, "ft/min", Confidence.Measured, null, "metrics 0", "track")]);
         var debrief = Debrief(Session(store), "a");
@@ -108,7 +109,7 @@ public sealed class DebriefSessionTests : IDisposable
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-        public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+        public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);
         public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
         public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);
@@ -133,9 +134,9 @@ public sealed class DebriefSessionTests : IDisposable
     [Fact]
     public void A_failed_metrics_write_changes_nothing()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         List<string> log = [];
-        var session = new FlightSession(new FlightRecorder(new NoMetrics(store)), new StageRules(), new SessionRules(), log: log.Add);
+        var session = new FlightSession(new FlightRecorder(new NoMetrics(store)), new StageRules(), new SessionRules(), log: log.Add, plugins: SimBriefPlugged.Quiet);
         foreach (var signal in Flown.Fixture(Approach).Signals())
         {
             session.Handle(signal);
@@ -152,7 +153,7 @@ public sealed class DebriefSessionTests : IDisposable
     [Fact]
     public void Earlier_flights_on_the_type_count_by_code_else_by_title_completed_ones_of_the_source_only()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         Store(store, "code", 1, type: "XTWN", title: "Another paint");
         Store(store, "other-code", 2, type: "XTRI");
         Store(store, "title", 3);
@@ -171,7 +172,7 @@ public sealed class DebriefSessionTests : IDisposable
     [Fact]
     public void The_fourth_flight_on_a_type_has_a_number_and_an_old_debrief_stays_as_it_was()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         for (var day = 3; day >= 1; day--) Store(store, "f" + day, day);
         var session = Session(store);
         var before = Json(Debrief(session, "f1"));
@@ -188,7 +189,7 @@ public sealed class DebriefSessionTests : IDisposable
     [Fact]
     public void A_muted_topic_leaves_the_numbers()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         for (var day = 3; day >= 1; day--) Store(store, "f" + day, day);
         Store(store, "tonight", 0);
         var session = Session(store);
@@ -211,7 +212,7 @@ public sealed class DebriefSessionTests : IDisposable
     [InlineData(-19.0, null)]
     public void The_first_flight_of_all_says_where_it_landed_only_when_it_stopped_there(double destination, string? landedAt)
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         Store(store, "a", 0);
         var raw = Plans.Text("matching.json").Replace("\"-20.965000\"", $"\"{destination.ToString(System.Globalization.CultureInfo.InvariantCulture)}\"");
         store.SavePlan("a", new("1", null, At(0), At(0), raw));
@@ -225,7 +226,7 @@ public sealed class DebriefSessionTests : IDisposable
     [InlineData(1, "noFlaps")]
     public void A_handle_that_never_moved_is_not_drawn_whatever_spoils_the_approach(double simRate, string? without)
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         Store(store, "a", 0, change: s => s with
         {
             FlapsIndex = without is null ? 0 : null, GearDown = true, SimRate = s.OnGround == false ? simRate : 1,
@@ -238,7 +239,7 @@ public sealed class DebriefSessionTests : IDisposable
     [Fact]
     public void The_approach_is_drawn_from_the_recorded_samples_with_the_gates_kept()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         Store(store, "a", 0);
         var approach = Debrief(Session(store), "a").Approach!;
         Assert.Null(approach.Reason);

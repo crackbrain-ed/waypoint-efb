@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Every built-in plugin: one folder each. It sees the contracts of WayPoint.Core and nothing of the PC; the tests of
+       tests/WayPoint.Tests/Plugins read the built file to hold it to that. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The page scripts: a fixed text each, built in under the name of its plugin's folder. -->
+    <EmbeddedResource Include="**/*.js" Exclude="bin/**;obj/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Built by tools/sectors/build-sectors.mjs from two VATSIM projects; the file stays under CC BY-SA 4.0. -->
+    <EmbeddedResource Include="Vatsim\sectors.json.gz" LogicalName="Vatsim/sectors.json.gz" />
+    <!-- The type codes of SimBrief's own public list. -->
+    <EmbeddedResource Include="SimBrief\types.txt" LogicalName="SimBrief/types.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
+  </ItemGroup>
+  <!-- The apps wayPoint only starts and closes: names and moments, no plugin. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Apps\known-apps.json" LogicalName="Apps/known-apps.json" />
+  </ItemGroup>
+  <!-- The products' names a report may hold. Made by tools/report/words.mjs from the program's own sentences. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Report\report-words.txt" LogicalName="Report/report-words.txt" />
+  </ItemGroup>
+  <!-- Each aircraft is a data file, built in: none is read from beside the program. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Aircraft\*.json" LogicalName="Aircraft/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,3 +1,5 @@
+using WayPoint.Core.Plugins.Contracts;
+
 namespace WayPoint.Core.Booking.Lists;
 
 /// <summary>What is to be done after a look in a switch.</summary>
@@ -6,7 +8,8 @@ public abstract record SwitchNext
     public sealed record Nothing : SwitchNext;
     public sealed record Go(Uri To) : SwitchNext;
     /// <summary>The one press of the switch.</summary>
-    public sealed record Act(string Command, int Document) : SwitchNext;
+    /// <param name="Name">Of the airline, as the page showed it.</param>
+    public sealed record Act(string Command, int Document, string Name) : SwitchNext;
     public sealed record Done(AirlineSwitchAt At) : SwitchNext;
 }
 
@@ -20,6 +23,9 @@ public abstract record SwitchNext
 public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choice, BookingLimits limits)
 {
     private static readonly SwitchNext Wait = new SwitchNext.Nothing();
+
+    /// <summary>What the paths of the airline's own pages begin with: the choice page is not among them.</summary>
+    private readonly string _home = routes.AbsolutePath[..(routes.AbsolutePath.IndexOf('/', 1) is var end and > 0 ? end : routes.AbsolutePath.Length)];
 
     private enum Stage { Routes, Choice, Pressed }
 
@@ -39,7 +45,7 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
     /// <summary>The picked airline's name, as it was shown.</summary>
     public string Name => picked.Name;
 
-    public SwitchNext Look(ListLook? look, Uri? address, int document, DateTimeOffset now)
+    public SwitchNext Look(AirlineLook? look, Uri? address, int document, DateTimeOffset now)
     {
         var since = _since ??= now;
         var valid = look is { Ready: true } && address is not null && look.Path == address.AbsolutePath;
@@ -50,14 +56,14 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
             {
                 if (!valid) return now - since >= limits.Load ? Over(AirlineSwitchAt.NoAnswer) : Wait;
                 if (look!.SignIn) return Over(AirlineSwitchAt.SignedOut);
-                var kind = BookingAddress.Kind(address!);
-                // vAMSYS has the pilot at no airline: the first choice is the pilot's own, in the window.
-                if (kind == BookingPageKind.AirlineChoice) return Over(AirlineSwitchAt.ChooseInWindow);
+                var kind = look.Page;
+                // The site has the pilot at no airline: the first choice is the pilot's own, in the window.
+                if (kind == AirlinePage.Choice) return Over(AirlineSwitchAt.ChooseInWindow);
                 var seen = string.Join('\n', document, look.Path, look.Mark, look.ListRead, look.BookingOpen, look.Robot);
                 if (seen != _same) (_same, _sameSince) = (seen, now);
                 var still = now - _sameSince;
                 // Whether a booking is open is read on the route list alone, once it settled.
-                if (kind != BookingPageKind.Routes || !look.ListRead || look.Robot)
+                if (kind != AirlinePage.Flights || !look.ListRead || look.Robot)
                     return now - since >= limits.Trouble && still >= limits.Trouble ? Over(AirlineSwitchAt.BookingUnknown) : Wait;
                 if (still < limits.Settled) return Wait;
                 if (look.BookingOpen) return Over(AirlineSwitchAt.BookingOpen);
@@ -68,20 +74,20 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
             case Stage.Choice:
             {
                 if (!valid || document == _document) return now - since >= limits.Trouble ? Over(AirlineSwitchAt.Unreadable) : Wait;
-                if (BookingAddress.Kind(address!) != BookingPageKind.AirlineChoice)
+                if (look!.Page != AirlinePage.Choice)
                     return look!.SignIn ? Over(AirlineSwitchAt.SignedOut) : Over(AirlineSwitchAt.Unreadable);
-                if (look!.Airlines is not { } cards) return Over(AirlineSwitchAt.Unreadable);
+                if (look.Airlines is not { } cards) return Over(AirlineSwitchAt.Unreadable);
                 var found = cards.Where(c => c.Id == picked.Id).ToList();
                 if (found is not [var card] || card.Name != picked.Name || card.Prefix != picked.Prefix) return Over(AirlineSwitchAt.NotListed);
                 _picked = card.Pilot;
                 if (_before is not null && string.Equals(_before, card.Pilot, StringComparison.OrdinalIgnoreCase)) return Over(AirlineSwitchAt.Already);
                 (Pressed, _stage, _since, _document) = (true, Stage.Pressed, now, document);
-                return new SwitchNext.Act(BookingPageScript.Pick(card, look.Origin, look.Path), document);
+                return new SwitchNext.Act(AirlineCommand.Pick(card, look.Origin, look.Path), document, card.Name);
             }
             default:
             {
                 // The page that came after the press says whose it is in its header.
-                if (valid && document != _document && look!.Path.StartsWith("/phoenix", StringComparison.Ordinal) && look.Pilot is { } header)
+                if (valid && document != _document && look!.Path.StartsWith(_home, StringComparison.Ordinal) && look.Pilot is { } header)
                     return Over(string.Equals(header, _picked, StringComparison.OrdinalIgnoreCase) ? AirlineSwitchAt.Done : AirlineSwitchAt.NotConfirmed);
                 return now - since >= limits.Trouble ? Over(AirlineSwitchAt.NotConfirmed) : Wait;
             }
@@ -94,6 +100,13 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
         if (clicked != false) return Wait;
         Pressed = false;
         return Over(AirlineSwitchAt.NotListed);
+    }
+
+    /// <summary>The press never went to the page, so nothing was pressed.</summary>
+    public SwitchNext NotMade()
+    {
+        Pressed = false;
+        return Over(AirlineSwitchAt.NotPressed);
     }
 
     /// <summary>The "Virtual Airline Changed" page: to the route list, twice at most. Before the press all is checked again.</summary>

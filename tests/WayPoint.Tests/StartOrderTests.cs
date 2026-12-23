@@ -13,6 +13,8 @@ public sealed class StartOrderTests
 
     private static SetupSettings With(params PilotApp[] apps) => SetupSettings.Empty with { Apps = apps };
 
+    private static StartOrder StartOrder => Support.Programs.Order;
+
     private static string Order(SetupSettings s) => string.Join(" ", StartOrder.Of(s));
 
     [Fact]
@@ -28,7 +30,7 @@ public sealed class StartOrderTests
     {
         var s = With(App("volanta"), App("beyondatc", on: false), App("rex-atmos"));
         Assert.Equal(["activeSky False", "volanta False", "msfs2024 False", "rex-atmos True", "pegasus True"],
-            StartOrder.For(s, t => t != ToolId.VPilot).Select(e => $"{e.Id} {e.AfterSim}"));
+            StartOrder.For(s, t => t != ProgramId.VPilot).Select(e => $"{e.Id} {e.AfterSim}"));
     }
 
     [Fact]
@@ -74,13 +76,13 @@ public sealed class StartOrderTests
             Apps = [App("rex-atmos-core", AppMoment.BeforeSim, close: true), App("volanta"), App("beyondatc", AppMoment.SimRuns, on: false),
                 App("discord", AppMoment.WithWayPoint)],
         };
-        var now = old.WithDefaults();
+        var now = old.WithDefaults(Support.Programs);
         Assert.Equal("activeSky volanta msfs2024 rex-atmos-core vpilot pegasus beyondatc", Order(now));
         Assert.Null(now.StartOrder);
         Assert.False(now.MakePlan);
         Assert.Equal(old.Apps!.Select(a => (a.Id, a.On, a.Close, a.Path, a.Sha256)), now.Apps!.Select(a => (a.Id, a.On, a.Close, a.Path, a.Sha256)));
         Assert.Equal(AppMoment.WithWayPoint, now.Apps![3].Moment);
-        Assert.Equal(now, now.WithDefaults());
+        Assert.Equal(now, now.WithDefaults(Support.Programs));
     }
 
     [Fact]
@@ -93,7 +95,7 @@ public sealed class StartOrderTests
                 App("beyondatc", AppMoment.BeforeSim), App("discord", AppMoment.SimRuns)],
         };
         // Today's order: on Dispatch first, then before the sim.
-        Assert.Equal("activeSky rex-atmos x-early beyondatc msfs2024 vpilot pegasus volanta discord", Order(old.WithDefaults()));
+        Assert.Equal("activeSky rex-atmos x-early beyondatc msfs2024 vpilot pegasus volanta discord", Order(old.WithDefaults(Support.Programs)));
     }
 
     [Fact]
@@ -102,8 +104,37 @@ public sealed class StartOrderTests
         using var folder = new TempFolder();
         var s = StartOrder.Move(With(App("volanta"), App("rex-atmos")), Tools.JustFly, "rex-atmos", up: true)!;
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(s));
-        var read = new JsonSettingsStore(folder.Path, _ => { }).Load()!.WithDefaults();
+        var read = new JsonSettingsStore(folder.Path, _ => { }).Load()!.WithDefaults(Support.Programs);
         Assert.Equal("activeSky volanta rex-atmos msfs2024 vpilot pegasus", Order(read));
+    }
+
+    /// <summary>The programs while the plugin of vPilot is missing.</summary>
+    private static ProgramList WithoutVPilot { get; } =
+        new(Support.Programs.All.Where(id => id is not (ProgramList.Sim or ProgramId.VPilot)).Select(id => Support.Programs.Find(id)!)) { Scenarios = Support.Programs.Scenarios };
+
+    [Fact]
+    public void A_program_whose_plugin_is_missing_keeps_its_place_over_a_move_and_a_save()
+    {
+        using var folder = new TempFolder();
+        var s = With(App("volanta")) with { StartOrder = ["vpilot", "activeSky", "volanta", "msfs2024", "pegasus"] };
+        var less = WithoutVPilot.Order;
+        // Not shown and not started, and the rows move as if it were not there.
+        Assert.Equal("activeSky volanta msfs2024 pegasus", string.Join(" ", less.Of(s)));
+        Assert.DoesNotContain(less.For(s, _ => true), e => e.Id == "vpilot");
+        Assert.DoesNotContain(less.Shown(s, Tools.VamsysVatsim), e => e.Id == "vpilot");
+        s = less.Move(s, Tools.VamsysVatsim, "volanta", up: true)!;
+        s = less.ToSide(s, "activeSky", after: true);
+        Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(s));
+
+        var read = new JsonSettingsStore(folder.Path, _ => { }).Load()!.WithDefaults(Support.Programs);
+        Assert.Equal("vpilot volanta msfs2024 pegasus activeSky", Order(read));
+    }
+
+    [Fact]
+    public void An_app_that_starts_with_wayPoint_is_no_missing_program()
+    {
+        var s = With(App("volanta", AppMoment.WithWayPoint), App("x-own")) with { StartOrder = ["volanta", "x-own", "activeSky", "msfs2024", "vpilot", "pegasus"] };
+        Assert.Equal(["activeSky", "x-own", "msfs2024", "vpilot", "pegasus"], StartOrder.Move(s, Tools.VamsysVatsim, "activeSky", up: true)!.StartOrder);
     }
 
     [Fact]

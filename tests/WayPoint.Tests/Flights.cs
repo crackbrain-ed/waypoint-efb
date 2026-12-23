@@ -16,7 +16,7 @@ internal sealed record Flown(StoredFlight Flight, IReadOnlyList<TrackRow> Rows, 
     public static FixtureFlight Fixture(string name)
     {
         using var reader = File.OpenText(Path.Combine(AppContext.BaseDirectory, "fixtures", name));
-        return FixtureFlight.Parse(reader);
+        return FixtureFlight.Parse(reader, Declared);
     }
 
     private static readonly Dictionary<string, Flown> Held = [];
@@ -27,7 +27,7 @@ internal sealed record Flown(StoredFlight Flight, IReadOnlyList<TrackRow> Rows, 
         lock (Held)
         {
             if (Held.TryGetValue(name, out var held)) return held;
-            using var rig = new Rig();
+            using var rig = new Rig(quick: true);
             foreach (var signal in Fixture(name).Signals())
             {
                 rig.Session.Handle(signal);

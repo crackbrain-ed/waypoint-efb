@@ -1,4 +1,5 @@
 using WayPoint.Core.Network;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
@@ -7,7 +8,12 @@ namespace WayPoint.Core.Recording;
 
 public enum FlightStatus { Open, Interrupted, Completed, Incomplete }
 public enum InterruptionCause { SimClosed, FlightReplaced, CoreRestart }
-public enum EventKind { PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep, PegasusPressed }
+public enum EventKind
+{
+    PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep,
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.TrackerPressed)] TrackerPressed,
+}
+
 public enum RecorderState { Idle, Recording, Waiting, Failed }
 
 /// <summary>What the session needs to carry on after a restart, beyond the columns.</summary>
@@ -42,8 +48,12 @@ public sealed record SavedState
     /// </summary>
     public List<FlownMark> Flown { get; set; } = [];
 
-    /// <summary>What is passed on to SimBrief. Null in older files: it then reads as the typed airports alone.</summary>
+    /// <summary>What is passed on to the planner. Null in older files: it then reads as the typed airports alone.</summary>
     public Session.FlightValues? Values { get; set; }
+
+    /// <summary>The flight's plugins by role, as its start has them: written and read with the flight. Null in older files and for a scenario whose id says them.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FlightPlugins? Plugins { get; set; }
 
     /// <summary>What the pilot chose on Start for the plan. Null in older files and for a flight with no plan.</summary>
     public Aircraft.FlightPick? Pick { get; set; }
@@ -51,8 +61,8 @@ public sealed record SavedState
     /// <summary>Where the logbook last saw the pilot arrive, read at Start of an airline flight. Null when not known.</summary>
     public string? LastArrival { get; set; }
 
-    /// <summary>The last time the pilot stepped away from VATSIM. Null in older files and for a flight without one.</summary>
-    public VPilot.AwayRecord? Away { get; set; }
+    /// <summary>The last time the pilot stepped away from the network. Null in older files and for a flight without one.</summary>
+    public NetworkClient.AwayRecord? Away { get; set; }
 
     /// <summary>wayPoint's press of Create Booking, and the booking seen. Null in older files and for a flight without either.</summary>
     public BookingRecord? Booking { get; set; }
@@ -66,11 +76,16 @@ public sealed record SavedState
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
-    /// <summary>The filing this flight may make by itself, and its one press. Null in older files and off VATSIM.</summary>
+    /// <summary>The filing this flight may make by itself, and its one press. Null in older files and off the network.</summary>
     public FilingRecord? Filing { get; set; }
 
     /// <summary>The connect and disconnect wayPoint used up. Null in older files and while neither was.</summary>
-    public VPilotRecord? VPilot { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName(OldNames.Client)]
+    public ClientRecord? Client { get; set; }
+
+    /// <summary>The programs whose tick the pilot took away during this flight: their steps are the pilot's until it is over. Not in the file while there are none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? TakenOff { get; set; }
 }
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>
@@ -78,7 +93,7 @@ public sealed record SavedState
 public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt);
 
 /// <summary>A step is used when its command was sent or the pilot stopped it. Written before the command.</summary>
-public sealed record VPilotRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
+public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
 
 /// <param name="PressedAt">Written before the click. Null when the pilot booked alone.</param>
 /// <param name="RetryAt">Not null: the pilot asked to try again, and one more press is allowed after a look that finds no booking.</param>
@@ -113,7 +128,11 @@ public sealed record KeptSegment
 
 /// <summary>What was typed when Start was pressed. Null for a flight that began by itself.</summary>
 /// <param name="At">To the millisecond, as the file keeps it.</param>
-public sealed record StartInfo(string Scenario, string From, string? To, DateTimeOffset At);
+public sealed record StartInfo(string Scenario, string From, string? To, DateTimeOffset At)
+{
+    /// <summary>The flight's plugins by role, where its scenario does not mean the same ones for good. Read them through <see cref="Setup.ScenarioTable.Of(StartInfo)"/>.</summary>
+    public FlightPlugins? Plugins { get; init; }
+}
 
 /// <summary>An airport at the position a plan gave.</summary>
 public sealed record AirportSeen(string Icao, double Lat, double Lon, DateTimeOffset PlanMadeAt, string? Name = null);
@@ -140,7 +159,7 @@ public sealed record CoachingRow(string Kind, string Topic, DateTimeOffset At, D
 public sealed record ImportedSession(HistorySession Session, string Source, DateTimeOffset ImportedAt);
 
 /// <summary>Something another service holds about the flight: a time, where it came from and when it was read.</summary>
-/// <param name="Kind">vatsimFiling, vatsimConnected or vatsimDisconnected.</param>
+/// <param name="Kind">The network's id, then Filing, Connected or Disconnected.</param>
 public sealed record ExternalRecord(string Kind, DateTimeOffset At, string Source, DateTimeOffset FetchedAt, bool Imported, string Detail);
 
 /// <summary>A check as it stood at off blocks. <paramref name="Compared"/> is JSON: the two values and their sources.</summary>
@@ -156,7 +175,7 @@ public sealed record NetworkRows(IReadOnlyList<ExternalRecord> External, IReadOn
 /// <summary>What is remembered of a cancelled flight, so its plan is never taken for another one.</summary>
 public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Airline, IReadOnlyList<string> RequestIds);
 
-/// <summary>The plan picked up for a flight, with SimBrief's document as it was read.</summary>
+/// <summary>The plan picked up for a flight, with the planner's document as it was read.</summary>
 public sealed record PlanRecord(string RequestId, string? StaticId, DateTimeOffset MadeAt, DateTimeOffset PickedAt, string RawJson);
 
 public sealed record StoredFlight
@@ -242,20 +261,20 @@ public sealed record BriefingRecord
 public sealed record StormSpell(DateTimeOffset From, DateTimeOffset To);
 /// <param name="Near">The waypoint of the plan nearest to it.</param>
 public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffset To);
-/// <param name="Source">atis or activeSky.</param>
+/// <param name="Source">atis, or the id of the plugin with the sim's weather.</param>
 /// <param name="Rain">light, moderate, heavy, or null for none.</param>
 public sealed record LastReport(string Source, DateTimeOffset At, string? Rain, bool Storms, double? GustKt);
 
-/// <summary>One raw real-world row. Gone 30 days after it was received.</summary>
+/// <summary>One raw real-world row. Gone when the days its source allows (<see cref="RealAnswerRules"/>) are over.</summary>
 public sealed record RealRow(string Provider, string Kind, string Body, string? Attribution, DateTimeOffset ReceivedAt);
 
 /// <summary>
 /// What the real-world lookup of a flight came to. Only derived values: number, type, day, route and the comparison
-/// words. Times of day, registrations, runways, ids and positions stay in the raw rows and go with them. Flightradar24's
-/// number, type and day are cleared 30 days after <paramref name="LookedAt"/> (<see cref="RealAnswers"/>).
+/// words. Times of day, registrations, runways, ids and positions stay in the raw rows and go with them. Where
+/// number, type and day are the source's answer, they are cleared with them too (<see cref="RealAnswers"/>).
 /// </summary>
 /// <param name="LookedAt">When the answer was received; when it was asked for, if there was none.</param>
-/// <param name="Source">fr24 or adsblol.</param>
+/// <param name="Source">The source's key.</param>
 /// <param name="Outcome">found, route, none or cantTell.</param>
 /// <param name="Why">ceiling, badKey, noCredits, rateLimited, dailyLimit, unreachable, badAnswer, noKey, noCallsign, settingsUnread,
 /// storeUnavailable, or null.</param>

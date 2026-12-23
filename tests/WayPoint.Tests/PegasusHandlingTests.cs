@@ -1,4 +1,7 @@
-using WayPoint.Core.Pegasus;
+using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -36,26 +39,26 @@ public sealed class PegasusHandlingTests
     /// <summary>One flight's sequence driven by hand, a second a turn.</summary>
     private sealed class Run
     {
-        private readonly HashSet<PegasusStep> _pressed = [];
-        public readonly PegasusHandling Handling;
-        public PegasusFacts Facts;
+        private readonly HashSet<TrackerStep> _pressed = [];
+        public readonly TrackerHandling Handling;
+        public TrackerFacts Facts;
         public double Now;
         /// <summary>False leaves a press out, unanswered.</summary>
         public bool Answers = true;
-        public PegasusFacts Seen => Facts with { LogAtLook = Facts.Log };
-        public readonly List<PegasusStep> Presses = [];
+        public TrackerFacts Seen => Facts with { LogAtLook = Facts.Log };
+        public readonly List<TrackerStep> Presses = [];
 
-        public Run(PegasusFacts facts, PegasusNames? names = null)
+        public Run(TrackerFacts facts, PegasusNames? names = null)
         {
             Facts = facts;
-            Handling = new(Id, names ?? Proven, _pressed.Contains);
+            Handling = new(Id, "Pegasus", (names ?? Proven).Steps(), _pressed.Contains);
         }
 
-        public PegasusStep? Turn(PegasusLook? look, double seconds = 1)
+        public TrackerStep? Turn(PegasusLook? look, double seconds = 1)
         {
             Now += seconds;
             var at = TimeSpan.FromSeconds(Now);
-            var given = Handling.Step(Facts with { Look = look, LogAtLook = Facts.Log }, at);
+            var given = Handling.Step(Facts with { Look = look?.Told(), LogAtLook = Facts.Log }, at);
             Why = Handling.Why ?? Why;
             if (given is not { } press) return null;
             Presses.Add(press.Step);
@@ -75,7 +78,7 @@ public sealed class PegasusHandlingTests
         public string? Why { get; private set; }
 
         /// <summary>Looks until <paramref name="step"/> is pressed, at most <paramref name="max"/> turns.</summary>
-        public bool Until(PegasusStep step, PegasusLook look, int max = 15)
+        public bool Until(TrackerStep step, PegasusLook look, int max = 15)
         {
             for (var i = 0; i < max && !Presses.Contains(step); i++) Turn(look);
             return Presses.Contains(step);
@@ -84,20 +87,20 @@ public sealed class PegasusHandlingTests
         /// <summary>Refresh and Next pressed, the booking page next.</summary>
         public void ToTheBookingPage()
         {
-            Assert.True(Until(PegasusStep.Refresh, Empty));
-            Assert.True(Until(PegasusStep.Next, Pilot()));
+            Assert.True(Until(TrackerStep.Refresh, Empty));
+            Assert.True(Until(TrackerStep.Next, Pilot()));
         }
     }
 
-    private static readonly PegasusLogFacts Log = new(true, false, 0, 0, 0);
+    private static readonly TrackerLogFacts Log = new(true, false, 0, 0, 0);
 
-    private static PegasusFacts Prepare => new(
+    private static TrackerFacts Prepare => new(
         Submits: false, Booked: true, Running: true, SimRunning: true, SimGone: false, Unmoved: true, OnStand: false,
         AtOrigin: true, AtDestination: false, OnGround: true, StoodStill: true, EnginesOff: true, BrakeSet: true,
         Log, ScreenSeen: true, Look: null, LogAtLook: null)
     { RefreshAsk = true, StartAsk = true, CompleteAsk = false };
 
-    private static PegasusFacts Stand => Prepare with
+    private static TrackerFacts Stand => Prepare with
     {
         Unmoved = false, OnStand = true, AtOrigin = false, AtDestination = true, Log = Log with { Completed = true },
         RefreshAsk = false, StartAsk = false, CompleteAsk = true,
@@ -158,11 +161,12 @@ public sealed class PegasusHandlingTests
     public void ControlOf_maps_every_step_and_never_falls_back_to_Submit()
     {
         // Forward has no control of its own: it takes the one forward button of the page seen.
-        var controls = Enum.GetValues<PegasusStep>().Where(s => s != PegasusStep.Forward).Select(s => PegasusHandling.ControlOf(s)).ToList();
+        var controls = Enum.GetValues<TrackerStep>().Where(s => s != TrackerStep.Forward).Select(s => PegasusShapes.ControlOf(s, Completed)).ToList();
         Assert.Equal(controls.Count, controls.Distinct().Count());
-        Assert.Equal(PegasusControl.Continue, PegasusHandling.ControlOf(PegasusStep.Continue));
-        Assert.Equal(PegasusControl.Next, PegasusHandling.ControlOf(PegasusStep.Next));
-        Assert.Throws<ArgumentOutOfRangeException>(() => PegasusHandling.ControlOf((PegasusStep)99));
+        Assert.Equal(PegasusControl.Continue, PegasusShapes.ControlOf(TrackerStep.Continue, Completed));
+        Assert.Equal(PegasusControl.Next, PegasusShapes.ControlOf(TrackerStep.Next, Completed));
+        Assert.Null(PegasusShapes.ControlOf(TrackerStep.Forward, Completed));
+        Assert.Null(PegasusShapes.ControlOf((TrackerStep)99, Completed));
     }
 
     [Fact]
@@ -176,7 +180,7 @@ public sealed class PegasusHandlingTests
         var round = 0;
         foreach (var (step, look) in new[]
         {
-            (PegasusStep.Continue, Notice), (PegasusStep.Refresh, Empty), (PegasusStep.Next, Pilot()), (PegasusStep.Start, Booking),
+            (TrackerStep.Continue, Notice), (TrackerStep.Refresh, Empty), (TrackerStep.Next, Pilot()), (TrackerStep.Start, Booking),
         })
         {
             run.Turn(look);
@@ -188,7 +192,7 @@ public sealed class PegasusHandlingTests
             Assert.Equal(step, run.Presses[^1]);
             Assert.Null(run.Handling.View);
         }
-        Assert.Equal([PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], run.Presses);
+        Assert.Equal([TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Presses);
         Assert.True(run.Handling.BookingShows);
         Assert.Equal("wayPoint pressed start and waits for tracking. Nothing to press.", run.Line);
         run.Facts = run.Facts with { Log = Log with { Tracked = 1 } };
@@ -202,30 +206,30 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         run.ToTheBookingPage();
-        Assert.True(run.Until(PegasusStep.Start, Booking));
-        Assert.DoesNotContain(PegasusStep.Continue, run.Presses);
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        Assert.DoesNotContain(TrackerStep.Continue, run.Presses);
     }
 
     [Fact]
     public void A_notice_after_continue_was_used_is_the_pilots_and_the_chain_goes_on()
     {
         var run = new Run(Prepare);
-        Assert.True(run.Until(PegasusStep.Continue, Notice));
+        Assert.True(run.Until(TrackerStep.Continue, Notice));
         run.Turns(Empty, 2);
         run.Turns(Notice, 2);
         Assert.Equal(PressContinue, run.Line);
-        Assert.Equal([PegasusStep.Continue], run.Presses);
+        Assert.Equal([TrackerStep.Continue], run.Presses);
         run.Turns(Notice, 30);
         Assert.Single(run.Presses);
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
-        Assert.Equal([PegasusStep.Continue, PegasusStep.Refresh], run.Presses);
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        Assert.Equal([TrackerStep.Continue, TrackerStep.Refresh], run.Presses);
     }
 
     [Fact]
     public void A_notice_that_stays_after_continue_is_the_pilots()
     {
         var run = new Run(Prepare);
-        Assert.True(run.Until(PegasusStep.Continue, Notice));
+        Assert.True(run.Until(TrackerStep.Continue, Notice));
         run.Turns(Notice, 35);
         Assert.Equal(PressContinue, run.Line);
         Assert.Single(run.Presses);
@@ -235,7 +239,7 @@ public sealed class PegasusHandlingTests
     public void No_FlightView_within_20_s_after_refresh_stops_refresh()
     {
         var run = new Run(Prepare with { StartAsk = false });
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
         run.Turns(Empty, 18);
         Assert.Equal(RefreshOut, run.Line);
         run.Turns(Empty, 3);
@@ -249,30 +253,30 @@ public sealed class PegasusHandlingTests
         var run = new Run(Prepare);
         run.Turn(Card());
         Assert.Equal(("refresh", 10), (run.Handling.View!.Step, run.Handling.View.SecondsLeft));
-        Assert.True(run.Until(PegasusStep.Refresh, Card()));
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
-        Assert.True(run.Until(PegasusStep.Start, Booking));
-        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], run.Presses);
+        Assert.True(run.Until(TrackerStep.Refresh, Card()));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Presses);
     }
 
     [Fact]
     public void A_listed_booking_that_stays_shut_is_the_pilots_to_click_and_the_chain_goes_on()
     {
         var run = new Run(Prepare);
-        Assert.True(run.Until(PegasusStep.Refresh, Card()));
+        Assert.True(run.Until(TrackerStep.Refresh, Card()));
         run.Turns(Card(), 25);
         Assert.Equal(Click, run.Handling.Words.Refresh!.Line);
         run.Turns(Card(), 30);
         Assert.Single(run.Presses);
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
-        Assert.True(run.Until(PegasusStep.Start, Booking));
-        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], run.Presses);
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Presses);
     }
 
     [Theory]
-    [InlineData(BookingMatch.Unknown)]
-    [InlineData(BookingMatch.Differs)]
-    public void A_listed_booking_that_is_not_known_as_this_flights_is_left_alone(BookingMatch listed)
+    [InlineData(FlightMatch.Unknown)]
+    [InlineData(FlightMatch.Differs)]
+    public void A_listed_booking_that_is_not_known_as_this_flights_is_left_alone(FlightMatch listed)
     {
         var run = new Run(Prepare);
         run.Turns(Card(listed), 20);
@@ -281,15 +285,15 @@ public sealed class PegasusHandlingTests
         run.Turns(Card(listed), 20);
         Assert.Equal(Click, run.Line);
         // The pilot clicked it.
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
     }
 
     [Fact]
     public void A_flight_view_without_this_flights_line_ends_refresh_at_20_s()
     {
         var run = new Run(Prepare with { StartAsk = false });
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
-        var unknown = Pilot(BookingMatch.Unknown);
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        var unknown = Pilot(FlightMatch.Unknown);
         run.Turns(unknown, 18);
         Assert.Equal(RefreshOut, run.Line);
         run.Turns(unknown, 3);
@@ -301,11 +305,11 @@ public sealed class PegasusHandlingTests
     public void A_flight_view_seen_before_its_user_line_does_not_stop_next_while_refresh_waits()
     {
         var run = new Run(Prepare);
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
-        run.Turns(Pilot(BookingMatch.Unknown), 3);
-        Assert.DoesNotContain(PegasusStep.Next, run.Presses);
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        run.Turns(Pilot(FlightMatch.Unknown), 3);
+        Assert.DoesNotContain(TrackerStep.Next, run.Presses);
         Assert.Equal(RefreshOut, run.Line);
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
     }
 
     private const string Differs = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
@@ -316,16 +320,16 @@ public sealed class PegasusHandlingTests
     public void A_user_line_that_differs_stops_every_prepare_step_until_this_flight_shows(bool afterTheRefresh)
     {
         var run = new Run(Prepare);
-        if (afterTheRefresh) Assert.True(run.Until(PegasusStep.Refresh, Empty));
-        run.Turns(Pilot(BookingMatch.Differs), 15);
-        Assert.Equal(afterTheRefresh ? [PegasusStep.Refresh] : [], run.Presses);
+        if (afterTheRefresh) Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        run.Turns(Pilot(FlightMatch.Differs), 15);
+        Assert.Equal(afterTheRefresh ? [TrackerStep.Refresh] : [], run.Presses);
         Assert.Equal(Differs, run.Line);
         run.Facts = run.Facts with { RefreshAsk = false };
-        run.Turns(Pilot(BookingMatch.Differs), 3);
+        run.Turns(Pilot(FlightMatch.Differs), 3);
         Assert.Equal(Differs, run.Handling.Words.Start!.Line);
         // Not final: this flight's line again, and what was stopped without a press goes on.
         run.Turns(Pilot(), 20);
-        Assert.Equal(afterTheRefresh ? [PegasusStep.Refresh, PegasusStep.Next] : [PegasusStep.Next], run.Presses);
+        Assert.Equal(afterTheRefresh ? [TrackerStep.Refresh, TrackerStep.Next] : [TrackerStep.Next], run.Presses);
     }
 
     [Fact]
@@ -336,31 +340,31 @@ public sealed class PegasusHandlingTests
         Assert.Empty(run.Presses);
         Assert.Equal(PressRefresh, run.Line);
         // The pilot's own refresh shows the booking.
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
     }
 
     [Theory]
-    [InlineData(BookingMatch.Differs, Differs)]
-    [InlineData(BookingMatch.Unknown, PressStart)]
-    public void Booking_fields_that_differ_end_start_and_ones_that_cant_be_told_are_waited_for(BookingMatch fields, string line)
+    [InlineData(FlightMatch.Differs, Differs)]
+    [InlineData(FlightMatch.Unknown, PressStart)]
+    public void Booking_fields_that_differ_end_start_and_ones_that_cant_be_told_are_waited_for(FlightMatch fields, string line)
     {
         var run = new Run(Prepare);
         run.ToTheBookingPage();
         run.Turns(Start(fields: fields), 35);
-        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
+        Assert.DoesNotContain(TrackerStep.Start, run.Presses);
         Assert.Equal(line, run.Line);
         // Neither is final: this flight's booking page, and Start is pressed after its whole countdown.
-        Assert.True(run.Until(PegasusStep.Start, Booking));
+        Assert.True(run.Until(TrackerStep.Start, Booking));
     }
 
     [Fact]
     public void A_user_line_that_cant_be_told_is_waited_for()
     {
         var run = new Run(Prepare with { RefreshAsk = false });
-        run.Turns(Pilot(BookingMatch.Unknown), 40);
+        run.Turns(Pilot(FlightMatch.Unknown), 40);
         Assert.Empty(run.Presses);
         Assert.Equal((PressNext, NotTold), (run.Line, run.Why));
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
     }
 
     [Fact]
@@ -368,14 +372,14 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         run.ToTheBookingPage();
-        var waits = new PegasusOwnWords("wayPoint starts the flight in Pegasus", "Waiting for Pegasus to find the sim. Then wayPoint starts the flight in Pegasus.");
+        var waits = new TrackerOwnWords("wayPoint starts the flight in Pegasus", "Waiting for Pegasus to find the sim. Then wayPoint starts the flight in Pegasus.");
         run.Turns(Start(start: ControlState.Disabled), 5);
         Assert.Equal(waits with { Works = true }, run.Handling.Words.Start);
         // After 30 s it is the pilot's to look at, and the words stay.
         run.Turns(Start(start: ControlState.Disabled), 100);
         Assert.Equal((waits, "Pegasus hasn't found the sim"), (run.Handling.Words.Start, run.Why));
-        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
-        Assert.True(run.Until(PegasusStep.Start, Booking));
+        Assert.DoesNotContain(TrackerStep.Start, run.Presses);
+        Assert.True(run.Until(TrackerStep.Start, Booking));
     }
 
     [Fact]
@@ -386,7 +390,7 @@ public sealed class PegasusHandlingTests
         run.Facts = Prepare with { StoodStill = false };
         run.Turns(Booking, 30);
         Assert.Null(run.Handling.View);
-        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
+        Assert.DoesNotContain(TrackerStep.Start, run.Presses);
         run.Facts = Prepare;
         run.Turns(Booking, 4);
         Assert.NotNull(run.Handling.View);
@@ -402,21 +406,21 @@ public sealed class PegasusHandlingTests
         var other = Look(view: PegasusView.Other, cancels: 1);
         var unknown = new Run(Prepare);
         unknown.Turns(other, 30);
-        Assert.Equal((new PegasusOwnWords("wayPoint refreshes Pegasus", "wayPoint presses refresh in Pegasus for you. Nothing to press.") { Works = true }, NotAsKnown),
+        Assert.Equal((new TrackerOwnWords("wayPoint refreshes Pegasus", "wayPoint presses refresh in Pegasus for you. Nothing to press.") { Works = true }, NotAsKnown),
             (unknown.Handling.Words.Refresh, unknown.Why));
         unknown.Turns(other, 10);
-        Assert.Equal(new PegasusOwnWords(null, "wayPoint needs you: refresh Pegasus so your booking shows."), unknown.Handling.Words.Refresh);
+        Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: refresh Pegasus so your booking shows."), unknown.Handling.Words.Refresh);
         // The ask behind it doesn't repeat it, and promises nothing without the pilot.
-        Assert.Equal(new PegasusOwnWords("wayPoint starts the flight in Pegasus", "wayPoint starts the flight in Pegasus once your booking shows there."),
+        Assert.Equal(new TrackerOwnWords("wayPoint starts the flight in Pegasus", "wayPoint starts the flight in Pegasus once your booking shows there."),
             unknown.Handling.Words.Start);
         unknown.Turn(Empty);
         Assert.Equal(("refresh", "wayPoint presses refresh in Pegasus for you. Nothing to press."), (unknown.Handling.View!.Step, unknown.Line));
         unknown.ToTheBookingPage();
-        Assert.True(unknown.Until(PegasusStep.Start, Booking));
-        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], unknown.Presses);
+        Assert.True(unknown.Until(TrackerStep.Start, Booking));
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], unknown.Presses);
 
         var waits = new Run(Prepare with { StartAsk = false });
-        Assert.True(waits.Until(PegasusStep.Refresh, Empty));
+        Assert.True(waits.Until(TrackerStep.Refresh, Empty));
         waits.Turns(other, 10);
         Assert.Equal(RefreshOut, waits.Line);
         waits.Turns(Pilot(), 2);
@@ -430,7 +434,7 @@ public sealed class PegasusHandlingTests
         var run = new Run(Prepare with { RefreshAsk = false });
         run.Turns(Pilot(), 3);
         Assert.True(run.Handling.BookingShows);
-        Assert.DoesNotContain(PegasusStep.Refresh, run.Presses);
+        Assert.DoesNotContain(TrackerStep.Refresh, run.Presses);
         var never = new Run(Prepare);
         never.Turns(Pilot(), 3);
         Assert.True(never.Handling.BookingShows);
@@ -449,15 +453,15 @@ public sealed class PegasusHandlingTests
     }
 
     [Theory]
-    [InlineData(PegasusStep.Continue, 0)]
-    [InlineData(PegasusStep.Refresh, 1)]
-    [InlineData(PegasusStep.Next, 2)]
-    [InlineData(PegasusStep.Start, 3)]
-    public void Leave_it_to_me_works_for_every_step(PegasusStep step, int index)
+    [InlineData(TrackerStep.Continue, 0)]
+    [InlineData(TrackerStep.Refresh, 1)]
+    [InlineData(TrackerStep.Next, 2)]
+    [InlineData(TrackerStep.Start, 3)]
+    public void Leave_it_to_me_works_for_every_step(TrackerStep step, int index)
     {
         var run = new Run(Prepare);
         var pages = new[] { Notice, Empty, Pilot(), Booking };
-        for (var i = 0; i < index; i++) Assert.True(run.Until(new[] { PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next }[i], pages[i]));
+        for (var i = 0; i < index; i++) Assert.True(run.Until(new[] { TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next }[i], pages[i]));
         run.Turns(pages[index], 3);
         var view = run.Handling.View!;
         Assert.Equal(step.ToString().ToLowerInvariant(), view.Step);
@@ -490,7 +494,7 @@ public sealed class PegasusHandlingTests
     {
         var failed = new Run(Prepare);
         failed.ToTheBookingPage();
-        Assert.True(failed.Until(PegasusStep.Start, Booking));
+        Assert.True(failed.Until(TrackerStep.Start, Booking));
         failed.Turns(Booking, 2);
         failed.Facts = failed.Facts with { Log = Log with { StartsFailed = 1 } };
         failed.Turns(Booking, 2);
@@ -498,10 +502,10 @@ public sealed class PegasusHandlingTests
 
         var silent = new Run(Prepare);
         silent.ToTheBookingPage();
-        Assert.True(silent.Until(PegasusStep.Start, Booking));
+        Assert.True(silent.Until(TrackerStep.Start, Booking));
         silent.Turns(Booking, 70);
         Assert.Equal(NoTracking, silent.Line);
-        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], silent.Presses);
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], silent.Presses);
     }
 
     private static PegasusLook Loading => Look(view: PegasusView.Other);
@@ -513,14 +517,14 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         run.Turns(Loading, 12);
-        Assert.True(run.Until(PegasusStep.Continue, Beta));
+        Assert.True(run.Until(TrackerStep.Continue, Beta));
         run.Turns(Loading, 5);
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
         run.Turns(Loading, 5);
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
-        Assert.True(run.Until(PegasusStep.Start, Booking));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Start, Booking));
         run.Turns(Booking, 20);
-        Assert.Equal([PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], run.Presses);
+        Assert.Equal([TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Presses);
     }
 
     [Theory]
@@ -530,13 +534,13 @@ public sealed class PegasusHandlingTests
     [InlineData("unread")]
     public void A_countdown_cut_by_another_page_starts_again_in_full(string what)
     {
-        foreach (var (step, page) in new[] { (PegasusStep.Continue, Beta), (PegasusStep.Next, Pilot()) })
+        foreach (var (step, page) in new[] { (TrackerStep.Continue, Beta), (TrackerStep.Next, Pilot()) })
         {
             var run = new Run(Prepare);
             run.Turns(page, 8);
             run.Turn(what switch
             {
-                "question" => (page with { Question = true }).Marked(), "loading" => Loading, "otherWindow" => page with { Window = "w2" },
+                "question" => (page with { Question = true }), "loading" => Loading, "otherWindow" => page with { Window = "w2" },
                 _ => new(WindowReach.CantRead),
             });
             Assert.Null(run.Handling.View);
@@ -556,15 +560,15 @@ public sealed class PegasusHandlingTests
         ahead.Turns(Beta, 5);
         Assert.Equal("continue", ahead.Handling.View!.Step);
         ahead.ToTheBookingPage();
-        Assert.True(ahead.Until(PegasusStep.Start, Booking));
-        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], ahead.Presses);
+        Assert.True(ahead.Until(TrackerStep.Start, Booking));
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], ahead.Presses);
 
         // The pilot's own refresh, in the middle of wayPoint's countdown to it.
         var own = new Run(Prepare);
         own.Turns(Empty, 4);
-        Assert.True(own.Until(PegasusStep.Next, Pilot()));
-        Assert.True(own.Until(PegasusStep.Start, Booking));
-        Assert.Equal([PegasusStep.Next, PegasusStep.Start], own.Presses);
+        Assert.True(own.Until(TrackerStep.Next, Pilot()));
+        Assert.True(own.Until(TrackerStep.Start, Booking));
+        Assert.Equal([TrackerStep.Next, TrackerStep.Start], own.Presses);
     }
 
     [Theory]
@@ -576,19 +580,19 @@ public sealed class PegasusHandlingTests
     public void A_flight_that_moved_after_the_start_without_tracking_says_look_first(string how, string? line)
     {
         var moved = Prepare with { Unmoved = false, RefreshAsk = false, EnginesOff = false };
-        PegasusOwnWords? Said()
+        TrackerOwnWords? Said()
         {
             if (how == "restart")
             {
                 // Nothing was looked at before it moved, and no look is due now.
-                var handling = new PegasusHandling(Id, Proven, step => step == PegasusStep.Start);
+                var handling = new TrackerHandling(Id, "Pegasus", Proven.Steps(), step => step == TrackerStep.Start);
                 Assert.False(handling.Wants(moved, TimeSpan.FromSeconds(1)));
                 Assert.Null(handling.Words.Refresh);
                 return handling.Words.Start;
             }
-            var run = Out(PegasusStep.Start);
+            var run = Out(TrackerStep.Start);
             if (how != "unanswered")
-                Answer(run, PegasusStep.Start, how switch { "pressed" => PressResult.Pressed, "cantTell" => PressResult.CantTell, _ => PressResult.NotPressed });
+                Answer(run, TrackerStep.Start, how switch { "pressed" => PressResult.Pressed, "cantTell" => PressResult.CantTell, _ => PressResult.NotPressed });
             run.Facts = moved;
             run.Turns(Booking, 2);
             var early = run.Handling.Words.Start;
@@ -596,7 +600,7 @@ public sealed class PegasusHandlingTests
             Assert.Equal(early, run.Handling.Words.Start);
             return early;
         }
-        Assert.Equal(line is null ? null : new PegasusOwnWords(null, line) { LookFirst = true }, Said());
+        Assert.Equal(line is null ? null : new TrackerOwnWords(null, line) { LookFirst = true }, Said());
     }
 
     [Theory]
@@ -610,8 +614,8 @@ public sealed class PegasusHandlingTests
         var disabled = Start(start: ControlState.Disabled);
         run.Turns(what switch
         {
-            "question" => (disabled with { Question = true }).Marked(), "fields" => Start(fields: BookingMatch.Unknown, start: ControlState.Disabled),
-            _ => (disabled with { View = PegasusView.Other }).Marked(),
+            "question" => (disabled with { Question = true }), "fields" => Start(fields: FlightMatch.Unknown, start: ControlState.Disabled),
+            _ => (disabled with { View = PegasusView.Other }),
         }, 65);
         Assert.Equal(what == "fields" ? PressStart : what == "question" ? UnknownBooking : "wayPoint needs you: start the flight in Pegasus.", run.Line);
         Assert.False(run.Handling.Words.Start!.Works);
@@ -632,8 +636,8 @@ public sealed class PegasusHandlingTests
         Assert.Empty(run.Presses);
         Assert.Equal("wayPoint needs you: refresh Pegasus so your booking shows.", run.Line);
         // A press that goes out begins the wait anew.
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
         run.Turns(Loading, 10);
         Assert.Equal("wayPoint pressed Next and waits for the booking page. Nothing to press.", run.Line);
     }
@@ -645,17 +649,17 @@ public sealed class PegasusHandlingTests
         run.ToTheBookingPage();
         run.Turns(Booking, 6);
         Assert.Equal("start", run.Handling.View?.Step);
-        run.Turn(Start(line: BookingMatch.Differs));
+        run.Turn(Start(line: FlightMatch.Differs));
         Assert.Null(run.Handling.View);
         Assert.Equal(Differs, run.Line);
         // Not a second sooner than a whole countdown.
         run.Turns(Booking, 10);
-        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
-        run.Turn(Start(line: BookingMatch.Differs));
+        Assert.DoesNotContain(TrackerStep.Start, run.Presses);
+        run.Turn(Start(line: FlightMatch.Differs));
         run.Turns(Booking, 10);
-        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
-        Assert.True(run.Until(PegasusStep.Start, Booking));
-        Assert.Single(run.Presses, PegasusStep.Start);
+        Assert.DoesNotContain(TrackerStep.Start, run.Presses);
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        Assert.Single(run.Presses, TrackerStep.Start);
     }
 
     [Fact]
@@ -663,11 +667,11 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         run.ToTheBookingPage();
-        Assert.True(run.Until(PegasusStep.Start, Booking));
-        run.Turns(Start(line: BookingMatch.Differs), 3);
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        run.Turns(Start(line: FlightMatch.Differs), 3);
         run.Turns(Booking, 120);
-        Assert.Single(run.Presses, PegasusStep.Start);
-        Assert.Equal(new PegasusOwnWords(null, NoTracking) { LookFirst = true }, run.Handling.Words.Start);
+        Assert.Single(run.Presses, TrackerStep.Start);
+        Assert.Equal(new TrackerOwnWords(null, NoTracking) { LookFirst = true }, run.Handling.Words.Start);
     }
 
     [Fact]
@@ -675,19 +679,19 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare) { Answers = false };
         run.ToTheBookingPage();
-        Assert.True(run.Until(PegasusStep.Start, Booking));
-        run.Turn(Start(line: BookingMatch.Differs));
-        run.Handling.Answered(PegasusStep.Start, new(PressResult.CantTell), TimeSpan.FromSeconds(run.Now));
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        run.Turn(Start(line: FlightMatch.Differs));
+        run.Handling.Answered(TrackerStep.Start, new(PressResult.CantTell), TimeSpan.FromSeconds(run.Now));
         run.Answers = true;
         run.Turns(Booking, 120);
-        Assert.Single(run.Presses, PegasusStep.Start);
+        Assert.Single(run.Presses, TrackerStep.Start);
     }
 
     [Fact]
     public void Bookings_that_cant_be_told_ask_for_this_flights_and_no_card_is_clicked()
     {
         var run = new Run(Prepare);
-        run.Turns(Card(BookingMatch.Unknown), 40);
+        run.Turns(Card(FlightMatch.Unknown), 40);
         Assert.Empty(run.Presses);
         Assert.Equal((Click, NotTold), (run.Line, run.Why));
     }
@@ -702,7 +706,7 @@ public sealed class PegasusHandlingTests
         List<string?> said = [];
         for (var i = 0; i < 40; i++)
         {
-            run.Turn(unknown.Marked());
+            run.Turn(unknown);
             said.Add(run.Handling.Words.Refresh?.Line);
             said.Add(run.Handling.Words.Start?.Line);
         }
@@ -716,23 +720,23 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         run.ToTheBookingPage();
-        Assert.True(run.Until(PegasusStep.Start, Booking));
-        run.Turns((Pilot() with { OtherButtons = 1 }).Marked(), 90);
-        Assert.Single(run.Presses, PegasusStep.Start);
-        Assert.Equal(new PegasusOwnWords(null, NoTracking) { LookFirst = true }, run.Handling.Words.Start);
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        run.Turns((Pilot() with { OtherButtons = 1 }), 90);
+        Assert.Single(run.Presses, TrackerStep.Start);
+        Assert.Equal(new TrackerOwnWords(null, NoTracking) { LookFirst = true }, run.Handling.Words.Start);
     }
 
     [Fact]
     public void Another_flights_booking_is_said_also_once_every_step_is_over()
     {
-        foreach (var other in new[] { Pilot(BookingMatch.Differs), Start(fields: BookingMatch.Differs) })
+        foreach (var other in new[] { Pilot(FlightMatch.Differs), Start(fields: FlightMatch.Differs) })
         {
             var run = new Run(Prepare);
             run.Turns(Notice, 3);
             Assert.True(run.Handling.Leave(run.Handling.View!.Round));
             run.Turn(other);
-            var said = new PegasusOwnWords(null, Differs) { LookFirst = true };
-            Assert.Equal((other.UserLine == BookingMatch.Same ? null : said, said), (run.Handling.Words.Refresh, run.Handling.Words.Start));
+            var said = new TrackerOwnWords(null, Differs) { LookFirst = true };
+            Assert.Equal((other.UserLine == FlightMatch.Same ? null : said, said), (run.Handling.Words.Refresh, run.Handling.Words.Start));
             run.Turn(Empty);
             Assert.Equal(PressRefresh, run.Line);
         }
@@ -753,8 +757,8 @@ public sealed class PegasusHandlingTests
         // Also where the turns go on, with the step of the ask ended.
         var ended = new Run(Prepare with { StartAsk = false });
         ended.Turns(Loading, 25);
-        ended.Handling.Stop(PegasusStep.Continue);
-        ended.Handling.Stop(PegasusStep.Refresh);
+        ended.Handling.Stop(TrackerStep.Continue);
+        ended.Handling.Stop(TrackerStep.Refresh);
         ended.Turns(Loading, 20);
         ended.Facts = Prepare with { RefreshAsk = false };
         ended.Turns(Loading, 25);
@@ -784,9 +788,9 @@ public sealed class PegasusHandlingTests
     public void Held_on_the_page_that_shows_is_said_while_start_is_over()
     {
         var run = new Run(Prepare with { RefreshAsk = false, ScreenSeen = false });
-        run.Handling.Stop(PegasusStep.Start);
+        run.Handling.Stop(TrackerStep.Start);
         run.Turns(Pilot(), 3);
-        Assert.Equal(new PegasusOwnWords(null, "wayPoint needs you: open wayPoint, or press Next in Pegasus yourself."), run.Handling.Words.Start);
+        Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: open wayPoint, or press Next in Pegasus yourself."), run.Handling.Words.Start);
     }
 
     [Fact]
@@ -798,7 +802,7 @@ public sealed class PegasusHandlingTests
         Assert.Equal("wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.", run.Line);
         run.Turns(signIn, 5);
         Assert.Equal("wayPoint needs you: sign in to Pegasus (this signs out your other PCs).", run.Line);
-        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
     }
 
     [Fact]
@@ -810,7 +814,7 @@ public sealed class PegasusHandlingTests
         run.Turns(Completed, 9);
         Assert.Empty(run.Presses);
         run.Turn(Completed);
-        Assert.Equal([PegasusStep.Complete], run.Presses);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
         Assert.Null(run.Handling.View);
         run.Turns(Completed, 9);
         Assert.Single(run.Presses);
@@ -851,7 +855,7 @@ public sealed class PegasusHandlingTests
         "elsewhere", "whereUnknown", "brake", "logUnreadable", "notCompleted", "disabled", "missing", "two", "question",
         "unknownButton", "tray", "cantRead", "elevated", "otherPlace");
 
-    private static (PegasusFacts, PegasusLook, string) Fault(string name) => name switch
+    private static (TrackerFacts, PegasusLook, string) Fault(string name) => name switch
     {
         "simPaused" => (Stand with { SimRunning = false }, Completed, Sim),
         "simUnknown" => (Stand with { SimRunning = null }, Completed, Sim),
@@ -924,7 +928,7 @@ public sealed class PegasusHandlingTests
         Assert.Null(run.Line);
         run.Facts = Stand;
         run.Turns(Completed, 11);
-        Assert.Equal([PegasusStep.Complete], run.Presses);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
     }
 
     [Fact]
@@ -952,8 +956,8 @@ public sealed class PegasusHandlingTests
     {
         var run = Summarised(submits: false);
         run.Turns(Summary, 20);
-        Assert.Equal([PegasusStep.Complete], run.Presses);
-        Assert.Equal(new PegasusOwnWords(null, PressSubmit), run.Handling.Words.Complete);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
+        Assert.Equal(new TrackerOwnWords(null, PressSubmit), run.Handling.Words.Complete);
         Assert.False(run.Handling.Words.HoldsReport);
     }
 
@@ -961,7 +965,7 @@ public sealed class PegasusHandlingTests
     {
         var run = Summarised(sentBefore: sentBefore);
         run.Turns(Summary, 11);
-        Assert.Equal([PegasusStep.Complete, PegasusStep.Submit], run.Presses);
+        Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], run.Presses);
         Assert.True(run.Handling.Words.HoldsReport);
         return run;
     }
@@ -994,7 +998,7 @@ public sealed class PegasusHandlingTests
             case "lookBeforeLine":
                 // The line arrives while a look that began before it is under way.
                 run.Now += 1;
-                run.Handling.Step(sent with { Look = Empty, LogAtLook = run.Facts.Log }, TimeSpan.FromSeconds(run.Now));
+                run.Handling.Step(sent with { Look = Empty.Told(), LogAtLook = run.Facts.Log }, TimeSpan.FromSeconds(run.Now));
                 run.Facts = sent;
                 run.Turns(Summary, 40);
                 break;
@@ -1035,7 +1039,7 @@ public sealed class PegasusHandlingTests
         run.Turn(look);
         run.Facts = Stand with { Submits = true };
         run.Turns(Summary, 20);
-        Assert.Equal([PegasusStep.Complete], run.Presses);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
         Assert.Equal(what is "comment" or "unreadableField" ? "wayPoint needs you: finish your comment, then press Submit in Pegasus." : PressSubmit, run.Line);
         Assert.False(run.Handling.Words.HoldsReport);
     }
@@ -1045,7 +1049,7 @@ public sealed class PegasusHandlingTests
     public static TheoryData<string> SubmitGuards => new(
         "simPaused", "simUnknown", "simGone", "moving", "airborne", "engine", "elsewhere", "disabled", "missing", "two", "tray");
 
-    private static (PegasusFacts, PegasusLook, string) SubmitFault(string name)
+    private static (TrackerFacts, PegasusLook, string) SubmitFault(string name)
     {
         PegasusLook Submit(ControlState state) => Look(submit: state, cancels: 1, fields: 1, empty: true);
         var (facts, look, note) = name switch
@@ -1074,7 +1078,7 @@ public sealed class PegasusHandlingTests
             Assert.Equal(name is "tray" or "missing" ? MayBeCompleted : PressSubmit, run.Line);
             run.Facts = Stand with { Submits = true };
             run.Turns(Summary, 20);
-            Assert.Equal([PegasusStep.Complete], run.Presses);
+            Assert.Equal([TrackerStep.Complete], run.Presses);
             Assert.Equal(note, run.Why);
         }
     }
@@ -1100,9 +1104,9 @@ public sealed class PegasusHandlingTests
             _ => Prepare with { AtOrigin = false },
         };
         run.Turns(Booking, 20);
-        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next], run.Presses);
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next], run.Presses);
         run.Facts = Prepare;
-        Assert.True(run.Until(PegasusStep.Start, Booking));
+        Assert.True(run.Until(TrackerStep.Start, Booking));
     }
 
     [Theory]
@@ -1137,8 +1141,8 @@ public sealed class PegasusHandlingTests
         Assert.Null(run.Handling.View);
         run.Facts = Prepare;
         run.Turns(Booking, 9);
-        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
-        Assert.Equal(again, run.Until(PegasusStep.Start, Booking));
+        Assert.DoesNotContain(TrackerStep.Start, run.Presses);
+        Assert.Equal(again, run.Until(TrackerStep.Start, Booking));
     }
 
     [Fact]
@@ -1152,7 +1156,7 @@ public sealed class PegasusHandlingTests
         Assert.Null(run.Handling.View);
         Assert.True(run.Handling.Leave(round));
         run.Turns(Booking, 30);
-        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
+        Assert.DoesNotContain(TrackerStep.Start, run.Presses);
     }
 
     [Theory]
@@ -1169,7 +1173,7 @@ public sealed class PegasusHandlingTests
         var look = name switch
         {
             "disabled" => Start(start: ControlState.Disabled),
-            "missing" => Look(refresh: ControlState.Enabled, view: PegasusView.Booking, cancels: 1, steps: 4, line: BookingMatch.Same),
+            "missing" => Look(refresh: ControlState.Enabled, view: PegasusView.Booking, cancels: 1, steps: 4, line: FlightMatch.Same),
             "two" => Start(start: ControlState.Several),
             "question" => Start() with { Question = true },
             _ => new(WindowReach.TrayOnly),
@@ -1184,7 +1188,7 @@ public sealed class PegasusHandlingTests
             _ => (UnknownBooking, name == "question" ? Asks : NotAsKnown),
         }, (run.Line!, run.Why!));
         // "disabled" showed this flight's line, so its page may be pressed at once; the others need the pilot page for that.
-        Assert.True(run.Until(PegasusStep.Start, Booking));
+        Assert.True(run.Until(TrackerStep.Start, Booking));
         Assert.Single(run.Presses);
     }
 
@@ -1206,7 +1210,7 @@ public sealed class PegasusHandlingTests
             "missing" => Look(noFlight: true, noBookings: true),
             "two" => Look(refresh: ControlState.Several, noFlight: true, noBookings: true),
             "question" => Look(refresh: ControlState.Enabled, noFlight: true, noBookings: true, question: true),
-            "booking" => Start(BookingMatch.Unknown, BookingMatch.Unknown),
+            "booking" => Start(FlightMatch.Unknown, FlightMatch.Unknown),
             "cantRead" => new(WindowReach.CantRead),
             "elevated" => new(WindowReach.Elevated),
             _ => new(WindowReach.OtherPlace),
@@ -1214,7 +1218,7 @@ public sealed class PegasusHandlingTests
         run.Turns(look, 70);
         Assert.Empty(run.Presses);
         Assert.Equal(name == "booking" ? PressStart : "wayPoint needs you: refresh Pegasus so your booking shows.", run.Line);
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
     }
 
     [Fact]
@@ -1224,64 +1228,64 @@ public sealed class PegasusHandlingTests
         run.Turns(Empty, 50);
         Assert.Empty(run.Presses);
         run.Facts = run.Facts with { SimGone = false };
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
     }
 
     /// <summary>A run whose press of <paramref name="step"/> is out.</summary>
-    private static Run Out(PegasusStep step)
+    private static Run Out(TrackerStep step)
     {
         var run = step switch
         {
-            PegasusStep.Continue => new Run(Prepare with { StartAsk = false }),
-            PegasusStep.Refresh => new Run(Prepare with { StartAsk = false }),
-            PegasusStep.Next => new Run(Prepare with { RefreshAsk = false }),
-            PegasusStep.Start => new Run(Prepare),
-            PegasusStep.Complete => new Run(Stand),
+            TrackerStep.Continue => new Run(Prepare with { StartAsk = false }),
+            TrackerStep.Refresh => new Run(Prepare with { StartAsk = false }),
+            TrackerStep.Next => new Run(Prepare with { RefreshAsk = false }),
+            TrackerStep.Start => new Run(Prepare),
+            TrackerStep.Complete => new Run(Stand),
             _ => Summarised(),
         };
-        if (step == PegasusStep.Start) run.ToTheBookingPage();
+        if (step == TrackerStep.Start) run.ToTheBookingPage();
         run.Answers = false;
         for (var i = 0; i < 15 && !run.Handling.Awaiting(step); i++)
             run.Turn(step switch
             {
-                PegasusStep.Continue => Notice,
-                PegasusStep.Refresh => Empty,
-                PegasusStep.Next => Pilot(),
-                PegasusStep.Start => Booking,
-                PegasusStep.Complete => Completed,
+                TrackerStep.Continue => Notice,
+                TrackerStep.Refresh => Empty,
+                TrackerStep.Next => Pilot(),
+                TrackerStep.Start => Booking,
+                TrackerStep.Complete => Completed,
                 _ => Summary,
             });
         Assert.True(run.Handling.Awaiting(step));
         return run;
     }
 
-    private static void Answer(Run run, PegasusStep step, PressResult result, string? why = null) =>
+    private static void Answer(Run run, TrackerStep step, PressResult result, string? why = null) =>
         run.Handling.Answered(step, new(result, why), TimeSpan.FromSeconds(run.Now));
 
     [Theory]
-    [InlineData(PegasusStep.Complete, "brake", Brake)]
-    [InlineData(PegasusStep.Complete, "simGone", Sim)]
-    [InlineData(PegasusStep.Complete, "engine", Sim)]
-    [InlineData(PegasusStep.Complete, "moving", Sim)]
-    [InlineData(PegasusStep.Complete, "notCompleted", NotCompleted)]
-    [InlineData(PegasusStep.Submit, "brake", Brake)]
-    [InlineData(PegasusStep.Submit, "simPaused", Sim)]
-    [InlineData(PegasusStep.Submit, "engine", Sim)]
-    [InlineData(PegasusStep.Submit, "notCompleted", NotCompleted)]
-    [InlineData(PegasusStep.Submit, "switchedOff", null)]
-    [InlineData(PegasusStep.Complete, "askClosed", null)]
-    [InlineData(PegasusStep.Submit, "askClosed", null)]
-    [InlineData(PegasusStep.Complete, "offStand", null)]
-    [InlineData(PegasusStep.Start, "simGone", Sim)]
-    [InlineData(PegasusStep.Start, "moving", Sim)]
-    [InlineData(PegasusStep.Start, "tracking", null)]
-    [InlineData(PegasusStep.Continue, "simGone", Sim)]
-    [InlineData(PegasusStep.Continue, "tracking", null)]
-    [InlineData(PegasusStep.Next, "tracking", null)]
-    [InlineData(PegasusStep.Next, "askClosed", null)]
-    [InlineData(PegasusStep.Refresh, "simGone", Sim)]
-    [InlineData(PegasusStep.Refresh, "tracking", null)]
-    public void A_press_that_is_out_is_judged_again(PegasusStep step, string fault, string? note)
+    [InlineData(TrackerStep.Complete, "brake", Brake)]
+    [InlineData(TrackerStep.Complete, "simGone", Sim)]
+    [InlineData(TrackerStep.Complete, "engine", Sim)]
+    [InlineData(TrackerStep.Complete, "moving", Sim)]
+    [InlineData(TrackerStep.Complete, "notCompleted", NotCompleted)]
+    [InlineData(TrackerStep.Submit, "brake", Brake)]
+    [InlineData(TrackerStep.Submit, "simPaused", Sim)]
+    [InlineData(TrackerStep.Submit, "engine", Sim)]
+    [InlineData(TrackerStep.Submit, "notCompleted", NotCompleted)]
+    [InlineData(TrackerStep.Submit, "switchedOff", null)]
+    [InlineData(TrackerStep.Complete, "askClosed", null)]
+    [InlineData(TrackerStep.Submit, "askClosed", null)]
+    [InlineData(TrackerStep.Complete, "offStand", null)]
+    [InlineData(TrackerStep.Start, "simGone", Sim)]
+    [InlineData(TrackerStep.Start, "moving", Sim)]
+    [InlineData(TrackerStep.Start, "tracking", null)]
+    [InlineData(TrackerStep.Continue, "simGone", Sim)]
+    [InlineData(TrackerStep.Continue, "tracking", null)]
+    [InlineData(TrackerStep.Next, "tracking", null)]
+    [InlineData(TrackerStep.Next, "askClosed", null)]
+    [InlineData(TrackerStep.Refresh, "simGone", Sim)]
+    [InlineData(TrackerStep.Refresh, "tracking", null)]
+    public void A_press_that_is_out_is_judged_again(TrackerStep step, string fault, string? note)
     {
         var run = Out(step);
         Assert.True(run.Handling.StillFits(step, run.Seen));
@@ -1295,7 +1299,7 @@ public sealed class PegasusHandlingTests
             "moving" => now with { StoodStill = false },
             "notCompleted" => now with { Log = now.Log with { Completed = false } },
             "switchedOff" => now with { Submits = false },
-            "askClosed" => step == PegasusStep.Next ? now with { StartAsk = false } : now with { CompleteAsk = false },
+            "askClosed" => step == TrackerStep.Next ? now with { StartAsk = false } : now with { CompleteAsk = false },
             "offStand" => now with { OnStand = false },
             _ => now with { Log = now.Log with { Tracked = 1 } },
         };
@@ -1307,31 +1311,31 @@ public sealed class PegasusHandlingTests
     }
 
     [Theory]
-    [InlineData(PegasusStep.Complete, PressResult.Pressed, MayBeCompleted)]
-    [InlineData(PegasusStep.Complete, PressResult.CantTell, MayBeCompleted)]
-    [InlineData(PegasusStep.Submit, PressResult.Pressed, MayBeSent)]
-    [InlineData(PegasusStep.Submit, PressResult.CantTell, MayBeSent)]
-    public void Leave_it_to_me_after_the_press_was_made_says_so(PegasusStep step, PressResult result, string line)
+    [InlineData(TrackerStep.Complete, PressResult.Pressed, MayBeCompleted)]
+    [InlineData(TrackerStep.Complete, PressResult.CantTell, MayBeCompleted)]
+    [InlineData(TrackerStep.Submit, PressResult.Pressed, MayBeSent)]
+    [InlineData(TrackerStep.Submit, PressResult.CantTell, MayBeSent)]
+    public void Leave_it_to_me_after_the_press_was_made_says_so(TrackerStep step, PressResult result, string line)
     {
         var run = Out(step);
-        Assert.True(run.Handling.Leave(step == PegasusStep.Complete ? 1 : 2));
+        Assert.True(run.Handling.Leave(step == TrackerStep.Complete ? 1 : 2));
         Answer(run, step, result);
         Assert.Equal(line, run.Line);
-        Assert.Equal(step == PegasusStep.Submit, run.Handling.Words.HoldsReport);
-        run.Turns(step == PegasusStep.Complete ? Summary : Empty, 20);
-        Assert.Equal(step == PegasusStep.Complete ? 1 : 2, run.Presses.Count);
+        Assert.Equal(step == TrackerStep.Submit, run.Handling.Words.HoldsReport);
+        run.Turns(step == TrackerStep.Complete ? Summary : Empty, 20);
+        Assert.Equal(step == TrackerStep.Complete ? 1 : 2, run.Presses.Count);
         Assert.False(run.Handling.ReportProven);
     }
 
     [Theory]
-    [InlineData(PegasusStep.Complete, 1)]
-    [InlineData(PegasusStep.Submit, 2)]
-    public void Leave_it_to_me_before_the_press_was_made_stays(PegasusStep step, int round)
+    [InlineData(TrackerStep.Complete, 1)]
+    [InlineData(TrackerStep.Submit, 2)]
+    public void Leave_it_to_me_before_the_press_was_made_stays(TrackerStep step, int round)
     {
         var run = Out(step);
         Assert.True(run.Handling.Leave(round));
         Answer(run, step, PressResult.NotPressed, "given up");
-        Assert.Equal(step == PegasusStep.Complete ? PressComplete : PressSubmit, run.Line);
+        Assert.Equal(step == TrackerStep.Complete ? PressComplete : PressSubmit, run.Line);
         Assert.False(run.Handling.Words.HoldsReport);
     }
 
@@ -1341,18 +1345,18 @@ public sealed class PegasusHandlingTests
     [InlineData("changed", "the window changed")]
     public void A_press_not_made_has_its_own_note(string why, string note)
     {
-        var run = Out(PegasusStep.Complete);
-        Answer(run, PegasusStep.Complete, PressResult.NotPressed, why);
+        var run = Out(TrackerStep.Complete);
+        Answer(run, TrackerStep.Complete, PressResult.NotPressed, why);
         Assert.Equal((PressComplete, note), (run.Line, run.Handling.Why));
     }
 
     [Fact]
     public void A_countdown_ended_around_a_press_that_was_made_goes_on_to_its_result()
     {
-        var run = Out(PegasusStep.Submit);
+        var run = Out(TrackerStep.Submit);
         run.Handling.StopCountdown();
-        Assert.False(run.Handling.Awaiting(PegasusStep.Submit));
-        Answer(run, PegasusStep.Submit, PressResult.Pressed);
+        Assert.False(run.Handling.Awaiting(TrackerStep.Submit));
+        Answer(run, TrackerStep.Submit, PressResult.Pressed);
         run.Facts = run.Facts with { Log = run.Facts.Log with { Sent = 1 } };
         run.Turn(Empty);
         Assert.True(run.Handling.ReportProven);
@@ -1361,24 +1365,24 @@ public sealed class PegasusHandlingTests
     [Fact]
     public void A_press_that_cant_be_told_is_followed_like_a_press()
     {
-        var run = Out(PegasusStep.Submit);
-        Answer(run, PegasusStep.Submit, PressResult.CantTell);
+        var run = Out(TrackerStep.Submit);
+        Answer(run, TrackerStep.Submit, PressResult.CantTell);
         run.Turns(Summary, 40);
         Assert.Equal((MayBeSent, true), (run.Line, run.Handling.Words.HoldsReport));
     }
 
     [Theory]
-    [InlineData(PegasusStep.Complete)]
-    [InlineData(PegasusStep.Submit)]
-    public void A_recorded_press_on_stand_is_not_repeated(PegasusStep recorded)
+    [InlineData(TrackerStep.Complete)]
+    [InlineData(TrackerStep.Submit)]
+    public void A_recorded_press_on_stand_is_not_repeated(TrackerStep recorded)
     {
-        var handling = new PegasusHandling(Id, Proven, step => step == recorded);
+        var handling = new TrackerHandling(Id, "Pegasus", Proven.Steps(), step => step == recorded);
         var at = 0;
-        List<PegasusStep> presses = [];
+        List<TrackerStep> presses = [];
         void Turns(PegasusLook look, int count)
         {
             for (var i = 0; i < count; i++)
-                if (handling.Step(Stand with { Submits = true, Look = look, LogAtLook = Stand.Log }, TimeSpan.FromSeconds(++at)) is { } p)
+                if (handling.Step(Stand with { Submits = true, Look = look?.Told(), LogAtLook = Stand.Log }, TimeSpan.FromSeconds(++at)) is { } p)
                 {
                     presses.Add(p.Step);
                     handling.Answered(p.Step, new(PressResult.Pressed), TimeSpan.FromSeconds(at));
@@ -1386,7 +1390,7 @@ public sealed class PegasusHandlingTests
         }
         Turns(Completed, 15);
         Turns(Summary, 20);
-        Assert.Equal(recorded == PegasusStep.Complete ? [] : [PegasusStep.Complete], presses);
+        Assert.Equal(recorded == TrackerStep.Complete ? [] : [TrackerStep.Complete], presses);
     }
 
     [Fact]
@@ -1420,25 +1424,25 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare with { StartAsk = false }, PegasusNames.Shipped);
         run.Turn(Empty);
-        run.Handling.Stop(PegasusStep.Refresh);
+        run.Handling.Stop(TrackerStep.Refresh);
         run.Facts = Stand;
         run.Turns(Completed, 12);
-        Assert.Equal([PegasusStep.Complete], run.Presses);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
     }
 
     [Fact]
     public void A_recorded_press_that_this_run_did_not_make_is_said_and_not_repeated()
     {
-        var handling = new PegasusHandling(Id, Proven, step => step == PegasusStep.Refresh);
-        Assert.Null(handling.Step(Prepare with { StartAsk = false, Look = Empty, LogAtLook = Log }, TimeSpan.FromSeconds(1)));
+        var handling = new TrackerHandling(Id, "Pegasus", Proven.Steps(), step => step == TrackerStep.Refresh);
+        Assert.Null(handling.Step(Prepare with { StartAsk = false, Look = Empty.Told(), LogAtLook = Log }, TimeSpan.FromSeconds(1)));
         Assert.Equal("pressed before wayPoint was closed", handling.Why);
         Assert.Equal(PressRefresh, handling.Words.Refresh!.Line);
 
-        var start = new PegasusHandling(Id, Proven, step => step == PegasusStep.Start);
+        var start = new TrackerHandling(Id, "Pegasus", Proven.Steps(), step => step == TrackerStep.Start);
         for (var i = 1; i < 20; i++)
-            Assert.Null(start.Step(Prepare with { RefreshAsk = false, Look = Booking, LogAtLook = Log }, TimeSpan.FromSeconds(i)));
+            Assert.Null(start.Step(Prepare with { RefreshAsk = false, Look = Booking.Told(), LogAtLook = Log }, TimeSpan.FromSeconds(i)));
         // It may run already, so nothing asks for a second press.
-        Assert.Equal(new PegasusOwnWords(null, MayBeStarted) { LookFirst = true }, start.Words.Start);
+        Assert.Equal(new TrackerOwnWords(null, MayBeStarted) { LookFirst = true }, start.Words.Start);
     }
 
     [Fact]
@@ -1450,11 +1454,11 @@ public sealed class PegasusHandlingTests
         run.Facts = run.Facts with { Running = true };
         // Said at once, and only the pilot opens it.
         run.Turn(new(WindowReach.TrayOnly));
-        Assert.Equal(new PegasusOwnWords(null, Hidden) { Hidden = true }, run.Handling.Words.Refresh);
+        Assert.Equal(new TrackerOwnWords(null, Hidden) { Hidden = true }, run.Handling.Words.Refresh);
         run.Turns(new(WindowReach.TrayOnly), 35);
         Assert.Equal(Hidden, run.Line);
         Assert.Empty(run.Presses);
-        Assert.True(run.Until(PegasusStep.Refresh, Empty));
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
     }
 
     [Theory]
@@ -1478,19 +1482,19 @@ public sealed class PegasusHandlingTests
     }
 
     [Theory]
-    [InlineData(PegasusStep.Complete, 0)]
-    [InlineData(PegasusStep.Complete, 5)]
-    [InlineData(PegasusStep.Submit, 0)]
-    [InlineData(PegasusStep.Submit, 5)]
-    public void A_closed_complete_ask_presses_nothing(PegasusStep step, int counted)
+    [InlineData(TrackerStep.Complete, 0)]
+    [InlineData(TrackerStep.Complete, 5)]
+    [InlineData(TrackerStep.Submit, 0)]
+    [InlineData(TrackerStep.Submit, 5)]
+    public void A_closed_complete_ask_presses_nothing(TrackerStep step, int counted)
     {
-        var run = step == PegasusStep.Complete ? new Run(Stand) : Summarised();
-        var (facts, look) = (run.Facts, step == PegasusStep.Complete ? Completed : Summary);
+        var run = step == TrackerStep.Complete ? new Run(Stand) : Summarised();
+        var (facts, look) = (run.Facts, step == TrackerStep.Complete ? Completed : Summary);
         run.Turns(look, counted);
         run.Facts = facts with { CompleteAsk = false };
         run.Turns(look, 20);
         Assert.Null(run.Handling.View);
-        Assert.Equal(step == PegasusStep.Complete ? 0 : 1, run.Presses.Count);
+        Assert.Equal(step == TrackerStep.Complete ? 0 : 1, run.Presses.Count);
     }
 
     [Fact]
@@ -1501,7 +1505,7 @@ public sealed class PegasusHandlingTests
         run.Turns(Look(submit: ControlState.Enabled, cancels: 1, fields: 1, empty: true, window: "w2"), 12);
         Assert.Equal((MayBeCompleted, "no summary after Complete Flight"), (run.Line, run.Why));
         run.Turns(Summary, 20);
-        Assert.Equal([PegasusStep.Complete], run.Presses);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
     }
 
     [Theory]
@@ -1513,7 +1517,7 @@ public sealed class PegasusHandlingTests
         var run = new Run(Stand with { Submits = true }, names);
         run.Turns(Completed, 12);
         run.Turns(Summary, 20);
-        Assert.Equal(control == PegasusControl.Submit ? [PegasusStep.Complete] : [], run.Presses);
+        Assert.Equal(control == PegasusControl.Submit ? [TrackerStep.Complete] : [], run.Presses);
         Assert.Equal(control == PegasusControl.Submit ? (PressSubmit, "button not known: submit") : (PressSubmit, "button not known: complete"), (run.Line!, run.Why!));
     }
 
@@ -1533,7 +1537,7 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         run.Turns(Empty, 3);
-        void Asks(PegasusFacts facts) => Assert.False(run.Handling.Wants(facts, TimeSpan.FromSeconds(run.Now += 10)));
+        void Asks(TrackerFacts facts) => Assert.False(run.Handling.Wants(facts, TimeSpan.FromSeconds(run.Now += 10)));
         var moved = Prepare with { Unmoved = false };
         run.Turns(Empty, 1);
         run.Facts = moved;
@@ -1548,9 +1552,9 @@ public sealed class PegasusHandlingTests
     }
 
     [Theory]
-    [InlineData(PegasusStep.Complete, 1)]
-    [InlineData(PegasusStep.Submit, 2)]
-    public void Leave_it_to_me_after_the_press_was_answered_is_refused(PegasusStep step, int round)
+    [InlineData(TrackerStep.Complete, 1)]
+    [InlineData(TrackerStep.Submit, 2)]
+    public void Leave_it_to_me_after_the_press_was_answered_is_refused(TrackerStep step, int round)
     {
         var run = Out(step);
         Answer(run, step, PressResult.Pressed);
@@ -1564,8 +1568,8 @@ public sealed class PegasusHandlingTests
         var handling = new Run(Stand with { Unmoved = false, OnStand = false }).Handling;
         Assert.False(handling.Wants(Stand with { OnStand = false }, TimeSpan.FromSeconds(1)));
         Assert.True(handling.Wants(Stand, TimeSpan.FromSeconds(2)));
-        handling.Stop(PegasusStep.Complete);
-        handling.Stop(PegasusStep.Submit);
+        handling.Stop(TrackerStep.Complete);
+        handling.Stop(TrackerStep.Submit);
         Assert.False(handling.Wants(Stand, TimeSpan.FromSeconds(10)));
     }
 }
@@ -1580,13 +1584,13 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     private readonly FlightSession _session;
     private readonly SetupSettings _setup = Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"), HandlePegasus = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), HandleTracker = true,
     };
 
     public PegasusHandlingFactsTests()
     {
-        _store = FlightStore.Open(_folder.Db);
-        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        _store = QuickStore.Open(_folder.Db);
+        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.QuietWithTracker);
     }
 
     public void Dispose()
@@ -1610,7 +1614,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             if (!started && signal.At >= example.StartUtc.AddSeconds(20))
             {
                 started = true;
-                var found = Tools.Programs.ToDictionary(t => t, _ => true);
+                var found = Support.Programs.All.ToDictionary(t => t, _ => true);
                 _session.ToolsFound(found);
                 _session.ToolsSeen(found.ToDictionary(t => t.Key, _ => (bool?)false));
                 Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), signal.At));
@@ -1628,7 +1632,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             _session.Tick(signal.At);
             (_now, last) = (signal.At, signal as SimSampled ?? last);
         }
-        _session.PegasusArrived(_session.PegasusWatch()!, new(true, [PegasusSign.TrackingStarted, PegasusSign.Completed]), _now);
+        _session.TrackerArrived(_session.TrackerWatch()!, new(true, [TrackerSign.TrackingStarted, TrackerSign.Completed]), _now);
         return last!;
     }
 
@@ -1645,9 +1649,9 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         var pressed = false;
         for (var i = 0; i < count; i++)
         {
-            pressed |= _session.PegasusTurn(
-                _now, TimeSpan.FromSeconds(++_turns), true, true, Looks.Completed, _session.PegasusLogNow()) is not null;
-            _why = _session.PegasusWhy() ?? _why;
+            pressed |= _session.TrackerTurn(
+                _now, TimeSpan.FromSeconds(++_turns), true, true, Looks.Completed.Told(), _session.TrackerLogNow()) is not null;
+            _why = _session.TrackerWhy() ?? _why;
         }
         return pressed;
     }
@@ -1674,8 +1678,32 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         if (what == "paused") _session.Handle(new SimPaused(_now, 1));
         if (what == "done") Assert.Equal(CommandResult.Ok, _session.Done(_session.FlightId!, _now, without: true));
         Assert.Equal(what == "good", Turns(15));
-        if (what != "good") Assert.Null(_session.Snapshot(_now).Pegasus);
+        if (what != "good") Assert.Null(_session.Snapshot(_now).Tracker);
         if (why is not null) Assert.Equal(why, _why);
+    }
+
+    /// <summary>K28.4: the pilot's own file says the brake is set, and the sim does not: Complete is not pressed, as without the file.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_brake_only_the_pilots_own_file_says_is_set_allows_no_press(bool withFile)
+    {
+        using var data = new TempFolder();
+        var own = new WayPoint.Core.Plugins.OwnProfiles(data.Path, Plugins.TestPlugin.Started([]).Registry);
+        Directory.CreateDirectory(own.Folder);
+        File.WriteAllText(Path.Combine(own.Folder, "example.json"), Plugins.OwnProfilesTests.Example);
+        own.Read();
+        own.Use([new("example.json", own.Files[0].Sha256!)]);
+        if (withFile) _session.AircraftProfiles = new(own.InUse);
+        var last = Stand(0);
+        SimSample Said(SimSample s) => s with { AtcModel = "XTWN", AircraftTitle = "Example Twin", ParkingBrakeSet = null, Declared = own.Variables.ToDictionary(v => v.Key, _ => 1d) };
+        Feed(last, Said);
+        // The page shows the file's, in the place of the "off" the flight ended with.
+        Assert.Equal(withFile, _session.Snapshot(_now).Values["autopilot"].Value);
+        Assert.False(Turns(15));
+        // The sim's own 1 is what it waited for.
+        Feed(last, s => Said(s) with { ParkingBrakeSet = true });
+        Assert.True(Turns(15));
     }
 
     [Fact]
@@ -1684,8 +1712,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         var last = Stand(0);
         Feed(last, s => s);
         Assert.False(Turns(3));
-        Assert.Equal(CommandResult.PegasusOver, _session.LeavePegasus("another", 1));
-        Assert.NotNull(_session.Snapshot(_now).Pegasus);
-        Assert.Equal(CommandResult.Ok, _session.LeavePegasus(_session.FlightId!, 1));
+        Assert.Equal(CommandResult.TrackerOver, _session.LeaveTracker("another", 1));
+        Assert.NotNull(_session.Snapshot(_now).Tracker);
+        Assert.Equal(CommandResult.Ok, _session.LeaveTracker(_session.FlightId!, 1));
     }
 }

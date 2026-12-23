@@ -1,4 +1,4 @@
-import { groupIcon, tools } from '../tools.ts';
+import { groupIcon, knownTool } from '../tools.ts';
 import { Icon } from './Icon.tsx';
 
 // The design's own outline drawings, read as text: drawn inline they take the text's colour, which an <img> would not.
@@ -12,5 +12,5 @@ export const hasDrawing = (id: string) => drawings.has(id);
 export function AppIcon({ id, group }: { id: string; group?: string }) {
   const own = drawings.get(id);
   if (own !== undefined) return <svg className="wp-icon" viewBox="0 0 24 24" aria-hidden="true" data-app={id} dangerouslySetInnerHTML={{ __html: own }} />;
-  return <Icon name={tools.find((t) => t.id === id)?.icon ?? (group && group !== 'own' ? groupIcon(group) : 'app')} />;
+  return <Icon name={knownTool(id)?.icon ?? (group && group !== 'own' ? groupIcon(group) : 'app')} />;
 }

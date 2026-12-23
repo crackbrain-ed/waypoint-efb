@@ -6,17 +6,15 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <!-- For the spare thread of the plugins' calls, whose timing a test forces. -->
+    <InternalsVisibleTo Include="WayPoint.Tests" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
-    <!-- LogicalName is the default name, said so that a move of the file fails the read loudly. -->
-    <EmbeddedResource Include="Apps\known-apps.json" LogicalName="WayPoint.Core.Apps.known-apps.json" />
-    <EmbeddedResource Include="Aircraft\simbrief-types.txt" LogicalName="WayPoint.Core.Aircraft.simbrief-types.txt" />
-    <!-- Made by tools/report/words.mjs from the program's own sentences. -->
+    <!-- LogicalName is the default name, said so that a move of the file fails the read loudly.
+         Made by tools/report/words.mjs from the program's own sentences. -->
     <EmbeddedResource Include="Report\report-words.txt" LogicalName="WayPoint.Core.Report.report-words.txt" />
     <!-- Built by tools/airports/build-airports.mjs from OurAirports, which is Public Domain. -->
     <EmbeddedResource Include="Airports\airports.tsv.gz" LogicalName="WayPoint.Core.Airports.airports.tsv.gz" />
-    <!-- Built by tools/sectors/build-sectors.mjs from two VATSIM projects; the file stays under CC BY-SA 4.0. -->
-    <EmbeddedResource Include="Network\sectors.json.gz" LogicalName="WayPoint.Core.Network.sectors.json.gz" />
   </ItemGroup>
 </Project>

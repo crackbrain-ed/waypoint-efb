@@ -5,7 +5,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -17,6 +17,7 @@ public sealed partial class PlanSessionTests
     {
         public void Step(FilingStep step) { }
         public Task<bool> MayPressAsync() => Task.FromResult(false);
+        public bool SwitchedOn => false;
         public void NoWindow() { }
     }
 
@@ -41,7 +42,7 @@ public sealed partial class PlanSessionTests
 
     private void Turn()
     {
-        if (_session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, _plugin)?.Command is { } command) _asked.Add(command);
+        if (_session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, _plugin)?.Command is { } command) _asked.Add(command);
         if (_session.FilingDue(new NotTold(), At(_t)) is { } job) _jobs.Add(job);
     }
 
@@ -172,7 +173,7 @@ public sealed partial class PlanSessionTests
         Cruise();
         Press(AwayPress.Leave);
         Turn();
-        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        _session.ClientAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
         Assert.Equal("leaveByHand", Step);
         Second(60);
         Assert.Single(_asked);
@@ -211,6 +212,29 @@ public sealed partial class PlanSessionTests
         Second(700);
         Assert.Empty(_asked);
         Assert.Equal("away", Step);
+    }
+
+    /// <summary>K15b: "I'm back" is decided, and before it is sent another plan is picked or the switch goes off. Nobody asked vPilot.</summary>
+    [Theory]
+    [InlineData(true, "Stopped. Connect in vPilot with this callsign and type.")]
+    [InlineData(false, "wayPoint's plugin isn't in vPilot: connect in vPilot, and see Connections.")]
+    public void A_return_taken_back_before_it_was_sent_says_what_stopped_it(bool plan, string line)
+    {
+        Cruise();
+        Leave();
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Back));
+        Second();
+        Feed(null);
+        Second();
+        Assert.True(Assert.Single(_asked).Connect);
+        var of = _session.PlanNow;
+        if (plan) ConnectTakenBackTests.ReplacePlan(_session);
+        else _setup = _setup with { ConnectForMe = false };
+        Assert.False(_session.StillSends(_session.FlightId!, true, of, At(_t)));
+        Assert.Equal(("connectByHand", line), (Step, Flight(_t).Away!.Line));
+        Second(60);
+        Assert.Equal(("connectByHand", line), (Step, Flight(_t).Away!.Line));
+        Assert.Single(_asked);
     }
 
     [Fact]
@@ -285,7 +309,7 @@ public sealed partial class PlanSessionTests
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
+        _session.ClientAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
         Second(15);
         Feed(null, "SUEO_FSS");
         Second();
@@ -303,6 +327,7 @@ public sealed partial class PlanSessionTests
     [InlineData(false)]
     public void A_connect_that_lands_after_Stay_away_is_told_and_files_nothing(bool restart)
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Second(150);
@@ -477,7 +502,7 @@ public sealed partial class PlanSessionTests
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
+        _session.ClientAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
         Assert.Equal(("connectByHand", "vPilot says the sim isn't ready: connect in vPilot."), (Step, Flight(_t).Away!.Line));
         Second(40);
         Assert.Single(_asked);
@@ -589,6 +614,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Filed_by_the_pilot_means_never_by_wayPoint()
     {
+        OnTheProgramsFile();
         Cruise(files: false);
         Leave();
         Second(150);
@@ -665,7 +691,7 @@ public sealed partial class PlanSessionTests
         var id = _session.FlightId!;
         var (result, command) = _session.FlyOn(id, true, At(_t), TimeSpan.FromSeconds(_t), Connected);
         Assert.Equal((CommandResult.Ok, what != "not saved"), (result, command is not null));
-        if (command is not null) _session.VPilotAnswered(id, false, what == "taken" ? VPilotAnswer.Taken : VPilotAnswer.Failed);
+        if (command is not null) _session.ClientAnswered(id, false, what == "taken" ? VPilotAnswer.Taken : VPilotAnswer.Failed);
         VPilot(Connected);
         Assert.Equal(what == "taken" ? null : "XAMPLE1", _session.Snapshot(At(_t)).StillConnected);
         VPilot(what == "refused" ? new VPilotState.None() : Off);
@@ -675,6 +701,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_while_away_shows_it_and_repeats_nothing()
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Feeds(null, 1);
@@ -692,6 +719,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_after_the_connect_and_after_the_filing_repeats_neither()
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Second(150);

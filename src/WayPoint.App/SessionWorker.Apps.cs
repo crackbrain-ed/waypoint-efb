@@ -79,7 +79,7 @@ public sealed partial class SessionWorker
         var parts = apps.Parts;
         try
         {
-            if (apps.Stored.FirstOrDefault(a => a.Id == id) is not { On: true } app || Tools.Parse(app.Id) is not null
+            if (apps.Stored.FirstOrDefault(a => a.Id == id) is not { On: true } app || _plans.Setup.Programs.Has(app.Id)
                 || apps.Rules().Covers(app.Path))
             {
                 AppDropped(flight, ct, id);
@@ -110,7 +110,7 @@ public sealed partial class SessionWorker
             {
                 await apps.ScanAsync();
                 // Only a known app is looked for elsewhere, and what is found there needs the pilot's yes.
-                if (KnownApps.Shipped.Find(id) is null || apps.LastScan?.Found.FirstOrDefault(f => f.Id == id) is not { } moved)
+                if (_plans.Setup.Programs.Known.Find(id) is null || apps.LastScan?.Found.FirstOrDefault(f => f.Id == id) is not { } moved)
                 {
                     AppAnswered(id, AppStartResult.Missing);
                     return;
@@ -143,7 +143,7 @@ public sealed partial class SessionWorker
                 return;
             }
             // Checked again: the settings file can be changed by hand.
-            if (StartOptions.Of(app) is not { } options)
+            if (StartOptions.Of(app, _plans.Setup.Programs.Known) is not { } options)
             {
                 AppAnswered(id, AppStartResult.BadOptions);
                 return;
@@ -213,11 +213,10 @@ public sealed partial class SessionWorker
         var view = _closing.View();
         if (view is not null && view.Tools.Any(t => t.App))
         {
-            var stored = _plans?.Apps?.Stored ?? [];
-            view = view with
-            {
-                Tools = view.Tools.Select(t => t.App ? t with { Name = stored.FirstOrDefault(a => a.Id == t.Id)?.Name ?? t.Id } : t).ToList(),
-            };
+            // One the pilot forgot since is not told of any more.
+            var names = (_plans?.Apps?.Stored ?? []).DistinctBy(a => a.Id).ToDictionary(a => a.Id, a => a.Name);
+            var tools = view.Tools.Where(t => !t.App || names.ContainsKey(t.Id)).Select(t => t.App ? t with { Name = names[t.Id] } : t).ToList();
+            view = tools.Count == 0 ? null : view with { Tools = tools };
         }
         session.ClosingSeen(view);
     }

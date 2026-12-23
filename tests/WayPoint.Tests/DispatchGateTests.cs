@@ -68,7 +68,7 @@ public sealed class DispatchGateTests
             }
         }
 
-        public void SimRuns(ToolId tool, bool runs)
+        public void SimRuns(string tool, bool runs)
         {
             Watch.Set(tool, runs);
             Pc.Programs.Set(tool, runs);
@@ -95,10 +95,10 @@ public sealed class DispatchGateTests
             }
         }
 
-        public List<ToolId> Asked { get { lock (Starter.Asked) return [.. Starter.Asked]; } }
+        public List<string> Asked { get { lock (Starter.Asked) return [.. Starter.Asked]; } }
 
         /// <summary>Every program and app that was started, the tools first.</summary>
-        public string Started => string.Join(" ", [.. Asked.Select(Tools.Id), .. Pc.Pc.Started.Select(p => p == Before ? "before" : p == After ? "after" : p)]);
+        public string Started => string.Join(" ", [.. Asked, .. Pc.Pc.Started.Select(p => p == Before ? "before" : p == After ? "after" : p)]);
 
         public async Task<JsonElement> Starting() => (await Host.State()).GetProperty("flight").GetProperty("starting");
 
@@ -163,10 +163,10 @@ public sealed class DispatchGateTests
     {
         await using var e = await Evening.Ready();
         await e.Dispatch("justFly");
-        for (var i = 0; i < 12 && !e.Asked.Contains(ToolId.Msfs2024); i++) await e.Turns(1, 10, comes: false);
-        Assert.Contains(ToolId.Msfs2024, e.Asked);
+        for (var i = 0; i < 12 && !e.Asked.Contains(ProgramId.Msfs2024); i++) await e.Turns(1, 10, comes: false);
+        Assert.Contains(ProgramId.Msfs2024, e.Asked);
         await e.Cancel();
-        e.SimRuns(ToolId.Msfs2024, true);
+        e.SimRuns(ProgramId.Msfs2024, true);
         await e.Linked();
         await e.Turns();
         Assert.DoesNotContain("after", e.Started);
@@ -176,7 +176,7 @@ public sealed class DispatchGateTests
     public async Task Once_the_sim_runs_starts_nothing_without_a_flight()
     {
         await using var e = await Evening.Ready();
-        e.SimRuns(ToolId.Msfs2024, true);
+        e.SimRuns(ProgramId.Msfs2024, true);
         await e.Linked();
         await e.Turns();
         Assert.Equal("", e.Started);
@@ -285,7 +285,7 @@ public sealed class DispatchGateTests
         // What the polling finds afterwards releases nothing.
         e.Host.Opener.BookingMade("778899", e.Source.Hand.GetUtcNow());
         await e.Host.PollNetwork();
-        e.SimRuns(ToolId.Msfs2024, true);
+        e.SimRuns(ProgramId.Msfs2024, true);
         await e.Linked();
         await e.Turns(6, 60);
         Assert.Equal("", e.Started);
@@ -404,7 +404,7 @@ public sealed class DispatchGateTests
             await e.Host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");
         }
         // MSFS runs already: it is not started again.
-        e.SimRuns(ToolId.Msfs2024, true);
+        e.SimRuns(ProgramId.Msfs2024, true);
         await e.Linked();
         await e.Turns(6);
         Assert.Equal("activeSky before after", e.Started);
@@ -613,7 +613,7 @@ public sealed class DispatchGateTests
         await using var e = await Evening.Ready();
         await e.Dispatch("justFly");
         await e.Turns(6);
-        e.SimRuns(ToolId.Msfs2024, false);
+        e.SimRuns(ProgramId.Msfs2024, false);
         await e.Turns(3, comes: false);
         Assert.Equal("closed", (await e.Starting()).GetProperty("sim").GetString());
         await e.Host.Ok($"/api/flights/{e.Id}/starting/retry");

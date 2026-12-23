@@ -47,15 +47,15 @@ public class PhoneHostTests
         return answer.GetProperty("token").GetString()!;
     }
 
-    private static string WebRoot()
+    private static TempFolder WebRoot()
     {
-        var folder = Directory.CreateTempSubdirectory("waypoint-web-").FullName;
-        File.WriteAllText(Path.Combine(folder, "index.html"), "<html>wayPoint</html>");
-        File.WriteAllText(Path.Combine(folder, "manifest.webmanifest"), """{"name":"wayPoint"}""");
+        var folder = new TempFolder();
+        File.WriteAllText(Path.Combine(folder.Path, "index.html"), "<html>wayPoint</html>");
+        File.WriteAllText(Path.Combine(folder.Path, "manifest.webmanifest"), """{"name":"wayPoint"}""");
         return folder;
     }
 
-    private static async Task<(Host Host, string Pc, HttpClient Phone, string Device)> Open()
+    internal static async Task<(Host Host, string Pc, HttpClient Phone, string Device)> Open()
     {
         var (host, pc) = await Started();
         Assert.Equal(HttpStatusCode.OK, (await TurnOn(host, pc)).StatusCode);
@@ -78,7 +78,8 @@ public class PhoneHostTests
     [Fact]
     public async Task Turning_on_serves_the_page_on_the_chosen_address()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         var view = await Json(await TurnOn(host, pc));
         Assert.True(view.GetProperty("on").GetBoolean());
@@ -97,7 +98,8 @@ public class PhoneHostTests
     [Fact]
     public async Task Url_is_the_bound_address_exactly()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         var view = await Json(await TurnOn(host, pc));
         var url = view.GetProperty("url").GetString()!;
@@ -112,7 +114,8 @@ public class PhoneHostTests
     [Fact]
     public async Task Url_follows_what_is_bound_not_what_the_network_offers_now()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         await TurnOn(host, pc);
         var bound = host.PhoneListener.Serving!;
@@ -152,6 +155,7 @@ public class PhoneHostTests
         ["POST /api/flights/{id}/report/sent"] = "It's sent on Fly's reminder, which a phone shows too; it only ends that line",
         ["POST /api/airline/jumpseat"] = "The press stands in Fly's row, which a phone shows too, like Dispatch; it works in a window on the PC",
         ["GET /api/report/facts"] = "What a report adds, which the phone's own sheet shows; nothing personal is in it",
+        ["GET /api/plugins"] = "The plugins and how each stands, which the Plugins section shows on a phone too; read only, behind its PIN like the setup",
         ["GET /api/insights/approaches"] = "The approach view of Insights, which a phone shows too; the pilot's own flights, read only",
         ["POST /api/setup/briefing"] = "Text or Figures at the top of More on the flight page, which a phone shows too; behind its PIN like every setting",
         ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",
@@ -336,6 +340,8 @@ public class PhoneHostTests
             ["/api/settings/phone"] = "Phone and tablet access is turned on and off on the PC.",
             ["/api/settings/phone/sign-out"] = "Phone and tablet access is turned on and off on the PC.",
             ["/api/setup/window"] = "Window settings are changed on the PC.",
+            ["/api/setup/fr24"] = "The Flightradar24 key is changed on the PC.",
+            ["/api/setup/fr24/remove"] = "The Flightradar24 key is changed on the PC.",
         };
         foreach (var (path, message) in routes)
         {
@@ -704,7 +710,8 @@ public class PhoneHostTests
     [Fact]
     public async Task The_manifest_is_served_without_a_session()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         await TurnOn(host, pc);
         using var phone = host.PhoneClient();

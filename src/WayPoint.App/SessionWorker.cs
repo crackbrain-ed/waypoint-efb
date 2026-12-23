@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using System.Threading.Channels;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Closing;
@@ -11,17 +12,19 @@ using WayPoint.Core.Sim;
 namespace WayPoint.App;
 
 /// <summary>What the plan flow needs beside the session. Without it the worker is Step 2's.</summary>
-public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
+public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopback, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
 {
-    public IVatsimSource? Vatsim { get; init; }
-    /// <summary>Active Sky's weather file; without it there is none.</summary>
-    public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
-    /// <summary>The forecast and the warnings of the real world; without it there are none.</summary>
-    public WayPoint.Core.Weather.IRealWeatherSource? RealWeather { get; init; }
+    /// <summary>The flying network with this id; null for one that is not in use. Without it no network is read.</summary>
+    public Func<string, INetworkSource?>? Networks { get; init; }
+    /// <summary>The program with this id that gives the sim its weather; without one there is none to read.</summary>
+    public Func<string?, Core.Plugins.Filled<Core.Plugins.Contracts.ISimWeather>?>? Sky { get; init; }
+    /// <summary>The forecast and the warnings of the real world, of this plugin; without it there are none.</summary>
+    public Func<string?, Core.Plugins.Filled<Core.Plugins.Contracts.IForecast>?>? RealWeather { get; init; }
     public INetworkConnector? Connector { get; init; }
-    public Action<DateTimeOffset>? VatsimStarted { get; init; }
+    public Action<DateTimeOffset>? NetworkStarted { get; init; }
     public IInstalledAircraft? Installed { get; init; }
-    public WayPoint.Core.Pegasus.IPegasusLog? Pegasus { get; init; }
+    /// <summary>Each follows its flights in the log of its own tracker. Without the flight's nothing is known of that.</summary>
+    public IReadOnlyList<WayPoint.Core.Tracking.FlightTracking> Tracking { get; init; } = [];
     public IPlanHandOver? HandOver { get; init; }
     public WayPoint.Core.Booking.IBookingHandOver? Booking { get; init; }
     /// <summary>Filing in wayPoint's own window. Without it the ask opens the browser, as before.</summary>
@@ -36,10 +39,12 @@ public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IPro
     public WayPoint.Core.Events.AirlineEventsWindow? Events { get; init; }
     /// <summary>The session checks and the sign-in window. Without it nothing is ever checked.</summary>
     public WayPoint.Core.Pages.SiteSessions? Sessions { get; init; }
-    /// <summary>How long after the booking page the plan is read: vAMSYS made it within about 15 s, seen once.</summary>
+    /// <summary>The windows of the plugins, which ask here for the airline's address.</summary>
+    public WayPoint.Core.Plugins.PluginPages? OwnPages { get; init; }
+    /// <summary>How long after the booking page the plan is read: the airline made it within about 15 s, seen once.</summary>
     public TimeSpan BookedWait { get; init; } = TimeSpan.FromSeconds(20);
     public AircraftMemoryFile? Aircraft { get; init; }
-    /// <summary>SimBrief's public airframe list; without it only its default is offered.</summary>
+    /// <summary>The planner's public airframe list; without it only its default is offered.</summary>
     public ProfileShelf? Profiles { get; init; }
     /// <summary>The pilot's saved airframes, from one start to the next.</summary>
     public SavedAirframesFile? Airframes { get; init; }
@@ -47,7 +52,7 @@ public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IPro
     public WayPoint.Core.Booking.AirlineAirportFile? AirlineAirport { get; init; }
     /// <summary>The limits of every call outside; null where none is made.</summary>
     public WayPoint.Core.Outside.OutsideCalls? Outside { get; init; }
-    /// <summary>Real time for SimBrief's page after Dispatch and for the worker's own rounds: never the sim's or a replay's, which can stand still.</summary>
+    /// <summary>Real time for the planner's page after Dispatch and for the worker's own rounds: never the sim's or a replay's, which can stand still.</summary>
     public TimeProvider Clock { get; init; } = TimeProvider.System;
     /// <summary>The longest the scan of the installed aircraft may take before it says "can't tell".</summary>
     public TimeSpan ScanCap { get; init; } = TimeSpan.FromSeconds(10);
@@ -55,31 +60,32 @@ public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IPro
     public ClosingParts? Closing { get; init; }
     /// <summary>Starting the tools after Start. Without it nothing is ever started.</summary>
     public StartingParts? Starting { get; init; }
-    /// <summary>Pressing Pegasus's buttons. Without it nothing is ever pressed.</summary>
+    /// <summary>Pressing in the tracker's window. Without it nothing is ever pressed.</summary>
     public HandlingParts? Handling { get; init; }
-    /// <summary>Bringing a tool's window forward. Without it Open Pegasus finds nothing.</summary>
+    /// <summary>Bringing a tool's window forward. Without it opening the tracker finds nothing.</summary>
     public WayPoint.Core.Starting.IAppFront? Front { get; init; }
-    /// <summary>Connecting vPilot through wayPoint's plugin. Without it nothing is ever sent.</summary>
-    public VPilotParts? VPilot { get; init; }
+    /// <summary>Connecting the client through wayPoint's plugin. Without it nothing is ever sent.</summary>
+    public ClientParts? Client { get; init; }
     /// <summary>The pilot's apps. Without it none is ever scanned for, started or closed.</summary>
     public AppsService? Apps { get; init; }
 }
 
 public sealed record ProfileChoice(string Id, string Name);
 
-/// <param name="State">ready, or cantRead: SimBrief's list is not there, and only its default is sure.</param>
+/// <param name="State">ready, or cantRead: the planner's list is not there, and only its default is sure.</param>
 /// <param name="Remembered">What was sent last for this aircraft, "default" among it; null when nothing was, or it is no longer offered.</param>
-/// <param name="ReadAt">When SimBrief gave its list.</param>
+/// <param name="ReadAt">When the planner gave its list.</param>
 /// <param name="Limit">With cantRead: why wayPoint may not ask now, and from when it may.</param>
-/// <param name="LimitSeconds">How long that still is.</param>
+/// <param name="LimitSeconds">How long that still is; null where no time can be told, as of a plugin that is not in use.</param>
 public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Listed, IReadOnlyList<ProfileChoice> Saved, string? Remembered,
     DateTimeOffset? ReadAt, string? Limit, int? LimitSeconds);
 
 /// <param name="Executable">The only program file of a tool that may be asked, or null.</param>
+/// <param name="Guards">The plugins that may hold their own program back.</param>
 /// <param name="Clock">Real time, never the replay's: the 30 s are the pilot's.</param>
 /// <param name="NewRound">Told the closing round before its tools and apps are asked: Windows' question is asked once per round.</param>
 public sealed record ClosingParts(
-    IProgramWatch Watch, IToolCloser Closer, Func<ToolId, string?> Executable, WayPoint.Core.Pegasus.IPegasusReport Pegasus, TimeProvider Clock,
+    IProgramWatch Watch, IToolCloser Closer, Func<string, string?> Executable, IReadOnlyList<Core.Plugins.Filled<Core.Plugins.Contracts.IClosingGuard>> Guards, TimeProvider Clock,
     Action<int>? NewRound = null);
 
 /// <summary>The only caller of the session: signals, the 1 s tick and commands go through one channel.</summary>
@@ -114,9 +120,18 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private readonly SemaphoreSlim _closingTurn = new(1, 1);
     /// <summary>The waits for asked tools; no turn waits for them.</summary>
     private readonly System.Collections.Concurrent.ConcurrentBag<Task> _closes = [];
+    /// <summary>What each guard was asked last. Used in a closing turn only.</summary>
+    private readonly Dictionary<string, Task> _guardsAsked = [];
     private readonly long _closingFrom;
     /// <summary>The program's, not a flight's. Used on the session's channel only.</summary>
-    private readonly VatsimPace _pace = new();
+    /// <summary>By the network's id: one is not held back by another.</summary>
+    private readonly Dictionary<string, NetworkPace> _paces = [];
+
+    private NetworkPace PaceOf(string network)
+    {
+        if (!_paces.TryGetValue(network, out var pace)) _paces[network] = pace = new(_plans?.Networks?.Invoke(network)?.ReadEvery);
+        return pace;
+    }
     private Task _loop = Task.CompletedTask;
     /// <summary>Not waited for when stopping: a hung read must not hold the program.</summary>
     private Task _scan = Task.CompletedTask;
@@ -128,20 +143,21 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _closingFrom = plans?.Closing?.Clock.GetTimestamp() ?? 0;
         _startingFrom = plans?.Starting?.Clock.GetTimestamp() ?? 0;
         _handlingFrom = plans?.Handling?.Clock.GetTimestamp() ?? 0;
-        _vpilotFrom = plans?.VPilot?.Clock.GetTimestamp() ?? 0;
+        _clientFrom = plans?.Client?.Clock.GetTimestamp() ?? 0;
         if (plans?.Apps is not null) _appStarts.WayPointStarted();
-        if (plans?.Handling is { } handling) session.PegasusNames = handling.Names;
         if (plans is not null)
         {
-            plans.Opener.Airline = () => plans.Setup.Settings.Airline;
+            plans.Opener.Airline = () => plans.Setup.Of(session.AirlineId).Site;
             session.ToolsFound(plans.Setup.Found);
             session.Remember(plans.Aircraft?.Load() ?? AircraftMemory.Empty);
             if (plans.Connector is not null) session.Connector = plans.Connector;
-            if (plans.VPilot is { } vpilot)
+            if (plans.Client is { } client)
             {
-                plans.Setup.PluginSpeaks = () => vpilot.Link.Speaks;
-                WireMessages(vpilot);
+                plans.Setup.PluginSpeaks = () => client.Link.Speaks;
+                client.Link.Allowed = _ => plans.Setup.Of(client.Of ?? plans.Setup.Pilots.Client).On(SettingUse.Connect);
+                WireMessages(client);
             }
+            if (plans.Handling is { } handling) handling.Window.Allowed = action => SwitchedOn(plans, session.TrackerId, action);
             if (plans.HandOver is not null) session.HandOver = plans.HandOver;
             plans.Setup.Changed = () => _work.Writer.TryWrite((s, now) =>
             {
@@ -149,6 +165,12 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 s.BindNetwork(now);
                 ForgetSessions();
             });
+            // One save at a time, so this is counted by one thread.
+            plans.Setup.TicksTaken = tools =>
+            {
+                if (tools.Any(session.Trackers.Contains)) _trackerTaken++;
+                _work.Writer.TryWrite((s, now) => s.TicksTaken(tools, now));
+            };
             WireSessions();
             WireLists();
             WireJumpseat();
@@ -158,6 +180,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     public void Start()
     {
+        // From here on the samples come in on the session's thread, and it waits for no plugin.
+        _session.KeptPlans.Behind(() => _work.Writer.TryWrite((s, now) => s.KeptPlansRead(now)));
         var signals = Channel.CreateUnbounded<SimSignal>();
         _loop = Task.Run(Loop);
         _forward = Task.Run(async () =>
@@ -184,13 +208,13 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         });
         if (_plans is not null) _scan = Task.Run(ScanInstalled);
         if (_plans is not null) _polls = Task.Run(Poll);
-        if (_plans?.Vatsim is not null) _network = Task.Run(PollNetwork);
+        if (_plans?.Networks is not null) _network = Task.Run(PollNetwork);
         if (_plans?.Sky is not null) _skyLoop = Task.Run(PollSky);
         if (_plans?.RealWeather is not null) _realWeatherLoop = Task.Run(PollRealWeather);
         if (_plans?.Closing is not null) _closingLoop = Task.Run(PollToClose);
         if (_plans?.Starting is not null) _startingLoop = Task.Run(PollToStart);
         if (_plans?.Handling is not null) _handlingLoop = Task.Run(PollToHandle);
-        if (_plans?.VPilot is not null) _vpilotLoop = Task.Run(PollToConnect);
+        if (_plans?.Client is not null) _clientLoop = Task.Run(PollToConnect);
         if (_plans?.Apps is not null) _appsLoop = Task.Run(PollForApps);
     }
 
@@ -230,7 +254,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private async Task ClosingTurn(SetupService setup, ClosingParts parts)
     {
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_closingFrom);
-        var (needs, look, apps) = await Command((s, _) =>
+        // Lines of the tracker that nobody understood may say that another report is open.
+        bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking.Any(t => t.Behind) != true;
+        var (needs, look, apps, proven) = await Command((s, _) =>
         {
             var apps = AppsToClose();
             var needs = _closing.Needs(setup.Settings.CloseTools || apps.Count > 0, Elapsed());
@@ -238,22 +264,26 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             SeeClosing(s);
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
-                .Concat(view?.Tools.Where(t => !t.App).Select(t => Tools.Parse(t.Id)!.Value) ?? []).Distinct().ToList();
-            return (needs, tools, apps);
+                .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
+            return (needs, tools, apps, Proven(s));
         });
         // Off, or not yet time: no process and no log is read.
         if (needs == ClosingNeeds.Nothing) return;
 
-        var running = await Task.Run(() => parts.Watch.Running([ToolId.Msfs2024, .. look]), _stop.Token);
-        var report = needs == ClosingNeeds.MsfsToolsAndPegasus ? await Task.Run(parts.Pegasus.Read, _stop.Token) : (WayPoint.Core.Pegasus.PegasusVerdict?)null;
+        var running = await Task.Run(() => parts.Watch.Running([ProgramList.Sim, .. look]), _stop.Token);
+        var guards = await AskGuards(parts, needs == ClosingNeeds.MsfsToolsAndGuards ? look : [], proven);
         var alive = apps.Count == 0 ? [] : await Task.Run(
             () => apps.ToDictionary(a => a.Id, a => _plans!.Apps!.Parts.Watch.Alive(a.Run)), _stop.Token);
         var (ask, askApps, round) = await Command((s, _) =>
         {
-            var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ToolId.Msfs2024),
-                s.OffBlocksUnfinished(), running, report)
+            // The proof went while they were asked: what was said with it counts for nothing.
+            if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
+            foreach (var tracked in _plans?.Tracking.Where(t => t.Missed).Select(t => t.Program) ?? [])
+                if (guards.TryGetValue(tracked, out var told)) guards[tracked] = ClosingRules.WithLinesMissed(told);
+            var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ProgramList.Sim),
+                s.OffBlocksUnfinished(), running, guards)
             {
-                SimLinked = s.SimLinked, ReportProven = s.PegasusReportProven,
+                SimLinked = s.SimLinked,
                 AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
             };
             var ask = _closing.Step(facts, Elapsed());
@@ -271,22 +301,48 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         foreach (var (id, run) in askApps) _closes.Add(Task.Run(() => CloseApp(id, run, round)));
     }
 
-    private async Task Close(ClosingParts parts, ToolId tool, int round)
+    /// <summary>
+    /// What the plugins say of closing their own programs, for each that may hold its own back. One that takes its time is waited
+    /// for a moment and no longer, and not asked again before it is back: the other programs close when they would.
+    /// </summary>
+    /// <param name="of">The programs asked about.</param>
+    private async Task<Dictionary<string, Core.Plugins.Contracts.ClosingWait?>> AskGuards(ClosingParts parts, IReadOnlyList<string> of, bool proven)
+    {
+        var said = parts.Guards.ToDictionary(g => g.Plugin.Id, _ => (Core.Plugins.Contracts.ClosingWait?)null);
+        var asked = parts.Guards.Where(g => of.Contains(g.Plugin.Id) && _guardsAsked.GetValueOrDefault(g.Plugin.Id) is null or { IsCompleted: true })
+            .Select(g => (g.Plugin.Id, Answer: g.AskAsync((p, ct) => p.WaitAsync(proven, ct), _stop.Token))).ToList();
+        if (asked.Count == 0) return said;
+        foreach (var (id, answer) in asked) _guardsAsked[id] = answer;
+        var all = Task.WhenAll(asked.Select(a => a.Answer));
+        // One that fails after its moment is looked at by nobody else.
+        _ = all.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        using (var moment = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token))
+        {
+            await Task.WhenAny(all, Task.Delay(ClosingRules.GuardWait, moment.Token));
+            await moment.CancelAsync();
+        }
+        _stop.Token.ThrowIfCancellationRequested();
+        foreach (var (id, answer) in asked)
+            if (answer.IsCompletedSuccessfully) said[id] = (await answer).Is(out var wait) ? wait : ClosingRules.NoAnswer;
+        return said;
+    }
+
+    private async Task Close(ClosingParts parts, string tool, int round)
     {
         ToolClosed answer;
         try
         {
-            _log?.Invoke($"Asking {Tools.Id(tool)} to close.");
+            _log?.Invoke($"Asking {tool} to close.");
             answer = await parts.Closer.CloseAsync(tool, parts.Executable(tool), _stop.Token);
         }
         // Stopping: what was asked stays asked.
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
         catch (Exception e)
         {
-            _log?.Invoke($"Closing {Tools.Id(tool)} failed: {e.GetType().Name}");
+            _log?.Invoke($"Closing {tool} failed: {e.GetType().Name}");
             answer = new(CloseResult.LeftOpen, LeftOpen.CantTell);
         }
-        if (answer.Result == CloseResult.LeftOpen) _log?.Invoke($"{Tools.Id(tool)} is left open: {answer.Why}.");
+        if (answer.Result == CloseResult.LeftOpen) _log?.Invoke($"{tool} is left open: {answer.Why}.");
         _work.Writer.TryWrite((s, _) =>
         {
             _busy.Remove(tool);
@@ -325,8 +381,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     }
 
     /// <summary>
-    /// The local sources, every 5 s; Any2GSX also at once when it has not been asked for this flight yet.
-    /// SimBrief is not one of them.
+    /// The local sources, every 5 s; the loading program also at once when it has not been asked for this flight yet.
+    /// The planner is not one of them.
     /// </summary>
     private async Task Poll()
     {
@@ -339,7 +395,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (OperationCanceledException) { }
     }
 
-    /// <summary>One look at the running programs and, while a plan flight waits in Prepare, at Any2GSX.</summary>
+    /// <summary>One look at the running programs and, while a plan flight waits in Prepare, at what the loading program says.</summary>
     public async Task PollLocalAsync(bool due = true)
     {
         if (_plans is not { } plans) return;
@@ -349,18 +405,19 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             {
                 plans.Setup.Reload();
                 var setup = plans.Setup.Settings;
-                var ticked = Tools.Programs.Where(t => setup.Tools.GetValueOrDefault(Tools.Id(t))).ToList();
+                var ticked = plans.Setup.Programs.All.Where(t => setup.Tools.GetValueOrDefault(t)).ToList();
                 var at = plans.Starting is null ? default : StartingElapsed();
-                var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<ToolId, bool?>();
+                var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<string, bool?>();
                 await Command((s, now) => { s.ToolsSeen(running, at, now); return true; });
-                // Before the early return for Any2GSX: an airline flight follows Pegasus's log whatever else is read.
-                if (plans.Pegasus is { } pegasus && await Command((s, _) => s.PegasusWatch()) is { } watch)
-                    await ReadPegasusLogAsync(pegasus, watch);
+                // Before the early return for the loading program: an airline flight follows its tracker whatever else is read.
+                if (await Command((s, _) => (Of: s.TrackerId, Watch: s.TrackerWatch())) is ({ } tracker, { } watch) && plans.Tracking.FirstOrDefault(t => t.Program == tracker) is { } tracking)
+                    await ReadTrackerAsync(tracking, watch);
             }
-            var (port, generation) = await Command((s, _) => (due || s.Any2GsxUnread ? s.Any2GsxPort() : null, s.Generation));
-            if (port is not { } p) return;
-            var read = await plans.Any2Gsx.ReadAsync(p, _stop.Token);
-            await Command((s, now) => { s.Any2GsxArrived(generation, read, now); return true; });
+            var (ask, generation) = await Command((s, _) => (due || s.LoaderUnread ? s.LoaderToAsk() : null, s.Generation));
+            if (ask is not { } to) return;
+            plans.Loopback.Take(to.Sample);
+            var said = await to.Loader.AskAsync((p, ct) => p.ReadAsync(ct), _stop.Token);
+            await Command((s, now) => { s.LoaderArrived(generation, said, now); return true; });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Reading the local tools failed: {e.GetType().Name}"); }
@@ -391,12 +448,13 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// <summary>One read, when the plan has come in or the descent has begun. The read is made off the channel.</summary>
     public async Task PollRealWeatherAsync()
     {
-        if (_plans?.RealWeather is not { } source) return;
+        if (_plans?.RealWeather is not { } sources) return;
         try
         {
-            if (await Command((s, now) => s.RealWeatherRequest(now)) is not { } ticket) return;
-            var read = await source.ReadAsync(ticket.Airports, _stop.Token);
-            await Command((s, now) => { s.ApplyRealWeather(ticket, read, now); return true; });
+            if (await Command((s, now) => (Source: sources(s.ForecastId), Now: now)) is not ({ } source, _)) return;
+            if (await Command((s, now) => (Ticket: s.ForecastId == source.Plugin.Id ? s.RealWeatherRequest(now) : null, Now: now)) is not ({ } ticket, var asked)) return;
+            var said = await source.AskAsync((p, ct) => p.ReadAsync([.. ticket.Airports], asked, ct), _stop.Token, outsideCalls: Core.Plugins.Contracts.IForecast.MostCalls);
+            await Command((s, now) => { s.ApplyRealWeather(ticket, WayPoint.Core.Weather.RealWeatherRead.Of(said, ticket.Airports, asked, now), now); return true; });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Reading the forecast failed: {e.GetType().Name}"); }
@@ -414,45 +472,52 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (OperationCanceledException) { }
     }
 
-    /// <summary>One look at Active Sky's file, while it runs and a flight needs it. The read is made off the channel.</summary>
+    /// <summary>Why the weather was not read last; null once it was. Said once in the log, not every half minute.</summary>
+    private string? _skyUnread;
+
+    /// <summary>One look at what the weather program wrote, while it runs and a flight needs it. The read is made off the channel.</summary>
     public async Task PollSkyAsync()
     {
-        if (_plans?.Sky is not { } file) return;
+        if (_plans?.Sky is not { } programs) return;
         try
         {
-            if (await Command((s, _) => s.SkyAirports()) is not { Count: > 0 } airports) return;
-            var sky = file.Read(airports);
-            await Command((s, now) => { s.SkyRead(sky, now); return true; });
+            if (await Command((s, _) => (Program: programs(s.WeatherId), Airports: s.SkyAirports())) is not ({ } program, { Count: > 0 } airports)) return;
+            var said = await program.AskAsync((p, ct) => p.ReadAsync([.. airports], ct), _stop.Token);
+            // It may just not have written it yet.
+            if (said.CantTell is { } why and not (nameof(FileNotFoundException) or nameof(DirectoryNotFoundException)) && why != _skyUnread)
+                _log?.Invoke($"{program.Plugin.Name} weather file was not read: {why}");
+            _skyUnread = said.CantTell;
+            await Command((s, now) => { s.SkyRead(said.Is(out var told) ? WayPoint.Core.Weather.FlownWeather.Of(told, airports, now) : null, now); return true; });
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) { _log?.Invoke($"Reading Active Sky's file failed: {e.GetType().Name}"); }
+        catch (Exception e) { _log?.Invoke($"Reading the sim's weather failed: {e.GetType().Name}"); }
     }
 
-    /// <summary>One look at VATSIM, if a flight is on it and the pace allows. The read is made off the channel.</summary>
+    /// <summary>One look at the network of the flight, if it is flown on one and the pace allows. The read is made off the channel.</summary>
     public async Task PollNetworkAsync()
     {
-        if (_plans?.Vatsim is not { } source) return;
+        if (_plans?.Networks is not { } networks) return;
         try
         {
             var (ticket, round, filings, cancel) = await Command((s, now) =>
             {
                 var t = s.NetworkRequest();
                 // Given up with the flight's other reads: a cancel must not be followed by more requests for it.
-                return (t, t is not null && _pace.StartRound(now), t is { WantsFilings: true } && _pace.StartFilings(now),
+                if (t is not null && networks(t.Network) is null) t = null;
+                return (t, t is not null && PaceOf(t.Network).StartRound(now), t is { WantsFilings: true } && PaceOf(t.Network).StartFilings(now),
                     CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, _flightReads.Token));
             });
             using var reads = cancel;
             if (ticket is null || !(round || filings)) return;
+            var source = networks(ticket.Network)!;
             var answer = new NetworkAnswer();
             var (roundRead, filingsRead) = (false, false);
             try
             {
                 if (round)
                 {
-                    var feed = await source.ReadFeedAsync(cancel.Token);
+                    var feed = await source.ReadFeedAsync(ticket.Id, cancel.Token);
                     answer = answer with { Feed = feed };
-                    // Here, off the session's thread: reading the outlines takes a moment the first time.
-                    _ = Sectors.Shipped();
                     cancel.Token.ThrowIfCancellationRequested();
                     // A refusal stops the reading at once, not after the round.
                     if (!feed.Refused) answer = answer with { Atis = await source.ReadAtisAsync(cancel.Token) };
@@ -471,18 +536,18 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 if (!_stop.IsCancellationRequested)
                     await Command((s, now) =>
                     {
-                        var givenUp = cancel.IsCancellationRequested;
+                        var (pace, givenUp) = (PaceOf(ticket.Network), cancel.IsCancellationRequested);
                         if (round)
                         {
                             var refused = answer.Feed?.Refused == true || answer.Atis?.Refused == true;
-                            if (givenUp && !roundRead && !refused) _pace.RoundGivenUp();
-                            else _pace.RoundDone(now, refused);
+                            if (givenUp && !roundRead && !refused) pace.RoundGivenUp();
+                            else pace.RoundDone(now, refused);
                         }
                         if (filings)
                         {
                             var refused = answer.Filings?.Refused == true;
-                            if (givenUp && !filingsRead && !refused) _pace.FilingsGivenUp();
-                            else _pace.FilingsDone(now, refused);
+                            if (givenUp && !filingsRead && !refused) pace.FilingsGivenUp();
+                            else pace.FilingsDone(now, refused);
                         }
                         s.ApplyNetwork(ticket, answer, now);
                         return true;
@@ -490,17 +555,17 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) { _log?.Invoke($"Reading VATSIM failed: {e.GetType().Name}"); }
+        catch (Exception e) { _log?.Invoke($"Reading the network failed: {e.GetType().Name}"); }
     }
 
-    /// <summary>A read of the VATSIM history by press; true when the pace lets one start.</summary>
-    internal Task<bool> StartHistoryAsync() => Command((_, now) => _pace.StartHistory(now));
+    /// <summary>A read of a network's history by press; true when the pace lets one start.</summary>
+    internal Task<bool> StartHistoryAsync(string network) => Command((_, now) => PaceOf(network).StartHistory(now));
 
     /// <param name="refused">Null for a read given up before it could say.</param>
-    internal Task HistoryOverAsync(bool? refused) => Command((_, now) =>
+    internal Task HistoryOverAsync(string network, bool? refused) => Command((_, now) =>
     {
-        if (refused is { } said) _pace.HistoryDone(now, said);
-        else _pace.HistoryGivenUp();
+        if (refused is { } said) PaceOf(network).HistoryDone(now, said);
+        else PaceOf(network).HistoryGivenUp();
         return true;
     });
 
@@ -535,8 +600,21 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// <summary>What the flight no longer wants is taken back. It may run more than once in one work item.</summary>
     private void EndUnwanted()
     {
+        // Each one also when another fails.
         try { EndAttempts(); }
-        finally { EndPresses(); }
+        finally
+        {
+            try { EndPresses(); }
+            finally
+            {
+                try { EndWindows(); }
+                finally
+                {
+                    try { EndFiling(); }
+                    finally { EndSending(); }
+                }
+            }
+        }
     }
 
     /// <summary>The real-world service, set before Start: the lookups and fetches the session asks for run there.</summary>
@@ -620,7 +698,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         {
             try
             {
-                var read = await plans.Reader.ReadAsync(ticket.Reason, ticket.Identity, ticket.Owner, cancel, ticket.StaticId);
+                var read = await plans.Reader.ReadAsync(ticket.Reason, ticket.Identity, ticket.Owner, cancel, ticket.StaticId, ticket.Planner);
                 _work.Writer.TryWrite((s, at) =>
                 {
                     s.PlanArrived(ticket, read, at);
@@ -645,20 +723,20 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         var answer = await Command((s, now) =>
         {
             var result = Jumpseating ? CommandResult.Jumpseating : s.Start(request with { ProfileName = ProfileName(s, request.Airframe) }, now);
-            if (result == CommandResult.Ok) _plans?.VatsimStarted?.Invoke(now);
+            if (result == CommandResult.Ok) _plans?.NetworkStarted?.Invoke(now);
             if (result == CommandResult.Ok) Started(s, now);
             // The list is for picking the flight: a reading still under way is not wanted any more.
             if (result == CommandResult.Ok) StopReading();
             if (result == CommandResult.Ok) FlightAfterJumpseat(s);
             // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
-            if (result == CommandResult.Ok && Tools.Airline(request.Scenario!) && s.FlightId is { } id
+            if (result == CommandResult.Ok && s.OfAirline && s.FlightId is { } id
                 && s.OpenPlanPage(id) is { Address: { } address })
             {
                 if (!Book(s, id, address, now)) _plans?.Opener.Open(address);
             }
-            // SimBrief's filled planning page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
-            // plan chosen on Fly there is none to make: it is read, and SimBrief opens only on a press.
-            else if (result == CommandResult.Ok && string.IsNullOrEmpty(request.PlanId) && s.FlightId is { } started && !MakePlan(s, started)
+            // The planner's filled page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
+            // plan chosen on Fly there is none to make: it is read, and the planner opens only on a press.
+            else if (result == CommandResult.Ok && string.IsNullOrEmpty(request.PlanId) && s.FlightId is { } started && !MakePlan(s, started, asked: false)
                 && s.PlanInBrowser(started) && s.OpenPlanPage(started) is { Address: { } page })
                 _plans?.Opener.Open(page);
             // Taken here, on the channel; the immutable result is what leaves it.
@@ -676,7 +754,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private string? ProfileName(FlightSession s, string? id) => string.IsNullOrEmpty(id) ? null
         : _plans?.Profiles?.NameOf(id) ?? s.SavedAirframes.FirstOrDefault(a => a.Id == id)?.Name;
 
-    /// <summary>What can be sent to SimBrief as the type of this aircraft. The public list is fetched only here, and at most once a day.</summary>
+    /// <summary>What can be sent to the planner as the type of this aircraft. The public list is fetched only here, and at most once a day.</summary>
     public async Task<ProfilesView> ProfilesAsync(string type, string? registration) =>
         await ProfilesAsync(_plans?.Profiles is { } shelf ? await shelf.ReadAsync(_stop.Token) : new(null, []), type, registration);
 
@@ -686,22 +764,22 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         if (_plans?.Profiles is not { } shelf) return (null, CommandResult.SetupNeeded, null);
         if (await AtWorkAsync() is var busy and not CommandResult.Ok) return (null, busy, null);
-        if (_plans.Outside?.Until(OutsideSite.SimBrief, pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
+        if (_plans.Outside?.Until(_plans.Reader.SiteOf(null), pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
         var kept = await shelf.ReadAsync(_stop.Token, again: true);
         return kept.Answered ? (await ProfilesAsync(kept, type, registration), CommandResult.Ok, null) : (null, CommandResult.ReadRefused, kept.Held);
     }
 
     private async Task<ProfilesView> ProfilesAsync(ProfilesKept kept, string type, string? registration)
     {
-        var listed = ProfileCatalogue.For(kept.All, type).Select(p => new ProfileChoice(p.Id, p.Name)).ToList();
+        var listed = AirframeProfile.For(kept.All, type).Select(p => new ProfileChoice(p.Id, p.Name)).ToList();
         return await Command((s, _) =>
         {
-            // SimBrief's page lists the public ones too: only what they don't hold is the pilot's own.
+            // The planner's page lists the public ones too: only what they don't hold is the pilot's own.
             var saved = s.SavedAirframes.Where(a => (a.AircraftType ?? type) == type && kept.All.All(p => p.Id != a.Id)).Select(a => new ProfileChoice(a.Id, a.Name)).ToList();
             var chosen = s.ProfileFor(registration, type);
             return new ProfilesView(kept.ReadAt is null ? "cantRead" : "ready", listed, saved,
                 chosen == AircraftMemory.DefaultProfile || listed.Concat(saved).Any(p => p.Id == chosen) ? chosen : null, kept.ReadAt,
-                kept.ReadAt is null ? kept.Held?.Words : null, kept.ReadAt is null && kept.Held is { } held ? (int)Math.Ceiling(held.In.TotalSeconds) : null);
+                kept.ReadAt is null ? kept.Held?.Words : null, kept.ReadAt is null && kept.Held is { Why: not OutsideWhy.NotDeclared } held ? (int)Math.Ceiling(held.In.TotalSeconds) : null);
         });
     }
 
@@ -726,12 +804,12 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// <summary>"End this flight", while it is open: kept as incomplete.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> EndAsync(string id) => Command((s, now) => s.End(id, now));
 
-    public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => Command((s, now) => s.Debrief(id, now));
+    public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => WithPlans((s, now) => s.Debrief(id, now));
 
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
     {
         var (result, address) = s.OpenPlanPage(id);
-        if (address is not null && !MakePlan(s, id) && !Book(s, id, address, _source.Clock.GetUtcNow()))
+        if (address is not null && !MakePlan(s, id, asked: true) && !Book(s, id, address, _source.Clock.GetUtcNow()))
             _plans?.Opener.Open(address);
         return result;
     });
@@ -778,14 +856,21 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             Reads();
             ReleaseHeld(s, now);
             SeeApps();
+            EndSending();
             return (result, s.Snapshot(now));
-        });
+        }, (s, now, answer) => (answer.Item1, s.Snapshot(now)));
 
     /// <summary>
     /// Runs on the session's own channel, in order with the sim's signals. What it no longer wants is ended before it
     /// answers: a pilot who is told "yes" must not see the press come after it.
     /// </summary>
-    public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run)
+    public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run) => Command(run, null);
+
+    /// <param name="later">
+    /// For what a pilot pressed: a command to the client that is no longer wanted and can't be taken back is waited for, and this
+    /// is the answer then. Null for work that does not wait.
+    /// </param>
+    private Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run, Func<FlightSession, DateTimeOffset, T, T>? later)
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var queued = _work.Writer.TryWrite((s, now) =>
@@ -798,7 +883,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 finally { EndUnwanted(); }
             }
             catch (Exception e) { done.SetException(e); throw; }
-            done.SetResult(result);
+            if (later is not null && _sending is { Unwanted: true, Over.Task: { IsCompleted: false } over }) _ = AnswerAfter(over, result, later, done);
+            else done.SetResult(result);
         });
         if (!queued) done.SetCanceled();
         return done.Task;
@@ -810,7 +896,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// </summary>
     public async Task SettingAppliedAsync()
     {
-        try { await Command((_, _) => true); }
+        try { await Command((_, _) => true, (_, _, applied) => applied); }
         // Stopping: nothing is pressed any more.
         catch (OperationCanceledException) { }
     }
@@ -823,14 +909,12 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.HandOver?.Stop();
         _plans?.Booking?.Stop();
         _plans?.Filing?.Stop();
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vatsim);
         _plans?.Lists?.Stop();
         _plans?.Jumpseat?.Stop();
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.SimBrief);
-        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
-        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);
-        // The pipe closes and nothing is sent: vPilot stays as it is.
-        _plans?.VPilot?.Link.Listen(false);
+        foreach (var (_, site) in SignIns) _plans?.Sessions?.Stop(site);
+        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _clientLoop, _appsLoop);
+        // The pipe closes and nothing is sent: the client stays as it is.
+        _plans?.Client?.Link.Listen(false);
         await ClosingAnswered();
         // A Windows call can't be cancelled and must never hold the last save or the exit.
         await Task.WhenAny(Task.WhenAll(StartsAnswered(), AppsAnswered()), Task.Delay(StartsWaitedFor));

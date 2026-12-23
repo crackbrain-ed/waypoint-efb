@@ -13,7 +13,7 @@ public sealed record PlanView(
     /// <summary>Where the Charts button leads; null without both airports.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Charts { get; init; }
-    /// <summary>SimBrief's PDF of this plan; null without one.</summary>
+    /// <summary>The planner's PDF of this plan; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Ofp { get; init; }
 
@@ -26,8 +26,12 @@ public sealed record PlanView(
 
 public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, string From, string To, string Verdict);
 
-/// <param name="State">current, otherFlight, any2GsxOther or cantTell.</param>
-public sealed record PlanStatusView(string State, string Line);
+/// <param name="State">current, otherFlight, <see cref="OtherInLoader"/> or cantTell.</param>
+public sealed record PlanStatusView(string State, string Line)
+{
+    /// <summary>The program that loads the aircraft holds another plan. The page knows the state by this name.</summary>
+    public const string OtherInLoader = OldNames.OtherInLoader;
+}
 
 /// <param name="State">idle, checking or failed.</param>
 public sealed record PlanReadView(string State, string? Message, DateTimeOffset? At, LatestPlanView? Latest)
@@ -37,15 +41,15 @@ public sealed record PlanReadView(string State, string? Message, DateTimeOffset?
     public PlanStatusView? Status { get; init; }
 }
 
-/// <param name="Id">jumpseat, makePlan, submitFiling, refreshPegasus, loadAtOrigin, startPegasus, connect, completePegasus or disconnect.</param>
+/// <param name="Id">What <see cref="AskIds.Shown"/> gives for the ask.</param>
 /// <param name="State">current, waiting, seen, done or skipped.</param>
 /// <param name="Kind">seen: wayPoint closes it. done: the pilot does.</param>
 public sealed record AskView(
     string Id, string State, string Kind, string Title, string Line, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt, string? Fact)
 {
-    /// <summary>The pilot may press Done: every ask of kind done, and every Pegasus ask.</summary>
+    /// <summary>The pilot may press Done: every ask of kind done, and every ask of the tracker.</summary>
     public bool CanDone { get; init; }
-    /// <summary>Off blocks and Pegasus still has to be started: the ask takes the bar with a warning.</summary>
+    /// <summary>Off blocks and the tracker still has to be started: the ask takes the bar with a warning.</summary>
     public bool Amber { get; init; }
     /// <summary>On the make-plan ask, while wayPoint's own browser has something to say: working, stopped or booked.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -77,13 +81,13 @@ public sealed record AskView(
     /// <summary>On the booking ask: an older plan the pilot may take with "Use this plan". It never counts by itself.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OfferedPlan? Offers { get; init; }
-    /// <summary>wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop.</summary>
+    /// <summary>wayPoint is about to connect or disconnect the client: the ask has one button, Stop.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskCountdown? Countdown { get; init; }
     /// <summary>On the connect ask, only while another pilot is online with the callsign: whether "Connect anyway" may be pressed.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Anyway { get; init; }
-    /// <summary>The line is wayPoint's own about vPilot, shown in place of the page's. Left out when false.</summary>
+    /// <summary>The line is wayPoint's own about the client, shown in place of the page's. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Said { get; init; }
     /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
@@ -100,7 +104,11 @@ public sealed record AskDifference(string Said, string Then, AskDifferenceSide H
 /// <param name="Value">Null or empty: the field is empty there.</param>
 public sealed record AskDifferenceSide(string Name, string? Value);
 
-public sealed record AskCountdown(int Round, int SecondsLeft);
+public sealed record AskCountdown(int Round, int SecondsLeft)
+{
+    /// <summary>For a notification's words; the page has them in the ask.</summary>
+    [JsonIgnore] public NetworkClient.ClientNames Names { get; init; } = NetworkClient.ClientNames.Unknown;
+}
 
 /// <param name="State">waiting, matches, differs or cantTell.</param>
 /// <param name="DistanceNm">From the plan's origin, when the aircraft is elsewhere.</param>
@@ -109,11 +117,12 @@ public sealed record CheckView(string Id, string State, string Note, double? Dis
 /// <param name="State">absent, notYet, unavailable, called, running, done or cantTell.</param>
 public sealed record LoadItemView(string State, string Words);
 
-public sealed record Any2GsxView(bool Answering, string? Phase);
+/// <summary>What the program that loads the aircraft says.</summary>
+public sealed record LoaderView(bool Answering, string? Phase);
 
-/// <param name="FuelNowKg">The sim's fuel, only once a GSX refuel proved it rising; else null (can't tell).</param>
+/// <param name="FuelNowKg">The sim's fuel, only once a refuel proved it rising; else null (can't tell).</param>
 /// <param name="FuelPlanKg">The plan's block fuel: the target. More than planned is shown as it is.</param>
-/// <param name="CargoPercent">GSX's cargo, 1 to 100, while boarding runs; 100 once boarding is done; else null (can't tell).</param>
+/// <param name="CargoPercent">The cargo, 1 to 100, while boarding runs; 100 once boarding is done; else null (can't tell).</param>
 public sealed record LoadingView(
-    LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, Any2GsxView? Any2Gsx,
+    LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.Loader)] LoaderView? Loader,
     double? FuelNowKg = null, int? CargoPercent = null);

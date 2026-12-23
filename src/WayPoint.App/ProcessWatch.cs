@@ -6,7 +6,8 @@ using WayPoint.Core.Setup;
 namespace WayPoint.App;
 
 /// <summary>Running or not, from the process list. It touches no process.</summary>
-public sealed class ProcessWatch : IProgramWatch, IAppWatch
+/// <param name="processName">The name of a program's process, or null for what is no program.</param>
+public sealed class ProcessWatch(Func<string, string?> processName) : IProgramWatch, IAppWatch
 {
     /// <summary>A process of the file's name at the file's path. One whose path can't be read is "can't tell".</summary>
     IReadOnlyDictionary<string, bool?> IAppWatch.Running(IReadOnlyList<string> paths) => paths
@@ -46,9 +47,12 @@ public sealed class ProcessWatch : IProgramWatch, IAppWatch
         return ToolProcess.MadeAt(handle) is { } made ? made == run.MadeAt : null;
     }
 
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) => tools.ToDictionary(t => t, t =>
+    public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools) =>
+        tools.ToDictionary(t => t, t => processName(t) is { } name ? Runs(name) : null);
+
+    /// <summary>Whether a process of this name runs, whoever started it and wherever its file is.</summary>
+    public static bool? Runs(string name)
     {
-        if (Tools.ProcessName(t) is not { } name) return (bool?)null;
         try
         {
             var found = Process.GetProcessesByName(name);
@@ -56,5 +60,5 @@ public sealed class ProcessWatch : IProgramWatch, IAppWatch
             return found.Length > 0;
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception) { return null; }
-    });
+    }
 }

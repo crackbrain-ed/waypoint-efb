@@ -1,11 +1,14 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 using S = WayPoint.Core.Stages.FlightStage;
 
@@ -69,7 +72,7 @@ public sealed class NoDeadEndsTests
         using var folder = new TempFolder();
         using var inner = FlightStore.Open(folder.Db);
         var store = new FailsOnce(inner);
-        var session = new FlightSession(new FlightRecorder(store), new(), new());
+        var session = new FlightSession(new FlightRecorder(store), new(), new(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(0), "MSFS 2024"));
         session.Handle(new SimFlightLoaded(At(0), false, true));
         session.Handle(new SimRunning(At(0), true));
@@ -92,7 +95,7 @@ public sealed class NoDeadEndsTests
     private static VPilotFacts Ready => new(true, Off, true, "XAMPLE1", "XTWN", false, true, true, true, true, false, false, true, false);
 
     private TimeSpan _at;
-    private readonly VPilotHandling _vpilot = new("f", false, false);
+    private readonly VPilotHandling _client = new("f", false, false, Support.Client);
 
     /// <summary>Looks once a second; every command is answered, and the seconds of the commands come back.</summary>
     private List<int> Looks(VPilotFacts facts, int seconds, VPilotAnswer answer)
@@ -101,9 +104,9 @@ public sealed class NoDeadEndsTests
         for (var i = 0; i < seconds; i++)
         {
             _at += TimeSpan.FromSeconds(1);
-            if (_vpilot.Step(facts, _at) is null) continue;
+            if (_client.Step(facts, _at) is null) continue;
             sent.Add((int)_at.TotalSeconds);
-            _vpilot.Answered(true, answer);
+            _client.Answered(true, answer);
         }
         return sent;
     }
@@ -113,28 +116,28 @@ public sealed class NoDeadEndsTests
     {
         var sent = Looks(Ready, 12, VPilotAnswer.SimNotReady);
         Assert.Single(sent);
-        Assert.Equal("vPilot says the sim isn't ready yet. wayPoint keeps asking. Nothing to press.", _vpilot.Words.Connect);
-        Assert.Equal(("wayPoint connects vPilot", true, false), (_vpilot.Words.ConnectTitle, _vpilot.Words.ConnectWorks, _vpilot.CanAgain));
-        Assert.False(_vpilot.Again());
+        Assert.Equal("vPilot says the sim isn't ready yet. wayPoint keeps asking. Nothing to press.", _client.Words.Connect);
+        Assert.Equal(("wayPoint connects vPilot", true, false), (_client.Words.ConnectTitle, _client.Words.ConnectWorks, _client.CanAgain));
+        Assert.False(_client.Again());
 
         sent.AddRange(Looks(Ready, 600, VPilotAnswer.SimNotReady));
         Assert.Equal(VPilotHandling.MaxAsks, sent.Count);
         Assert.All(sent.Zip(sent.Skip(1)), p => Assert.InRange(p.Second - p.First, 40, 43));
-        Assert.Equal("vPilot says the sim still isn't ready. wayPoint has stopped asking. Connect in vPilot, or press Try again.", _vpilot.Words.Connect);
-        Assert.Equal((null, false, true), (_vpilot.Words.ConnectTitle, _vpilot.Words.ConnectWorks, _vpilot.CanAgain));
+        Assert.Equal("vPilot says the sim still isn't ready. wayPoint has stopped asking. Connect in vPilot, or press Try again.", _client.Words.Connect);
+        Assert.Equal((null, false, true), (_client.Words.ConnectTitle, _client.Words.ConnectWorks, _client.CanAgain));
 
-        Assert.True(_vpilot.Again());
-        Assert.False(_vpilot.Again());
+        Assert.True(_client.Again());
+        Assert.False(_client.Again());
         Assert.Single(Looks(Ready, 120, VPilotAnswer.SimNotReady));
-        Assert.True(_vpilot.CanAgain);
+        Assert.True(_client.CanAgain);
     }
 
     [Fact]
     public void A_connect_that_failed_is_tried_again_only_by_the_pilot()
     {
         Assert.Single(Looks(Ready, 300, VPilotAnswer.Failed));
-        Assert.Equal("vPilot could not connect. Connect in vPilot, or press Try again.", _vpilot.Words.Connect);
-        Assert.True(_vpilot.Again());
+        Assert.Equal("vPilot could not connect. Connect in vPilot, or press Try again.", _client.Words.Connect);
+        Assert.True(_client.Again());
         Assert.Single(Looks(Ready, 30, VPilotAnswer.Taken));
     }
 
@@ -145,7 +148,7 @@ public sealed class NoDeadEndsTests
     public void What_may_have_been_a_connect_is_never_asked_again(VPilotAnswer answer)
     {
         Assert.Single(Looks(Ready, 300, answer));
-        Assert.False(_vpilot.Again());
+        Assert.False(_client.Again());
         Assert.Single([1, .. Looks(Ready, 300, answer)]);
     }
 
@@ -168,7 +171,7 @@ public sealed class NoDeadEndsTests
         }, 3, VPilotAnswer.Taken);
         // Back to how it was: the pilot disconnected by hand.
         Assert.Empty(Looks(Ready, 300, VPilotAnswer.Taken));
-        Assert.False(_vpilot.CanAgain);
+        Assert.False(_client.CanAgain);
     }
 
     [Fact]
@@ -176,9 +179,9 @@ public sealed class NoDeadEndsTests
     {
         Looks(Ready, 12, VPilotAnswer.SimNotReady);
         Assert.Empty(Looks(Ready, 33, VPilotAnswer.SimNotReady));
-        Assert.True(_vpilot.Stop(_vpilot.Counting!.Round));
+        Assert.True(_client.Stop(_client.Counting!.Round));
         Assert.Empty(Looks(Ready, 300, VPilotAnswer.Taken));
-        Assert.Equal((false, "Stopped. Connect in vPilot with this callsign and type."), (_vpilot.CanAgain, _vpilot.Words.Connect));
+        Assert.Equal((false, "Stopped. Connect in vPilot with this callsign and type."), (_client.CanAgain, _client.Words.Connect));
     }
 
     [Theory]
@@ -198,14 +201,14 @@ public sealed class NoDeadEndsTests
             _ => Ready with { ScreenSeen = false },
         };
         Looks(cut, 3, VPilotAnswer.Taken);
-        Assert.False(_vpilot.Waits);
+        Assert.False(_client.Waits);
         Looks(Ready, 5, VPilotAnswer.Taken);
         Looks(cut, 5, VPilotAnswer.Taken);
-        Assert.Equal((true, said, "wayPoint connects vPilot"), (_vpilot.Waits, _vpilot.Words.Connect, _vpilot.Words.ConnectTitle));
+        Assert.Equal((true, said, "wayPoint connects vPilot"), (_client.Waits, _client.Words.Connect, _client.Words.ConnectTitle));
         // Only what ends without the pilot counts as wayPoint at work.
-        Assert.Equal(what == "sim", _vpilot.Words.ConnectWorks);
+        Assert.Equal(what == "sim", _client.Words.ConnectWorks);
         Assert.Single(Looks(Ready, 12, VPilotAnswer.Taken));
-        Assert.False(_vpilot.Waits);
+        Assert.False(_client.Waits);
     }
 
     [Fact]
@@ -224,7 +227,7 @@ public sealed class NoDeadEndsTests
         Controls = [.. Enum.GetValues<PegasusControl>().Select(c => new PegasusName(c, c.ToString(), true))],
     };
 
-    private static PegasusFacts Prepare => new(
+    private static TrackerFacts Prepare => new(
         Submits: false, Booked: true, Running: true, SimRunning: true, SimGone: false, Unmoved: true, OnStand: false,
         AtOrigin: true, AtDestination: false, OnGround: true, StoodStill: true, EnginesOff: true, BrakeSet: true,
         new(true, false, 0, 0, 0), ScreenSeen: true, Look: null, LogAtLook: null) { RefreshAsk = true, StartAsk = true };
@@ -236,7 +239,7 @@ public sealed class NoDeadEndsTests
     [InlineData("ready", "wayPoint presses refresh in Pegasus for you. Nothing to press.")]
     public void The_refresh_ask_says_that_wayPoint_presses_and_on_what_it_waits(string what, string said)
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         var facts = what switch
         {
             "simGone" => Prepare with { SimGone = true, SimRunning = null },
@@ -244,8 +247,8 @@ public sealed class NoDeadEndsTests
             "unseen" => Prepare with { ScreenSeen = false },
             _ => Prepare,
         };
-        for (var i = 1; i < 4; i++) handling.Step(facts with { Look = global::WayPoint.Tests.Looks.Empty, LogAtLook = facts.Log }, TimeSpan.FromSeconds(i));
-        Assert.Equal(new PegasusOwnWords(what == "unseen" ? null : "wayPoint refreshes Pegasus", said) { Works = what is "simGone" or "ready" }, handling.Words.Refresh);
+        for (var i = 1; i < 4; i++) handling.Step(facts with { Look = global::WayPoint.Tests.Looks.Empty.Told(), LogAtLook = facts.Log }, TimeSpan.FromSeconds(i));
+        Assert.Equal(new TrackerOwnWords(what == "unseen" ? null : "wayPoint refreshes Pegasus", said) { Works = what is "simGone" or "ready" }, handling.Words.Refresh);
         // A look that only asks whether it is due keeps what the last one saw.
         handling.Wants(facts with { Running = null, ScreenSeen = false }, TimeSpan.FromSeconds(60));
         Assert.Equal(said, handling.Words.Refresh!.Line);
@@ -258,7 +261,7 @@ public sealed class NoDeadEndsTests
     [InlineData("ready", "wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.")]
     public void The_start_ask_says_on_what_it_waits(string what, string said)
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         var facts = (what switch
         {
             "paused" => Prepare with { SimRunning = false },
@@ -275,24 +278,24 @@ public sealed class NoDeadEndsTests
     [Fact]
     public void A_step_held_for_the_screen_names_the_pause_once_the_screen_is_open()
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
-        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty, ScreenSeen = false }, TimeSpan.FromSeconds(1));
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
+        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told(), ScreenSeen = false }, TimeSpan.FromSeconds(1));
         Assert.StartsWith("wayPoint needs you: open wayPoint", handling.Words.Refresh!.Line);
-        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty, SimGone = true }, TimeSpan.FromSeconds(2));
+        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told(), SimGone = true }, TimeSpan.FromSeconds(2));
         Assert.Equal("Waiting for MSFS to run. Then wayPoint presses refresh in Pegasus. Nothing to press.", handling.Words.Refresh!.Line);
     }
 
     [Fact]
     public void Left_to_the_pilot_says_what_to_press_and_moved_or_not_booked_the_pilots_words_stay()
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
-        for (var i = 1; i < 4; i++) handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty }, TimeSpan.FromSeconds(i));
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
+        for (var i = 1; i < 4; i++) handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told() }, TimeSpan.FromSeconds(i));
         Assert.True(handling.Leave(handling.View!.Round));
         Assert.Equal("wayPoint needs you: press refresh in Pegasus.", handling.Words.Refresh!.Line);
-        var moved = new PegasusHandling("f", Names, _ => false);
+        var moved = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         moved.Step(Prepare with { Unmoved = false }, TimeSpan.FromSeconds(1));
         Assert.Equal((null, null), (moved.Words.Refresh, moved.Words.Start));
-        var unbooked = new PegasusHandling("f", Names, _ => false);
+        var unbooked = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         unbooked.Step(Prepare with { Booked = false }, TimeSpan.FromSeconds(1));
         Assert.Null(unbooked.Words.Refresh);
     }

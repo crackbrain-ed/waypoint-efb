@@ -8,36 +8,74 @@ namespace WayPoint.Tests;
 
 public class ToolStartingTests
 {
-    private const ToolId Sky = ToolId.ActiveSky, Msfs = ToolId.Msfs2024, Pilot = ToolId.VPilot, Pega = ToolId.Pegasus;
+    private const string Sky = ProgramId.ActiveSky, Msfs = ProgramId.Msfs2024, Pilot = ProgramId.VPilot, Pega = ProgramId.Pegasus;
 
     private static readonly IReadOnlyList<StartEntry> All =
         [new("activeSky", "Active Sky", Sky, false), new("msfs2024", "MSFS 2024", Msfs, false), new("vpilot", "vPilot", Pilot, true), new("pegasus", "Pegasus", Pega, true)];
 
     private static readonly IReadOnlySet<string> NoneBusy = new HashSet<string>();
 
-    private static Func<string, string?> By(Func<ToolId, string?> refusal) => id => Tools.Parse(id) is { } tool ? refusal(tool) : null;
+    private static Func<string, string?> By(Func<string, string?> refusal) => id => Support.Programs.Has(id) ? refusal(id) : null;
+
+    /// <summary>The programs while the plugin of vPilot is missing.</summary>
+    private static readonly ProgramList Less =
+        new(Support.Programs.All.Where(id => id is not (Msfs or Pilot)).Select(id => Support.Programs.Find(id)!));
+
+    [Fact]
+    public void A_stored_run_keeps_the_mark_of_a_program_whose_plugin_is_missing()
+    {
+        var w = new World();
+        w.Until(5);
+        var stored = w.Run.Save();
+        Assert.Equal([Sky, Msfs, Pilot, Pega], stored.Tools.Select(t => t.Tool));
+
+        var less = ToolStarting.Restore(Less, "flight", stored, T0.AddSeconds(10));
+        Assert.Null(less.StateOf(Pilot));
+        Assert.DoesNotContain(less.View().Tools, t => t.Id == Pilot);
+        var kept = less.Save();
+        Assert.Equal([Sky, Msfs, Pilot, Pega], kept.Tools.Select(t => t.Tool));
+        Assert.Equal(stored.Tools[2], kept.Tools[2]);
+        // What it had started is looked for first; it does not run.
+        less.Step(new Dictionary<string, bool?> { [Sky] = false, [Msfs] = false, [Pega] = false }, _ => null, NoneBusy, false, TimeSpan.FromSeconds(12), T0.AddSeconds(12));
+        // "Start the rest" makes a run of its own: the mark goes along.
+        var rest = less.Rest(All.Where(e => e.Id != Pilot).ToList(), _ => null, TimeSpan.FromSeconds(20), T0.AddSeconds(20));
+        Assert.Equal(stored.Tools[2], rest!.Save().Tools[2]);
+
+        var back = ToolStarting.Restore(Support.Programs, "flight", kept, T0.AddSeconds(30));
+        Assert.Equal("left", back.StateOf(Pilot));
+    }
+
+    /// <summary>What was tried counts, also while its plugin is missing: the run does not begin again by itself.</summary>
+    [Fact]
+    public void A_run_that_had_started_only_the_missing_program_stays_stopped()
+    {
+        WayPoint.Core.Recording.StartMark Mark(string id, string state, DateTimeOffset? tried) => new(id, state, null, tried, T0, null, null, null, AfterSim: true);
+        var run = new WayPoint.Core.Recording.StartRun([Mark(Pilot, "running", T0), Mark(Pega, "waiting", null)]);
+        Assert.False(ToolStarting.Restore(Less, "flight", run, T0).Held);
+        Assert.True(ToolStarting.Restore(Less, "flight", run with { Tools = [Mark(Pilot, "waiting", null), Mark(Pega, "waiting", null)] }, T0).Held);
+    }
 
     /// <summary>One run and a world that answers its looks.</summary>
     private sealed class World
     {
-        public Dictionary<ToolId, bool?> Running { get; } = new() { [Sky] = false, [Msfs] = false, [Pilot] = false, [Pega] = false };
-        public Dictionary<ToolId, string> Refused { get; } = [];
+        public Dictionary<string, bool?> Running { get; } = new() { [Sky] = false, [Msfs] = false, [Pilot] = false, [Pega] = false };
+        public Dictionary<string, string> Refused { get; } = [];
         public HashSet<string> Busy { get; } = [];
         /// <summary>SimConnect takes wayPoint as soon as MSFS runs.</summary>
         public bool Linked { get; set; } = true;
-        public List<(ToolId Tool, int At)> Started { get; } = [];
+        public List<(string Tool, int At)> Started { get; } = [];
         public ToolStarting Run { get; set; }
         public int At { get; private set; }
 
-        public World(params ToolId[] unticked)
+        public World(params string[] unticked)
         {
             foreach (var tool in unticked) Refused[tool] = "unticked";
             Run = new ToolStarting("flight", All, By(Refusal), TimeSpan.Zero, Support.T0);
         }
 
-        public string? Refusal(ToolId tool) => Refused.GetValueOrDefault(tool);
+        public string? Refusal(string tool) => Refused.GetValueOrDefault(tool);
 
-        public ToolId? Turn(int after = 1)
+        public string? Turn(int after = 1)
         {
             At += after;
             var start = Run.Step(Running, By(Refusal), Busy, Linked, TimeSpan.FromSeconds(At), Support.T0.AddSeconds(At))?.Tool;
@@ -49,7 +87,7 @@ public class ToolStartingTests
         public World Restart(bool carryOn = true)
         {
             At++;
-            Run = ToolStarting.Restore("flight", Run.Save(), Support.T0.AddSeconds(At), carryOn);
+            Run = ToolStarting.Restore(Support.Programs, "flight", Run.Save(), Support.T0.AddSeconds(At), carryOn);
             Busy.Clear();
             return this;
         }
@@ -70,10 +108,10 @@ public class ToolStartingTests
             return this;
         }
 
-        public string State(ToolId tool) => Run.StateOf(tool)!;
-        public string? Why(ToolId tool) => Run.View().Tools.Single(t => t.Id == Tools.Id(tool)).Why;
-        public StartAsk? Ask(ToolId tool) => Run.Asks().SingleOrDefault(a => a.Tool == tool);
-        public string Order => string.Join(" ", Started.Select(s => Tools.Id(s.Tool)));
+        public string State(string tool) => Run.StateOf(tool)!;
+        public string? Why(string tool) => Run.View().Tools.Single(t => t.Id == tool).Why;
+        public StartAsk? Ask(string tool) => Run.Asks().SingleOrDefault(a => a.Tool == tool);
+        public string Order => string.Join(" ", Started.Select(s => s.Tool));
     }
 
     /// <summary>Each started program is seen running at the next look.</summary>
@@ -87,9 +125,9 @@ public class ToolStartingTests
     [Fact]
     public void A_held_run_looks_for_nothing_and_asks_nothing_until_released_by_the_settings_of_then()
     {
-        var refused = new Dictionary<ToolId, string>();
+        var refused = new Dictionary<string, string>();
         var run = new ToolStarting("flight", All, By(t => refused.GetValueOrDefault(t)), TimeSpan.Zero, Support.T0, held: true);
-        var down = Tools.Startable.ToDictionary(t => t, _ => (bool?)false);
+        var down = Support.Programs.Startable.ToDictionary(t => t, _ => (bool?)false);
         Assert.True(run.Held);
         Assert.Empty(run.Look(TimeSpan.FromSeconds(5)));
         Assert.Null(run.Step(down, _ => null, NoneBusy, true, TimeSpan.FromSeconds(100), Support.T0.AddSeconds(100)));
@@ -100,7 +138,7 @@ public class ToolStartingTests
         Assert.Equal(("left", false), (run.StateOf(Sky), run.Held));
         var first = Enumerable.Range(101, 40)
             .Select(t => run.Step(down, By(x => refused.GetValueOrDefault(x)), NoneBusy, true, TimeSpan.FromSeconds(t), Support.T0.AddSeconds(t))?.Tool)
-            .OfType<ToolId>().First();
+            .OfType<string>().First();
         Assert.Equal(Msfs, first);
     }
 
@@ -169,10 +207,10 @@ public class ToolStartingTests
     public void What_ran_before_the_PC_restarted_is_missing_after_one_look()
     {
         var w = Cooperative(new World(), 20);
-        foreach (var tool in Tools.Startable) w.Running[tool] = false;
+        foreach (var tool in Support.Programs.Startable) w.Running[tool] = false;
         w.Running[Pega] = null;
         w.Restart();
-        Assert.Equal(Tools.Startable, w.Run.Look(TimeSpan.FromSeconds(w.At)));
+        Assert.Equal(Support.Programs.Startable, w.Run.Look(TimeSpan.FromSeconds(w.At)));
         w.Turn();
         Assert.Equal("0/4 [activeSky msfs2024 vpilot pegasus] rest", w.Count);
         Assert.Equal(("left", "gone", "cantTell"), (w.State(Sky), w.Why(Sky)!, w.State(Pega)));
@@ -191,14 +229,14 @@ public class ToolStartingTests
     {
         var entries = new StartEntry[] { new("one", "One", null, false), new("two", "Two", null, false), new("three", "Three", null, false) };
         var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
-        var none = new Dictionary<ToolId, bool?>();
+        var none = new Dictionary<string, bool?>();
         foreach (var e in entries)
         {
             run.Step(none, _ => null, NoneBusy, true, TimeSpan.FromSeconds(1), T0);
             // Found running by its path, the second can be told to be gone.
             run.Answered(e.Id, e.Id == "two" ? WayPoint.Core.Apps.AppStartResult.AlreadyRunning : WayPoint.Core.Apps.AppStartResult.Started, T0);
         }
-        var back = ToolStarting.Restore("flight", run.Save(), T0);
+        var back = ToolStarting.Restore(Support.Programs, "flight", run.Save(), T0);
         Assert.Equal(["one", "two", "three"], back.LookApps(TimeSpan.Zero));
         back.Step(none, _ => null, NoneBusy, true, TimeSpan.FromSeconds(1), T0, new Dictionary<string, bool?> { ["one"] = true, ["two"] = false, ["three"] = null });
         // What is missing is looked for again, at a slower pace, and one opened by hand counts.
@@ -326,7 +364,7 @@ public class ToolStartingTests
     {
         var w = Cooperative(new World(), 20);
         Assert.Equal("activeSky msfs2024 vpilot pegasus", w.Order);
-        Assert.All(Tools.Startable, t => Assert.Equal("running", w.State(t)));
+        Assert.All(Support.Programs.Startable, t => Assert.Equal("running", w.State(t)));
         Assert.False(w.Run.Live);
         Assert.Empty(w.Run.Asks());
     }
@@ -441,7 +479,7 @@ public class ToolStartingTests
     {
         var entries = new StartEntry[] { new("one", "One", null, false), All[1], new("two", "Two", null, true), new("three", "Three", null, true) };
         var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
-        var running = new Dictionary<ToolId, bool?> { [Msfs] = false };
+        var running = new Dictionary<string, bool?> { [Msfs] = false };
         string? Turn(int at) => run.Step(running, _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0)?.Id;
         Assert.Equal("one", Turn(1));
         // Not answered yet: MSFS waits for it.
@@ -465,12 +503,12 @@ public class ToolStartingTests
     {
         var entries = new StartEntry[] { new("one", "One", null, false), new("two", "Two", null, false) };
         var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
-        Assert.Equal("one", run.Step(new Dictionary<ToolId, bool?>(), _ => null, NoneBusy, true, TimeSpan.Zero, T0)!.Id);
-        var restored = ToolStarting.Restore("flight", run.Save(), T0);
+        Assert.Equal("one", run.Step(new Dictionary<string, bool?>(), _ => null, NoneBusy, true, TimeSpan.Zero, T0)!.Id);
+        var restored = ToolStarting.Restore(Support.Programs, "flight", run.Save(), T0);
         restored.Release(_ => null, TimeSpan.Zero, T0);
         Assert.Equal(["One", "Two"], restored.View().Tools.Select(t => t.Name));
         Assert.Equal([("didntStart", "stopped"), ("left", "stopped")], restored.View().Tools.Select(t => (t.State, t.Why!)));
-        Assert.Null(restored.Step(new Dictionary<ToolId, bool?>(), _ => null, NoneBusy, true, TimeSpan.FromHours(1), T0));
+        Assert.Null(restored.Step(new Dictionary<string, bool?>(), _ => null, NoneBusy, true, TimeSpan.FromHours(1), T0));
     }
 
     [Theory]
@@ -480,7 +518,7 @@ public class ToolStartingTests
     [InlineData(StartResult.CantTell, "cantTell", null)]
     public void A_failure_at_any_place_lets_the_rest_go_on(StartResult result, string state, string? why)
     {
-        foreach (var failing in Tools.Startable)
+        foreach (var failing in Support.Programs.Startable)
         {
             var w = new World();
             while (w.At < 400)
@@ -492,7 +530,7 @@ public class ToolStartingTests
             Assert.Equal((state, why), (w.State(failing), w.Why(failing)));
             // Without MSFS what comes after it waits: the pilot starts the sim.
             Assert.Equal(failing == Msfs ? "activeSky msfs2024" : "activeSky msfs2024 vpilot pegasus", w.Order);
-            Assert.All(Tools.Startable.Where(t => t != failing), t => Assert.Equal(failing == Msfs && t != Sky ? "waiting" : "running", w.State(t)));
+            Assert.All(Support.Programs.Startable.Where(t => t != failing), t => Assert.Equal(failing == Msfs && t != Sky ? "waiting" : "running", w.State(t)));
             Assert.Null(w.Ask(failing)!.Closed);
         }
     }
@@ -528,7 +566,7 @@ public class ToolStartingTests
         var w = Cooperative(new World(), 20);
         for (var i = 0; i < 2; i++) w.Run.SimPolled(false, T0);
         w.Running[Msfs] = false;
-        Assert.Equal(Tools.Startable, w.Run.Look(TimeSpan.FromSeconds(w.At)));
+        Assert.Equal(Support.Programs.Startable, w.Run.Look(TimeSpan.FromSeconds(w.At)));
         w.Turn();
         Assert.Equal("3/4 [msfs2024] rest", w.Count);
         // "Close my tools" has closed them since.
@@ -563,7 +601,7 @@ public class ToolStartingTests
     {
         StartEntry[] entries = [One, Two, All[1]];
         var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
-        var sim = new Dictionary<ToolId, bool?> { [Msfs] = true };
+        var sim = new Dictionary<string, bool?> { [Msfs] = true };
         string? Turn(int at, params (string Id, bool? Runs)[] seen) =>
             run.Step(sim, _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0, seen.ToDictionary(s => s.Id, s => s.Runs))?.Id;
         foreach (var app in new[] { "one", "two" })
@@ -600,7 +638,7 @@ public class ToolStartingTests
     {
         var run = Apps(WayPoint.Core.Apps.AppStartResult.Started, WayPoint.Core.Apps.AppStartResult.Started);
         AppTurn(run, 1, ("one", false), ("two", true));
-        run = ToolStarting.Restore("flight", run.Save(), T0);
+        run = ToolStarting.Restore(Support.Programs, "flight", run.Save(), T0);
         AppTurn(run, 1, ("one", false), ("two", false));
         Assert.Equal([("cantTell", null), ("left", "gone")], run.View().Tools.Select(t => (t.State, t.Why)));
     }
@@ -608,11 +646,11 @@ public class ToolStartingTests
     private static readonly StartEntry Injector = new("inject", "Injector", null, false, HasOptions: true);
 
     /// <summary>The run of an injector, MSFS and one more app, all started. MSFS runs; the injector was seen only if said.</summary>
-    private static (ToolStarting Run, Dictionary<ToolId, bool?> Sim, StartEntry[] Entries) Injected(bool seen, StartEntry? injector = null, AppStartResult last = AppStartResult.Started)
+    private static (ToolStarting Run, Dictionary<string, bool?> Sim, StartEntry[] Entries) Injected(bool seen, StartEntry? injector = null, AppStartResult last = AppStartResult.Started)
     {
         StartEntry[] entries = injector is { AfterSim: true } ? [All[1], injector, Two] : [injector ?? Injector, All[1], Two];
         var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
-        var sim = new Dictionary<ToolId, bool?> { [Msfs] = false };
+        var sim = new Dictionary<string, bool?> { [Msfs] = false };
         for (var at = 1; at < 8; at++)
         {
             var start = run.Step(sim, _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0, new Dictionary<string, bool?> { ["inject"] = seen ? true : false });
@@ -623,14 +661,14 @@ public class ToolStartingTests
         return (run, sim, entries);
     }
 
-    private static StartEntry? SimTurn(ToolStarting run, Dictionary<ToolId, bool?> sim, int at, params (string Id, bool? Runs)[] seen) =>
+    private static StartEntry? SimTurn(ToolStarting run, Dictionary<string, bool?> sim, int at, params (string Id, bool? Runs)[] seen) =>
         run.Step(sim, _ => null, NoneBusy, sim[Msfs] == true, TimeSpan.FromSeconds(at), T0, seen.ToDictionary(s => s.Id, s => s.Runs));
 
     /// <summary>The run as a restarted wayPoint reads it from the flight's file.</summary>
     private static ToolStarting Reread(ToolStarting run)
     {
         var json = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
-        return ToolStarting.Restore("flight", System.Text.Json.JsonSerializer.Deserialize<WayPoint.Core.Recording.StartRun>(
+        return ToolStarting.Restore(Support.Programs, "flight", System.Text.Json.JsonSerializer.Deserialize<WayPoint.Core.Recording.StartRun>(
             System.Text.Json.JsonSerializer.Serialize(run.Save(), json), json)!, T0);
     }
 
@@ -658,7 +696,7 @@ public class ToolStartingTests
     {
         StartEntry[] entries = [Injector, All[1]];
         var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
-        var sim = new Dictionary<ToolId, bool?> { [Msfs] = false };
+        var sim = new Dictionary<string, bool?> { [Msfs] = false };
         for (var at = 1; at < 200; at++)
             if (SimTurn(run, sim, at, ("inject", false)) is { Tool: null } start) run.Answered(start.Id, AppStartResult.Started, T0);
         Assert.Equal(("running", "didntStart"), (run.StateOf("inject"), run.StateOf(Msfs)));
@@ -688,7 +726,7 @@ public class ToolStartingTests
     {
         StartEntry[] entries = [Injector, All[1], Two];
         var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
-        var sim = new Dictionary<ToolId, bool?> { [Msfs] = true };
+        var sim = new Dictionary<string, bool?> { [Msfs] = true };
         while (run.Live)
             if (SimTurn(run, sim, 1) is { } start) run.Answered(start.Id, start.Id == "two" ? AppStartResult.Refused : AppStartResult.Started, T0);
         // It is looked for after its start, and seen.
@@ -812,7 +850,7 @@ public class ToolStartingTests
         const string old = """{"tools":[{"tool":"one","state":"running","raisedAt":"2026-01-01T00:00:00+00:00","name":"One"}]}""";
         var run = System.Text.Json.JsonSerializer.Deserialize<WayPoint.Core.Recording.StartRun>(old, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
         Assert.False(run.Tools[0].HasOptions);
-        Assert.False(ToolStarting.Restore("flight", run, T0).Save().Tools[0].HasOptions);
+        Assert.False(ToolStarting.Restore(Support.Programs, "flight", run, T0).Save().Tools[0].HasOptions);
     }
 
     /// <summary>MSFS asks for administrator rights; vPilot and Pegasus wait for it.</summary>
@@ -888,7 +926,7 @@ public class ToolStartingTests
     }
 
     /// <summary>A run through, but for one that failed.</summary>
-    private static World Failed(ToolId failed, StartResult how)
+    private static World Failed(string failed, StartResult how)
     {
         var w = new World();
         while (w.At < 40)
@@ -991,7 +1029,7 @@ public class ToolStartingTests
     }
 
     private static string? AppTurn(ToolStarting run, int at, params (string Id, bool? Runs)[] seen) =>
-        run.Step(new Dictionary<ToolId, bool?>(), _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0, seen.ToDictionary(s => s.Id, s => s.Runs))?.Id;
+        run.Step(new Dictionary<string, bool?>(), _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0, seen.ToDictionary(s => s.Id, s => s.Runs))?.Id;
 
     [Fact]
     public void A_failed_app_started_by_hand_is_seen()
@@ -1011,7 +1049,7 @@ public class ToolStartingTests
     {
         var run = new ToolStarting("flight", [One], _ => null, TimeSpan.Zero, T0);
         Assert.Equal("one", AppTurn(run, 1));
-        run = ToolStarting.Restore("flight", run.Save(), T0);
+        run = ToolStarting.Restore(Support.Programs, "flight", run.Save(), T0);
         // Not said to be missing before it was looked for.
         Assert.Empty(run.View().Missing);
         Assert.Equal(["one"], run.LookApps(TimeSpan.Zero));
@@ -1107,7 +1145,7 @@ public class ToolStartingTests
     {
         var w = new World();
         w.Turn();
-        foreach (var tool in Tools.Startable) w.Refused[tool] = "off";
+        foreach (var tool in Support.Programs.Startable) w.Refused[tool] = "off";
         w.Until(400);
         Assert.Equal("activeSky", w.Order);
         Assert.Equal(("left", "off"), (w.State(Msfs), w.Why(Msfs)));
@@ -1119,7 +1157,7 @@ public class ToolStartingTests
     {
         var w = new World(Sky, Msfs, Pilot, Pega);
         Assert.False(w.Run.Live);
-        Assert.Equal(Tools.Startable, w.Run.Look(TimeSpan.Zero));
+        Assert.Equal(Support.Programs.Startable, w.Run.Look(TimeSpan.Zero));
         w.Turn();
         Assert.Empty(w.Run.Asks(By(w.Refusal)));
         Assert.Equal("0/0 [] -", w.Count);
@@ -1157,10 +1195,10 @@ public class ToolStartingTests
     {
         var w = new World();
         w.Turn();
-        var restored = ToolStarting.Restore("flight", w.Run.Save(), T0);
+        var restored = ToolStarting.Restore(Support.Programs, "flight", w.Run.Save(), T0);
         Assert.False(restored.Live);
         Assert.Equal(("didntStart", "left"), (restored.StateOf(Sky)!, restored.StateOf(Msfs)!));
-        Assert.Null(restored.Step(new Dictionary<ToolId, bool?> { [Msfs] = false }, _ => null, NoneBusy, true, TimeSpan.FromHours(1), T0));
+        Assert.Null(restored.Step(new Dictionary<string, bool?> { [Msfs] = false }, _ => null, NoneBusy, true, TimeSpan.FromHours(1), T0));
         Assert.All(restored.Asks(), a => Assert.Equal(Msfs, a.Tool));
         w.Run.Stop(T0);
         w.Until(400);
@@ -1171,7 +1209,7 @@ public class ToolStartingTests
     [Fact]
     public void An_unknown_stored_state_reads_as_left_stopped()
     {
-        var restored = ToolStarting.Restore("flight",
+        var restored = ToolStarting.Restore(Support.Programs, "flight",
             new([new("activeSky", "levitating", null, null, T0, null, null, null), new("gsx", "waiting", null, null, T0, null, null, null)]), T0);
         var tool = Assert.Single(restored.View().Tools);
         Assert.Equal(("activeSky", "left", "stopped"), (tool.Id, tool.State, tool.Why));

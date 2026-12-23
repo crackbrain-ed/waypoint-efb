@@ -1,11 +1,13 @@
 using WayPoint.Core.Network;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 using S = WayPoint.Core.Stages.FlightStage;
 
@@ -16,8 +18,8 @@ public sealed class MsfsLoadingTests : IDisposable
 {
     private readonly Rig _rig = new(setup: Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"),
-        Vatsim = VatsimId.Parse(NetFacts.Cid), HandlePegasus = true, ConnectForMe = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
+        Member = MemberId.Parse(NetFacts.Cid), HandleTracker = true, ConnectForMe = true,
     });
 
     public void Dispose() => _rig.Dispose();
@@ -84,14 +86,14 @@ public sealed class MsfsLoadingTests : IDisposable
     [Fact]
     public void Pegasus_begins_after_the_load()
     {
-        _rig.Session.PegasusNames = PegasusNames.Shipped;
+        _rig.Session.TrackerPresses = PegasusNames.Shipped.Steps();
         Dispatch(Tools.VamsysOffline, "vamsys.json");
         _rig.Loads().Parked(5);
 
         for (var i = 0; i < 2; i++)
-            _rig.Session.PegasusTurn(At(_rig.T + i), TimeSpan.FromSeconds(i), true, true, Looks.Empty, _rig.Session.PegasusLogNow());
+            _rig.Session.TrackerTurn(At(_rig.T + i), TimeSpan.FromSeconds(i), true, true, Looks.Empty.Told(), _rig.Session.TrackerLogNow());
 
-        Assert.Equal("refresh", _rig.Now.Pegasus?.Step);
+        Assert.Equal("refresh", _rig.Now.Tracker?.Step);
     }
 
     [Fact]
@@ -100,10 +102,10 @@ public sealed class MsfsLoadingTests : IDisposable
         Dispatch(Tools.SimBriefVatsim, "matching.json");
         _rig.Loads().Parked(5);
         _rig.Session.ApplyNetwork(_rig.Session.NetworkRequest()!,
-            new(new VatsimRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
-                Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
+            new(new NetworkRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
+                Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
 
-        _rig.Session.VPilotTurn(At(_rig.T), TimeSpan.Zero, true, new VPilotState.Disconnected());
+        _rig.Session.ClientTurn(At(_rig.T), TimeSpan.Zero, true, new VPilotState.Disconnected());
 
         Assert.Equal("connect", _rig.Now.Flight!.Asks.Single(a => a.Countdown is not null).Id);
     }
@@ -116,15 +118,15 @@ public sealed class MsfsLoadingTests : IDisposable
         Dispatch(Tools.SimBriefVatsim, "matching.json");
         _rig.Loads().Parked(5);
         _rig.Session.ApplyNetwork(_rig.Session.NetworkRequest()!,
-            new(new VatsimRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
-                Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
+            new(new NetworkRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
+                Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
         var commands = 0;
         void Turn(int second, VPilotState link)
         {
-            if (_rig.Session.VPilotTurn(At(_rig.T), TimeSpan.FromSeconds(second), true, link) is { } given)
+            if (_rig.Session.ClientTurn(At(_rig.T), TimeSpan.FromSeconds(second), true, link) is { } given)
             {
                 commands++;
-                _rig.Session.VPilotAnswered(given.FlightId, true, VPilotAnswer.Taken);
+                _rig.Session.ClientAnswered(given.FlightId, true, VPilotAnswer.Taken);
             }
         }
         for (var i = 0; i < (sent ? 12 : 5); i++) Turn(i, new VPilotState.Disconnected());
@@ -141,11 +143,11 @@ public sealed class MsfsLoadingTests : IDisposable
     private sealed class Programs(Rig rig)
     {
         /// <summary>Each page and the button on it, in the order a press leads through them.</summary>
-        private static readonly (PegasusLook Look, PegasusStep Press)[] Pages =
-            [(Looks.Notice, PegasusStep.Continue), (Looks.Empty, PegasusStep.Refresh), (Looks.Pilot(), PegasusStep.Next), (Looks.Booking, PegasusStep.Start)];
+        private static readonly (PegasusLook Look, TrackerStep Press)[] Pages =
+            [(Looks.Notice, TrackerStep.Continue), (Looks.Empty, TrackerStep.Refresh), (Looks.Pilot(), TrackerStep.Next), (Looks.Booking, TrackerStep.Start)];
 
         public int Page;
-        public readonly List<PegasusStep> Presses = [];
+        public readonly List<TrackerStep> Presses = [];
         public readonly List<VPilotCommand> Commands = [];
         /// <summary>The countdowns the page showed, by what they count to.</summary>
         public readonly List<string> Counted = [];
@@ -155,24 +157,24 @@ public sealed class MsfsLoadingTests : IDisposable
         {
             var (now, at) = (At(rig.T), TimeSpan.FromSeconds(rig.T));
             if (rig.T % 15 == 0 && rig.Session.NetworkRequest() is { } request)
-                rig.Session.ApplyNetwork(request, new(new VatsimRead<NetworkFeed>.Got(new(now, [], [], []), now),
-                    Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
-            if (rig.Session.PegasusWants(now, at)
-                && rig.Session.PegasusTurn(now, at, true, true, Pages[Math.Min(Page, 3)].Look, rig.Session.PegasusLogNow()) is { } press)
+                rig.Session.ApplyNetwork(request, new(new NetworkRead<NetworkFeed>.Got(new(now, [], [], []), now),
+                    Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
+            if (rig.Session.TrackerWants(now, at)
+                && rig.Session.TrackerTurn(now, at, true, true, Pages[Math.Min(Page, 3)].Look.Told(), rig.Session.TrackerLogNow()) is { } press)
             {
                 Presses.Add(press.Step);
                 Assert.Equal(Pages[Page].Press, press.Step);
                 Assert.True(rig.Session.StillHandling(press.FlightId, press.Step, now));
-                rig.Session.PegasusAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
+                rig.Session.TrackerAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
                 Page++;
             }
-            if (rig.Session.VPilotTurn(now, at, true, _link) is { } given)
+            if (rig.Session.ClientTurn(now, at, true, _link) is { } given)
             {
                 Commands.Add(given.Command);
-                rig.Session.VPilotAnswered(given.FlightId, given.Command.Connect, VPilotAnswer.Taken);
+                rig.Session.ClientAnswered(given.FlightId, given.Command.Connect, VPilotAnswer.Taken);
                 _link = new VPilotState.Connected(given.Command.Callsign!, given.Command.Type);
             }
-            if (rig.Now.Pegasus is { SecondsLeft: 10 } counting) Counted.Add(counting.Step);
+            if (rig.Now.Tracker is { SecondsLeft: 10 } counting) Counted.Add(counting.Step);
         }
     }
 
@@ -186,7 +188,7 @@ public sealed class MsfsLoadingTests : IDisposable
     [InlineData(null, false, 3)]
     public void Pegasus_and_vPilot_come_through_a_load_with_each_press_made_once(bool? running, bool menuFirst, int page)
     {
-        _rig.Session.PegasusNames = PegasusNames.Shipped;
+        _rig.Session.TrackerPresses = PegasusNames.Shipped.Steps();
         Dispatch(Tools.VamsysVatsim, "vamsys.json");
         var programs = new Programs(_rig) { Page = page };
         _rig.Loads(running: running, menuFirst: menuFirst, each: programs.Turn);
@@ -196,7 +198,7 @@ public sealed class MsfsLoadingTests : IDisposable
             programs.Turn();
         }
 
-        PegasusStep[] all = [PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start];
+        TrackerStep[] all = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start];
         Assert.Equal(all[page..], programs.Presses);
         Assert.Equal([true], programs.Commands.Select(c => c.Connect));
         // Start Flight was counted on the stand, cut by "not on ground", and counted again in full.
@@ -207,12 +209,12 @@ public sealed class MsfsLoadingTests : IDisposable
     /// <summary>Continue is counting down when the flight in the sim is replaced.</summary>
     private Programs CountingContinue()
     {
-        _rig.Session.PegasusNames = PegasusNames.Shipped;
+        _rig.Session.TrackerPresses = PegasusNames.Shipped.Steps();
         Dispatch(Tools.VamsysOffline, "vamsys.json");
         var programs = new Programs(_rig);
         _rig.Connect();
         for (var i = 0; i < 4; i++) { _rig.Parked(1); programs.Turn(); }
-        Assert.Equal("continue", _rig.Now.Pegasus!.Step);
+        Assert.Equal("continue", _rig.Now.Tracker!.Step);
         return programs;
     }
 
@@ -220,7 +222,7 @@ public sealed class MsfsLoadingTests : IDisposable
     public void The_pilots_own_stop_stays_through_a_load()
     {
         var programs = CountingContinue();
-        Assert.Equal(CommandResult.Ok, _rig.Session.LeavePegasus(_rig.Id, _rig.Now.Pegasus!.Round));
+        Assert.Equal(CommandResult.Ok, _rig.Session.LeaveTracker(_rig.Id, _rig.Now.Tracker!.Round));
         _rig.Load();
         for (var i = 0; i < 40; i++) { _rig.Parked(1); programs.Turn(); }
         Assert.Empty(programs.Presses);
@@ -237,7 +239,7 @@ public sealed class MsfsLoadingTests : IDisposable
         for (var i = 0; i < 10; i++) { _rig.Parked(1); programs.Turn(); }
         Assert.Empty(programs.Presses);
         for (var i = 0; i < 8; i++) { _rig.Parked(1); programs.Turn(); }
-        Assert.Equal([PegasusStep.Continue], programs.Presses);
+        Assert.Equal([TrackerStep.Continue], programs.Presses);
     }
 
     [Fact]

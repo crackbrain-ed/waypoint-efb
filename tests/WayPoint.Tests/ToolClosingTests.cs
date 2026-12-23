@@ -1,13 +1,17 @@
 using WayPoint.Core.Closing;
-using WayPoint.Core.Pegasus;
-using WayPoint.Core.Setup;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
 
 /// <summary>The rules of one exit of the sim, with no clock and no IO.</summary>
 public sealed class ToolClosingTests
 {
-    private const ToolId Sky = ToolId.ActiveSky, Pilot = ToolId.VPilot, Pega = ToolId.Pegasus;
+    private const string Sky = ProgramId.ActiveSky, Pilot = ProgramId.VPilot, Pega = ProgramId.Pegasus;
+
+    /// <summary>What the Pegasus plugin says to this log; null while it was not asked.</summary>
+    private static Dictionary<string, ClosingWait?> Guards(PegasusVerdict? verdict, bool proven = false) =>
+        new() { [Pega] = verdict is { } read ? Said.GetOrAdd((read, proven), _ => PegasusOn.Wait(new SaidReport { Verdict = read }, proven) ?? ClosingRules.NoAnswer) : null };
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(PegasusVerdict, bool), ClosingWait> Said = [];
 
     /// <summary>One turn a second, with the facts as they are now.</summary>
     private sealed class World
@@ -15,23 +19,23 @@ public sealed class ToolClosingTests
         public ToolClosing Closing { get; } = new();
         public bool On = true;
         public bool Linked;
-        public List<ToolId> ToClose = [Sky, Pilot];
+        public List<string> ToClose = [Sky, Pilot];
         public bool? Msfs = true, OffBlocks = false;
         public PegasusVerdict? Pegasus = PegasusVerdict.NoFlight;
         public bool Proven;
-        public Dictionary<ToolId, bool?> Running { get; } = new() { [Sky] = true, [Pilot] = true, [Pega] = true };
-        public List<ToolId> Asked { get; } = [];
+        public Dictionary<string, bool?> Running { get; } = new() { [Sky] = true, [Pilot] = true, [Pega] = true };
+        public List<string> Asked { get; } = [];
         public double At { get; private set; }
         public Dictionary<string, bool?> Apps { get; } = [];
         public List<string> AskedApps { get; } = [];
 
-        public IReadOnlyList<ToolId> Turn(double after = 1)
+        public IReadOnlyList<string> Turn(double after = 1)
         {
             At += after;
             // As the worker reads it: the setting, or an app to close.
-            var ask = Closing.Step(new(On ? ToClose : [], On || Apps.Count > 0, Msfs, OffBlocks, Running, Pegasus)
+            var ask = Closing.Step(new(On ? ToClose : [], On || Apps.Count > 0, Msfs, OffBlocks, Running, Guards(Pegasus, Proven))
             {
-                SimLinked = Linked, ReportProven = Proven, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
+                SimLinked = Linked, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
             }, TimeSpan.FromSeconds(At));
             Asked.AddRange(ask);
             AskedApps.AddRange(Closing.TakeApps());
@@ -55,7 +59,7 @@ public sealed class ToolClosingTests
         public string? State => View?.State;
         public string Lines => string.Join(" ", View?.Tools.Select(t => $"{t.Id}:{t.State}:{t.Why}") ?? []);
 
-        public void Answer(ToolId tool, CloseResult result = CloseResult.Closed, LeftOpen? why = null)
+        public void Answer(string tool, CloseResult result = CloseResult.Closed, LeftOpen? why = null)
         {
             Closing.Answered(View!.Round, tool, new(result, why));
             if (result != CloseResult.LeftOpen) Running[tool] = false;
@@ -559,9 +563,9 @@ public sealed class ToolClosingTests
     {
         var c = new ToolClosing();
         ClosingNeeds Needs(double at, bool on = true) => c.Needs(on, TimeSpan.FromSeconds(at));
-        var running = new Dictionary<ToolId, bool?> { [Pega] = true };
+        var running = new Dictionary<string, bool?> { [Pega] = true };
         void Step(double at, bool msfs, PegasusVerdict? verdict = null) =>
-            c.Step(new([Pega], true, msfs, false, running, verdict), TimeSpan.FromSeconds(at));
+            c.Step(new([Pega], true, msfs, false, running, Guards(verdict)), TimeSpan.FromSeconds(at));
 
         Assert.Equal(ClosingNeeds.Nothing, Needs(0, on: false));
         Assert.Equal(ClosingNeeds.Msfs, Needs(1));
@@ -569,11 +573,11 @@ public sealed class ToolClosingTests
         Assert.Equal(ClosingNeeds.Nothing, Needs(2));
         Assert.Equal(ClosingNeeds.MsfsAndTools, Needs(6));
         Step(6, false);
-        Assert.Equal(ClosingNeeds.MsfsToolsAndPegasus, Needs(7));
-        Assert.Equal(ClosingNeeds.MsfsToolsAndPegasus, Needs(8));
+        Assert.Equal(ClosingNeeds.MsfsToolsAndGuards, Needs(7));
+        Assert.Equal(ClosingNeeds.MsfsToolsAndGuards, Needs(8));
         for (var at = 8; at <= 36; at++) Step(at, false, PegasusVerdict.NotReported);
         Needs(36);
         Assert.Equal(ClosingNeeds.MsfsAndTools, Needs(37));
-        Assert.Equal(ClosingNeeds.MsfsToolsAndPegasus, Needs(42));
+        Assert.Equal(ClosingNeeds.MsfsToolsAndGuards, Needs(42));
     }
 }

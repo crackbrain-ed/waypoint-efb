@@ -1,9 +1,15 @@
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Network;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Outside;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
@@ -16,7 +22,7 @@ public enum HistoryResult { Ok, NoId, Running, Wait, Changed, StoreUnavailable, 
 public sealed record HistoryStateView(
     bool HasId, string State, int? Read, int? Total, string? Problem, HistoryPreview? Preview, HistoryKept? Kept, int? Added);
 
-/// <param name="Stamp">Names this preview for the bring-in; never the VATSIM ID.</param>
+/// <param name="Stamp">Names this preview for the bring-in; never the pilot's ID.</param>
 /// <param name="Incomplete">Whole sentences saying what the read lacks, or null.</param>
 public sealed record HistoryPreview(
     string Stamp, DateTimeOffset ReadAt, int Sessions, int New, double OnlineMinutes, DateTimeOffset? First, DateTimeOffset? Last,
@@ -26,18 +32,19 @@ public sealed record HistoryPreview(
 public sealed record HistoryKept(int Sessions, double OnlineMinutes, DateTimeOffset At);
 
 /// <summary>
-/// The pilot's VATSIM history: read when the pilot presses, held in memory, stored on a second press. It runs beside
+/// The pilot's history on their network: read when the pilot presses, held in memory, stored on a second press. It runs beside
 /// the session, so a read of minutes never holds the recording back.
 /// </summary>
+/// <param name="network">Whose history it is. The saved ID is asked about there and nowhere else.</param>
 public sealed class HistoryService(
-    IVatsimHistorySource source, SessionWorker worker, SetupService setup, TimeProvider clock, Action<string> log,
+    INetworkHistorySource source, FlownNetwork network, SessionWorker worker, SetupService setup, TimeProvider clock, Action<string> log,
     HistoryLimits? limits = null) : IAsyncDisposable
 {
-    private sealed record Held(VatsimId Id, HistoryRead Read, string Stamp, DateTimeOffset ReadAt);
+    private sealed record Held(MemberId Id, HistoryRead Read, string Stamp, DateTimeOffset ReadAt);
 
-    private sealed class Reading(VatsimId id)
+    private sealed class Reading(MemberId id)
     {
-        public readonly VatsimId Id = id;
+        public readonly MemberId Id = id;
         public readonly CancellationTokenSource Stop = new();
         public Task Task = Task.CompletedTask;
         public int Rows;
@@ -51,7 +58,15 @@ public sealed class HistoryService(
     private Reading? _reading;
     private bool _starting, _disposed;
     private Held? _preview;
-    private (VatsimId Id, string Sentence)? _problem;
+    private (MemberId Id, string Sentence)? _problem;
+
+    /// <summary>The network whose history it is.</summary>
+    public string Network => network.Id;
+
+    /// <summary>What the pilot calls it.</summary>
+    public string NetworkName => network.Name;
+    private Core.Plugins.Contracts.PluginManifest? Declared => setup.Programs.Declared(network.Id);
+    private MemberId? Saved => setup.Of(network.Id).Member;
 
     public async Task<(HistoryResult, HistoryStateView)> ViewAsync()
     {
@@ -62,7 +77,7 @@ public sealed class HistoryService(
 
     private HistoryStateView State(IReadOnlyList<ImportedSession> stored, int? added = null)
     {
-        var id = setup.Settings.Vatsim;
+        var id = Saved;
         Forget(of: held => held != id);
         lock (_gate)
         {
@@ -70,11 +85,11 @@ public sealed class HistoryService(
                 stored.Sum(s => (s.Session.End - s.Session.Start).TotalMinutes), stored.Max(s => s.ImportedAt));
             var state = _reading is not null ? "reading" : _preview is not null ? "preview" : _problem is not null ? "failed" : "idle";
             return new(id is not null, state, _reading?.Rows, _reading?.Total, _problem?.Sentence,
-                _preview is { } held ? Preview(held, stored) : null, kept, added);
+                _preview is { } held ? Preview(held, stored, network.Name) : null, kept, added);
         }
     }
 
-    private static HistoryPreview Preview(Held held, IReadOnlyList<ImportedSession> stored)
+    private static HistoryPreview Preview(Held held, IReadOnlyList<ImportedSession> stored, string network)
     {
         var read = held.Read;
         var keys = stored.Select(s => s.Session.Key).ToHashSet();
@@ -85,20 +100,20 @@ public sealed class HistoryService(
             sessions.Sum(s => (s.End - s.Start).TotalMinutes),
             sessions.Count == 0 ? null : sessions.Min(s => s.Start), sessions.Count == 0 ? null : sessions.Max(s => s.End),
             routed.Count, routed.Count(s => unrouted.Contains(s.Key)), read.PilotHours, read.FilingsTold, read.Controllers,
-            read.Unfinished, read.Unreadable, read.Rows, read.Total, Incomplete(read));
+            read.Unfinished, read.Unreadable, read.Rows, read.Total, Incomplete(read, network));
     }
 
-    private static string? Incomplete(HistoryRead read)
+    private static string? Incomplete(HistoryRead read, string network)
     {
         var after = read.Total is { } total ? $"after {read.Rows} of {total} sessions" : $"after {read.Rows} sessions";
         var why = read.Stop switch
         {
             null => null,
-            HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for VATSIM {after}",
-            HistoryStop.Refused => $"VATSIM refused {after}",
-            HistoryStop.NoAnswer => $"VATSIM stopped answering {after}",
-            HistoryStop.Unreadable => $"VATSIM sent something wayPoint can't read {after}",
-            HistoryStop.Unreachable => $"VATSIM couldn't be reached {after}",
+            HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for {network} {after}",
+            HistoryStop.Refused => $"{network} refused {after}",
+            HistoryStop.NoAnswer => $"{network} stopped answering {after}",
+            HistoryStop.Unreadable => $"{network} sent something wayPoint can't read {after}",
+            HistoryStop.Unreachable => $"{network} couldn't be reached {after}",
             HistoryStop.Pages => $"wayPoint stopped at its limit of pages {after}",
             HistoryStop.Size => $"wayPoint stopped at its limit of data {after}",
             _ => $"wayPoint stopped at its limit of time {after}",
@@ -106,25 +121,26 @@ public sealed class HistoryService(
         var sentences = new[]
         {
             why is null ? null : $"This is not all of it: {why}. Bringing in again later adds the rest.",
-            read.FilingsTold ? null : "VATSIM's filings couldn't be read, so no session has a route yet.",
+            read.FilingsTold ? null : $"{ClientNames.First(network)}'s filings couldn't be read, so no session has a route yet.",
         }.OfType<string>().ToList();
         return sentences.Count == 0 ? null : string.Join(' ', sentences);
     }
 
-    private static string Failed(HistoryStop stop, OutsideHold? held) => stop switch
+    private static string Failed(HistoryStop stop, OutsideHold? held, string network) => stop switch
     {
         HistoryStop.Refused when held is not null => held.Words,
-        HistoryStop.Refused => "VATSIM refused the reading. Try again later.",
-        HistoryStop.NoAnswer => "VATSIM didn't answer. Try again later.",
-        HistoryStop.Unreadable => "wayPoint can't read what VATSIM sent. Check the ID in Flows, on the VATSIM account.",
-        HistoryStop.Unreachable => "VATSIM couldn't be reached. Check your connection and try again.",
+        HistoryStop.Refused => $"{ClientNames.First(network)} refused the reading. Try again later.",
+        HistoryStop.NoAnswer => $"{ClientNames.First(network)} didn't answer. Try again later.",
+        HistoryStop.Unreadable => $"wayPoint can't read what {network} sent. Check your {network} ID in Settings, Plugins.",
+        HistoryStop.NotGiven => $"{ClientNames.First(network)} doesn't give your history to read.",
+        HistoryStop.Unreachable => $"{ClientNames.First(network)} couldn't be reached. Check your connection and try again.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
     };
 
     /// <summary>Starts a read and answers at once.</summary>
     public async Task<(HistoryResult, HistoryStateView?)> ReadAsync()
     {
-        if (setup.Settings.Vatsim is not { } id) return (HistoryResult.NoId, null);
+        if (Saved is not { } id) return (HistoryResult.NoId, null);
         lock (_gate)
         {
             if (_starting || _reading is not null) return (HistoryResult.Running, null);
@@ -132,7 +148,7 @@ public sealed class HistoryService(
         }
         try
         {
-            if (!await worker.StartHistoryAsync()) return (HistoryResult.Wait, null);
+            if (!await worker.StartHistoryAsync(network.Id)) return (HistoryResult.Wait, null);
             lock (_gate)
             {
                 if (_disposed) return (HistoryResult.Running, null);
@@ -152,37 +168,37 @@ public sealed class HistoryService(
         {
             var ct = reading.Stop.Token;
             var (_, stored) = await worker.Command((s, _) => s.Imported());
-            log("Reading the VATSIM history.");
+            log($"Reading the {network.Name} history.");
             var read = await new HistoryReader(source, clock, _limits).ReadAsync(reading.Id, stored.Select(s => s.Session.Key).ToHashSet(),
                 (rows, total) => { lock (_gate) (reading.Rows, reading.Total) = (rows, total); }, ct);
             refused = read.Stop == HistoryStop.Refused;
-            if (read.Stop is { } stop) log($"Reading the VATSIM history stopped: {stop}.");
+            if (read.Stop is { } stop) log($"Reading the {network.Name} history stopped: {stop}.");
             // The session's clock: the day a page shows is the flight's.
             var at = await worker.Command((_, now) => now);
             lock (_gate)
             {
                 if (_reading != reading) return;
-                if (read.Stop is { } why && read.Sessions.Count == 0) _problem = (reading.Id, Failed(why, read.Held));
+                if (read.Stop is { } why && read.Sessions.Count == 0) _problem = (reading.Id, Failed(why, read.Held, network.Name));
                 else _preview = new(reading.Id, read, RandomNumberGenerator.GetHexString(16), at);
             }
         }
         catch (OperationCanceledException) { }
         catch (Exception e)
         {
-            log($"Reading the VATSIM history failed: {e.GetType().Name}");
-            lock (_gate) if (_reading == reading) _problem = (reading.Id, "wayPoint couldn't read your VATSIM history. Try again later.");
+            log($"Reading the {network.Name} history failed: {e.GetType().Name}");
+            lock (_gate) if (_reading == reading) _problem = (reading.Id, $"wayPoint couldn't read your {network.Name} history. Try again later.");
         }
         finally
         {
             // Told whatever happened, or the pace would wait for this read for ever.
-            try { await worker.HistoryOverAsync(refused); }
+            try { await worker.HistoryOverAsync(network.Id, refused); }
             catch (OperationCanceledException) { }
             lock (_gate) if (_reading == reading) _reading = null;
         }
     }
 
     /// <summary>Stops a running read and forgets what is held, when it is of an ID that <paramref name="of"/> picks.</summary>
-    private Task Forget(Func<VatsimId, bool> of)
+    private Task Forget(Func<MemberId, bool> of)
     {
         Reading? stopped = null;
         lock (_gate)
@@ -207,15 +223,15 @@ public sealed class HistoryService(
         await _writing.WaitAsync();
         try
         {
-            var id = setup.Settings.Vatsim;
+            var id = Saved;
             await Forget(of: held => held != id);
             Held? held;
             lock (_gate) held = _preview;
             if (held is null || held.Stamp != preview) return (HistoryResult.Changed, null);
-            var (result, added) = await worker.Command((s, now) => s.BringIn(held.Read.Sessions, now));
+            var (result, added) = await worker.Command((s, now) => s.BringIn(network.Name, held.Read.Sessions, now));
             if (result != CommandResult.Ok) return (HistoryResult.StoreUnavailable, null);
             lock (_gate) if (_preview == held) _preview = null;
-            log($"VATSIM history: {added} sessions brought in.");
+            log($"{network.Name} history: {added} sessions brought in.");
             return await Answer(added);
         }
         finally { _writing.Release(); }
@@ -241,32 +257,35 @@ public sealed class HistoryService(
     {
         var (result, removed) = await worker.Command((s, _) => s.RemoveImported());
         if (result != CommandResult.Ok) return false;
-        log($"VATSIM history: {removed} sessions removed.");
+        log($"{network.Name} history: {removed} sessions removed.");
         return true;
     }
 
     /// <summary>
-    /// Saves or skips the VATSIM ID. While imported sessions of an earlier one exist, the pilot says first what becomes
+    /// Saves or skips the ID. While imported sessions of an earlier one exist, the pilot says first what becomes
     /// of them.
     /// </summary>
     /// <param name="typed">Null for Skip.</param>
+    /// <param name="declared">What the network declares, as the page had it.</param>
     /// <param name="history">keep, remove, or null while the pilot has not been asked.</param>
-    public async Task<(HistoryResult, SetupResult)> ChangeIdAsync(string? typed, string? shown, string? history)
+    public async Task<(HistoryResult, SetupResult)> ChangeIdAsync(string? typed, string? shown, string? history, PluginManifest? declared = null)
     {
+        declared ??= Declared;
         if (history is not (null or "keep" or "remove")) return (HistoryResult.BadChoice, default);
-        var next = VatsimId.Parse(typed);
-        if (typed is not null && next is null) return (HistoryResult.Ok, SetupResult.BadVatsimId);
+        var next = MemberId.Parse(typed);
+        // Refused before the pilot is asked anything.
+        if (typed is not null && (next is null || (declared is not null && !SettingCheck.IsMember(declared, next)))) return (HistoryResult.Ok, SetupResult.BadMemberId);
         await _writing.WaitAsync();
         try
         {
-            var current = setup.Settings.Vatsim;
+            var current = Saved;
             if (history is null && current is not null && current != next)
             {
                 var (read, stored) = await worker.Command((s, _) => s.Imported());
                 // A file that can't be read keeps its rows, so nothing is lost by saving without asking.
                 if (read == CommandResult.Ok && stored.Count > 0) return (HistoryResult.Question, default);
             }
-            var saved = typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown);
+            var saved = typed is null ? await setup.SkipAsync(declared, shown) : await setup.AccountAsync(declared, typed, shown, SetupResult.BadMemberId);
             if (saved != SetupResult.Ok) return (HistoryResult.Ok, saved);
             await Forget(of: id => id != next);
             return history == "remove" && !await Remove() ? (HistoryResult.NotRemoved, saved) : (HistoryResult.Ok, saved);
@@ -278,5 +297,87 @@ public sealed class HistoryService(
     {
         lock (_gate) _disposed = true;
         await Forget(of: _ => true);
+    }
+}
+
+/// <summary>The pilot's history on their network. Nothing is read there but on the read route.</summary>
+internal static class HistoryRoutes
+{
+    private sealed record BringInBody(string? Preview);
+
+    /// <param name="network">Its name.</param>
+    internal static IResult Refusal(HistoryResult result, string network) => result switch
+    {
+        HistoryResult.NoId => Failure(409, "history-no-id", $"Save your {network} ID in Settings, Plugins first."),
+        HistoryResult.Running => Failure(409, "history-running", $"wayPoint is already reading your {network} history."),
+        HistoryResult.Wait => Failure(409, "history-wait", $"wayPoint waits between two reads of {network}. Try again in a few minutes."),
+        HistoryResult.Changed => Failure(409, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),
+        HistoryResult.Question => Failure(409, "history-question", $"Your imported {network} history is still here. Choose what happens to it."),
+        HistoryResult.BadChoice => BadRequest(),
+        HistoryResult.NotRemoved => Failure(503, "history-not-removed",
+            $"Your {network} ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Insights."),
+        _ => Failure(503, "store-unavailable", "wayPoint can't save that. Nothing was changed."),
+    };
+
+    public static void Map(WebApplication app, HistoryService history)
+    {
+        IResult Told((HistoryResult Result, HistoryStateView? View) answer, int status = 200) =>
+            answer.Result == HistoryResult.Ok ? Results.Json(answer.View, Snapshot.Json, statusCode: status) : Refusal(answer.Result, history.NetworkName);
+        app.MapGet("/api/history", async () =>
+        {
+            var (result, view) = await history.ViewAsync();
+            return result == HistoryResult.Ok ? Results.Json(view, Snapshot.Json)
+                : Failure(503, "store-unavailable", "wayPoint can't read the flight file.");
+        });
+        app.MapPost("/api/history/read", async () => Told(await history.ReadAsync(), 202));
+        app.MapPost("/api/history/bring-in", async (HttpRequest request) =>
+            await Body<BringInBody>(request) is { } body ? Told(await history.BringInAsync(body.Preview)) : BadRequest());
+        app.MapPost("/api/history/drop", async () => Told(await history.DropAsync()));
+        app.MapPost("/api/history/remove", async () => Told(await history.RemoveAsync()));
+    }
+}
+
+/// <summary>Behind the paths the network's plugin declares.</summary>
+internal static class NetworkRoutes
+{
+    private sealed record IdBody(string? Value, string? Version, string? History);
+    private sealed record SkipBody(string? Version, string? History);
+
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        foreach (var network in parts.Plugins?.Filling<Core.Plugins.Contracts.IFlyingNetwork>() ?? [])
+            foreach (var route in Of(parts, network.Plugin.Manifest!)) yield return route;
+    }
+
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, Core.Plugins.Contracts.PluginManifest network)
+    {
+        if (parts.Setup is not { } setup) yield break;
+        var id = network.Id;
+        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result, network);
+        // The imported history belongs to an ID: its service asks what becomes of it before the ID changes.
+        async Task<IResult> Member(string? typed, string? shown, string? choice)
+        {
+            if (parts.History is not { } history || history.Network != id)
+                return await SetupAnswers.Applied(parts, setup, typed is null ? await setup.SkipAsync(network, shown) : await setup.AccountAsync(network, typed, shown, SetupResult.BadMemberId), network);
+            var (result, saved) = await history.ChangeIdAsync(typed, shown, choice, network);
+            // Also when the history could not be removed: the ID is saved by then.
+            if (saved == SetupResult.Ok) await parts.Worker.SettingAppliedAsync();
+            return result == HistoryResult.Ok ? Told(saved) : HistoryRoutes.Refusal(result, network.Name);
+        }
+        yield return new(id, "id", RouteMethod.Post, async (HttpRequest request) =>
+            await Body<IdBody>(request) is { Value: { } value } body ? await Member(value, body.Version, body.History) : Told(SetupResult.BadMemberId)) { Field = "value" };
+        yield return new(id, "skip", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            var body = await Body<SkipBody>(request);
+            return await Member(null, body?.Version, body?.History);
+        });
+        // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
+        // a settings file read late fires that too. Turned off, it is answered once what it takes back has ended.
+        yield return new(id, "fileForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, async (on, shown) =>
+        {
+            var result = await setup.SwitchAsync(network, Core.Plugins.Contracts.SettingUse.File, on, shown);
+            if (result == SetupResult.Ok && on) parts.Worker.CheckSessions(id);
+            return result;
+        })) { Field = "on" };
     }
 }

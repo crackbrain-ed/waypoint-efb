@@ -1,37 +1,85 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using WayPoint.Core.Aircraft;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Plans;
 
 /// <summary>Asks are stored by name, so the order here is free to change.</summary>
-public enum AskId { StartRest, StartActiveSky, StartMsfs, StartVpilot, StartPegasusApp, Jumpseat, MakePlan, SubmitFiling, RefreshPegasus, LoadAtOrigin, StartPegasus, Connect, CompletePegasus, Disconnect }
+public enum AskId
+{
+    StartRest,
+    [JsonStringEnumMemberName(OldNames.StartWeather)] StartWeather,
+    StartMsfs,
+    [JsonStringEnumMemberName(OldNames.StartClient)] StartClient,
+    [JsonStringEnumMemberName(OldNames.StartTracker)] StartTracker,
+    Jumpseat, MakePlan, SubmitFiling,
+    [JsonStringEnumMemberName(OldNames.TrackerRefresh)] TrackerRefresh,
+    LoadAtOrigin,
+    [JsonStringEnumMemberName(OldNames.TrackerStart)] TrackerStart,
+    Connect,
+    [JsonStringEnumMemberName(OldNames.TrackerComplete)] TrackerComplete,
+    Disconnect,
+}
 
 /// <summary>The asks that live on a completed flight until Done.</summary>
 public static class AskIds
 {
-    public static bool OnStand(AskId id) => id is AskId.CompletePegasus or AskId.Disconnect;
+    public static bool OnStand(AskId id) => id is AskId.TrackerComplete or AskId.Disconnect;
 
-    public static bool OnStand(string id) => id is "completePegasus" or "disconnect";
+    public static bool OnStand(string id) => id is OldNames.TrackerComplete or "disconnect";
 
-    /// <summary>The program a start ask is for; null for every other ask.</summary>
-    public static Setup.ToolId? Starts(AskId id) => id switch
+    /// <summary>The ask to start one program of a flight.</summary>
+    public static bool Starts(AskId id) => id is AskId.StartWeather or AskId.StartMsfs or AskId.StartClient or AskId.StartTracker;
+
+    /// <summary>Which of them is this program's, by what it is on a flight. Null for one that is none of it: it is asked for with the rest alone.</summary>
+    public static AskId? Start(KnownProgram? program) => program switch
     {
-        AskId.StartActiveSky => Setup.ToolId.ActiveSky,
-        AskId.StartMsfs => Setup.ToolId.Msfs2024,
-        AskId.StartVpilot => Setup.ToolId.VPilot,
-        AskId.StartPegasusApp => Setup.ToolId.Pegasus,
+        { Id: ProgramList.Sim } => AskId.StartMsfs,
+        { IsClient: true } => AskId.StartClient,
+        { Tracks: true } => AskId.StartTracker,
+        { GivesWeather: true } => AskId.StartWeather,
         _ => null,
     };
 
-    public static AskId Start(Setup.ToolId tool) => Enum.GetValues<AskId>().First(id => Starts(id) == tool);
+    /// <summary>The ask a step in the tracker's window answers; null for every other ask and every step on the way.</summary>
+    public static TrackerStep? TrackerAsk(AskId id) => id switch
+    {
+        AskId.TrackerRefresh => TrackerStep.Refresh, AskId.TrackerStart => TrackerStep.Start, AskId.TrackerComplete => TrackerStep.Complete, _ => null,
+    };
 
-    public static bool Pegasus(AskId id) => id is AskId.RefreshPegasus or AskId.StartPegasus or AskId.CompletePegasus;
+    /// <summary>The ask of one of those three steps.</summary>
+    public static AskId Of(TrackerStep step) => Enum.GetValues<AskId>().First(id => TrackerAsk(id) == step);
+
+    public static bool Tracker(AskId id) => TrackerAsk(id) is not null;
+
+    /// <summary>
+    /// The tool an ask is at, for its tile. An airline's flight is booked, planned and filed at the airline. A role the flight has not is
+    /// the pilot's.
+    /// </summary>
+    /// <param name="filing">What a network's filing page goes by.</param>
+    public static string? At(AskId id, Plugins.Contracts.FlightPlugins on, Plugins.Contracts.FlightPlugins pilots, Func<string?, string?> filing) => id switch
+    {
+        AskId.StartRest => Plugins.CataloguePage.Starting,
+        AskId.StartMsfs or AskId.LoadAtOrigin => ProgramList.Sim,
+        AskId.StartWeather => on.Weather ?? pilots.Weather,
+        AskId.StartClient or AskId.Connect or AskId.Disconnect => on.Client ?? pilots.Client,
+        AskId.StartTracker or AskId.TrackerRefresh or AskId.TrackerStart or AskId.TrackerComplete => on.Tracker ?? pilots.Tracker,
+        AskId.Jumpseat => on.Airline ?? pilots.Airline,
+        AskId.MakePlan => on.Airline ?? on.Planner ?? pilots.Planner,
+        AskId.SubmitFiling => on.Airline ?? filing(on.Network ?? pilots.Network),
+        _ => null,
+    };
+
+    /// <summary>The name an ask has on the page.</summary>
+    public static string Shown(AskId id) => OldNames.Of(id);
 
     /// <summary>An ask wayPoint no longer raises. Its row in an older file is kept as it is.</summary>
     public const string Retired = "importPlan";
@@ -64,18 +112,25 @@ public sealed partial class PlanFlow
         public DateTimeOffset RaisedAt;
         public DateTimeOffset? ClosedAt;
         public string? Fact;
-        /// <summary>Done was pressed while Pegasus's log showed no tracking: only the next one closes it.</summary>
+        /// <summary>Done was pressed while the tracker's log showed no tracking: only the next one closes it.</summary>
         public bool Doubted;
         public bool Open => !Done;
     }
 
     private readonly List<PlanEvent> _recorded = [];
     private readonly Dictionary<AskId, Ask> _asks = [];
-    private readonly IReadOnlyList<ToolId> _tools;
     private readonly string _staticId;
+    private readonly PluginPlans _planner;
     private readonly FlightPick? _pick;
     private readonly bool _airline;
-    private readonly string? _lastArrival;
+    private readonly WayPoint.Core.Booking.FlightAirline _site;
+    /// <summary>The flight's plan is found by its values: the planner keeps no tag, or the airline's plans carry none.</summary>
+    private readonly bool _byValues;
+    /// <summary>What the tag of this flight's plan begins with, where only one the airline made counts.</summary>
+    private readonly string? _planTag;
+    /// <summary>An airline flight, and nothing says how its plan is known: only the pilot can.</summary>
+    private readonly bool _unsure;
+    private string? _lastArrival;
     private readonly IReadOnlySet<string> _flown;
     private readonly IReadOnlyList<CancelledFlight> _cancelled;
     /// <summary>The request id of the picked plan, when it is an older one the pilot chose with "Use this plan".</summary>
@@ -85,29 +140,39 @@ public sealed partial class PlanFlow
     /// <summary>Not stored: a restored flow counts as opened.</summary>
     private bool _pageOpened;
     private bool _readable;
-    /// <summary>Pegasus signs that came before their ask was raised.</summary>
+    /// <summary>Signs of the tracker that came before their ask was raised.</summary>
     private bool _tracking, _sending, _onStand;
     private StartInfo _start;
+    private readonly FlightPlugins? _keeps;
     private PlanSummary? _picked;
     private PlanSummary? _latest;
-    /// <summary>The last answer of this run, with its text: "Use this plan" takes it without asking SimBrief again.</summary>
-    private SimBriefRead.Got? _got;
+    /// <summary>The last answer of this run, with its text: "Use this plan" takes it without asking the planner again.</summary>
+    private PlanAnswer.Got? _got;
     /// <summary>A press was answered, and the plan is still not there.</summary>
     private bool _asked;
+    /// <summary>What the last answer of a planner without tags held for this flight; null with one that keeps them.</summary>
+    private MatchedPlan? _matched;
     private string _read = "idle";
     private string? _message;
     private DateTimeOffset? _readAt;
-    /// <summary>The last SimBrief read of this run gave a plan. A plan taken up from the file is no reading.</summary>
+    /// <summary>The last read of this run gave a plan. A plan taken up from the file is no reading.</summary>
     private bool _readWorked;
-    private Any2GsxRead? _any2;
+    /// <summary>The program of this flow that loads by a plan of its own; null when it has none.</summary>
+    private readonly Filled<ILoadingStatus>? _loader;
+    private Answer<LoadingStatus>? _loaderSaid;
     private SimSample? _sample;
     private bool _flightLoaded;
-    private int? _boardingState, _refuelState, _boarded;
+    /// <summary>The ground handling of this flow; null when it has none.</summary>
+    private readonly Filled<IGroundHandling>? _ground;
+    /// <summary>What it said at the last sample; null when it did not, or is not in use now.</summary>
+    private HandlingStatus? _handled;
+    /// <summary>How often in a row it was asked and gave no answer. That many times nothing is made of it; then nothing is waited for.</summary>
+    private int _unanswered;
+    private const int WaitsFor = 2;
     private bool _boardingDone, _refuelDone;
-    /// <summary>The sim's fuel when GSX's refuel was first seen called or running, and now; GSX's cargo as last read.</summary>
+    /// <summary>The sim's fuel when the refuel was first seen called or running, and now.</summary>
     private double? _fuelAtRefuel, _fuelNow;
-    private int? _cargo;
-    /// <summary>A cargo percent of 1 to 100 was read while this boarding ran: the variable says something.</summary>
+    /// <summary>A cargo percent was read while this boarding ran: the program gives one.</summary>
     private bool _cargoSeen;
     /// <summary>Loading ended (boarding done and the aircraft moved on); the fuel as it was at that moment.</summary>
     private bool _loadingEnded, _brakeSeenSet;
@@ -121,31 +186,72 @@ public sealed partial class PlanFlow
     /// <summary>When the connect ask fell due: it is raised then, or never.</summary>
     private DateTimeOffset? _connectDue;
 
-    public PlanFlow(string flightId, StartInfo start, IReadOnlyList<ToolId> tools, FlightPick? pick = null,
-        string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null)
+    private readonly Filled<ICharts>? _charts;
+    /// <summary>The link of the plan picked, made once: the view is made with every look at the flight.</summary>
+    private (PlanSummary Plan, string? Link)? _chartsLink;
+
+    private string? ChartsOf(PlanSummary plan)
     {
+        if (_chartsLink is { } made && ReferenceEquals(made.Plan, plan)) return made.Link;
+        var link = ChartsLink.Of(plan, _charts, out var settled);
+        if (settled) _chartsLink = (plan, link);
+        return link;
+    }
+
+    public PlanFlow(string flightId, StartInfo start, IReadOnlyList<string> tools, FlightPick? pick = null,
+        string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null, PluginRegistry? plugins = null)
+    {
+        var on = plugins?.Scenarios.Of(start) ?? start.Plugins ?? FlightPlugins.None;
+        // The flight's plan is judged by what kind of flight it is. What the flight itself keeps of that is not changed by it.
+        _keeps = start.Plugins;
+        start = start with { Plugins = on };
+        string? InFlow(string? program) => program is not null && tools.Contains(program) ? program : null;
+        _ground = plugins?.Filler<IGroundHandling>(InFlow(on.Handling));
+        _loader = plugins?.Filler<ILoadingStatus>(InFlow(on.Loading));
+        _planner = PluginPlans.Of(plugins, on.Planner);
+        _charts = plugins?.Filler<ICharts>(on.Charts);
+        WithTracker = InFlow(on.Tracker) is not null;
+        // It keeps its name while it does not work.
+        _tracker = InFlow(on.Tracker) is { } tracker ? plugins?.Find(tracker) : null;
+        var network = NetworkClient.FlightNetwork.Of(plugins, on);
+        (_names, _filesOn) = (network.Names, network.Filing);
         _cancelled = cancelled ?? [];
-        (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
-        _staticId = SimBriefAddress.StaticId(flightId);
-        _online = Tools.Online(start.Scenario);
-        _airline = Tools.Airline(start.Scenario);
-        (_lastArrival, _flown) = (lastArrival, flown ?? new HashSet<string>());
-        if (_airline && lastArrival is not null && start.From != "" && lastArrival != start.From) _asks[AskId.Jumpseat] = new() { RaisedAt = start.At, Kind = "done" };
+        (FlightId, _start, _pick) = (flightId, start, pick);
+        _staticId = PlanTag.Of(flightId);
+        _online = on.Online;
+        _airline = on.Booked;
+        _site = _airline ? WayPoint.Core.Booking.FlightAirline.Of(plugins, on.Airline) : WayPoint.Core.Booking.FlightAirline.None;
+        _byValues = !_planner.Tags || _site.PlanByValues;
+        _planTag = _byValues ? null : _site.PlanTag;
+        _unsure = _airline && !_byValues && !_site.SaysOfPlans;
+        _flown = flown ?? new HashSet<string>();
+        ArrivedAt(lastArrival);
         _asks[AskId.MakePlan] = new() { RaisedAt = start.At };
         _asks[AskId.LoadAtOrigin] = new() { RaisedAt = start.At };
     }
 
-    private bool WithPegasus => _airline && _tools.Contains(ToolId.Pegasus);
+    /// <summary>Where the flight before ended, once that is known.</summary>
+    public void ArrivedAt(string? airport)
+    {
+        _lastArrival = airport;
+        if (_airline && airport is not null && _start.From != "" && airport != _start.From) _asks.TryAdd(AskId.Jumpseat, new() { RaisedAt = _start.At, Kind = "done" });
+    }
+
+    /// <summary>Whether a program of the flow is in use now: its tick may go during the flight, and then nothing is asked of it.</summary>
+    public Func<string, bool> InUse { get; init; } = _ => true;
+
+    private bool WithTracker { get; }
 
     public string FlightId { get; }
-    public StartInfo Start => _start;
+    /// <summary>As it is saved with the flight: with its plugins only where the flight keeps them itself.</summary>
+    public StartInfo Start => _start with { Plugins = _keeps };
     public PlanRecord? Record { get; private set; }
     public PlanSummary? Picked => _picked;
     public string StaticId => _staticId;
 
-    /// <summary>The id a read asks SimBrief for, once a plan may have been made with it; null to ask for the latest, which
+    /// <summary>The id a read asks the planner for, once a plan may have been made with it; null to ask for the latest, which
     /// is also how a plan chosen on Fly is found.</summary>
-    public string? ReadId => _pageOpened && !_airline ? _staticId : null;
+    public string? ReadId => _pageOpened && !_airline && _planner.Tags ? _staticId : null;
 
     /// <summary>Every plan this flight picked, the last one and those it replaced.</summary>
     public IReadOnlyList<string> PickedIds => _recorded.Where(e => e.Kind == EventKind.PlanPicked)
@@ -161,22 +267,34 @@ public sealed partial class PlanFlow
         catch (JsonException) { return null; }
     }
 
-    /// <summary>SimBrief's planning page was opened for this flight.</summary>
+    /// <summary>The planner's page was opened for this flight.</summary>
     public void PageOpened() => _pageOpened = true;
 
     /// <summary>The booking ask without a window of wayPoint's: the pilot books in their own browser.</summary>
     private bool BooksInBrowser => _airline && !BooksInWindow;
 
-    /// <summary>The latest plan there was made before Dispatch. It never counts by itself; the pilot may take it by name.</summary>
-    private PlanSummary? Offered => _picked is null && _got is { Plan: var plan } && plan.MadeAt <= _start.At
-        && TonightsPlan.Acceptable(plan, _start, _flown, _cancelled) ? plan : null;
+    /// <summary>The verdict on a plan. One that is the flight's already was judged in its time, or chosen.</summary>
+    /// <param name="accepted">The plan the pilot chooses now.</param>
+    private Verdict Judged(PlanSummary plan, string? accepted = null) => TonightsPlan.Judge(plan, _start, _staticId, _cancelled, accepted ?? Accepted, _planTag,
+        unsure: _unsure && plan.RequestId != _picked?.RequestId);
+
+    /// <summary>
+    /// The latest plan there was made before Dispatch, or nobody can tell whether it is the booking's. It never counts by itself; the
+    /// pilot may take it by name.
+    /// </summary>
+    private PlanSummary? Offered => _picked is null && _got is { Plan: var plan } && (_unsure || plan.MadeAt <= _start.At)
+        && TonightsPlan.Acceptable(plan, _start, _flown, _cancelled, _planTag) ? plan : null;
 
     public bool MakePlanSkipped => _asks[AskId.MakePlan] is { Done: true, Close: "skipped" };
     private bool Newer => _picked is not null && _latest is not null && _latest.RequestId != _picked.RequestId;
 
     public ReadContext ReadContext => new(HasPlan: true, MakePlanSkipped);
 
-    public bool Any2GsxUnread => _any2 is null;
+    public Filled<ILoadingStatus>? Loader => _loader is { } loader && InUse(loader.Plugin.Id) ? loader : null;
+    public bool LoaderUnread => _loaderSaid is null;
+
+    /// <summary>What it said last; null while it is silent or not in use.</summary>
+    private LoadingStatus? Loads => Loader is not null && _loaderSaid is { } said && said.Is(out var status) ? status : null;
 
     public void Checking() => (_read, _message) = ("checking", null);
 
@@ -192,7 +310,7 @@ public sealed partial class PlanFlow
         if (_read == "checking") (_read, _message, _asked) = ("failed", "The reading was cut off when your aircraft changed.", true);
     }
 
-    /// <summary>"Use this plan" on the older plan the last press found. SimBrief is not asked again.</summary>
+    /// <summary>"Use this plan" on the older plan the last press found. The planner is not asked again.</summary>
     public (CommandResult Result, PlanEffects Effects) UseOffered(string? shown, DateTimeOffset now)
     {
         if (Offered is not { } plan || plan.RequestId != shown || MakePlanSkipped) return (CommandResult.QuestionChanged, PlanEffects.None);
@@ -204,14 +322,14 @@ public sealed partial class PlanFlow
     {
         (_sample, _flightLoaded) = (null, false);
         _tracking = false;
-        (_boardingState, _refuelState, _boarded) = (null, null, null);
+        (_handled, _unanswered) = (null, 0);
         (_boardingDone, _refuelDone) = (false, false);
-        (_fuelAtRefuel, _fuelNow, _cargo, _cargoSeen) = (null, null, null, false);
+        (_fuelAtRefuel, _fuelNow, _cargoSeen) = (null, null, false);
         (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
     }
 
     /// <param name="chosen">The pilot took this older plan by name.</param>
-    public PlanEffects Read(SimBriefRead read, DateTimeOffset now, bool chosen = false)
+    public PlanEffects Read(PlanAnswer read, DateTimeOffset now, bool chosen = false)
     {
         List<PlanEvent> events = [];
         _readAt = now;
@@ -221,25 +339,37 @@ public sealed partial class PlanFlow
             _read = "idle";
             return PlanEffects.None;
         }
-        _readWorked = read is SimBriefRead.Got;
-        if (read is not SimBriefRead.Got got)
+        _readWorked = read is PlanAnswer.Got;
+        if (read is not PlanAnswer.Got got)
         {
-            (_read, _message) = ("failed", read.Problem);
+            (_read, _message) = ("failed", read.Problem(_planner.Planner));
             return PlanEffects.None;
         }
+        if (_byValues)
+        {
+            _matched = PlanMatch.Of(got, _start, _pick, chosen ? got.Plan.RequestId : Accepted,
+                p => !_flown.Contains(p.RequestId) && !TonightsPlan.OfCancelled(p, _airline, _cancelled));
+            // None is taken for the flight's, not even as one that differs.
+            if (_matched.Plan is not { } matched)
+            {
+                (_read, _message, _latest, _got) = ("idle", null, got.Plan, null);
+                return PlanEffects.None;
+            }
+            got = matched;
+        }
         (_read, _message, _latest, _got) = ("idle", null, got.Plan, got);
-        var take = chosen && _picked is null && TonightsPlan.Acceptable(got.Plan, _start, _flown, _cancelled);
-        var verdict = TonightsPlan.Judge(got.Plan, _start, _staticId, _cancelled, take ? got.Plan.RequestId : Accepted);
+        var take = chosen && _picked is null && TonightsPlan.Acceptable(got.Plan, _start, _flown, _cancelled, _planTag);
+        var verdict = Judged(got.Plan, take ? got.Plan.RequestId : null);
         // A plan with other airports is not tonight's yet: the corrected one takes its place.
         var corrected = _picked is not null && verdict is Verdict.Tonights
-            && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted) is Verdict.Differs;
-        // A plan taken by hand may be an earlier one: the plan vAMSYS makes after Start is tonight's.
+            && Judged(_picked) is Verdict.Differs;
+        // A plan taken by hand may be an earlier one: the plan the airline makes after Start is tonight's.
         var replaces = _airline && _picked is not null && _picked.RequestId == _accepted && got.Plan.RequestId != _picked.RequestId
             && got.Plan.MadeAt > _start.At && verdict is Verdict.Tonights;
         corrected |= replaces;
         if (corrected || (_picked is null && (verdict is Verdict.Tonights || verdict is Verdict.Differs)))
         {
-            var older = take && got.Plan.MadeAt <= _start.At;
+            var older = take && (_unsure || got.Plan.MadeAt <= _start.At);
             _accepted = older ? got.Plan.RequestId : null;
             var reload = corrected && _picked!.Origin.Icao != got.Plan.Origin.Icao;
             if (corrected) Reopen(reload);
@@ -260,35 +390,41 @@ public sealed partial class PlanFlow
         (_sample, _flightLoaded) = (sample, flightLoaded);
         if (sample is not null)
         {
-            _boardingState = sample.GsxBoardingState;
-            _refuelState = sample.GsxRefuelState;
-            _boarded = sample.GsxBoarded;
-            // Done is latched: boarding goes back to 1 at pushback.
-            _boardingDone |= sample.GsxBoardingState == 6;
-            _refuelDone |= sample.GsxRefuelState == 6;
+            var said = _ground is { } ground && InUse(ground.Plugin.Id) ? ground.Ask(g => g.Read(new OwnValues(ground.Plugin.Id, sample))) : null;
+            _handled = said is not null && said.Is(out var status) ? status : null;
+            _unanswered = said is { Known: false } ? _unanswered + 1 : 0;
+            // Done is latched: the program goes back to its start at pushback.
+            _boardingDone |= _handled?.Boarding == HandlingState.Done;
+            _refuelDone |= _handled?.Refuel == HandlingState.Done;
             // Fuel says what was loaded only measured against the fuel when the refuel began (or was first seen going).
             _fuelNow = sample.FuelKg;
-            // A refuel called off and called again begins again: the old start point says nothing about it.
-            if (!_refuelDone && sample.GsxRefuelState is not (4 or 5 or 6)) _fuelAtRefuel = null;
-            if (_fuelAtRefuel is null && !_refuelDone && sample.GsxRefuelState is 4 or 5) _fuelAtRefuel = sample.FuelKg;
+            // A refuel called off and called again begins again: the old start point says nothing about it. No answer calls nothing off.
+            var begun = _handled?.Refuel is HandlingState.Called or HandlingState.Running;
+            if (!_refuelDone && !begun && _unanswered == 0) _fuelAtRefuel = null;
+            if (!_refuelDone && begun) _fuelAtRefuel ??= sample.FuelKg;
             // Loading ends once boarding is done and the aircraft moves on: off the ground, an engine running or the
             // brake released after it was seen set. The fuel is then held as it was, never followed into the flight.
             _brakeSeenSet |= sample.ParkingBrakeSet == true;
             if (!_loadingEnded && _boardingDone
                 && (sample.OnGround == false || sample.EnginesRunning.Any(e => e == true) || (_brakeSeenSet && sample.ParkingBrakeSet != true)))
-                (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _refuelState == 5 ? "running" : ""));
-            // An absent variable reads 0, so only 1 to 100 while boarding runs is a percent.
-            _cargo = sample.GsxBoardingState == 5 && sample.GsxCargoPercent is >= 1 and <= 100 ? sample.GsxCargoPercent : null;
-            _cargoSeen |= _cargo is not null;
+                (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _handled?.Refuel == HandlingState.Running ? "running" : ""));
+            _cargoSeen |= _handled?.CargoPercent is not null;
         }
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
     }
 
-    public PlanEffects Any2Gsx(Any2GsxRead read, DateTimeOffset now)
+    /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
+    public void TicksTaken(IEnumerable<string> tools)
     {
-        _any2 = read;
+        if (_loader is { } loader && tools.Contains(loader.Plugin.Id)) _loaderSaid = null;
+    }
+
+    public PlanEffects LoaderSaid(Answer<LoadingStatus> said, DateTimeOffset now)
+    {
+        // One that came in after its tick was taken away says nothing.
+        _loaderSaid = Loader is null ? null : said;
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
@@ -307,9 +443,9 @@ public sealed partial class PlanFlow
     public (CommandResult Result, PlanEffects Effects) Done(AskId id, DateTimeOffset now)
     {
         if (!_asks.TryGetValue(id, out var ask)) return (CommandResult.NoAsk, PlanEffects.None);
-        if (ask.Done || !(ask.Kind == "done" || AskIds.Pegasus(id))) return (CommandResult.AskClosed, PlanEffects.None);
+        if (ask.Done || !(ask.Kind == "done" || AskIds.Tracker(id))) return (CommandResult.AskClosed, PlanEffects.None);
         // Tracking begun before wayPoint watched the log is not seen, so a second Done still closes it.
-        if (id == AskId.StartPegasus && _readable && !_tracking && !ask.Doubted)
+        if (id == AskId.TrackerStart && _readable && !_tracking && !ask.Doubted)
         {
             ask.Doubted = true;
             return (CommandResult.Ok, PlanEffects.None);
@@ -321,29 +457,29 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>
-    /// What Pegasus's log said since the last look. <paramref name="moved"/> is whether tonight's flight has moved: before that,
+    /// What the tracker's log said since the last look. <paramref name="moved"/> is whether tonight's flight has moved: before that,
     /// lines from the flight before may still be arriving.
     /// </summary>
-    public PlanEffects Pegasus(PegasusRead read, bool moved, DateTimeOffset now)
+    public PlanEffects Tracker(TrackerRead read, bool moved, DateTimeOffset now)
     {
-        if (!WithPegasus) return PlanEffects.None;
+        if (!WithTracker) return PlanEffects.None;
         _readable = read.Readable;
         foreach (var sign in read.Signs)
         {
             Count(sign, moved);
             switch (sign)
             {
-                case PegasusSign.TrackingStarted or PegasusSign.OnGround:
-                case PegasusSign.Flying when moved:
+                case TrackerSign.TrackingStarted or TrackerSign.OnGround:
+                case TrackerSign.Flying when moved:
                     _tracking = true;
                     // Tracking again before the stand: a report seen earlier was the flight before's. On stand it stays,
                     // so a report and the next flight's line in one read still close the ask.
                     if (!_onStand) _sending = false;
                     break;
-                case PegasusSign.ReportSending when moved:
+                case TrackerSign.ReportSending when moved:
                     _sending = true;
                     break;
-                case PegasusSign.Completed or PegasusSign.ReportSending:
+                case TrackerSign.Completed or TrackerSign.ReportSending:
                     // Lines of the flight before, or the log's own end of a flight: no longer tracking.
                     _tracking = false;
                     break;
@@ -354,10 +490,10 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
-    /// <summary>Tonight's flight has reached its stand: the report is the one thing left to do in Pegasus.</summary>
+    /// <summary>Tonight's flight has reached its stand: the report is the one thing left to do in the tracker.</summary>
     public PlanEffects OnStand(DateTimeOffset now)
     {
-        if (!WithPegasus) return PlanEffects.None;
+        if (!WithTracker) return PlanEffects.None;
         _onStand = true;
         List<PlanEvent> events = [];
         Advance(now, events);
@@ -374,12 +510,12 @@ public sealed partial class PlanFlow
         if (connected is { } there) (_connected, _callsign) = (there, there ? callsign : null);
         List<PlanEvent> events = [];
         // While wayPoint's own disconnect counts or waits, the plugin's word decides.
-        if (connected == false && IsOpen(AskId.Disconnect) && VPilot?.HoldsDisconnect != true) Close(events, AskId.Disconnect, "seen", "Off VATSIM", now);
+        if (connected == false && IsOpen(AskId.Disconnect) && Client?.HoldsDisconnect != true) Close(events, AskId.Disconnect, "seen", _names.OffFact, now);
         Advance(now, events);
         return new(events);
     }
 
-    /// <summary>The VATSIM ID changed: what the old one gave is forgotten, and asks it closed are open again when asked to.</summary>
+    /// <summary>The pilot's id on the network changed: what the old one gave is forgotten, and asks it closed are open again when asked to.</summary>
     public PlanEffects ForgetNetwork(bool reopen, DateTimeOffset now)
     {
         List<PlanEvent> events = [];
@@ -428,14 +564,13 @@ public sealed partial class PlanFlow
 
     /// <summary>
     /// Loading is done as far as it can be followed: the aircraft is at the origin, or the load ask closed. When
-    /// Any2GSX holds tonight's plan, GSX also has nothing left; with the plan not seen there is nothing to wait for.
+    /// the loading program holds tonight's plan, the ground handling also has nothing left; with the plan not seen there is nothing to wait for.
     /// </summary>
     private bool Loaded()
     {
         if (!(StateOf(AskId.LoadAtOrigin) is not (null or "open") || (Standing && FromOriginNm <= AtOriginNm))) return false;
-        var holds = _tools.Contains(ToolId.Gsx) && _tools.Contains(ToolId.Any2Gsx)
-            && _any2 is Any2GsxRead.Answer a && a.OfpId.ToString(CultureInfo.InvariantCulture) == _picked?.RequestId;
-        return !holds || Loading() is { } loading
+        var holds = _ground is not null && Loads?.PlanId is { } held && held == _picked?.RequestId;
+        return !holds || _unanswered is not (> 0 and <= WaitsFor) && Loading() is { } loading
             && new[] { loading.Boarding.State, loading.Refuel.State }.All(x => x is not ("notYet" or "called" or "running"));
     }
 
@@ -445,7 +580,7 @@ public sealed partial class PlanFlow
         if (!_asks.ContainsKey(AskId.SubmitFiling)) _asks[AskId.SubmitFiling] = new() { RaisedAt = now };
         if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > _picked!.MadeAt)
             Close(events, AskId.SubmitFiling, "seen",
-                $"Filed on VATSIM{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
+                $"Filed on {_names.Network}{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
         if (!IsOpen(AskId.SubmitFiling) && _connectDue is null && Loaded())
         {
             _connectDue = now;
@@ -470,16 +605,16 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>Takes up what the file kept, after a restart.</summary>
+    /// <param name="kept">What the record holds; null when it is no plan.</param>
     /// <param name="connectUnraised">The file shows the connect ask was never raised: the pilot was on the network, or the filing had closed and the ask had not come up. It stays unraised.</param>
-    public void Restore(PlanRecord? record, IReadOnlyList<EventRow> events, bool connectUnraised = false)
+    public void Restore(PlanRecord? record, PlanSummary? kept, IReadOnlyList<EventRow> events, bool connectUnraised = false)
     {
         // Whether the page was opened before the restart is not stored, so the plan is asked for by id.
         _pageOpened = true;
-        if (record is not null && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok)
-            (Record, _picked, _latest) = (record, ok.Plan, ok.Plan);
+        if (record is not null && kept is not null) (Record, _picked, _latest) = (record, kept, kept);
         foreach (var row in events)
         {
-            if (row.Kind is not (EventKind.AskSeen or EventKind.AskDone or EventKind.AskSkipped or EventKind.PlanPicked or EventKind.AirportsChanged or EventKind.NetworkForgotten or EventKind.PlanPressed or EventKind.BookingStep or EventKind.PegasusPressed))
+            if (row.Kind is not (EventKind.AskSeen or EventKind.AskDone or EventKind.AskSkipped or EventKind.PlanPicked or EventKind.AirportsChanged or EventKind.NetworkForgotten or EventKind.PlanPressed or EventKind.BookingStep or EventKind.TrackerPressed))
                 continue;
             var at = row.At;
             AskId? id = null;
@@ -491,7 +626,7 @@ public sealed partial class PlanFlow
                 using var doc = JsonDocument.Parse(row.Detail ?? "{}");
                 var root = doc.RootElement;
                 if (root.TryGetProperty("at", out var time) && time.TryGetDateTimeOffset(out var t)) at = t;
-                if (root.TryGetProperty("ask", out var ask) && Enum.TryParse<AskId>(ask.GetString(), true, out var parsed)) id = parsed;
+                if (root.TryGetProperty("ask", out var ask)) id = OldNames.Read<AskId>(ask.GetString());
                 if (root.TryGetProperty("fact", out var f)) fact = f.GetString();
                 corrected = root.TryGetProperty("corrected", out var c) && c.ValueKind == JsonValueKind.True;
                 reload = root.TryGetProperty("reload", out var r) && r.ValueKind == JsonValueKind.True;
@@ -502,7 +637,7 @@ public sealed partial class PlanFlow
             catch (Exception e) when (e is JsonException or InvalidOperationException) { }
             _recorded.Add(new(at, row.Kind, row.Detail ?? "{}"));
             Pressed |= row.Kind == EventKind.PlanPressed;
-            if (row.Kind == EventKind.PegasusPressed) RestorePress(row.Detail);
+            if (row.Kind == EventKind.TrackerPressed) RestorePress(row.Detail);
             if (corrected) Reopen(reload);
             if (row.Kind == EventKind.PlanPicked) _accepted = chosen ? requestId : null;
             if (row.Kind == EventKind.NetworkForgotten)
@@ -549,7 +684,7 @@ public sealed partial class PlanFlow
         var ask = _asks[id];
         (ask.Done, ask.Close, ask.ClosedAt, ask.Fact) = (true, how, now, fact);
         var kind = how == "skipped" ? EventKind.AskSkipped : how == "done" ? EventKind.AskDone : EventKind.AskSeen;
-        Add(events, now, kind, new { ask = JsonNamingPolicy.CamelCase.ConvertName(id.ToString()), fact, at = now });
+        Add(events, now, kind, new { ask = AskIds.Shown(id), fact, at = now });
         // Without a plan to come there is nothing to load for.
         if (id == AskId.MakePlan && how == "skipped") WithoutPlan();
     }
@@ -561,9 +696,9 @@ public sealed partial class PlanFlow
         _asks.Remove(AskId.LoadAtOrigin);
         _asks.Remove(AskId.Connect);
         _asks.Remove(AskId.Jumpseat);
-        _asks.Remove(AskId.RefreshPegasus);
-        _asks.Remove(AskId.StartPegasus);
-        _asks.Remove(AskId.CompletePegasus);
+        _asks.Remove(AskId.TrackerRefresh);
+        _asks.Remove(AskId.TrackerStart);
+        _asks.Remove(AskId.TrackerComplete);
     }
 
     private double? FromOriginNm => _picked?.Origin is { Lat: { } lat, Lon: { } lon } && _sample is { Latitude: { } y, Longitude: { } x }
@@ -574,7 +709,7 @@ public sealed partial class PlanFlow
     private void Advance(DateTimeOffset now, List<PlanEvent> events)
     {
         if (MakePlanSkipped || _picked is null) return;
-        if (_asks[AskId.MakePlan].Open && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted) is Verdict.Tonights)
+        if (_asks[AskId.MakePlan].Open && Judged(_picked) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
                 $"Plan made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
 
@@ -589,41 +724,41 @@ public sealed partial class PlanFlow
         if (_airline) AdvanceAirline(now, events);
     }
 
-    /// <summary>The jumpseat closes with the booking; the Pegasus asks follow it.</summary>
+    /// <summary>The jumpseat closes with the booking; the tracker's asks follow it.</summary>
     private void AdvanceAirline(DateTimeOffset now, List<PlanEvent> events)
     {
         var booked = StateOf(AskId.MakePlan) == "seen";
         if (booked && IsOpen(AskId.Jumpseat)) Close(events, AskId.Jumpseat, "seen", $"Your flight from {_start.From} is booked.", now);
-        if (!WithPegasus || !booked) return;
-        if (!_asks.ContainsKey(AskId.RefreshPegasus)) _asks[AskId.RefreshPegasus] = new() { RaisedAt = now, Kind = "done" };
+        if (!WithTracker || !booked) return;
+        if (!_asks.ContainsKey(AskId.TrackerRefresh)) _asks[AskId.TrackerRefresh] = new() { RaisedAt = now, Kind = "done" };
         // Tracking says the booking shows: closed here, whichever loop read the line.
-        if (_trackedLines > 0 && Handling is { On: true } && IsOpen(AskId.RefreshPegasus))
-            Close(events, AskId.RefreshPegasus, "seen", "Your booking shows in Pegasus", now);
-        if (!_asks.ContainsKey(AskId.StartPegasus) && StateOf(AskId.LoadAtOrigin) is not (null or "open"))
-            _asks[AskId.StartPegasus] = new() { RaisedAt = now };
-        if (_asks.TryGetValue(AskId.StartPegasus, out var start) && start.Open)
+        if (_trackedLines > 0 && Handling is { On: true } && IsOpen(AskId.TrackerRefresh))
+            Close(events, AskId.TrackerRefresh, "seen", $"Your booking shows in {TheTracker}", now);
+        if (!_asks.ContainsKey(AskId.TrackerStart) && StateOf(AskId.LoadAtOrigin) is not (null or "open"))
+            _asks[AskId.TrackerStart] = new() { RaisedAt = now };
+        if (_asks.TryGetValue(AskId.TrackerStart, out var start) && start.Open)
         {
             start.Kind = _readable ? "seen" : "done";
-            if (_tracking) Close(events, AskId.StartPegasus, "seen", "Tracking started in Pegasus", now);
+            if (_tracking) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
         }
-        if (_onStand && StateOf(AskId.StartPegasus) is not (null or "skipped") && !_asks.ContainsKey(AskId.CompletePegasus))
-            _asks[AskId.CompletePegasus] = new() { RaisedAt = now };
-        if (_asks.TryGetValue(AskId.CompletePegasus, out var complete) && complete.Open)
+        if (_onStand && StateOf(AskId.TrackerStart) is not (null or "skipped") && !_asks.ContainsKey(AskId.TrackerComplete))
+            _asks[AskId.TrackerComplete] = new() { RaisedAt = now };
+        if (_asks.TryGetValue(AskId.TrackerComplete, out var complete) && complete.Open)
         {
             complete.Kind = _readable ? "seen" : "done";
             // wayPoint's own Submit waits for its proof, which the line alone is not.
-            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.CompletePegasus, "seen", "Pegasus started sending your report", now);
+            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.TrackerComplete, "seen", $"{TrackerName} started sending your report", now);
         }
     }
 
     public PlanView? Plan => _picked is null || Record is null ? null : new(
         _picked.RequestId, _picked.MadeAt, Record.PickedAt, _picked.Origin.Icao, _picked.Destination.Icao,
-        _picked.Origin is { Lat: not null, Lon: not null }, _picked.Alternate, _picked.Callsign, _picked.AircraftIcao,
+        _picked.Origin is { Lat: not null, Lon: not null }, _picked.Alternate is { Length: > 0 } alternate ? alternate : null, _picked.Callsign, _picked.AircraftIcao,
         _picked.Registration, _picked.InitialAltitudeFt, _picked.Fuel.RampKg, _picked.Fuel.TakeoffKg, _picked.Fuel.LandingKg,
-        _picked.PaxCount, _picked.Units.Equals("lbs", StringComparison.OrdinalIgnoreCase), PlanTimes.From(_picked),
+        _picked.PaxCount, _picked.InPounds, PlanTimes.From(_picked),
         Fixes(_picked))
     {
-        Charts = ChartsLink.Of(_picked), Ofp = _picked.Ofp, OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
+        Charts = ChartsOf(_picked), Ofp = _picked.Ofp, OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
     };
 
     public static IReadOnlyList<PlanFixView> Fixes(PlanSummary p) =>
@@ -631,7 +766,7 @@ public sealed partial class PlanFlow
 
     public PlanReadView ReadView => new(_read, _message, _readAt, _latest is null ? null : new(
         _latest.RequestId, _latest.MadeAt, _latest.Origin.Icao, _latest.Destination.Icao,
-        TonightsPlan.Judge(_latest, _start, _staticId, _cancelled, Accepted).Word))
+        _matched is { Plan: null } ? new Verdict.NotTonights(default).Word : Judged(_latest).Word))
     {
         Status = Status,
     };
@@ -642,17 +777,18 @@ public sealed partial class PlanFlow
         get
         {
             if (_picked is null || IsOpen(AskId.MakePlan) || MakePlanSkipped) return null;
-            if (Newer && TonightsPlan.Judge(_latest!, _start, _staticId, _cancelled, Accepted) is not Verdict.Tonights)
-                return new("otherFlight", "SimBrief's latest plan is another flight");
-            var held = _tools.Contains(ToolId.Any2Gsx) && _any2 is Any2GsxRead.Answer a && a.OfpId != 0
-                ? a.OfpId.ToString(CultureInfo.InvariantCulture) : null;
-            if (held is not null && held != _picked.RequestId) return new("any2GsxOther", "Any2GSX holds another plan");
-            if (Newer) return new("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
-            return held is not null || _readWorked ? new("current", "Plan is current") : new("cantTell", "Plan not read again yet");
+            if (_matched is { Plan: null, Equal: false }) return new("otherFlight", $"No plan in {_planner.Planner} fits this flight now");
+            if (_matched is null && Newer && Judged(_latest!) is not (Verdict.Tonights or Verdict.Unsure))
+                return new("otherFlight", $"{_planner.Planner}'s latest plan is another flight");
+            var held = Loads?.PlanId;
+            if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
+            if (_matched is { Equal: true }) return new("cantTell", $"Can't tell: two plans in {_planner.Planner} fit this flight");
+            if (Newer) return new("cantTell", $"Can't tell: {_planner.Planner} has a newer plan{(_unsure ? "" : " for this flight")}");
+            return held is not null || _readWorked ? new("current", !_byValues ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Plan not read again yet");
         }
     }
 
-    /// <param name="offBlocks">Off blocks: an open "Start the flight in Pegasus" takes the bar, in amber.</param>
+    /// <param name="offBlocks">Off blocks: an open ask to start the flight in the tracker takes the bar, in amber.</param>
     /// <summary>
     /// The current ask is the first open one on stand. Failing that, the amber one once off blocks. Failing that, the first
     /// open ask in order.
@@ -663,28 +799,28 @@ public sealed partial class PlanFlow
         AskId? current = (CountingAsk is { } counting && IsOpen(counting) ? counting : (AskId?)null)
             ?? Enum.GetValues<AskId>().Where(id => AskIds.OnStand(id) && IsOpen(id)).Select(id => (AskId?)id).FirstOrDefault()
             ?? (BookingSpeaks ? (AskId?)AskId.MakePlan : null)
-            ?? (offBlocks && IsOpen(AskId.StartPegasus) ? (AskId?)AskId.StartPegasus : null)
+            ?? (offBlocks && IsOpen(AskId.TrackerStart) ? (AskId?)AskId.TrackerStart : null)
             ?? Enum.GetValues<AskId>().Where(IsOpen).Select(id => (AskId?)id).FirstOrDefault();
         List<AskView> views = [];
         foreach (var id in Enum.GetValues<AskId>())
         {
             if (!_asks.TryGetValue(id, out var ask)) continue;
             var state = ask.Done ? ask.Close : id == current ? "current" : "waiting";
-            var amber = id == AskId.StartPegasus && ask.Open && offBlocks;
+            var amber = id == AskId.TrackerStart && ask.Open && offBlocks;
             var (title, line) = Words(id, amber);
-            if (Handling is { On: true } handled && AskIds.Pegasus(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
-            if (id == AskId.StartPegasus && ask is { Open: true, Doubted: true } && _readable
-                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = DoubtedLine;
+            if (Handling is { On: true } handled && AskIds.Tracker(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
+            if (id == AskId.TrackerStart && ask is { Open: true, Doubted: true } && _readable
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or tap Done again to close this.";
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = FilingLine(ask.Open, line);
-            AskView view = new(JsonNamingPolicy.CamelCase.ConvertName(id.ToString()), state, ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
+            AskView view = new(AskIds.Shown(id), state, ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
             {
-                CanDone = ask.Kind == "done" || AskIds.Pegasus(id), Amber = amber,
+                CanDone = ask.Kind == "done" || AskIds.Tracker(id), Amber = amber,
                 Window = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingWindowState : MakingWindowState
-                    : id == AskId.SubmitFiling ? FilingWindowState : PegasusWorks(id) ? "working" : null,
+                    : id == AskId.SubmitFiling ? FilingWindowState : TrackerWorks(id) ? "working" : null,
                 Open = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingOpenWords : MakingOpenWords
                     : id == AskId.SubmitFiling ? FilingOpenWords
-                    : Handling is { On: true } shown && AskIds.Pegasus(id) && shown.Of(id) is { Hidden: true } ? "Open Pegasus" : null,
+                    : Handling is { On: true } shown && AskIds.Tracker(id) && shown.Of(id) is { Hidden: true } ? $"Open {TheTracker}" : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,
                 CanRetry = ask.Open && (id == AskId.MakePlan && _airline && MayRetry || id == AskId.SubmitFiling && FilingLimited),
                 MayBeFiled = id == AskId.SubmitFiling && ask.Open && MayBeFiled,
@@ -695,12 +831,12 @@ public sealed partial class PlanFlow
                 Stalled = id == AskId.MakePlan && ask.Open && NotThere,
                 Offers = id == AskId.MakePlan && ask.Open && Offered is { } plan ? new(plan.RequestId, plan.Origin.Icao, plan.Destination.Icao, plan.MadeAt) : null,
             };
-            views.Add(VPilotAsk(id, view));
+            views.Add(ClientAsk(id, view));
         }
         return views;
     }
 
-    /// <summary>The pilot pressed, SimBrief was read, and the new plan was not there.</summary>
+    /// <summary>The pilot pressed, the planner was read, and the new plan was not there.</summary>
     private bool NotThere => _asked && _picked is null && _read != "checking";
 
     /// <summary>What the last press found instead of the new plan, and that the press may be made again.</summary>
@@ -708,14 +844,19 @@ public sealed partial class PlanFlow
     {
         var again = _airline ? "Press I've booked it again in a moment." : "Press I've generated it again once it is made.";
         if (_read == "failed") return ("wayPoint couldn't read the plan", $"{_message} {again}");
+        if (_matched is { Plan: null }) return _matched.Equal
+            ? ("wayPoint can't tell which plan is yours", $"Two plans in {_planner.Planner} fit this flight equally well. Keep only the one you fly there. {again}")
+            : ("The new plan isn't there yet", $"No plan in {_planner.Planner} fits this flight's route, aircraft and time. {again}");
         return _latest is null ? ("The new plan isn't there yet", again)
-            : TonightsPlan.Judge(_latest, _start, _staticId, _cancelled, Accepted) switch
+            : Judged(_latest) switch
             {
-                Verdict.NoAirlineTag => ("The new plan isn't there yet", $"SimBrief's latest plan was not made by vAMSYS. {again}"),
-                Verdict.Cancelled => ("The new plan isn't there yet", $"SimBrief's latest plan belongs to a flight you cancelled. {again}"),
+                Verdict.NoAirlineTag => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan was not made by {_site.Name}. {again}"),
+                Verdict.Unsure => ("wayPoint can't tell which plan is yours", $"wayPoint doesn't know how this airline marks its plans, so it can't tell whether {_planner.Planner}'s latest plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, is your booking's. "
+                    + (Offered is null ? "It does not fit this flight. " + again : "If it is, press Use this plan.")),
+                Verdict.Cancelled => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan belongs to a flight you cancelled. {again}"),
                 _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more",
-                    "Open SimBrief and generate a new one, then press I've generated it."),
-                _ => ("The new plan isn't there yet", $"SimBrief's latest was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you pressed Dispatch. {again}"),
+                    $"Open {_planner.Planner} and generate a new one, then press I've generated it."),
+                _ => ("The new plan isn't there yet", $"{_planner.Planner}'s latest was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you pressed Dispatch. {again}"),
             };
     }
 
@@ -725,21 +866,26 @@ public sealed partial class PlanFlow
         return id switch
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
-            AskId.MakePlan when _read == "checking" && !BooksInWindow && Making is null => ("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."),
-            AskId.MakePlan when NotThere && !BooksInWindow && Making is null => NotThereWords(),
-            AskId.MakePlan when BooksInBrowser => ("Book your flight in vAMSYS",
-                $"Pick your flight in your browser, set network {(_online ? "VATSIM" : "Offline")} and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan."),
-            AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in vAMSYS",
-                $"Network {(_online ? "VATSIM" : "Offline")}, SimBrief on, set the departure time, then Create Booking."),
-            AskId.MakePlan => ("Generate the plan", "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
-            AskId.SubmitFiling => ("Submit the filing", _airline ? FileAtAirline : FileAtVatsim),
-            AskId.RefreshPegasus => ("Refresh Pegasus, your booking is ready", "In Pegasus press refresh, so your booking shows."),
-            AskId.StartPegasus => ("Start the flight in Pegasus", amber
-                ? "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."
-                : "In Pegasus press Next, then Start Flight."),
-            AskId.CompletePegasus => ("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit. wayPoint never files it for you."),
-            AskId.Connect => ("Connect to VATSIM in vPilot", "Paste the callsign and the type in vPilot, then press Connect."),
-            AskId.Disconnect => ("Disconnect from VATSIM", "You are parked and still connected: disconnect in vPilot."),
+            AskId.MakePlan when _read == "checking" && !BooksInWindow && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when NotThere && !BooksInWindow && NoPlanWindow => NotThereWords(),
+            // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
+            AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
+                $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. Come back and press I've booked it: wayPoint then reads the plan."),
+            AskId.MakePlan when BooksInBrowser => ($"Book your flight in {_site.Name}",
+                $"Pick your flight in your browser, set network {NetworkWord} and {_planner.Planner} on, then press {BookButton}. Come back and press I've booked it: wayPoint then reads the plan."),
+            AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in {_site.Name}",
+                $"Network {NetworkWord}, {_planner.Planner} on, set the departure time, then {BookButton}."),
+            // It takes no flight from wayPoint: no page was filled in.
+            AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
+            AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
+            AskId.SubmitFiling => ("Submit the filing", FileYourself),
+            AskId.TrackerRefresh => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
+            AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
+                ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
+                : $"In {TheTracker} press Next, then Start Flight."),
+            AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
+            AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
+            AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",
                 $"In the World Map pick {origin}, a gate and the {_picked?.AircraftIcao ?? "aircraft"}, then Fly."),
             _ => throw new ArgumentOutOfRangeException(nameof(id)),
@@ -751,7 +897,7 @@ public sealed partial class PlanFlow
     {
         CheckView tonights = _picked is null
             ? _latest is null ? new("tonights", "waiting", "no plan yet") : new("tonights", "waiting", "not tonight's")
-            : TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted) is Verdict.Differs d
+            : Judged(_picked) is Verdict.Differs d
                 ? new("tonights", "differs", string.Join(", ", new[]
                 {
                     d.From is null ? null : $"plan from {d.From}, you typed {_start.From}",
@@ -792,46 +938,46 @@ public sealed partial class PlanFlow
 
     public LoadingView? Loading()
     {
-        var (gsx, any2) = (_tools.Contains(ToolId.Gsx), _tools.Contains(ToolId.Any2Gsx));
-        if (!gsx && !any2) return null;
-        LoadItemView Item(int? state, bool done, string running, string finished)
+        var ground = _ground?.Plugin.Name;
+        if (ground is null && _loader is null) return null;
+        LoadItemView Item(HandlingState? state, bool done, string running, string finished)
         {
-            if (!gsx) return new("absent", "");
-            if (done) return new("done", $"{finished} in GSX");
+            if (ground is null) return new("absent", "");
+            if (done) return new("done", $"{finished} in {ground}");
             return state switch
             {
-                1 => new("notYet", "Not yet"),
-                2 => new("unavailable", "Not available in GSX"),
-                3 => new("unavailable", "Bypassed in GSX"),
-                4 => new("called", "Called in GSX"),
-                5 => new("running", $"{running} in GSX"),
-                _ => new("cantTell", "GSX state not known"),
+                HandlingState.NotCalled => new("notYet", "Not yet"),
+                HandlingState.NotAvailable => new("unavailable", $"Not available in {ground}"),
+                HandlingState.Bypassed => new("unavailable", $"Bypassed in {ground}"),
+                HandlingState.Called => new("called", $"Called in {ground}"),
+                HandlingState.Running => new("running", $"{running} in {ground}"),
+                _ => new("cantTell", $"{ground} state not known"),
             };
         }
-        var boarding = Item(_boardingState, _boardingDone, "Boarding", "Boarding done");
-        var refuel = Item(_refuelState, _refuelDone, "Refuelling", "Refuel done");
+        var boarding = Item(_handled?.Boarding, _boardingDone, "Boarding", "Boarding done");
+        var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuel done");
         return new(boarding, refuel,
-            gsx && (_boarded > 0 || boarding.State is "called" or "running" or "done") ? _boarded : null,
+            _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running" or "done") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
-            any2 ? _any2 is Any2GsxRead.Answer a ? new(true, a.Phase) : new(false, null) : null,
-            !gsx ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));
+            _loader is null ? null : Loads is { } loads ? new(true, loads.Phase) : new(false, null),
+            ground is null ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));
     }
 
     /// <summary>The fuel that rises by at least this much in a refuel is taken as the aircraft's own (a placeholder).</summary>
     public const double FuelRiseProvesKg = 50;
 
     /// <summary>
-    /// The sim's fuel as loaded, only while GSX's refuel runs or is done and the fuel rose by
+    /// The sim's fuel as loaded, only while the refuel runs or is done and the fuel rose by
     /// <see cref="FuelRiseProvesKg"/> since it began: at the stand the sim's figure alone is not proven the aircraft's own.
     /// </summary>
     private double? FuelNow(string refuel) =>
         refuel is "running" or "done" && _fuelNow is { } now && _fuelAtRefuel is { } began && now - began >= FuelRiseProvesKg
             ? now : null;
 
-    /// <summary>GSX's cargo percent while boarding runs; when boarding is done, all of it, if the percent was ever read.</summary>
+    /// <summary>The cargo percent while boarding runs; when boarding is done, all of it, if the percent was ever read.</summary>
     private int? Cargo(string boarding) => boarding switch
     {
-        "running" => _cargo,
+        "running" => _handled?.CargoPercent,
         "done" => _cargoSeen ? 100 : null,
         _ => null,
     };

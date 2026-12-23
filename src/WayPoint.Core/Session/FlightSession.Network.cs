@@ -7,7 +7,8 @@ using WayPoint.Core.Sim;
 namespace WayPoint.Core.Session;
 
 /// <summary>A network read that may be made now, and whose it is.</summary>
-public sealed record NetworkTicket(string FlightId, int Generation, VatsimId Id, bool WantsFilings);
+/// <param name="Network">The flight's network: the id is for it alone.</param>
+public sealed record NetworkTicket(string FlightId, int Generation, string Network, MemberId Id, bool WantsFilings);
 
 public sealed partial class FlightSession
 {
@@ -15,6 +16,9 @@ public sealed partial class FlightSession
 
     /// <summary>The network of the flight held; another flight never sees it.</summary>
     private NetworkFlow? Network => _network is { } n && n.FlightId == _flight?.Id ? n : null;
+
+    /// <summary>The pilot's id on the network of the flight held.</summary>
+    private MemberId? Member => Its(On.Network).Member;
 
     public INetworkConnector Connector { get; set; } = new AskConnector();
 
@@ -26,26 +30,26 @@ public sealed partial class FlightSession
     /// </summary>
     public NetworkTicket? NetworkRequest() =>
         _flight is { Status: FlightStatus.Open or FlightStatus.Completed } flight && flight.Id != _doneId && !ReportOnly
-        && Network is { } network && Plan is { } plan && Settings.Vatsim is { } id
+        && Network is { } network && Plan is { } plan && Member is { } id && On.Network is { } on
         && (flight.Status != FlightStatus.Completed || network.BoundTo(id))
-            ? new(flight.Id, _generation, id,
+            ? new(flight.Id, _generation, on, id,
                 network.CheckPending || (plan.StateOf(AskId.SubmitFiling) == "open" && (!Moved(flight) || AwaitsProof(flight))))
             : null;
 
     public void ApplyNetwork(NetworkTicket ticket, NetworkAnswer answer, DateTimeOffset now)
     {
         if (NetworkRequest() is not { } current || current.FlightId != ticket.FlightId || current.Generation != ticket.Generation
-            || current.Id != ticket.Id)
+            || current.Network != ticket.Network || current.Id != ticket.Id)
         {
-            _log?.Invoke("A VATSIM answer for an earlier state of the flight was dropped.");
+            _log?.Invoke($"An answer from {OnNetwork.Names.Network} for an earlier state of the flight was dropped.");
             return;
         }
         var (network, plan) = (Network!, Plan!);
         BindNetwork(ticket.Id, now);
-        if (FlownOnVatsim is { } flown) TakeUp(flown);
+        if (FlownOnNetwork is { } flown) TakeUp(flown);
         network.Apply(answer, ticket.Id, plan.Picked, now);
         // A feed that did not answer says nothing about who is connected.
-        bool? connected = answer.Feed is VatsimRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;
+        bool? connected = answer.Feed is NetworkRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;
         Apply(plan.Network(network.Filed, connected, network.NetworkCallsign, now), now);
         if (connected == true) TakeFrozenCallsign(network, plan, now);
         if (connected is { } online) FeedSeen(online, network.FeedAt!.Value, now);
@@ -70,12 +74,12 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
-    /// The saved VATSIM ID may have changed, or been removed: <see cref="NetworkFlow.Bind"/> decides what that does to
+    /// The saved ID may have changed, or been removed: <see cref="NetworkFlow.Bind"/> decides what that does to
     /// what the flight held (interrupted ones too), so the stored rows always belong to the saved ID.
     /// </summary>
-    public void BindNetwork(DateTimeOffset now) => BindNetwork(Settings.Vatsim, now);
+    public void BindNetwork(DateTimeOffset now) => BindNetwork(Member, now);
 
-    private void BindNetwork(VatsimId? id, DateTimeOffset now)
+    private void BindNetwork(MemberId? id, DateTimeOffset now)
     {
         if (_flight is not { } flight || Network is not { } network || Plan is not { } plan) return;
         // Another member's filing and connection are not this pilot's: asks they closed are asked again.
@@ -89,24 +93,27 @@ public sealed partial class FlightSession
         Apply(plan.Parked(network.ParkedSince, network.OnlineNow(now), now), now);
     }
 
+    /// <summary>The pilot files this flight on its booking at the airline, else on the network's own page.</summary>
+    private bool FiledOnBooking => On.Booked && Site.SendsPlans;
+
     /// <summary>The filing page of the plan, while the ask for it is open.</summary>
     public (CommandResult Result, Uri? Address) OpenFiling(string id)
     {
         if (_flight?.Id != id) return (CommandResult.NoFlight, null);
         if (Plan?.StateOf(AskId.SubmitFiling) is not { } state) return (CommandResult.NoAsk, null);
         if (state != "open" || _flight.Status != FlightStatus.Open) return (CommandResult.AskClosed, null);
-        if (Tools.Airline(Plan.Start.Scenario))
-            return Settings.Airline is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
-        return FilingAddress.Parse(Plan.Picked?.FilingLink) is { } address
+        if (FiledOnBooking)
+            return AirlineAt is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
+        return OnNetwork.Filing?.AddressOf(Plan.Picked) is { } address
             ? (CommandResult.Ok, address) : (CommandResult.NoFilingLink, null);
     }
 
-    /// <summary>The pilot's own flight on VATSIM Radar, checked again at the press by the rule that shows the button.</summary>
+    /// <summary>The pilot's own flight on the network's map, checked again at the press by the rule that shows the button.</summary>
     public (CommandResult Result, Uri? Address) Track(string id, DateTimeOffset now)
     {
         if (_flight is not { } flight || flight.Id != id) return (CommandResult.NoFlight, null);
-        return Plan is { } plan && NetworkViewOf(flight, plan, now) is { CanTrack: true } && Settings.Vatsim is { } cid
-            ? (CommandResult.Ok, VatsimRadar.For(cid)) : (CommandResult.NotOnline, null);
+        return Plan is { } plan && NetworkViewOf(flight, plan, now) is { CanTrack: true } && Member is { } member && OnNetwork.MapLink(member) is { } link
+            ? (CommandResult.Ok, link) : (CommandResult.NotOnline, null);
     }
 
     /// <summary>"Check again": the read runs when the pace allows.</summary>
@@ -169,9 +176,10 @@ public sealed partial class FlightSession
             Connector.Offer(plan.Picked), now);
         if (view is null) return null;
         // "Online" alone is not enough: the data stays when the ID is removed, or another is saved after the flight.
-        if (view.State == "online" && Settings.Vatsim is { } id && Network!.ConnectionOf(id)) view = view with { CanTrack = true };
-        view = view with { Filing = view.Filing with { Copy = FilingCopy(flight.Id, plan) } };
-        // On an airline flight the filing page is the airline's site, so it opens whenever one is saved.
-        return Tools.Airline(plan.Start.Scenario) ? view with { Filing = view.Filing with { CanOpen = Settings.Airline is not null } } : view;
+        if (view.State == "online" && Member is { } id && Network!.ConnectionOf(id) && OnNetwork.HasMap) view = view with { CanTrack = true };
+        view = view with { Filing = view.Filing with { CanOpen = OnNetwork.Filing?.AddressOf(plan.Picked) is not null, Copy = FilingCopy(flight.Id, plan) } };
+        if (!On.Booked) return view;
+        // Where the booking has the button the filing page is the airline's site, so it opens whenever one is saved.
+        return view with { Filing = FiledOnBooking ? view.Filing with { CanOpen = AirlineAt is not null } : view.Filing with { OnBooking = false } };
     }
 }

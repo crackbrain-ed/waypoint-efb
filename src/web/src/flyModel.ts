@@ -4,7 +4,7 @@ import { AIRLINE_CHANGED, readingWords } from './reading.ts';
 import type { AirlineChoice, AirlineIdentity, AirlinesWhy, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
 import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
-import { isAirline, isOnline, hasPlan, shortDate, simComing, type ScenarioId } from './viewModel.ts';
+import { isAirline, isOnline, hasPlan, nameOf, networkOf, shortDate, simComing, type ScenarioId } from './viewModel.ts';
 import { fold } from './airlineRows.ts';
 import { doneWords, heldWords, missingWords, runHalted, runShort, runShown } from './startRun.ts';
 
@@ -89,6 +89,7 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
       case 'signedOut': return says('vAMSYS asks you to sign in, so wayPoint did not switch. Nothing was pressed.', true);
       case 'chooseInWindow': return says('vAMSYS asks which airline. Choose it in the window.', true);
       case 'noAnswer': return says('vAMSYS did not answer, so wayPoint did not switch. Nothing was pressed.');
+      case 'notPressed': return says('wayPoint could not make the press in vAMSYS. Nothing was pressed.', true);
     }
   }
   if (identity?.changed) return says(AIRLINE_CHANGED);
@@ -249,11 +250,11 @@ const names: Record<ChainId, string> = { book: 'Book', plan: 'Plan', file: 'File
 export function chainFor(scenario: ScenarioId, startTools: string, planMade = false, inBrowser = false): ChainStep[] {
   const airline = isAirline(scenario);
   const steps: [ChainId, string][] = [
-    ...(airline ? [['book', 'vAMSYS'] as [ChainId, string]] : []),
-    ...(hasPlan(scenario) ? [['plan', airline ? 'with the booking' : planMade ? 'The plan already made' : inBrowser ? 'SimBrief, in your browser' : 'SimBrief'] as [ChainId, string]] : []),
-    ...(isOnline(scenario) ? [['file', 'VATSIM'] as [ChainId, string]] : []),
+    ...(airline ? [['book', nameOf('airline')] as [ChainId, string]] : []),
+    ...(hasPlan(scenario) ? [['plan', airline ? 'with the booking' : planMade ? 'The plan already made' : inBrowser ? `${nameOf('planner')}, in your browser` : nameOf('planner')] as [ChainId, string]] : []),
+    ...(isOnline(scenario) ? [['file', networkOf(scenario)] as [ChainId, string]] : []),
     ['start', startTools],
-    ...(isOnline(scenario) ? [['connect', 'vPilot'] as [ChainId, string]] : []),
+    ...(isOnline(scenario) ? [['connect', nameOf('client')] as [ChainId, string]] : []),
     ...(hasPlan(scenario) ? [] : [['record', 'wayPoint'] as [ChainId, string]]),
   ];
   return steps.map(([id, tool]) => ({ id, name: names[id], tool, state: 'waiting' }));

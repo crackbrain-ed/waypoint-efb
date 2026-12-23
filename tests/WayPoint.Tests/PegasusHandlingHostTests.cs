@@ -2,21 +2,27 @@ using System.Net;
 using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Closing;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using static WayPoint.Tests.PegasusHandlingHostTests;
+using static WayPoint.Tests.PegasusTakenBackHostTests;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
 /// <summary>The scripted window, noting every look and press; a press can be held before it is made.</summary>
-internal sealed class NotingWindow(IPegasusWindow inner) : IPegasusWindow
+internal sealed class NotingWindow(ITrackerWindow inner) : ITrackerWindow
 {
+    public Func<string, bool> Allowed { get => inner.Allowed; set => inner.Allowed = value; }
     public int Looks;
     /// <summary>The attempts to press Complete Flight or Submit.</summary>
-    public List<PegasusControl> Attempts { get; } = [];
+    public List<TrackerStep> Attempts { get; } = [];
     /// <summary>The presses of Continue, Refresh, Next and Start Flight that were made.</summary>
-    public List<PegasusControl> Prepared { get; } = [];
+    public List<TrackerStep> Prepared { get; } = [];
     public TaskCompletionSource PressBegan { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public TaskCompletionSource? Gate { get; set; }
     /// <summary>Completes when the token handed to the press is cancelled (the take-back).</summary>
@@ -34,22 +40,22 @@ internal sealed class NotingWindow(IPegasusWindow inner) : IPegasusWindow
     /// <summary>Holds a look after it began, before it reads the window.</summary>
     public TaskCompletionSource? LookGate { get; set; }
     public TaskCompletionSource LookBegan { get; private set; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public PegasusLook? LastLook { get; private set; }
+    public TrackerLook? LastLook { get; private set; }
     /// <summary>Holds the next look again.</summary>
     public void HoldNextLook() { LookBegan = new(TaskCreationOptions.RunContinuationsAsynchronously); LookGate = new(); }
     /// <summary>Holds a press of Continue, Refresh, Next or Start Flight before it is made.</summary>
     public TaskCompletionSource? PrepareGate { get; set; }
     public TaskCompletionSource PrepareBegan { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     /// <summary>The expected flight each look and press was given.</summary>
-    public List<PegasusFlight?> Flights { get; } = [];
+    public List<TrackedFlight?> Flights { get; } = [];
 
-    public async Task<PegasusLook> LookAsync(string? executable, PegasusFlight? flight, CancellationToken ct)
+    public async Task<TrackerLook> LookAsync(FlightRoles? chosen, TrackedFlight? flight, CancellationToken ct)
     {
         lock (Flights) Flights.Add(flight);
         Interlocked.Increment(ref Looks);
         if (Throws) throw new InvalidOperationException("no window");
         if (Hangs) await new TaskCompletionSource().Task;
-        var seen = await inner.LookAsync(executable, flight, ct);
+        var seen = await inner.LookAsync(chosen, flight, ct);
         LastLook = seen;
         if (LookGate is { } held)
         {
@@ -60,10 +66,10 @@ internal sealed class NotingWindow(IPegasusWindow inner) : IPegasusWindow
     }
 
     public async Task<PressAnswer> PressAsync(
-        PegasusControl control, PegasusLook seen, string? executable, PegasusFlight? flight, Func<bool> may, CancellationToken ct)
+        TrackerStep step, TrackerLook seen, FlightRoles? chosen, TrackedFlight? flight, Func<bool> goesOut, CancellationToken ct)
     {
         lock (Flights) Flights.Add(flight);
-        if (control is not (PegasusControl.CompleteFlight or PegasusControl.Submit))
+        if (step is not (TrackerStep.Complete or TrackerStep.Submit))
         {
             // The Prepare presses are noted apart, so the on-stand tests below see only their own.
             if (PrepareGate is { } held)
@@ -71,18 +77,18 @@ internal sealed class NotingWindow(IPegasusWindow inner) : IPegasusWindow
                 PrepareBegan.TrySetResult();
                 await held.Task;
             }
-            var prepared = await inner.PressAsync(control, seen, executable, flight, may, ct);
-            lock (Prepared) Prepared.Add(control);
+            var prepared = await inner.PressAsync(step, seen, chosen, flight, goesOut, ct);
+            lock (Prepared) Prepared.Add(step);
             return prepared;
         }
-        lock (Attempts) Attempts.Add(control);
+        lock (Attempts) Attempts.Add(step);
         ct.Register(() => PressCancelled.TrySetResult());
         Pressing();
         PressBegan.TrySetResult();
         if (PressThrows) throw new InvalidOperationException("no window");
         if (PressHangs) await new TaskCompletionSource().Task;
         if (Gate is { } gate) await gate.Task;
-        var answer = await inner.PressAsync(control, seen, executable, flight, may, ct);
+        var answer = await inner.PressAsync(step, seen, chosen, flight, goesOut, ct);
         lock (Results) Results.Add(answer.Result);
         Made.TrySetResult();
         if (Answering is { } answering) await answering.Task;
@@ -91,19 +97,26 @@ internal sealed class NotingWindow(IPegasusWindow inner) : IPegasusWindow
 }
 
 /// <summary>A log whose read can be held, so that something else happens in the middle of a turn.</summary>
-internal sealed class GatedLog(IPegasusLog inner) : IPegasusLog
+internal sealed class GatedLog(IProgramLog inner) : IProgramLog
 {
     public ManualResetEventSlim? Gate { get; set; }
     public ManualResetEventSlim Reading { get; } = new();
+    /// <summary>A line more at the next read.</summary>
+    public string? Adds { get; set; }
 
-    public PegasusRead Read(string watch)
+    public bool? Back(Func<string, bool> found, CancellationToken ct) => inner.Back(found, ct);
+
+    public LogLines Since(string watch)
     {
         if (Gate is { } gate)
         {
             Reading.Set();
             gate.Wait(TimeSpan.FromSeconds(30));
         }
-        return inner.Read(watch);
+        var read = inner.Since(watch);
+        if (Adds is not { } line) return read;
+        Adds = null;
+        return read with { Lines = read.Lines.Add(line) };
     }
 }
 
@@ -111,7 +124,7 @@ internal sealed class GatedLog(IPegasusLog inner) : IPegasusLog
 internal sealed class HandledRun : IAsyncDisposable
 {
     public PumpedSource Source { get; } = VamsysRunTests.AtTheStart();
-    public PegasusScript Script { get; }
+    public ScriptedTracker Script { get; }
     public NotingWindow Window { get; }
     public GatedLog Log { get; private set; } = null!;
     public FixedProgramWatch Watch { get; } = new();
@@ -122,21 +135,27 @@ internal sealed class HandledRun : IAsyncDisposable
     private System.Threading.Channels.Channel<WayPoint.Core.Session.Snapshot>? _page;
     private Task _turn = Task.CompletedTask;
 
-    private HandledRun(string script)
+    /// <summary>Read once: the script asks for the start at every look, and a run repeats the last sample every second.</summary>
+    private static readonly DateTimeOffset ExampleStart = Example().StartUtc;
+    private static readonly WayPoint.Core.Sim.SimSampled LastSample = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
+
+    /// <param name="window">What stands over the script's window; without it the script itself.</param>
+    private HandledRun(string script, Func<ScriptedTracker, ITrackerWindow>? window)
     {
         var path = Path.Combine(Path.GetDirectoryName(ExamplePath)!, "pegasus", script + ".jsonl");
-        Script = new(path, () => Source.Hand.GetUtcNow() - Example().StartUtc, PegasusNames.Shipped, Source.Hand);
-        Window = new(Script);
+        Script = new(path, () => Source.Hand.GetUtcNow() - ExampleStart, Source.Hand);
+        Window = new(window?.Invoke(Script) ?? Script);
         Log = new(Script);
     }
 
     public static async Task<HandledRun> Start(
         string script = "handled", bool on = true, bool submit = true, bool page = true, ClosingParts? closing = null,
-        Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null)
+        Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null, PluginRegistry? plugins = null,
+        Func<ScriptedTracker, ITrackerWindow>? window = null)
     {
-        var run = new HandledRun(script);
-        run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch,
-            handling: new(run.Window, new FixedProgramDetector().Executable, PegasusNames.Shipped, run.Source.Hand));
+        var run = new HandledRun(script, window);
+        run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch, plugins: plugins,
+            handling: new(run.Window, run.Source.Hand));
         await VamsysRunTests.SetUp(run.Host);
         if (on) await run.Host.Setup("pegasus", new { on = true });
         if (on && submit) await run.Host.Setup("pegasus/submit", new { on = true });
@@ -147,19 +166,28 @@ internal sealed class HandledRun : IAsyncDisposable
     public void CloseThePage() => Host.Unpage(_page!);
     public void OpenAPage() => _page = Host.Page();
 
+    /// <summary>Completes when a press is held elsewhere than in the window: from then on no turn is begun.</summary>
+    public Task? HeldBy { get; set; }
+
     /// <summary>One handling turn; a turn that sits in a held press is left to finish by itself.</summary>
     public async Task Turn()
     {
         if (Window.Gate is { } && Window.PressBegan.Task.IsCompleted) return;
         if (Window.PrepareGate is { } && Window.PrepareBegan.Task.IsCompleted) return;
         if (Window.LookGate is { } && Window.LookBegan.Task.IsCompleted) return;
+        if (HeldBy is { IsCompleted: true }) return;
         _turn = Host.PollPegasus();
+        if (HeldBy is { } held)
+        {
+            await Task.WhenAny(_turn, held);
+            if (held.IsCompleted) return;
+        }
         if (Window.LookGate is { }) { await Task.WhenAny(_turn, Window.LookBegan.Task); return; }
         if (Window.PrepareGate is { }) { await Task.WhenAny(_turn, Window.PrepareBegan.Task); return; }
         await Task.WhenAny(_turn, Window.PressBegan.Task.ContinueWith(_ => { }, TaskScheduler.Default).ContinueWith(
             async _ => { if (Window.Gate is null) await _turn; }, TaskScheduler.Default).Unwrap());
         var latest = Host.Latest;
-        Countdowns.Add((latest.Pegasus is { Step: "complete" or "submit" }, latest.Closing?.State == "countdown"));
+        Countdowns.Add((latest.Tracker is { Step: "complete" or "submit" }, latest.Closing?.State == "countdown"));
         foreach (var ask in latest.Flight?.Asks ?? [])
             if (ask.Id.EndsWith("Pegasus", StringComparison.Ordinal) && !Lines.Contains(ask.Line)) Lines.Add(ask.Line);
     }
@@ -167,10 +195,10 @@ internal sealed class HandledRun : IAsyncDisposable
     public Task Finish() => _turn;
 
     /// <summary>The presses of Complete Flight and Submit; the Prepare presses are in <see cref="NotingWindow.Prepared"/>.</summary>
-    public IReadOnlyList<PegasusControl> Pressed => Script.Presses.Where(c => c is PegasusControl.CompleteFlight or PegasusControl.Submit).ToList();
+    public IReadOnlyList<TrackerStep> Pressed => Script.Presses.Where(c => c is TrackerStep.Complete or TrackerStep.Submit).ToList();
 
     /// <summary>A countdown for Complete Flight or Submit shows.</summary>
-    public bool StandCountdown => Host.Latest.Pegasus is { Step: "complete" or "submit" };
+    public bool StandCountdown => Host.Latest.Tracker is { Step: "complete" or "submit" };
 
     /// <summary>Flies until the test says so, given the seconds of the replay so far.</summary>
     public Task<VamsysRunTests.Flown> FlyTo(Func<bool> stop, out Func<double> seconds)
@@ -190,8 +218,7 @@ internal sealed class HandledRun : IAsyncDisposable
         {
             Source.Hand.Advance(TimeSpan.FromSeconds(1));
             var sink = await Source.Sink;
-            var sample = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
-            sink.TryWrite(sample with { At = Source.Hand.GetUtcNow() });
+            sink.TryWrite(LastSample with { At = Source.Hand.GetUtcNow() });
             await Host.Command((_, _) => true);
             await Host.PollLocal();
             await Turn();
@@ -202,8 +229,7 @@ internal sealed class HandledRun : IAsyncDisposable
     public async Task Sample(Func<WayPoint.Core.Sim.SimSample, WayPoint.Core.Sim.SimSample> change)
     {
         Source.Hand.Advance(TimeSpan.FromSeconds(1));
-        var last = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
-        (await Source.Sink).TryWrite(last with { At = Source.Hand.GetUtcNow(), Sample = change(last.Sample) });
+        (await Source.Sink).TryWrite(LastSample with { At = Source.Hand.GetUtcNow(), Sample = change(LastSample.Sample) });
         var until = DateTime.UtcNow.AddSeconds(30);
         // The sample has to be in before anything else is asked of the worker.
         while (!((await Host.State()).GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
@@ -216,9 +242,9 @@ internal sealed class HandledRun : IAsyncDisposable
     }
 
     /// <summary>Lines of the log, as the other loop would bring them.</summary>
-    public Task Arrive(params PegasusSign[] signs) => Host.Command((s, now) =>
+    public Task Arrive(params TrackerSign[] signs) => Host.Command((s, now) =>
     {
-        s.PegasusArrived(s.PegasusWatch()!, new(true, signs), now);
+        s.TrackerArrived(s.TrackerWatch()!, new(true, signs), now);
         return true;
     });
 
@@ -232,15 +258,19 @@ internal sealed class HandledRun : IAsyncDisposable
     public ValueTask DisposeAsync() => Host.DisposeAsync();
 }
 
+/// <summary>
+/// Handling Pegasus through the whole program. Every test flies a flight, and the tests of a class run one after another, so they
+/// are in four classes: what is pressed and asked here, then a press taken back, one never made twice, and the window's pages.
+/// </summary>
 public sealed class PegasusHandlingHostTests
 {
     /// <summary>The four Prepare presses take rounds 1 to 4, so Complete Flight is the fifth countdown and Submit the sixth.</summary>
-    private const int CompleteRound = 5, SubmitRound = 6;
+    internal const int CompleteRound = 5, SubmitRound = 6;
 
-    private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
-    private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
-    private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
-    private const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
+    internal const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
+    internal const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
+    internal const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
+    internal const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
 
     [Fact]
     public async Task Off_makes_no_window_call_and_on_makes_them()
@@ -254,7 +284,7 @@ public sealed class PegasusHandlingHostTests
         await using var on = await HandledRun.Start();
         await on.Fly(() => on.Pressed.Count == 2);
         Assert.True(on.Window.Looks > 0);
-        Assert.Equal([PegasusControl.CompleteFlight, PegasusControl.Submit], on.Pressed);
+        Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], on.Pressed);
     }
 
     [Fact]
@@ -303,16 +333,16 @@ public sealed class PegasusHandlingHostTests
         Assert.Contains(run.Host.Log, l => l == "Pressing complete in Pegasus.");
         Assert.Contains(run.Host.Log, l => l == "Pressing submit in Pegasus.");
         Assert.DoesNotContain(run.Host.Log, l => l.Contains("No bookings", StringComparison.Ordinal) || l.Contains("No Flight", StringComparison.Ordinal));
-        Assert.True(await run.Host.Command((s, _) => s.PegasusReportProven));
+        Assert.True(await run.Host.Command((s, _) => s.TrackerReportProven));
 
         // It outlives Done: the pilot may tap it before closing MSFS.
         await run.Host.Ok($"/api/flights/{flown.Id}/done");
-        Assert.True(await run.Host.Command((s, _) => s.PegasusReportProven));
+        Assert.True(await run.Host.Command((s, _) => s.TrackerReportProven));
         await ClosingHostTests.Gone(run.Host, tools);
         await ClosingHostTests.Countdown(run.Host, tools, 5);
         await run.Turn();
         await ClosingHostTests.Countdown(run.Host, tools, 25);
-        Assert.Contains(tools.Closer.Asked, a => a.Tool == ToolId.Pegasus);
+        Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
         // One countdown at a time, in every state seen, the closing one among them.
         Assert.Contains(run.Countdowns, c => c.Closing);
         Assert.Contains(run.Countdowns, c => c.Pegasus);
@@ -355,7 +385,7 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start(submit: false);
         await run.Fly(() => run.Pressed.Count == 1);
         await run.Run(30);
-        Assert.Equal([PegasusControl.CompleteFlight], run.Pressed);
+        Assert.Equal([TrackerStep.Complete], run.Pressed);
         var ask = await run.Ask("completePegasus");
         Assert.Equal(("Complete the flight in Pegasus", "wayPoint needs you: press Submit in Pegasus."),
             (ask.GetProperty("title").GetString(), ask.GetProperty("line").GetString()));
@@ -392,10 +422,10 @@ public sealed class PegasusHandlingHostTests
         run.Host.Lock.LockAll();
         await run.Run(30);
         Assert.Empty(run.Window.Attempts);
-        Assert.Null(run.Host.Latest.Pegasus);
+        Assert.Null(run.Host.Latest.Tracker);
         Assert.Equal(WayPoint.Core.Lock.PinResult.Ok, (await run.Host.Lock.UnlockAsync("2580")).Result);
         await run.Run(2);
-        Assert.InRange(run.Host.Latest.Pegasus!.SecondsLeft, 8, 10);
+        Assert.InRange(run.Host.Latest.Tracker!.SecondsLeft, 8, 10);
     }
 
     [Fact]
@@ -431,16 +461,20 @@ public sealed class PegasusHandlingHostTests
         for (var i = 0; i < 500; i++)
         {
             // The tools are asked side by side, so another one may come first.
-            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ToolId.Pegasus)) break;
+            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ProgramId.Pegasus)) break;
             await Task.Delay(10);
         }
-        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ToolId.Pegasus);
+        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
         run.Window.Gate.SetResult();
         await run.Finish();
         Assert.Empty(run.Pressed);
         tools.Closer.Held.SetResult();
     }
+}
 
+/// <summary>A press taken back or left to the pilot at the last moment.</summary>
+public sealed class PegasusTakenBackHostTests
+{
     [Theory]
     [InlineData("leave")]
     [InlineData("off")]
@@ -452,7 +486,8 @@ public sealed class PegasusHandlingHostTests
     [InlineData("silent")]
     public async Task Taken_back_between_record_and_press_presses_nothing(string how)
     {
-        await using var run = await HandledRun.Start();
+        // The press is written down before it is made: with the file as the program opens it.
+        await using var run = await HandledRun.Start(store: f => FlightStore.Open(f.Db));
         run.Window.Gate = new();
         var recorded = 0L;
         run.Window.Pressing = () =>
@@ -491,7 +526,7 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal([PressResult.NotPressed], run.Window.Results);
     }
 
-    private static async Task ReadPlan(HandledRun run)
+    internal static async Task ReadPlan(HandledRun run)
     {
         await run.Host.Until(Calls.ReadIdle);
         var id = (await run.Flight()).GetProperty("id").GetString();
@@ -529,7 +564,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal(line, (await run.Ask("completePegasus")).GetProperty("line").GetString());
         Assert.Equal(press, run.Pressed.Count);
     }
+}
 
+/// <summary>No press is made twice, after a restart neither, and the proof of one flight is never another's.</summary>
+public sealed class PegasusOnePressHostTests
+{
     [Theory]
     [InlineData("poll", true)]
     [InlineData("turn", true)]
@@ -554,14 +593,14 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Theory]
-    [InlineData(PegasusSign.TrackingStarted)]
-    [InlineData(PegasusSign.ReportSending)]
-    public async Task A_later_line_or_the_setting_off_takes_the_proof_from_closing(PegasusSign later)
+    [InlineData(TrackerSign.TrackingStarted)]
+    [InlineData(TrackerSign.ReportSending)]
+    public async Task A_later_line_or_the_setting_off_takes_the_proof_from_closing(TrackerSign later)
     {
         await using var run = await HandledRun.Start();
         await run.Fly(() => run.Pressed.Count == 2);
         await run.Run(15);
-        Task<bool> Proven() => run.Host.Command((s, _) => s.PegasusReportProven);
+        Task<bool> Proven() => run.Host.Command((s, _) => s.TrackerReportProven);
         Assert.True(await Proven());
         await run.Host.Setup("pegasus", new { on = false });
         Assert.False(await Proven());
@@ -577,9 +616,9 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start(submit: false);
         await run.Fly(() => run.Pressed.Count == 1);
         await run.Run(15);
-        await run.Arrive(PegasusSign.ReportSending);
+        await run.Arrive(TrackerSign.ReportSending);
         await run.Run(5);
-        Assert.False(await run.Host.Command((s, _) => s.PegasusReportProven));
+        Assert.False(await run.Host.Command((s, _) => s.TrackerReportProven));
     }
 
     [Fact]
@@ -588,16 +627,16 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start();
         var flown = await run.Fly(() => run.Pressed.Count == 2);
         await run.Run(15);
-        var proven = await run.Host.Command((s, _) => s.PegasusLogNow()!);
+        var proven = await run.Host.Command((s, _) => s.TrackerLogNow()!);
         await run.Host.Ok($"/api/flights/{flown.Id}/done");
         await run.Host.Ok("/api/flights", VamsysRunTests.Booking());
         await ReadPlan(run);
         // The same counts as at the proof: only the flight differs.
-        await run.Arrive([.. Enumerable.Repeat(PegasusSign.TrackingStarted, proven.Tracked),
-            .. Enumerable.Repeat(PegasusSign.ReportSending, proven.Sent)]);
-        var log = await run.Host.Command((s, _) => s.PegasusLogNow()!);
+        await run.Arrive([.. Enumerable.Repeat(TrackerSign.TrackingStarted, proven.Tracked),
+            .. Enumerable.Repeat(TrackerSign.ReportSending, proven.Sent)]);
+        var log = await run.Host.Command((s, _) => s.TrackerLogNow()!);
         Assert.Equal((proven.Tracked, proven.Sent), (log.Tracked, log.Sent));
-        Assert.False(await run.Host.Command((s, _) => s.PegasusReportProven));
+        Assert.False(await run.Host.Command((s, _) => s.TrackerReportProven));
     }
 
     [Theory]
@@ -629,7 +668,7 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start(folder: folder);
         await run.Run(40);
         Assert.Empty(run.Window.Attempts);
-        Assert.False(await run.Host.Command((s, _) => s.PegasusReportProven));
+        Assert.False(await run.Host.Command((s, _) => s.TrackerReportProven));
     }
 
     /// <summary>A close under way when the turn began is over by the time it looks: that turn does not count.</summary>
@@ -647,7 +686,7 @@ public sealed class PegasusHandlingHostTests
         for (var i = 0; i < 500; i++)
         {
             // The tools are asked side by side, so another one may come first.
-            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ToolId.Pegasus)) break;
+            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ProgramId.Pegasus)) break;
             await Task.Delay(10);
         }
         run.Log.Gate = new();
@@ -667,7 +706,7 @@ public sealed class PegasusHandlingHostTests
     {
         SessionRestartTests.Breakable? store = null;
         FlightStore? inner = null;
-        await using var run = await HandledRun.Start(store: f => store = new(inner = FlightStore.Open(f.Db)));
+        await using var run = await HandledRun.Start(store: f => store = new(inner = QuickStore.Open(f.Db)));
         await run.Fly(() => run.StandCountdown);
         store!.SaveFails = true;
         await run.Run(15);
@@ -697,7 +736,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Contains(run.Countdowns, c => c.Closing);
         Assert.DoesNotContain(run.Countdowns, c => c.Pegasus && c.Closing);
     }
+}
 
+/// <summary>What the window shows or fails to show, page by page.</summary>
+public sealed class PegasusPagesHostTests
+{
     [Fact]
     public async Task A_window_that_throws_cant_be_read()
     {
@@ -718,7 +761,7 @@ public sealed class PegasusHandlingHostTests
         await run.Fly(() => run.Lines.Contains(MayBeCompleted));
         Assert.Contains(MayBeCompleted, run.Lines);
         Assert.Contains("Pegasus: no summary after Complete Flight", run.Host.Log);
-        Assert.Equal([PegasusControl.CompleteFlight], run.Window.Attempts);
+        Assert.Equal([TrackerStep.Complete], run.Window.Attempts);
         Assert.Contains(run.Host.Log, l => l == "Pressing in Pegasus failed: InvalidOperationException");
     }
 
@@ -748,7 +791,7 @@ public sealed class PegasusHandlingHostTests
             var field = plan.GetType().GetField("_picked", Any)!;
             var picked = (WayPoint.Core.Plans.PlanSummary)field.GetValue(plan)!;
             field.SetValue(plan, picked with { Callsign = picked.Callsign == "XEXZ" ? "XEXY" : "XEXZ" });
-            return s.PegasusFlight()?.Callsign;
+            return s.TrackedFlight()?.Callsign;
         });
         Assert.StartsWith("XEX", callsign);
     }
@@ -788,6 +831,46 @@ public sealed class PegasusHandlingHostTests
         Assert.Empty(run.Script.Presses);
     }
 
+    /// <summary>
+    /// The plan the press was matched against can't be read any more: whose flight it is, is not known. The program reads a kept
+    /// plan only when it takes a flight up, so that is done here by hand, with a planner that does not answer.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_press_decided_before_the_kept_plan_became_unreadable_is_taken_back(bool atTheStand)
+    {
+        const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        await using var run = await HandledRun.Start();
+        if (atTheStand) run.Window.Gate = new();
+        else run.Window.PrepareGate = new();
+        await run.Fly(() => (atTheStand ? run.Window.PressBegan : run.Window.PrepareBegan).Task.IsCompleted);
+        var before = run.Script.Presses.Count;
+        await run.Host.Command((s, _) =>
+        {
+            object Of(object from, string field) => from.GetType().GetField(field, Own)!.GetValue(from)!;
+            var plans = Of(s, "_keptPlans");
+            ((System.Collections.IList)Of(plans, "_held")).Clear();
+            // Kept by planner: this flight's own failed just now.
+            var planners = (WayPoint.Core.Plans.PluginPlans)Assert.Single(plans.GetType().GetFields(Own), f => f.FieldType == typeof(WayPoint.Core.Plans.PluginPlans)).GetValue(plans)!;
+            var planner = Registries.Ways.Of(((StoredFlight)Of(s, "_flight")).Start).Planner;
+            ((Dictionary<WayPoint.Core.Plans.PluginPlans, long>)Of(plans, "_failedAt"))[planners.By(planner)] = run.Source.Hand.GetTimestamp();
+            Assert.True(((WayPoint.Core.Plans.KeptPlans)plans).RestingFor(planner));
+            Assert.NotNull(s.TrackedFlight());
+            s.GetType().GetMethod("RestorePlan", Own)!.Invoke(s, [Of(s, "_flight")]);
+            Assert.Null(s.TrackedFlight());
+            return true;
+        });
+        (atTheStand ? run.Window.Gate : run.Window.PrepareGate)!.SetResult();
+        await run.Finish().WaitAsync(TimeSpan.FromSeconds(10));
+        for (var i = 0; i < 30; i++)
+        {
+            run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
+            await run.Turn();
+        }
+        Assert.Equal(before, run.Script.Presses.Count);
+    }
+
     [Fact]
     public async Task A_window_that_never_answers_does_not_hold_the_session_or_the_exit()
     {
@@ -812,7 +895,7 @@ public sealed class PegasusHandlingHostTests
     {
         await using var run = await HandledRun.Start(script);
         await run.FlyTo(() => run.Window.Prepared.Count == 4, out var seconds);
-        Assert.Equal([PegasusControl.Continue, PegasusControl.Refresh, PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
+        Assert.Equal([TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Window.Prepared);
         // Before the replay's Pushback line.
         Assert.True(seconds() < 150, $"the presses came at {seconds()} s");
         Assert.Contains(run.Host.Log, l => l == "Pressing next in Pegasus.");
@@ -827,8 +910,8 @@ public sealed class PegasusHandlingHostTests
     public async Task A_pilot_who_pressed_continue_and_refresh_himself_is_followed()
     {
         await using var run = await HandledRun.Start("pilot-first");
-        await run.Fly(() => run.Window.Prepared.Contains(PegasusControl.Start));
-        Assert.Equal([PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
+        await run.Fly(() => run.Window.Prepared.Contains(TrackerStep.Start));
+        Assert.Equal([TrackerStep.Next, TrackerStep.Start], run.Window.Prepared);
     }
 
     [Fact]
@@ -857,9 +940,9 @@ public sealed class PegasusHandlingHostTests
     public async Task An_extra_page_after_the_notice_is_passed_with_its_one_button()
     {
         await using var run = await HandledRun.Start("extra-page");
-        await run.Fly(() => run.Window.Prepared.Contains(PegasusControl.Start));
+        await run.Fly(() => run.Window.Prepared.Contains(TrackerStep.Start));
         // The extra page opened the booking: no refresh is needed.
-        Assert.Equal([PegasusControl.Continue, PegasusControl.Ok, PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
+        Assert.Equal([TrackerStep.Continue, TrackerStep.Forward, TrackerStep.Next, TrackerStep.Start], run.Window.Prepared);
         Assert.Contains(run.Host.Log, l => l == "Pressing forward in Pegasus.");
     }
 
@@ -871,8 +954,8 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start(script);
         await run.Fly(() => run.Window.Prepared.Count > 0);
         await run.Run(60);
-        Assert.Equal([PegasusControl.Continue], run.Window.Prepared);
-        Assert.Equal([PegasusControl.Continue], run.Script.Presses);
+        Assert.Equal([TrackerStep.Continue], run.Window.Prepared);
+        Assert.Equal([TrackerStep.Continue], run.Script.Presses);
     }
 
     [Fact]
@@ -880,7 +963,7 @@ public sealed class PegasusHandlingHostTests
     {
         await using var run = await HandledRun.Start("flight-end");
         await run.Fly(() => run.Pressed.Count == 2);
-        Assert.Equal([PegasusControl.CompleteFlight, PegasusControl.Submit], run.Pressed);
+        Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], run.Pressed);
     }
 
     [Fact]
@@ -915,9 +998,9 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start("flight-end-other", folder: folder);
         run.Source.Hand.Advance(TimeSpan.FromSeconds(3000));
         await run.Run(5);
-        await run.Arrive(PegasusSign.Completed);
+        await run.Arrive(TrackerSign.Completed);
         await run.Run(20);
-        Assert.Equal(BookingMatch.Differs, run.Window.LastLook!.UserLine);
+        Assert.Equal(FlightMatch.Differs, run.Window.LastLook!.Line);
         var report = (await run.Flight()).GetProperty("report");
         Assert.Equal((false, true, true), (report.GetProperty("canSend").GetBoolean(), report.GetProperty("mayBeSent").GetBoolean(), report.GetProperty("afterRestart").GetBoolean()));
         Assert.Equal("report-yours", await Code(run.Host, $"/api/flights/{id}/report/send"));
@@ -950,9 +1033,9 @@ public sealed class PegasusHandlingHostTests
         await run.Fly(() => run.Window.Prepared.Count > 0);
         await run.Run(40);
         var flight = run.Window.Flights.First(f => f is not null)!;
-        var shapes = run.Host.Log.Where(l => l.StartsWith(PegasusShapes.LookLine, StringComparison.Ordinal)).ToList();
+        var shapes = run.Host.Log.Where(l => l.StartsWith(LookWords.Line("Pegasus"), StringComparison.Ordinal)).ToList();
         Assert.NotEmpty(shapes);
-        Assert.All(shapes, l => Assert.True(PegasusShapes.IsDescription(l[PegasusShapes.LookLine.Length..]), l));
+        Assert.All(shapes, l => Assert.True(LookWords.Are(l[LookWords.Line("Pegasus").Length..]), l));
         foreach (var needle in new[] { flight.Callsign!, flight.From!, flight.To! }) Assert.DoesNotContain(run.Host.Log, l => l.Contains("Pegasus", StringComparison.Ordinal) && l.Contains(needle, StringComparison.Ordinal));
         // 40 looks of the same page: its shape is written once.
         Assert.Equal(shapes.Count, shapes.Distinct().Count());
@@ -966,7 +1049,7 @@ public sealed class PegasusHandlingHostTests
         const string line = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
         await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
-        Assert.Equal([PegasusControl.Refresh], run.Window.Prepared);
+        Assert.Equal([TrackerStep.Refresh], run.Window.Prepared);
         var ask = await run.Ask("refreshPegasus");
         Assert.Equal(line, ask.GetProperty("line").GetString());
         Assert.NotEqual("seen", ask.GetProperty("state").GetString());
@@ -979,16 +1062,16 @@ public sealed class PegasusHandlingHostTests
         const string line = "Waiting for Pegasus to find the sim. Then wayPoint starts the flight in Pegasus.";
         await run.Fly(() => run.Lines.Contains(line));
         Assert.Contains("Pegasus: Pegasus hasn't found the sim", run.Host.Log);
-        Assert.Equal([PegasusControl.Continue, PegasusControl.Refresh, PegasusControl.Next], run.Window.Prepared);
-        Assert.DoesNotContain(PegasusControl.Start, run.Script.Presses);
+        Assert.Equal([TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next], run.Window.Prepared);
+        Assert.DoesNotContain(TrackerStep.Start, run.Script.Presses);
     }
 
     [Fact]
     public async Task A_booking_listed_already_is_opened_by_one_refresh()
     {
         await using var run = await HandledRun.Start("listed");
-        await run.Fly(() => run.Window.Prepared.Contains(PegasusControl.Start));
-        Assert.Equal([PegasusControl.Refresh, PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
+        await run.Fly(() => run.Window.Prepared.Contains(TrackerStep.Start));
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Window.Prepared);
     }
 
     [Fact]
@@ -997,7 +1080,7 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start("no-flight-view");
         const string line = "wayPoint needs you: press refresh in Pegasus.";
         await run.Fly(() => run.Lines.Contains(line));
-        Assert.Equal([PegasusControl.Refresh], run.Window.Prepared);
+        Assert.Equal([TrackerStep.Refresh], run.Window.Prepared);
         Assert.NotEqual("seen", (await run.Ask("refreshPegasus")).GetProperty("state").GetString());
     }
 }

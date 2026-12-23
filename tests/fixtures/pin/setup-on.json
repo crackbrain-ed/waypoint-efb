@@ -1,0 +1,539 @@
+{
+  "version": "drawn at random",
+  "toolsChosen": true,
+  "detected": [
+    {"id":"msfs2024","found":true,"via":"Steam"},
+    {"id":"gsx","found":true,"via":"starts with the sim"},
+    {"id":"any2gsx","found":true,"via":null},
+    {"id":"activeSky","found":true,"via":null},
+    {"id":"vpilot","found":true,"via":null},
+    {"id":"pegasus","found":true,"via":null}
+  ],
+  "finishedLater": false,
+  "identifier": "set",
+  "proof": null,
+  "proofProblem": null,
+  "vatsimId": "set",
+  "airlineSite": "set",
+  "closing": {"on":true,"tools":[{"id":"any2gsx","close":true},{"id":"gsx","close":true},{"id":"activeSky","close":true},{"id":"vpilot","close":true},{"id":"pegasus","close":true}]},
+  "starting": {"on":true,"tools":[{"id":"activeSky","start":true},{"id":"msfs2024","start":true},{"id":"vpilot","start":true},{"id":"pegasus","start":true}]},
+  "pegasus": {"on":true,"submit":true,"asks":[]},
+  "vPilot": {"on":true,"state":"ready"},
+  "window": {"onTop":true,"keepAwake":true},
+  "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
+  "notifications": {"needsYou":true,"countdown":true,"flightDone":true,"updates":true,"atcAhead":true,"atcOnline":true,"atcMessages":true,"offVatsim":true,"away":true},
+  "realWorld": {"hasKey":true,"last4":"9999","ceiling":1234,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"fr24"},
+  "flows": {
+    "vamsysVatsim": [
+      {
+        "id": "vamsys",
+        "name": "vAMSYS",
+        "does": "wayPoint books the flight",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "simbrief",
+        "name": "SimBrief",
+        "does": "vAMSYS makes the plan, wayPoint reads it",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "vatsim",
+        "name": "VATSIM",
+        "does": "wayPoint files the plan once every value matches",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "activeSky",
+        "name": "Active Sky",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "before"
+      },
+      {
+        "id": "volanta",
+        "name": "Volanta",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "airline",
+        "place": "before"
+      },
+      {
+        "id": "msfs2024",
+        "name": "MSFS 2024",
+        "does": "wayPoint starts it and waits until it is ready",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "sim"
+      },
+      {"id":"gsx","name":"GSX","does":"Starts with the sim; wayPoint follows boarding","byWayPoint":false,"state":"found","control":null,"group":null,"place":null},
+      {
+        "id": "any2gsx",
+        "name": "Any2GSX",
+        "does": "Starts with the sim; wayPoint follows boarding",
+        "byWayPoint": false,
+        "state": "found",
+        "control": null,
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "vpilot",
+        "name": "vPilot",
+        "does": "wayPoint starts it and connects it after a countdown",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "after"
+      },
+      {
+        "id": "pegasus",
+        "name": "Pegasus",
+        "does": "wayPoint handles it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "after"
+      },
+      {
+        "id": "x-7727543b0025a5de",
+        "name": "Example Tool",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "own",
+        "place": "after"
+      },
+      {
+        "id": "report",
+        "name": "Flight report",
+        "does": "wayPoint submits it in Pegasus",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "fr24",
+        "name": "Flightradar24",
+        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      }
+    ],
+    "vamsysOffline": [
+      {
+        "id": "vamsys",
+        "name": "vAMSYS",
+        "does": "wayPoint books the flight",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "simbrief",
+        "name": "SimBrief",
+        "does": "vAMSYS makes the plan, wayPoint reads it",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "activeSky",
+        "name": "Active Sky",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "before"
+      },
+      {
+        "id": "volanta",
+        "name": "Volanta",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "airline",
+        "place": "before"
+      },
+      {
+        "id": "msfs2024",
+        "name": "MSFS 2024",
+        "does": "wayPoint starts it and waits until it is ready",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "sim"
+      },
+      {"id":"gsx","name":"GSX","does":"Starts with the sim; wayPoint follows boarding","byWayPoint":false,"state":"found","control":null,"group":null,"place":null},
+      {
+        "id": "any2gsx",
+        "name": "Any2GSX",
+        "does": "Starts with the sim; wayPoint follows boarding",
+        "byWayPoint": false,
+        "state": "found",
+        "control": null,
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "pegasus",
+        "name": "Pegasus",
+        "does": "wayPoint handles it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "after"
+      },
+      {
+        "id": "x-7727543b0025a5de",
+        "name": "Example Tool",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "own",
+        "place": "after"
+      },
+      {
+        "id": "report",
+        "name": "Flight report",
+        "does": "wayPoint submits it in Pegasus",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "fr24",
+        "name": "Flightradar24",
+        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      }
+    ],
+    "simbriefVatsim": [
+      {
+        "id": "simbrief",
+        "name": "SimBrief",
+        "does": "wayPoint makes the plan",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "vatsim",
+        "name": "VATSIM",
+        "does": "wayPoint files the plan once every value matches",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "activeSky",
+        "name": "Active Sky",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "before"
+      },
+      {
+        "id": "volanta",
+        "name": "Volanta",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "airline",
+        "place": "before"
+      },
+      {
+        "id": "msfs2024",
+        "name": "MSFS 2024",
+        "does": "wayPoint starts it and waits until it is ready",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "sim"
+      },
+      {"id":"gsx","name":"GSX","does":"Starts with the sim; wayPoint follows boarding","byWayPoint":false,"state":"found","control":null,"group":null,"place":null},
+      {
+        "id": "any2gsx",
+        "name": "Any2GSX",
+        "does": "Starts with the sim; wayPoint follows boarding",
+        "byWayPoint": false,
+        "state": "found",
+        "control": null,
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "vpilot",
+        "name": "vPilot",
+        "does": "wayPoint starts it and connects it after a countdown",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "after"
+      },
+      {
+        "id": "x-7727543b0025a5de",
+        "name": "Example Tool",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "own",
+        "place": "after"
+      },
+      {
+        "id": "fr24",
+        "name": "Flightradar24",
+        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      }
+    ],
+    "simbriefOffline": [
+      {
+        "id": "simbrief",
+        "name": "SimBrief",
+        "does": "wayPoint makes the plan",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "activeSky",
+        "name": "Active Sky",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "before"
+      },
+      {
+        "id": "volanta",
+        "name": "Volanta",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "airline",
+        "place": "before"
+      },
+      {
+        "id": "msfs2024",
+        "name": "MSFS 2024",
+        "does": "wayPoint starts it and waits until it is ready",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "sim"
+      },
+      {"id":"gsx","name":"GSX","does":"Starts with the sim; wayPoint follows boarding","byWayPoint":false,"state":"found","control":null,"group":null,"place":null},
+      {
+        "id": "any2gsx",
+        "name": "Any2GSX",
+        "does": "Starts with the sim; wayPoint follows boarding",
+        "byWayPoint": false,
+        "state": "found",
+        "control": null,
+        "group": null,
+        "place": null
+      },
+      {
+        "id": "x-7727543b0025a5de",
+        "name": "Example Tool",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "own",
+        "place": "after"
+      },
+      {
+        "id": "fr24",
+        "name": "Flightradar24",
+        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      }
+    ],
+    "justFly": [
+      {
+        "id": "activeSky",
+        "name": "Active Sky",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "before"
+      },
+      {
+        "id": "volanta",
+        "name": "Volanta",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "airline",
+        "place": "before"
+      },
+      {
+        "id": "msfs2024",
+        "name": "MSFS 2024",
+        "does": "wayPoint starts it and waits until it is ready",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": null,
+        "place": "sim"
+      },
+      {
+        "id": "x-7727543b0025a5de",
+        "name": "Example Tool",
+        "does": "wayPoint starts it",
+        "byWayPoint": true,
+        "state": "found",
+        "control": {"kind":"switch","on":true,"enabled":true},
+        "group": "own",
+        "place": "after"
+      },
+      {
+        "id": "fr24",
+        "name": "Flightradar24",
+        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "byWayPoint": true,
+        "state": "account",
+        "control": {"kind":"account","on":true,"enabled":true},
+        "group": null,
+        "place": null
+      }
+    ]
+  },
+  "suggestedOrder": false,
+  "apps": {
+    "scanned": true,
+    "canChange": true,
+    "simListReadable": true,
+    "groups": [
+      {
+        "id": "weather",
+        "title": "Weather and sky",
+        "apps": [{"id":"activeSky","name":"Active Sky FS","tool":true,"on":false,"moment":"onStart","close":false,"state":"notRunning"}]
+      },
+      {
+        "id": "online",
+        "title": "Online flying",
+        "apps": [
+          {"id":"vpilot","name":"vPilot","tool":true,"on":false,"moment":"onStart","close":false,"state":"notRunning"},
+          {"id":"discord","name":"Discord","tool":false,"on":false,"moment":"withWayPoint","close":false,"state":"notRunning"}
+        ]
+      },
+      {
+        "id": "airline",
+        "title": "Airline and logbook",
+        "apps": [
+          {"id":"pegasus","name":"vAMSYS Pegasus","tool":true,"on":false,"moment":"onStart","close":false,"state":"notRunning"},
+          {"id":"volanta","name":"Volanta","tool":false,"on":true,"moment":"beforeSim","close":false,"state":"notRunning"}
+        ]
+      },
+      {
+        "id": "charts",
+        "title": "Charts and planning",
+        "apps": [{"id":"little-navmap","name":"Little Navmap","tool":false,"on":false,"moment":"beforeSim","close":false,"state":"notRunning"}]
+      },
+      {
+        "id": "aircraft",
+        "title": "Aircraft and ground",
+        "apps": [
+          {"id":"gsx","name":"GSX","tool":true,"on":false,"moment":"simRuns","close":false,"state":"notRunning"},
+          {"id":"any2gsx","name":"Any2GSX","tool":true,"on":false,"moment":"simRuns","close":false,"state":"notRunning"}
+        ]
+      },
+      {
+        "id": "own",
+        "title": "Added by you",
+        "apps": [{"id":"x-7727543b0025a5de","name":"Example Tool","tool":false,"on":true,"moment":"simRuns","close":false,"state":"notRunning","options":"set"}]
+      }
+    ]
+  },
+  "stored": true,
+  "scenarios": ["vamsysVatsim","vamsysOffline","simbriefVatsim","simbriefOffline","justFly"],
+  "featured": "vamsysVatsim",
+  "featuredAt": null,
+  "simbrief": "saved",
+  "tools": [
+    {"id":"msfs2024","found":true,"ticked":true},
+    {"id":"gsx","found":true,"ticked":true},
+    {"id":"any2gsx","found":true,"ticked":true},
+    {"id":"activeSky","found":true,"ticked":true},
+    {"id":"vpilot","found":true,"ticked":true},
+    {"id":"pegasus","found":true,"ticked":true}
+  ],
+  "vatsim": "saved",
+  "airline": "saved",
+  "makePlan": true,
+  "bookForMe": true,
+  "fileForMe": true,
+  "chartsButton": true,
+  "briefFigures": true
+}

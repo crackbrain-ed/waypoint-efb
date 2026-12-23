@@ -1,5 +1,6 @@
 import type { SetupPost } from '../answer.ts';
 import type { SetupView } from '../state.ts';
+import { OFF_NETWORK } from '../oldNames.ts';
 import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
 import { Icon } from './Icon.tsx';
 import { Mark } from './Mark.tsx';
@@ -7,7 +8,7 @@ import { SwitchRow } from './Rows.tsx';
 
 const icons = {
   needsYou: 'hand', countdown: 'clock', flightDone: 'check', updates: 'refresh',
-  atcAhead: 'route', atcOnline: 'users', atcMessages: 'radio', offVatsim: 'plug', away: 'coffee',
+  atcAhead: 'route', atcOnline: 'users', atcMessages: 'radio', [OFF_NETWORK]: 'plug', away: 'coffee',
 } as const;
 
 /** How the first group looks in Windows (content-guide §29). Windows draws the real ones; these only show the words. */

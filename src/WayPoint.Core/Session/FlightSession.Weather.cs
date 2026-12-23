@@ -9,7 +9,11 @@ namespace WayPoint.Core.Session;
 
 public sealed partial class FlightSession
 {
-    private ActiveSkyWeather? _sky;
+    private FlownWeather? _sky;
+
+    /// <summary>Whether the sim's weather program runs; null when that can't be told or there is none.</summary>
+    private bool? WeatherRuns => WeatherProgram is { } program ? Known(program.Id) : null;
+    private KnownProgram? WeatherProgram => WeatherId is { } id ? _programs.Find(id) : null;
 
     private static bool HasWeather(StoredFlight flight) => flight.Status is FlightStatus.Open or FlightStatus.Completed;
 
@@ -21,10 +25,10 @@ public sealed partial class FlightSession
         return from is not { Length: 4 } ? null : (from, Plan?.Picked?.Destination.Icao ?? Plan?.Start.To ?? (start?.To is { Length: 4 } to ? to : null));
     }
 
-    /// <summary>The airports to look up in Active Sky's file now; empty while it is not to be read.</summary>
+    /// <summary>The airports to look up in the weather program's file now; empty while it is not to be read.</summary>
     public IReadOnlyList<string> SkyAirports()
     {
-        if (_flight is not { } flight || !HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to) || Known(ToolId.ActiveSky) != true)
+        if (_flight is not { } flight || !HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to) || WeatherRuns != true)
         {
             _sky = null;
             return [];
@@ -36,7 +40,7 @@ public sealed partial class FlightSession
     /// What was read. The file is written anew in place, so a read can meet half of it: an airport missing now keeps its
     /// report of before while that is fresh, and so does all of it when nothing could be read.
     /// </summary>
-    public void SkyRead(ActiveSkyWeather? sky, DateTimeOffset now)
+    public void SkyRead(FlownWeather? sky, DateTimeOffset now)
     {
         var before = _sky is { } held && now - held.WrittenAt <= AirportWeather.SkyFresh ? held : null;
         if (sky is null) { _sky = before ?? new(DateTimeOffset.MinValue, new Dictionary<string, string>()); return; }
@@ -71,12 +75,12 @@ public sealed partial class FlightSession
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)
     {
         if (!HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to)) return null;
-        var runs = Known(ToolId.ActiveSky);
+        var (program, runs) = (WeatherProgram, WeatherRuns);
         // The sim tells the weather where the aircraft is: at the departure, while it stands or rolls there.
         var here = LoadedSample(now) is { OnGround: true } sample && AtDeparture(sample) ? sample : null;
         return new(
-            AirportWeather.At(from, Network?.AtisText(from, true, now), _sky, runs, here, now, _lastSampleAt),
-            to is null ? null : AirportWeather.At(to, Network?.AtisText(to, false, now), _sky, runs, null, now));
+            AirportWeather.At(from, Network?.AtisText(from, true, now), program, _sky, runs, here, now, _lastSampleAt),
+            to is null ? null : AirportWeather.At(to, Network?.AtisText(to, false, now), program, _sky, runs, null, now));
 
         // Without a plan nothing places the departure: the aircraft of a flight that has not moved stands there.
         bool AtDeparture(SimSample s) => Plan?.Picked is { } picked ? AtOrigin(picked, s) : flight.Stages.Count == 0 || flight.Stages.All(e => e.Stage is Stages.FlightStage.Prepare or Stages.FlightStage.TaxiOut);

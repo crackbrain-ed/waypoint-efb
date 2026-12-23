@@ -1,9 +1,10 @@
 // The steps of Dispatch as the ticket lists them: at most one is open, and it holds the ask that goes with it. Pure.
 import type { AskItem, AskQueueView } from './asks.ts';
 import { chainProgress, shortTime, type ChainId } from './flyModel.ts';
+import { ASK } from './oldNames.ts';
 import type { PlanAsk, Snapshot, Starting } from './state.ts';
 import { alreadyWords, doneWords, heldWords, missingWords, runHalted, runShort } from './startRun.ts';
-import { isAirline } from './viewModel.ts';
+import { isAirline, networkOf } from './viewModel.ts';
 
 export type Tone = 'needs' | 'differs' | 'failed' | 'done';
 
@@ -28,7 +29,7 @@ export function stepOfAsk(item: AskItem, scenario: string | null | undefined): C
     case 'makePlan': return isAirline(scenario) && item.ask?.window !== 'booked' ? 'book' : 'plan';
     case 'submitFiling': return 'file';
     case 'connect': return 'connect';
-    case 'sim': case 'startRest': case 'startActiveSky': case 'startMsfs': case 'startVpilot': case 'startPegasusApp': return 'start';
+    case 'sim': case 'startRest': case ASK.startWeather: case 'startMsfs': case ASK.startClient: case ASK.startTracker: return 'start';
     default: return null;
   }
 }
@@ -78,7 +79,7 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
       const tone = failed ? 'failed' : state === 'needs' ? 'needs' : null;
       return { ...base, state, tone, word: !failed && state === 'needs' && !runShort(run) ? 'Needs you' : startWord(run) };
     }
-    if (s.id === 'connect' && off) return { ...base, state: 'needs', tone: 'needs', word: 'Off VATSIM' };
+    if (s.id === 'connect' && off) return { ...base, state: 'needs', tone: 'needs', word: `Off ${networkOf(scenario)}` };
     const ask = item?.ask;
     if (ask?.window === 'limited') return { ...base, state: 'limited', tone: null, word: !open && ask.until ? `Until ${shortTime(ask.until)}Z` : null };
     // What the pilot has to do is told by the ask, not guessed from the step.

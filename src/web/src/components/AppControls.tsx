@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { SetupPost } from '../answer.ts';
 import type { AppMoment, AppRow, SetupView } from '../state.ts';
 import { Icon } from './Icon.tsx';
+import { FindHelp } from './FindHelp.tsx';
+import { withRole } from '../tools.ts';
 import { Select } from './Select.tsx';
+import { BookForMe, SwitchRow } from './SwitchRow.tsx';
 
 export const appStates: Record<AppRow['state'], string> = {
   running: 'Running', notRunning: 'Not running', cantTell: "Can't tell if it runs", startedBySim: 'Started by the sim',
@@ -80,6 +83,43 @@ function StartOptions({ app, busy, post }: { app: AppRow; busy: boolean; post: (
   );
 }
 
+/** Forgetting an app the pilot added. It is asked once, in place, and only "Forget it" sends anything. A line of Flows and a row of "Add an app" share it. */
+export function ForgetApp({ app, busy, post }: { app: AppRow; busy: boolean; post: (...sent: SetupPost) => void }) {
+  // Null until the first press: the line opens with the focus where it was.
+  const [asks, setAsks] = useState<boolean | null>(null);
+  const press = useRef<HTMLButtonElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  // Beside the state: a second press can come before the next drawing.
+  const sent = useRef(false);
+  const forget = () => {
+    if (sent.current) return;
+    sent.current = true;
+    setAsks(false);
+    post('apps/app', { id: app.id, forget: true });
+  };
+  useEffect(() => { if (asks !== null) (asks ? keep : press).current?.focus(); }, [asks]);
+  if (!asks) {
+    return (
+      <div className="wp-flow-step__about">
+        <p id={`forgets-${app.id}`}>wayPoint forgets its options and the file you approved. It asks first.</p>
+        <button type="button" ref={press} id={`forget-press-${app.id}`} className="wp-button wp-button--ghost wp-button--sm" aria-label={`Forget this app: ${app.name}`} aria-describedby={`forgets-${app.id}`}
+          disabled={busy} onClick={() => { sent.current = false; setAsks(true); }}>Forget this app</button>
+      </div>
+    );
+  }
+  return (
+    <div className="wp-flow-step__about" role="group" aria-labelledby={`forget-${app.id}`} onKeyDown={(e) => { if (e.key === 'Escape') setAsks(false); }}>
+      <p id={`forget-${app.id}`}>
+        Forget {app.name}? wayPoint forgets its start options, where its file is and the file you approved, on this PC. The app itself is not removed or closed. Flights you have flown keep its name, and a copy you saved earlier with Reset still holds its options.
+      </p>
+      <span>
+        <button type="button" ref={keep} className="wp-button wp-button--ghost wp-button--sm" onClick={() => setAsks(false)}>Keep it</button>
+        <button type="button" className="wp-button wp-button--sm" disabled={busy} onClick={forget}>Forget it</button>
+      </span>
+    </div>
+  );
+}
+
 /** SimAppPro and SimAppPro2, both switched on; one added by hand before wayPoint knew it goes by its name. */
 const bothWinctrl = (apps: AppRow[]) => [['simapppro', 'SimAppPro'], ['simapppro2', 'SimAppPro2']]
   .every(([id, name]) => apps.some((a) => a.on && (a.id === id || a.name === name)));
@@ -101,11 +141,47 @@ export const ticksOf = (view: SetupView, id: string) => ({
 /** The controls of a program wayPoint starts and closes by its own rules. */
 export function ToolControls({ id, name, view, busy, post }: { id: string; name: string; view: SetupView; busy: boolean; post: (...sent: SetupPost) => void }) {
   const { starts, closes } = ticksOf(view, id);
+  if (!starts && !closes) return null;
   return (
     <div className="wp-conn__edit-row">
       {starts && <Tick label={`Start ${name}`} words="Start it" checked={starts.start} busy={busy} tick={(start) => post('starting/tool', { id, start })} />}
       {closes && <Tick label={`Close ${name} after the flight`} words="Close after the flight" checked={closes.close} busy={busy} tick={(close) => post('closing/tool', { id, close })} />}
     </div>
+  );
+}
+
+interface ForMe { view: SetupView; busy: boolean; post: (...sent: SetupPost) => void }
+
+/** vAMSYS's opened line: booking, with what it means for the account beside the switch. */
+export const BookingControls = ({ view, busy, post }: ForMe) => (
+  <>
+    <BookForMe on={view.bookForMe === true} busy={busy} set={(on) => post('airline/window', { on })} />
+    <p className="wp-conn__quiet">Off, you pick the flight and book it yourself, in wayPoint's window.</p>
+  </>
+);
+
+/** What wayPoint's plugin in vPilot's folder is up to, in one line. */
+const pluginWords: Record<SetupView['vPilot']['state'], string> = {
+  ready: "wayPoint's plugin is in vPilot.",
+  nextStart: "It works from vPilot's next start.",
+  waits: 'vPilot is running: wayPoint changes its plugin once vPilot has closed.',
+  leftOut: 'This build of wayPoint holds no vPilot plugin.',
+  notFound: "wayPoint can't find vPilot on this PC.",
+  foreign: "Another file of that name is in vPilot's Plugins folder: wayPoint leaves it alone.",
+  failed: "wayPoint couldn't change vPilot's Plugins folder.",
+};
+
+/** Connecting vPilot, in its opened line: the line's own switch starts it. */
+export function ConnectControls({ view, busy, post }: ForMe) {
+  const { on, state, older } = view.vPilot;
+  return (
+    <>
+      <SwitchRow id="connect-for-me" label="Connect vPilot for me" on={on} busy={busy} set={(next) => post('vpilot/connect', { on: next })}
+        help="wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop." />
+      {(on || state !== 'ready') && <p className="wp-conn__quiet">{on && older
+        ? "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start." : pluginWords[state]}</p>}
+      <FindHelp id={withRole('client')} />
+    </>
   );
 }
 

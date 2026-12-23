@@ -29,13 +29,13 @@ public sealed record KeptStart(
 {
     /// <summary>The row of the airline's list; null for another flight.</summary>
     public Booking.Lists.RowKey? Row { get; init; }
-    /// <summary>The SimBrief plan already made that was chosen; null when the route was typed.</summary>
+    /// <summary>The plan already made that was chosen; null when the route was typed.</summary>
     public string? PlanId { get; init; }
     public string? Airframe { get; init; }
 }
 
 /// <param name="State">checking, found or failed.</param>
-/// <param name="ReadAt">When SimBrief last gave a plan.</param>
+/// <param name="ReadAt">When the planner last gave a plan.</param>
 public sealed record PlanLook(string State, string? Message, DateTimeOffset? ReadAt = null);
 
 /// <param name="RememberedTypes">By registration, for a registration typed on Start.</param>
@@ -56,12 +56,12 @@ public sealed record StartOffer(
     public KeptStart? Kept { get; init; }
     /// <summary>The registration of the last flight, whatever its place in the list.</summary>
     public string? LastFlown { get; init; }
-    /// <summary>The pilot's saved SimBrief airframes; null where none was read.</summary>
+    /// <summary>The pilot's saved airframes at the planner; null where none was read.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<Plans.Airframe>? Airframes { get; init; }
     /// <summary>Routes flown before, from the logbook: the suggested From's first.</summary>
     public IReadOnlyList<Insights.FlownRoute> Flown { get; init; } = [];
-    /// <summary>The pilot's latest SimBrief plan, already made; null while none was read.</summary>
+    /// <summary>The pilot's latest plan at the planner, already made; null while none was read.</summary>
     public PlanOffer? Plan { get; init; }
 
     /// <summary>What became of the press that looks for it; left out before one.</summary>
@@ -72,7 +72,7 @@ public sealed record StartOffer(
     /// can't be told after those with one.
     /// </summary>
     public static StartOffer Build(
-        Sim.AircraftText? loaded, InstalledAircraft installed, AircraftMemory memory, ISimBriefTypes types, DateTimeOffset now, LastFlown? lastFlown,
+        Sim.AircraftText? loaded, InstalledAircraft installed, AircraftMemory memory, AircraftTypes types, DateTimeOffset now, LastFlown? lastFlown,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? flownFor = null)
     {
         var list = new List<OfferedAircraft>();
@@ -125,8 +125,8 @@ public sealed record StartOffer(
     }
 }
 
-/// <summary>A SimBrief plan already made, as Fly lists it. A value the plan does not carry is null.</summary>
-/// <param name="Id">SimBrief's request id: what Start names to use this very plan.</param>
+/// <summary>A plan already made at the planner, as Fly lists it. A value the plan does not carry is null.</summary>
+/// <param name="Id">The planner's request id: what Start names to use this very plan.</param>
 /// <param name="Departs">The plan's scheduled off-blocks time.</param>
 public sealed record PlanOffer(string Id, string From, string To, DateTimeOffset MadeAt, string? Callsign, string? AircraftIcao, string? Registration,
     DateTimeOffset? Departs, int? BlockMinutes)

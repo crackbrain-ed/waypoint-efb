@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Weather;
@@ -5,44 +7,60 @@ namespace WayPoint.Core.Weather;
 /// <summary>What the sim flies where that matters: only the values that are not those of the report.</summary>
 public sealed record WeatherDiffers(int? WindFromDeg, int? WindKt, int? QnhHpa);
 
-/// <param name="Source">atis, activeSky or sim; null without a report.</param>
+/// <param name="Source">atis, sim or the id of the weather program; null without a report.</param>
 /// <param name="Letter">Of the ATIS.</param>
 /// <param name="Was">The letter before it, for a while after it changed.</param>
 /// <param name="At">When the report was made, by its own words; else null.</param>
 /// <param name="Text">The report's original words.</param>
 /// <param name="Why">Without a report: what was looked for.</param>
-/// <param name="Differs">Active Sky flies other weather than the ATIS tells.</param>
+/// <param name="Differs">The sim's weather program flies other weather than the ATIS tells.</param>
 public sealed record AirportWeatherView(
     string Icao, string? Source, string? Letter, string? Was, DateTimeOffset? At, DateTimeOffset? ReadAt, WeatherReport? Report,
-    string? Text, string? Why, WeatherDiffers? Differs);
+    string? Text, string? Why, WeatherDiffers? Differs)
+{
+    /// <summary>What the weather program is called, where the report is from it. The page has its own table of names.</summary>
+    [JsonIgnore]
+    public string? Program { get; init; }
+
+    /// <summary>It is a report that was given, not the sim's own values.</summary>
+    [JsonIgnore]
+    public bool Given => Source is not (null or "sim");
+}
 
 /// <param name="Arrival">Null while the destination is not known.</param>
 public sealed record WeatherView(AirportWeatherView Departure, AirportWeatherView? Arrival);
 
 /// <param name="Read">False when the list of ATIS could not be read.</param>
-public sealed record AtisFound(bool Read, string? Letter, string? Was, string? Text, DateTimeOffset? ReadAt);
+public sealed record AtisFound(bool Read, string? Letter, string? Was, string? Text, DateTimeOffset? ReadAt)
+{
+    /// <summary>The network's name, when it gives no ATIS to read at all; else null.</summary>
+    public string? NoneFrom { get; init; }
+}
 
-/// <summary>Picks the report for an airport: the ATIS, else Active Sky, else the sim where the aircraft stands.</summary>
+/// <summary>Picks the report for an airport: the ATIS, else the weather program's, else the sim where the aircraft stands.</summary>
 public static class AirportWeather
 {
-    /// <summary>Active Sky writes its file anew about every three minutes.</summary>
+    /// <summary>A weather program writes its file anew every few minutes.</summary>
+    /// <summary>What a weather program is called whose name is not known: its plugin is not there any more.</summary>
+    public const string Unnamed = "the sim's weather program";
     public static readonly TimeSpan SkyFresh = TimeSpan.FromMinutes(15);
     /// <summary>A report a little ahead of this PC's clock is still of now.</summary>
     private static readonly TimeSpan Ahead = TimeSpan.FromMinutes(15);
 
-    // From here on ATIS and Active Sky differ enough to say so. Placeholder values.
+    // From here on ATIS and the sim's weather differ enough to say so. Placeholder values.
     private const int WindTurn = 40;
     private const int WindWorthATurn = 6;
     private const int WindMore = 8;
     private const int QnhMore = 3;
 
     /// <param name="atis">Null for a flight that is not on the network.</param>
+    /// <param name="program">The sim's weather program; null when no plugin is one. Then nothing is said of it.</param>
     /// <param name="skyRuns">Null when it can't be told.</param>
     /// <param name="aircraft">The sim's values while the aircraft stands at this airport; else null.</param>
     /// <param name="simReadAt">When those were read.</param>
-    public static AirportWeatherView At(string icao, AtisFound? atis, ActiveSkyWeather? sky, bool? skyRuns, SimSample? aircraft, DateTimeOffset now, DateTimeOffset? simReadAt = null)
+    public static AirportWeatherView At(string icao, AtisFound? atis, KnownProgram? program, FlownWeather? sky, bool? skyRuns, SimSample? aircraft, DateTimeOffset now, DateTimeOffset? simReadAt = null)
     {
-        var fresh = skyRuns == true && sky is { } s && now - s.WrittenAt <= SkyFresh ? s : null;
+        var fresh = program is not null && skyRuns == true && sky is { } s && now - s.WrittenAt <= SkyFresh ? s : null;
         var metar = fresh?.Metars.GetValueOrDefault(icao);
         var flown = metar is null ? null : WeatherReader.Read(metar, metar: true);
         if (flown is { HasWeather: false }) flown = null;
@@ -52,17 +70,18 @@ public static class AirportWeather
                 flown is null ? null : Differ(told, flown));
         // A report with a time of its own that fits no day near now is not given the file's.
         if (flown is not null)
-            return new(icao, "activeSky", null, null, Made(flown, now) ?? (flown.Time is null ? fresh!.WrittenAt : null), fresh!.WrittenAt, flown, metar, null, null);
+            return new(icao, program!.Id, null, null, Made(flown, now) ?? (flown.Time is null ? fresh!.WrittenAt : null), fresh!.WrittenAt, flown, metar, null, null) { Program = program.Name };
         if (aircraft is not null && Of(aircraft) is { HasWeather: true } here)
             return new(icao, "sim", null, null, null, simReadAt ?? now, here, null, null, null);
 
         List<string> why = [];
         if (atis is not null)
-            why.Add(!atis.Read ? "The ATIS list can't be read now." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
-        if (skyRuns == false) why.Add("Active Sky isn't running.");
-        else if (skyRuns == true) why.Add(sky is null || sky.Asked is { } asked && !asked.Contains(icao, StringComparer.OrdinalIgnoreCase) ? "Active Sky's file is not read yet."
-            : fresh is null ? "Active Sky's file can't be read or is old." : "Active Sky has no report for it.");
-        else why.Add("wayPoint can't tell if Active Sky runs.");
+            why.Add(atis.NoneFrom is { } network ? $"{network} gives no ATIS." : !atis.Read ? "The ATIS list can't be read now." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
+        if (program?.Name is not { } name) why.Add("wayPoint has nothing to read the sim's weather with.");
+        else if (skyRuns == false) why.Add($"{name} isn't running.");
+        else if (skyRuns == true) why.Add(sky is null || sky.Asked is { } asked && !asked.Contains(icao, StringComparer.OrdinalIgnoreCase) ? $"{name}'s file is not read yet."
+            : fresh is null ? $"{name}'s file can't be read or is old." : $"{name} has no report for it.");
+        else why.Add($"wayPoint can't tell if {name} runs.");
         return new(icao, null, atis?.Letter, atis?.Was, null, null, null, atis?.Text is { } own ? WeatherReader.Clean(own) : null, string.Join(' ', why), null);
     }
 

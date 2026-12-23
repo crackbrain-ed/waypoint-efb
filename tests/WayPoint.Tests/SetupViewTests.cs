@@ -18,23 +18,23 @@ public sealed class SetupViewTests
         public bool Save(SetupSettings settings) { _held = settings; return true; }
     }
 
-    private sealed class Source : ISimBriefSource
+    private sealed class Source : IPlanReads
     {
-        public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => throw new NotSupportedException();
 
-        public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) =>
-            Task.FromResult<SimBriefRead>(Plans.Read("matching.json"));
+        public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct) =>
+            Task.FromResult<PlanAnswer>(Plans.Read("matching.json"));
     }
 
     /// <summary>An invented PC: one app on, one of the pilot's own, one the sim starts itself and one running.</summary>
     private static async Task<AppsView> Apps(SetupService setup, TimeProvider clock)
     {
-        var pc = new FixedApps();
+        var pc = new FixedApps(WayPoint.App.Services.KnownApps);
         const string atmos = @"C:\ExampleApps\REX\Atmos.exe";
         pc.Put(atmos, "REX Atmos Core");
         pc.Listed.Add(new("REX Atmos Core", atmos, ""));
         var parts = new AppsParts(pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), clock);
-        var apps = new AppsService(parts, setup, new FixedProgramDetector());
+        var apps = new AppsService(parts, setup, new FixedProgramDetector(Support.Programs));
         await apps.ScanAsync();
         await setup.ClosingAsync(true, setup.View().Version);
         await setup.StartingAsync(true, setup.View().Version);
@@ -81,7 +81,7 @@ public sealed class SetupViewTests
         var vatsim = airline || file.StartsWith("vatsim-", StringComparison.Ordinal);
         var name = airline ? file["vamsys-".Length..] : vatsim ? file["vatsim-".Length..] : file;
         var clock = new ManualClock();
-        var setup = new SetupService(new Memory(), new PlanReader(new Source()), new FixedProgramDetector(), clock);
+        var setup = new SetupService(new Memory(), new PlanReader(new Source()), new FixedProgramDetector(Support.Programs), clock);
         var skipped = name.EndsWith("skipped", StringComparison.Ordinal);
         if (name is not "welcome") await setup.ScenariosAsync(
             airline ? [Tools.VamsysVatsim, Tools.VamsysOffline, Tools.JustFly] : vatsim ? [Tools.SimBriefVatsim, Tools.SimBriefOffline, Tools.JustFly] : [Tools.SimBriefOffline, Tools.JustFly], setup.View().Version);
@@ -102,8 +102,8 @@ public sealed class SetupViewTests
         if (name == "connections-book") await setup.BookForMeAsync(true, setup.View().Version);
         if (name == "connections-pegasus")
         {
-            await setup.PegasusAsync(true, setup.View().Version);
-            await setup.PegasusSubmitAsync(true, setup.View().Version);
+            await setup.TrackerAsync(true, setup.View().Version);
+            await setup.TrackerSubmitAsync(true, setup.View().Version);
         }
         var view = setup.View();
         if (name == "apps") view = view with { Apps = await Apps(setup, clock) };

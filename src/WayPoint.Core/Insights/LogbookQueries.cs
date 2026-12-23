@@ -124,7 +124,7 @@ public static class LogbookQueries
     {
         var latelySince = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
         return new(rows.Count == 0 ? null : rows[0].Date,
-            rows.Count(r => r.Flight.Scenario is { } s && Tools.Online(s)),
+            rows.Count(r => r.Flight.On.Online),
             rows.Count(r => r.Flight.Scenario is null),
             SumOf(rows.Select(r => r.BlockMinutes).ToList()),
             latelySince,

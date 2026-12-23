@@ -4,11 +4,13 @@ import { asksAgain } from './askPlace.ts';
 import type { AskAction, AskProps, Fact } from './askProps.ts';
 import type { AskItem } from './asks.ts';
 import { SILENT } from './lost.ts';
+import { ASK } from './oldNames.ts';
 import { readingWords } from './reading.ts';
 import { clock } from './startFields.ts';
 import type { FlightValues, Snapshot } from './state.ts';
+import { withRole } from './tools.ts';
 import { ClosingContext } from './useClosing.ts';
-import { formatTime, isAirline, isOnline, shortDate } from './viewModel.ts';
+import { formatTime, isAirline, isOnline, networkOf, shortDate } from './viewModel.ts';
 
 /** The values the ask lists, in the frame's order; only those with a value. Undefined when none has one. */
 function facts(values?: FlightValues, profile?: string): [string, string][] | undefined {
@@ -82,6 +84,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   const ask = inWindow && lost ? { ...item.ask!, line: SILENT }
     : planReads && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
   const airline = isAirline(start?.scenario);
+  const filesOnBooking = airline && network?.filing.onBooking !== false;
   const reads: AskAction[] = planPresses(snapshot, busy, post);
   // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
   const skips = ask.id === 'submitFiling' ? 'Skip filing' : ask.id !== 'makePlan' ? 'Not this time' : airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan';
@@ -141,7 +144,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       close: 'wayPoint will see it',
       actions: works ? [skip] : [
         skip,
-        ...(airline && network?.filing.canOpen && !ask.mayBeFiled && ask.open !== myselfWords ? [site] : []),
+        ...(filesOnBooking && network?.filing.canOpen && !ask.mayBeFiled && ask.open !== myselfWords ? [site] : []),
         // Where wayPoint does not go on by itself after its limit, its window opens again only after the time in the line.
         ...(ask.canRetry ? [{ words: 'Look at the form', icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }] : []),
         ask.open === myselfWords ? { ...site, primary: true }
@@ -157,7 +160,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       close: 'Nothing is read until you press',
       closeIcon: 'hand',
       values: airline ? undefined : facts(values, snapshot.flight!.simBriefProfile),
-      remind: airline && flow.includes('pegasus') ? 'Pegasus flies your oldest open booking first.' : undefined,
+      remind: airline && flow.includes(withRole('tracker')) ? 'Pegasus flies your oldest open booking first.' : undefined,
       actions: [skip, ...(ask.open ? [...reads, open(opens)] : [open(opens), ...reads])],
     };
   }
@@ -168,9 +171,9 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       close: ask.window ? 'wayPoint sees the booking' : undefined,
       // Copied only where the pilot books: by their own choice, or to finish a booking that stopped.
       facts: ask.window === 'working' || ask.window === 'booked' ? undefined
-          : bookingFacts(values, ask.window && (isOnline(start!.scenario) ? 'VATSIM' : 'Offline'), ask.mayBeBooked),
+          : bookingFacts(values, ask.window && (isOnline(start!.scenario) ? networkOf(start!.scenario) : 'Offline'), ask.mayBeBooked),
       onCopy,
-      remind: flow.includes('pegasus') ? 'Pegasus flies your oldest open booking first.' : undefined,
+      remind: flow.includes(withRole('tracker')) ? 'Pegasus flies your oldest open booking first.' : undefined,
       actions: works ? [skip] : filledLast([
         skip,
         read(bookedWords),
@@ -192,11 +195,11 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       ]),
     };
   }
-  if (ask.id === 'submitFiling' && airline) {
+  if (ask.id === 'submitFiling' && filesOnBooking) {
     const canOpen = !!network?.filing.canOpen;
     return {
       ...shared,
-      line: canOpen ? ask.line : "Press Send to VATSIM on your booking at your airline's site.",
+      line: canOpen ? ask.line : `Press Send to ${networkOf(start?.scenario)} on your booking at your airline's site.`,
       close: 'wayPoint will see it, about 2 min after Submit',
       actions: canOpen
         ? [skip, { words: myselfWords, primary: true, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }]
@@ -231,9 +234,9 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       actions: [skip, ...(ask.canRetry ? [{ words: 'Try again', primary: true, disabled: busy, go: () => post({ type: 'connectAgain' }) }] : [])],
     };
   }
-  if (ask.id === 'startPegasus' && ask.amber) {
+  if (ask.id === ASK.start && ask.amber) {
     // The line names Done, so it is there from the start; once Pegasus has been opened, it is the thing to do.
-    const pegasus: AskAction = { words: 'Open Pegasus', primary: !opened, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
+    const tracker: AskAction = { words: 'Open Pegasus', primary: !opened, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'trackerOpen' }); } };
     return {
       ...shared,
       tone: 'warning',
@@ -241,18 +244,18 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       line: ask.line,
       closeIcon: ask.kind === 'seen' ? 'eye' : 'eye-off',
       close: ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
-      actions: filledLast([skip, pegasus, { ...done, icon: 'check', primary: opened }]),
+      actions: filledLast([skip, tracker, { ...done, icon: 'check', primary: opened }]),
     };
   }
   const canDone = ask.canDone || ask.kind === 'done';
   // Pegasus runs with its window hidden: only the pilot opens it, from here or from the tray.
   const hidden = ask.open === 'Open Pegasus' && /Pegasus$/.test(ask.id);
-  const openPegasus: AskAction = { words: 'Open Pegasus', primary: true, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
+  const openTracker: AskAction = { words: 'Open Pegasus', primary: true, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'trackerOpen' }); } };
   return {
     ...shared,
     line: ask.line,
     close: ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
     closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
-    actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(hidden ? [openPegasus] : []), ...(canDone ? [done] : [])],
+    actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(hidden ? [openTracker] : []), ...(canDone ? [done] : [])],
   };
 }

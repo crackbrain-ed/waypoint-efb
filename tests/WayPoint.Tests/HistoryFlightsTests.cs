@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.App;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
@@ -17,8 +18,8 @@ public sealed class HistoryFlightsTests : IDisposable
     public void Earlier_completed_replay_flights_are_written_once_a_day_apart_without_plans()
     {
         using var store = FlightStore.Open(_folder.Db);
-        HistoryFlights.Seed(store, FixturePath(), 3);
-        HistoryFlights.Seed(store, FixturePath(), 4);
+        HistoryFlights.Seed(store, FixturePath(), 3, Support.Declared);
+        HistoryFlights.Seed(store, FixturePath(), 4, Support.Declared);
 
         var flights = store.LoadNewest("replay", 10, completedOnly: true);
         Assert.Equal(["example-history-1", "example-history-2", "example-history-3", "example-history-4"], flights.Select(f => f.Id));
@@ -36,8 +37,8 @@ public sealed class HistoryFlightsTests : IDisposable
     public void Three_give_tonights_approach_something_to_be_compared_with()
     {
         using var store = FlightStore.Open(_folder.Db);
-        HistoryFlights.Seed(store, FixturePath(), 5);
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+        HistoryFlights.Seed(store, FixturePath(), 5, Support.Declared);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
 
         var debrief = session.Debrief("example-history-1", DateTimeOffset.UnixEpoch).Debrief!;
 
@@ -51,7 +52,7 @@ public sealed class HistoryFlightsTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         List<string> log = [];
-        HistoryFlights.Seed(store, Path.Combine(_folder.Path, "none.jsonl"), 3, log.Add);
+        HistoryFlights.Seed(store, Path.Combine(_folder.Path, "none.jsonl"), 3, Support.Declared, log.Add);
         Assert.Single(log);
         Assert.Empty(store.LoadNewest("replay", 10));
     }

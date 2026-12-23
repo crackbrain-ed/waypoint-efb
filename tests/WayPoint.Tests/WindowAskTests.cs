@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
@@ -9,7 +10,7 @@ public sealed class WindowAskTests
 {
     private static AskView Making(MakingAt? at, bool pressed = false)
     {
-        var flow = new PlanFlow("flight", new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), []) { OpensWindow = true };
+        var flow = new PlanFlow("flight", new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet) { OpensWindow = true };
         if (pressed) flow.Press(Support.T0);
         flow.Making = at is { } a ? new(a) : null;
         return flow.Asks().Single(x => x.Id == "makePlan");
@@ -17,7 +18,7 @@ public sealed class WindowAskTests
 
     private static AskView Booking(BookingAt at, bool pressed = false)
     {
-        var flow = new PlanFlow("flight", new(Tools.VamsysOffline, "XEXA", "XEXB", Support.T0), [])
+        var flow = new PlanFlow("flight", new(Tools.VamsysOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet)
         {
             BooksInWindow = true, Booking = new(at), BookPressed = pressed,
         };
@@ -36,6 +37,8 @@ public sealed class WindowAskTests
     [InlineData(MakingAt.NotRecorded, "stopped", "Look at the form")]
     [InlineData(MakingAt.Closed, "stopped", "Open SimBrief again")]
     [InlineData(MakingAt.NoRuntime, "stopped", null)]
+    [InlineData(MakingAt.InBrowser, null, null)]
+    [InlineData(MakingAt.Changed, "stopped", "Fill in SimBrief")]
     [InlineData(MakingAt.NotFound, "stopped", null)]
     [InlineData(null, null, "Fill in SimBrief")]
     public void The_SimBrief_asks_window_and_button(MakingAt? at, string? window, string? open) =>
@@ -104,7 +107,7 @@ public sealed class WindowAskTests
     [Fact]
     public void A_value_that_differs_comes_with_both_sides_unless_a_booking_may_exist()
     {
-        static AskDifference? Of(bool pressed) => new PlanFlow("flight", new(Tools.VamsysOffline, "XEXA", "XEXB", Support.T0), [])
+        static AskDifference? Of(bool pressed) => new PlanFlow("flight", new(Tools.VamsysOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet)
         {
             BooksInWindow = true, Booking = new(BookingAt.Differs, "Network", "Offline", "VATSIM"), BookPressed = pressed,
         }.Asks().Single(x => x.Id == "makePlan").Differs;

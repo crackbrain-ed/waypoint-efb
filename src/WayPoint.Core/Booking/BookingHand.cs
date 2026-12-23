@@ -1,5 +1,6 @@
 using System.Text.Json;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Core.Booking;
@@ -9,7 +10,7 @@ namespace WayPoint.Core.Booking;
 /// and opens nothing. A booking counts when its page follows a booking form opened in this window; an older one looked at
 /// on the way does not.
 /// </summary>
-public sealed class BookingHand
+public sealed class BookingHand(AirlinePaths paths)
 {
     private static readonly TimeSpan Robot = new BookingLimits().Robot;
 
@@ -32,8 +33,8 @@ public sealed class BookingHand
         _robotSince = null;
         Step = new(look.SignIn ? BookingAt.SignedOut : BookingAt.Yours);
         if (look.SignIn) return null;
-        if (BookingAddress.Kind(address) == BookingPageKind.Dispatch && look.From is { } from) _form = (from, look.To, look.Callsign);
-        if (BookingAddress.Number(address) is not { } number) return null;
+        if (paths.Kind(address) == BookingPageKind.Dispatch && look.From is { } from) _form = (from, look.To, look.Callsign);
+        if (paths.Number(address) is not { } number) return null;
         if (_form is not { } form || _old.Contains(number) || (look.From is { } f && f != form.From) || (look.To is { } t && form.To is { } to && t != to))
         {
             _old.Add(number);
@@ -45,23 +46,24 @@ public sealed class BookingHand
     }
 
     /// <summary>Where the airline has the pilot: the one airport its list departs from, else null.</summary>
-    public static string? Airport(BookingLook look, Uri address) =>
+    public static string? Airport(BookingLook look, Uri address, AirlinePaths paths) =>
         look is { Ready: true, SignIn: false, Robot: false, ListRead: true, Departures: [{ Length: 4 } only] } && look.Path == address.AbsolutePath
-            && BookingAddress.Kind(address) == BookingPageKind.Routes && only.All(char.IsAsciiLetterUpper) ? only : null;
+            && paths.Kind(address) == BookingPageKind.Routes && only.All(char.IsAsciiLetterUpper) ? only : null;
 }
 
 /// <summary>Where the airline has the pilot, and when its page said so.</summary>
 public sealed record AirlineAirport(string Icao, DateTimeOffset At);
 
 /// <summary>The airport read last, kept for the airline it was read at.</summary>
-public sealed class AirlineAirportFile(string folder, Action<string> log)
+/// <param name="airline">The airline's plugin: the file goes by its id.</param>
+public sealed class AirlineAirportFile(string folder, string airline, Action<string> log)
 {
-    public const string FileName = "vamsys-airport.json";
+    public const string FileEnd = "-airport.json";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private sealed record Stored(string Host, string Icao, DateTimeOffset At);
 
-    private string Path_ => Path.Combine(folder, FileName);
+    private string Path_ => Path.Combine(folder, airline + FileEnd);
 
     /// <summary>Nothing for another airline's.</summary>
     public AirlineAirport? Load(AirlineSite? airline)
@@ -89,6 +91,6 @@ public sealed class AirlineAirportFile(string folder, Action<string> log)
             File.Move(Path_ + ".tmp", Path_, true);
         }
         catch (DirectoryNotFoundException) { }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log($"Your airport in vAMSYS was not kept: {e.GetType().Name}"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log($"Your airport at the airline was not kept: {e.GetType().Name}"); }
     }
 }

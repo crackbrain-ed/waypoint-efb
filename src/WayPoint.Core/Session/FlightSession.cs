@@ -6,7 +6,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 
 namespace WayPoint.Core.Session;
 
@@ -14,8 +14,9 @@ public enum CommandResult
 {
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
-    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
+    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
+    PlanUnread,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -29,14 +30,14 @@ public sealed record StartRequest(string? Scenario, string? From, string? To)
     public StartRow? Row { get; init; }
     /// <summary>The departure as an instant; it wins over <see cref="DepartureTime"/>.</summary>
     public string? DepartureAt { get; init; }
-    /// <summary>The id of a SimBrief profile, public or the pilot's own.</summary>
+    /// <summary>The id of one of the planner's profiles, public or the pilot's own.</summary>
     public string? Airframe { get; init; }
     /// <summary>The profiles were there to choose from: what was sent, the default too, is remembered for the aircraft.</summary>
     public bool KeepProfile { get; init; }
     /// <summary>The core's own name for the profile: never the page's.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string? ProfileName { get; init; }
-    /// <summary>The request id of the SimBrief plan already made that is to be used; only a SimBrief flight takes it.</summary>
+    /// <summary>The request id of the plan already made that is to be used; only a flight without an airline takes it.</summary>
     public string? PlanId { get; init; }
 }
 
@@ -57,6 +58,12 @@ public sealed partial class FlightSession
     private readonly FlightRecorder _recorder;
     private readonly StageRules _stageRules;
     private readonly SessionRules _rules;
+    /// <summary>Null where no plugin is known: then nothing fills a role.</summary>
+    private readonly Plugins.PluginRegistry? _plugins;
+    private readonly Plans.PluginPlans _planners;
+    private readonly Plans.KeptPlans _keptPlans;
+    public Plans.KeptPlans KeptPlans => _keptPlans;
+    private readonly ProgramList _programs;
     private readonly string _source;
     private readonly SimSourceKind _kind;
     private readonly FlightPresence _presence = new();
@@ -81,6 +88,9 @@ public sealed partial class FlightSession
     private int _enginesRead;
     /// <summary>The autopilot master read 1 in this flight: only then does a 0 mean "off". In memory only.</summary>
     private bool _autopilotDriven;
+    private readonly Plugins.AircraftReader _own;
+    /// <summary>What wayPoint knows of the aircraft it has a profile of.</summary>
+    public Plugins.AircraftProfiles AircraftProfiles { get => _own.Profiles; set => _own.Profiles = value; }
     /// <summary>The sim closed or loaded another flight since the flight held was interrupted or ended.</summary>
     private bool _loadedSinceEnd;
     private bool _holdAfterEnd;
@@ -107,10 +117,17 @@ public sealed partial class FlightSession
     private static readonly TimeSpan PickUpRetry = TimeSpan.FromSeconds(5);
 
     public FlightSession(FlightRecorder recorder, StageRules stageRules, SessionRules rules,
-        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Pegasus.IReportKeeper? reports = null, TimeProvider? clock = null)
+        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Tracking.IReportKeeper? reports = null, TimeProvider? clock = null,
+        Plugins.PluginRegistry? plugins = null)
     {
+        _plugins = plugins;
+        _programs = plugins?.Programs ?? ProgramList.SimOnly;
         (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
+        _planners = Plans.PluginPlans.Of(plugins);
+        _keptPlans = new(_planners, clock ?? TimeProvider.System);
+        Types = _planners.Types;
+        _own = new(log);
         Restart(_recorder.Store.LoadUnfinished(), heldActive: false);
         TakeUpReport((clock ?? TimeProvider.System).GetUtcNow());
         // The first sample is compared with where the flight was last seen, so another aircraft is not a landing.
@@ -127,7 +144,8 @@ public sealed partial class FlightSession
     /// <summary>What was read from, or kept for, aircraft.json.</summary>
     public void Remember(AircraftMemory memory) => _memory = memory;
 
-    public ISimBriefTypes Types { get; set; } = new SimBriefTypes();
+    /// <summary>The types the planner can plan for.</summary>
+    public AircraftTypes Types { get; set; }
 
     /// <summary>
     /// What the last accepted planned Start adds to the memory, given once; null after a free flight. Called on the session's
@@ -145,7 +163,7 @@ public sealed partial class FlightSession
 
     private IReadOnlyList<Plans.RawAirframe> _airframes = [];
 
-    /// <summary>What SimBrief's page listed as the pilot's saved airframes.</summary>
+    /// <summary>What the planner's page listed as the pilot's saved airframes.</summary>
     public void AirframesSeen(IReadOnlyList<Plans.RawAirframe> airframes) => _airframes = airframes;
 
     /// <summary>The pilot's saved airframes, as far as they are known.</summary>
@@ -171,11 +189,11 @@ public sealed partial class FlightSession
     /// <summary>A flight finished, or the file opened: the list is read at the next snapshot with nothing failing.</summary>
     private bool _recentDue = true;
     private string? _doneId;
-    /// <summary>The callsign vPilot stays connected as, although "Fly on from here" said it disconnects. Gone once vPilot is off.</summary>
+    /// <summary>The callsign the client stays connected as, although "Fly on from here" said it disconnects. Gone once the client is off.</summary>
     private string? _stillConnected;
-    /// <summary>The callsign of a flight ended while vPilot was connecting for it.</summary>
+    /// <summary>The callsign of a flight ended while the client was connecting for it.</summary>
     private string? _connectsYet;
-    private (string FlightId, string Callsign)? _flownOff;
+    private (string FlightId, string Callsign, Plugins.FlightRoles? Roles)? _flownOff;
 
     /// <summary>What the flight on screen has to tell the pilot. Gone with it.</summary>
     public FlightAlerts Alerts { get; } = new();
@@ -187,6 +205,9 @@ public sealed partial class FlightSession
     public Airports.AirportDirectory? Directory { get; init; }
     private LastFlown? _lastFlown;
     private string? _arrival;
+    private bool _arrivalUnread;
+    /// <summary>Who reads the plan of the flight completed last.</summary>
+    private string? _arrivalReader;
     private bool _lastFlownDue = true, _arrivalDue = true, _airportsDue = true;
     /// <summary>Until one full read worked; after that only the finished flights are added.</summary>
     private bool _airportsAll = true;
@@ -224,6 +245,8 @@ public sealed partial class FlightSession
             try { _lastFlown = LastFlownInLogbook(); }
             catch (StoreException) { _lastFlown = null; }
         }
+        // Its plan could not be read, and the planner may be asked again.
+        if (_arrivalUnread && !_keptPlans.RestingFor(_arrivalReader) && _keptPlans.Reading is null) _arrivalDue = true;
         if (_arrivalDue)
         {
             _arrivalDue = false;
@@ -254,6 +277,7 @@ public sealed partial class FlightSession
     /// </summary>
     private string? ArrivalOfLastCompleted()
     {
+        _arrivalUnread = false;
         if (_recorder.Store.LoadNewest(_source, 1, completedOnly: true) is not [{ } flight]) return null;
         (double Lat, double Lon) stop;
         if (flight.State.Detector is { Latitude: { } lat, Longitude: { } lon }) stop = (lat, lon);
@@ -262,8 +286,11 @@ public sealed partial class FlightSession
             stop = (last.Sample.Latitude!.Value, last.Sample.Longitude!.Value);
         else return null;
 
-        var plan = _recorder.Store.LoadPlan(flight.Id) is { } record && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok ? ok.Plan : null;
-        var destination = plan?.Destination;
+        var held = PlanOf(flight, _recorder.Store.LoadPlan(flight.Id));
+        _arrivalUnread = held.Unread;
+        _arrivalReader = ReaderOf(Scenarios.Of(flight.Start));
+        if (held.Unread) return null;
+        var destination = held.Plan?.Destination;
         if (destination is { Lat: { } dLat, Lon: { } dLon } && Geo.DistanceNm(stop.Lat, stop.Lon, dLat, dLon) <= ArrivedNm
             && KnownAirports.IsCode(destination.Icao)) return destination.Icao;
         if (_airports.At(stop.Lat, stop.Lon) is { } near) return near;
@@ -326,19 +353,18 @@ public sealed partial class FlightSession
 
     public CommandResult Start(StartRequest request, DateTimeOffset now)
     {
-        if (request.Scenario is not { } scenario || !Tools.Scenarios.Contains(scenario)) return CommandResult.UnknownScenario;
-        var planned = Tools.HasPlan(scenario);
+        if (request.Scenario is not { } scenario || !Scenarios.Has(scenario)) return CommandResult.UnknownScenario;
+        var on = Scenarios.Of(scenario);
+        var (planned, airline) = (on.HasPlan, on.Booked);
         var to = string.IsNullOrEmpty(request.To) ? null : request.To;
-        // The airline's flight is picked in vAMSYS after this press: the route and the aircraft come with its plan.
-        var open = Tools.Airline(scenario) && to is null && string.IsNullOrEmpty(request.From);
+        // The airline's flight is picked on its site after this press: the route and the aircraft come with its plan.
+        var open = airline && to is null && string.IsNullOrEmpty(request.From);
         var from = request.From ?? "";
         if (!open && (!Code.IsMatch(from) || (to is not null && !Code.IsMatch(to)) || (planned && to is null)))
             return CommandResult.BadCode;
-        if (planned && !Tools.Airline(scenario) && from == to) return CommandResult.SameAirports;
-        if (planned && Settings.SimBrief is null) return CommandResult.SetupNeeded;
-        if (Tools.Online(scenario) && Settings.Vatsim is null) return CommandResult.SetupNeeded;
-        if (Tools.Airline(scenario) && Settings.Airline is null) return CommandResult.SetupNeeded;
-        var airline = Tools.Airline(scenario);
+        if (planned && !airline && from == to) return CommandResult.SameAirports;
+        // One that is not here can't be set up: the flight goes on, and asks the pilot for what it would have done.
+        if (Lacks(on.Planner) || Lacks(on.Network) || Lacks(on.Airline)) return CommandResult.SetupNeeded;
         FlightPick? pick = null;
         if (planned && !open)
         {
@@ -377,7 +403,7 @@ public sealed partial class FlightSession
             catch (StoreException) { return CommandResult.StoreUnavailable; }
         }
 
-        var start = new StartInfo(scenario, from, to, DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds()));
+        var start = new StartInfo(scenario, from, to, DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds())) { Plugins = Scenarios.Kept(scenario) };
         if (_flight is null || Finished)
         {
             var prepared = _preparedBefore && StateAt(now) is SimState.Running or SimState.Paused;
@@ -388,7 +414,7 @@ public sealed partial class FlightSession
         else
         {
             _flight.Start = start;
-            _flight.State.Pick = pick;
+            (_flight.State.Pick, _flight.State.Plugins) = (pick, start.Plugins);
             _recorder.Touch();
         }
         _generation++;
@@ -400,22 +426,22 @@ public sealed partial class FlightSession
         (_typed, _kept, _nearSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
         (_stillConnected, _connectsYet, _flownOff) = (null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
-        if (Tools.Online(scenario))
+        if (on.Network is { } network)
         {
-            _network = new NetworkFlow(_flight!.Id);
-            _network.Bind(Settings.Vatsim, false);
+            _network = new NetworkFlow(_flight!.Id, FlightNetwork.Flown(_plugins, network), NameOf(on.Planner));
+            _network.Bind(Member, false);
         }
         // Kept with the flight, so the jumpseat names the same place after a restart. Only when this Start asks for one:
         // a restart judges by the From of then, which "Use the plan's airport" may have changed.
         // A flight chosen from the airline's own list: the airline itself said where the pilot is.
-        var arrived = airline && !open && request.Row is null ? LastArrival() : null;
+        var unread = false;
+        var arrived = airline && !open && request.Row is null ? LastArrival(out unread) : null;
+        _arrivalLateFor = unread ? _flight!.Id : null;
         _flight!.State.LastArrival = arrived == from ? null : arrived;
         _recorder.Touch();
         if (planned)
         {
-            _plan = airline
-                ? new PlanFlow(_flight!.Id, start, Flow(start.Scenario), pick, _flight.State.LastArrival, FlownPlans(), cancelled)
-                : new PlanFlow(_flight!.Id, start, Flow(start.Scenario), pick, null, FlownPlans(), cancelled);
+            _plan = NewFlow(_flight!, start, pick, airline ? _flight.State.LastArrival : null, cancelled);
             // Only for the plan chosen on Fly: this press is the one that uses it. Any other plan is still to be made.
             _wanted = pick?.PlanId is not null ? ReadReason.Start : null;
         }
@@ -431,7 +457,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The set of a flight; one that has none stored reads as the typed airports alone.</summary>
-    private static FlightValues ValuesOf(StoredFlight flight) => flight.State.Values ?? FlightValues.Resolve(flight.Start, null, null, flight.State.Pick);
+    private FlightValues ValuesOf(StoredFlight flight) => flight.State.Values ?? FlightValues.Resolve(flight.Start, null, null, flight.State.Pick, Scenarios.Of(flight.Start));
 
     /// <summary>
     /// The one rule for the set: an interrupted, completed or incomplete flight never changes; one that has not moved is
@@ -440,7 +466,7 @@ public sealed partial class FlightSession
     private bool SyncValues()
     {
         if (_flight is not { Status: FlightStatus.Open } flight) return false;
-        var next = FlightValues.Resolve(flight.Start, _aircraft, Plan?.Picked, flight.State.Pick);
+        var next = FlightValues.Resolve(flight.Start, _aircraft, Plan?.Picked, flight.State.Pick, On);
         var current = ValuesOf(flight);
         var set = flight.Active ? current.Fill(next) : next;
         if (set == current) return false;
@@ -501,8 +527,8 @@ public sealed partial class FlightSession
         var prepared = _detector?.Stage == FlightStage.Prepare;
         var (start, pick) = (flight.Start!, flight.State.Pick);
         var (from, to) = _typed is { } typed && typed.Id == id ? (typed.From, typed.To) : (start.From, start.To);
-        var cancelled = Tools.HasPlan(start.Scenario)
-            ? new CancelledFlight(now, SimBriefAddress.StaticId(id), Tools.Airline(start.Scenario), Plan?.PickedIds ?? [])
+        var cancelled = On.HasPlan
+            ? new CancelledFlight(now, PlanTag.Of(id), On.Booked, Plan?.PickedIds ?? [])
             : null;
         if (!_recorder.TryDiscard(cancelled)) return CommandResult.StoreUnavailable;
 
@@ -519,7 +545,7 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// An open flight ended by the pilot, wherever it is: kept as incomplete with what was recorded. Nothing is sent to the
-    /// sim, vPilot or Pegasus; a countdown or a program still to be started goes with the flight.
+    /// sim, the client or the tracker; a countdown or a program still to be started goes with the flight.
     /// </summary>
     public CommandResult End(string id, DateTimeOffset now)
     {
@@ -546,9 +572,9 @@ public sealed partial class FlightSession
         }
         var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
         LetGo();
-        // wayPoint disconnects nothing here, so Fly says that vPilot is still connected, also when it connects only now.
-        if (VPilotHandling.Ours(_link, callsign)) _stillConnected = callsign;
-        else if (_vpilot is { MayStillConnect: true } asked && asked.FlightId == id) _connectsYet = callsign;
+        // wayPoint disconnects nothing here, so Fly says that the client is still connected, also when it connects only now.
+        if (ClientHandling.Ours(_link, callsign)) _stillConnected = callsign;
+        else if (_client is { MayStillConnect: true } asked && asked.FlightId == id) _connectsYet = callsign;
         _generation++;
         (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, false, false);
         return CommandResult.Ok;
@@ -603,7 +629,7 @@ public sealed partial class FlightSession
             var booked = flight.State.Booking is not null;
             var started = flight.State.Starts is not null && !heldActive;
             // The same for a filing pressed and a connect used: neither is ever done twice.
-            var used = flight.State.Filing?.PressedAt is not null || flight.State.VPilot?.ConnectUsedAt is not null;
+            var used = flight.State.Filing?.PressedAt is not null || flight.State.Client?.ConnectUsedAt is not null;
             if (flight.Start is null || !(booked || started || used))
             {
                 DropRestored();
@@ -713,6 +739,7 @@ public sealed partial class FlightSession
         (_pause, _lastSampleAt, _sample, _position, _aircraft, _preparedBefore) = (0, null, null, null, null, false);
         _standing = null;
         _autopilotDriven = false;
+        _own.Forget();
         _verticalSpeeds.Clear();
     }
 
@@ -723,6 +750,7 @@ public sealed partial class FlightSession
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
         _autopilotDriven = false;
+        _own.Forget();
         _seenParked = false;
         _preparedBefore = false;
         _aircraft = null;
@@ -791,7 +819,7 @@ public sealed partial class FlightSession
             State = new SavedState
             {
                 Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking,
-                Starts = flight.State.Starts, Filing = flight.State.Filing, VPilot = flight.State.VPilot,
+                Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
             },
             Plan = flight.Plan, External = flight.External, Checks = flight.Checks, Asks = flight.Asks,
         };
@@ -871,13 +899,14 @@ public sealed partial class FlightSession
             if (usable && !_pickingUp) PickUp(at, sample);
         }
 
+        _sample = sample = _own.Read(sample);
         if (usable)
         {
-            _aircraft = new(sample.AtcModel, sample.AtcType, sample.AtcId, sample.AtcAirline, sample.AtcFlightNumber);
+            _aircraft = new(AircraftProfiles.Model(sample.AtcModel), sample.AtcType, sample.AtcId, sample.AtcAirline, sample.AtcFlightNumber);
             // In the sim's menu a position means nothing.
             _standing = sample.OnGround == true && !_presence.MainMenu ? (sample.Latitude!.Value, sample.Longitude!.Value) : null;
         }
-        if (sample.AutopilotMaster == true) _autopilotDriven = true;
+        if (ShownAutopilot(sample) == true) _autopilotDriven = true;
         SyncValues();
         if (_flight is { Status: FlightStatus.Open } && Plan is { } flow)
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
@@ -916,6 +945,7 @@ public sealed partial class FlightSession
         LeaveReport();
         // A 1 from the flight before says nothing about this one; this sample's own is counted after.
         _autopilotDriven = false;
+        _own.Forget();
         Hold(new StoredFlight
         {
             Id = Guid.NewGuid().ToString(), Status = FlightStatus.Open, Source = _source,
@@ -1015,6 +1045,7 @@ public sealed partial class FlightSession
         if (_recorder.Store is ReopeningStore store && store.TryOpen(now)) Adopt(now);
         _recorder.SaveIfDue(now);
         RetryReadBack(now);
+        LateArrival(now);
         EndOverdue(now);
         JudgeDisconnect(now);
         JudgeOnStand(now);
@@ -1217,7 +1248,7 @@ public sealed partial class FlightSession
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
                 Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, Starts = flight.State.Starts,
-                Filing = flight.State.Filing, VPilot = flight.State.VPilot, Away = flight.State.Away,
+                Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, TakenOff = flight.State.TakenOff,
             },
         };
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };
@@ -1398,15 +1429,15 @@ public sealed partial class FlightSession
 
         return new Snapshot(now, _kind,
             new SimView(state, _connected ? _simName : null, since, _lastSampleAt, loaded, _connected && _presence.MainMenu, _simName)
-                { Loading = !_connected && !_simLeft && Known(ToolId.Msfs2024) == true },
+                { Loading = !_connected && !_simLeft && Known(ProgramList.Sim) == true },
             StageOf(state, loaded),
             _flight is null ? null : View(_flight, now),
             Values(state),
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
-            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = PegasusView(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _lists : null, AirlineAirport = _airlineAirport,
-            Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _jumpseat : null,
+            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
+            Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, StillConnected = _stillConnected,
         };
     }
@@ -1435,9 +1466,9 @@ public sealed partial class FlightSession
             ? stage is not (FlightStage.Prepare or FlightStage.OnStand)
             : flight.State.Detector.Grounded == false);
 
-    private Pages.SessionsView? _sessions;
+    private IReadOnlyDictionary<string, string>? _sessions;
 
-    public void SessionsSeen(Pages.SessionsView? sessions) => _sessions = sessions;
+    public void SessionsSeen(IReadOnlyDictionary<string, string>? sessions) => _sessions = sessions;
 
     private RecorderState Recording(SimState state)
     {
@@ -1493,7 +1524,7 @@ public sealed partial class FlightSession
             figures.View(flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
             Values = ValuesOf(flight),
-            Flow = flight.Start is { } s ? Flow(s.Scenario).Select(Tools.Id).ToList() : [],
+            Flow = flight.Start is { } s ? Flow(s) : [],
             CanCancel = CanCancel(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now),
@@ -1505,7 +1536,7 @@ public sealed partial class FlightSession
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
             Twin = TwinOf(flight.Id),
-            SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
+            AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
         view = view with { Weather = WeatherOf(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
@@ -1546,6 +1577,9 @@ public sealed partial class FlightSession
     /// <summary>Without a flight in the sim there is nothing to carry on with yet.</summary>
     private bool NoSimFlight => !_connected || _sample is null || !_presence.IsUsable(_sample);
 
+    /// <summary>For the page alone, so what the pilot's own file reads counts too.</summary>
+    private static bool? ShownAutopilot(SimSample? s) => s?.PilotsFile.AutopilotMaster == true ? true : s?.AutopilotMaster ?? s?.PilotsFile.AutopilotMaster;
+
     private IReadOnlyDictionary<string, ValueView> Values(SimState state)
     {
         ValueView View(object? value)
@@ -1558,10 +1592,10 @@ public sealed partial class FlightSession
         var s = _sample;
         // Out of range is not read: a replayed or odd value never reaches the page.
         var flaps = SimVariables.Within(SimField.FlapsIndex, s?.FlapsIndex) is { } f ? (int?)f : null;
-        var type = AircraftText.AircraftType(s?.AtcModel).Value;
-        var flapName = FlapNames.Name(type, flaps) is { } name ? View(name)
-            : flaps is not null && !FlapNames.Knows(type) ? Unread("noNames") : View(null);
-        var autopilot = s?.AutopilotMaster switch
+        var names = _own.FlapNames(s);
+        var flapName = names is not null && flaps < names.Count ? View(names[flaps.Value])
+            : flaps is not null && names is null ? Unread("noNames") : View(null);
+        var autopilot = ShownAutopilot(s) switch
         {
             true => View(true),
             false when _autopilotDriven => View(false),

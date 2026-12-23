@@ -1,0 +1,117 @@
+{
+  "settings": {
+    "goes": [
+      "Your settings, the tool and app list, flows and switches",
+      "Wallpaper choices and notification switches",
+      "The SimBrief profiles you chose for your aircraft",
+      "The vAMSYS site, SimBrief ID, VATSIM ID and Flightradar24 key",
+      "The phone PIN and the signed-in phones",
+      "The sign-ins of wayPoint's own vAMSYS, SimBrief and myVATSIM windows"
+    ],
+    "stays": ["The logbook and its backups, recorded flights and debriefs","The stored plan copies, the remembered aircraft and the logs"],
+    "untouched": [
+      "The sim, your tools and their files",
+      "The vPilot plugin: remove it from the vPilot line in Flows if you want it gone",
+      "Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
+    ],
+    "copyHolds": [
+      "aircraft.json",
+      "devices.dat",
+      "fr24.dat",
+      "jumpseat.json",
+      "logs/waypoint.log",
+      "outside-calls.json",
+      "pegasus-report.json",
+      "pin.dat",
+      "settings.json",
+      "settings.unreadable.json",
+      "simbrief-airframes.json",
+      "simbrief-profiles.json",
+      "vamsys-airport.json",
+      "vatsim-events.json",
+      "wallpapers/one.jpg",
+      "waypoint.sqlite",
+      "waypoint.sqlite-wal",
+      "window.json"
+    ],
+    "copyLeavesOut": ["app-profile/Local State","backups/waypoint-20260110T100000Z-v10.sqlite","replay/settings.json","reset.pending","window-profile/Cookies"],
+    "removes": [
+      "app-profile",
+      "devices.dat",
+      "fr24.dat",
+      "jumpseat.json",
+      "pin.dat",
+      "settings.json",
+      "settings.unreadable.json",
+      "simbrief-airframes.json",
+      "simbrief-profiles.json",
+      "vamsys-airport.json",
+      "wallpapers",
+      "window-profile",
+      "window.json"
+    ]
+  },
+  "everything": {
+    "goes": [
+      "Your settings, the tool and app list, flows and switches",
+      "Wallpaper choices and notification switches",
+      "The SimBrief profiles you chose for your aircraft",
+      "The vAMSYS site, SimBrief ID, VATSIM ID and Flightradar24 key",
+      "The phone PIN and the signed-in phones",
+      "The sign-ins of wayPoint's own vAMSYS, SimBrief and myVATSIM windows",
+      "The logbook and its backups, recorded flights and debriefs",
+      "The stored plan copies, the remembered aircraft and the logs",
+      "The aircraft profiles you added"
+    ],
+    "stays": [],
+    "untouched": [
+      "The sim, your tools and their files",
+      "The vPilot plugin: remove it from the vPilot line in Flows if you want it gone",
+      "Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
+    ],
+    "copyHolds": [
+      "aircraft.json",
+      "devices.dat",
+      "fr24.dat",
+      "jumpseat.json",
+      "logs/waypoint.log",
+      "outside-calls.json",
+      "pegasus-report.json",
+      "pin.dat",
+      "settings.json",
+      "settings.unreadable.json",
+      "simbrief-airframes.json",
+      "simbrief-profiles.json",
+      "vamsys-airport.json",
+      "vatsim-events.json",
+      "wallpapers/one.jpg",
+      "waypoint.sqlite",
+      "waypoint.sqlite-wal",
+      "window.json"
+    ],
+    "copyLeavesOut": ["app-profile/Local State","backups/waypoint-20260110T100000Z-v10.sqlite","replay/settings.json","reset.pending","window-profile/Cookies"],
+    "removes": [
+      "aircraft.json",
+      "app-profile",
+      "backups",
+      "devices.dat",
+      "fr24.dat",
+      "jumpseat.json",
+      "logs",
+      "outside-calls.json",
+      "pegasus-report.json",
+      "pin.dat",
+      "settings.json",
+      "settings.unreadable.json",
+      "simbrief-airframes.json",
+      "simbrief-profiles.json",
+      "vamsys-airport.json",
+      "vatsim-events.json",
+      "wallpapers",
+      "waypoint.sqlite",
+      "waypoint.sqlite-wal",
+      "window-profile",
+      "window.json"
+    ]
+  }
+}

@@ -29,7 +29,7 @@ public class RecorderTests
         public IReadOnlyList<CoachingRow> LoadCoaching() => [];
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) { }
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => [];
-        public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => 0;
+        public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => 0;
         public int RemoveImported(string origin) => 0;
         public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) { }
         public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => null;

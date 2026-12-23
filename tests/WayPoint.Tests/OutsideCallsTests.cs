@@ -1,3 +1,5 @@
+using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins;
 using System.Net;
 using System.Text.RegularExpressions;
 using WayPoint.Core.Booking;
@@ -16,7 +18,7 @@ public sealed class OutsideCallsTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private OutsideCalls Calls() => new(Path.Combine(_folder.Path, OutsideCalls.FileName), _clock, _ => { });
+    private OutsideCalls Calls() => new(Path.Combine(_folder.Path, OutsideCalls.FileName), _clock, _ => { }, OutsideLimits.Sites);
 
     [Fact]
     public void An_hour_and_a_day_hold_only_so_many_and_a_restart_starts_nothing_afresh()
@@ -62,11 +64,41 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Equal("wayPoint read SimBrief a moment ago. It can read again at 10:01Z.", calls.Until(OutsideSite.SimBrief, pressed: true)!.Words);
     }
 
-    public static TheoryData<OutsideSite> Sites => [.. Enum.GetValues<OutsideSite>()];
+    /// <summary>A turn nothing was sent with is given back whole, once, and only while it is the latest. Two real presses stay 2 minutes apart.</summary>
+    [Fact]
+    public void An_unused_turn_is_given_back_once_and_a_used_one_never()
+    {
+        var calls = Calls();
+        Assert.False(calls.Take(OutsideSite.VamsysBooking).No);
+        calls.GiveBack(OutsideSite.VamsysBooking);
+        Assert.Null(calls.Until(OutsideSite.VamsysBooking));
+        // In the file too.
+        Assert.False(Calls().Take(OutsideSite.VamsysBooking).No);
+
+        var real = Calls();
+        Assert.True(real.Take(OutsideSite.VamsysBooking).No);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        // Another program's turn, or one that was refused, is not given back.
+        real.GiveBack(OutsideSite.VamsysBooking);
+        Assert.Equal(_clock.GetUtcNow().AddMinutes(1), real.Until(OutsideSite.VamsysBooking)!.At);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.False(real.Take(OutsideSite.VamsysBooking).No);
+        _clock.Advance(TimeSpan.FromSeconds(1));
+        var today = real.Today()[OutsideSite.VamsysBooking];
+        real.GiveBack(OutsideSite.VamsysBooking);
+        real.GiveBack(OutsideSite.VamsysBooking);
+        Assert.Equal(today - 1, real.Today()[OutsideSite.VamsysBooking]);
+        // The wait since the last real press is what counts again, and the count of the day is one less.
+        Assert.Null(real.Until(OutsideSite.VamsysBooking));
+        Assert.False(real.Take(OutsideSite.VamsysBooking).No);
+        Assert.Equal(_clock.GetUtcNow().AddMinutes(2), real.Until(OutsideSite.VamsysBooking)!.At);
+    }
+
+    public static TheoryData<string> Sites => [.. OutsideSite.All];
 
     [Theory]
     [MemberData(nameof(Sites))]
-    public void Each_service_says_its_three_reasons_apart(OutsideSite site)
+    public void Each_service_says_its_three_reasons_apart(string site)
     {
         var (limit, calls) = (OutsideLimits.Of(site), Calls());
         calls.Take(site);
@@ -106,9 +138,9 @@ public sealed class OutsideCallsTests : IDisposable
         var calls = Calls();
         var status = HttpStatusCode.OK;
         var server = new Server(r => r.RequestUri!.Host == "status.vatsim.net" ? Says(HttpStatusCode.OK, """{"data":{"v3":["https://data.vatsim.net/v3/vatsim-data.json"]}}""") : Says(status));
-        var source = new HttpVatsimSource(Through(server, calls), "1.0.0", _clock);
-        async Task<VatsimRead<HistoryFilings>.NoAnswer> Read() =>
-            Assert.IsType<VatsimRead<HistoryFilings>.NoAnswer>(await source.ReadHistoryFilingsAsync(WayPoint.Core.Setup.VatsimId.Parse("9000001")!, default));
+        var source = Plugins.VatsimPlugged.Over(Through(server, calls), _clock, calls.Sites);
+        async Task<NetworkRead<HistoryFilings>.NoAnswer> Read() =>
+            Assert.IsType<NetworkRead<HistoryFilings>.NoAnswer>(await source.ReadHistoryFilingsAsync(WayPoint.Core.Setup.MemberId.Parse("9000001")!, default));
         status = HttpStatusCode.ServiceUnavailable;
         var refused = await Read();
         Assert.Equal((NoAnswerReason.Refused, "VATSIM asked wayPoint to wait. It can ask again at 10:01Z."), (refused.Why, refused.Held?.Words));
@@ -129,11 +161,11 @@ public sealed class OutsideCallsTests : IDisposable
     {
         var calls = Calls();
         var server = new Server(_ => Says(HttpStatusCode.TooManyRequests, after: TimeSpan.FromMinutes(7)));
-        var source = new WayPoint.Core.RealWorld.HttpFr24Source(Through(server, calls), "1", _clock);
-        var key = WayPoint.Core.RealWorld.Fr24Key.Parse("tok-abcdefghijklmnop-WXYZ")!;
+        var source = RealSources.Keyed(Through(server, calls), _clock);
+        var key = WayPoint.Core.Plugins.SecretKey.Parse("tok-abcdefghijklmnop-WXYZ")!;
         for (var i = 0; i < 2; i++)
         {
-            var no = Assert.IsType<WayPoint.Core.RealWorld.RealRead<WayPoint.Core.RealWorld.Fr24Usage>.NoAnswer>(await source.UsageAsync(key, default));
+            var no = Assert.IsType<WayPoint.Core.RealWorld.RealRead<WayPoint.Core.RealWorld.CreditUsage>.NoAnswer>(await source.UsageAsync(key, default));
             Assert.Equal((WayPoint.Core.RealWorld.RealReason.RateLimited, "Flightradar24 asked wayPoint to wait. It can ask again at 10:07Z."), (no.Why, no.Held?.Words));
         }
         Assert.Equal(1, server.Asked);
@@ -173,7 +205,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(OutsideSite.VamsysBooking, 429, TimeSpan.FromHours(1));
         var early = new ManualClock();
         early.SetWall(_clock.GetUtcNow().AddDays(-2));
-        Assert.Equal(default, new OutsideCalls(Path.Combine(_folder.Path, OutsideCalls.FileName), early, _ => { }).Take(OutsideSite.VamsysBooking));
+        Assert.Equal(default, new OutsideCalls(Path.Combine(_folder.Path, OutsideCalls.FileName), early, _ => { }, OutsideLimits.Sites).Take(OutsideSite.VamsysBooking));
     }
 
     private sealed class Server(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
@@ -202,11 +234,11 @@ public sealed class OutsideCallsTests : IDisposable
     public async Task A_refused_read_asks_no_more_and_says_from_when_it_may()
     {
         var server = new Server(_ => Says(HttpStatusCode.TooManyRequests, after: TimeSpan.FromMinutes(40)));
-        var source = new SimBriefHttpSource(new HttpClient(new OutsideHandler(Calls(), _clock, server)), "test");
-        var id = WayPoint.Core.Setup.SimBriefIdentity.Parse("example-pilot")!;
-        Assert.Equal(SimBriefRead.NoAnswer.Message, (await source.ReadLatestAsync(id, default)).Problem);
+        var source = SimBriefPlugged.Over(new HttpClient(new OutsideHandler(Calls(), _clock, server)), "test");
+        var id = WayPoint.Core.Setup.PlannerId.Parse("example-pilot")!;
+        Assert.Equal("No answer from SimBrief", (await source.ReadLatestAsync(id, default)).Problem(source.Planner));
         for (var i = 0; i < 3; i++)
-            Assert.Equal("SimBrief asked wayPoint to wait. It can ask again at 10:40Z.", (await source.ReadLatestAsync(id, default)).Problem);
+            Assert.Equal("SimBrief asked wayPoint to wait. It can ask again at 10:40Z.", (await source.ReadLatestAsync(id, default)).Problem(source.Planner));
         Assert.Equal(1, server.Asked);
     }
 
@@ -233,10 +265,10 @@ public sealed class OutsideCallsTests : IDisposable
         var feed = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim", "feed-none.json"));
         var server = new Server(r => Says(HttpStatusCode.OK, r.RequestUri!.Host == "status.vatsim.net"
             ? """{"data":{"v3":["https://data.vatsim.net/v3/vatsim-data.json"]}}""" : feed));
-        var source = new HttpVatsimSource(new HttpClient(new OutsideHandler(Calls(), _clock, server)), "1.0.0", _clock);
+        var source = Plugins.VatsimPlugged.Over(new HttpClient(new OutsideHandler(Calls(), _clock, server)), _clock);
         for (var second = 0; second < 60; second++)
         {
-            Assert.IsType<VatsimRead<NetworkFeed>.Got>(await source.ReadFeedAsync(default));
+            Assert.IsType<NetworkRead<NetworkFeed>.Got>(await source.ReadFeedAsync(null, default));
             _clock.Advance(TimeSpan.FromSeconds(1));
         }
         // The feed's address once, then the feed at 0, 15, 30 and 45.
@@ -248,8 +280,8 @@ public sealed class OutsideCallsTests : IDisposable
     public void A_long_evening_meets_no_limit()
     {
         var calls = Calls();
-        var counts = new Dictionary<OutsideSite, int>();
-        void Take(OutsideSite site, int times = 1)
+        var counts = new Dictionary<string, int>();
+        void Take(string site, int times = 1)
         {
             for (var i = 0; i < times; i++)
             {
@@ -289,7 +321,7 @@ public sealed class OutsideCallsTests : IDisposable
     {
         var (calls, pages) = (Calls(), new ScriptedPages());
         var gated = new OutsidePages(pages, calls, _clock);
-        var rules = PlanSite.SimBrief.Rules;
+        var rules = new PageRules(SimBriefAddress.Origins);
         PageRequest Request(string address) => new("A page", new Uri(address), rules, "");
         var ends = new List<PageEnd>();
         gated.Open(Request("https://dispatch.simbrief.com/options/custom"), ends.Add);
@@ -336,7 +368,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(OutsideSite.VamsysPage, 429, TimeSpan.FromMinutes(5));
         using var window = new OutsidePages(pages, calls, _clock);
         var airline = WayPoint.Core.Setup.AirlineSite.Parse("airline.example")!;
-        new BookingWindow(window, _clock, s => s).Book(new("f", BookingSite.For(airline), BookingValues.None, false, told) { ByHand = true });
+        new BookingWindow(window, _clock, VamsysPages.At).Book(new("f", BookingSite.For(airline), BookingValues.None, false, told) { ByHand = true });
         Assert.Empty(pages.Windows);
         Assert.Equal((BookingAt.Limited, "vAMSYS asked wayPoint to wait. It can ask again at 10:05Z."), (told.Steps.Single().At, told.Steps.Single().Shown));
     }

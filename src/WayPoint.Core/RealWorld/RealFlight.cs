@@ -1,22 +1,10 @@
 namespace WayPoint.Core.RealWorld;
 
-/// <summary>One flight of the real world as Flightradar24 reports it. A full summary fills the last four.</summary>
-public sealed record RealFlightSummary(
-    string Fr24Id, string? Flight, string? Callsign, string? Type, string? Registration, string Origin, string Destination,
-    DateTimeOffset? TakeOff, DateTimeOffset? Landed, string? RunwayTakeOff, string? RunwayLanded,
-    double? DistanceKm, double? FlightTimeSeconds);
+/// <summary>The source's own count of the pilot's credits, and when it was read.</summary>
+public sealed record CreditUsage(int? CreditsLast30Days, DateTimeOffset ReadAt);
 
-public sealed record RealTrackPoint(DateTimeOffset At, double Lat, double Lon, int? AltitudeFt, int? GroundSpeedKt);
-
-/// <summary>A callsign's route, ICAO codes, from the free source.</summary>
-public sealed record RealRoute(string Callsign, string? Origin, string? Destination);
-
-public sealed record Fr24Usage(int? CreditsLast30Days, DateTimeOffset ReadAt);
-
-public enum RealReason { BadKey, NoCredits, RateLimited, Timeout, Unreachable, BadAnswer, NoKey, Ceiling, DailyLimit, StoreUnavailable, SettingsUnread }
-
-/// <summary>An aircraft seen live by callsign: its hex and type.</summary>
-public sealed record AdsbLive(string Hex, string? Callsign, string? Type);
+/// <summary>NotInUse: nothing was asked, as the source's plugin is not working.</summary>
+public enum RealReason { BadKey, NoCredits, RateLimited, Timeout, Unreachable, BadAnswer, NoKey, Ceiling, DailyLimit, StoreUnavailable, SettingsUnread, NotInUse }
 
 public abstract record RealRead<T>
 {

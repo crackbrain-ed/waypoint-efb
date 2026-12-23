@@ -5,7 +5,7 @@ import { HistoryQuestion } from './HistoryQuestion.tsx';
 import { SeedCard } from './HistoryPanel.tsx';
 import { doneRows, featuredName, forWhom, found, proofLine, scenarios, stepCount, steps, waitingWords, type StepId } from '../setup.ts';
 import type { SetupView } from '../state.ts';
-import { toolNames, toolOf } from '../tools.ts';
+import { SIM, toolNames, toolOf, toolsOf, withRole } from '../tools.ts';
 import { AddApp, type AppCalls } from './AddApp.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { YourApps } from './YourApps.tsx';
@@ -15,6 +15,7 @@ import { BAD_VATSIM_ID, isVatsimId } from '../vatsimId.ts';
 import { Banner } from './Banner.tsx';
 import { Mark } from './Mark.tsx';
 import { FindHelp } from './FindHelp.tsx';
+import { PIN } from '../findHelp.ts';
 import { BookForMe } from './SwitchRow.tsx';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
@@ -69,7 +70,7 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     const [step, body] = what;
     return postSetup(version, ...([step, { ...body, history: choice }] as SetupPost));
   };
-  const write = async (...what: SetupPost): Promise<SetupView | null> => {
+  const write = async (refused: (words: string) => void, what: SetupPost): Promise<SetupView | null> => {
     const version = held.current?.version;
     if (version === undefined) return null;
     const answered = (next: SetupView, refused: boolean) => {
@@ -83,7 +84,7 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
       if (next) answered(next, false);
       return next;
     } catch (e) {
-      setProblem((e as Error).message);
+      refused((e as Error).message);
       // A refused write can mean the page shows a setup the core has since read: it asks again.
       await setup().then((v) => answered(v, true), () => {});
       return null;
@@ -91,8 +92,8 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
   };
   // One change at a time: one made while another is saved waits for it, and is sent with the version that one gave.
   const last = useRef<Promise<SetupView | null> | null>(null);
-  const post = (...what: SetupPost): Promise<SetupView | null> => {
-    const next = () => write(...what);
+  const queue = (refused: (words: string) => void, what: SetupPost): Promise<SetupView | null> => {
+    const next = () => write(refused, what);
     const mine = last.current ? last.current.then(next, next) : next();
     last.current = mine;
     void mine.finally(() => {
@@ -102,6 +103,9 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     });
     return mine;
   };
+  const post = (...what: SetupPost) => queue(setProblem, what);
+  /** The same post, whose refusal is told where the press stands and not as the page's problem. */
+  const postTelling = (refused: (words: string) => void, ...what: SetupPost) => queue(refused, what);
   // A look for apps takes a while and writes nothing: the page stays usable, and only the apps are taken from its answer.
   const [looking, setLooking] = useState(false);
   const scan = async () => {
@@ -123,7 +127,7 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     if (held.current) show({ ...held.current, apps: next.apps });
   };
   const question = asking && <HistoryQuestion answer={asking} />;
-  return { view, problem, busy, post, looking, scan, readApps, question, turnedDown };
+  return { view, problem, busy, post, postTelling, looking, scan, readApps, question, turnedDown };
 }
 
 function Tiles({ ids }: { ids: string[] }) {
@@ -297,7 +301,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
               <span className="wp-list-row__lead"><ToolTile id="msfs2024" icon="sim" tint="slate" /></span>
               <span className="wp-list-row__main">
                 <span className="wp-list-row__title">MSFS 2024 {sim.via && <span className="wp-list-row__suffix">· {sim.via}</span>}</span>
-                <span className="wp-benefit"><Icon name="plus" />{toolOf('msfs2024').benefit}</span>
+                <span className="wp-benefit"><Icon name="plus" />{toolOf(SIM).benefit}</span>
               </span>
               <span />
               <span className="wp-list-row__trail"><span className="wp-state" data-state="running">Found</span></span>
@@ -326,8 +330,8 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                 <span className="wp-flow-check__box" aria-hidden="true"><Icon name="check" /></span>
               </span>
               <span className="wp-flow-check__who">{s.who}</span>
-              <Tiles ids={s.tools} />
-              <span className="wp-visually-hidden">Tools: {toolNames(s.tools)}. </span>
+              <Tiles ids={toolsOf(s.id)} />
+              <span className="wp-visually-hidden">Tools: {toolNames(toolsOf(s.id))}. </span>
               <span className="wp-flow-check__needs"><Icon name="id-card" />{s.needs}</span>
             </button>
           ))}
@@ -408,14 +412,14 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       if (askSite && siteUnsaved && !(await saveSite())) return;
       if (!unsaved && !(askCid && cidUnsaved) && !(askSite && siteUnsaved)) setStep(after('identifiers'));
     };
-    const vatsim = toolOf('vatsim');
+    const vatsim = toolOf(withRole('network'));
     const cidSkipped = view.vatsim === 'skipped' && cid === null;
-    const airlineTool = toolOf('vamsys');
+    const airlineTool = toolOf(withRole('airline'));
     const siteSkipped = view.airline === 'skipped' && site === null;
     const forWhomOf = (needed: (id: string) => boolean) => forWhom(chosen.filter(needed));
     const waiting = (needed: (id: string) => boolean) => waitingWords(chosen.filter(needed));
     const count = 1 + (askCid ? 1 : 0) + (askSite ? 1 : 0);
-    const tool = toolOf('simbrief');
+    const tool = toolOf(withRole('planner'));
     const isSkipped = view.simbrief === 'skipped' && typed === null;
     return (
       <Page {...common} tight wide back={() => setStep(before('identifiers'))} next={{ label: 'Continue', go: () => void go(), disabled: busy }}>
@@ -435,7 +439,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                 <>
                   <p className="wp-setup-id__skipped">
                     <Icon name="skipped" />
-                    <span>Skipped. {waiting(hasPlan)} say Finish setup for this scenario. Add it any time in Flows.</span>
+                    <span>Skipped. {waiting(hasPlan)} say Finish setup for this scenario. Add it any time in Settings, Plugins.</span>
                   </p>
                   <a className="wp-button wp-button--sm" href="#" onClick={(e) => { e.preventDefault(); setTyped(''); }}>Add it now</a>
                 </>
@@ -454,7 +458,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                       ? `Saved now: ${view.identifier}. Continue replaces it.`
                       : 'wayPoint reads your latest plan once, to show it is yours. No password.')}
                   </p>
-                  <FindHelp id="simbrief" />
+                  <FindHelp id={withRole('planner')} />
                 </>
               )}
             </div>
@@ -472,7 +476,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                   <>
                     <p className="wp-setup-id__skipped">
                       <Icon name="skipped" />
-                      <span>Skipped. {waiting(isOnline)} say Finish setup for this scenario. Add it any time in Flows.</span>
+                      <span>Skipped. {waiting(isOnline)} say Finish setup for this scenario. Add it any time in Settings, Plugins.</span>
                     </p>
                     <a className="wp-button wp-button--sm" href="#" onClick={(e) => { e.preventDefault(); setCid(''); }}>Add it now</a>
                   </>
@@ -492,7 +496,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                     <p className="wp-setup-id__state" id="id-vatsim-state">
                       <Icon name="info" />wayPoint reads public data for this ID. No password.
                     </p>
-                    <FindHelp id="vatsim" />
+                    <FindHelp id={withRole('network')} />
                   </>
                 )}
               </div>
@@ -511,7 +515,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                   <>
                     <p className="wp-setup-id__skipped">
                       <Icon name="skipped" />
-                      <span>Skipped. {waiting(isAirline)} say Finish setup for this scenario. Add it any time in Flows.</span>
+                      <span>Skipped. {waiting(isAirline)} say Finish setup for this scenario. Add it any time in Settings, Plugins.</span>
                     </p>
                     <a className="wp-button wp-button--sm" href="#" onClick={(e) => { e.preventDefault(); setSite(''); }}>Add it now</a>
                   </>
@@ -527,7 +531,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                     </div>
                     <p className="wp-setup-id__state" id="id-airline-state"><Icon name="info" />You sign in once, in wayPoint's window. wayPoint never sees your password.</p>
                     <BookForMe on={view.bookForMe === true} busy={busy} set={(on) => void post('airline/window', { on })} />
-                    <FindHelp id="vamsys" />
+                    <FindHelp id={withRole('airline')} />
                   </>
                 )}
               </div>
@@ -574,7 +578,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                 onChange={(v) => { setPinError(null); setRepeatPin(v); }} onEnter={() => void go()} />
               <a className="wp-button wp-button--ghost" href="#" aria-label="Skip the PIN" onClick={(e) => { e.preventDefault(); skip(); }}>Skip</a>
             </div>
-            <FindHelp id="pin" />
+            <FindHelp id={PIN} />
           </>
         )}
       </Page>
@@ -624,7 +628,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       {doneRows(view).some((row) => (row.key === 'vatsim' || row.key === 'airline') && row.skipped) && (
         <p className="wp-wizard__note">
           <Icon name="info" />
-          <span>Nothing is missing for wayPoint itself. A scenario that needs the VATSIM ID or your airline's site says so on Fly and sends you to Flows; it never asks for it there.</span>
+          <span>Nothing is missing for wayPoint itself. A scenario that needs the VATSIM ID or your airline's site says so on Fly and sends you to Settings, Plugins; it never asks for it there.</span>
         </p>
       )}
     </Page>

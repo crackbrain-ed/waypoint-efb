@@ -2,6 +2,7 @@ using System.Globalization;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 
@@ -19,7 +20,7 @@ public sealed record FlightValue(string? Value, ValueSource? Source, string? Rea
     public bool Known => Value is not null;
 }
 
-/// <summary>What is passed on to SimBrief for one flight, one slot each.</summary>
+/// <summary>What is passed on to the planner for one flight, one slot each.</summary>
 public sealed record FlightValues(FlightValue Departure, FlightValue Destination, FlightValue AircraftType,
     FlightValue Registration, FlightValue Airline, FlightValue FlightNumber, FlightValue Callsign,
     FlightValue DepartureTime, FlightValue Network)
@@ -27,7 +28,7 @@ public sealed record FlightValues(FlightValue Departure, FlightValue Destination
     public const string NotTyped = "notTyped", NotRead = AircraftText.NotRead, NoSource = "noSource", NotChosen = "notChosen";
 
     /// <param name="pick">What the pilot chose on Start. Per slot it comes first, then the sim, then the plan.</param>
-    public static FlightValues Resolve(StartInfo? start, AircraftText? aircraft, PlanSummary? plan, FlightPick? pick = null)
+    public static FlightValues Resolve(StartInfo? start, AircraftText? aircraft, PlanSummary? plan, FlightPick? pick = null, FlightPlugins? on = null)
     {
         FlightValue Typed(string? code) => string.IsNullOrEmpty(code) ? FlightValue.None(NotTyped) : FlightValue.Of(code, ValueSource.Pilot);
 
@@ -75,10 +76,10 @@ public sealed record FlightValues(FlightValue Departure, FlightValue Destination
             : plan?.Times.EstOut is { } out_ ? FlightValue.Of(Utc(out_), ValueSource.Plan)
             : FlightValue.None(NoSource);
 
-        var network = start?.Scenario switch
+        var network = on switch
         {
-            Tools.SimBriefVatsim or Tools.VamsysVatsim => FlightValue.Of("vatsim", ValueSource.Pilot),
-            Tools.SimBriefOffline or Tools.VamsysOffline => FlightValue.Of("offline", ValueSource.Pilot),
+            { Network: { } id } => FlightValue.Of(id, ValueSource.Pilot),
+            { HasPlan: true } => FlightValue.Of("offline", ValueSource.Pilot),
             _ => FlightValue.None(NotChosen),
         };
 

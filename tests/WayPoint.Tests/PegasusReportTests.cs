@@ -1,4 +1,4 @@
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
 
 namespace WayPoint.Tests;
 
@@ -18,7 +18,8 @@ public sealed class PegasusReportTests : IDisposable
     private void Write(int day, params string[] lines) =>
         File.WriteAllText(Day(day), string.Concat(lines.Select(l => $"2026-01-{day:00} 10:00:00 [INF] {l}\r\n")));
 
-    private PegasusVerdict Read(string? folder = null) => new PegasusReportFile(() => folder ?? _folder.Path, _log.Add).Read();
+    private PegasusVerdict Read(Func<string?> folder) => PegasusOn.Verdict(new DailyLogFiles("pegasus", "Pegasus", folder, _log.Add));
+    private PegasusVerdict Read(string? folder = null) => Read(() => folder ?? _folder.Path);
 
     [Theory]
     [InlineData(PegasusVerdict.NoFlight, Start)]
@@ -105,8 +106,8 @@ public sealed class PegasusReportTests : IDisposable
     public void A_missing_or_unknown_folder_and_an_empty_one_cant_tell()
     {
         Assert.Equal(PegasusVerdict.CantTell, Read(Path.Combine(_folder.Path, "none")));
-        Assert.Equal(PegasusVerdict.CantTell, new PegasusReportFile(() => null, _log.Add).Read());
-        Assert.Equal(PegasusVerdict.CantTell, new PegasusReportFile(() => throw new InvalidOperationException(), _log.Add).Read());
+        Assert.Equal(PegasusVerdict.CantTell, Read(() => null));
+        Assert.Equal(PegasusVerdict.CantTell, Read(() => throw new InvalidOperationException()));
         Assert.Equal(PegasusVerdict.CantTell, Read());
     }
 
@@ -146,12 +147,12 @@ public sealed class PegasusReportTests : IDisposable
     {
         var path = Path.Combine(AppContext.BaseDirectory, "fixtures", "pegasus", "example.jsonl");
         var at = 0d;
-        var report = new FixturePegasusReport(path, () => TimeSpan.FromSeconds(at));
-        Assert.Equal(PegasusVerdict.CantTell, report.Read());
+        var report = new FixtureProgramLog(path, () => TimeSpan.FromSeconds(at));
+        Assert.Equal(PegasusVerdict.CantTell, PegasusOn.Verdict(report));
         at = 2865;
-        Assert.Equal(PegasusVerdict.NotReported, report.Read());
+        Assert.Equal(PegasusVerdict.NotReported, PegasusOn.Verdict(report));
         at = 2900;
-        Assert.Equal(PegasusVerdict.SendUnproven, report.Read());
-        Assert.Equal(PegasusVerdict.CantTell, new FixturePegasusReport(path + ".none", () => TimeSpan.Zero).Read());
+        Assert.Equal(PegasusVerdict.SendUnproven, PegasusOn.Verdict(report));
+        Assert.Equal(PegasusVerdict.CantTell, PegasusOn.Verdict(new FixtureProgramLog(path + ".none", () => TimeSpan.Zero)));
     }
 }

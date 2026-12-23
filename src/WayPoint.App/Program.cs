@@ -5,6 +5,7 @@ using WayPoint.App;
 using WayPoint.Core.Airports;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
@@ -21,7 +22,7 @@ internal static class Program
     {
         // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
         // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
-        // uninstall wayPoint's notification key goes; the data folder and the vPilot plugin stay.
+        // uninstall wayPoint's notification key goes; the data folder and the client's companion stay.
         // A fetched update goes in only by the pilot's press, never by itself at a start; it is offered again.
         Velopack.VelopackApp.Build()
             .SetAutoApplyOnStartup(false)
@@ -37,7 +38,7 @@ internal static class Program
             if (options.Sim == SimSourceKind.Replay)
             {
                 using var reader = File.OpenText(options.Fixture!);
-                fixture = FixtureFlight.Parse(reader);
+                fixture = FixtureFlight.Parse(reader, PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All));
             }
         }
         catch (Exception e) when (e is OptionsException or FixtureFormatException or IOException or UnauthorizedAccessException)
@@ -51,7 +52,7 @@ internal static class Program
         // One instance per data folder: a second start asks the running one to show its window.
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.DataFolder.ToUpperInvariant())))[..16];
         using var mutex = new Mutex(true, $@"Local\wayPoint-{key}", out var first);
-        var reset = new FolderReset(options.DataFolder);
+        var reset = new FolderReset(options.DataFolder, WayPoint.Plugins.BuiltIn.All);
         // A restart after a reset waits for the wayPoint that asked for it to have gone.
         if (!first && reset.Pending is not null) first = WaitedFor(mutex);
         if (!first && options.Reset)
@@ -69,13 +70,17 @@ internal static class Program
         {
             if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
+            if (done.Unread.Count > 0)
+                log.Write($"Reset: what {string.Join(", ", done.Unread)} declares can't be read, so its files stayed{(done.Left.Count > 0 ? $"; one may be a saved key: {string.Join(", ", done.Left)}" : "")}.");
         }
 
         // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
         var lastRun = LastRun.Parse(log.Tail());
 
+        // From the list wayPoint was built with, whether its plugins start or not: what is stored is cleared in any case.
+        var kept = new RealAnswerRules([WayPoint.Plugins.BuiltIn.KeyedFlights, WayPoint.Plugins.BuiltIn.FreeFlights]);
         // A file that is only locked is tried again while running; live values work either way.
-        using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write), log.Write))
+        using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write, rules: kept), log.Write))
         {
             // Before any window handle exists, or it fails.
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
@@ -84,13 +89,13 @@ internal static class Program
             var source = services.Sim;
             store.TryOpen(source.Clock.GetUtcNow());
             // Before the session, which reads the logbook. Refused with the real sim, whose flights stay the pilot's own.
-            if (options.History > 0) HistoryFlights.Seed(store, options.Fixture!, options.History, log.Write);
-            if (options.Logbook is { } book) ExampleLogbook.Seed(store, options.Fixture!, book, log.Write);
+            if (options.History > 0) HistoryFlights.Seed(store, options.Fixture!, options.History, services.Plugins.Variables, log.Write);
+            if (options.Logbook is { } book) ExampleLogbook.Seed(store, options.Fixture!, book, services.Plugins.Variables, log.Write);
             // The airport file, read once; the plans add their own names to it.
             var airports = AirportDirectory.Shipped();
             log.Write($"Airports: {airports.Count} from {airports.Source}");
             if (services.Lists is { } airlineLists) airlineLists.Airports = airports;
-            var reader = new PlanReader(services.SimBrief, log.Write)
+            var reader = new PlanReader(services.Plans, log.Write)
             {
                 Seen = plan =>
                 {
@@ -101,40 +106,46 @@ internal static class Program
             var setup = new SetupService(services.Settings, reader, services.Detector)
                 { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write, new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, log.Write), source.Clock) { Directory = airports, PassSelcal = options.PassSelcal };
+                () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
             var worker = new SessionWorker(session, source, hub, log.Write,
-                new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
+                new WorkerPlans(reader, services.Loopback, services.Watch, services.Opener, setup)
                 {
-                    Vatsim = services.Vatsim, Sky = services.Sky, RealWeather = services.RealWeather, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
-                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
-                    Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
-                    VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },
-                    Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System, services.ClosingRound),
+                    Networks = services.Networks, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>, RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
+                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Tracking = services.Tracking, HandOver = services.HandOver,
+                    Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
+                    Client = new(services.Client, TimeProvider.System) { Of = services.Plugins.Pairs.FirstOrDefault(p => p.Client.Plugin.Manifest?.Pipe is not null)?.Client.Plugin.Id, Folder = services.PluginFolder, Name = services.Plugins.Pairs.FirstOrDefault()?.Client.Plugin.Name ?? "the client" },
+                    Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.Plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
-                    Handling = new(services.PegasusWindow, services.Detector.Executable, services.PegasusNames, TimeProvider.System),
+                    Handling = new(services.TrackerWindow, TimeProvider.System),
                     Apps = apps, Front = services.Front,
                 });
-            var history = new HistoryService(services.History, worker, setup, TimeProvider.System, log.Write);
+            // The network the pilot's saved id is on.
+            var network = WayPoint.Core.NetworkClient.FlightNetwork.Flown(services.Plugins, services.Plugins.Scenarios.Pilots.Network ?? "");
+            var history = new HistoryService(services.History, network, worker, setup, TimeProvider.System, log.Write);
             var events = services.NetworkEvents is { } eventsSource
-                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, "vatsim-events.json"), log.Write),
-                    services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside)
+                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, network.Id + FolderReset.EventsEnd), log.Write, network.Name),
+                    services.Networks(network.Id), services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside, network.Name, services.Plugins.EventsSiteOf(network.Id))
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);
-            var fr24Keys = new FileFr24KeyStore(options.DataFolder, new DpapiProtector(), log.Write);
-            var realCalls = new RealWorldCalls(services.Fr24, services.AdsbLol, fr24Keys, realStore,
-                () => setup.Loaded ? setup.Settings.Fr24Ceiling : null, TimeProvider.System, log.Write);
+            var keys = new SecretSlots(options.DataFolder, new DpapiProtector(), log.Write);
+            var realKey = keys.For(WayPoint.Plugins.BuiltIn.KeyedFlights)!;
+            setup.Keys = keys.For;
+            var realCalls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, realKey, realStore,
+                () => setup.Loaded ? setup.CreditCeiling : null, TimeProvider.System, log.Write);
             var realWorld = new RealWorldService(realCalls, new TwinFinder(realCalls, realStore, TimeProvider.System), realStore, worker, setup,
-                fr24Keys, TimeProvider.System, log.Write);
+                realKey, TimeProvider.System, log.Write);
             setup.RealWorld = realWorld.View;
             worker.RealWorld = realWorld;
             // Explorer opens on the PC's own data only: an example run or a test names no folder of its own.
             Action<string> openFolder = options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
-            var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write), worker, hub, setup, openFolder, log.Write);
+            var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write, rules: kept), worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
+            var ownAircraft = new OwnAircraft(services.Own, services.Plugins, setup, worker, options.Sim == SimSourceKind.Real && !UnseenWindows.On
+                ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the aircraft profiles."), log.Write);
             var tabletParts = services.Tablet(() => setup.CommunityFolder);
             var tablet = new TabletService(tabletParts, setup, log.Write);
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
@@ -154,7 +165,7 @@ internal static class Program
             var installer = new VelopackUpdates(log.Write);
             var updater = new WayPoint.Core.Updates.Updater(installer, services.Latest, VelopackUpdates.ThisBuild(),
                 () => hub.Latest.Flight is not null, TimeProvider.System, log.Write,
-                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSite.WayPoint));
+                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSites.Latest));
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On
@@ -165,7 +176,7 @@ internal static class Program
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
                 { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
-                    Opening = new(services.Opener, log.Write, TimeProvider.System) };
+                    Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)
@@ -173,6 +184,7 @@ internal static class Program
                 log.Write(e.Message);
                 return Fail(3, $"Port {options.Port} is in use. Start wayPoint with another --port.", log);
             }
+            if (services.Loopback is WayPoint.Core.Plugins.LocalLoopback loopback) loopback.OwnPorts = () => WebServer.BoundPorts(web, phoneListener);
             phone.RestoreAsync().GetAwaiter().GetResult();
             worker.Start();
             realWorld.Start();
@@ -205,7 +217,7 @@ internal static class Program
                 services.Sessions.SignedInByPilot += _ => shown.Open();
                 // The Windows notifications, while the window is not in front. A test run only writes them to the log.
                 var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, () => !pin.AnyUnlocked, log.Write,
-                    async (id, round) => await worker.StopVPilotAsync(id, round),
+                    async (id, round) => await worker.StopClientAsync(id, round),
                     told =>
                     {
                         shown.Open();

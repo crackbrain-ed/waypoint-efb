@@ -157,8 +157,8 @@ public sealed class AirportDirectoryTests
     [Fact]
     public void A_plan_reads_the_names_of_its_airports()
     {
-        var airport = PlanDocument.ReadAirport("""{"icao_code":"XEXA","pos_lat":"-35","pos_long":"-25","name":"Example Intl"}""");
+        var airport = WayPoint.Core.Recording.SavedAirport.Read("""{"icao_code":"XEXA","pos_lat":"-35","pos_long":"-25","name":"Example Intl"}""");
         Assert.Equal("Example Intl", airport!.Name);
-        Assert.Null(PlanDocument.ReadAirport("""{"icao_code":"XEXA"}""")!.Name);
+        Assert.Null(WayPoint.Core.Recording.SavedAirport.Read("""{"icao_code":"XEXA"}""")!.Name);
     }
 }

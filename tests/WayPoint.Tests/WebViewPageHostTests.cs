@@ -138,16 +138,14 @@ internal sealed class LocalPages : IAsyncDisposable
 public sealed class WebViewPageHostTests : IDisposable
 {
     private const string Eval = "function (command) { return eval(command.js); }";
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
     private readonly UiThread _ui = new();
     private readonly RecordingUrlOpener _opener = new();
 
     public void Dispose()
     {
         _ui.Dispose();
-        try { _folder.Dispose(); }
-        // The browser may still hold its profile for a moment.
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        _folder.Dispose();
     }
 
     private WebViewPageHost Host_(bool localOnly = true) => new(_folder.Path, _ui.Post, _opener, localOnly);
@@ -443,11 +441,11 @@ public sealed class WebViewPageHostTests : IDisposable
             """;
         await using var pages = await LocalPages.Start(_ => html);
         using var host = Host_();
-        var both = "function (command) { return command.js ? eval(command.js) : (" + PlanPageScript.Source + ")(command); }";
+        var both = "function (command) { return command.js ? eval(command.js) : (" + Plugins.SimBriefPlugged.Script + ")(command); }";
         var window = Open(host, pages, script: both);
         PageAnswer? answer = null;
         for (var i = 0; i < 200 && (answer = await window.AskAsync(PlanPageScript.Look(["orig"]), false))?.Json is null; i++) await Task.Delay(50);
-        var look = PlanPageScript.Parse(answer!.Json!)!;
+        var look = Plugins.SimBriefPlugged.Read(answer!.Json!)!;
         Assert.Equal((1, "XEXA", false), (look.Buttons, look.Fields["orig"], look.SignIn));
 
         var wrong = await window.AskAsync(PlanPageScript.Press(new Dictionary<string, string> { ["orig"] = "XZZZ" }, look.Origin), true);
@@ -610,8 +608,11 @@ public sealed class WebViewPageHostTests : IDisposable
             Assert.Equal("Facebook", EmbeddedSignIn.Refuses(new Uri("https://www.facebook.com/login.php")));
             Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://www.google.com/search?q=x")));
             Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://vamsys.io/login")));
-            Assert.Equal("vAMSYS", EmbeddedSignIn.Site(new Uri("https://vamsys.io/select")));
-            Assert.Equal("VATSIM", EmbeddedSignIn.Site(new Uri("https://my.vatsim.net/")));
+            // The airline says its own name: its plugin declares it, and each of its windows carries it.
+            Assert.Equal("vAMSYS", VamsysPages.At(new(new Uri("https://vamsys.io/")))!.Place!.Account);
+            // At an address of the airline's own there is no such name, as before.
+            Assert.Null(VamsysPages.Place.Account);
+            Assert.Equal("airline", EmbeddedSignIn.Unnamed);
             Assert.Contains("Sign in with your VATSIM email and password instead.", EmbeddedSignIn.Page("Google", "VATSIM"));
             Assert.Contains("Back to sign-in", EmbeddedSignIn.Page("Google", "VATSIM"));
         }

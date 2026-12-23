@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using WayPoint.Core.Replay;
 using WayPoint.Core.Sim;
+using WayPoint.Plugins;
 
 namespace WayPoint.App;
 
@@ -19,25 +20,25 @@ public sealed record AppOptions
     public string? Data { get; init; }
     /// <summary>Which case the invented planning page plays, on the fake source only.</summary>
     public string PlanPage { get; init; } = "ok";
-    /// <summary>Which case the invented vAMSYS pages play, on the fake source only.</summary>
+    /// <summary>Which case the invented airline's pages play, on the fake source only.</summary>
     public string BookPage { get; init; } = "ok";
-    /// <summary>Which case the invented myVATSIM page plays, on the fake source only.</summary>
+    /// <summary>Which case the network's invented filing page plays, on the fake source only.</summary>
     public string FilePage { get; init; } = "ok";
     /// <summary>Which script starting the tools plays, on the fake source only.</summary>
     public string Starting { get; init; } = "all-start";
-    /// <summary>Which script Pegasus plays, on the fake source only.</summary>
-    public string Pegasus { get; init; } = "example";
-    /// <summary>Which invented VATSIM history is served, on the fake source only.</summary>
-    public string VatsimHistory { get; init; } = "normal";
-    /// <summary>So many seconds after it first connected, the scripted vPilot drops the connection; 0 for never. On the fake source only.</summary>
-    public double VPilotDrop { get; init; }
-    /// <summary>What VATSIM shows of the plan once connected again after that drop, on the fake source only.</summary>
+    /// <summary>Which script the tracker plays, on the fake source only.</summary>
+    public string TrackerScript { get; init; } = "example";
+    /// <summary>Which invented history the network serves, on the fake source only.</summary>
+    public string NetworkHistory { get; init; } = "normal";
+    /// <summary>So many seconds after it first connected, the scripted client drops the connection; 0 for never. On the fake source only.</summary>
+    public double ClientDrop { get; init; }
+    /// <summary>What the network shows of the plan once connected again after that drop, on the fake source only.</summary>
     public string DropPlan { get; init; } = "kept";
     public static readonly IReadOnlyList<string> DropPlans = ["kept", "gone", "other", "unreadable"];
     /// <summary>How many earlier example flights to write into the replay's store, on the fake source only.</summary>
     public int History { get; init; }
 
-    /// <summary>VPilot:PassSelcal: connect with the SELCAL code of the plan. Off until vPilot's form for it is proven.</summary>
+    /// <summary>Connect with the SELCAL code of the plan. Off until the client's form for it is proven.</summary>
     public bool PassSelcal { get; init; }
 
     /// <summary>--reset: Reset settings before starting, for a start that breaks. The logbook stays.</summary>
@@ -72,7 +73,7 @@ public sealed record AppOptions
 
     public string Database => Path.Combine(DataFolder, "waypoint.sqlite");
 
-    private static readonly string[] Keys = ["bind", "port", "sim", "fixture", "speed", "from", "data", "plan-page", "book-page", "file-page", "starting", "pegasus", "history", "logbook", "vatsim-history", "vpilot:passselcal", "vpilot-drop", "drop-plan"];
+    private static readonly string[] Keys = ["bind", "port", "sim", "fixture", "speed", "from", "data", "plan-page", "book-page", "file-page", "starting", ProgramNames.TrackerScript, "history", "logbook", ProgramNames.NetworkHistory, ProgramNames.PassSelcal, ProgramNames.ClientDrop, "drop-plan"];
 
     /// <param name="settings">The text of appsettings.json, if there is one. The command line wins.</param>
     public static AppOptions Parse(string[] args, string? settings = null)
@@ -126,18 +127,18 @@ public sealed record AppOptions
             BookPage = values.GetValueOrDefault("book-page", "ok").ToLowerInvariant(),
             FilePage = values.GetValueOrDefault("file-page", "ok").ToLowerInvariant(),
             Starting = values.GetValueOrDefault("starting", "all-start").ToLowerInvariant(),
-            Pegasus = values.GetValueOrDefault("pegasus", "example").ToLowerInvariant(),
-            VatsimHistory = values.GetValueOrDefault("vatsim-history", "normal").ToLowerInvariant(),
-            VPilotDrop = Number(values, "vpilot-drop", 0, 0, 1e5),
+            TrackerScript = values.GetValueOrDefault(ProgramNames.TrackerScript, "example").ToLowerInvariant(),
+            NetworkHistory = values.GetValueOrDefault(ProgramNames.NetworkHistory, "normal").ToLowerInvariant(),
+            ClientDrop = Number(values, ProgramNames.ClientDrop, 0, 0, 1e5),
             DropPlan = values.GetValueOrDefault("drop-plan", "kept").ToLowerInvariant(),
             History = (int)Number(values, "history", 0, 0, 20),
             Logbook = values.GetValueOrDefault("logbook")?.ToLowerInvariant(),
             Reset = reset,
-            PassSelcal = values.GetValueOrDefault("vpilot:passselcal", "false").ToLowerInvariant() switch
+            PassSelcal = values.GetValueOrDefault(ProgramNames.PassSelcal, "false").ToLowerInvariant() switch
             {
                 "true" => true,
                 "false" => false,
-                var other => throw new OptionsException($"VPilot:PassSelcal is true or false, not '{other}'."),
+                var other => throw new OptionsException($"{ProgramNames.PassSelcal} is true or false, not '{other}'."),
             },
         };
         if (!IsLoopback(options.Bind))
@@ -169,16 +170,16 @@ public sealed record AppOptions
             throw new OptionsException("--starting goes with --sim fake only.");
         if (!WayPoint.Core.Starting.StartingScript.Names.Contains(options.Starting))
             throw new OptionsException($"--starting is one of {string.Join(", ", WayPoint.Core.Starting.StartingScript.Names)}, not '{options.Starting}'.");
-        if (options.Sim != SimSourceKind.Replay && values.ContainsKey("pegasus"))
-            throw new OptionsException("--pegasus goes with --sim fake only.");
-        if (!WayPoint.Core.Pegasus.PegasusScript.Names.Contains(options.Pegasus))
-            throw new OptionsException($"--pegasus is one of {string.Join(", ", WayPoint.Core.Pegasus.PegasusScript.Names)}, not '{options.Pegasus}'.");
-        if (options.Sim != SimSourceKind.Replay && values.ContainsKey("vatsim-history"))
-            throw new OptionsException("--vatsim-history goes with --sim fake only.");
-        var histories = WayPoint.Core.Network.FixtureVatsimSource.Histories;
-        if (!histories.Contains(options.VatsimHistory))
-            throw new OptionsException($"--vatsim-history is one of {string.Join(", ", histories)}, not '{options.VatsimHistory}'.");
-        foreach (var name in new[] { "vpilot-drop", "drop-plan" })
+        if (options.Sim != SimSourceKind.Replay && values.ContainsKey(ProgramNames.TrackerScript))
+            throw new OptionsException($"--{ProgramNames.TrackerScript} goes with --sim fake only.");
+        if (!WayPoint.Core.Tracking.ScriptedTracker.Names.Contains(options.TrackerScript))
+            throw new OptionsException($"--{ProgramNames.TrackerScript} is one of {string.Join(", ", WayPoint.Core.Tracking.ScriptedTracker.Names)}, not '{options.TrackerScript}'.");
+        if (options.Sim != SimSourceKind.Replay && values.ContainsKey(ProgramNames.NetworkHistory))
+            throw new OptionsException($"--{ProgramNames.NetworkHistory} goes with --sim fake only.");
+        var histories = WayPoint.Core.Network.FixtureNetwork.Histories;
+        if (!histories.Contains(options.NetworkHistory))
+            throw new OptionsException($"--{ProgramNames.NetworkHistory} is one of {string.Join(", ", histories)}, not '{options.NetworkHistory}'.");
+        foreach (var name in new[] { ProgramNames.ClientDrop, "drop-plan" })
             if (options.Sim != SimSourceKind.Replay && values.ContainsKey(name)) throw new OptionsException($"--{name} goes with --sim fake only.");
         if (!DropPlans.Contains(options.DropPlan))
             throw new OptionsException($"--drop-plan is one of {string.Join(", ", DropPlans)}, not '{options.DropPlan}'.");

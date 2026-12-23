@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
@@ -13,11 +14,11 @@ public sealed class AirlinePlanTests
     private const string Id = "0123456789abcdef0123";
     private static readonly StartInfo Online = new(Tools.VamsysVatsim, "XEXA", "XEXB", At(0));
     private static readonly StartInfo Offline = Online with { Scenario = Tools.VamsysOffline };
-    private static readonly ToolId[] Flow = [ToolId.SimBrief, ToolId.ActiveSky, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx, ToolId.Pegasus];
+    private static readonly string[] Flow = [ProgramId.SimBrief, ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx, ProgramId.Pegasus];
     private static readonly FlightPick Pick = new("X-EXMP", "XTWN", null, At(3600));
 
     private static PlanFlow NewFlow(StartInfo? start = null, string? lastArrival = null, IReadOnlySet<string>? flown = null) =>
-        new(Id, start ?? Online, Flow, Pick, lastArrival, flown);
+        new(Id, start ?? Online, Flow, Pick, lastArrival, flown, plugins: BuiltIns());
 
     private static PlanSummary Tagged(string file = "matching.json") => Plans.Read(file, "vamsys-900001").Plan;
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
@@ -74,10 +75,10 @@ public sealed class AirlinePlanTests
     public void A_plan_without_a_registration_says_it_cannot_tell()
     {
         var flow = NewFlow();
-        flow.Read(new SimBriefRead.Got(Tagged("vamsys.json") with { Registration = null }, "{}"), At(40));
+        flow.Read(new PlanAnswer.Got(Tagged("vamsys.json") with { Registration = null }, "{}"), At(40));
         Assert.Equal(("cantTell", "Can't tell: the plan has no registration"), (flow.Checks().Last().State, flow.Checks().Last().Note));
         var other = NewFlow();
-        other.Read(new SimBriefRead.Got(Tagged("vamsys.json") with { AircraftIcao = null }, "{}"), At(40));
+        other.Read(new PlanAnswer.Got(Tagged("vamsys.json") with { AircraftIcao = null }, "{}"), At(40));
         Assert.Equal("Can't tell: the plan has no type", other.Checks().Last().Note);
     }
 
@@ -85,14 +86,14 @@ public sealed class AirlinePlanTests
     public void Registrations_are_compared_without_hyphens_and_case()
     {
         var flow = NewFlow();
-        flow.Read(new SimBriefRead.Got(Tagged("vamsys.json") with { Registration = "xexmp" }, "{}"), At(40));
+        flow.Read(new PlanAnswer.Got(Tagged("vamsys.json") with { Registration = "xexmp" }, "{}"), At(40));
         Assert.Equal("matches", flow.Checks().Last().State);
     }
 
     [Fact]
     public void Only_airline_flights_have_the_aircraft_check()
     {
-        var flow = new PlanFlow(Id, new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), Flow, Pick);
+        var flow = new PlanFlow(Id, new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), Flow, Pick, plugins: SimBriefPlugged.Quiet);
         Assert.DoesNotContain(flow.Checks(), c => c.Id == "aircraft");
     }
 
@@ -104,12 +105,12 @@ public sealed class AirlinePlanTests
     public void A_malformed_airline_tag_is_not_the_airlines(string? tag)
     {
         var plan = Tagged("vamsys.json") with { StaticId = tag };
-        Assert.False(TonightsPlan.IsAirlinePlan(plan));
+        Assert.False(TonightsPlan.IsAirlinePlan(plan, "vamsys-"));
         var flow = NewFlow();
-        flow.Read(new SimBriefRead.Got(plan, "{}"), At(40));
+        flow.Read(new PlanAnswer.Got(plan, "{}"), At(40));
         Assert.Null(flow.Plan);
         Assert.Equal("notAirline", flow.ReadView.Latest!.Verdict);
-        Assert.True(TonightsPlan.IsAirlinePlan(Tagged("vamsys.json") with { StaticId = "vamsys-12" }));
+        Assert.True(TonightsPlan.IsAirlinePlan(Tagged("vamsys.json") with { StaticId = "vamsys-12" }, "vamsys-"));
     }
 
     [Fact]
@@ -122,21 +123,21 @@ public sealed class AirlinePlanTests
         Assert.False(TonightsPlan.Acceptable(plan with { MadeAt = start.At - TimeSpan.FromHours(12) }, start, none, []));
 
         var flow = NewFlow(start);
-        flow.ReadAndUse(new SimBriefRead.Got(plan with { MadeAt = start.At - TimeSpan.FromHours(12) }, "{}"), At(3600 * 20 + 5));
+        flow.ReadAndUse(new PlanAnswer.Got(plan with { MadeAt = start.At - TimeSpan.FromHours(12) }, "{}"), At(3600 * 20 + 5));
         Assert.Null(flow.Plan);
         var taken = NewFlow(start);
-        taken.ReadAndUse(new SimBriefRead.Got(plan, "{}"), At(3600 * 20 + 5));
+        taken.ReadAndUse(new PlanAnswer.Got(plan, "{}"), At(3600 * 20 + 5));
         Assert.NotNull(taken.Plan);
     }
 
-    internal static SimBriefRead.Got Older(string request = "900000001", bool real = false)
+    internal static PlanAnswer.Got Older(string request = "900000001", bool real = false)
     {
         if (!real) return Raw(request);
         var raw = Plans.Text("matching.json", "vamsys-900001").Replace("2026-01-10T10:00:30Z", "2026-01-10T08:00:00Z").Replace("900000002", request);
-        return new(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw);
+        return new(SimBriefPlugged.Plan(raw), raw);
     }
 
-    private static SimBriefRead.Got Raw(string request) =>
+    private static PlanAnswer.Got Raw(string request) =>
         new(Tagged("older.json") with { RequestId = request, StaticId = "vamsys-900001", MadeAt = At(-7200), Origin = Tagged().Origin, Destination = Tagged().Destination }, "{}");
 
     [Fact]
@@ -150,7 +151,7 @@ public sealed class AirlinePlanTests
         Assert.NotNull(flow.Plan);
         Assert.Contains(flow.Rewrite(), e => e.Kind == EventKind.PlanPicked && e.Detail.Contains("\"chosen\":true"));
         // A later poll of the same plan still holds, after a restart too.
-        var restarted = new PlanFlow(Id, late, Flow, Pick);
+        var restarted = new PlanFlow(Id, late, Flow, Pick, plugins: SimBriefPlugged.Quiet);
         restarted.Restore(flow.Record, flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
         Assert.NotNull(restarted.Plan);
         Assert.Equal("seen", Ask(restarted, "makePlan").State);
@@ -208,15 +209,17 @@ public sealed class AirlinePlanTests
     [Fact]
     public void Ask_ids_on_stand_are_the_report_and_the_disconnect()
     {
-        Assert.All(new[] { AskId.CompletePegasus, AskId.Disconnect }, id => Assert.True(AskIds.OnStand(id)));
+        Assert.All(new[] { AskId.TrackerComplete, AskId.Disconnect }, id => Assert.True(AskIds.OnStand(id)));
         Assert.All(new[] { "completePegasus", "disconnect" }, id => Assert.True(AskIds.OnStand(id)));
-        Assert.All(Enum.GetValues<AskId>().Where(id => id is not (AskId.CompletePegasus or AskId.Disconnect)), id => Assert.False(AskIds.OnStand(id)));
+        // In the case they are kept in, and no other.
+        Assert.All(new[] { "CompletePegasus", "Disconnect" }, id => Assert.False(AskIds.OnStand(id)));
+        Assert.All(Enum.GetValues<AskId>().Where(id => id is not (AskId.TrackerComplete or AskId.Disconnect)), id => Assert.False(AskIds.OnStand(id)));
     }
 
-    private static SimBriefRead.Got Newer(string request = "900000002", string made = "2026-01-10T11:05:00Z")
+    private static PlanAnswer.Got Newer(string request = "900000002", string made = "2026-01-10T11:05:00Z")
     {
         var raw = Plans.Text("matching.json", "vamsys-900001").Replace("2026-01-10T10:00:30Z", made).Replace("900000002", request);
-        return new(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw);
+        return new(SimBriefPlugged.Plan(raw), raw);
     }
 
     /// <summary>A flight started at 11:00 that took an 08:00 plan by hand, with its import ask open.</summary>
@@ -277,7 +280,7 @@ public sealed class AirlinePlanTests
         Assert.Equal("seen", flow.StateOf(AskId.SubmitFiling));
         flow.Read(Newer(), At(4100));
 
-        var restarted = new PlanFlow(Id, start, Flow, Pick);
+        var restarted = new PlanFlow(Id, start, Flow, Pick, plugins: SimBriefPlugged.Quiet);
         restarted.Restore(flow.Record, Rows(flow));
         Assert.Equal(("seen", "Plan made 11:05Z, XEXA to XEXB."), (restarted.StateOf(AskId.MakePlan), Ask(restarted, "makePlan").Fact));
         Assert.Equal("open", restarted.StateOf(AskId.SubmitFiling));
@@ -289,14 +292,14 @@ public sealed class AirlinePlanTests
     public void The_same_filing_counts_for_the_replacement_only_once_it_is_filed_again()
     {
         var flow = HandTaken(Online with { At = At(3600) });
-        var network = new NetworkFlow("flight");
-        var id = VatsimId.Parse("9000001")!;
+        var network = new NetworkFlow("flight", OnVatsim, "SimBrief");
+        var id = MemberId.Parse("9000001")!;
         void Apply(NetworkAnswer answer, double at)
         {
             network.Apply(answer, id, flow.Picked, At(at));
             flow.Network(network.Filed, null, network.NetworkCallsign, At(at));
         }
-        void Filings(double filed, double at) => Apply(new(Filings: new VatsimRead<FilingList>.Got(new([Filed(filed)]), At(at))), at);
+        void Filings(double filed, double at) => Apply(new(Filings: new NetworkRead<FilingList>.Got(new([Filed(filed)]), At(at))), at);
         NetworkView View(double at) => network.View(flow.Picked, flow.Start, flow.StateOf(AskId.SubmitFiling), false, false, new(null, null), At(at));
 
         // Filed at 10:40 for the 08:00 plan; the new plan is made at 11:05.
@@ -306,7 +309,7 @@ public sealed class AirlinePlanTests
 
         Filings(2400, 4101);
         // The connected entry's time is its last position update, not a filing.
-        Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(4102), [new(id.Value, "XAMPLE1", "2000", null, Filed(4102))], [], []), At(4102))), 4102);
+        Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(4102), [new(id.Value, "XAMPLE1", "2000", null, Filed(4102))], [], []), At(4102))), 4102);
         Assert.Equal("open", flow.StateOf(AskId.SubmitFiling));
         Assert.Equal(("waiting", "not filed yet"), (network.FilingCheck(flow.Picked, false)!.State, network.FilingCheck(flow.Picked, false)!.Note));
         Assert.Equal(("none", (DateTimeOffset?)null, (string?)null), (View(4102).Filing.State, View(4102).Filing.FiledAt, View(4102).Filing.Callsign));
@@ -324,7 +327,7 @@ public sealed class AirlinePlanTests
         var flow = NewFlow();
         flow.Read(Plans.Read("differs.json", "vamsys-900001"), At(40));
         flow.Skip(AskId.LoadAtOrigin, At(41));
-        flow.Read(new SimBriefRead.Got(flow.Picked! with { RequestId = "900000077" }, "{}"), At(50));
+        flow.Read(new PlanAnswer.Got(flow.Picked! with { RequestId = "900000077" }, "{}"), At(50));
         Assert.Equal("open", flow.StateOf(AskId.MakePlan));
         Assert.Null(flow.ReadView.Status);
     }
@@ -335,7 +338,7 @@ public sealed class AirlinePlanTests
     public void A_difference_names_a_value_the_plan_does_not_have(string? registration, string? type, string note)
     {
         var flow = NewFlow();
-        flow.Read(new SimBriefRead.Got(Tagged("vamsys.json") with { Registration = registration, AircraftIcao = type }, "{}"), At(40));
+        flow.Read(new PlanAnswer.Got(Tagged("vamsys.json") with { Registration = registration, AircraftIcao = type }, "{}"), At(40));
         Assert.Equal(("differs", note), (flow.Checks().Last().State, flow.Checks().Last().Note));
     }
 

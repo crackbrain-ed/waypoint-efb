@@ -2,10 +2,10 @@ import { useContext, type ReactNode } from 'react';
 import { callsignOf, headerMeta, routeOf } from '../flightPage.ts';
 import { passShown } from '../flyModel.ts';
 import type { Snapshot, ToolState as Tool } from '../state.ts';
-import { askQueue, toolOfAsk } from '../asks.ts';
-import { toolOf } from '../tools.ts';
+import { askQueue } from '../asks.ts';
+import { toolOf, toolOfAsk, withRole } from '../tools.ts';
 import { twinLine } from '../twin.ts';
-import { formatTime, hasPlan, headerDate, isOnline, localTime, staleWords, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
+import { formatTime, hasPlan, headerDate, isOnline, localTime, networkOf, staleWords, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
 import { ChartsButton } from './ChartsButton.tsx';
 import { NetworkMenu, type NetworkActions } from './HeaderMenus.tsx';
 import { Icon } from './Icon.tsx';
@@ -17,18 +17,18 @@ import type { UpdateView } from '../state.ts';
 import { updateLine } from '../update.ts';
 
 const networkStates = {
-  online: { status: 'online', icon: 'globe', words: 'On VATSIM' },
-  notConnected: { status: 'not-connected', icon: 'plug', words: 'Not on VATSIM' },
-  offline: { status: 'offline', icon: 'globe', words: 'Offline flight' },
-  unknown: { status: 'unknown', icon: 'unknown', words: 'VATSIM · not read' },
-  away: { status: 'away', icon: 'coffee', words: 'Away' },
-  other: { status: 'not-connected', icon: 'plug', words: 'Another callsign' },
+  online: { status: 'online', icon: 'globe', words: (net: string) => `On ${net}` },
+  notConnected: { status: 'not-connected', icon: 'plug', words: (net: string) => `Not on ${net}` },
+  offline: { status: 'offline', icon: 'globe', words: () => 'Offline flight' },
+  unknown: { status: 'unknown', icon: 'unknown', words: (net: string) => `${net} · not read` },
+  away: { status: 'away', icon: 'coffee', words: () => 'Away' },
+  other: { status: 'not-connected', icon: 'plug', words: () => 'Another callsign' },
 };
 
 /** The network as a state, never a bare network name. */
-export function NetworkBadge({ network, since }: { network: keyof typeof networkStates; since?: string }) {
+export function NetworkBadge({ network, scenario, since }: { network: keyof typeof networkStates; scenario: string | null | undefined; since?: string }) {
   const { status, icon, words } = networkStates[network];
-  return <span className="wp-badge wp-flight-header__network" data-status={status}><Icon name={icon} />{words}{since && `, offline since ${formatTime(since)}`}</span>;
+  return <span className="wp-badge wp-flight-header__network" data-status={status}><Icon name={icon} />{words(networkOf(scenario))}{since && `, offline since ${formatTime(since)}`}</span>;
 }
 
 /**
@@ -62,7 +62,7 @@ export function StartHeader({ now, place, line: own, update, timeZone = Intl.Dat
 
 type NetworkId = keyof typeof networkStates;
 /** Which network mark a flight wears, and since when it is away. */
-function networkOf(s: Snapshot): { id: NetworkId; since?: string } {
+function markOf(s: Snapshot): { id: NetworkId; since?: string } {
   const { away, network, start } = s.flight ?? {};
   if (away?.offline) return away.unasked ? { id: away.observer ? 'other' : 'notConnected' } : { id: 'away', since: away.since };
   return { id: network?.state ?? (isOnline(start?.scenario) ? 'unknown' : 'offline') };
@@ -79,10 +79,12 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
   const go = useContext(PlacesContext);
   if (!snapshot) return <header className="wp-app__header wp-flight-header" />;
   const { flight } = snapshot;
-  const { id, since } = networkOf(snapshot);
-  const { status, icon, words } = networkStates[id];
+  const { id, since } = markOf(snapshot);
+  const { status, icon } = networkStates[id];
+  const net = networkOf(flight?.start?.scenario);
+  const words = networkStates[id].words(net);
   const early = !snapshot.stage.id || ['prepare', 'taxiOut', 'climb'].includes(snapshot.stage.id);
-  const mark = network && <NetworkMenu status={status} icon={icon} words={since ? <span>{words}<span className="ol-net__since">, offline since {formatTime(since)}</span></span> : words} away={!!flight?.away} early={early} {...network} />;
+  const mark = network && <NetworkMenu name={net} status={status} icon={icon} words={since ? <span>{words}<span className="ol-net__since">, offline since {formatTime(since)}</span></span> : words} away={!!flight?.away} early={early} {...network} />;
   const end = <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} quiet={ticket} more={more} />;
   if (ticket) {
     return (
@@ -103,18 +105,18 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
         <div className="wp-flight-header__id">
           {callsign && <span className="wp-flight-header__callsign">{callsign}</span>}
           {(route || meta) && <span className="wp-flight-header__meta">{route && <b>{route}</b>}{route && meta && ' · '}{meta}</span>}
-          {menu && mark ? mark : <NetworkBadge network={id} since={since} />}
+          {menu && mark ? mark : <NetworkBadge network={id} scenario={flight?.start?.scenario} since={since} />}
           {/* While the pass is on the page, the button stands there. */}
           {!passShown(snapshot) && <ChartsButton snapshot={snapshot} small />}
         </div>
         {twin && (
           <p className="wp-flight-header__twin">
-            {/* The press opens Flightradar24's sheet in Flows with the field for a new key. It stands beside the words, never cut
+            {/* The press opens Flightradar24's row in Settings, Plugins, at the field for a new key. It stands beside the words, never cut
                 off with them; an in-page link: a reload would drop the token. */}
             {twin.repair === 'flows' ? <>
               <span className="wp-flight-header__words">{twin.words}</span>
               {__TABLET__ ? <span className="wp-flight-header__fix">Enter a new key on the PC.</span>
-                : <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('flows', 'fr24Key'); }}>Enter a new key</a>}
+                : <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('settings', { plugin: withRole('realFlights'), refused: true }); }}>Enter a new key</a>}
             </> : twin.words}
             {twin.attribution && <small className="wp-flight-header__source">{twin.attribution}</small>}
           </p>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   AFTER_FLIGHT, current, networkFor, periodWords, pressWords, startsWords, type AirlineEvent, type EventsPress, type EventsState, type EventsView, type NetworkEvent,
+  networkName,
 } from '../events.ts';
 import { readingWords } from '../reading.ts';
 import { frameFor, landPath, project } from '../worldMap.ts';
@@ -135,7 +136,7 @@ export function EventsPanel({
               {own.length > 0 && (
                 <ul className="wp-events__items">
                   {own.map((e) => item(`a${e.id}`, e.kind ?? 'event', e.name, e.link,
-                    [e.kind ? kindWords[e.kind] : null, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? 'VATSIM required' : null,
+                    [e.kind ? kindWords[e.kind] : null, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? `${networkName()} required` : null,
                       periodWords(e)].filter(Boolean).join(' · '),
                     [...e.airports, ...e.connected]))}
                 </ul>

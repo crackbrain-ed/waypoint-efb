@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using System.Diagnostics;
 using System.Threading.Channels;
 using WayPoint.Core.Network;
@@ -11,22 +12,89 @@ using WayPoint.Core.Stages;
 
 namespace WayPoint.Tests;
 
+/// <summary>The ids of the programs, as the pilots' settings hold them.</summary>
+internal static class ProgramId
+{
+    public const string Msfs2024 = "msfs2024", Gsx = "gsx", Any2Gsx = "any2gsx", ActiveSky = "activeSky", SimBrief = "simbrief", VPilot = "vpilot", Pegasus = "pegasus";
+
+    public static IReadOnlyList<string> All { get; } = [Msfs2024, Gsx, Any2Gsx, ActiveSky, SimBrief, VPilot, Pegasus];
+}
+
+/// <summary>The plugins of a test, with the ways to fly wayPoint ships unless it has its own.</summary>
+internal static class Registries
+{
+    /// <summary>The ways to fly wayPoint ships.</summary>
+    public static ScenarioTable Ways { get; } = WayPoint.App.Services.Ways;
+
+    public static WayPoint.Core.Plugins.PluginRegistry Start(IEnumerable<Func<WayPoint.Core.Plugins.Contracts.IPlugin>> builtIn, Action<string> log,
+        Func<WayPoint.Core.Plugins.Contracts.PluginManifest, Type, WayPoint.Core.Plugins.Contracts.IHostService?>? services = null,
+        WayPoint.Core.Plugins.PluginLimits? limits = null, TimeProvider? clock = null, ScenarioTable? scenarios = null) =>
+        WayPoint.Core.Plugins.PluginRegistry.Start(builtIn, log, services, limits, clock, scenarios ?? Registries.Ways, WayPoint.App.Services.KnownApps);
+
+    /// <summary>The ways to fly wayPoint ships, each with these in the place of the shipped ones it has.</summary>
+    public static ScenarioTable With(string? airline = null, string? planner = null, string? network = null, string? client = null, string? tracker = null)
+    {
+        static string? In(string? shipped, string? instead) => shipped is null ? null : instead ?? shipped;
+        return new([.. Registries.Ways.Ids.Select(id => (Id: id, On: Registries.Ways.Of(id))).Select(s => new Scenario(s.Id, s.On with
+        {
+            Airline = In(s.On.Airline, airline), Planner = In(s.On.Planner, planner), Network = In(s.On.Network, network), Client = In(s.On.Client, client), Tracker = In(s.On.Tracker, tracker),
+        }))]) { RealFlights = Registries.Ways.RealFlights };
+    }
+}
+
+/// <summary>Invented plugins beside the program's own, the ways to fly with them, and what their services answer.</summary>
+internal sealed record Guests(IReadOnlyList<Func<WayPoint.Core.Plugins.Contracts.IPlugin>> Plugins, ScenarioTable Ways, Func<HttpRequestMessage, string?> Answers)
+{
+    public Func<WayPoint.Core.Plugins.Contracts.PluginManifest, WayPoint.Core.Plugins.SecretKey?>? Keys { get; init; }
+}
+
 internal static class Support
 {
     public static readonly DateTimeOffset T0 = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
+
+    /// <summary>The variables of the plugins the program is built with, and with them all that is asked of the sim.</summary>
+    public static IReadOnlyList<DeclaredVariable> Declared { get; } = WayPoint.Core.Plugins.PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All);
+    public static SimReadList Reads { get; } = new(Declared);
+    public static WayPoint.Core.Plugins.AircraftProfiles Aircraft { get; } = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Profiles;
+
+    /// <summary>The sim and the programs of the built-in plugins.</summary>
+    public static ProgramList Programs { get; } = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Programs;
+
+    /// <summary>The same programs, each with this process: a stand-in's.</summary>
+    public static ProgramList ProgramsRunningAs(string process) =>
+        new(Programs.All.Where(id => id != ProgramList.Sim).Select(id => Programs.Find(id)! with { Process = process })) { Plugins = Programs.Plugins, Scenarios = Programs.Scenarios };
+
+    /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
+    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null, WayPoint.Core.Plugins.PluginOutside? outside = null, Func<WayPoint.Core.Plugins.Contracts.PluginManifest, WayPoint.Core.Plugins.IProgramLog?>? logs = null, Guests? guests = null, Action<string>? log = null) =>
+        Registries.Start([.. WayPoint.Plugins.BuiltIn.All, .. guests?.Plugins ?? []], log ?? (_ => { }), loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null, logs: logs), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) }, scenarios: guests?.Ways);
+
+    /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
+    public static SimSample Own(this SimSample sample, string key, int? value)
+    {
+        Assert.Contains(Declared, v => v.Key == key);
+        var all = sample.Declared.Where(d => d.Key != key).ToDictionary();
+        if (value is { } read) all[key] = read;
+        return sample with { Declared = all };
+    }
+
+    /// <summary>What sentences call the client and the network of the flights here.</summary>
+    public static WayPoint.Core.NetworkClient.ClientNames Client { get; } = new("vPilot", "VATSIM");
+
+    /// <summary>The network of the flights here.</summary>
+    public static WayPoint.Core.Network.FlownNetwork OnVatsim { get; } = new("vatsim", "VATSIM", TimeSpan.FromSeconds(15));
 
     public static string ExamplePath => Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight.jsonl");
 
     public static FixtureFlight Example()
     {
         using var reader = File.OpenText(ExamplePath);
-        return FixtureFlight.Parse(reader);
+        return FixtureFlight.Parse(reader, Declared);
     }
 
     public static FixtureFlight ExampleCantTell()
     {
         using var reader = File.OpenText(Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-cant-tell.jsonl"));
-        return FixtureFlight.Parse(reader);
+        return FixtureFlight.Parse(reader, Declared);
     }
 
     public static DateTimeOffset At(double seconds) => T0.AddSeconds(seconds);
@@ -80,13 +148,6 @@ internal static class Support
     }
 }
 
-internal sealed class TempFolder : IDisposable
-{
-    public string Path { get; } = Directory.CreateTempSubdirectory("waypoint-test-").FullName;
-    public string Db => System.IO.Path.Combine(Path, "waypoint.sqlite");
-    public void Dispose() => Directory.Delete(Path, true);
-}
-
 /// <summary>Feeds a detector one sample a second from a script.</summary>
 internal sealed class Flyer(StageDetector? detector = null)
 {
@@ -125,14 +186,16 @@ internal sealed class Rig : IDisposable
     private readonly TempFolder _folder;
     private readonly bool _ownsFolder;
 
-    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null)
+    /// <param name="quick">For a whole flight whose file is not what the test is about: see <see cref="QuickStore"/>.</param>
+    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null, bool quick = false)
     {
         _ownsFolder = folder is null;
         _folder = folder ?? new TempFolder();
-        Store = FlightStore.Open(_folder.Db);
+        Store = quick ? QuickStore.Open(_folder.Db) : FlightStore.Open(_folder.Db);
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
-        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup) { Directory = directory };
+        var plugins = Support.BuiltIns();
+        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup, plugins: plugins) { Directory = directory, AircraftProfiles = plugins.Profiles };
     }
 
     public FlightStore Store { get; }
@@ -233,29 +296,133 @@ internal sealed class QuietSource : ISimSource
 
 /// <summary>The example flight, held back until released. Until then the time is its first moment.</summary>
 /// <param name="real">What the replay's seconds are counted on; the PC's clock without one.</param>
-internal sealed class GatedSource(double speed, FixtureFlight? flight = null, TimeProvider? real = null) : ISimSource
+/// <param name="from">Where in the flight it begins, in seconds of its clock.</param>
+/// <param name="stands">
+/// Where the flight stands until <see cref="GoOn"/>, in seconds of its clock, one after the other. For what is only there for a
+/// while: placed before its end, a test sees it however slow the PC is. The time stands with it, so no sample is missed, nothing is
+/// silent and nothing jumps. The worker's own rounds go on: a stand is to come longer after the thing begins than the pace between
+/// two reads, so that what was not read by then is due.
+/// </param>
+internal sealed class GatedSource(double speed, FixtureFlight? flight = null, TimeProvider? real = null, double from = 0, double[]? stands = null) : ISimSource
 {
-    private sealed class Held(Func<ReplaySimSource?> source) : TimeProvider
+    private sealed class Held(Func<ReplaySimSource?> source, DateTimeOffset first) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => source()?.Clock.GetUtcNow() ?? Support.T0;
+        public override DateTimeOffset GetUtcNow() => source()?.Clock.GetUtcNow() ?? first;
     }
 
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly StandingClock _time = new(real ?? TimeProvider.System, (stands ?? []).Select(s => new TimeSpan((long)Math.Ceiling((s - from) / speed * TimeSpan.TicksPerSecond))));
     private ReplaySimSource? _replay;
     private TimeProvider? _clock;
 
     public SimSourceKind Kind => SimSourceKind.Replay;
-    public TimeProvider Clock => _clock ??= new Held(() => Volatile.Read(ref _replay));
+    public TimeProvider Clock => _clock ??= new Held(() => Volatile.Read(ref _replay), Support.At(from));
     public void Release() => _released.TrySetResult();
+    /// <summary>Past the next stand, also when the flight has not come to it yet.</summary>
+    public void GoOn() => _time.GoOn();
 
     public async Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         await _released.Task.WaitAsync(ct);
         // Built now, so its clock starts now.
-        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, real);
+        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.FromSeconds(from), _time);
         Volatile.Write(ref _replay, replay);
         await replay.RunAsync(sink, ct);
     }
+}
+
+/// <summary>
+/// Another clock that begins as it is first read and stands at set moments until told to go on, from where it stood. A wait for a
+/// moment past the stand does not end before that: a replay counts its waits ahead, and would play on while its time stands.
+/// </summary>
+/// <param name="stands">As time passed since the first reading.</param>
+internal sealed class StandingClock(TimeProvider real, IEnumerable<TimeSpan> stands) : TimeProvider
+{
+    private readonly object _gate = new();
+    private readonly Queue<TimeSpan> _stands = new(stands);
+    private readonly List<Wait> _waiting = [];
+    /// <summary>
+    /// What this thread read last. A replay reads the time and then asks for its wait: counted from that reading, the wait ends where
+    /// the replay meant it to, however long the thread was held up in between, and the sample due at the stand itself still comes.
+    /// </summary>
+    private readonly ThreadLocal<TimeSpan?> _read = new();
+    private long? _began;
+    private TimeSpan _stood;
+
+    /// <summary>The first reading is the start exactly, so at a stand the time is the stand's.</summary>
+    private TimeSpan Unheld
+    {
+        get
+        {
+            if (_began is { } began) return real.GetElapsedTime(began) - _stood;
+            _began = real.GetTimestamp();
+            return TimeSpan.Zero;
+        }
+    }
+
+    private TimeSpan Passed => Unheld is var passed && _stands.TryPeek(out var stand) && passed > stand ? stand : passed;
+
+    public override DateTimeOffset GetUtcNow()
+    {
+        lock (_gate)
+        {
+            var passed = Passed;
+            _read.Value = passed;
+            return DateTimeOffset.UnixEpoch + passed;
+        }
+    }
+
+    public void GoOn()
+    {
+        lock (_gate)
+        {
+            if (!_stands.TryPeek(out var stand)) throw new InvalidOperationException("There is no stand left to go on from.");
+            if (Unheld > stand) _stood += Unheld - stand;
+            _stands.Dequeue();
+            Wait[] waits = [.. _waiting];
+            _waiting.Clear();
+            foreach (var wait in waits) wait.Begin();
+        }
+    }
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        var never = dueTime == Timeout.InfiniteTimeSpan;
+        if ((dueTime < TimeSpan.Zero && !never) || period != Timeout.InfiniteTimeSpan) throw new NotSupportedException("Only single waits, as a replay's.");
+        lock (_gate)
+        {
+            var wait = new Wait(this, callback, state, never ? TimeSpan.MaxValue : (_read.Value ?? Passed) + dueTime);
+            wait.Begin();
+            return wait;
+        }
+    }
+
+    private sealed class Wait(StandingClock clock, TimerCallback callback, object? state, TimeSpan due) : ITimer
+    {
+        private ITimer? _timer;
+
+        /// <summary>Called in the clock's gate.</summary>
+        public void Begin()
+        {
+            // A flight that ends closed waits for ever.
+            if (due == TimeSpan.MaxValue) return;
+            if (clock._stands.TryPeek(out var stand) && due > stand) clock._waiting.Add(this);
+            else _timer = clock.Real.CreateTimer(callback, state, due > clock.Passed ? due - clock.Passed : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
+        }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period) => throw new NotSupportedException();
+        public void Dispose()
+        {
+            lock (clock._gate)
+            {
+                clock._waiting.Remove(this);
+                _timer?.Dispose();
+            }
+        }
+        public ValueTask DisposeAsync() { Dispose(); return ValueTask.CompletedTask; }
+    }
+
+    private TimeProvider Real => real;
 }
 
 internal static class Pumped
@@ -264,10 +431,11 @@ internal static class Pumped
     /// Plays <paramref name="flight"/> into <paramref name="source"/>, moving its clock to each signal, at the pace the worker takes it:
     /// every <paramref name="every"/> samples the last one written has to be in before more are written. After the flight its last
     /// sample keeps coming, a second apart, as a replay's does, until <paramref name="done"/> holds for the state.
+    /// <paramref name="sent"/> is told of each sample once it is written.
     /// No wall-clock time is waited for and the worker's queue never holds more than a few dozen samples.
     /// </summary>
     public static async Task<System.Text.Json.JsonElement> Fly(this Host host, PumpedSource source, FixtureFlight flight,
-        Func<System.Text.Json.JsonElement, bool> done, int every = 50, int tailSeconds = 7200)
+        Func<System.Text.Json.JsonElement, bool> done, int every = 50, int tailSeconds = 7200, Action<SimSampled>? sent = null)
     {
         var sink = await source.Sink;
         var samples = 0;
@@ -287,6 +455,7 @@ internal static class Pumped
             var ahead = signal.At - source.Hand.GetUtcNow();
             if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
             sink.TryWrite(signal);
+            if (signal is SimSampled one) sent?.Invoke(one);
         }
         foreach (var signal in flight.Signals())
         {
@@ -437,24 +606,23 @@ internal static class Plans
         new(scenario, from, to) { Registration = "X-EXMP", AircraftType = "XTWN", Callsign = callsign, DepartureTime = "11:00" };
     public static string Text(string file, string staticId = "wp-test") => File.ReadAllText(Path.Combine(Folder, file)).Replace("{static_id}", staticId);
 
-    public static WayPoint.Core.Plans.SimBriefRead.Got Read(string file, string staticId = "wp-test")
+    public static WayPoint.Core.Plans.PlanAnswer.Got Read(string file, string staticId = "wp-test")
     {
         var raw = Text(file, staticId);
-        var parsed = (WayPoint.Core.Plans.PlanParse.Ok)WayPoint.Core.Plans.PlanDocument.Parse(raw);
-        return new(parsed.Plan, raw);
+        return new(Plugins.SimBriefPlugged.Plan(raw), raw);
     }
 
     /// <summary>Settings of today's shape with every switch off, so a test turns on what it is about.</summary>
     public static WayPoint.Core.Setup.SetupSettings Off => WayPoint.Core.Setup.SetupSettings.Empty with
     {
-        MakePlan = false, BookForMe = false, StartTools = false, CloseTools = false, HandlePegasus = false, SubmitReport = false,
+        MakePlan = false, BookForMe = false, StartTools = false, CloseTools = false, HandleTracker = false, SubmitReport = false,
     };
 
     public static WayPoint.Core.Setup.SetupSettings Setup => Off with
     {
         Stored = true, StartTools = true,
         Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["gsx"] = true, ["any2gsx"] = true, ["activeSky"] = true },
-        SimBrief = WayPoint.Core.Setup.SimBriefIdentity.Parse("example-pilot"),
+        Planner = WayPoint.Core.Setup.PlannerId.Parse("example-pilot"),
         FileForMe = false, ConnectForMe = false,
     };
 }
@@ -500,7 +668,7 @@ internal sealed class FailsOnce(IFlightStore inner) : IFlightStore
     public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
     public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
     public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-    public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+    public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
     public int RemoveImported(string origin) => inner.RemoveImported(origin);
     public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
     public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);
@@ -522,12 +690,14 @@ internal sealed class FailsOnce(IFlightStore inner) : IFlightStore
     public void Dispose() { }
 }
 
-internal sealed class NoSimBrief : ISimBriefSource
+internal sealed class NoSimBrief : IPlanReads
 {
-    public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => ReadLatestAsync(id, ct);
+    public string Planner => "SimBrief";
 
-    public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) =>
-        Task.FromResult<SimBriefRead>(new SimBriefRead.NoAnswer("x"));
+    public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => ReadLatestAsync(id, ct);
+
+    public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct) =>
+        Task.FromResult<PlanAnswer>(new PlanAnswer.NoAnswer("x"));
 }
 
 /// <summary>The invented pilot and filing of the online flights.</summary>

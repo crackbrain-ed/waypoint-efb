@@ -30,10 +30,19 @@ public class ToastTests
         return JsonSerializer.Deserialize<Snapshot>(node.ToJsonString(), Snapshot.Json)!;
     }
 
-    private static Snapshot Counting(int round, int left) => Connect(a => a["countdown"] = new JsonObject { ["round"] = round, ["secondsLeft"] = left });
+    private static Snapshot Counting(int round, int left)
+    {
+        var shown = Connect(a => a["countdown"] = new JsonObject { ["round"] = round, ["secondsLeft"] = left });
+        // What the client is called is not sent to the page, so the fixture has no name.
+        return shown with { Flight = shown.Flight! with { Asks = [.. shown.Flight.Asks.Select(a => a.Countdown is { } c ? a with { Countdown = c with { Names = Support.Client } } : a)] } };
+    }
+
     private static Snapshot Quiet() => Connect(a => a["state"] = "seen");
 
-    private static Snapshot Done(double? rate = 182.4) => Connect(a => a["state"] = "seen", f =>
+    // What the tracker is called is not sent to the page either.
+    private static Snapshot Done(double? rate = 182.4) => Arrived(rate) is var shown ? shown with { Flight = shown.Flight! with { TrackedIn = "Pegasus" } } : null!;
+
+    private static Snapshot Arrived(double? rate) => Connect(a => a["state"] = "seen", f =>
     {
         f["asks"]!.AsArray().Add(new JsonObject
         {
@@ -162,7 +171,7 @@ public class ToastTests
     [InlineData(ToastKind.AtcAhead)]
     [InlineData(ToastKind.AtcOnline)]
     [InlineData(ToastKind.AtcMessage)]
-    [InlineData(ToastKind.OffVatsim)]
+    [InlineData(ToastKind.OffNetwork)]
     [InlineData(ToastKind.Away)]
     public void An_alert_is_told_once_cut_to_length_and_only_with_its_switch_on(ToastKind kind)
     {
@@ -182,7 +191,7 @@ public class ToastTests
             ToastKind.AtcAhead => AllOn with { AtcAhead = false },
             ToastKind.AtcOnline => AllOn with { AtcOnline = false },
             ToastKind.AtcMessage => AllOn with { AtcMessages = false },
-            ToastKind.OffVatsim => AllOn with { OffVatsim = false },
+            ToastKind.OffNetwork => AllOn with { OffNetwork = false },
             _ => AllOn with { Away = false },
         };
         Assert.Empty(Started(Quiet()).Rules.Look(alerted, off, false));
@@ -217,10 +226,10 @@ public class ToastTests
     public void With_the_window_in_front_the_page_tells_an_alert_and_on_the_lock_screen_the_notification_does()
     {
         var (rules, sent) = Started(Quiet());
-        Apply(rules.Look(Alerted(Alert("a", ToastKind.OffVatsim, "You are off VATSIM")), AllOn, inFront: true), sent);
+        Apply(rules.Look(Alerted(Alert("a", ToastKind.OffNetwork, "You are off VATSIM")), AllOn, inFront: true), sent);
         Assert.Empty(sent.Shown);
         var message = Alert("msg:1", ToastKind.AtcMessage);
-        var off = Alert("b", ToastKind.OffVatsim, "You are off VATSIM");
+        var off = Alert("b", ToastKind.OffNetwork, "You are off VATSIM");
         Apply(rules.Look(Alerted(message, off), AllOn, inFront: true, locked: true), sent);
         Apply(rules.Look(Alerted(message, off), AllOn, inFront: true), sent);
         Assert.Equal(["1 message is waiting", "You are off VATSIM"], sent.Shown.Select(t => t.Title));

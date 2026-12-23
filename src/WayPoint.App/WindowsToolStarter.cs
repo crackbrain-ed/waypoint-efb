@@ -16,35 +16,35 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
     /// <summary>Windows' answer for a program that asks for administrator rights.</summary>
     private const int ElevationRequired = 740;
 
-    private readonly Func<ToolId, string?> _processName;
-    private readonly Func<ToolId, string?> _executable;
+    private readonly ProgramList _programs;
+    private readonly Func<string, string?> _executable;
     private readonly ISimStart _sim;
     private readonly Func<ProcessStartInfo, Process?> _create;
     private readonly Func<string, DriveType> _driveType;
     private readonly Func<string, string, bool> _samePath;
 
-    public WindowsToolStarter(SimSourceKind kind, Func<ToolId, string?> processName, Func<ToolId, string?> executable, ISimStart sim)
-        : this(kind, processName, executable, sim, null) { }
+    public WindowsToolStarter(SimSourceKind kind, ProgramList programs, Func<string, string?> executable, ISimStart sim)
+        : this(kind, programs, executable, sim, null) { }
 
-    internal WindowsToolStarter(SimSourceKind kind, Func<ToolId, string?> processName, Func<ToolId, string?> executable, ISimStart sim,
+    internal WindowsToolStarter(SimSourceKind kind, ProgramList programs, Func<string, string?> executable, ISimStart sim,
         Func<ProcessStartInfo, Process?>? create, Func<string, DriveType>? driveType = null,
         Func<string, string, bool>? samePath = null)
     {
         if (kind != SimSourceKind.Real) throw new InvalidOperationException("Only a real run may start a program.");
-        (_processName, _executable, _sim) = (processName, executable, sim);
+        (_programs, _executable, _sim) = (programs, executable, sim);
         _create = create ?? Process.Start;
         _driveType = driveType ?? (root => new DriveInfo(root).DriveType);
         _samePath = samePath ?? ToolProcess.SamePath;
     }
 
-    public Task<StartResult> StartAsync(ToolId tool, CancellationToken ct)
+    public Task<StartResult> StartAsync(string tool, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        if (!Tools.Startable.Contains(tool)) return Task.FromResult(StartResult.NoFile);
-        return Task.FromResult(tool == ToolId.Msfs2024 ? _sim.Start() : Start(tool));
+        if (!_programs.Startable.Contains(tool)) return Task.FromResult(StartResult.NoFile);
+        return Task.FromResult(tool == ProgramList.Sim ? _sim.Start() : Start(tool));
     }
 
-    private StartResult Start(ToolId tool)
+    private StartResult Start(string tool)
     {
         if (Program(tool) is not { } path) return StartResult.NoFile;
         try
@@ -141,9 +141,9 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
     }
 
     /// <summary>The path is judged here again, whatever the lookup says, and only a file on this PC's own disk is taken.</summary>
-    private string? Program(ToolId tool)
+    private string? Program(string tool)
     {
-        if (_processName(tool) is not { } name) return null;
+        if (_programs.ProcessName(tool) is not { } name) return null;
         if (ToolExecutable.Pick(name, [_executable(tool)], File.Exists) is not { } path) return null;
         return OnFixedDrive(path) ? path : null;
     }

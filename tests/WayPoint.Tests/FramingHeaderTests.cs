@@ -43,7 +43,7 @@ public sealed class FramingHeaderTests
     {
         var pc = new InventedPc();
         var updater = new Updater(new NoUpdates(), new NoUpdates(), new(new Version(1, 0, 0), 1), () => false, TimeProvider.System, _ => { });
-        var reset = new ResetService(new WayPoint.Core.Reset.FolderReset(Path.Combine(Path.GetTempPath(), $"wp-nothing-to-reset-{Guid.NewGuid():N}")), new NoPlace(), () => false, () => { }, _ => { });
+        var reset = new ResetService(new FolderReset(Path.Combine(Path.GetTempPath(), $"wp-nothing-to-reset-{Guid.NewGuid():N}")), new NoPlace(), () => false, () => { }, _ => { });
         return Host.Start(new QuietSource(), Page, pin: pin, apps: pc.Parts, starting: pc.Starting, quick: true,
             backup: folder => new StoreBackup(folder.Db, TimeProvider.System),
             parted: p => p with { Reset = reset, Updates = (updater, () => { }) });

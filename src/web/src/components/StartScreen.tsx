@@ -9,6 +9,7 @@ import {
 } from '../flyModel.ts';
 import { AirlinePicker } from './AirlinePicker.tsx';
 import { hereRow, jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
+import { SITE } from '../oldNames.ts';
 import { readingWords } from '../reading.ts';
 import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
 import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft, type TypedEnd } from '../startFields.ts';
@@ -20,7 +21,7 @@ import { PopupsContext, usePopups } from '../usePopups.ts';
 import { DEFAULT_PROFILE } from '../useProfiles.ts';
 import { useCrashLine } from '../useReport.ts';
 import { useUpdatePrompt } from '../useUpdatePrompt.ts';
-import { kindIcons, kindNames, scenarioFor, type BannerText, type FlightKind } from '../viewModel.ts';
+import { kindIcons, kindName, networkOf, scenarioFor, type BannerText, type FlightKind } from '../viewModel.ts';
 import { AirportField } from './AirportField.tsx';
 import { AirportName, type Choice } from './AirportSuggest.tsx';
 import { Banner } from './Banner.tsx';
@@ -47,6 +48,8 @@ const listWords: Partial<Record<ListsAt, string>> = {
   noAnswer: "Your airline's site didn't answer.",
   noWindow: "wayPoint can't open its window on this PC.",
   signedOut: "You're signed out of vAMSYS.",
+  // The core's sentence of the plugin stands there.
+  notInUse: "Your airline's plugin does not work.",
 };
 
 /** A group of the one list, with its caption and tag. */
@@ -87,7 +90,7 @@ function Row({ time, code, name, meta, dur, checked, onPick, badges }: {
   );
 }
 
-const lineIcons: Record<PassLine['kind'], string> = { airline: 'award', restriction: 'needs-you', vatsim: 'calendar', atc: 'radio-tower' };
+const lineIcons: Record<PassLine['kind'], string> = { airline: 'award', restriction: 'needs-you', network: 'calendar', atc: 'radio-tower' };
 
 /** What the pass says of events and ATC; nothing when nothing can be read. */
 export function PassEvents({ lines }: { lines: PassLine[] }) {
@@ -357,18 +360,18 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
 
 /** Left, while the pilot books: they pick the flight in vAMSYS, in wayPoint's window. */
 function AirlineBook({ fly }: { fly: Fly }) {
-  const { openAirline, airport, cantList, at, lists, waits } = fly;
+  const { openAirline, airport, cantList, at, off, lists, waits } = fly;
   return (
     <section className="fx-book" aria-labelledby="fx-book-title">
       <span className="wp-icon-tile"><Icon name="ticket" /></span>
       <div className="fx-book__main">
         <h2 className="fx-book__title" id="fx-book-title">Pick your flight in vAMSYS</h2>
         <p>Press Dispatch: vAMSYS opens in wayPoint's window. Pick your flight and press Create Booking there. wayPoint sees the booking, reads its plan and goes on.</p>
-        {cantList && <p role="status">{at === 'limited' ? waits.flights ?? listWords.none : listWords[at]} So you pick the flight yourself this time.</p>}
+        {cantList && <p role="status">{at === 'limited' ? waits.flights ?? listWords.none : off ?? listWords[at]} So you pick the flight yourself this time.</p>}
         {!airport && <p>Open vAMSYS shows wayPoint which airport you are at.</p>}
       </div>
       <button type="button" className="wp-button" onClick={openAirline}>Open vAMSYS</button>
-      {cantList && at !== 'noWindow' && !waits.flights && <button type="button" className="wp-button" onClick={lists.again}>Read again</button>}
+      {cantList && at !== 'noWindow' && at !== 'notInUse' && !waits.flights && <button type="button" className="wp-button" onClick={lists.again}>Read again</button>}
     </section>
   );
 }
@@ -376,14 +379,14 @@ function AirlineBook({ fly }: { fly: Fly }) {
 /** Left, for an airline's flight: where the airline has the pilot, and the flights from there. */
 function AirlinePick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   const {
-    leaves, openBooking, identity, lists, at, typing, eventAirport, setEventAirport, chips, eventFilter, setEventFilter, flights, pickAirline, badgesOf, row,
+    leaves, openBooking, identity, lists, at, off, typing, eventAirport, setEventAirport, chips, eventFilter, setEventFilter, flights, pickAirline, badgesOf, row,
   } = fly;
   const state = at === 'chooseAirline' || at === 'robotCheck'
     ? <QuietRow icon="plug" title={listWords[at]!} line="Answer it in the window; wayPoint goes on by itself." press={{ words: 'Open the window', onPress: lists.show }} />
     : at === 'unreadable'
       ? <QuietRow icon="info" title={listWords[at]!} line="Do what the page asks, or read again." press={{ words: 'Read again', onPress: lists.again }} />
-      : fly.silent || ((at === 'reading' || at === 'none') && fly.unread) || at === 'noAnswer' || at === 'noWindow'
-        ? <QuietRow icon={at === 'reading' ? null : 'info'} title={fly.silent ? SILENT : listWords[at]!} line=""
+      : fly.silent || ((at === 'reading' || at === 'none') && fly.unread) || at === 'noAnswer' || at === 'noWindow' || at === 'notInUse'
+        ? <QuietRow icon={at === 'reading' ? null : 'info'} title={fly.silent ? SILENT : off ?? listWords[at]!} line=""
           press={at === 'reading' ? { words: 'Show the window', onPress: lists.show } : null} />
         : null;
   // vAMSYS's own name of the airport where its code can't be told.
@@ -422,7 +425,7 @@ function AirlinePick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
                   <span className="wp-events__acts">
                     <button type="button" className="wp-button wp-button--sm" onClick={() => setEventAirport(null)}>Show all flights</button>
                     <button type="button" className="wp-button wp-button--sm" onClick={() => {
-                      fly.pickScenario(scenarioFor('simbrief', fly.netOf('simbrief')));
+                      fly.pickScenario(scenarioFor('planned', fly.netOf('planned')));
                       fly.flyToEvent(eventAirport, leaves);
                       setEventAirport(null);
                     }}>Fly it with SimBrief</button>
@@ -445,7 +448,7 @@ function OwnPick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   const { waits } = fly;
   return (
     <>
-      {fly.kind === 'simbrief' && !madePlan && (
+      {fly.kind === 'planned' && !madePlan && (
         <section className="fx-book" aria-label="A plan already made">
           <span className="wp-icon-tile"><Icon name="file" /></span>
           <div className="fx-book__main">
@@ -631,32 +634,34 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   // The core offers a start exactly while no flight is open.
   const flightOpen = !snapshot.offer;
   const missingAccount = lacks ?? (airline && vamsysOut ? 'signedOut' : null);
-  const others = ([['simbrief', setup.simbrief === 'saved'], ['free', true]] as [FlightKind, boolean][]).filter(([k, ready]) => k !== kind && ready);
+  const others = ([['planned', setup.simbrief === 'saved'], ['free', true]] as [FlightKind, boolean][]).filter(([k, ready]) => k !== kind && ready);
   const without = (
     <div className="fx-or"><span>Or fly now without it:</span>
       {others.map(([k]) => (
-        <button type="button" className="fx-chip" key={k} aria-label={`Fly ${kindNames[k]} instead`} onClick={() => fly.pickScenario(scenarioFor(k, fly.netOf(k)))}>{kindNames[k]}</button>
+        <button type="button" className="fx-chip" key={k} aria-label={`Fly ${kindName(k)} instead`} onClick={() => fly.pickScenario(scenarioFor(k, fly.netOf(k)))}>{kindName(k)}</button>
       ))}
     </div>
   );
   const gains = ['Dispatch opens your airline’s page for you', 'The plan of your booking, read once it is made', 'Your apps started once it is there'];
-  const toFlows = (words: string) => ({ words, go: () => go('flows') });
+  const toAccount = (plugin: string, words: string) => ({ words, go: () => go('settings', { plugin }) });
   const connect = missingAccount && {
-    vamsys: <ConnectCard title="Add your airline's vAMSYS site" line="Add its address in Flows. You sign in and book there, in wayPoint's window."
-      gains={gains} press={toFlows('Connect vAMSYS')} others={without} />,
+    airline: <ConnectCard title="Add your airline's vAMSYS site" line="Add its address in Settings, Plugins. You sign in and book there, in wayPoint's window."
+      gains={gains} press={toAccount(SITE.airline, 'Connect vAMSYS')} others={without} />,
     signedOut: <ConnectCard title="Connect vAMSYS to see your airline's flights" line="A window opens to sign in and choose your airline. wayPoint reads your flights after that."
-      gains={['Your airport and the flights from it', 'The flight you pick, booked for you', 'Its plan, read once']} press={{ words: 'Connect vAMSYS', go: () => sign('vamsys') }} others={without} />,
-    simbrief: <ConnectCard title="Connect SimBrief to plan your route" line="Add your SimBrief name in Flows. wayPoint reads your plan with it, when you press."
-      gains={['The plan you already made', 'A new plan, filled in for you']} press={toFlows('Connect SimBrief')} others={without} />,
-    vatsim: <ConnectCard title="Connect VATSIM to fly online" line="Add your VATSIM ID in Flows, or choose Offline above."
-      gains={['Your plan filed on VATSIM', 'vPilot connected with your callsign']} press={toFlows('Connect VATSIM')} />,
+      gains={['Your airport and the flights from it', 'The flight you pick, booked for you', 'Its plan, read once']} press={{ words: 'Connect vAMSYS', go: () => sign(SITE.airline) }} others={without} />,
+    planner: <ConnectCard title="Connect SimBrief to plan your route" line="Add your SimBrief name in Settings, Plugins. wayPoint reads your plan with it, when you press."
+      gains={['The plan you already made', 'A new plan, filled in for you']} press={toAccount(SITE.planner, 'Connect SimBrief')} others={without} />,
+    network: <ConnectCard title="Connect VATSIM to fly online" line="Add your VATSIM ID in Settings, Plugins, or choose Offline above."
+      gains={['Your plan filed on VATSIM', 'vPilot connected with your callsign']} press={toAccount(SITE.network, 'Connect VATSIM')} />,
   }[missingAccount];
 
   // The pass.
   const names = view?.starting?.on ? toolNames(view.starting.tools.filter((t) => t.start).map((t) => t.id)) : '';
   const steps = chainFor(scenario, names || 'Sim and your apps', !!plan, !!fly.setup.simBriefInBrowser);
   const running = busy ? steps.map((s, i) => ({ ...s, state: i === 0 ? 'working' as const : s.state })) : steps;
-  const profileSays = profiles.problem ?? (profiles.view?.state !== 'cantRead' ? null : fly.waits.profiles ? '' : "SimBrief's profiles can't be read now.");
+  const profileSays = profiles.problem ?? (profiles.view?.state !== 'cantRead' ? null : fly.waits.profiles ? ''
+    // A reason without a time holds no press back.
+    : (profiles.view.limitSeconds == null && profiles.view.limit) || "SimBrief's profiles can't be read now.");
   const minutes = hhmm ? minutesFrom(snapshot.now, hhmm) : null;
   const groups = airline ? fleetGroups(fleet?.aircraft ?? [], offer?.aircraft ?? [], lastFlown) : ownGroups(offer, fly.callsignOf);
   const aircraftType = airline ? fleetEntry?.typeName ?? null : type || null;
@@ -665,7 +670,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
   // Asked for and refused: what was said stands there, not the sign.
   const fleetSays = fly.openBooking ? 'Not read while you have an open booking.' : fleetReads ? readingWords('aircraft')
-    : fleetRefused ?? (!row || fleet?.at === 'ready' ? null : fleet?.at === 'reading' ? SILENT : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : listWords[fleet?.at ?? 'none'] ?? null);
+    : fleetRefused ?? (!row || fleet?.at === 'ready' ? null : fleet?.at === 'reading' ? SILENT : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : fleet?.at === 'notInUse' && fly.off ? fly.off : listWords[fleet?.at ?? 'none'] ?? null);
   const head = airline ? (row ? { code: row.callsign ?? 'No callsign listed', line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
       : plan ? { code: callsign || 'No callsign', line: "the plan's callsign" }
@@ -682,8 +687,8 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const elsewhere = row && !fly.openBooking ? fly.simElsewhere(from) : null;
 
   const title = busy ? `Dispatching · 1 of ${steps.length}`
-    : missingAccount ? `One thing missing: ${missingAccount === 'simbrief' ? 'SimBrief' : missingAccount === 'vatsim' ? 'VATSIM' : 'vAMSYS'} is not connected`
-      : bar.ready ? pressWords(pressed(steps), airline && !fly.listed ? 'book in vAMSYS' : kind === 'simbrief' && !plan ? (fly.setup.makePlan && !fly.setup.simBriefInBrowser ? null : 'generate in SimBrief') : null) : bar.line;
+    : missingAccount ? `One thing missing: ${missingAccount === 'planner' ? 'SimBrief' : missingAccount === 'network' ? 'VATSIM' : 'vAMSYS'} is not connected`
+      : bar.ready ? pressWords(pressed(steps), airline && !fly.listed ? 'book in vAMSYS' : kind === 'planned' && !plan ? (fly.setup.makePlan && !fly.setup.simBriefInBrowser ? null : 'generate in SimBrief') : null) : bar.line;
   const dispatch = (
     <div className="fx-go__actions">
       {!missingAccount && typeof bar.press === 'object' && bar.press && (
@@ -695,8 +700,8 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     </div>
   );
   const missingLine = () => {
-    if (missingAccount === 'vatsim') return compact ? 'Connect it above, or choose Offline.' : 'Connect it on the left, or choose Offline above.';
-    if (missingAccount) return `Connect it ${where}, or choose ${others.map(([k]) => kindNames[k]).join(' or ')}${compact ? '' : ' above'}.`;
+    if (missingAccount === 'network') return compact ? 'Connect it above, or choose Offline.' : 'Connect it on the left, or choose Offline above.';
+    if (missingAccount) return `Connect it ${where}, or choose ${others.map(([k]) => kindName(k)).join(' or ')}${compact ? '' : ' above'}.`;
     if (fly.openBooking) return <><button type="button" onClick={fly.openAirline}>Open the booking</button> to fly or cancel it, then read vAMSYS again.</>;
     if (airline && fly.listed && !row) return <>Pick a flight from the list, or type where you <button type="button" onClick={() => focus('fly-to')}>fly to</button>.</>;
     if (missingSlot === 'from' || missingSlot === 'to') {
@@ -723,7 +728,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
           <div className="wp-app__content wp-start fx-content">
             <h1 className="wp-visually-hidden" tabIndex={-1}>Fly</h1>
             <ScenarioCards scenario={scenario} netOf={fly.netOf} locked={busy} pick={fly.pickScenario}
-              lacking={(k) => (k === 'airline' ? setup.airline !== 'saved' : k === 'simbrief' && setup.simbrief !== 'saved')}
+              lacking={(k) => (k === 'airline' ? setup.airline !== 'saved' : k === 'planned' && setup.simbrief !== 'saved')}
               hint={busy ? 'Locked while Dispatch runs.' : draft.scenario === null && setup.featured ? 'As on your last flight. One press changes it.' : null}>
               <button type="button" className="wp-button wp-button--sm fx-events" aria-haspopup="dialog" onClick={fly.openEvents}>
                 <Icon name="map" />{fly.eventsOn > 0 ? `Events · ${fly.eventsOn}` : 'Events'}
@@ -739,14 +744,14 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
               <section className="fx-pass" aria-label="Your flight">
                 <div className="fx-pass__head">
                   <p className="fx-pass__flight"><b>{head.code}</b>{head.line}</p>
-                  <span className="fx-tag"><Icon name={kindIcons[kind]} />{kindNames[kind]}</span>
+                  <span className="fx-tag"><Icon name={kindIcons[kind]} />{kindName(kind)}</span>
                 </div>
                 <div inert={busy || undefined} onFocusCapture={measure}><Route fly={fly} dur={dur} /></div>
 
                 {kind === 'free' ? <NoneFacts /> : airline && !row ? (
                   <dl className="fx-facts" data-empty="">
                     {(fly.listed ? [['Aircraft', 'From your airline'], ['Departure', 'From the flight'], ['By the airline', 'From the booking']]
-                      : [['Aircraft', 'From your booking'], ['Departure', 'From your booking'], ['Network', online ? 'VATSIM' : 'Offline, nothing filed']]).map(([name, words]) => (
+                      : [['Aircraft', 'From your booking'], ['Departure', 'From your booking'], ['Network', online ? networkOf(scenario) : 'Offline, nothing filed']]).map(([name, words]) => (
                       <div key={name}><dt>{name}</dt><dd><span className="fx-fact">{words}</span></dd></div>
                     ))}
                   </dl>
@@ -796,7 +801,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                         </AircraftList>
                       )}
                     </div>
-                    {kind === 'simbrief' && !plan && (
+                    {kind === 'planned' && !plan && (
                       <div className="fx-facts__wide">
                         <dt>SimBrief profile</dt>
                         <dd>
@@ -859,7 +864,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                     {!airline && (
                       <>
                         {plan && <div><dt>Plan</dt><dd><span className="fx-fact">Already made</span></dd></div>}
-                        <div><dt>Network</dt><dd><span className="fx-fact">{online ? 'VATSIM' : 'Offline, nothing filed'}</span></dd></div>
+                        <div><dt>Network</dt><dd><span className="fx-fact">{online ? networkOf(scenario) : 'Offline, nothing filed'}</span></dd></div>
                       </>
                     )}
                   </dl>

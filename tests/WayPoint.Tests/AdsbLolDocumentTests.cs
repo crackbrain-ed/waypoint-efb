@@ -1,3 +1,6 @@
+using WayPoint.Plugins.RealFlights;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Plugins;
 using System.Net;
 using System.Text;
 using WayPoint.Core.RealWorld;
@@ -59,10 +62,48 @@ public sealed class AdsbLolDocumentTests : IDisposable
         Assert.Null(AdsbLolDocument.Route(new string('[', 5000) + new string(']', 5000), "WPT101"));
     }
 
+    private sealed class InTurn(params string[] bodies) : HttpMessageHandler
+    {
+        private int _at;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(bodies[_at++], Encoding.UTF8, "application/json") });
+    }
+
+    /// <summary>A track that can't be read is the answer's fault: the plugin goes on, however often it comes.</summary>
+    [Fact]
+    public async Task Three_broken_tracks_are_not_read_and_the_next_good_one_is()
+    {
+        var good = File.ReadAllText(Path.Combine(Fixtures, "trace", "4b1815.json"));
+        string[] broken = ["""{"timestamp":"soon","trace":[]}""", """{"timestamp":1e300,"trace":[[0,1,2,3,4]]}""", """{"timestamp":{},"trace":[[0,1,2,3,4]]}"""];
+        List<string> log = [];
+        var plugins = Registries.Start([() => new AdsbLolPlugin()], _ => { });
+        // As far apart as a look-up asks, on a clock of its own.
+        var clock = new ManualClock();
+        var source = RealSources.Free(new RealHttp(new HttpClient(new InTurn([.. broken, good])), "1", clock, log.Add), log.Add, plugins);
+        foreach (var _ in broken)
+        {
+            Assert.Equal(RealReason.BadAnswer, Assert.IsType<RealRead<IReadOnlyList<RealTrackPoint>>.NoAnswer>(await source.RecentTraceAsync("abc123", default)).Why);
+            clock.Advance(TimeSpan.FromMinutes(1));
+        }
+        Assert.NotEmpty(Assert.IsType<RealRead<IReadOnlyList<RealTrackPoint>>.Got>(await source.RecentTraceAsync("abc123", default)).Value);
+        Assert.Equal(Enumerable.Repeat("adsb.lol trace: answer not read", 3), log);
+        Assert.Null(plugins.All.Single().Trouble);
+        var count = Assert.Single(plugins.All.Single().Counts).Value;
+        Assert.True(count.Calls >= 4);
+        Assert.Equal(0, count.Failures);
+    }
+
+    [Theory]
+    [InlineData("[[1e300,1,2,3,4],[60,1,2,300,200]]")]
+    [InlineData("[[-1e12,1,2,3,4],[60,1,2,300,200]]")]
+    [InlineData("[[60,1,2,300,200],[\"x\",1,2,3,4],[0,null,2,3,4],7]")]
+    public void A_row_with_no_time_is_left_out_and_the_others_stay(string rows) =>
+        Assert.Equal([new RealTrackPoint(DateTimeOffset.FromUnixTimeSeconds(1768039980), 1, 2, 300, 200)], AdsbLolDocument.Trace($$"""{"timestamp":1768039920,"trace":{{rows}}}""")!);
+
     [Fact]
     public async Task The_client_reads_an_empty_list_as_got_nothing()
     {
-        var source = new HttpAdsbLolSource(new HttpClient(new Answers(HttpStatusCode.OK, "[]")), "1");
+        var source = RealSources.Free(new HttpClient(new Answers(HttpStatusCode.OK, "[]")));
         var read = Assert.IsType<RealRead<RealRoute?>.Got>(await source.RouteAsync("WPT101", null, null, default));
         Assert.Null(read.Value);
     }
@@ -72,7 +113,7 @@ public sealed class AdsbLolDocumentTests : IDisposable
     public async Task A_refused_route_call_is_logged_by_its_status_alone()
     {
         List<string> log = [];
-        var source = new HttpAdsbLolSource(new HttpClient(new Answers((HttpStatusCode)422, "{\"error\":\"WPT101\"}")), "1", log: log.Add);
+        var source = RealSources.Free(new HttpClient(new Answers((HttpStatusCode)422, "{\"error\":\"WPT101\"}")), log: log.Add);
         Assert.Equal(RealReason.BadAnswer, Assert.IsType<RealRead<RealRoute?>.NoAnswer>(await source.RouteAsync("WPT101", 1.5, 2.5, default)).Why);
         Assert.Equal(["adsb.lol route: status 422"], log);
     }
@@ -81,13 +122,13 @@ public sealed class AdsbLolDocumentTests : IDisposable
     public async Task An_answer_that_cannot_be_read_is_logged_as_not_read()
     {
         List<string> log = [];
-        var source = new HttpAdsbLolSource(new HttpClient(new Answers(HttpStatusCode.OK, "Service unavailable")), "1", log: log.Add);
+        var source = RealSources.Free(new HttpClient(new Answers(HttpStatusCode.OK, "Service unavailable")), log: log.Add);
         Assert.Equal(RealReason.BadAnswer, Assert.IsType<RealRead<RealRoute?>.NoAnswer>(await source.RouteAsync("WPT101", null, null, default)).Why);
         Assert.Equal(["adsb.lol route: answer not read"], log);
 
         log.Clear();
-        var big = new HttpAdsbLolSource(new HttpClient(new Answers(HttpStatusCode.OK, "[" + new string(' ', 200) + "]")), "1", log: log.Add) { MaxBytes = 100 };
-        Assert.IsType<RealRead<RealRoute?>.NoAnswer>(await big.RouteAsync("WPT101", null, null, default));
+        var big = new Answers(HttpStatusCode.OK, "[" + new string(' ', 200) + "]");
+        Assert.IsType<RealRead<string>.NoAnswer>(await RealSources.Asked(big, s => s with { LongestAnswer = 100 }, null, log.Add));
         Assert.Equal(["adsb.lol route: answer not read"], log);
     }
 
@@ -95,7 +136,7 @@ public sealed class AdsbLolDocumentTests : IDisposable
     public async Task An_answered_call_logs_nothing()
     {
         List<string> log = [];
-        var source = new HttpAdsbLolSource(new HttpClient(new Answers(HttpStatusCode.OK, "[]")), "1", log: log.Add);
+        var source = RealSources.Free(new HttpClient(new Answers(HttpStatusCode.OK, "[]")), log: log.Add);
         await source.RouteAsync("WPT101", null, null, default);
         Assert.Empty(log);
     }
@@ -104,13 +145,13 @@ public sealed class AdsbLolDocumentTests : IDisposable
     public async Task The_log_line_holds_neither_the_key_nor_an_address_nor_the_callsign()
     {
         List<string> log = [];
-        var key = Fr24Key.Parse(Token)!;
-        var source = new HttpFr24Source(new HttpClient(new Answers(HttpStatusCode.InternalServerError, "echo " + Token + " https://example.invalid")), "1", log: log.Add);
+        var key = SecretKey.Parse(Token)!;
+        var source = RealSources.Keyed(new HttpClient(new Answers(HttpStatusCode.InternalServerError, "echo " + Token + " https://example.invalid")), log: log.Add);
         await source.UsageAsync(key, default);
         await source.LightAsync(key, "XEXA", "XEXB", DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(1), 10, default);
         await source.FullAsync(key, "abc1", default);
         await source.TrackAsync(key, "abc1", default);
-        var adsb = new HttpAdsbLolSource(new HttpClient(new Answers(HttpStatusCode.InternalServerError, "WPT101")), "1", log: log.Add);
+        var adsb = RealSources.Free(new HttpClient(new Answers(HttpStatusCode.InternalServerError, "WPT101")), log: log.Add);
         await adsb.RouteAsync("WPT101", 1.5, 2.5, default);
         await adsb.LiveAsync("WPT101", default);
         await adsb.RecentTraceAsync("abc123", default);
@@ -160,7 +201,7 @@ public sealed class AdsbLolDocumentTests : IDisposable
     public async Task No_real_flight_from_adsblol_keeps_the_credit()
     {
         var found = await Finder(new ScriptedAdsb { Route = null }).FindAsync(Ask(), default);
-        Assert.Equal(("none", AdsbLol.Attribution), (found.Record.Outcome, found.Attribution));
+        Assert.Equal(("none", RealSources.Credit), (found.Record.Outcome, found.Attribution));
     }
 
     [Fact]
@@ -178,15 +219,15 @@ public sealed class AdsbLolDocumentTests : IDisposable
     {
         List<string> log = [];
         var real = new DirectRealStore(_store);
-        var adsb = new HttpAdsbLolSource(new HttpClient(new Answers((HttpStatusCode)429, "")), "1", _clock, log.Add);
+        var adsb = RealSources.Free(new HttpClient(new Answers((HttpStatusCode)429, "")), _clock, log.Add);
         var free = new RealWorldCalls(new ScriptedFr24(), adsb, new MemoryKeys(null), real, () => 2000, _clock, log.Add);
         Assert.Equal("rateLimited", (await new TwinFinder(free, real, _clock).FindAsync(Ask(), default)).Record.Why);
         Assert.Single(log, line => line.Contains("429") || line.Contains("RateLimited"));
         Assert.DoesNotContain(log, line => line.Contains("429"));
 
         log.Clear();
-        var fr24 = new HttpFr24Source(new HttpClient(new Answers((HttpStatusCode)429, "")), "1", _clock, log.Add);
-        var paid = new RealWorldCalls(fr24, new ScriptedAdsb(), new MemoryKeys(Fr24Key.Parse(Token)), real, () => 2000, _clock, log.Add);
+        var fr24 = RealSources.Keyed(new HttpClient(new Answers((HttpStatusCode)429, "")), _clock, log.Add);
+        var paid = new RealWorldCalls(fr24, new ScriptedAdsb(), new MemoryKeys(SecretKey.Parse(Token)), real, () => 2000, _clock, log.Add);
         Assert.Equal("rateLimited", (await new TwinFinder(paid, real, _clock).FindAsync(Ask() with { FlightId = "f2" }, default)).Record.Why);
         Assert.Single(log, line => line.Contains("429") || line.Contains("RateLimited"));
     }
@@ -196,7 +237,7 @@ public sealed class AdsbLolDocumentTests : IDisposable
     {
         List<string> log = [];
         var real = new DirectRealStore(_store);
-        var adsb = new HttpAdsbLolSource(new HttpClient(new Answers((HttpStatusCode)503, "")), "1", _clock, log.Add);
+        var adsb = RealSources.Free(new HttpClient(new Answers((HttpStatusCode)503, "")), _clock, log.Add);
         var free = new RealWorldCalls(new ScriptedFr24(), adsb, new MemoryKeys(null), real, () => 2000, _clock, log.Add);
         await new TwinFinder(free, real, _clock).FindAsync(Ask(), default);
         Assert.Contains("adsb.lol route: status 503", log);

@@ -1,7 +1,9 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using WayPoint.Core.Weather;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -9,21 +11,21 @@ namespace WayPoint.Tests;
 public sealed class NetworkFlowTests
 {
     private static readonly PlanSummary Plan = Plans.Read("matching.json").Plan;
-    private static readonly VatsimId Id = VatsimId.Parse("9000001")!;
+    private static readonly MemberId Id = MemberId.Parse("9000001")!;
     private static readonly StartInfo Start = new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0));
     private static readonly Filing Attached = new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", "XAAAB XAAAC XAAAD XAAAE", At(40));
 
-    private readonly NetworkFlow _flow = new("flight");
+    private readonly NetworkFlow _flow = new("flight", OnVatsim, "SimBrief");
 
     private static NetworkPilot Pilot(string callsign = "XAMPLE1", string? squawk = "4021", Filing? plan = null) =>
         new(Id.Value, callsign, "2000", squawk, plan);
 
-    private void Feed(double at, NetworkPilot? pilot, double? stamp = null, params NetworkController[] controllers) =>
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(stamp ?? at), pilot is null ? [] : [pilot], controllers, []), At(at))),
+    private void Feed(double at, NetworkPilot? pilot, double? stamp = null, params NetworkStation[] controllers) =>
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(stamp ?? at), pilot is null ? [] : [pilot], controllers, []), At(at))),
             Id, Plan, At(at));
 
     private void Filings(double at, params Filing[] filings) =>
-        _flow.Apply(new(Filings: new VatsimRead<FilingList>.Got(new(filings), At(at))), Id, Plan, At(at));
+        _flow.Apply(new(Filings: new NetworkRead<FilingList>.Got(new(filings), At(at))), Id, Plan, At(at));
 
     private NetworkView View(double at, string? filingAsk = "open", bool closed = false) =>
         _flow.View(Plan, Start, filingAsk, false, closed, new(Plan.Callsign, Plan.AircraftIcao), At(at));
@@ -47,7 +49,7 @@ public sealed class NetworkFlowTests
         Feed(10, Pilot(), stamp: 10);
         Feed(60, Pilot(), stamp: 10);
         Assert.Equal("unknown", View(71).State);
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(72));
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(72));
         Assert.Equal("VATSIM didn't answer in time.", View(72).Why);
     }
 
@@ -80,7 +82,7 @@ public sealed class NetworkFlowTests
     public void The_plans_callsign_is_free_taken_own_or_cannot_be_told()
     {
         void Pilots(double at, params NetworkPilot[] pilots) =>
-            _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(at), pilots, [], []), At(at))), Id, Plan, At(at));
+            _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(at), pilots, [], []), At(at))), Id, Plan, At(at));
         CallsignUse Use(double at) => _flow.Use("XAMPLE1", At(at));
 
         Assert.Equal(CallsignUse.CantTell, Use(0));
@@ -108,17 +110,17 @@ public sealed class NetworkFlowTests
         Assert.Equal("matches", _flow.CallsignCheck(Plan, false)!.State);
         Feed(20, null);
         Assert.Equal(("waiting", "once connected"), (_flow.CallsignCheck(Plan, false)!.State, _flow.CallsignCheck(Plan, false)!.Note));
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(30));
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(30));
         Assert.Equal("waiting", _flow.CallsignCheck(Plan, false)!.State);
     }
 
     [Fact]
     public void A_corrected_id_drops_what_the_old_one_gave()
     {
-        var other = VatsimId.Parse("9000002")!;
+        var other = MemberId.Parse("9000002")!;
         Assert.False(_flow.Bind(other, false));
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(10), [new(other.Value, "XOTHER9", "2000", "1000", Attached with { Callsign = "XOTHER9" })], [], []), At(10)),
-            Filings: new VatsimRead<FilingList>.Got(new([Attached with { Callsign = "XOTHER9" }]), At(10))), other, Plan, At(10));
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(10), [new(other.Value, "XOTHER9", "2000", "1000", Attached with { Callsign = "XOTHER9" })], [], []), At(10)),
+            Filings: new NetworkRead<FilingList>.Got(new([Attached with { Callsign = "XOTHER9" }]), At(10))), other, Plan, At(10));
         Assert.Equal("XOTHER9", _flow.Filed!.Callsign);
         Assert.True(_flow.Bind(Id, false));
         Assert.Null(_flow.Filed);
@@ -132,7 +134,7 @@ public sealed class NetworkFlowTests
     [Fact]
     public void Binding_drops_only_a_known_id_replaced_by_another_known_one()
     {
-        var other = VatsimId.Parse("9000002")!;
+        var other = MemberId.Parse("9000002")!;
         Feed(10, Pilot(plan: Attached));
         Assert.False(_flow.Bind(null, false));
         Assert.False(_flow.BoundTo(Id));
@@ -147,7 +149,7 @@ public sealed class NetworkFlowTests
     {
         Assert.False(_flow.Bind(Id, false));
         Feed(10, Pilot(plan: Attached));
-        Assert.False(_flow.Bind(VatsimId.Parse("9000002")!, true));
+        Assert.False(_flow.Bind(MemberId.Parse("9000002")!, true));
         Assert.True(_flow.BoundTo(Id));
         Assert.NotEmpty(_flow.Records());
     }
@@ -211,17 +213,18 @@ public sealed class NetworkFlowTests
         _flow.CheckAgain();
         Feed(10, null);
         Assert.True(View(10).Filing.Reading);
-        _flow.Apply(new(Filings: new VatsimRead<FilingList>.NoAnswer(NoAnswerReason.Refused)), Id, Plan, At(11));
+        _flow.Apply(new(Filings: new NetworkRead<FilingList>.NoAnswer(NoAnswerReason.Refused)), Id, Plan, At(11));
         Assert.False(View(11).Filing.Reading);
     }
 
     [Fact]
     public void The_airports_say_their_atis_runway_and_who_is_online()
     {
-        Feed(10, null, controllers: [new("XEXA_TWR", "120.500"), new("XEXA_ATIS", "127.000"), new("XEXA_X_CTR", "128.000"), new("XEXB_APP", "124.200")]);
-        _flow.Apply(new(Atis: new VatsimRead<AtisList>.Got(new(
+        Feed(10, null, controllers: [new("XEXA_TWR", NetworkStationKind.Tower, "XEXA", "120.500"), new("XEXA_ATIS", NetworkStationKind.Atis, "XEXA", "127.000"),
+            new("XEXA_X_CTR", NetworkStationKind.Centre, "XEXA", "128.000"), new("XEXB_APP", NetworkStationKind.Approach, "XEXB", "124.200")]);
+        _flow.Apply(new(Atis: new NetworkRead<AtisList>.Got(new(
         [
-            new("XEXA_ATIS", "B", "RUNWAY IN USE 27."), new("XEXA_D_ATIS", "C", "DEPARTURE RUNWAY 16."),
+            new("XEXA_ATIS", "XEXA", AtisFor.Both, "B", "RUNWAY IN USE 27."), new("XEXA_D_ATIS", "XEXA", AtisFor.Departure, "C", "DEPARTURE RUNWAY 16."),
         ]), At(10))), Id, Plan, At(10));
 
         var view = View(10);
@@ -244,11 +247,73 @@ public sealed class NetworkFlowTests
         Assert.Equal([At(40), At(100), At(200)], records.Select(r => r.At));
         Assert.All(records, r => Assert.DoesNotContain(Id.Value, r.Detail));
 
-        var again = new NetworkFlow("flight");
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
         again.Restore(records);
         Assert.Equal(_flow.Filed, again.Filed);
         Assert.Equal(records, again.Records());
         Assert.Equal("matches", again.CallsignCheck(Plan, false)!.State);
+    }
+
+    /// <summary>An alternate that is empty was filed as none; one that is null was not told. Both come back as they were.</summary>
+    [Theory]
+    [InlineData("", "differs", "alternate filed no alternate, plan XEXC")]
+    [InlineData(null, "cantTell", "Can't tell: the alternate can't be compared")]
+    public void A_filing_without_an_alternate_and_one_that_does_not_tell_it_are_two_things(string? alternate, string state, string note)
+    {
+        Filings(50, Attached with { Alternate = alternate });
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+        again.Restore(_flow.Records());
+        foreach (var flow in new[] { _flow, again })
+        {
+            var check = flow.FilingCheck(Plan, false)!;
+            Assert.Equal((state, note, alternate), (check.State, check.Note, flow.Filed!.Alternate));
+        }
+        Assert.Equal(_flow.Records(), again.Records());
+        Assert.False(View(50).Filing.Same);
+    }
+
+    [Fact]
+    public void A_stored_filing_of_1_0_12_without_an_alternate_still_says_that_it_has_none()
+    {
+        const string stored = """{"callsign":"XAMPLE1","departure":"XEXA","arrival":"XEXB","alternate":null,"level":"25000","aircraft":"XTWN","route":"XAAAB XAAAC XAAAD XAAAE"}""";
+        _flow.Restore([new("vatsimFiling", At(40), "VATSIM", At(40), false, stored)]);
+        Assert.Equal("alternate filed no alternate, plan XEXC", _flow.FilingCheck(Plan, false)!.Note);
+        Assert.Equal("matches", _flow.FilingCheck(Plan with { Alternate = "" }, false)!.State);
+    }
+
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("", null)]
+    public void Where_one_place_tells_that_there_is_no_alternate_the_others_silence_counts_for_nothing(string? first, string? then)
+    {
+        Filings(50, Attached with { Alternate = first });
+        Filings(60, Attached with { Alternate = first }, Attached with { Alternate = then, FiledAt = At(55) });
+        Assert.Equal(("", At(40)), (_flow.Filed!.Alternate, _flow.Filed.FiledAt));
+        // Read again without it, what was told stays.
+        Filings(70, Attached with { Alternate = null, FiledAt = At(65) });
+        Assert.Equal(("", At(40)), (_flow.Filed!.Alternate, _flow.Filed.FiledAt));
+    }
+
+    [Fact]
+    public void A_network_that_gives_no_atis_is_not_one_whose_list_can_t_be_read()
+    {
+        string Why(double at) => AirportWeather.At("XEXA", _flow.AtisText("XEXA", true, At(at)), null, null, null, null, At(at)).Why!;
+        void Atis(double at, NetworkRead<AtisList> read) => _flow.Apply(new(Atis: read), Id, Plan, At(at));
+        const string unread = "The ATIS list can't be read now. wayPoint has nothing to read the sim's weather with.";
+
+        Assert.Equal(unread, Why(0));
+        Atis(10, new NetworkRead<AtisList>.NoAnswer(NoAnswerReason.NotGiven));
+        Assert.Equal("VATSIM gives no ATIS. wayPoint has nothing to read the sim's weather with.", Why(10));
+        // A round that reads the feed alone says nothing of it.
+        Feed(20, null);
+        Assert.StartsWith("VATSIM gives no ATIS.", Why(20));
+        foreach (var why in Enum.GetValues<NoAnswerReason>().Where(w => w != NoAnswerReason.NotGiven))
+        {
+            Atis(30, new NetworkRead<AtisList>.NoAnswer(why));
+            Assert.Equal(unread, Why(30));
+        }
+        Atis(40, new NetworkRead<AtisList>.Got(new([]), At(40)));
+        Assert.StartsWith("No ATIS online.", Why(40));
     }
 
     [Fact]
@@ -258,10 +323,10 @@ public sealed class NetworkFlowTests
         Feed(200, null);
         var records = _flow.Records();
 
-        var again = new NetworkFlow("flight");
-        again.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(300), [Pilot(plan: Attached)], [], []), At(300))), Id, Plan, At(300));
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+        again.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(300), [Pilot(plan: Attached)], [], []), At(300))), Id, Plan, At(300));
         again.Restore(records);
-        again.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(400), [], [], []), At(400))), Id, Plan, At(400));
+        again.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(400), [], [], []), At(400))), Id, Plan, At(400));
 
         Assert.DoesNotContain(again.Records(), r => r.Kind == "vatsimDisconnected" && r.At == At(200));
     }

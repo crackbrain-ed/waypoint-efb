@@ -37,14 +37,15 @@ internal sealed class Host : IAsyncDisposable
     private readonly Func<Task>[] _looks;
 
     private Host(ISimSource source, string webRoot, Func<TempFolder, IFlightStore>? store, TempFolder? folder,
-        WayPoint.Core.Network.IVatsimSource? vatsim, WayPoint.Core.Aircraft.IInstalledAircraft? installed, TimeSpan? scanCap, string? pin,
-        WayPoint.Core.Pegasus.IPegasusLog? pegasus, Action<string>? tee, ClosingParts? closing,
+        WayPoint.Core.Network.INetworkSource? vatsim, WayPoint.Core.Aircraft.IInstalledAircraft? installed, TimeSpan? scanCap, string? pin,
+        WayPoint.Core.Plugins.IProgramLog? pegasus, Action<string>? tee, ClosingParts? closing,
         WayPoint.Core.Pages.IPageWindowHost? pages, Action<Action>? post, string planPage, string bookPage, StartingParts? starting,
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
-        WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
-        TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
-        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief,
-        Func<TempFolder, StoreBackup>? backup, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds)
+        WayPoint.Core.Network.INetworkHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
+        TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.INetworkEventsSource? events,
+        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<IPlanReads, IPlanReads>? simBrief,
+        Func<TempFolder, StoreBackup>? backup, WayPoint.Core.Plugins.PluginRegistry? plugins, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds, WayPoint.Core.NetworkClient.IClientLink? client,
+        WayPoint.Core.Network.FlownNetwork? pastOn)
     {
         void Note(string line)
         {
@@ -52,48 +53,51 @@ internal sealed class Host : IAsyncDisposable
             tee?.Invoke(line);
         }
         (_folder, _ownsFolder) = (folder ?? new TempFolder(), folder is null);
-        _store = store?.Invoke(_folder) ?? FlightStore.Open(_folder.Db);
-        HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-approach.jsonl"), history, Note);
+        // A test that brings its folder may start a second program on it: what that one finds was written as the program writes it.
+        _store = store?.Invoke(_folder) ?? (_ownsFolder ? QuickStore.Open(_folder.Db) : FlightStore.Open(_folder.Db));
+        HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-approach.jsonl"), history, Support.Declared, Note);
         // As the program does: the run before is read from the log's end as it was before this start.
         var log = new FileLog(_folder.Path);
         var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());
         var hub = new SnapshotHub { CrashedLastTime = before.Crashed };
-        var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, VatsimHistory = vatsimHistory };
+        var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, NetworkHistory = vatsimHistory };
         var services = Services.Build(options, Example(), Note, source, post, pages, filingClock ?? windows, listsClock, quick ? new QuickClock() : windows, quick ? QuickClock.Times : 1, windows);
         // A test turns on what it is about; a test with its own settings file keeps it.
         if (!File.Exists(Path.Combine(options.DataFolder, "settings.json"))) services.Settings.Save(Plans.Off with { StartTools = true, BookForMe = booksForMe });
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
-        SimBrief = (FixtureSimBriefSource)services.SimBrief;
+        SimBrief = (FixturePlans)services.Plans;
         Opener = (RecordingUrlOpener)services.Opener;
-        var reader = new PlanReader(simBrief?.Invoke(services.SimBrief) ?? services.SimBrief, Note);
+        var reader = new PlanReader(simBrief?.Invoke(services.Plans) ?? services.Plans, Note);
         var setup = new SetupService(services.Settings, reader, services.Detector, source.Clock)
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
-        Vatsim = (FixtureVatsimSource)services.Vatsim;
+        Vatsim = services.FakeNetwork!;
+        // Read only for a test that brings the plugins.
+        Func<string?, WayPoint.Core.Plugins.Filled<WayPoint.Core.Plugins.Contracts.ISimWeather>?>? weather = plugins is null ? null : plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
-            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock);
+            WayPoint.Core.Tracking.ReportKeeperFile.For(plugins ??= Support.BuiltIns(services.Loopback), options.DataFolder, Note), source.Clock, plugins) { AircraftProfiles = plugins.Profiles };
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
-            new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
+            new WorkerPlans(reader, services.Loopback, watch ?? services.Watch, services.Opener, setup)
             {
                 Clock = rounds ?? TimeProvider.System,
-                Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
-                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
-                VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
-                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
+                Networks = vatsim is null ? services.Networks : id => id == Support.OnVatsim.Id ? vatsim : null, Sky = weather, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
+                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, "simbrief", TimeProvider.System, Note, outside, services.Plans.Site), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? [new(pegasus, tracker)] : [], ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
+                Client = new(client ?? services.Client, vpilotClock ?? TimeProvider.System),
+                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
         _windows = windows as ManualClock;
         _looks =
         [
             ((WayPoint.Core.Plans.PlanWindow)services.HandOver).LookAsync, ((WayPoint.Core.Network.FilingWindow)services.Filing).LookAsync,
             services.Lists!.LookAsync, ((WayPoint.Core.Booking.BookingWindow)services.Booking!).LookAsync, services.Jumpseat!.LookAsync, services.AirlineEvents!.LookAsync,
-            .. Enum.GetValues<WayPoint.Core.Pages.SessionSite>().Select(site => (Func<Task>)(() => services.Sessions!.LookAsync(site))),
+            .. SessionSite.All.Select(site => (Func<Task>)(() => services.Sessions!.LookAsync(site))),
         ];
         FakeBooking = services.FakeBooking!;
         Front = (WayPoint.Core.Starting.ScriptedAppFront)services.Front!;
         FakeFiling = services.FakeFiling!;
         Filing = (WayPoint.Core.Network.FilingWindow)services.Filing;
         Lists = services.Lists!;
-        VPilot = (WayPoint.Core.VPilot.ScriptedVPilot)services.VPilot;
+        VPilot = (ScriptedVPilot)services.Client;
         if (pin is not null) { PinStore.Record = Pins.Cheap(pin); PinStore.State = PinFile.Held; }
         Lock = new PinLock(PinStore, LockClock, () => OpenAsks.Count(hub.Latest), messages: () => OpenAsks.Messages(hub.Latest));
         services.Pages.MayShow = () => Lock.AnyUnlocked;
@@ -101,11 +105,11 @@ internal sealed class Host : IAsyncDisposable
         _worker.ScreenSeen = () => (hub.Watched && Lock.AnyUnlocked) || hub.DeviceWatched;
         var realStore = new WorkerRealStore(_worker, TimeProvider.System);
         Keys = new MemoryKeys(null);
-        var calls = new RealWorldCalls(services.Fr24, services.AdsbLol, Keys, realStore, () => setup.Loaded ? setup.Settings.Fr24Ceiling : null, TimeProvider.System, Note);
+        var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.CreditCeiling : null, TimeProvider.System, Note);
         RealWorld = new RealWorldService(calls, new TwinFinder(calls, realStore, TimeProvider.System), realStore, _worker, setup, Keys, TimeProvider.System, Note);
         _worker.RealWorld = RealWorld;
         setup.RealWorld = RealWorld.View;
-        _past = new HistoryService(past ?? services.History, _worker, setup, TimeProvider.System, Note,
+        _past = new HistoryService(past ?? services.History, pastOn ?? Support.OnVatsim, _worker, setup, TimeProvider.System, Note,
             limits ?? new() { Pause = TimeSpan.Zero });
         // The phone listener is built through the real code and bound to loopback port 0: any address the pilot picks maps there.
         if (backup is not null) _worker.Backups = Backups = new BackupService(backup(_folder), _worker, hub, setup, FoldersOpened.Enqueue, Note);
@@ -120,9 +124,11 @@ internal sealed class Host : IAsyncDisposable
         parts = new WebServer.WebParts(_worker, hub, TimeSpan.FromMilliseconds(20), webRoot, Lock, setup, appsService, _past, Phone, RealWorld)
         {
             Events = new EventsService(new WayPoint.Core.Events.NetworkEventsCache(events ?? services.NetworkEvents!, TimeProvider.System, null), null, services.Places, _worker,
-                source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
+                source.Clock.GetUtcNow, TimeProvider.System, Note, outside, Support.OnVatsim.Name, services.Plugins.EventsSiteOf(Support.OnVatsim.Id)),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
+            Plugins = plugins,
+            Own = new(new(options.DataFolder, plugins), plugins, setup, _worker, FoldersOpened.Enqueue, Note),
             // As in every example run: held in memory.
             Tablet = new TabletService(services.Tablet(() => setup.CommunityFolder), setup, Note),
             Opening = new(Opener, Note, TimeProvider.System),
@@ -134,6 +140,7 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>None unless a test gives one.</summary>
     public BackupService? Backups { get; }
     public System.Collections.Concurrent.ConcurrentQueue<string> FoldersOpened { get; } = new();
+    public IReadOnlyCollection<int>? BoundPorts => WebServer.BoundPorts(_web, PhoneListener);
     public Func<bool> ScreenSeen => _worker.ScreenSeen;
     public RealWorldService RealWorld { get; private set; } = null!;
     public MemoryKeys Keys { get; private set; } = null!;
@@ -173,9 +180,9 @@ internal sealed class Host : IAsyncDisposable
     public FakeFilingPage FakeFiling { get; private set; } = null!;
     public WayPoint.Core.Network.FilingWindow Filing { get; private set; } = null!;
     public WayPoint.Core.Booking.Lists.AirlineListWindow Lists { get; private set; } = null!;
-    public WayPoint.Core.VPilot.ScriptedVPilot VPilot { get; private set; } = null!;
+    public ScriptedVPilot VPilot { get; private set; } = null!;
     /// <summary>One turn of the connecting, as the 1 s poll takes it.</summary>
-    public Task ConnectTurn() => _worker.PollVPilotAsync();
+    public Task ConnectTurn() => _worker.PollClientAsync();
     public WayPoint.Core.Plans.PlanWindow HandOver { get; private set; } = null!;
 
     /// <summary>The lock runs on its own clock and an in-memory store: tests never reach DPAPI.</summary>
@@ -219,6 +226,7 @@ internal sealed class Host : IAsyncDisposable
     }
     /// <summary>Cancelled once the web host is told to stop.</summary>
     public CancellationToken Stopping => _web.Lifetime.ApplicationStopping;
+    public Task<T> WithPlans<T>(Func<FlightSession, DateTimeOffset, T> look) => _worker.WithPlans(look);
     public Task PollApps() => _worker.PollAppsAsync();
     /// <summary>Every app started so far has been answered for, and the page's state says so.</summary>
     public async Task AppsAnswered()
@@ -226,8 +234,9 @@ internal sealed class Host : IAsyncDisposable
         await _worker.AppsAnswered();
         await _worker.Command((_, _) => true);
     }
+    public Task PollSky() => _worker.PollSkyAsync();
     public Task PollLocal() => _worker.PollLocalAsync();
-    public Task PollPegasus() => _worker.PollPegasusAsync();
+    public Task PollPegasus() => _worker.PollTrackerAsync();
     /// <summary>A connected page, without a socket: dispose by <see cref="Unpage"/>.</summary>
     public System.Threading.Channels.Channel<Snapshot> Page() => _hub.Subscribe();
     public void Unpage(System.Threading.Channels.Channel<Snapshot> page) => _hub.Unsubscribe(page);
@@ -273,8 +282,8 @@ internal sealed class Host : IAsyncDisposable
     public SessionWorker Worker => _worker;
     /// <summary>Stops the worker alone, as the program does before it ends.</summary>
     public async Task StopWorker() => await _worker.DisposeAsync();
-    public FixtureVatsimSource Vatsim { get; private set; } = null!;
-    public FixtureSimBriefSource SimBrief { get; private set; } = null!;
+    public FixtureNetwork Vatsim { get; private set; } = null!;
+    public FixturePlans SimBrief { get; private set; } = null!;
     public RecordingUrlOpener Opener { get; private set; } = null!;
 
     public Uri Address { get; private set; } = null!;
@@ -287,19 +296,19 @@ internal sealed class Host : IAsyncDisposable
     /// <param name="quick">vAMSYS's windows and the invented pages run on <see cref="QuickClock"/>.</param>
     public static async Task<Host> Start(
         ISimSource? source = null, string? webRoot = null, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
-        WayPoint.Core.Network.IVatsimSource? vatsim = null, WayPoint.Core.Aircraft.IInstalledAircraft? installed = null, TimeSpan? scanCap = null, string? pin = null,
-        WayPoint.Core.Pegasus.IPegasusLog? pegasus = null, Action<string>? tee = null, ClosingParts? closing = null,
+        WayPoint.Core.Network.INetworkSource? vatsim = null, WayPoint.Core.Aircraft.IInstalledAircraft? installed = null, TimeSpan? scanCap = null, string? pin = null,
+        WayPoint.Core.Plugins.IProgramLog? pegasus = null, Action<string>? tee = null, ClosingParts? closing = null,
         WayPoint.Core.Pages.IPageWindowHost? pages = null, Action<Action>? post = null, string planPage = "ok", string bookPage = "ok",
         StartingParts? starting = null, HandlingParts? handling = null, IProgramWatch? watch = null, int history = 0,
-        AppsParts? apps = null, WayPoint.Core.Network.IVatsimHistorySource? past = null,
+        AppsParts? apps = null, WayPoint.Core.Network.INetworkHistorySource? past = null,
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
         TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool quick = false, bool booksForMe = false,
-        WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
-        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null,
-        Func<TempFolder, StoreBackup>? backup = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
-        TimeProvider? windows = null, TimeProvider? rounds = null)
+        WayPoint.Core.Events.INetworkEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
+        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<IPlanReads, IPlanReads>? simBrief = null,
+        Func<TempFolder, StoreBackup>? backup = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
+        TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null, WayPoint.Core.Network.FlownNetwork? pastOn = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, parted, windows, rounds);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, plugins, parted, windows, rounds, client, pastOn);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
@@ -310,6 +319,29 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>The state the pages have. A press is answered just before its state goes out, so that one is waited for.</summary>
     public async Task<JsonElement> State()
     {
+        await Round();
+        return await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    }
+
+    /// <summary>
+    /// The sample of this moment is in. Asked of <see cref="Latest"/>, the snapshot /api/state writes out: a flown flight waits here
+    /// some 3,000 times, and what a test asserts on it still reads as a page does.
+    /// </summary>
+    public async Task SampleIn(DateTimeOffset at)
+    {
+        var began = System.Diagnostics.Stopwatch.StartNew();
+        for (var tries = 1; ; tries++)
+        {
+            await Round();
+            if (Latest.Sim.LastSampleAt >= at) return;
+            Assert.True(began.Elapsed < TimeSpan.FromSeconds(30), $"the sample at {at:o} never arrived");
+            if (tries > 200) await Task.Delay(1);
+        }
+    }
+
+    /// <summary>Everything asked of the worker before this is done, and its state is out.</summary>
+    public async Task Round()
+    {
         try { await _worker.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10)); }
         // The worker is stopped: its last state stands.
         catch (OperationCanceledException) { }
@@ -319,7 +351,6 @@ internal sealed class Host : IAsyncDisposable
             throw new TimeoutException($"The worker did not answer within 10 s; thread pool: {ThreadPool.PendingWorkItemCount} work items waiting, "
                 + $"{ThreadPool.ThreadCount} threads, {ThreadPool.CompletedWorkItemCount} done.", e);
         }
-        return await Http.GetFromJsonAsync<JsonElement>("/api/state");
     }
 
     public async Task<ClientWebSocket> Socket(string? origin = null)
@@ -526,7 +557,7 @@ public class WebServerTests
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-        public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+        public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);
         public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
         public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);

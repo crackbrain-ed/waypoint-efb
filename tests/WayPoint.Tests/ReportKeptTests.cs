@@ -1,4 +1,8 @@
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -17,13 +21,14 @@ public sealed class ReportKeptTests : IDisposable
     private FlightSession _session;
     private int _now = 5000;
     private int _presses;
+    private PluginRegistry _plugins = SimBriefPlugged.QuietWithTracker;
     private readonly List<string> _log = [];
     private readonly ManualClock _clock = new();
     private readonly SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = VatsimId.Parse("9000001"),
-        HandlePegasus = true, SubmitReport = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
+        HandleTracker = true, SubmitReport = true,
     };
 
     public ReportKeptTests()
@@ -38,10 +43,13 @@ public sealed class ReportKeptTests : IDisposable
         _folder.Dispose();
     }
 
-    private string Kept => Path.Combine(_folder.Path, ReportKeeperFile.FileName);
+    /// <summary>Where the reminder's file is looked for; the flight's own plugins when null.</summary>
+    private PluginRegistry? _declares;
+    private IReportKeeper Keeper() => ReportKeeperFile.For(_declares ?? _plugins, _folder.Path, _log.Add)!;
+    private string Kept => Path.Combine(_folder.Path, "pegasus-report.json");
 
     private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
-        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add), _clock);
+        () => _setup, null, Keeper(), _clock, _plugins);
 
     private void Restart(TimeSpan later = default)
     {
@@ -53,18 +61,23 @@ public sealed class ReportKeptTests : IDisposable
     }
 
     /// <summary>The example flight to its stand, booked and planned, with nothing of its report seen.</summary>
-    private string Fly()
+    /// <param name="from">The second it begins at.</param>
+    private string Fly(int from = 0)
     {
         string? id = null;
-        foreach (var signal in Example().Signals())
+        foreach (var flown in Example().Signals())
         {
+            var signal = flown with { At = flown.At + TimeSpan.FromSeconds(from) };
             _session.Handle(signal);
             if (signal is not SimSampled sampled) continue;
             _session.Tick(sampled.At);
-            if (id is not null || sampled.At < At(2)) continue;
+            if (id is not null || sampled.At < At(from + 2)) continue;
             Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), sampled.At));
             id = _session.FlightId!;
-            _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, Plans.Read("vamsys.json"), sampled.At);
+            // A flown plan, or one made before, is no later flight's.
+            var raw = Plans.Text("vamsys.json").Replace("900000002", $"{900000002 + from}").Replace("2026-01-10T10:00:30Z", $"{At(from + 30):yyyy-MM-ddTHH:mm:ssZ}");
+            _session.SkipAsk(id, AskId.Jumpseat, sampled.At);
+            _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new Core.Plans.PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), sampled.At);
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
         }
         Assert.Equal(FlightStatus.Completed, Snap().Flight!.Status);
@@ -87,20 +100,20 @@ public sealed class ReportKeptTests : IDisposable
         _session.Tick(At(_now));
     }
 
-    private void Log(params PegasusSign[] signs) => _session.PegasusArrived(_session.PegasusWatch()!, new PegasusRead(true, signs), At(_now));
+    private void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new TrackerRead(true, signs), At(_now));
 
-    private static PegasusLook End(BookingMatch line = BookingMatch.Same) =>
+    private static PegasusLook End(FlightMatch line = FlightMatch.Same) =>
         Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: line) with { MayEnd = true };
 
     /// <summary>Seconds of handling on one page of Pegasus, until a press is given.</summary>
-    private PegasusStep? Turns(PegasusLook look, int seconds = 30)
+    private TrackerStep? Turns(PegasusLook look, int seconds = 30)
     {
         for (var i = 0; i < seconds; i++)
         {
             Second();
             var at = TimeSpan.FromSeconds(_now);
-            if (_session.PegasusTurn(At(_now), at, true, true, look, _session.PegasusLogNow()) is not { } press) continue;
-            _session.PegasusAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
+            if (_session.TrackerTurn(At(_now), at, true, true, look.Told(), _session.TrackerLogNow()) is not { } press) continue;
+            _session.TrackerAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
             _presses++;
             return press.Step;
         }
@@ -154,7 +167,7 @@ public sealed class ReportKeptTests : IDisposable
     {
         var id = Fly();
         Assert.True(File.Exists(Kept));
-        Log(PegasusSign.ReportSending);
+        Log(TrackerSign.ReportSending);
         Second();
         Assert.Null(Snap().Flight!.Report);
         Assert.False(File.Exists(Kept));
@@ -185,6 +198,60 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal(id, Snap().UnsentReportFlight);
     }
 
+    /// <summary>Whether the ask still stands is not known before the plan is read, so the flight is not let go.</summary>
+    [Fact]
+    public void After_a_restart_without_the_planner_the_flight_is_held_for_its_report()
+    {
+        var id = Fly();
+        // The tracker alone: without that too there is only Fly's line (below).
+        _plugins = TrackerAnd();
+        Restart();
+        Assert.Equal((id, false), (Snap().Flight!.Id, Snap().Flight!.Report!.CanSend));
+        Assert.Null(Snap().Flight!.Plan);
+        Assert.True(File.Exists(Kept));
+        // With a plan that can't be read nothing is pressed, whatever the window shows and the pilot presses.
+        SimAgain();
+        Log(TrackerSign.Completed);
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+        Assert.Null(Turns(End(), 90));
+        Assert.Null(Turns(Looks.Summary, 90));
+        Assert.Equal(0, _presses);
+        _plugins = SimBriefPlugged.QuietWithTracker;
+        Restart();
+        Assert.Equal(new ReportView(false, true, true), Snap().Flight!.Report);
+    }
+
+    /// <summary>The report was seen as sent just before the end, and only the read-back can tell.</summary>
+    [Fact]
+    public void A_flight_held_for_its_report_is_let_go_when_a_late_read_finds_the_report_answered()
+    {
+        var id = Fly();
+        var file = File.ReadAllText(Kept);
+        Log(TrackerSign.ReportSending);
+        Second();
+        File.WriteAllText(Kept, file);
+        // The same with the planner there from the start.
+        Restart();
+        Assert.Null(Snap().Flight);
+        _session.Tick(At(_now));
+        Assert.False(File.Exists(Kept));
+
+        File.WriteAllText(Kept, file);
+        var planner = new KeepingPlanner { Down = true };
+        _plugins = TrackerAnd(() => planner);
+        Restart();
+        Assert.Equal(id, Snap().Flight!.Id);
+        planner.Down = false;
+        _clock.Advance(TimeSpan.FromSeconds(10));
+        _now += 10;
+        _session.Tick(At(_now));
+        Assert.Null(Snap().Flight);
+        Assert.Null(Snap().UnsentReport);
+        _session.Tick(At(++_now));
+        Assert.False(File.Exists(Kept));
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(_now)));
+    }
+
     [Fact]
     public void After_a_restart_nothing_is_pressed_before_Send_it_and_then_by_the_rules_of_always()
     {
@@ -196,30 +263,188 @@ public sealed class ReportKeptTests : IDisposable
         // Pegasus's log was not read while wayPoint was closed: it does not say completed.
         Assert.Equal(new ReportView(false, false, true), Snap().Flight!.Report);
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         Assert.Null(Turns(End(), 90));
         Assert.Equal(new ReportView(true, false, true), Snap().Flight!.Report);
 
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
         Assert.Equal(0, _presses);
-        Assert.Equal(PegasusStep.Complete, Turns(End()));
-        Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
-        Log(PegasusSign.ReportSending);
+        Assert.Equal(TrackerStep.Complete, Turns(End()));
+        Assert.Equal(TrackerStep.Submit, Turns(Looks.Summary));
+        Log(TrackerSign.ReportSending);
         Assert.Null(Turns(Looks.Empty));
         Assert.Null(Snap().Flight!.Report);
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now)));
     }
 
+    /// <summary>Its plugin is refused, or fails at its start: the reminder is told as it is, survives another flight, and is whole once the plugin is back.</summary>
+    [Theory]
+    [InlineData("refused")]
+    [InlineData("failed")]
+    [InlineData("gone")]
+    public void A_reminder_whose_tracker_is_not_here_is_kept_and_told(string how)
+    {
+        var id = Fly();
+        var was = File.ReadAllText(Kept);
+        _plugins = Without(how);
+        Restart();
+        SimAgain();
+        for (var i = 0; i < 90; i++) Second();
+        Assert.Equal(was, File.ReadAllText(Kept));
+        Assert.Equal((id, "XAMPLE1"), (Snap().UnsentReportFlight, Snap().UnsentReport));
+        Assert.Null(Snap().Flight?.Report);
+        Assert.Equal(CommandResult.NoFlight, _session.SendReport(id, At(_now)));
+        // Another flight takes the line off Fly, and leaves the file.
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.SimBriefOffline), At(++_now)));
+        Second();
+        Assert.Null(Snap().UnsentReportFlight);
+        Assert.Equal(was, File.ReadAllText(Kept));
+        Assert.Equal(CommandResult.Ok, _session.Cancel(_session.FlightId!, At(++_now)));
+        Assert.Equal(0, _presses);
+        _plugins = SimBriefPlugged.QuietWithTracker;
+        Restart();
+        SimAgain();
+        Assert.Equal((id, new ReportView(false, true, true)), (Snap().Flight?.Id, Snap().Flight?.Report));
+    }
+
+    [Theory]
+    [InlineData("refused", false)]
+    [InlineData("failed", false)]
+    [InlineData("refused", true)]
+    public void Its_sent_ends_a_reminder_whose_tracker_is_not_here(string how, bool held)
+    {
+        var id = Fly();
+        _plugins = Without(how);
+        Restart();
+        // A file that is held for a moment is tried again on the tick.
+        using (held ? File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.Read) : null)
+            Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Null(Snap().UnsentReportFlight);
+        Assert.Equal(held, File.Exists(Kept));
+        Second();
+        Assert.False(File.Exists(Kept));
+    }
+
+    /// <summary>"It's sent" is about the flight the pilot answered for, and the file may hold another one's reminder.</summary>
+    [Fact]
+    public void Its_sent_for_a_later_flight_leaves_the_reminder_of_the_one_before()
+    {
+        var first = Fly();
+        var was = File.ReadAllText(Kept);
+        _plugins = Without("failed");
+        Restart();
+        Assert.Equal(first, Snap().UnsentReportFlight);
+        var later = Fly(_now + 10);
+        _now += 5010;
+        Assert.NotEqual(first, later);
+        Assert.Null(Snap().UnsentReportFlight);
+        Assert.Equal(CommandResult.Ok, _session.Done(later, At(_now), without: true));
+        Assert.Equal(later, Snap().UnsentReportFlight);
+        Assert.Equal(CommandResult.AskClosed, _session.ReportSent(first));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(later));
+        Assert.Null(Snap().UnsentReportFlight);
+        Second();
+        Assert.Equal(was, File.ReadAllText(Kept));
+
+        _plugins = SimBriefPlugged.QuietWithTracker;
+        Restart();
+        Assert.Equal(first, Snap().UnsentReportFlight);
+    }
+
+    /// <summary>One that is not valid is nobody's reminder: it stays until the next report takes its place. One that can't be opened may be one.</summary>
+    [Theory]
+    [InlineData("{ not", true)]
+    [InlineData("null", true)]
+    [InlineData("{}", true)]
+    [InlineData("{ not", false)]
+    public void An_invalid_file_does_not_keep_a_later_report_out_and_one_that_is_held_does(string text, bool opens)
+    {
+        File.WriteAllText(Kept, text);
+        _plugins = Without("failed");
+        using (opens ? null : File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.None)) Restart();
+        Second();
+        Assert.Equal(text, File.ReadAllText(Kept));
+        var id = Fly(_now + 10);
+        _now += 5010;
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Second();
+        if (opens) Assert.Contains(id, File.ReadAllText(Kept));
+        else Assert.Equal(text, File.ReadAllText(Kept));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Second();
+        Assert.Equal(!opens, File.Exists(Kept));
+    }
+
+    /// <summary>Which of two files it would be nobody can tell, so neither is told or touched.</summary>
+    [Fact]
+    public void Two_files_without_their_trackers_are_left_alone()
+    {
+        File.WriteAllText(Kept, "{}");
+        File.WriteAllText(Path.Combine(_folder.Path, "other-report.json"), "{}");
+        Assert.Null(ReportKeeperFile.For(Without("gone"), _folder.Path, _log.Add));
+        Assert.Equal(2, Directory.GetFiles(_folder.Path, "*-report.json").Length);
+    }
+
+    private static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
+
+    private static PluginRegistry Without(string how)
+    {
+        var good = new WayPoint.Plugins.Pegasus.PegasusPlugin().Manifest;
+        Func<IPlugin>[] its = how switch
+        {
+            "gone" => [],
+            "refused" => [() => Plugins.Whatever.Make(good with { ReportFile = "settings.json" }, _ => null)],
+            _ => [() => new Plugins.PressingPegasus { StartFails = true }],
+        };
+        // The airline too: without it nobody knows how its plans are told, and the pilot is asked for each.
+        return Registries.Start([() => new WayPoint.Plugins.Vamsys.VamsysPlugin(), () => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), .. its], _ => { });
+    }
+
+    /// <summary>X33: the flight goes on with the tracker that had its report, and another one answers neither for it nor for its reminder.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void After_a_restart_another_tracker_never_has_the_report(bool both)
+    {
+        const string Another = Tools.ActiveSky;
+        var its = new WayPoint.Plugins.Pegasus.PegasusPlugin().Manifest;
+        IPlugin other = Plugins.Whatever.Make(its with
+        {
+            Id = Another, Name = "Other Tracker", Routes = [], Settings = [], ReportFile = "other-report.json",
+            Program = its.Program! with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") },
+        }, _ => null);
+        // Under the id of a program that is in the flight's flow, for the flow has no other tracker yet.
+        var rest = WayPoint.Plugins.BuiltIn.All.Where(make => make().Manifest.Id is not Another).ToList();
+        _plugins = Registries.Start([.. rest, () => other], _ => { });
+        _session = Open(_store);
+        var id = Fly();
+        Assert.Equal("pegasus", _session.TrackerId);
+        // Then the other one first: whoever asks for "a" tracker gets it.
+        _plugins = Registries.Start([() => other, .. rest.Where(make => both || make().Manifest.Id != "pegasus")], _ => { });
+        Assert.Equal(Another, _plugins.Filling<IFlightTracker>()[0].Plugin.Id);
+        // Whose file it is does not hang on the order yet (one tracker has one).
+        _declares = SimBriefPlugged.QuietWithTracker;
+        Restart();
+        SimAgain();
+        Assert.Equal(both ? "pegasus" : null, _session.TrackerId);
+        Assert.Equal(both ? "pegasus" : null, _session.TrackerOf(id)?.Of<IFlightTracker>()?.Plugin.Id);
+        if (both) return;
+        Assert.NotEqual(CommandResult.Ok, _session.SendReport(id, At(_now)));
+        Assert.Null(Turns(End(), 90));
+        Assert.Equal(0, _presses);
+        Assert.True(File.Exists(Kept));
+    }
+
     /// <summary>X9.</summary>
     [Theory]
-    [InlineData(BookingMatch.Differs)]
-    [InlineData(BookingMatch.Unknown)]
-    public void Send_it_after_a_restart_never_presses_on_a_booking_not_matched_to_this_flight(BookingMatch line)
+    [InlineData(FlightMatch.Differs)]
+    [InlineData(FlightMatch.Unknown)]
+    public void Send_it_after_a_restart_never_presses_on_a_booking_not_matched_to_this_flight(FlightMatch line)
     {
         var id = Fly();
         Restart();
         SimAgain();
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         // The page that is pressed without a line in the same run, too.
         foreach (var page in new[] { End(line), Looks.Completed with { UserLine = line } })
         {
@@ -242,12 +467,12 @@ public sealed class ReportKeptTests : IDisposable
     public void What_was_pressed_before_the_restart_is_never_pressed_again(bool submitted)
     {
         var id = Fly();
-        Log(PegasusSign.Completed);
-        Assert.Equal(PegasusStep.Complete, Turns(End()));
-        if (submitted) Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
+        Log(TrackerSign.Completed);
+        Assert.Equal(TrackerStep.Complete, Turns(End()));
+        if (submitted) Assert.Equal(TrackerStep.Submit, Turns(Looks.Summary));
         Restart();
         SimAgain();
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         foreach (var page in new[] { End(), Looks.Summary })
         {
             Assert.Null(Turns(page));
@@ -262,14 +487,14 @@ public sealed class ReportKeptTests : IDisposable
     public void In_the_same_run_Send_it_leaves_what_is_under_way_and_ends_with_Leave_it_to_me()
     {
         var id = Fly();
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         Assert.Null(Turns(End(), 2));
-        var round = Snap().Pegasus!.Round;
+        var round = Snap().Tracker!.Round;
         Assert.Equal(new ReportView(true, false, false), Snap().Flight!.Report);
         Assert.Equal(CommandResult.NoFlight, _session.SendReport("other", At(_now)));
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
-        Assert.Equal((round, 0), (Snap().Pegasus!.Round, _presses));
-        Assert.Equal(CommandResult.Ok, _session.LeavePegasus(id, round));
+        Assert.Equal((round, 0), (Snap().Tracker!.Round, _presses));
+        Assert.Equal(CommandResult.Ok, _session.LeaveTracker(id, round));
         Assert.False(Snap().Flight!.Report!.CanSend);
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
         Assert.Null(Turns(End()));
@@ -278,7 +503,7 @@ public sealed class ReportKeptTests : IDisposable
     [Fact]
     public void Without_the_handling_the_question_comes_and_the_pilot_sends_it()
     {
-        _setup = _setup with { HandlePegasus = false };
+        _setup = _setup with { HandleTracker = false };
         var id = Fly();
         // Its log can't be read, or was not yet: it may be sent.
         Assert.Equal(new ReportView(false, true, false), Snap().Flight!.Report);
@@ -331,7 +556,7 @@ public sealed class ReportKeptTests : IDisposable
         }
         // Its end reached the small file and not the flight file.
         _session.Shutdown(At(1500));
-        new ReportKeeperFile(_folder.Path, _log.Add).Save(new(id!, "WPT101", false));
+        Keeper().Save(new(id!, "WPT101", false));
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
         _session = Open(_store);
@@ -387,14 +612,14 @@ public sealed class ReportKeptTests : IDisposable
     public void The_small_file_is_not_trusted(string text, string? callsign)
     {
         File.WriteAllText(Kept, text);
-        Assert.Equal(callsign, new ReportKeeperFile(_folder.Path, _log.Add).Load()?.Callsign);
+        Assert.Equal(callsign, Keeper().Load()?.Callsign);
         Assert.DoesNotContain(_log, l => l.Contains(_folder.Path, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
     public void A_small_file_that_can_not_be_written_is_said_once_and_tried_again()
     {
-        var keeper = new ReportKeeperFile(_folder.Path, _log.Add);
+        var keeper = Keeper();
         Directory.CreateDirectory(Kept + ".tmp");
         Assert.False(keeper.Save(new("example", "WPT101", true)));
         Assert.False(keeper.Save(new("example", "WPT101", true)));

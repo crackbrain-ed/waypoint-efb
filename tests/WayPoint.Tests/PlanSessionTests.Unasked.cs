@@ -6,7 +6,7 @@ using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -141,6 +141,7 @@ public sealed partial class PlanSessionTests
     [InlineData(true)]
     public void A_dropped_connection_files_the_missing_plan_once_also_after_a_restart(bool restart)
     {
+        OnTheProgramsFile();
         Cruise();
         Drop();
         Second(150);
@@ -163,6 +164,54 @@ public sealed partial class PlanSessionTests
         Assert.Equal("filingUnknown", Step);
         Feeds(Pilot(Filed with { FiledAt = null }), 2);
         Assert.Equal(("back", true), (Step, Away!.Filed));
+    }
+
+    /// <summary>
+    /// K19 with K20: a kept plan that can't be read now files nothing. Read again, a press that was used stays "can't
+    /// tell".
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void With_a_kept_plan_that_cant_be_read_nothing_is_filed(bool pressed)
+    {
+        OnTheProgramsFile();
+        Online();
+        _setup = _setup with { FileForMe = true };
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        var job = Assert.Single(_jobs);
+        var id = _session.FlightId!;
+        if (pressed) Assert.True(_session.MayFile(id, job.PlanId, At(_t)));
+        Assert.Equal(pressed, _session.StillFiles(id, job.PlanId, "vatsim", At(_t)));
+        Assert.False(_session.StillFiles(id, job.PlanId, "examplenet", At(_t)));
+        Assert.False(_session.StillFiles(id, "other", "vatsim", At(_t)));
+        _session.Shutdown(At(_t));
+        _jobs.Clear();
+
+        ReopenFile();
+        _session = New(_store, plugins: Plugins.TestPlugin.Started([new WayPoint.Plugins.Vatsim.VatsimPlugin()]).Registry);
+        // The flight goes on, but for its plan.
+        Connect(_t);
+        Second(3);
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Second(5);
+        Assert.Equal((FlightStatus.Open, null), (Flight(_t).Status, Flight(_t).Plan));
+        Assert.Empty(_jobs);
+        Assert.Equal((false, false, false), (_session.FilingHeld(id), _session.MayFile(id, job.PlanId, At(_t)), _session.StillFiles(id, job.PlanId, "vatsim", At(_t))));
+
+        RestartNow();
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        Assert.Empty(_jobs);
+        // Not pressed, it says so: wayPoint lost sight of the aircraft with the restart, so it files no more.
+        Assert.StartsWith(pressed ? "Can't tell" : "wayPoint did not file", Flight(_t).Asks.Single(a => a.Id == "submitFiling").Line);
     }
 
     [Fact]
@@ -228,6 +277,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void After_a_restart_no_filing_goes_without_a_press_either()
     {
+        OnTheProgramsFile();
         Cruise();
         Drop();
         RestartNow();
@@ -247,6 +297,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Stay_off_is_quiet_survives_a_restart_and_leaves_the_way_back()
     {
+        OnTheProgramsFile();
         Cruise();
         Drop();
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Stay));
@@ -258,7 +309,7 @@ public sealed partial class PlanSessionTests
         // VATSIM's data still shows the pilot for a while, then not: no new end.
         Feeds(Pilot(), 1);
         Feeds(null, 5);
-        Assert.Null(Flight(_t).Alerts?.FirstOrDefault(a => a.Kind == ToastKind.OffVatsim));
+        Assert.Null(Flight(_t).Alerts?.FirstOrDefault(a => a.Kind == ToastKind.OffNetwork));
         RestartNow();
         Second(5);
         Assert.True(Away!.Quiet);
@@ -329,7 +380,7 @@ public sealed partial class PlanSessionTests
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        if (why == "refused") _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.Failed);
+        if (why == "refused") _session.ClientAnswered(_session.FlightId!, true, VPilotAnswer.Failed);
         if (why == "silent") Second(31);
         Assert.Equal("connectByHand", Step);
         Assert.NotNull(Away!.Line);
@@ -617,6 +668,7 @@ public sealed partial class PlanSessionTests
     [InlineData(false)]
     public void An_end_while_wayPoint_was_closed_is_asked_about_without_a_time(bool plugin)
     {
+        OnTheProgramsFile();
         Cruise();
         RestartNow();
         if (plugin) Drop();
@@ -633,6 +685,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Still_connected_after_a_restart_the_next_end_has_its_time()
     {
+        OnTheProgramsFile();
         Cruise();
         RestartNow();
         _plugin = Connected;
@@ -697,6 +750,7 @@ public sealed partial class PlanSessionTests
     [InlineData(true)]
     public void Without_a_plan_read_on_the_connection_the_filing_is_compared(bool same)
     {
+        OnTheProgramsFile();
         Cruise();
         Filings(Filed);
         RestartNow();
@@ -716,7 +770,7 @@ public sealed partial class PlanSessionTests
         Cruise();
         Press(AwayPress.Leave);
         Turn();
-        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        _session.ClientAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Stay));
         Second(5);
         Assert.Null(Away);
@@ -731,7 +785,7 @@ public sealed partial class PlanSessionTests
         Cruise();
         Press(AwayPress.Leave);
         Turn();
-        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        _session.ClientAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
         Second(90);
         Assert.Equal("leaveByHand", Step);
         _plugin = Off;
@@ -850,7 +904,7 @@ public sealed partial class PlanSessionTests
         return _session.PlanRead(ticket.FlightId, ReadReason.MadeThePlan).Ticket!;
     }
 
-    private SimBriefRead.Got Corrected(string callsign)
+    private PlanAnswer.Got Corrected(string callsign)
     {
         var read = Plans.Read("matching.json", SimBriefAddress.StaticId(_session.FlightId!));
         return read with { Plan = read.Plan with { Callsign = callsign, MadeAt = At(_t) } };
@@ -886,8 +940,8 @@ public sealed partial class PlanSessionTests
         Connect(0);
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), At(0)));
         var id = _session.FlightId!;
-        ReadTicket Ticket() => new(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!);
-        SimBriefRead.Got Made(string request, double at)
+        ReadTicket Ticket() => new(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.Planner!);
+        PlanAnswer.Got Made(string request, double at)
         {
             var read = Plans.Read("vamsys.json");
             return read with { Plan = read.Plan with { RequestId = request, MadeAt = At(at) } };

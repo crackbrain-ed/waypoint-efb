@@ -1,4 +1,5 @@
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Booking;
 
@@ -22,6 +23,8 @@ public enum BookingAt
 /// <param name="Shown">What the page showed. Held in memory only: never logged or stored.</param>
 public sealed record BookingStep(BookingAt At, string? Label = null, string? Flight = null, string? Shown = null)
 {
+    /// <summary>With NotPressed: nothing was handed to the page, by the airline's plugin's doing. With NoRuntime: it has no part to book with now.</summary>
+    public bool NoPart { get; init; }
     public bool Works => At <= BookingAt.Booked;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
     public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck;
@@ -32,7 +35,8 @@ public abstract record BookingNext
 {
     public sealed record Nothing : BookingNext;
     public sealed record Act(string Command, int Document) : BookingNext;
-    public sealed record Press(BookingValues Values, string Command, int Document, int Visit) : BookingNext;
+    /// <param name="Look">What was judged.</param>
+    public sealed record Press(BookingValues Values, BookingLook Look, string Command, int Document) : BookingNext;
     /// <summary>Open the start address again.</summary>
     public sealed record Reopen : BookingNext;
     public sealed record Finished(string Number) : BookingNext;
@@ -50,12 +54,12 @@ public sealed record BookingLimits
     public TimeSpan Robot { get; init; } = TimeSpan.FromSeconds(5);
 }
 
-/// <summary>vAMSYS's steps in the window. Pure: it has no clock and no IO; each look comes with the time.</summary>
+/// <summary>The booking's steps in the window. Pure: it has no clock and no IO; each look comes with the time.</summary>
 public sealed class BookingSteps
 {
     private static readonly BookingNext Wait = new BookingNext.Nothing();
 
-    private readonly BookingSite _site;
+    private readonly AirlinePaths _paths;
     private readonly BookingValues _values;
     private readonly BookingLimits _limits;
     private readonly string? _pilot;
@@ -89,12 +93,12 @@ public sealed class BookingSteps
     /// <summary>The flight's own day, which a replay has apart from the PC's clock that times the looks.</summary>
     private readonly Func<DateTimeOffset>? _today;
 
-    public BookingSteps(BookingSite site, BookingValues values, bool pressed, BookingLimits? limits = null, Func<DateTimeOffset>? today = null,
+    public BookingSteps(AirlinePaths paths, BookingValues values, bool pressed, BookingLimits? limits = null, Func<DateTimeOffset>? today = null,
         bool checkFirst = false, string? pilot = null)
     {
         _pilot = pilot;
         (_today, _checkFirst) = (today, checkFirst);
-        (_site, _values, _pressed, _limits) = (site, values, pressed, limits ?? new BookingLimits());
+        (_paths, _values, _pressed, _limits) = (paths, values, pressed, limits ?? new BookingLimits());
         Step = new(pressed ? BookingAt.CantTell : BookingAt.Opening);
     }
 
@@ -106,13 +110,14 @@ public sealed class BookingSteps
     }
 
     /// <param name="clicked">Null: no answer came, so it can't be told.</param>
+    /// <param name="noPart">Not clicked, because the page was never asked to.</param>
     /// <param name="other">Not clicked, because the page is open at another airline.</param>
-    public void PressMade(bool? clicked, DateTimeOffset now, bool other = false)
+    public void PressMade(bool? clicked, DateTimeOffset now, bool other = false, bool noPart = false)
     {
         _pressed = true;
         // Not clicked: nothing is to be waited for, and the pilot's own press still counts.
         _pressedAt = clicked == false ? null : now;
-        Step = new(clicked switch { true => BookingAt.Pressed, false => other ? BookingAt.OtherAirline : BookingAt.NotPressed, null => BookingAt.CantTell });
+        Step = new(clicked switch { true => BookingAt.Pressed, false => other ? BookingAt.OtherAirline : BookingAt.NotPressed, null => BookingAt.CantTell }) { NoPart = noPart };
     }
 
     /// <summary>The press could not be recorded, or is not wanted.</summary>
@@ -122,7 +127,8 @@ public sealed class BookingSteps
         Step = new(why);
     }
 
-    public BookingNext Look(BookingLook? look, Uri? address, int document, DateTimeOffset now)
+    /// <param name="unread">The page did answer, and the airline's plugin can't tell what: then it is not the site that is silent.</param>
+    public BookingNext Look(BookingLook? look, Uri? address, int document, DateTimeOffset now, bool unread = false)
     {
         // The press was made and no booking came in time.
         if (_pressedAt is { } at && now - at >= _limits.Booked && Step.At == BookingAt.Pressed) Step = new(BookingAt.CantTell);
@@ -132,7 +138,7 @@ public sealed class BookingSteps
         {
             _loadingSince ??= now;
             (_same, _robotSince) = (null, null);
-            if (!_pressed && now - _loadingSince >= _limits.Load) Say(new(BookingAt.NoAnswer));
+            if (!_pressed && now - _loadingSince >= _limits.Load) Say(new(unread ? BookingAt.PageChanged : BookingAt.NoAnswer));
             return Wait;
         }
         _loadingSince = null;
@@ -149,11 +155,11 @@ public sealed class BookingSteps
             string.Join('|', look.Messages), look.Robot, look.PageMark, look.PageSizeOffered);
         if (seen != _same) (_same, _sameSince) = (seen, now);
 
-        var kind = BookingAddress.Kind(address);
+        var kind = _paths.Kind(address);
         if (Step.At == BookingAt.AlreadyBooked) return Wait;
         if (_checkFirst && !look.SignIn && !look.Robot)
         {
-            if (kind == BookingPageKind.Booking && BookingAddress.Number(address) is { } booked
+            if (kind == BookingPageKind.Booking && _paths.Number(address) is { } booked
                 && look.From == _values.From && look.To == _values.To)
             {
                 Step = new(BookingAt.Booked);
@@ -165,7 +171,7 @@ public sealed class BookingSteps
                 return Wait;
             }
         }
-        if (kind == BookingPageKind.Booking && BookingAddress.Number(address) is { } number)
+        if (kind == BookingPageKind.Booking && _paths.Number(address) is { } number)
         {
             if (IsOurs(look, number))
             {
@@ -294,15 +300,15 @@ public sealed class BookingSteps
     }
 
     /// <summary>What a look says about the pilot's session; null when it says nothing.</summary>
-    public static SessionState? Session(BookingLook look, Uri address)
+    public static SessionState? Session(BookingLook look, Uri address, AirlinePaths paths)
     {
         if (!look.Ready) return null;
         if (look.Robot || SignInPages.Is(address)) return SessionState.SignedOut;
         if (look.Path != address.AbsolutePath) return null;
-        // vAMSYS shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
-        if (BookingAddress.Kind(address) == BookingPageKind.AirlineChoice) return null;
+        // The site shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
+        if (paths.Kind(address) == BookingPageKind.AirlineChoice) return null;
         if (look.SignIn) return SessionState.SignedOut;
-        var signedIn = look.AdditionalBooking || BookingAddress.Kind(address) switch
+        var signedIn = look.AdditionalBooking || paths.Kind(address) switch
         {
             BookingPageKind.Routes => look.ListRead,
             BookingPageKind.Dispatch => look.From is not null || look.Aircraft is not null,
@@ -361,14 +367,14 @@ public sealed class BookingSteps
             _acts["pageSize"] = now;
             _same = null;
             Say(new(BookingAt.Finding));
-            return new BookingNext.Act(BookingPageScript.Act("pageSize", _values, look), document);
+            return new BookingNext.Act(BookingCommand.Act("pageSize", _values, look), document);
         }
         // A chosen row is one row: the pages are turned until it shows.
         else if (look.More && _values.Row is not null && look.Matches == 0)
         {
             (_turnedFrom, _turnedAt, _same) = (look.PageMark, now, null);
             Say(new(BookingAt.Finding));
-            return new BookingNext.Act(BookingPageScript.Act("next", _values, look), document);
+            return new BookingNext.Act(BookingCommand.Act("next", _values, look), document);
         }
         // With more pages, "none" and "exactly one" of a typed route can't be told.
         else if (look.More && _values.Row is null) Say(new(BookingAt.ListUnread));
@@ -377,7 +383,7 @@ public sealed class BookingSteps
         {
             _acts["dispatch"] = now;
             Say(new(BookingAt.FormOpening));
-            return new BookingNext.Act(BookingPageScript.Act("dispatch", _values, look), document);
+            return new BookingNext.Act(BookingCommand.Act("dispatch", _values, look), document);
         }
         else if (now - asked >= _limits.Load) Say(new(BookingAt.NoAnswer));
         return Wait;
@@ -450,14 +456,14 @@ public sealed class BookingSteps
         if (look.Buttons != 1) return still >= _limits.Trouble ? Stop(new(BookingAt.NoButton)) : Wait;
         if (_acts.ContainsKey("press")) return Wait;
         _acts["press"] = now;
-        return new BookingNext.Press(_values, BookingPageScript.Press(_values, look, _pilot), document, _visit);
+        return new BookingNext.Press(_values, look, BookingCommand.Press(_values, look, _pilot), document);
 
         BookingNext Do(string what, string? value = null)
         {
             _acts[what] = now;
             // What was settled before the act says nothing about the form after it.
             _same = null;
-            return new BookingNext.Act(BookingPageScript.Act(what, _values, look, value), document);
+            return new BookingNext.Act(BookingCommand.Act(what, _values, look, value), document);
         }
 
         // A field that is missing or another: judged only once the form has had time to fill itself.

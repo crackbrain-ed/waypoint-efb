@@ -79,7 +79,7 @@ public static class FlightBrief
                 : new("arrival", $" {Hours(told)}{(also is null ? "" : ", " + also)}.", null, $"Thunderstorms {StormWord(told.Storms)}", true));
             rows.Add(new("arrival", "Thunderstorms", told.Storms == "none" ? "None in the forecast" : $"{Capital(StormWord(told.Storms))}, {Hours(told)}", false, told.Storms != "none"));
         }
-        if (runway is { } r && weather is { Report: { WindFromDeg: { } from, WindKt: { } kt } wind, Source: "atis" or "activeSky" } && Degrees(r.Runway) is { } heading && kt > 0)
+        if (runway is { } r && weather is { Report: { WindFromDeg: { } from, WindKt: { } kt } wind, Given: true } && Degrees(r.Runway) is { } heading && kt > 0)
         {
             var (ahead, across) = (Share(from, heading, Math.Cos), Share(from, heading, Math.Sin));
             var (along, cross) = (Whole(kt * ahead), Whole(kt * across));
@@ -96,12 +96,12 @@ public static class FlightBrief
         }
         if (Fuel(plan, "Planned landing fuel") is { } fuel) lines.Add(fuel);
         if (plan.Fuel.LandingKg is { } kg) rows.Add(new("fuel", "Landing fuel", $"{Kg(kg)} kg", true));
-        if (plan.Alternate is { } alternate) rows.Add(new("alternate", "Alternate", alternate));
+        if (plan.Alternate is { Length: > 0 } alternate) rows.Add(new("alternate", "Alternate", alternate));
 
         var source = weather?.Report is null ? null : weather.Source switch
         {
             "atis" => $"ATIS{(weather.Letter is { } l ? " " + l : "")}{(weather.At is { } at ? " " + Clock(at) : "")}",
-            "activeSky" => $"Active Sky{(weather.At is { } at ? " " + Clock(at) : "")}",
+            _ when weather.Given => $"{weather.Program ?? AirportWeather.Unnamed}{(weather.At is { } at ? " " + Clock(at) : "")}",
             _ => null,
         };
         var issued = forecast?.IssuedAt is { } made ? $"real-world forecast {Clock(made)}" : null;
@@ -218,7 +218,7 @@ public static class FlightBrief
     {
         var words = string.Join(" ", new[]
         {
-            plan.Fuel.LandingKg is { } kg ? $"{name} {Kg(kg)} kg." : null, plan.Alternate is { } alternate ? $"Alternate {alternate}." : null,
+            plan.Fuel.LandingKg is { } kg ? $"{name} {Kg(kg)} kg." : null, plan.Alternate is { Length: > 0 } alternate ? $"Alternate {alternate}." : null,
         }.OfType<string>());
         return words.Length == 0 ? null : new("fuel", words);
     }

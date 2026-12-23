@@ -19,7 +19,7 @@ public sealed class ReportFactsTests : IDisposable
     private static Snapshot Snap(JsonNode node) => node.Deserialize<Snapshot>(Snapshot.Json)!;
 
     private static IReadOnlyList<ReportFact> From(Snapshot snapshot, params string[] log) =>
-        ReportFacts.From(snapshot, "1.0.8", true, Windows, true, log.Select(l => new LogEntry("10:00:00", l.Split('\n'))).ToList());
+        ReportFacts.From(snapshot, "1.0.8", true, Windows, true, log.Select(l => new LogEntry("10:00:00", l.Split('\n'))).ToList(), Support.Programs, WayPoint.App.Services.ReportWords);
 
     private static string? Text(IReadOnlyList<ReportFact> facts, string id) => facts.SingleOrDefault(f => f.Id == id)?.Text;
 
@@ -29,7 +29,7 @@ public sealed class ReportFactsTests : IDisposable
         var node = Node("vamsys-window-stopped.json");
         node["stage"]!["id"] = "prepare";
         node["sessions"] = new JsonObject { ["simbrief"] = "signedIn", ["vamsys"] = "signedOut" };
-        var facts = ReportFacts.From(Snap(node), "1.0.8", false, Windows, false, []);
+        var facts = ReportFacts.From(Snap(node), "1.0.8", false, Windows, false, [], Support.Programs, WayPoint.App.Services.ReportWords);
         Assert.Equal(["version", "windows", "flight", "step", "shown", "sim", "tools", "signIns", "recording", "seenFrom"], facts.Select(f => f.Id));
         Assert.Equal("1.0.8 (folder)", Text(facts, "version"));
         Assert.Equal("10.0.26100", Text(facts, "windows"));
@@ -194,10 +194,10 @@ public sealed class ReportFactsTests : IDisposable
         Assert.True(run.Crashed);
         Assert.Equal(MarkedLines.Length, run.Entries.Count);
 
-        var facts = ReportFacts.From(Marked(fixture), "1.0.8", true, Windows, fromPc, run.Entries);
+        var facts = ReportFacts.From(Marked(fixture), "1.0.8", true, Windows, fromPc, run.Entries, Support.Programs, WayPoint.App.Services.ReportWords);
         NoneOf([.. Marks, UserPath], facts);
         // Each line by itself too: only the newest eight are taken.
-        Assert.All(run.Entries, e => NoneOf([.. Marks, UserPath], ReportFacts.From(Marked(fixture), "1.0.8", true, Windows, fromPc, [e])));
+        Assert.All(run.Entries, e => NoneOf([.. Marks, UserPath], ReportFacts.From(Marked(fixture), "1.0.8", true, Windows, fromPc, [e], Support.Programs, WayPoint.App.Services.ReportWords)));
         NoneOf(Marks, [ReportFacts.Version("1.0.8", true)]);
         // And what is left is still of use.
         Assert.Equal(8, facts.Count(f => f.Name == "Log"));
@@ -275,8 +275,8 @@ public sealed class ReportFactsTests : IDisposable
     public void The_last_Pegasus_shape_goes_in_as_written_and_a_changed_one_not_at_all()
     {
         var snapshot = Snap(Node("vamsys-window-stopped.json"));
-        var first = WayPoint.Core.Pegasus.PegasusShapes.Describe(Looks.Empty);
-        var last = WayPoint.Core.Pegasus.PegasusShapes.Describe(Looks.Pilot());
+        var first = WayPoint.Plugins.Pegasus.PegasusShapes.Describe(Looks.Empty);
+        var last = WayPoint.Plugins.Pegasus.PegasusShapes.Describe(Looks.Pilot());
         var facts = From(snapshot, "Pegasus look: " + first, "Pegasus: page not known", "Pegasus look: " + last);
         Assert.Equal(last, Text(facts, "pegasusLook"));
         Assert.Null(Text(From(snapshot, "Pegasus look: " + last.Replace("line=same", "line=XEXA")), "pegasusLook"));

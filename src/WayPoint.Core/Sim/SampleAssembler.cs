@@ -4,8 +4,12 @@ namespace WayPoint.Core.Sim;
 /// Turns single values into one sample a second. A value is never carried into a later round, and a round that
 /// is not ended within 2 s is dropped.
 /// </summary>
-public sealed class SampleAssembler
+/// <param name="declared">The plugins' variables. No round waits for them: the last value read goes with each sample.</param>
+public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = null)
 {
+    private readonly Dictionary<string, DeclaredVariable> _known = (declared ?? []).ToDictionary(v => v.Key);
+    private readonly Dictionary<string, (double Value, DateTimeOffset At)> _declared = [];
+
     private const double PoundsToKg = 0.45359237;
     private static readonly TimeSpan RoundLimit = TimeSpan.FromSeconds(2);
 
@@ -19,10 +23,10 @@ public sealed class SampleAssembler
 
     private int Accepted => SimVariables.All.Count(v => v is { Unit: not null, Optional: false, Peak: false } && !_rejected.Contains(v.Field));
 
-    // A tool's variables are not part of the round: the last value read goes with each sample.
+    // An optional variable is not part of the round: the last value read goes with each sample.
     private readonly Dictionary<SimField, double?> _optional = [];
-    /// <summary>The brake's two, with when each was read: a value the sim stopped sending must not stay "set".</summary>
-    private readonly Dictionary<SimField, (double? Value, DateTimeOffset At)> _brake = [];
+    /// <summary>The sim's own brake, with when it was read: a value the sim stopped sending must not stay "set".</summary>
+    private (double? Value, DateTimeOffset At)? _brake;
     private static readonly TimeSpan BrakeFresh = TimeSpan.FromSeconds(5);
 
     private static readonly SimField[] AtcFields =
@@ -39,15 +43,34 @@ public sealed class SampleAssembler
     /// <summary>A flight load: the old aircraft's strings must not reach the next flight. The title stays.</summary>
     public void ClearAtc() => _atc.Clear();
 
-    /// <summary>A flight load: the old aircraft's brake says nothing about the next.</summary>
-    public void ClearBrake() => _brake.Clear();
+    /// <summary>A flight load: the old aircraft's brake, and all that was read of its own, says nothing about the next.</summary>
+    public void ClearBrake()
+    {
+        _brake = null;
+        foreach (var own in _known.Values.Where(v => v.OfAircraft)) _declared.Remove(own.Key);
+    }
+
+    /// <summary>It marks this one only, and nothing it sends later counts.</summary>
+    public void RejectDeclared(string key)
+    {
+        _known.Remove(key);
+        _declared.Remove(key);
+    }
+
+    public void SetDeclared(string key, double? value, DateTimeOffset at)
+    {
+        if (!_known.TryGetValue(key, out var own)) return;
+        // Not a number is outside any range.
+        if (value is { } v && v >= own.Variable.Min && v <= own.Variable.Max) _declared[key] = (v, at);
+        else _declared.Remove(key);
+    }
 
     public void Reject(SimField field)
     {
         _rejected.Add(field);
         _round.Remove(field);
         _optional.Remove(field);
-        _brake.Remove(field);
+        if (field == SimField.ParkingBrake) _brake = null;
         _peaks.Remove(field);
         if (field == SimField.Title) _title = null;
         _atc.Remove(field);
@@ -62,7 +85,7 @@ public sealed class SampleAssembler
 
         if (variable.Optional)
         {
-            if (field is SimField.ParkingBrake or SimField.ParkingBrakeSwitch) _brake[field] = (value, at);
+            if (field == SimField.ParkingBrake) _brake = (value, at);
             else _optional[field] = value;
             return null;
         }
@@ -92,14 +115,11 @@ public sealed class SampleAssembler
         double? Peak(SimField f) => _peaks.TryGetValue(f, out var p) && at >= p.First && at - p.First <= RoundLimit ? p.Value : null;
         double? N(SimField f) => _round.GetValueOrDefault(f);
         bool? B(SimField f) => N(f) switch { 0 => false, 1 => true, _ => null };
-        int? O(SimField f) => _optional.GetValueOrDefault(f) is { } n ? (int)Math.Round(n) : null;
+        // What is an aircraft's own is as old as the sim's brake may be, and no older.
+        var own = _declared.Where(d => !_known[d.Key].OfAircraft || at - d.Value.At <= BrakeFresh).ToDictionary(d => d.Key, d => d.Value.Value);
         var sample = new SimSample
         {
-            GsxRefuelState = O(SimField.GsxRefuelState),
-            GsxBoardingState = O(SimField.GsxBoardingState),
-            GsxBoarded = O(SimField.GsxBoarded),
-            Any2GsxPort = O(SimField.Any2GsxPort),
-            GsxCargoPercent = O(SimField.GsxCargoPercent),
+            Declared = own,
             AircraftTitle = _title,
             AtcModel = _atc.GetValueOrDefault(SimField.AtcModel),
             AtcType = _atc.GetValueOrDefault(SimField.AtcType),
@@ -122,7 +142,7 @@ public sealed class SampleAssembler
             VisibilityM = SimVariables.WeatherProven ? _optional.GetValueOrDefault(SimField.Visibility) : null,
             SeaLevelPressureHpa = SimVariables.WeatherProven ? _optional.GetValueOrDefault(SimField.SeaLevelPressure) : null,
             OnGround = B(SimField.OnGround),
-            ParkingBrakeSet = _brake.Values.Any(b => b.Value == 1 && at - b.At <= BrakeFresh) ? true : null,
+            ParkingBrakeSet = (_brake is { } stock && stock.Value == 1 && at - stock.At <= BrakeFresh) || own.Any(d => d.Value == _known[d.Key].SetsBrakeAt) ? true : null,
             TouchdownVelocityFps = N(SimField.TouchdownVelocity),
             TouchdownPitchDeg = N(SimField.TouchdownPitch),
             TouchdownBankDeg = N(SimField.TouchdownBank),

@@ -107,7 +107,7 @@ public sealed class BookingWindowHostTests
         Assert.Equal("XEXC", (await again.State()).GetProperty("airlineAirport").GetProperty("icao").GetString());
         await again.Setup("airline", new { value = "other.example" });
         await again.Until(s => !s.TryGetProperty("airlineAirport", out _));
-        Assert.False(File.Exists(Path.Combine(folder.Path, "replay", WayPoint.Core.Booking.AirlineAirportFile.FileName)));
+        Assert.False(File.Exists(Path.Combine(folder.Path, "replay", "vamsys-airport.json")));
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public sealed class BookingWindowHostTests
             Id = "last", Status = WayPoint.Core.Recording.FlightStatus.Completed, Source = "replay", StartedAt = Support.At(-700),
             EndedAt = Support.At(-100), LastSavedAt = Support.At(-100), Active = true,
             State = new() { Detector = new() { Latitude = plan.Destination.Lat, Longitude = plan.Destination.Lon } },
-            Start = new(WayPoint.Core.Setup.Tools.SimBriefOffline, "XEXC", "XEXB", Support.At(-700)),
+            Start = new(Tools.SimBriefOffline, "XEXC", "XEXB", Support.At(-700)),
         };
         store.Save(new WayPoint.Core.Recording.FlightBatch(flight, [], [], []));
         store.SavePlan("last", new("900000009", "wp-x", Support.At(-800), Support.At(-750), Plans.Text("matching.json")));

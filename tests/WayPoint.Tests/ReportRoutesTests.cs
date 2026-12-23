@@ -14,21 +14,9 @@ public sealed class ReportRoutesTests : IDisposable
 {
     private const string Seen = "/api/report/crash/seen";
     private static string Facts(string kind, bool last = false) => $"/api/report/facts?kind={kind}{(last ? "&last=1" : "")}";
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
 
-    public void Dispose()
-    {
-        // The program's browser may still hold its profile for a moment.
-        for (var left = 50; ; left--)
-        {
-            try { _folder.Dispose(); return; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                if (left == 0) return;
-                Thread.Sleep(100);
-            }
-        }
-    }
+    public void Dispose() => _folder.Dispose();
 
     /// <summary>A wayPoint whose log ends with a run that held these lines; with a phone signed in, when it has a PIN.</summary>
     private async Task<(Host Host, HttpClient Phone)> After(params string[] lines)

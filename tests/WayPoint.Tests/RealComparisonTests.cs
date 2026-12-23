@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using System.Text.Json;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -88,7 +89,7 @@ public sealed class DistanceProfileTests
     [Fact]
     public void Plan_adds_airports_beyond_one_nm_and_not_those_at_the_first_fix()
     {
-        static PlanSummary Of(double originLon) => new("r", null, Support.At(0), "kg", new("XEXA", 0, originLon), new("XEXB", 0, 1), null, null, null, null, null,
+        static PlanSummary Of(double originLon) => new("r", null, Support.At(0), false, new("XEXA", 0, originLon), new("XEXB", 0, 1), null, null, null, null, null,
             new PlanTimesRaw(null, null, null, null, null, null), new PlanFuel(null, null, null), null, [new("A", 0, 0.2, 5000, null, null), new("B", 0, 0.8, 5000, null, null)]);
         var far = DistanceProfile.Plan(Of(0));
         Assert.Equal(4, far.Count);

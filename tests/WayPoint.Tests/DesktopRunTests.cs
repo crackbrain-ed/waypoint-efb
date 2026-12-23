@@ -10,14 +10,9 @@ namespace WayPoint.Tests;
 [Collection(WebView2Tests.Shown)]
 public sealed class DesktopRunTests : IDisposable
 {
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
 
-    public void Dispose()
-    {
-        try { _folder.Dispose(); }
-        // The browser may still hold its profile for a moment.
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-    }
+    public void Dispose() => _folder.Dispose();
 
     [DllImport("user32.dll")]
     private static extern bool ShowWindowAsync(IntPtr window, int command);

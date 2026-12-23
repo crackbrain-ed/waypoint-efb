@@ -2,6 +2,8 @@ using System.Text.Json;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Tests.Plugins;
 
 namespace WayPoint.Tests;
 
@@ -75,6 +77,8 @@ internal sealed class ScriptedWindow : IPageWindow
     public List<(string Value, string Text)> Airframes { get; } = [];
     /// <summary>Every command's name, with a mark for one that acts.</summary>
     public List<string> Commands { get; } = [];
+    /// <summary>Every press as it was sent.</summary>
+    public List<string> Pressed { get; } = [];
     public bool Closed;
     /// <summary>Run when a press arrives, before it is judged: the page changing under it.</summary>
     public Action? BeforePress;
@@ -87,7 +91,7 @@ internal sealed class ScriptedWindow : IPageWindow
             lock (_gate)
             {
                 (Address, _document) = (address, _document + 1);
-                var text = WayPoint.Core.Network.FilingText.Parse(new Uri("https://my.vatsim.net/pilots/flightplan" + address.Query));
+                var text = VatsimForm.Text(new Uri("https://my.vatsim.net/pilots/flightplan" + address.Query));
                 Fields = new()
                 {
                     ["callsign"] = text?.Callsign ?? "", ["type"] = text?.Type ?? "", ["departure"] = text?.Departure ?? "",
@@ -111,12 +115,16 @@ internal sealed class ScriptedWindow : IPageWindow
         using var asked = JsonDocument.Parse(command);
         var root = asked.RootElement;
         var press = root.GetProperty("do").GetString() == "press";
-        lock (Commands) Commands.Add(root.GetProperty("do").GetString() + (acts ? "!" : ""));
+        lock (Commands)
+        {
+            Commands.Add(root.GetProperty("do").GetString() + (acts ? "!" : ""));
+            if (press) Pressed.Add(command);
+        }
         if (Check) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, null) { Check = true });
         if (Says?.Invoke(Address) is { } says) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(says)));
         if (Filing) return Task.FromResult(AskFiling(root, press, document));
         if (Routes is { } icao)
-            return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(new WayPoint.Core.Booking.BookingLook(true, 1, Address.AbsolutePath,
+            return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(new WayPoint.Core.Plugins.Contracts.BookingLook(true, 1, Address.AbsolutePath,
                 false, false, true, [icao], 0, false, null, null, null, 0, null, null, null, [], null, false, false, 0, []), JsonSerializerOptions.Web)));
         if (press) BeforePress?.Invoke();
         lock (_gate)
@@ -132,7 +140,8 @@ internal sealed class ScriptedWindow : IPageWindow
             }
             else
             {
-                var names = root.GetProperty("fields").EnumerateArray().Select(n => n.GetString()!);
+                // The look of the sign-in asks for no field.
+                var names = root.TryGetProperty("fields", out var sent) ? sent.EnumerateArray().Select(n => n.GetString()!) : [];
                 answer = new { ready = true, signIn = SignIn, robot = Robot, buttons = Buttons, origin = _document, fields = names.ToDictionary(n => n, n => Fields.GetValueOrDefault(n)),
                     airframes = Airframes.Select(a => new { value = a.Value, text = a.Text }).ToArray() };
             }
@@ -183,6 +192,7 @@ public class PlanWindowTests
         public bool May = true;
         public Action? Asking;
 
+        public bool SwitchedOn { get; set; } = true;
         public void Step(MakingStep step) { lock (Steps) Steps.Add(step.At); }
         public Task<bool> MayPressAsync()
         {
@@ -190,12 +200,14 @@ public class PlanWindowTests
             Asking?.Invoke();
             return Task.FromResult(May);
         }
+        public void NotPressed() { }
         public void BriefingSeen() => Briefings++;
         public void NoWindow() => NoWindows++;
+        public void NoPage() => NoWindows++;
         public void UseBrowser() => Browsers++;
     }
 
-    private static readonly Uri Address = new("https://dispatch.simbrief.com/options/custom?orig=XEXA&static_id=wp-1");
+    private static readonly Uri Address = new("https://dispatch.simbrief.com/options/custom?orig=XEXA&dest=XEXB&static_id=wp-1");
     private static readonly Uri Briefing = new("https://dispatch.simbrief.com/briefing/latest");
 
     private readonly ScriptedPages _pages = new();
@@ -204,10 +216,10 @@ public class PlanWindowTests
     private readonly List<string> _log = [];
     private readonly PlanWindow _window;
 
-    public PlanWindowTests() => _window = new(_pages, _clock, () => PlanSite.SimBrief, _log.Add);
+    public PlanWindowTests() => _window = new(_pages, _clock, SimBriefPlugged.Place, _log.Add);
 
     private PlanJob Job(string flight = "f1", bool pressed = false, bool presses = true) =>
-        new(flight, Address, [new("orig", "From", "XEXA"), new("static_id", "wayPoint's plan id", "wp-1")], pressed, _told, presses);
+        new(flight, Address, [new("orig", "From", "XEXA", PlanningValue.From), new("dest", "To", "XEXB", PlanningValue.To), new("static_id", "wayPoint's plan id", "wp-1", PlanningValue.Tag)], pressed, _told, presses) { On = SimBriefPlugged.Making };
 
     private async Task Pass(double seconds)
     {

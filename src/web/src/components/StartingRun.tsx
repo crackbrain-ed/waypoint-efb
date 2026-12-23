@@ -1,6 +1,6 @@
 import type { Snapshot, StartingTool } from '../state.ts';
 import { ranBefore, runHalted, runSays, startName, upWords, waitWords } from '../startRun.ts';
-import { toolOf } from '../tools.ts';
+import { roleOf, toolOf } from '../tools.ts';
 import { simComing } from '../viewModel.ts';
 import { flowStates, toolWords } from './Header.tsx';
 import { Icon } from './Icon.tsx';
@@ -19,8 +19,8 @@ const looks: Record<StartingTool['state'] | 'loading' | 'notReady', { status: st
   left: { status: 'waiting', icon: 'stopped', words: 'Closed' },
 };
 
-/** These two start with the sim, by their own doing. */
-const withSim = ['gsx', 'any2gsx'];
+/** The two of the loading start with the sim, by their own doing. */
+const withSim = (id: string) => roleOf(id) === 'handling' || roleOf(id) === 'loading';
 
 /** MSFS runs, for the page, once it lets wayPoint in, not when its program is seen; since it closed, its tile says so too. */
 function simTile(snapshot: Snapshot, state: StartingTool['state']): keyof typeof looks {
@@ -46,7 +46,7 @@ export function simRow(snapshot: Snapshot): 'loading' | 'notReady' | 'closed' | 
 
 /** GSX and Any2GSX, which start with the sim: one line for both. Null when the flow has neither. */
 export function besideSays(snapshot: Snapshot): { ids: string[]; names: string; icon: string | null; words: string } | null {
-  const beside = flowStates(snapshot).filter((t) => withSim.includes(t.id));
+  const beside = flowStates(snapshot).filter((t) => withSim(t.id));
   if (beside.length === 0) return null;
   const state = beside.every((t) => t.state === 'running') ? { icon: null, words: 'Running' }
     : beside.every((t) => t.state === 'withSim' || t.state === 'running') ? { icon: 'hourglass', words: 'Starts with the sim' }

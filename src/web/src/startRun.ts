@@ -1,9 +1,9 @@
 // The words of the one run that starts a flight's programs: what it waits for, and what helps when it stands still. Pure.
 import type { Starting, StartingTool } from './state.ts';
-import { toolOf } from './tools.ts';
+import { calledOf, roleOf, SIM, toolOf } from './tools.ts';
 import { isAirline, isOnline } from './viewModel.ts';
 
-export const startName = (t: StartingTool) => t.name ?? (t.id === 'pegasus' ? 'Pegasus' : toolOf(t.id).name);
+export const startName = (t: StartingTool) => t.name ?? calledOf(t.id);
 
 /** The chain's words under Start: the names, or the first two and how many more. */
 export function startNames(run: Starting | null | undefined): string {
@@ -134,6 +134,7 @@ export function waitWords(run: Starting, at: number): string {
   if (run.held) return 'Waiting';
   if (t.afterSim && (run.sim === 'notReady' || run.sim === 'closed')) return 'Not started';
   if (waitsForSim(run, t)) return 'After MSFS is ready';
-  if (t.id === 'msfs2024' && run.tools[at - 1]?.id === 'activeSky') return 'After Active Sky';
+  const before = run.tools[at - 1]?.id;
+  if (t.id === SIM && before && roleOf(before) === 'weather') return `After ${toolOf(before).name}`;
   return 'Waiting';
 }

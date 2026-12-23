@@ -1,5 +1,6 @@
 // What the bar says on Fly while no flight holds the page. Pure.
 import type { FlowLine, SessionSite, SetupView } from './state.ts';
+import { roleOf, toolOf, type Role } from './tools.ts';
 import { hasPlan, type ScenarioId } from './viewModel.ts';
 
 /** `press` is the one button that helps beside Dispatch, or instead of it. */
@@ -20,13 +21,14 @@ export interface FlyForm {
   signedOut: SessionSite | null;
 }
 
-const siteNames: Record<SessionSite, string> = { simbrief: 'SimBrief', vamsys: 'vAMSYS', vatsim: 'VATSIM' };
-const services = ['vamsys', 'simbrief', 'vatsim', 'gsx', 'any2gsx', 'pegasus', 'report'];
+/** Their lines speak of something else than a start, as "report" does. */
+const services: (Role | undefined)[] = ['airline', 'planner', 'network', 'handling', 'loading', 'tracker'];
+const startsNothing = (id: string) => id === 'report' || services.includes(roleOf(id));
 
-/** The programs and apps the flow starts. Pegasus's line speaks of what wayPoint presses in it: whether it is started is read from the tools. */
+/** The programs and apps the flow starts. The tracker's line speaks of what wayPoint presses in it: whether it is started is read from the tools. */
 export const startCount = (lines: FlowLine[] | undefined, starting: SetupView['starting'] | undefined) =>
-  lines ? lines.filter((l) => l.byWayPoint && !services.includes(l.id)).length
-    + (lines.some((l) => l.id === 'pegasus') && starting?.on && starting.tools.some((t) => t.id === 'pegasus' && t.start) ? 1 : 0) : null;
+  lines ? lines.filter((l) => l.byWayPoint && !startsNothing(l.id)).length
+    + (starting?.on && lines.some((l) => roleOf(l.id) === 'tracker' && starting.tools.some((t) => t.id === l.id && t.start)) ? 1 : 0) : null;
 
 function does(f: FlyForm): string {
   const steps = [f.books ? 'book' : null, hasPlan(f.scenario) && f.plans ? 'plan' : null].filter(Boolean) as string[];
@@ -41,6 +43,6 @@ export function barFor(f: FlyForm): Bar {
   const title = [route, hasPlan(f.scenario) ? f.callsign : '', hasPlan(f.scenario) ? f.registration : ''].filter(Boolean).join(' · ');
   if (f.setup) return { title, line: f.setup, ready: false, press: 'flows' };
   if (f.missing) return { title, line: f.missing, ready: false, press: f.signedOut ? { signIn: f.signedOut } : null };
-  return f.signedOut ? { title, line: `You are not signed in to ${siteNames[f.signedOut]}.`, ready: true, press: { signIn: f.signedOut } }
+  return f.signedOut ? { title, line: `You are not signed in to ${toolOf(f.signedOut).name}.`, ready: true, press: { signIn: f.signedOut } }
     : { title, line: does(f), ready: true, press: null };
 }

@@ -90,8 +90,8 @@ test('the page asks Intl only for what the filler covers', () => {
   const uses = (readdirSync(new URL('src', web), { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.ts$|^testing/.test(f)).sort()
     .flatMap((f) => (read(`src/${f}`).match(/Intl\.\w+\([^)]*\)|\bIntl\b(?!\.\w+\()|toLocale\w*\([^)]*\)/g) ?? []).map((use) => `${f.replaceAll('\\', '/')}: ${use.replace(/\s+/g, ' ')}`));
   assert.deepEqual(uses, [
-    "components/AccountSheet.tsx: toLocaleString('en-GB')",
     'components/Header.tsx: Intl.DateTimeFormat()',
+    "pluginNotes.ts: toLocaleString('en-GB')",
     "viewModel.ts: Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', })",
     "viewModel.ts: toLocaleString('en-US')",
   ]);

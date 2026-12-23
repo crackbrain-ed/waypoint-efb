@@ -14,7 +14,7 @@ public sealed class JumpseatRoutesTests
     private const string Busy = "wayPoint is jumpseating in vAMSYS. It takes about a minute.";
 
     /// <summary>The airline's pages as both readers see them: the list departs from where vAMSYS has the pilot, the box is open.</summary>
-    private sealed class Airline : IAsyncDisposable
+    internal sealed class Airline : IAsyncDisposable
     {
         public Host Host = null!;
         public readonly ScriptedPages Pages = new();
@@ -336,7 +336,7 @@ public sealed class JumpseatRoutesTests
         Assert.True(seen.Count > 20);
         Assert.DoesNotContain(seen, t => t.Contains(Airline.Mark) || t.Contains("OTHER42"));
         // Nor in a text made of what carries it.
-        Assert.DoesNotContain(Airline.Mark, new JumpseatAsk("XEXA", "XEXB", Airline.Mark) + "" + (ListLook.Checking(new("https://airline.example/")) with { Pilot = Airline.Mark }));
+        Assert.DoesNotContain(Airline.Mark, new JumpseatAsk("XEXA", "XEXB", Airline.Mark) + "" + (WayPoint.Core.Plugins.Contracts.AirlineLook.Checking(new("https://airline.example/")) with { Pilot = Airline.Mark }));
     }
 
     [Fact]
@@ -405,7 +405,7 @@ public sealed class JumpseatRoutesTests
     [Fact]
     public async Task What_vAMSYS_says_is_shown_and_never_kept()
     {
-        await using var a = await Airline.Open(outside: new OutsideCalls(null, new ManualClock(), _ => { }));
+        await using var a = await Airline.Open(outside: new OutsideCalls(null, new ManualClock(), _ => { }, OutsideLimits.Sites));
         (a.Works, a.Message) = (false, "<b>Invented</b> refusal");
         await a.Begin();
         await a.Until("refused");
@@ -556,7 +556,7 @@ public sealed class JumpseatRoutesTests
     public async Task Its_own_limit_opens_nothing_and_holds_no_booking_back()
     {
         var clock = new ManualClock();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         await using var a = await Airline.Open(outside: calls);
         calls.Take(OutsideSite.VamsysJumpseat);
         Assert.Null(calls.Until(OutsideSite.VamsysBooking));
@@ -584,7 +584,7 @@ public sealed class JumpseatRoutesTests
     public async Task With_few_turns_left_the_press_that_a_jumpseat_asks_for_still_reads(string at)
     {
         var clock = new ManualClock();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         await using var a = await Airline.Open();
         if (at == "refused") (a.Works, a.Message) = (false, "Invented refusal");
         if (at == "unknown") a.Pressing = () => { if (a.Submits > 0) a.Pilot = "OTHER42"; };
@@ -618,7 +618,7 @@ public sealed class JumpseatRoutesTests
     public async Task With_five_turns_left_for_vAMSYS_what_it_did_is_still_read_and_no_press_reads_again()
     {
         var clock = new ManualClock();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         await using var a = await Airline.Open();
         for (var i = 0; i < 54; i++)
         {

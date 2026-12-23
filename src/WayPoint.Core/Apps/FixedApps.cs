@@ -15,9 +15,10 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     private readonly Dictionary<string, AppRun> _running = new(StringComparer.OrdinalIgnoreCase);
     private int _processes = 1000;
 
-    public FixedApps()
+    /// <param name="known">Those of them that are marked as examples are on this PC, and one that nobody knows.</param>
+    public FixedApps(KnownApps known)
     {
-        foreach (var name in new[] { "Volanta", "Discord", "Little Navmap" })
+        foreach (var name in known.Apps.Where(a => a.Example).Select(a => a.Name))
         {
             var path = $@"C:\ExampleApps\{name}\{name.Replace(" ", "")}.exe";
             _files[path] = name;

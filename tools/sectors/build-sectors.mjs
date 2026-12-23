@@ -100,7 +100,7 @@ if (main) {
     process.exit(2);
   }
   const [dat, boundaries, tracon] = files.map((f) => readFileSync(f, 'utf8'));
-  const out = opt('out') ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'WayPoint.Core', 'Network', 'sectors.json.gz');
+  const out = opt('out') ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'WayPoint.Plugins', 'Vatsim', 'sectors.json.gz');
   const built = build(dat, JSON.parse(boundaries), JSON.parse(tracon), versions);
   const gz = gzipSync(Buffer.from(JSON.stringify(built), 'utf8'), { level: 9 });
   writeFileSync(out, gz);

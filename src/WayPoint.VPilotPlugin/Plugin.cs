@@ -4,7 +4,7 @@ using System.Security.Principal;
 using System.Threading;
 using RossCarlson.Vatsim.Vpilot.Plugins;
 using RossCarlson.Vatsim.Vpilot.Plugins.Exceptions;
-using WayPoint.Core.VPilot;
+using WayPoint.Plugins.VPilot;
 
 namespace WayPoint.VPilotPlugin
 {

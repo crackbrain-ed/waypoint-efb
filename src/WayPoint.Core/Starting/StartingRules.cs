@@ -6,7 +6,7 @@ namespace WayPoint.Core.Starting;
 public static class StartingRules
 {
     /// <summary>How long a program is waited for, and how long it holds the one after it.</summary>
-    public static TimeSpan Wait(ToolId? tool) => TimeSpan.FromSeconds(tool == ToolId.Msfs2024 ? 180 : 30);
+    public static TimeSpan Wait(string? tool) => TimeSpan.FromSeconds(tool == ProgramList.Sim ? 180 : 30);
 
     /// <summary>How long MSFS may take to be ready, counted from its start.</summary>
     public static readonly TimeSpan SimReady = TimeSpan.FromMinutes(15);

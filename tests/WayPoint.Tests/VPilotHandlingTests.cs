@@ -1,5 +1,5 @@
 using WayPoint.Core.Network;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 
 namespace WayPoint.Tests;
 
@@ -13,7 +13,7 @@ public sealed class VPilotHandlingTests
     private static VPilotFacts Parked() => Ready() with { Link = On, BeforeOffBlocks = false, OnStand = true, ParkedEnginesOff = true };
 
     private TimeSpan _at;
-    private readonly VPilotHandling _handling = new("f", false, false);
+    private readonly VPilotHandling _handling = new("f", false, false, Support.Client);
 
     private VPilotCommand? Look(VPilotFacts facts, double after = 1)
     {
@@ -212,7 +212,7 @@ public sealed class VPilotHandlingTests
         Assert.StartsWith("MSFS loaded the flight again or wayPoint lost sight of the aircraft", _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, Link = On });
         Assert.Null(_handling.Words.Connect);
-        var used = new VPilotHandling("f", true, false);
+        var used = new VPilotHandling("f", true, false, Support.Client);
         used.Step(Ready() with { BeforeOffBlocks = false }, _at);
         Assert.NotEqual(line, used.Words.Connect);
     }
@@ -255,7 +255,7 @@ public sealed class VPilotHandlingTests
     [Fact]
     public void A_step_used_before_a_restart_is_not_made_again()
     {
-        var handling = new VPilotHandling("f", true, true);
+        var handling = new VPilotHandling("f", true, true, Support.Client);
         for (var i = 0; i < 30; i++) Assert.Null(handling.Step(i < 15 ? Ready() : Parked(), TimeSpan.FromSeconds(i)));
         Assert.Null(handling.Counting);
     }

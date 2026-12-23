@@ -1,0 +1,21 @@
+{
+  "id": "a220-300",
+  "name": "Synaptic A220-300",
+  "contract": 1,
+  "match": { "icaoTypes": ["BCS3"], "atcModelEquals": { "A220-300": "BCS3" } },
+  "flapNames": ["0", "1", "2", "3", "4", "5"],
+  "variables": [
+    { "key": "parkingBrakeSwitch", "name": "L:A22X Parking Brake", "unit": "bool", "min": 0, "max": 1 },
+    { "key": "autopilotMaster", "name": "L:A22X AP Master", "unit": "number", "min": -65535, "max": 65535 }
+  ],
+  "readings": { "parkingBrake": { "from": "parkingBrakeSwitch", "onWhen": 1, "zeroCountsAfterOne": true } },
+  "noteChanges": true,
+  "sources": {
+    "icaoTypes": "The aircraft's file aircraft.cfg: its type is BCS3, and the package holds this one aircraft.",
+    "atcModelEquals": "The aircraft's file aircraft.cfg: atc_model of both presets.",
+    "flapNames": "The aircraft's file flight_model.cfg: positions 1 to 5 as F1 to F5; its file A220_Checklist.xml: \"FLAP 0\" is index 0.",
+    "variables.parkingBrakeSwitch": "Any2GSX's plugin SYN.A22X 1.1.4, manifest.json; the aircraft's file FlightControls.xml.",
+    "variables.autopilotMaster": "The aircraft's file Autopilot.xml: the lamp of the AP button. Its unit and range are not stated: both were chosen for the note alone.",
+    "readings.parkingBrake": "The aircraft's file A220_Checklist.xml: 1 is \"PARK BRAKE ON\"."
+  }
+}

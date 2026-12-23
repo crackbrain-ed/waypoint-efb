@@ -1,0 +1,913 @@
+using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
+
+namespace WayPoint.Core.Tracking;
+
+public enum PressResult { Pressed, NotPressed, CantTell }
+
+/// <param name="Why">A fixed word, never a text of the window.</param>
+public sealed record PressAnswer(PressResult Result, string? Why = null);
+
+/// <summary>What the tracker's log has said of the flight. The counts only rise.</summary>
+/// <param name="Completed">A "Completed" line was read after the flight moved, and no tracking or phase line since.</param>
+public sealed record TrackerLogFacts(bool Readable, bool Completed, int Tracked, int Sent, int StartsFailed);
+
+/// <summary>One look at the world. A fact that could not be read is null and is never taken as "no".</summary>
+/// <param name="LogAtLook">The log's facts as applied before this look began.</param>
+public sealed record TrackerFacts(
+    bool Submits, bool Booked, bool? Running, bool? SimRunning, bool SimGone, bool Unmoved, bool OnStand,
+    bool? AtOrigin, bool? AtDestination, bool? OnGround, bool? StoodStill, bool? EnginesOff, bool? BrakeSet,
+    TrackerLogFacts Log, bool ScreenSeen, TrackerLook? Look, TrackerLogFacts? LogAtLook)
+{
+    /// <summary>The three asks that are open: a step acts only for an open one.</summary>
+    public bool RefreshAsk { get; init; }
+    public bool StartAsk { get; init; }
+    public bool CompleteAsk { get; init; }
+}
+
+/// <summary>What is said on the tracker's asks while the setting is on.</summary>
+/// <param name="HoldsReport">wayPoint's own Submit is under way or unproven: the log's line alone closes nothing.</param>
+public sealed record TrackerWords(bool On, bool HoldsReport)
+{
+    /// <summary>What each ask says instead of its own words; null leaves those.</summary>
+    public TrackerOwnWords? Refresh { get; init; }
+    public TrackerOwnWords? Start { get; init; }
+    public TrackerOwnWords? Complete { get; init; }
+
+    public TrackerOwnWords? Of(AskId id) => AskIds.TrackerAsk(id) switch
+    {
+        TrackerStep.Refresh => Refresh, TrackerStep.Start => Start, TrackerStep.Complete => Complete, _ => null,
+    };
+}
+
+/// <param name="Title">Null leaves the ask's own.</param>
+public sealed record TrackerOwnWords(string? Title, string Line)
+{
+    /// <summary>It ends without the pilot: there is nothing to press.</summary>
+    public bool Works { get; init; }
+    /// <summary>A press may be made already, or another flight is loaded: nothing else may be said over it.</summary>
+    public bool LookFirst { get; init; }
+    /// <summary>The tracker runs with its window hidden: the ask offers to open it. wayPoint never raises it by itself.</summary>
+    public bool Hidden { get; init; }
+}
+
+/// <summary>Only while counting down.</summary>
+/// <param name="Step">continue, refresh, next, start, forward, complete or submit.</param>
+public sealed record TrackerCountdownView(string FlightId, string Step, int Round, int SecondsLeft);
+
+/// <summary>
+/// Decides when wayPoint presses one of the tracker's known buttons for one flight, each at most once. Before the flight moves
+/// a window in doubt is waited out; on stand it ends the step. Single-threaded, with no clock and no IO of its own.
+/// </summary>
+/// <param name="name">What sentences call the tracker.</param>
+/// <param name="known">The steps whose button the plugin has declared. Another is the pilot's to press.</param>
+/// <param name="afterRestart">
+/// The flight was finished before this run: the tracker is only looked at until the pilot presses "Send it", and pressed only
+/// while its window names this flight.
+/// </param>
+public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<TrackerStep> known, Func<TrackerStep, bool> pressed, bool afterRestart = false)
+{
+    private enum State { Waiting, Held, Counting, Pressed, Done, Stopped }
+
+    private enum Back { No, ByGuard, ByPilot }
+
+    private sealed class Outcome
+    {
+        public State State;
+        public string? Why;
+        /// <summary>When the press was made or answered.</summary>
+        public TimeSpan PressedAt;
+        /// <summary>The press is made or being made, and its answer is not applied yet.</summary>
+        public bool Out;
+        /// <summary>The press was made, or may have been.</summary>
+        public bool Made;
+        /// <summary>The press was answered as made.</summary>
+        public bool Known;
+        /// <summary>Who stopped the step while its press was out.</summary>
+        public Back Back;
+        public int Round;
+        public bool Open => State is State.Waiting or State.Held or State.Counting;
+    }
+
+    // For the log only: fixed words, never a text of the window.
+    private const string NotAsKnown = "page not known";
+    private const string Asks = "question or second window";
+    private const string StepOver = "the button of this page is the pilot's to press";
+    private const string Disabled = "button disabled";
+    private const string Changed = "the window changed";
+    private const string CantTellSim = "the sim's state can't be told or doesn't allow a press";
+    private const string NoBrake = "parking brake not seen set";
+    private const string NotCompleted = "the log doesn't say completed";
+    private const string NotTold = "this flight's booking can't be told";
+    private const string Comment = "a comment in the report";
+    private const string Left = "the pilot took over";
+    private const string NotSaved = "the flight can't be saved";
+    private const string ReportUnproven = "the report is not proven sent";
+    private const string ClosedSince = "pressed before wayPoint was closed";
+    private const string TakenBack = "press taken back";
+    private const string Differs = "another flight's booking";
+    private readonly string NoSim = $"{name} hasn't found the sim";
+
+    private const string Needs = "wayPoint needs you: ";
+    private readonly string UnknownPage = $"wayPoint doesn't know this page of {name}. ";
+    private readonly string HiddenLine = $"{name} runs but its window is hidden.";
+
+    private static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
+
+    /// <summary>The most extra pages one flight's start may pass, one press each.</summary>
+    public const int MaxForwards = 3;
+    private int _forwards;
+    /// <summary>The shape of the page the last forward press was made on.</summary>
+    private string? _forwardShape;
+    /// <summary>Every page shape a forward press was made on this flight: none is pressed twice.</summary>
+    private readonly HashSet<string> _forwardShapes = [];
+    /// <summary>The page shape the forward countdown under way began on.</summary>
+    private string? _forwardCounted;
+
+    private readonly Outcome[] _steps = Enumerable.Range(0, Enum.GetValues<TrackerStep>().Length).Select(_ => new Outcome()).ToArray();
+    /// <summary>From when nothing could be gone on with; a press ends it, a countdown alone does not.</summary>
+    private TimeSpan? _waitSince;
+    private TimeSpan _at;
+    private string? _why;
+    private int _round;
+    private TimeSpan _counted;
+    private TimeSpan _countedAt;
+    private TimeSpan? _lastLook;
+    private TimeSpan? _standAt;
+    /// <summary>The window of the countdown under way, then of the press.</summary>
+    private string? _window;
+    /// <summary>The log's counts at the latest press.</summary>
+    private TrackerLogFacts? _atPress;
+    private TrackerFacts? _facts;
+    private bool _holds;
+    /// <summary>The pilot has not pressed "Send it" yet, for a flight finished before this run.</summary>
+    private bool AwaitsSend => afterRestart && !_sendPressed;
+    private bool _sendPressed;
+
+    private Outcome Of(TrackerStep step) => _steps[(int)step];
+
+    /// <summary>A readable open look showed the open flight with this flight's line.</summary>
+    public bool BookingShows { get; private set; }
+
+    /// <summary>wayPoint's own Submit, proven by the log's line and then "No Flight".</summary>
+    public bool ReportProven => ProvenLog is not null;
+
+    /// <summary>The log's counts when the report was proven: a later line undoes what closing may take from it.</summary>
+    public TrackerLogFacts? ProvenLog { get; private set; }
+
+    public string FlightId => flightId;
+
+    /// <summary>The last look taken, for the log's shape line; null before the first.</summary>
+    public TrackerLook? LastLook => _facts?.Look;
+
+    /// <summary>What held or ended a step at the last turn, in fixed words for the log.</summary>
+    public string? Why => _why;
+
+    public bool Awaiting(TrackerStep step) => Of(step) is { State: State.Pressed, Out: true };
+
+    public TrackerCountdownView? View
+    {
+        get
+        {
+            foreach (var step in Enum.GetValues<TrackerStep>())
+                if (Of(step) is { State: State.Counting } counting)
+                    return new(flightId, step.ToString().ToLowerInvariant(), counting.Round,
+                        (int)Math.Ceiling((TrackerRules.Countdown - _counted).TotalSeconds));
+            return null;
+        }
+    }
+
+    public TrackerWords Words
+    {
+        get
+        {
+            var refreshes = _facts is { RefreshAsk: true } && Of(TrackerStep.Refresh).State != State.Done;
+            return new(true, _holds)
+            {
+                Refresh = refreshes ? PrepareWords(TrackerStep.Refresh, true) : null,
+                Start = PrepareWords(TrackerStep.Start, !refreshes), Complete = CompleteWords(),
+            };
+        }
+    }
+
+    /// <param name="first">The first open ask: only that one speaks of the page that shows.</param>
+    private TrackerOwnWords? PrepareWords(TrackerStep step, bool first)
+    {
+        if (_facts is not { Booked: true, Log.Tracked: 0 } f || !Asked(step, f)) return null;
+        // Before all else, and on both asks: nothing may send the pilot to a second start.
+        if (LookFirst(f) is { } warns) return new(null, warns) { LookFirst = true };
+        if (!f.Unmoved) return null;
+        var refresh = step == TrackerStep.Refresh;
+        var title = refresh ? $"wayPoint refreshes {name}" : $"wayPoint starts the flight in {name}";
+        var needs = PressedNote(Prepares) is null ? NeedsYou(first ? step : TrackerStep.Refresh, f) : null;
+        if (first && PressedNote(Prepares) is { } at) return new(title, at + " Nothing to press.") { Works = true };
+        // Said at once: nothing can be pressed in a window that is hidden, and only the pilot opens it.
+        if (first && f.Look is { Reach: WindowReach.TrayOnly }) return new(null, HiddenLine) { Hidden = true };
+        if (first && needs is not null) return new(null, needs);
+        if (Over(step)) return null;
+        var (wait, byItself) = Waits(step, f);
+        if (wait is null && !refresh && WaitsForSim(f))
+            return new(title, $"Waiting for {name} to find the sim. Then wayPoint starts the flight in {name}.") { Works = !Overdue };
+        byItself &= needs is null;
+        return new(title, (wait is not null ? $"{wait} Then wayPoint {(refresh ? "presses refresh" : "starts the flight")} in {name}."
+            : refresh ? $"wayPoint presses refresh in {name} for you."
+            : BookingShows ? $"wayPoint starts the flight in {name} for you."
+            : $"wayPoint starts the flight in {name} once your booking shows there.") + (byItself ? " Nothing to press." : "")) { Works = byItself };
+    }
+
+    private bool Over(TrackerStep step) => Of(step).State is State.Done or State.Stopped;
+
+    private bool Overdue => _at - _waitSince >= TrackerRules.WindowWait;
+
+    /// <summary>This flight's booking page stands, and only its disabled button is waited for.</summary>
+    private bool WaitsForSim(TrackerFacts f) => BookingShows && f.Look is { Booking: FlightMatch.Same, Step: TrackerStep.Start } look
+        && look.Button(TrackerStep.Start) == ControlState.Disabled;
+
+    private readonly string OtherFlight = $"{name} has another flight loaded, not this one. wayPoint presses nothing there.";
+
+    /// <summary>A flight is open, the page it is started from or another.</summary>
+    internal static bool FlightShown(TrackerLook look) => look is { Reach: WindowReach.Open, Page: TrackerPage.Opened or TrackerPage.Start };
+
+    /// <summary>No flight is open and there is none to open: the last report is gone.</summary>
+    internal static bool NothingLeft(TrackerLook look) => look is { Reach: WindowReach.Open, Question: false, NoFlight: true, NoneListed: true };
+
+    /// <summary>A flight is open with this flight's line.</summary>
+    private static bool ThisFlightShows(TrackerLook? look) => look is { } l && FlightShown(l) && l.Line == FlightMatch.Same
+        && l.Booking != FlightMatch.Differs;
+
+    private static bool OtherBooking(TrackerLook? look) => look is { Line: FlightMatch.Differs } or { Booking: FlightMatch.Differs };
+
+    /// <summary>What has to be looked at before anything is pressed: another flight's booking, or a start that may be made.</summary>
+    private string? LookFirst(TrackerFacts f)
+    {
+        // Not final: once this flight shows again, what it stopped goes on.
+        if (f.Unmoved && (OtherBooking(f.Look) || (Prepares.Any(s => Of(s).Why == Differs) && !ThisFlightShows(f.Look))))
+            return OtherFlight;
+        var start = Of(TrackerStep.Start);
+        // Once the flight moved the tracking should have been there.
+        if (!start.Made || (f.Unmoved && start.State != State.Stopped)) return null;
+        return start.Known ? $"wayPoint pressed Start Flight but sees no tracking. Look in {name} first."
+            : $"wayPoint may have pressed Start Flight. Look in {name} first.";
+    }
+
+    /// <summary>The one thing the pilot has to do before the flight moves; null while wayPoint goes on by itself.</summary>
+    private string? NeedsYou(TrackerStep step, TrackerFacts f)
+    {
+        if (Prepares.Any(s => Of(s).State == State.Counting)) return null;
+        var page = f.Look?.Step;
+        if (page is { } held && Of(held).State == State.Held) return HeldWords(held);
+        if (!Over(step) && !(page is { } its && Over(its)) && !(Overdue && !WaitsForSim(f))) return null;
+        var refresh = Of(TrackerStep.Refresh);
+        // A flight view whose page is not known: the booking is open, so nothing is said of refreshing.
+        if (page is null && f.Look is { } shown && FlightShown(shown))
+            return shown.Page == TrackerPage.Start ? UnknownPage + "Press Start Flight there." : UnknownPage + "Press Next, then Start Flight there.";
+        return Needs + (f.Look switch
+        {
+            { Reach: WindowReach.TrayOnly } => $"open {name}'s window.",
+            // wayPoint's refresh did not open it, or it is not known as this flight's: an empty list has nothing to click.
+            { Reach: WindowReach.Open, Page: TrackerPage.Flights, NoneListed: false, Question: false } when page is null || refresh.Made || refresh.State == State.Done
+                => $"click this flight's booking in {name}.",
+            { SignedOut: true } l when page is null && l.Button(TrackerStep.Continue) == ControlState.Missing
+                => $"sign in to {name} (this signs out your other PCs).",
+            _ => page switch
+            {
+                TrackerStep.Next => $"press Next, then Start Flight in {name}.",
+                { } at => $"press {ButtonOf(at)} in {name}.",
+                null => step == TrackerStep.Refresh ? $"refresh {name} so your booking shows." : $"start the flight in {name}.",
+            },
+        });
+    }
+
+    /// <summary>What is said on stand, where the pilot must not press what may be pressed already.</summary>
+    private TrackerOwnWords? CompleteWords()
+    {
+        if (_facts is not { OnStand: true } f) return null;
+        var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
+        if (submit is { State: State.Stopped, Made: true })
+            return new(null, MayBeSent);
+        if (PressedNote([TrackerStep.Complete, TrackerStep.Submit]) is { } at) return new(null, at) { Works = true };
+        if (AwaitsSend && complete.Open)
+            return f.Look is { Line: FlightMatch.Differs } ? new(null, OtherFlight) { LookFirst = true }
+                : new(null, ShowsThisFlight ? PressComplete : MayBeSent);
+        // The pilot opened the summary.
+        if (complete is { State: State.Waiting or State.Held or State.Stopped, Made: false } && f.Look is { ReportOpen: true })
+            return new(null, PressSubmit);
+        if (complete.State == State.Held) return new(null, HeldWords(TrackerStep.Complete));
+        if (!complete.Made && (complete.Why == Differs || (complete.State != State.Done && f.Look is { Line: FlightMatch.Differs })))
+            return new(null, OtherFlight) { LookFirst = true };
+        if (complete is { State: State.Stopped, Made: false }) return new(null, PressComplete);
+        if (complete.State == State.Done)
+        {
+            if (submit.State == State.Held) return new(null, HeldWords(TrackerStep.Submit));
+            // Only while the summary was last seen open, and wayPoint does not send it.
+            if (f.Look is { ReportOpen: true } && (!f.Submits || submit.State == State.Stopped))
+                return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit);
+        }
+        return complete.State == State.Stopped || submit.State == State.Stopped
+            ? new(null, $"wayPoint may have pressed Complete Flight. Look in {name} before you press anything.") : null;
+    }
+
+    private readonly string MayBeSent = $"Your report may already be sent. Look in {name} before you press anything.";
+    private readonly string PressComplete = $"{Needs}press Complete Flight, then Submit in {name}.";
+    private readonly string PressSubmit = $"{Needs}press Submit in {name}.";
+
+    /// <summary>The last look showed this flight's line in the tracker: its report is still there to be sent.</summary>
+    private bool ShowsThisFlight => _facts?.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false };
+
+    /// <summary>Nothing says whether the report went through: a Submit without its proof, or a restart since.</summary>
+    public bool ReportMayBeSent => Of(TrackerStep.Submit) is { State: State.Stopped, Made: true }
+        || (afterRestart && !ShowsThisFlight && Of(TrackerStep.Complete).State is not (State.Pressed or State.Done));
+
+    /// <summary>
+    /// wayPoint still presses the report's buttons by its own rules, or would at once on "Send it". After a restart that is
+    /// only so while every rule holds and the window names this flight.
+    /// </summary>
+    public bool MaySend(TrackerFacts now)
+    {
+        if (now is not { OnStand: true, CompleteAsk: true, Submits: true }) return false;
+        if (!known.Contains(TrackerStep.Complete) || !known.Contains(TrackerStep.Submit)) return false;
+        var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
+        if (!AwaitsSend)
+            return !OtherBooking(_facts?.Look) && !(submit.State == State.Stopped)
+                && (complete.Open || complete.State is State.Pressed or State.Done);
+        return complete.Open && submit.Open && Unfit(now) is null && NotYet(now) is null && ShowsThisFlight
+            && _facts!.Look is { Completes: true } look && look.Button(TrackerStep.Complete) == ControlState.Enabled;
+    }
+
+    /// <summary>"Send it". It presses nothing itself: the steps go on, each with its own guards and countdown.</summary>
+    public bool Send(TrackerFacts now)
+    {
+        if (!MaySend(now)) return false;
+        _sendPressed = true;
+        return true;
+    }
+
+    private string HeldWords(TrackerStep step) => $"{Needs}open wayPoint, or press {ButtonOf(step)} in {name} yourself.";
+
+    private static string ButtonOf(TrackerStep step) => step switch
+    {
+        TrackerStep.Refresh => "refresh", TrackerStep.Start => "Start Flight", TrackerStep.Complete => "Complete Flight",
+        TrackerStep.Forward => "the page's one button", _ => step.ToString(),
+    };
+
+    /// <summary>What a press is waiting for, told from the facts of now, and whether that ends without the pilot.</summary>
+    private (string? Line, bool ByItself) Waits(TrackerStep step, TrackerFacts f)
+    {
+        if (f.SimGone) return ("Waiting for MSFS to run.", true);
+        // Nothing has been looked at yet.
+        if (f is { Running: null, Look: null }) return (null, true);
+        if (f.Running == false || f.Look?.Reach == WindowReach.NotRunning) return ($"Waiting for {name} to run.", false);
+        if (f.Running is null || f.Look?.Reach == WindowReach.TrayOnly) return ($"Waiting for {name}'s window to open.", true);
+        if (step != TrackerStep.Start) return (null, true);
+        if (f.SimRunning == false) return ("Waiting for the sim to be unpaused.", false);
+        if (f.SimRunning is null) return ("Waiting for data from MSFS.", true);
+        return ReadyToStart(f) ? (null, true) : ("Waiting for the aircraft to stand at its departure airport.", false);
+    }
+
+    /// <summary>What the one press that is made waits for; null without one.</summary>
+    private string? PressedNote(TrackerStep[] steps) => steps.Where(s => Of(s).State == State.Pressed).Select(s => s switch
+    {
+        TrackerStep.Continue => $"wayPoint pressed Continue and waits for {name}'s main page.",
+        TrackerStep.Next => "wayPoint pressed Next and waits for the booking page.",
+        TrackerStep.Refresh => "wayPoint pressed refresh and waits for your booking to show.",
+        TrackerStep.Start => "wayPoint pressed start and waits for tracking.",
+        TrackerStep.Forward => "wayPoint pressed the one button of an extra page and waits for the next page.",
+        _ => $"wayPoint waits for {name} to finish the flight.",
+    }).FirstOrDefault();
+
+    /// <summary>Whether a look is due. False ends the turn with no process, log or window call.</summary>
+    public bool Wants(TrackerFacts facts, TimeSpan at)
+    {
+        // The words follow the facts also when no look is due.
+        _at = at;
+        _facts = facts with { Look = _facts?.Look, Running = _facts?.Running, ScreenSeen = _facts?.ScreenSeen ?? false };
+        // A start of before a restart: once the flight moved no turn comes that would mark it.
+        if (!facts.Unmoved) Recorded(TrackerStep.Start);
+        var busy = _steps.Any(s => s.State is State.Counting or State.Pressed);
+        if (!busy && !LeftToDo(facts))
+        {
+            // What is asked for later starts with the whole wait.
+            _waitSince = null;
+            return false;
+        }
+        var every = busy || (facts.OnStand && !AwaitsSend && Of(TrackerStep.Complete).State != State.Stopped) ? TrackerRules.LiveEvery : TrackerRules.QuietEvery;
+        if (_lastLook is { } last && at - last < every - TimeSpan.FromMilliseconds(500)) return false;
+        _lastLook = at;
+        return true;
+    }
+
+    private bool LeftToDo(TrackerFacts facts)
+    {
+        if (facts.OnStand)
+            // A Complete that is the pilot's is looked at too: the words follow the summary he opens.
+            return facts.CompleteAsk && (Of(TrackerStep.Complete).Open
+                || (Of(TrackerStep.Complete) is { State: State.Stopped, Made: false } && Of(TrackerStep.Submit).Open)
+                || (Of(TrackerStep.Complete).State == State.Done && Of(TrackerStep.Submit).Open && facts.Submits));
+        if (!facts.Unmoved || !facts.Booked || facts.Log.Tracked > 0) return false;
+        // Read while either ask is open, whatever became of the step: the pilot's own refresh shows the booking.
+        return (facts.RefreshAsk && Of(TrackerStep.Refresh).State != State.Done)
+            || (facts.StartAsk && Of(TrackerStep.Start).State != State.Done);
+    }
+
+    /// <summary>Takes one look and gives at most one press.</summary>
+    public (TrackerStep Step, TrackerLook Seen)? Step(TrackerFacts facts, TimeSpan at)
+    {
+        (_facts, _at, _why) = (facts, at, null);
+        if (facts.OnStand && !AwaitsSend) _standAt ??= at;
+        Booking(facts);
+        Recorded();
+        Results(facts, at);
+        if (facts.OnStand)
+        {
+            if (AwaitsSend) return null;
+            if (Of(TrackerStep.Complete).Open) return Complete(facts, at);
+            return Of(TrackerStep.Complete).State == State.Done && Of(TrackerStep.Submit).Open ? Submit(facts, at) : null;
+        }
+        if (!facts.Unmoved)
+        {
+            // What was still waited for in Prepare is over.
+            foreach (var step in Prepares)
+                if (Of(step).Open) Stop(step);
+            return null;
+        }
+        if (!facts.Booked) return null;
+        return Prepare(facts, at);
+    }
+
+    private void Booking(TrackerFacts facts)
+    {
+        if (facts is not { Booked: true, Look: { Reach: WindowReach.Open } look }) return;
+        if (FlightShown(look) && look.Line == FlightMatch.Same) BookingShows = true;
+    }
+
+    /// <summary>A press in the file that this run did not make: never again.</summary>
+    private void Recorded()
+    {
+        foreach (var step in Enum.GetValues<TrackerStep>()) Recorded(step);
+    }
+
+    private void Recorded(TrackerStep step)
+    {
+        // A step this run pressed and opened again is its own.
+        if (!Of(step).Open || Of(step).Made || !pressed(step)) return;
+        Of(step).Made = true;
+        Stop(step, ClosedSince);
+    }
+
+    private void Stop(TrackerStep step, string? why)
+    {
+        var s = Of(step);
+        if (s.State is State.Done or State.Stopped) return;
+        (s.State, s.Why) = (State.Stopped, why);
+        _why = why ?? _why;
+    }
+
+    /// <summary>Nothing can be pressed now: it is waited out, however long, and what was counting starts again in full.</summary>
+    private void Wait(string why, TimeSpan at, IEnumerable<TrackerStep> steps)
+    {
+        _waitSince ??= at;
+        // What ended a step in this turn is the better reason.
+        _why ??= why;
+        Again(steps);
+    }
+
+    private void Finish(TrackerStep step) => (Of(step).State, Of(step).Why) = (State.Done, null);
+
+    /// <summary>What the presses came to.</summary>
+    private void Results(TrackerFacts facts, TimeSpan at)
+    {
+        var look0 = facts.Look is { Reach: WindowReach.Open } open ? open : null;
+        var cont = Of(TrackerStep.Continue);
+        if (cont.State == State.Pressed)
+        {
+            if (look0 is { Page: not (TrackerPage.Notice or TrackerPage.None) }) Finish(TrackerStep.Continue);
+            else if (at - cont.PressedAt >= TrackerRules.WindowWait) Stop(TrackerStep.Continue, "the notice stayed after Continue");
+        }
+
+        var refresh = Of(TrackerStep.Refresh);
+        if (refresh.State != State.Done && (BookingShows || facts.Log.Tracked > 0)) Finish(TrackerStep.Refresh);
+        else if (refresh.State == State.Pressed && look0?.Line != FlightMatch.Differs
+            && at - refresh.PressedAt >= TrackerRules.FlightViewWait)
+            Stop(TrackerStep.Refresh, "no booking opened after refresh");
+
+        var next = Of(TrackerStep.Next);
+        if (next.State is State.Waiting or State.Held or State.Counting or State.Pressed)
+        {
+            if (look0 is { Page: TrackerPage.Start } || facts.Log.Tracked > 0) Finish(TrackerStep.Next);
+            else if (next.State == State.Pressed && at - next.PressedAt >= TrackerRules.BookingWait)
+                Stop(TrackerStep.Next, "no booking page after Next");
+        }
+
+        var forward = Of(TrackerStep.Forward);
+        if (forward is { State: State.Pressed, Out: false })
+        {
+            // The page went on: another extra page may follow, each pressed after its own countdown.
+            if (look0 is { } now && now.Shape != _forwardShape)
+            {
+                if (_forwards < MaxForwards) (forward.State, forward.Why) = (State.Waiting, null);
+                else Finish(TrackerStep.Forward);
+            }
+            else if (at - forward.PressedAt >= TrackerRules.WindowWait) Stop(TrackerStep.Forward, "the page stayed after its one button");
+        }
+
+        var start = Of(TrackerStep.Start);
+        if (start.State == State.Pressed)
+        {
+            if (facts.Log.Tracked > _atPress!.Tracked) Finish(TrackerStep.Start);
+            else if (facts.Log.StartsFailed > _atPress.StartsFailed) Stop(TrackerStep.Start, $"{name} could not start the flight");
+            else if (at - start.PressedAt >= TrackerRules.TrackingWait) Stop(TrackerStep.Start, "no tracking after Start Flight");
+        }
+        else if (start.State != State.Done && facts.Log.Tracked > 0) Finish(TrackerStep.Start);
+
+        var complete = Of(TrackerStep.Complete);
+        if (complete.State == State.Pressed)
+        {
+            if (facts.Look is { } look && look.Window == _window && look.ReportOpen) Finish(TrackerStep.Complete);
+            else if (at - complete.PressedAt >= TrackerRules.SummaryWait)
+                Stop(TrackerStep.Complete, "no summary after Complete Flight");
+        }
+
+        var submit = Of(TrackerStep.Submit);
+        if (submit.State == State.Pressed)
+        {
+            // The look must have begun after the line was applied.
+            if (facts.Look is { } look && look.Window == _window && facts.LogAtLook?.Sent > _atPress!.Sent
+                && NothingLeft(look))
+            {
+                Finish(TrackerStep.Submit);
+                (ProvenLog, _holds) = (facts.Log, false);
+            }
+            else if (at - submit.PressedAt >= TrackerRules.SendWait) Stop(TrackerStep.Submit, ReportUnproven);
+        }
+    }
+
+    private string? Unreached(WindowReach reach) => reach switch
+    {
+        WindowReach.Open => null,
+        WindowReach.TrayOnly or WindowReach.NotRunning => "no open window",
+        WindowReach.Elevated => $"{name} runs as administrator",
+        WindowReach.OtherPlace => $"{name} runs from another folder",
+        WindowReach.NoPath => $"where {name} is installed can't be told",
+        WindowReach.SeveralPrograms => $"more than one {name} is open",
+        _ => "the window can't be read",
+    };
+
+    private static string Unknown(TrackerStep step) => $"button not known: {step.ToString().ToLowerInvariant()}";
+
+    private (TrackerStep, TrackerLook)? Press(TrackerStep step, TrackerLook look, TrackerFacts facts, TimeSpan at)
+    {
+        var s = Of(step);
+        (s.State, s.PressedAt, s.Out, s.Made) = (State.Pressed, at, true, true);
+        (_window, _atPress) = (look.Window, facts.Log);
+        if (step == TrackerStep.Submit) _holds = true;
+        if (step == TrackerStep.Forward)
+        {
+            (_forwardShape, _forwards) = (look.Shape, _forwards + 1);
+            if (look.Shape is { } pressedOn) _forwardShapes.Add(pressedOn);
+        }
+        return (step, look);
+    }
+
+    private static bool Asked(TrackerStep step, TrackerFacts f) => step switch
+    {
+        TrackerStep.Continue or TrackerStep.Forward => f.RefreshAsk || f.StartAsk,
+        TrackerStep.Refresh => f.RefreshAsk,
+        TrackerStep.Next or TrackerStep.Start => f.StartAsk,
+        _ => false,
+    };
+
+    private void StopAll(IEnumerable<TrackerStep> steps, string? why)
+    {
+        foreach (var step in steps.ToList()) Stop(step, why);
+    }
+
+    /// <summary>The tracker's window is judged page by page: only the step whose page shows may act, one press per look.</summary>
+    private (TrackerStep, TrackerLook)? Prepare(TrackerFacts facts, TimeSpan at)
+    {
+        var look = facts.Look;
+        if (OtherBooking(look))
+        {
+            // A booking that is not this flight's: nothing more is pressed, a press that is out included.
+            StopAll(Prepares.Where(step => Of(step) is { State: not (State.Done or State.Stopped) }), Differs);
+            return null;
+        }
+        // This flight shows again: a step that only another flight's booking stopped, with no press made, goes on with
+        // its whole countdown. A press that was made, or may have been, never comes again.
+        if (ThisFlightShows(look))
+            foreach (var step in Prepares)
+                if (Of(step) is { State: State.Stopped, Why: Differs, Made: false, Out: false } again) (again.State, again.Why) = (State.Waiting, null);
+        // A countdown whose ask closed meanwhile: the pilot got there first.
+        foreach (var step in Prepares)
+            if (Of(step).State == State.Counting && !Asked(step, facts)) Stop(step, null);
+        var open = Prepares.Where(step => Of(step).Open && Asked(step, facts)).ToList();
+        // An extra page is passed only on the way to a start still to come: once a start may be made, nothing on the way
+        // to it is pressed again; and never for itself alone.
+        if (Of(TrackerStep.Start) is not { Open: true, Made: false, Out: false })
+        {
+            Again(TrackerStep.Forward);
+            open.Remove(TrackerStep.Forward);
+        }
+        if (open.All(step => step == TrackerStep.Forward))
+        {
+            Again(TrackerStep.Forward);
+            open.Clear();
+        }
+        foreach (var step in open.Where(step => step != TrackerStep.Forward && !known.Contains(step)).ToList())
+        {
+            Stop(step, Unknown(step));
+            open.Remove(step);
+        }
+        // A press that is out is waited for: its own result decides, and no other step acts meanwhile.
+        if (open.Count == 0 || Prepares.Any(step => Of(step).State == State.Pressed)) _waitSince = null;
+        else if (Gate(facts, at, open) is { } seen)
+        {
+            var page = seen.Step;
+            foreach (var step in open)
+                if (Of(step).State == State.Counting && step != page) Again(step);
+            if (page is { } acts && open.Contains(acts)) return Act(acts, seen, facts, at);
+            Wait(page is { } its && Over(its) ? StepOver : page is not null || seen.Page == TrackerPage.Flights ? NotTold : NotAsKnown, at, open);
+        }
+        return null;
+    }
+
+    /// <summary>The conditions that hold for every step; the look when they do, else null.</summary>
+    private TrackerLook? Gate(TrackerFacts facts, TimeSpan at, List<TrackerStep> open)
+    {
+        // A sim that is not there, or a tracker not running, is waited for: it may be started yet.
+        if (facts.SimGone || facts.Running == false || facts.Look is not { } look || look.Reach == WindowReach.NotRunning)
+        {
+            _waitSince = null;
+            Again(open);
+            return null;
+        }
+        if (Unreached(facts.Running is null ? WindowReach.CantRead : look.Reach) is { } why) Wait(why, at, open);
+        else if (look.Question) Wait(Asks, at, open);
+        else return look;
+        return null;
+    }
+
+    /// <summary>What a countdown needs can't be told just now, on an aircraft that has not moved: it starts again in full.</summary>
+    private void Again(TrackerStep step)
+    {
+        var s = Of(step);
+        // Held too: what it waits for now is another thing than the screen.
+        if (s.State is State.Counting or State.Held) s.State = State.Waiting;
+    }
+
+    private void Again(IEnumerable<TrackerStep> steps)
+    {
+        foreach (var step in steps) Again(step);
+    }
+
+    /// <summary>One step's own guards, then its countdown.</summary>
+    private (TrackerStep, TrackerLook)? Act(TrackerStep step, TrackerLook look, TrackerFacts facts, TimeSpan at)
+    {
+        var s = Of(step);
+        var control = look.Button(step);
+        var wait = s.State == State.Counting && look.Window != _window ? Changed
+            : step == TrackerStep.Forward && !known.Contains(step) ? Unknown(step)
+            // A page that is the same as the one pressed did not go on: it is not pressed twice.
+            : step == TrackerStep.Forward && (look.Shape is null || _forwardShapes.Contains(look.Shape)) ? NotAsKnown
+            // Another page than the one its countdown began on: the countdown starts again in full.
+            : step == TrackerStep.Forward && s.State == State.Counting && look.Shape != _forwardCounted ? Changed
+            : step != TrackerStep.Start && control == ControlState.Disabled ? Disabled
+            : step == TrackerStep.Next && look.Line != FlightMatch.Same ? NotTold
+            : step == TrackerStep.Start && !(look.Booking == FlightMatch.Same && BookingShows) ? NotTold : null;
+        if (wait is null && step == TrackerStep.Start)
+        {
+            // The sim's conditions are waited for until the flight moves. Read not to hold, they end a countdown.
+            if (!ReadyToStart(facts))
+            {
+                _waitSince = null;
+                if (s.State == State.Counting && (facts.OnGround == false || facts.StoodStill == false || facts.AtOrigin == false)) Stop(step, CantTellSim);
+                else Again(step);
+                return null;
+            }
+            if (control == ControlState.Disabled) wait = NoSim;
+        }
+        if (wait is not null)
+        {
+            Wait(wait, at, [step]);
+            return null;
+        }
+        // The wait runs on until a press: a page that comes and goes may be counted on for ever.
+        return Count(step, look, facts, at);
+    }
+
+    private static bool ReadyToStart(TrackerFacts f) =>
+        f is { SimRunning: true, SimGone: false, OnGround: true, StoodStill: true, AtOrigin: true };
+
+    /// <summary>Why the sim and the aircraft don't allow a press on stand, whatever time passes; null when they do.</summary>
+    private static string? Unfit(TrackerFacts f)
+    {
+        if (f.SimGone || f.SimRunning is null || f is not { OnGround: true, StoodStill: true, EnginesOff: true }) return CantTellSim;
+        if (f.AtDestination == false) return "not at the destination";
+        return f.AtDestination is null ? CantTellSim : null;
+    }
+
+    /// <summary>What may only not be met yet.</summary>
+    private static string? NotYet(TrackerFacts f) =>
+        f.SimRunning == false ? CantTellSim
+        : f.BrakeSet != true ? NoBrake
+        : f.Log is not { Readable: true, Completed: true } ? NotCompleted : null;
+
+    private (TrackerStep, TrackerLook)? Complete(TrackerFacts facts, TimeSpan at)
+    {
+        var s = Of(TrackerStep.Complete);
+        if (!facts.CompleteAsk)
+        {
+            // Closed under a countdown: the pilot got there first.
+            if (s.State != State.Waiting) Stop(TrackerStep.Complete, null);
+            return null;
+        }
+        if (!known.Contains(TrackerStep.Complete))
+        {
+            Stop(TrackerStep.Complete, Unknown(TrackerStep.Complete));
+            return null;
+        }
+        if (Unfit(facts) is { } unfit)
+        {
+            Stop(TrackerStep.Complete, unfit);
+            return null;
+        }
+        if (facts.Look is not { } look) return null;
+        var control = look.Button(TrackerStep.Complete);
+        // Another flight's line: Complete Flight would end that flight, so it is never pressed.
+        var shape = Unreached(look.Reach) ?? (look.Line == FlightMatch.Differs ? Differs
+            // What was matched before the restart is not known any more: the window has to name this flight again.
+            : afterRestart && look.Line != FlightMatch.Same ? NotTold
+            // A button that is only disabled leaves the page known.
+            : look.Completes && (s.State != State.Counting || look.Window == _window) ? null : NotAsKnown);
+        var wait = shape ?? NotYet(facts) ?? (control == ControlState.Disabled ? Disabled : null);
+        if (wait is not null)
+        {
+            if (s.State == State.Counting || at - _standAt >= TrackerRules.StandWait) Stop(TrackerStep.Complete, wait);
+            else s.State = State.Waiting;
+            return null;
+        }
+        return Count(TrackerStep.Complete, look, facts, at);
+    }
+
+    private (TrackerStep, TrackerLook)? Submit(TrackerFacts facts, TimeSpan at)
+    {
+        var s = Of(TrackerStep.Submit);
+        if (!facts.CompleteAsk || !facts.Submits)
+        {
+            // Switched off under a countdown: it is over, and the pilot sends the report.
+            if (s.State != State.Waiting) Stop(TrackerStep.Submit, null);
+            return null;
+        }
+        if (!known.Contains(TrackerStep.Submit))
+        {
+            Stop(TrackerStep.Submit, Unknown(TrackerStep.Submit));
+            return null;
+        }
+        if (facts.Look is not { } look) return null;
+        var why = Unfit(facts) ?? NotYet(facts) ?? Unreached(look.Reach)
+            ?? (look.Line == FlightMatch.Differs ? Differs : null)
+            // Only emptiness is read; a comment half written must not be sent.
+            ?? (look.Comment ? Comment : null)
+            ?? (look.ReportReady && look.Window == _window ? null : NotAsKnown);
+        if (why is not null)
+        {
+            Stop(TrackerStep.Submit, why);
+            return null;
+        }
+        return Count(TrackerStep.Submit, look, facts, at);
+    }
+
+    private (TrackerStep, TrackerLook)? Count(TrackerStep step, TrackerLook look, TrackerFacts facts, TimeSpan at)
+    {
+        var s = Of(step);
+        if (!facts.ScreenSeen)
+        {
+            // Nobody could stop it.
+            s.State = State.Held;
+            return null;
+        }
+        if (s.State != State.Counting)
+        {
+            (s.State, s.Round) = (State.Counting, ++_round);
+            (_counted, _countedAt, _window) = (TimeSpan.Zero, at, look.Window);
+            if (step == TrackerStep.Forward) _forwardCounted = look.Shape;
+            return null;
+        }
+        var passed = at - _countedAt;
+        _counted += passed < TrackerRules.MaxStep ? passed : TrackerRules.MaxStep;
+        _countedAt = at;
+        return _counted < TrackerRules.Countdown ? null : Press(step, look, facts, at);
+    }
+
+    /// <summary>
+    /// A press that is out is judged again on the facts of now, as it can't be undone. A guard that fails ends the step.
+    /// </summary>
+    public bool StillFits(TrackerStep step, TrackerFacts facts)
+    {
+        if (!Awaiting(step)) return false;
+        var (fits, why) = step switch
+        {
+            TrackerStep.Continue or TrackerStep.Forward => (facts is { Unmoved: true, SimGone: false, Log.Tracked: 0 } && (facts.RefreshAsk || facts.StartAsk),
+                facts.SimGone ? CantTellSim : null),
+            TrackerStep.Next => (facts is { StartAsk: true, Unmoved: true, Booked: true } && facts.Log.Tracked == _atPress!.Tracked, null),
+            TrackerStep.Refresh => (facts is { RefreshAsk: true, Unmoved: true, SimGone: false, Log.Tracked: 0 },
+                facts is { RefreshAsk: true, SimGone: true } ? CantTellSim : null),
+            TrackerStep.Start => (facts is { StartAsk: true, Unmoved: true, Booked: true } && facts.Log.Tracked == _atPress!.Tracked
+                    && ReadyToStart(facts),
+                facts is { StartAsk: true, Unmoved: true } && !ReadyToStart(facts) ? CantTellSim : null),
+            TrackerStep.Complete or TrackerStep.Submit => OnStandStillFits(step, facts),
+            _ => throw new ArgumentOutOfRangeException(nameof(step)),
+        };
+        if (!fits) TakeBack(step, why, Back.ByGuard);
+        return fits;
+    }
+
+    private static (bool, string?) OnStandStillFits(TrackerStep step, TrackerFacts facts)
+    {
+        if (!facts.CompleteAsk || (step == TrackerStep.Submit && !facts.Submits)) return (false, null);
+        var why = Unfit(facts) ?? NotYet(facts);
+        return (facts.OnStand && why is null, why);
+    }
+
+    private void TakeBack(TrackerStep step, string? why, Back by)
+    {
+        Of(step).Back = by;
+        Stop(step, why);
+    }
+
+    public void Answered(TrackerStep step, PressAnswer answer, TimeSpan at)
+    {
+        var s = Of(step);
+        if (!s.Out) return;
+        (s.Out, s.PressedAt) = (false, at);
+        if (answer.Result == PressResult.NotPressed)
+        {
+            s.Made = false;
+            // A step already stopped keeps the words of what stopped it.
+            Stop(step, answer.Why is "may" or "given up" ? TakenBack : Changed);
+            if (step == TrackerStep.Submit) _holds = false;
+            return;
+        }
+        s.Known = answer.Result == PressResult.Pressed;
+        // It was pressed after all. What a guard stopped goes on to what the press comes to; the pilot's stop stays.
+        if (s.Back == Back.ByGuard) (s.State, s.Why) = (State.Pressed, null);
+        else if (s.Back == Back.ByPilot)
+            s.Why = step == TrackerStep.Submit ? ReportUnproven : "pressed as the pilot took over";
+    }
+
+    /// <summary>The press could not be written down, so it is not made.</summary>
+    public void NotRecorded(TrackerStep step)
+    {
+        (Of(step).Out, Of(step).Made) = (false, false);
+        Stop(step, NotSaved);
+        if (step == TrackerStep.Submit) _holds = false;
+    }
+
+    /// <summary>The tracker's tick was taken away: a countdown, or a press not made yet, is the pilot's, as after "Leave it to me".</summary>
+    public void GiveUp()
+    {
+        foreach (var step in Enum.GetValues<TrackerStep>())
+            if (Of(step).State == State.Counting || Awaiting(step)) Leave(Of(step).Round);
+    }
+
+    /// <summary>"Leave it to me" for the countdown the page showed, also while its press has not been made.</summary>
+    public bool Leave(int round)
+    {
+        foreach (var step in Enum.GetValues<TrackerStep>())
+        {
+            var s = Of(step);
+            // Open: the countdown may have been cut in the same moment, and would start again.
+            if (round == 0 || s.Round != round || !(s.Open || Awaiting(step))) continue;
+            // A Submit that is out keeps its hold until the answer says it was not made.
+            TakeBack(step, Left, s.Out ? Back.ByPilot : Back.No);
+            // Before the flight moves it is the whole flight that is left.
+            if (Prepares.Contains(step)) StopAll(Prepares.Where(other => Of(other).Open), Left);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>That step's ask was answered by the pilot.</summary>
+    public void Stop(TrackerStep step)
+    {
+        Stop(step, null);
+        // The ask is answered: nothing more is said on it.
+        (Of(step).Why, Of(step).Back) = (null, Back.No);
+        if (step == TrackerStep.Submit) _holds = false;
+    }
+
+    /// <summary>
+    /// An interrupted flight or the sim gone: the countdown is over, made or not. Other steps go on. For a flight that has
+    /// not moved a countdown starts again in full instead, and a press that is out is judged by <see cref="StillFits"/>.
+    /// </summary>
+    public void StopCountdown(bool unflown = false)
+    {
+        if (unflown)
+        {
+            Again(Prepares);
+            return;
+        }
+        foreach (var step in Enum.GetValues<TrackerStep>())
+            if (Of(step).State == State.Counting) Stop(step, CantTellSim);
+            else if (Awaiting(step)) TakeBack(step, CantTellSim, Back.ByGuard);
+    }
+}

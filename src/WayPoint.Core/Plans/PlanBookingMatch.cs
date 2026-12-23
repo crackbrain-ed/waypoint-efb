@@ -7,7 +7,7 @@ namespace WayPoint.Core.Plans;
 /// <param name="CantCompare">One side is missing: it is not said to differ.</param>
 public sealed record MatchDifference(string Field, string Booked, string Planned, bool CantCompare = false);
 
-/// <summary>The plan vAMSYS dispatched against the booking: callsign, airports and aircraft. "Route" means the airport pair: a booking carries no route string to compare.</summary>
+/// <summary>The plan the airline dispatched against the booking: callsign, airports and aircraft. "Route" means the airport pair: a booking carries no route string to compare.</summary>
 public static class PlanBookingMatch
 {
     public static IReadOnlyList<MatchDifference> Judge(PlanSummary plan, StartInfo start, FlightPick pick)

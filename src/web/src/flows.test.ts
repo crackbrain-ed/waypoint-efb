@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { FlowLine, SetupView } from './state.ts';
-import { act, close, render, window, type Page } from './testing/dom.ts';
-import { link, openFlows } from './testing/flows.ts';
+import { act, close, render, type Page } from './testing/dom.ts';
+import { field, input, link, openAccount, openFlows, openPlugin, rowOf, type } from './testing/flows.ts';
+import { catalogue } from './testing/plugins.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -36,6 +37,113 @@ test('a step\'s switch posts the press that step stands for', async () => {
   page.unmount();
 });
 
+test('every line that has a switch posts to its own plugin, whichever flow it stands in', async () => {
+  const own: Record<string, [string, string?]> = {
+    vatsim: ['vatsim/window'], simbrief: ['simbrief/make'], pegasus: ['pegasus'], report: ['pegasus/submit'],
+    activeSky: ['starting/tool', 'activeSky'], msfs2024: ['starting/tool', 'msfs2024'], vpilot: ['starting/tool', 'vpilot'],
+  };
+  const flows = [['SimBrief', 'simbriefVatsim'], ['vAMSYS', 'vamsysVatsim']] as const;
+  const seen = new Set<string>();
+  for (const [name, scenario] of flows) {
+    const view: SetupView = { ...loadSetup('connections'), vatsim: 'saved', simbrief: 'saved', fileForMe: true, makePlan: true, simBriefInBrowser: false };
+    // The report's switch can be pressed only while wayPoint handles the tracker.
+    for (const line of view.flows![scenario]) if (line.id === 'report') line.control = { ...line.control!, enabled: true };
+    const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
+    await openFlows(page, name);
+    for (const line of view.flows![scenario]) {
+      const [button] = page.all<HTMLButtonElement>(`.wp-switch[aria-label="${line.name}"]`);
+      if (!button || button.disabled) continue;
+      const on = button.getAttribute('aria-checked') !== 'true';
+      page.click(button);
+      await tick();
+      const [step, id] = own[line.id] ?? ['apps/app', line.id];
+      assert.deepEqual(page.setupPosts.at(-1), [step, id ? { id, [step === 'starting/tool' ? 'start' : 'on']: on } : { on }], `${scenario} ${line.id}`);
+      seen.add(line.id);
+    }
+    page.unmount();
+  }
+  for (const id of Object.keys(own)) assert.ok(seen.has(id), `${id} was never pressed`);
+});
+
+test('a line whose plugin is not in use has no switch, whatever is saved', async () => {
+  const view: SetupView = { ...loadSetup('connections'), vatsim: 'saved', simbrief: 'saved', fileForMe: true, makePlan: true, simBriefInBrowser: false };
+  const names: string[] = [];
+  for (const line of view.flows!.simbriefVatsim) if (['vatsim', 'simbrief', 'vpilot'].includes(line.id)) {
+    Object.assign(line, { control: null, state: 'missing', does: 'Its plugin is missing' });
+    names.push(line.name);
+  }
+  const page = render(load('start-empty'), { setup: view });
+  await openFlows(page, 'SimBrief');
+  assert.equal(names.length, 3);
+  for (const name of names) assert.equal(page.all(`.wp-switch[aria-label="${name}"]`).length, 0, name);
+  page.unmount();
+});
+
+test('the line of a failed plugin says what the Plugins section says of it', async () => {
+  const reason = 'vPilot stopped answering. It is off until wayPoint restarts.';
+  const view = loadSetup('connections');
+  const said = catalogue();
+  Object.assign(said.plugins.find((p) => p.id === 'vpilot')!, { state: 'failed', reason });
+  const page = render(load('start-empty'), { setup: view, plugins: async () => said });
+  await openPlugin(page, 'vPilot');
+  assert.ok(rowOf(page, 'vPilot').textContent!.includes(reason));
+  page.unmount();
+  const line = view.flows!.vamsysVatsim.find((l) => l.id === 'vpilot')!;
+  for (const trouble of [undefined, reason]) {
+    Object.assign(line, { trouble });
+    const flows = render(load('start-empty'), { setup: view });
+    await openFlows(flows, 'vAMSYS');
+    assert.deepEqual(flows.all('.wp-flow-step__left').map((e) => e.textContent), trouble ? [reason] : []);
+    assert.ok(flows.app.textContent!.includes(line.does));
+    flows.unmount();
+  }
+});
+
+test('the opened line of a plugin that is out has no switch of the plugin, only the ticks of the program itself', async () => {
+  for (const out of [true, false]) {
+    const view: SetupView = { ...loadSetup('connections'), airline: 'saved', bookForMe: true };
+    view.closing = { ...view.closing, on: true, tools: [{ id: 'vpilot', close: true }] };
+    for (const line of view.flows!.vamsysVatsim) if (['vamsys', 'vpilot'].includes(line.id)) Object.assign(line, { control: null, state: 'missing', ...(out && { pluginOut: true }) });
+    const page = render(load('start-empty'), { setup: view });
+    await openFlows(page, 'vAMSYS');
+    assert.equal(page.all('#change-vamsys').length, out ? 0 : 1);
+    if (!out) {
+      page.click(page.find('#change-vamsys'));
+      assert.equal(page.all('#line-vamsys [role="switch"]').length, 1);
+    }
+    page.click(page.button('Change vPilot'));
+    assert.equal(page.all('#line-vpilot [role="switch"]').length, out ? 0 : 1);
+    assert.equal(page.text('#line-vpilot').includes('Connect vPilot for me'), !out);
+    assert.ok(page.text('#line-vpilot').includes('Close after the flight'));
+    page.unmount();
+  }
+  // With nothing to start or close there is nothing to open.
+  const bare: SetupView = { ...loadSetup('connections') };
+  bare.starting = { ...bare.starting, on: false };
+  bare.closing = { ...bare.closing, on: false };
+  Object.assign(bare.flows!.vamsysVatsim.find((l) => l.id === 'vpilot')!, { control: null, pluginOut: true });
+  const page = render(load('start-empty'), { setup: bare });
+  await openFlows(page, 'vAMSYS');
+  assert.equal(page.all('#change-vpilot').length, 0);
+  page.unmount();
+});
+
+test('a line whose plugin is out has no Locate, and one that is only not found keeps it', async () => {
+  for (const out of [true, false]) {
+    const view = loadSetup('connections');
+    const lines = view.flows!.vamsysVatsim.filter((l) => ['gsx', 'vpilot', 'activeSky'].includes(l.id));
+    assert.equal(lines.length, 3);
+    for (const line of lines) Object.assign(line, { control: null, state: 'missing', ...(out && { pluginOut: true }) });
+    const page = render(load('start-empty'), { setup: view });
+    await openFlows(page, 'vAMSYS');
+    for (const { name } of lines) {
+      assert.ok(steps(page).includes(name), name);
+      assert.equal(page.all(`[aria-label="Locate ${name}"]`).length, out ? 0 : 1, `${name}, out: ${out}`);
+    }
+    page.unmount();
+  }
+});
+
 test('the flight report is off limits while Pegasus is left to the pilot', async () => {
   const view: SetupView = loadSetup('connections');
   view.flows!.vamsysVatsim.find((l) => l.id === 'report')!.control!.enabled = false;
@@ -54,13 +162,9 @@ test('with a flight open the bar leads back to it', async () => {
   page.unmount();
 });
 
-function type(page: Page, selector: string, value: string) {
-  const input = page.find<HTMLInputElement>(selector);
-  act(() => {
-    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(input, value);
-    input.dispatchEvent(new window.Event('input', { bubbles: true }));
-  });
-}
+const KEY = 'Flightradar24 API token', CEILING = 'Monthly credit ceiling';
+const under = (kind: string) => (page: Page, label: string) => field(page, label).querySelector(`.wp-field__${kind}`)!.textContent!;
+const help = under('help'), wrong = under('error');
 
 const account = (over: Partial<NonNullable<SetupView['realWorld']>> = {}): NonNullable<SetupView['realWorld']> => ({
   hasKey: false, last4: null, ceiling: 2000, monthUsed: null, left: null, fr24Last30Days: null, usageReadAt: null, source: 'adsblol', ...over,
@@ -68,11 +172,7 @@ const account = (over: Partial<NonNullable<SetupView['realWorld']>> = {}): NonNu
 
 const withAccount = (real?: NonNullable<SetupView['realWorld']>): SetupView => ({ ...loadSetup('connections'), realWorld: real });
 
-async function openFr24(page: Page) {
-  await openFlows(page, 'Free flight');
-  page.click(page.button('Flightradar24 account'));
-  await tick();
-}
+const openFr24 = (page: Page) => openAccount(page, 'Flightradar24');
 
 test('the Flightradar24 line is the last of every flow and reads Not added while there is no key', async () => {
   const view = loadSetup('connections');
@@ -84,15 +184,17 @@ test('the Flightradar24 line is the last of every flow and reads Not added while
   page.unmount();
 });
 
-test('with a key the line reads the last four and the sheet shows the credits left and the 30-day count', async () => {
+test('with a key the line reads the last four and the row shows the credits left and the 30-day count', async () => {
   const view = withAccount(account({ hasKey: true, last4: 'WXYZ', monthUsed: 60, left: 1940, fr24Last30Days: 60 }));
   view.flows!.justFly.find((l) => l.id === 'fr24')!.state = 'account';
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
-  await openFr24(page);
+  await openFlows(page, 'Free flight');
   assert.equal(page.all('.wp-flow-step__state').at(-1)!.textContent, 'Key …WXYZ');
-  assert.match(page.text('#fr24-left'), /Credits left this month: 1,940 of your 2,000/);
-  assert.match(page.text('#fr24-last30'), /Flightradar24 counts 60 credits used in the last 30 days/);
-  assert.equal(page.all('#fr24-in').length, 0, 'no field to type a token while one is saved');
+  await openAccount(page, 'Flightradar24');
+  assert.match(help(page, CEILING), /Credits left this month: 1,940 of your 2,000/);
+  assert.match(page.text('.wp-flow-step__panel'), /Flightradar24 counts 60 credits used in the last 30 days/);
+  assert.equal(input(page, KEY).value, '');
+  assert.match(help(page, KEY), /^Saved, ends in WXYZ\. Without a key/);
   page.unmount();
 });
 
@@ -100,21 +202,21 @@ test('an unread usage count says so', async () => {
   const view = withAccount(account({ hasKey: true, last4: 'WXYZ' }));
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
-  assert.match(page.text('#fr24-last30'), /Credits used in the last 30 days: not read from Flightradar24$/);
+  assert.match(page.text('.wp-flow-step__panel'), /Credits used in the last 30 days: not read from Flightradar24$/);
   page.unmount();
 });
 
-test('the sheet reads the usage when it opens, and adding a key posts the token once and clears the field', async () => {
+test('the press on the line reads the usage once, and adding a key posts the token once and clears the field', async () => {
   const view = withAccount(account());
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
   assert.deepEqual(page.setupPosts.map((p) => p[0]), ['fr24/usage']);
-  assert.equal(page.find<HTMLInputElement>('#fr24-in').type, 'password');
-  type(page, '#fr24-in', 'tok-abcdefghijklmnop-WXYZ');
-  page.click(page.button('Add key'));
+  assert.equal(input(page, KEY).type, 'password');
+  type(input(page, KEY), 'tok-abcdefghijklmnop-WXYZ');
+  page.click(page.button(`Save: ${KEY}`));
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['fr24', { token: 'tok-abcdefghijklmnop-WXYZ' }]);
-  assert.equal(page.find<HTMLInputElement>('#fr24-in').value, '');
+  assert.equal(input(page, KEY).value, '');
   page.unmount();
 });
 
@@ -128,11 +230,11 @@ test('a refused key shows the core\'s sentence and the field is clear', async ()
     },
   });
   await openFr24(page);
-  type(page, '#fr24-in', 'tok-abcdefghijklmnop-BAD1');
-  page.click(page.button('Add key'));
+  type(input(page, KEY), 'tok-abcdefghijklmnop-BAD1');
+  page.click(page.button(`Save: ${KEY}`));
   await tick();
-  assert.match(page.text('.wp-banner'), /did not accept this token\. Nothing was saved\./);
-  assert.equal(page.find<HTMLInputElement>('#fr24-in').value, '');
+  assert.match(wrong(page, KEY), /did not accept this token\. Nothing was saved\./);
+  assert.equal(input(page, KEY).value, '');
   page.unmount();
 });
 
@@ -140,7 +242,7 @@ test('Remove key posts the removal', async () => {
   const view = withAccount(account({ hasKey: true, last4: 'WXYZ' }));
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
-  page.click(page.button('Remove the Flightradar24 key'));
+  page.click(page.button(`Remove: ${KEY}`));
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['fr24/remove']);
   page.unmount();
@@ -150,16 +252,16 @@ test('the ceiling is saved as a whole number, and one outside the range is not e
   const view = withAccount(account());
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
-  type(page, '#fr24-ceiling-in', '2.5');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  type(input(page, CEILING), '2.5');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
-  assert.match(page.text('#fr24-ceiling-bad'), /Choose a whole number of credits from 0 to 100,000\./);
-  type(page, '#fr24-ceiling-in', '100001');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  assert.match(wrong(page, CEILING), /Choose a whole number of credits from 0 to 100,000\./);
+  type(input(page, CEILING), '100001');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
   assert.ok(!page.setupPosts.some((p) => p[0] === 'fr24-ceiling'));
-  type(page, '#fr24-ceiling-in', '500');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  type(input(page, CEILING), '500');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['fr24-ceiling', { ceiling: 500 }]);
   page.unmount();
@@ -175,10 +277,10 @@ test('a refusal of the ceiling by the core is shown as it says it', async () => 
     },
   });
   await openFr24(page);
-  type(page, '#fr24-ceiling-in', '500');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  type(input(page, CEILING), '500');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
-  assert.match(page.text('.wp-banner'), /setup has changed/);
+  assert.match(wrong(page, CEILING), /setup has changed/);
   page.unmount();
 });
 
@@ -193,7 +295,7 @@ const nameOf = (row: Element) => row.querySelector('.wp-flow-step__name')!.textC
 const spoken = (el: Element) => el.getAttribute('aria-label') ?? el.textContent!;
 
 test('every control of a line is inside its row and its spoken name holds the line\'s name; a row has one control place', async () => {
-  // Every kind of line: switches, accounts, a swap, a missing program with a switch, and vPilot missing with its Connect.
+  // Every kind of line: switches, accounts, a swap, a missing program with a switch, and vPilot missing with what connects it.
   const view = withLines((l) => {
     if (l.id === 'volanta') l.control = { kind: 'swap', on: true, enabled: true };
     if (l.id === 'activeSky' || l.id === 'vpilot' || l.id === 'gsx') l.state = 'missing';
@@ -219,7 +321,7 @@ test('every control of a line is inside its row and its spoken name holds the li
     }
   }
   const row = (name: string) => rows(page).find((r) => nameOf(r) === name)!;
-  assert.deepEqual([...row('vPilot').querySelectorAll('.wp-flow-step__head .wp-button')].map(spoken), ['Locate vPilot', 'vPilot connect']);
+  assert.deepEqual([...row('vPilot').querySelectorAll('.wp-flow-step__head .wp-button')].map(spoken), ['Locate vPilot', 'Change vPilot']);
   assert.equal(spoken(row('Active Sky').querySelector('.wp-flow-step__head .wp-button')!), 'Locate Active Sky');
   assert.equal(spoken(row('GSX').querySelector('.wp-flow-step__control .wp-button')!), 'Locate GSX');
   assert.equal(spoken(row('Volanta').querySelector('.wp-flow-step__control .wp-button')!), 'Swap Volanta');

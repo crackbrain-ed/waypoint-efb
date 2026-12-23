@@ -11,6 +11,10 @@ public sealed record PageRequest(string Title, Uri Start, PageRules Rules, strin
     /// notice does not offer it.
     /// </summary>
     public Action? Browser { get; init; }
+    /// <summary>The plugin the window is for: it takes its turn at a site of that plugin's own, or it is not opened. Null for the core's own windows.</summary>
+    public string? Plugin { get; init; }
+    /// <summary>What the pilot calls the account it signs in to, for the notice; null: it has none but the airline's.</summary>
+    public string? Account { get; init; }
     /// <summary>Told the status each page of the start address's own site answered with.</summary>
     public Action<int>? Answered { get; init; }
 }

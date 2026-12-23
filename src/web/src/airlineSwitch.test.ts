@@ -27,7 +27,7 @@ async function fly(view: AirlineLists) {
   return page;
 }
 
-/** The vAMSYS account on Flows, with the airline as the snapshot says it. */
+/** The vAMSYS row in Settings, Plugins, with the airline as the snapshot says it. */
 async function account(view: AirlineLists) {
   const snapshot: Snapshot = load('start-empty');
   snapshot.lists = { version: view.version, at: view.at, airline: view.airline };
@@ -59,9 +59,9 @@ test('two airlines: a pick list on Account and on Fly, each name and code, the a
   onFly.unmount();
 
   const onAccount = await account(two());
-  assert.equal(onAccount.text('#vamsys-airline-label'), 'Airline:');
-  assert.equal(onAccount.text('#vamsys-airline-pick-v'), 'Example Air · XEXA');
-  assert.equal(onAccount.text('#vamsys-airline-pick-note'), 'Switching changes the airline in every vAMSYS window you have open.');
+  assert.equal(onAccount.text('#airline-pick-l'), 'Airline');
+  assert.equal(onAccount.text('#airline-pick-v'), 'Example Air · XEXA');
+  assert.equal(onAccount.text('#airline-pick-note'), 'Switching changes the airline in every vAMSYS window you have open.');
   assert.equal(onAccount.all('button').filter((b) => b.textContent === 'Change airline').length, 0);
   onAccount.unmount();
 });
@@ -73,10 +73,10 @@ test('one airline: its name and no control', async () => {
   assert.equal(onFly.text('.fx-here__cap'), 'Example Air has you at');
   onFly.unmount();
   const onAccount = await account(one);
-  assert.equal(onAccount.text('#vamsys-airline'), 'Airline: Example Air');
-  assert.equal(onAccount.all('#vamsys-airline-pick').length, 0);
-  assert.equal(onAccount.all('#vamsys-airline-pick-note').length, 0);
-  assert.equal(onAccount.all('#vamsys-airline-says').length, 0);
+  assert.equal(onAccount.text('#airline-name'), 'Airline: Example Air');
+  assert.equal(onAccount.all('#airline-pick').length, 0);
+  assert.equal(onAccount.all('#airline-pick-note').length, 0);
+  assert.equal(onAccount.all('#airline-says').length, 0);
   onAccount.unmount();
 });
 
@@ -99,8 +99,8 @@ test('an airline page wayPoint cannot read: its reason, nothing pressed, Open th
     assert.deepEqual(onFly.listed.at(-1), ['choose']);
     onFly.unmount();
     const onAccount = await account(view);
-    assert.equal(onAccount.text('#vamsys-airline-says'), `${said}Open the window`);
-    assert.equal(onAccount.all('#vamsys-airline-pick').length, 0);
+    assert.equal(onAccount.text('#airline-says'), `${said}Open the window`);
+    assert.equal(onAccount.all('#airline-pick').length, 0);
     onAccount.unmount();
   }
 });
@@ -113,6 +113,8 @@ test('a switch says how it went: a booking open, can not tell, not confirmed, no
   assert.equal(switched('bookingOpen'), 'You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.');
   assert.equal(switched('bookingUnknown'), "wayPoint can't tell whether a booking is open in vAMSYS, so it did not switch.");
   assert.equal(switched('notConfirmed'), "wayPoint pressed Sample Air, but vAMSYS did not confirm it. wayPoint can't tell which airline is active. Read again.");
+  assert.equal(switched('notPressed'), 'wayPoint could not make the press in vAMSYS. Nothing was pressed.');
+  assert.equal(airlineSays({ ...two().airline!, switch: { at: 'notPressed', name: 'Sample Air' } }).window, true);
   assert.equal(switched('notListed'), 'vAMSYS no longer lists Sample Air as it was shown. Nothing was pressed.');
   const list = two().airline!.list!.map((c) => ({ ...c, current: false }));
   assert.equal(airlineSays({ ...two().airline!, name: null, list }).words, "wayPoint can't tell which of your airlines is active.");
@@ -126,7 +128,7 @@ test('a booking open: the words on Fly and on Account', async () => {
   assert.equal(onFly.text('#fly-airline-says'), words);
   onFly.unmount();
   const onAccount = await account(view);
-  assert.equal(onAccount.text('#vamsys-airline-says'), words);
+  assert.equal(onAccount.text('#airline-says'), words);
   onAccount.unmount();
 });
 
@@ -136,7 +138,7 @@ test('while a switch or a reading runs nothing can be picked', async () => {
     assert.equal(picker(onFly, 'fly-airline').disabled, true);
     onFly.unmount();
     const onAccount = await account(view);
-    assert.equal(picker(onAccount, 'vamsys-airline-pick').disabled, true);
+    assert.equal(picker(onAccount, 'airline-pick').disabled, true);
     onAccount.unmount();
   }
   const onFly = await fly(two());

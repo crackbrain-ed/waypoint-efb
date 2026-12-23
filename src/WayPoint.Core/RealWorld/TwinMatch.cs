@@ -1,3 +1,5 @@
+using WayPoint.Core.Plugins.Contracts;
+
 namespace WayPoint.Core.RealWorld;
 
 /// <summary>Which real flight is the twin: pure rules of the day windows and of the closest take-off.</summary>

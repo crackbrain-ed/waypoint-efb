@@ -125,6 +125,18 @@ test('too early: the reason stands in the place of the press until the time, the
   }
 });
 
+test('a service whose name holds markup is written in the sentence as it is', async () => {
+  const words = '<b>Example</b><img src=x onerror=alert(1)> asked wayPoint to wait. It can ask again at 10:15Z.';
+  for (const [name, open, time] of places) {
+    const { page, line } = await open(early(words));
+    page.click(line().querySelector('button')!);
+    await tick();
+    assert.equal(line().textContent, time + words, name);
+    assert.equal(line().querySelector('b, img'), null, name);
+    page.unmount();
+  }
+});
+
 test('the limit a list brings is timed from when it came, and the list stays', async () => {
   const page = await airline({}, { at: 'limited', limit: FLIGHTS, limitSeconds: SOON });
   assert.equal(page.text('.fx-here .wp-read-line'), `vAMSYS:read 10:02Z${FLIGHTS}`);
@@ -202,6 +214,18 @@ test('profiles that can not be read say whose limit it is, in the list too', asy
   assert.ok(page.text('#fly-profile-list').endsWith(SIMBRIEF));
   await pass();
   assert.ok(page.text('#fly-profile-list').endsWith("SimBrief's profiles can't be read now."));
+  page.unmount();
+});
+
+test('profiles whose plugin is not in use say so, and the press stays', async () => {
+  const words = 'wayPoint did not ask this service: its plugin is not in use.';
+  const { page } = await simBrief({ profiles: async () => ({ ...many, state: 'cantRead', limit: words, limitSeconds: null }), readProfiles: never });
+  airport(page, '#fly-to', 'XEXB');
+  await tick();
+  assert.ok(page.text('.fx-facts').includes(words));
+  assert.ok(page.all('.fx-facts .wp-read-line button').length > 0);
+  page.click(page.find('[aria-controls="fly-profile-list"]'));
+  assert.ok(page.text('#fly-profile-list').endsWith(words));
   page.unmount();
 });
 

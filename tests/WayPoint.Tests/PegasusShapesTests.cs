@@ -1,18 +1,26 @@
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
 
 /// <summary>Looks as Pegasus's pages give them, built from what was recorded.</summary>
 internal static class Looks
 {
+    /// <summary>What the core is told of it.</summary>
+    public static TrackerLook Told(this PegasusLook look) => PegasusShapes.Told(look);
+
+    /// <summary>What wayPoint may press in a window with these names.</summary>
+    public static HashSet<TrackerStep> Steps(this PegasusNames names) => [.. names.Window.Controls.SelectMany(c => c.For)];
+
     public static PegasusLook Look(
         ControlState refresh = ControlState.Missing, ControlState start = ControlState.Missing,
         ControlState complete = ControlState.Missing, ControlState submit = ControlState.Missing,
         bool noFlight = false, bool noBookings = false, int cancels = 0, int unnamed = 7, int fields = 0,
         bool? empty = null, bool question = false, int other = 0, string window = "w1",
         ControlState next = ControlState.Missing, ControlState cont = ControlState.Missing, PegasusView view = PegasusView.None,
-        bool loggedOut = false, int steps = 0, BookingMatch line = BookingMatch.Unknown, BookingMatch booking = BookingMatch.Unknown,
-        BookingMatch listed = BookingMatch.Unknown) =>
+        bool loggedOut = false, int steps = 0, FlightMatch line = FlightMatch.Unknown, FlightMatch booking = FlightMatch.Unknown,
+        FlightMatch listed = FlightMatch.Unknown) =>
         new PegasusLook(WindowReach.Open)
         {
             Controls = new Dictionary<PegasusControl, ControlState>
@@ -24,16 +32,16 @@ internal static class Looks
             NoFlight = noFlight, NoBookings = noBookings, Cancels = cancels, UnnamedButtons = unnamed, TextFields = fields,
             FieldEmpty = empty, Question = question, OtherButtons = other, Window = window,
             View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line, BookingFields = booking, Listed = listed,
-        }.Marked();
+        };
 
     public static PegasusLook Empty => Look(refresh: ControlState.Enabled, noFlight: true, noBookings: true, view: PegasusView.Select);
-    public static PegasusLook Card(BookingMatch listed = BookingMatch.Same, ControlState refresh = ControlState.Enabled) =>
+    public static PegasusLook Card(FlightMatch listed = FlightMatch.Same, ControlState refresh = ControlState.Enabled) =>
         Look(refresh: refresh, noFlight: true, view: PegasusView.Select, listed: listed);
     public static PegasusLook Notice => Look(cont: ControlState.Enabled, view: PegasusView.Notice, loggedOut: true);
-    public static PegasusLook Pilot(BookingMatch line = BookingMatch.Same) =>
+    public static PegasusLook Pilot(FlightMatch line = FlightMatch.Same) =>
         Look(next: ControlState.Enabled, view: PegasusView.Pilot, cancels: 1, steps: 4, line: line);
     public static PegasusLook Booking => Start();
-    public static PegasusLook Start(BookingMatch line = BookingMatch.Same, BookingMatch fields = BookingMatch.Same,
+    public static PegasusLook Start(FlightMatch line = FlightMatch.Same, FlightMatch fields = FlightMatch.Same,
         ControlState start = ControlState.Enabled) =>
         Look(start: start, view: PegasusView.Booking, cancels: 1, steps: 4, line: line, booking: fields);
     public static PegasusLook Completed => Look(complete: ControlState.Enabled, cancels: 1);
@@ -87,9 +95,9 @@ public sealed class PegasusShapesTests
     [Fact]
     public void The_empty_page()
     {
-        Assert.True(PegasusShapes.EmptyPage(Looks.Empty));
-        Assert.False(PegasusShapes.EmptyPage(Looks.Look(noFlight: true)));
-        Assert.False(PegasusShapes.EmptyPage(Looks.Look(noBookings: true)));
+        Assert.True(TrackerHandling.NothingLeft(Looks.Empty.Told()));
+        Assert.False(TrackerHandling.NothingLeft(Looks.Look(noFlight: true).Told()));
+        Assert.False(TrackerHandling.NothingLeft(Looks.Look(noBookings: true).Told()));
     }
 
     [Fact]
@@ -104,9 +112,9 @@ public sealed class PegasusShapesTests
         Assert.True(PegasusShapes.PilotPage(Looks.Pilot()));
         Assert.True(PegasusShapes.StartPage(Looks.Start()));
         Assert.True(PegasusShapes.StartPage(Looks.Start(start: ControlState.Disabled)));
-        Assert.True(PegasusShapes.FlightShown(Looks.Pilot()));
-        Assert.True(PegasusShapes.FlightShown(Looks.Start()));
-        Assert.False(PegasusShapes.FlightShown(Looks.Empty));
+        Assert.True(TrackerHandling.FlightShown(Looks.Pilot().Told()));
+        Assert.True(TrackerHandling.FlightShown(Looks.Start().Told()));
+        Assert.False(TrackerHandling.FlightShown(Looks.Empty.Told()));
         foreach (var off in new[]
         {
             Looks.Notice with { Controls = new Dictionary<PegasusControl, ControlState> { [PegasusControl.Continue] = ControlState.Several } },
@@ -122,7 +130,7 @@ public sealed class PegasusShapesTests
         }) Assert.False(PegasusShapes.SelectEmptyPage(off));
         foreach (var off in new[]
         {
-            Looks.Card(BookingMatch.Unknown), Looks.Card(BookingMatch.Differs), Looks.Card(refresh: ControlState.Several),
+            Looks.Card(FlightMatch.Unknown), Looks.Card(FlightMatch.Differs), Looks.Card(refresh: ControlState.Several),
             Looks.Card() with { NoFlight = false }, Looks.Card() with { NoBookings = true }, Looks.Card() with { OtherButtons = 1 },
             Looks.Card() with { Question = true }, Looks.Card() with { View = PegasusView.Other }, Looks.Empty,
         }) Assert.False(PegasusShapes.SelectListedPage(off));
@@ -143,22 +151,22 @@ public sealed class PegasusShapesTests
     {
         var marks = new[]
         {
-            Looks.Pilot().Shape, Looks.Pilot(BookingMatch.Differs).Shape, Looks.Pilot(BookingMatch.Unknown).Shape,
-            Looks.Start().Shape, Looks.Start(fields: BookingMatch.Unknown).Shape, Looks.Notice.Shape,
-            (Looks.Pilot() with { StepButtons = 3 }).Marked().Shape, (Looks.Pilot() with { View = PegasusView.Other }).Marked().Shape,
-            (Looks.Notice with { NotLoggedIn = false }).Marked().Shape,
-            Looks.Card().Shape, Looks.Card(BookingMatch.Differs).Shape,
+            Looks.Pilot().Told().Shape, Looks.Pilot(FlightMatch.Differs).Told().Shape, Looks.Pilot(FlightMatch.Unknown).Told().Shape,
+            Looks.Start().Told().Shape, Looks.Start(fields: FlightMatch.Unknown).Told().Shape, Looks.Notice.Told().Shape,
+            (Looks.Pilot() with { StepButtons = 3 }).Told().Shape, (Looks.Pilot() with { View = PegasusView.Other }).Told().Shape,
+            (Looks.Notice with { NotLoggedIn = false }).Told().Shape,
+            Looks.Card().Told().Shape, Looks.Card(FlightMatch.Differs).Told().Shape,
         };
         Assert.Equal(marks.Length, marks.Distinct().Count());
     }
 
     [Fact]
-    public void A_look_holds_no_text_but_its_two_marks()
+    public void A_look_holds_no_text_but_the_windows_mark()
     {
         var texts = typeof(PegasusLook).GetProperties().Where(p => p.PropertyType == typeof(string)).Select(p => p.Name).Order();
-        Assert.Equal(["Shape", "Window"], texts);
-        Assert.NotEqual(Looks.Summary.Shape, Looks.Look(submit: ControlState.Enabled, cancels: 1, fields: 1, empty: false).Shape);
-        Assert.Equal(Looks.Summary.Shape, Looks.Summary.Shape);
+        Assert.Equal(["Window"], texts);
+        Assert.NotEqual(Looks.Summary.Told().Shape, Looks.Look(submit: ControlState.Enabled, cancels: 1, fields: 1, empty: false).Told().Shape);
+        Assert.Equal(Looks.Summary.Told().Shape, Looks.Summary.Told().Shape);
     }
 }
 
@@ -166,8 +174,8 @@ public sealed class PegasusShapeLogTests
 {
     private static readonly PegasusLook[] Pages =
     [
-        Looks.Empty, Looks.Card(), Looks.Card(BookingMatch.Differs), Looks.Notice, Looks.Pilot(), Looks.Pilot(BookingMatch.Differs),
-        Looks.Start(), Looks.Completed, Looks.Summary, new PegasusLook(WindowReach.TrayOnly).Marked(), new PegasusLook(WindowReach.CantRead),
+        Looks.Empty, Looks.Card(), Looks.Card(FlightMatch.Differs), Looks.Notice, Looks.Pilot(), Looks.Pilot(FlightMatch.Differs),
+        Looks.Start(), Looks.Completed, Looks.Summary, new PegasusLook(WindowReach.TrayOnly), new PegasusLook(WindowReach.CantRead),
     ];
 
     [Fact]
@@ -176,9 +184,9 @@ public sealed class PegasusShapeLogTests
         foreach (var look in Pages)
         {
             var said = PegasusShapes.Describe(look);
-            Assert.True(PegasusShapes.IsDescription(said), said);
-            // Nothing a window could have written: an invented callsign, airports, a pilot's name, or a mark.
-            foreach (var needle in new[] { "EXA001", "XEXA", "XEXB", "Example Pilot", look.Shape ?? "-", look.Window ?? "-" })
+            Assert.True(LookWords.Are(said), said);
+            // Nothing a window could have written: an invented callsign, airports, a pilot's name, or the window's own mark.
+            foreach (var needle in new[] { "EXA001", "XEXA", "XEXB", "Example Pilot", look.Window ?? "-" })
                 Assert.DoesNotContain(needle, said);
         }
         Assert.Equal(Pages.Length, Pages.Select(PegasusShapes.Describe).Distinct().Count());
@@ -188,10 +196,10 @@ public sealed class PegasusShapeLogTests
     public void A_line_with_anything_else_is_no_shape()
     {
         var said = PegasusShapes.Describe(Looks.Pilot());
-        Assert.False(PegasusShapes.IsDescription(said.Replace("line=same", "line=XEXA")));
-        Assert.False(PegasusShapes.IsDescription(said + " callsign=EXA001"));
-        Assert.False(PegasusShapes.IsDescription(said.Replace("unnamed=7", "unnamed=8200417")));
-        Assert.False(PegasusShapes.IsDescription(said.Replace("reach=", "where=")));
-        Assert.False(PegasusShapes.IsDescription(""));
+        Assert.False(LookWords.Are(said.Replace("line=same", "line=XEXA")));
+        Assert.False(LookWords.Are(said + " callsign=EXA001"));
+        Assert.False(LookWords.Are(said.Replace("unnamed=7", "unnamed=8200417")));
+        Assert.False(LookWords.Are(said.Replace("reach=", "where=")));
+        Assert.False(LookWords.Are(""));
     }
 }

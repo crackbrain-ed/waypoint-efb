@@ -1,20 +1,25 @@
+using Microsoft.AspNetCore.Http;
+using WayPoint.Core.Aircraft;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using static WayPoint.App.CommandAnswers;
+using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
-/// <summary>"Check SimBrief for a plan" on Fly: one press is one read. Nothing looks by itself.</summary>
+/// <summary>Looking for a plan at the planner, from Fly: one press is one read. Nothing looks by itself.</summary>
 public sealed partial class SessionWorker
 {
-    private SimBriefIdentity? _lookedFor;
+    private PlannerId? _lookedFor;
     private Task? _look;
 
     /// <summary>After each work item: a plan looked up for another pilot is not shown.</summary>
     private void ForgetLook()
     {
-        if (_plans is not { } plans || _lookedFor is not { } id || plans.Setup.Settings.SimBrief == id) return;
+        if (_plans is not { } plans || _lookedFor is not { } id || plans.Setup.Of(plans.Setup.Pilots.Planner).Pilot == id) return;
         _lookedFor = null;
         _session.PlanLooked(null, null);
     }
@@ -26,10 +31,10 @@ public sealed partial class SessionWorker
 
     public Task<CommandResult> AtWorkAsync() => Command<CommandResult>((s, _) => AtWork(s));
 
-    /// <summary>Why SimBrief can't be asked for the flight's plan now. A short gap is waited out.</summary>
-    public OutsideHold? PlanHeld => _plans?.Outside?.Until(OutsideSite.SimBrief);
+    /// <summary>Why the planner can't be asked for the flight's plan now. A short gap is waited out.</summary>
+    public OutsideHold? PlanHeld => _plans is { } plans ? plans.Outside?.Until(plans.Reader.SiteOf(_session.PlannerId)) : null;
 
-    /// <returns>Held: why SimBrief can't be asked now and from when it can. Nothing was read, and what was read stays.</returns>
+    /// <returns>Held: why the planner can't be asked now and from when it can. Nothing was read, and what was read stays.</returns>
     public async Task<(CommandResult Result, Snapshot Snapshot, OutsideHold? Held)> CheckPlanAsync()
     {
         OutsideHold? held = null;
@@ -40,12 +45,12 @@ public sealed partial class SessionWorker
     private CommandResult CheckPlan(FlightSession s, out OutsideHold? held)
     {
         held = null;
-        if (_plans is not { } plans || plans.Setup.Settings.SimBrief is not { } id) return CommandResult.SetupNeeded;
+        if (_plans is not { } plans || plans.Setup.Of(plans.Setup.Pilots.Planner).Pilot is not { } id) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
         // A press while the last one is being answered is that press.
         if (_look is { IsCompleted: false }) return CommandResult.Ok;
         if (AtWork(s) is var busy and not CommandResult.Ok) return busy;
-        held = plans.Outside?.Until(OutsideSite.SimBrief, pressed: true);
+        held = plans.Outside?.Until(plans.Reader.SiteOf(null), pressed: true);
         if (held is not null) return CommandResult.ReadRefused;
         _lookedFor = id;
         s.PlanLooked(new("checking", null), null);
@@ -58,12 +63,58 @@ public sealed partial class SessionWorker
                 {
                     // Another pilot was saved meanwhile: the look is not theirs.
                     if (_lookedFor != id) return;
-                    var plan = (read as SimBriefRead.Got)?.Plan;
-                    session.PlanLooked(new(plan is null ? "failed" : "found", read.Problem, plan is null ? null : plans.Clock.GetUtcNow()), plan);
+                    var plan = (read as PlanAnswer.Got)?.Plan;
+                    session.PlanLooked(new(plan is null ? "failed" : "found", read.Problem(plans.Reader.Planner), plan is null ? null : plans.Clock.GetUtcNow()), plan);
                 });
             }
             catch (OperationCanceledException) { }
         });
         return CommandResult.Ok;
+    }
+}
+
+/// <summary>Behind the paths the planner's plugin declares.</summary>
+internal static class PlannerRoutes
+{
+    private sealed record ProfilesBody(string? Type, string? Registration);
+    private sealed record IdentityBody(string? Value, string? From, string? Version);
+
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        foreach (var planner in parts.Plugins?.Filling<IPlanSource>() ?? [])
+            foreach (var route in Of(parts, planner.Plugin.Manifest!)) yield return route;
+    }
+
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, PluginManifest planner)
+    {
+        var id = planner.Id;
+        var worker = parts.Worker;
+        yield return new(id, "profiles", RouteMethod.Get, async (string? type, string? registration) =>
+            FlightPick.ParseType(type) is { } known
+                ? Results.Json(await worker.ProfilesAsync(known, FlightPick.ParseRegistration(registration)), Snapshot.Json)
+                : Refusal(CommandResult.BadType));
+        // The same, read again at the planner because the pilot pressed.
+        yield return new(id, "readProfiles", RouteMethod.Post, async (ProfilesBody? body) =>
+            FlightPick.ParseType(body?.Type) is not { } known ? Refusal(CommandResult.BadType)
+                : await worker.ReadProfilesAsync(known, FlightPick.ParseRegistration(body!.Registration)) switch
+                {
+                    ({ } view, _, _) => Results.Json(view, Snapshot.Json),
+                    (_, _, { } held) => TooEarly(held),
+                    (_, CommandResult.ReadRefused, _) => Failure(409, "profiles-not-read", $"{parts.Plugins?.Find(id)?.Called ?? planner.Name}'s profiles could not be read."),
+                    var (_, refused, _) => Refusal(refused),
+                });
+        if (parts.Setup is not { } setup) yield break;
+        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result, planner);
+        yield return new(id, "identity", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            var body = await Body<IdentityBody>(request);
+            if (body?.Value is not { } value || body.From is not ("firstRun" or "connections")) return Told(SetupResult.BadIdentifier);
+            var reason = body.From == "firstRun" ? ReadReason.FirstRunProof : ReadReason.ConnectionsSave;
+            return Told(await setup.PilotAsync(planner, value, body.Version, reason, CancellationToken.None));
+        }) { Field = "value", With = System.Collections.Immutable.ImmutableDictionary<string, string>.Empty.Add("from", "connections") };
+        yield return new(id, "skip", RouteMethod.Post, async (HttpRequest request) =>
+            await SetupAnswers.Applied(parts, setup, await setup.SkipPilotAsync(planner, (await Body<SkipBody>(request))?.Version)));
+        yield return new(id, "makePlan", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(planner, SettingUse.MakePlan, on, shown))) { Field = "on" };
+        yield return new(id, "browser", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(planner, SettingUse.InBrowser, on, shown))) { Field = "on" };
     }
 }

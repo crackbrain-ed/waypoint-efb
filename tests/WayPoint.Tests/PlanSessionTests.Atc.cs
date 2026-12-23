@@ -5,7 +5,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -17,14 +17,14 @@ public sealed partial class PlanSessionTests
     private static readonly VPilotState Off = new VPilotState.Disconnected();
     private static readonly AtcSaid Hello = new(MessageKind.Private, "EDDF_APP", null, "WPT101, hello");
 
-    private void VPilot(VPilotState link) => _session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
+    private void VPilot(VPilotState link) => _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
 
     /// <summary>A feed with ATC. SUEO_FSS is the outline over the invented airports.</summary>
     private void Feed(NetworkPilot? pilot, params string[] online)
     {
         var ticket = _session.NetworkRequest()!;
-        _session.ApplyNetwork(ticket, new(new VatsimRead<NetworkFeed>.Got(
-            new(At(_t), pilot is null ? [] : [pilot], [.. online.Select(c => new NetworkController(c, "134.350", 6))], []), At(_t))), At(_t));
+        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(
+            Plugins.VatsimPlugged.Online(At(_t), pilot, online), At(_t))), At(_t));
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed partial class PlanSessionTests
         Assert.Null(Flight(10).Atc);
     }
 
-    private FlightAlert? OffAlert => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.OffVatsim);
+    private FlightAlert? OffAlert => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.OffNetwork);
 
     private void Enroute()
     {
@@ -234,6 +234,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_in_flight_knows_no_message_and_tells_nothing_old()
     {
+        OnTheProgramsFile();
         Online();
         VPilot(Connected);
         Enroute();
@@ -269,7 +270,7 @@ public sealed partial class PlanSessionTests
         Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(0)));
         var ticket = _session.PressedTicket();
         var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
-        if (filed is not null) read = read with { Plan = read.Plan with { FilingLink = read.Plan.FilingLink!.Replace("RMK%2F", $"SEL%2F{filed}+RMK%2F") } };
+        if (filed is not null) read = read with { Plan = read.Plan with { FilingLinks = read.Plan.FilingLinks.SetItem("vatsim", read.Plan.FilingLink!.Replace("RMK%2F", $"SEL%2F{filed}+RMK%2F")) } };
         _session.PlanArrived(ticket, read, At(1));
         _t = 2;
         Go(5, _ => Ground());
@@ -279,7 +280,7 @@ public sealed partial class PlanSessionTests
         for (var i = 0; i < 30 && command is null; i++)
         {
             Go(1, _ => Ground());
-            command = _session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, Off)?.Command;
+            command = _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, Off)?.Command;
         }
         Assert.Equal((true, "XAMPLE1", sent), (command!.Connect, command.Callsign, command.Selcal));
     }

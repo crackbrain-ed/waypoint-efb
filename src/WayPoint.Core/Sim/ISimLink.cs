@@ -5,6 +5,9 @@ public sealed record LinkOpened(string ApplicationName) : SimLinkMessage;
 public sealed record LinkValue(SimField Field, double? Value) : SimLinkMessage;
 public sealed record LinkText(SimField Field, string? Text) : SimLinkMessage;
 public sealed record LinkRejected(SimField Field) : SimLinkMessage;
+/// <param name="Key">Of a variable a plugin declared.</param>
+public sealed record LinkDeclared(string Key, double? Value) : SimLinkMessage;
+public sealed record LinkDeclaredRejected(string Key) : SimLinkMessage;
 public sealed record LinkPause(uint Flags) : SimLinkMessage;
 public sealed record LinkRunning(bool Running) : SimLinkMessage;
 public sealed record LinkFlightLoaded(bool IsMainMenu, bool Initial) : SimLinkMessage;
@@ -24,5 +27,6 @@ public interface ISimLink : IDisposable
 
 public interface ISimLinkFactory
 {
-    ISimLink Open();
+    /// <param name="variables">What the link asks for: nothing else, and it only reads.</param>
+    ISimLink Open(SimReadList variables);
 }

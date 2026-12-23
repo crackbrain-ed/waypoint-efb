@@ -1,13 +1,14 @@
 using System.Text.Json.Serialization;
 using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Booking;
 
 /// <summary>One of the pilot's airlines as Account and Fly offer it. No username: that stays in core memory.</summary>
-/// <param name="Current">vAMSYS has the pilot at this one: its card carries the header's username.</param>
+/// <param name="Current">The site has the pilot at this one: its card carries the header's username.</param>
 public sealed record AirlineChoice(string Id, string Name, string Prefix, bool Current);
 
-public enum AirlineSwitchAt { Working, Done, Already, BookingOpen, BookingUnknown, NotListed, Unreadable, NotConfirmed, SignedOut, ChooseInWindow, NoAnswer }
+public enum AirlineSwitchAt { Working, Done, Already, BookingOpen, BookingUnknown, NotListed, Unreadable, NotConfirmed, SignedOut, ChooseInWindow, NoAnswer, NotPressed }
 
 /// <summary>The last switch the pilot asked for, and the airline it was for.</summary>
 public sealed record AirlineSwitch(AirlineSwitchAt At, string Name);
@@ -29,7 +30,7 @@ public sealed record AirlineIdentity(string? Name, string? From, int? Choices)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AirlineSwitch? Switch { get; init; }
 
-    /// <summary>vAMSYS showed that the airline was switched elsewhere: it is read again.</summary>
+    /// <summary>The site showed that the airline was switched elsewhere: it is read again.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Changed { get; init; }
 

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Network;
@@ -19,8 +20,8 @@ public enum SettingsFile { Readable, Locked, Missing, Damaged }
 /// </summary>
 internal sealed class TableRig : IAsyncDisposable
 {
-    public static readonly VatsimId X = VatsimId.Parse(NetFacts.Cid)!;
-    public static readonly VatsimId Y = VatsimId.Parse("9000002")!;
+    public static readonly MemberId X = MemberId.Parse(NetFacts.Cid)!;
+    public static readonly MemberId Y = MemberId.Parse("9000002")!;
     public static readonly StartRequest OnVatsim = Plans.Start(Tools.SimBriefVatsim);
 
     private readonly TempFolder _folder;
@@ -28,11 +29,11 @@ internal sealed class TableRig : IAsyncDisposable
     private int _n;
 
     /// <summary>The tools of the flow.</summary>
-    public static SetupSettings Content(VatsimId? id) => Plans.Setup with
+    public static SetupSettings Content(MemberId? id) => Plans.Setup with
     {
         Stored = true,
         Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["vpilot"] = true, ["gsx"] = false, ["any2gsx"] = false },
-        Vatsim = id,
+        Member = id,
     };
 
     public TableRig(TempFolder folder, ManualClock clock, SettingsFile mode, SetupSettings? content)
@@ -46,10 +47,10 @@ internal sealed class TableRig : IAsyncDisposable
         if (mode == SettingsFile.Locked) _lock = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 
         Store = FlightStore.Open(folder.Db);
-        Setup = new SetupService(settings, new PlanReader(new NoSimBrief()), new FixedProgramDetector(), clock);
-        var session = new FlightSession(new FlightRecorder(Store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Setup.Settings);
+        Setup = new SetupService(settings, new PlanReader(new NoSimBrief()), new FixedProgramDetector(Support.Programs), clock);
+        var session = new FlightSession(new FlightRecorder(Store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Setup.Settings, plugins: BuiltIns());
         Worker = new SessionWorker(session, new TableSource(clock), new SnapshotHub(), null, new WorkerPlans(
-            new PlanReader(new NoSimBrief()), new SilentAny2Gsx(), new FixedProgramWatch(), new RecordingUrlOpener(_ => { }), Setup));
+            new PlanReader(new NoSimBrief()), new WayPoint.Core.Plugins.FixtureLoopback(folder.Path, () => TimeSpan.Zero), new FixedProgramWatch(), new RecordingUrlOpener(_ => { }), Setup));
         Worker.Start();
     }
 
@@ -58,11 +59,6 @@ internal sealed class TableRig : IAsyncDisposable
         public SimSourceKind Kind => SimSourceKind.Real;
         public TimeProvider Clock => clock;
         public async Task RunAsync(System.Threading.Channels.ChannelWriter<SimSignal> sink, CancellationToken ct) => await Task.Delay(Timeout.Infinite, ct);
-    }
-
-    private sealed class SilentAny2Gsx : IAny2GsxStatus
-    {
-        public Task<Any2GsxRead> ReadAsync(int port, CancellationToken ct) => Task.FromResult<Any2GsxRead>(new Any2GsxRead.Silent("none"));
     }
 
     public ManualClock Clock { get; }
@@ -149,30 +145,30 @@ internal sealed class TableRig : IAsyncDisposable
         return id;
     }
 
-    private static SimBriefRead.Got Away(SimBriefRead.Got read)
+    private static PlanAnswer.Got Away(PlanAnswer.Got read)
     {
         var json = JsonNode.Parse(read.Raw)!;
         json["origin"]!["pos_lat"] = "-36.000000";
         var raw = json.ToJsonString();
-        return new(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw);
+        return new(SimBriefPlugged.Plan(raw), raw);
     }
 
     public Task<bool> Feed(NetworkPilot? pilot) => Do((s, now) =>
     {
         if (s.NetworkRequest() is not { } ticket) return false;
-        s.ApplyNetwork(ticket, new(new VatsimRead<NetworkFeed>.Got(new(now, pilot is null ? [] : [pilot], [], []), now)), now);
+        s.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(now, pilot is null ? [] : [pilot], [], []), now)), now);
         return true;
     });
 
     public Task<bool> Filings() => Do((s, now) =>
     {
         if (s.NetworkRequest() is not { } ticket) return false;
-        s.ApplyNetwork(ticket, new(Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
+        s.ApplyNetwork(ticket, new(Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
         return true;
     });
 
     /// <summary>Saves an ID, or removes it with null, and waits until the worker has run what that set going.</summary>
-    public async Task Save(VatsimId? id)
+    public async Task Save(MemberId? id)
     {
         var shown = Setup.View().Version;
         var result = await (id is null ? Setup.SkipVatsimAsync(shown) : Setup.VatsimAsync(id.Value, shown));
@@ -243,7 +239,7 @@ internal sealed class TableRig : IAsyncDisposable
 /// </summary>
 public sealed class VatsimIdTableTests : IAsyncLifetime
 {
-    private static readonly VatsimId X = TableRig.X, Y = TableRig.Y;
+    private static readonly MemberId X = TableRig.X, Y = TableRig.Y;
     private readonly TempFolder _folder = new();
     private readonly ManualClock _clock = new();
     private TableRig _rig = null!;
@@ -267,7 +263,7 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
     }
 
     /// <summary>An online flight, filed and connected, not yet moved.</summary>
-    private async Task<string> Unmoved(VatsimId? id = null)
+    private async Task<string> Unmoved(MemberId? id = null)
     {
         await Open(content: TableRig.Content(id ?? X));
         var flight = await _rig.Start();
@@ -277,7 +273,7 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
     }
 
     /// <summary>The same, taxiing: off blocks have passed and the checks are frozen.</summary>
-    private async Task<string> Moved(VatsimId? id = null)
+    private async Task<string> Moved(MemberId? id = null)
     {
         var flight = await Unmoved(id);
         await _rig.Taxi();
@@ -287,7 +283,7 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
     }
 
     /// <summary>Taxiing, and the sim closed.</summary>
-    private async Task<string> Interrupted(VatsimId? id = null)
+    private async Task<string> Interrupted(MemberId? id = null)
     {
         var flight = await Moved(id);
         await _rig.Close();

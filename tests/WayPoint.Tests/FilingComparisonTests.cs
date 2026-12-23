@@ -88,8 +88,20 @@ public sealed class FilingComparisonTests
     [Fact]
     public void An_alternate_on_one_side_only_is_a_difference_and_on_neither_is_not()
     {
-        Assert.Equal(new Difference("alternate", "no alternate", "XEXC"), Assert.Single(Judge(Same with { Alternate = null }).Differences));
-        Assert.Equal("differs", Judge(Same, Plan with { Alternate = null }).State);
-        Assert.Equal("matches", Judge(Same with { Alternate = "" }, Plan with { Alternate = null }).State);
+        Assert.Equal(new Difference("alternate", "no alternate", "XEXC"), Assert.Single(Judge(Same with { Alternate = "" }).Differences));
+        Assert.Equal(new Difference("alternate", "XEXC", "no alternate"), Assert.Single(Judge(Same, Plan with { Alternate = "" }).Differences));
+        Assert.Equal("matches", Judge(Same with { Alternate = "" }, Plan with { Alternate = "" }).State);
+    }
+
+    [Theory]
+    [InlineData(null, "XEXC")]
+    [InlineData("XEXC", null)]
+    [InlineData(null, "")]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void An_alternate_that_was_not_told_can_not_be_compared(string? filed, string? planned)
+    {
+        var verdict = Judge(Same with { Alternate = filed }, Plan with { Alternate = planned });
+        Assert.Equal(("cantTell", 0, "alternate"), (verdict.State, verdict.Differences.Count, Assert.Single(verdict.CantTell)));
     }
 }

@@ -2,7 +2,7 @@
 import type { PlanPost } from './answer.ts';
 import { readingWords } from './reading.ts';
 import type { AwayView, Snapshot } from './state.ts';
-import { durationText, formatNumber, formatTime, isAirline } from './viewModel.ts';
+import { durationText, formatNumber, formatTime, isAirline, networkOf } from './viewModel.ts';
 
 export interface AwayPressed { words: string; what: PlanPost; icon?: string }
 export interface AwayBar {
@@ -20,7 +20,7 @@ export interface AwayBar {
   quiet?: true;
 }
 
-const AIRLINE = 'Your airline may not count time off VATSIM.';
+const AIRLINE = (net: string) => `Your airline may not count time off ${net}.`;
 const MYSELF = 'File it myself', LOOK = 'Look at myVATSIM';
 const press = (words: string, name: Extract<PlanPost, { type: 'away' }>['press']): AwayPressed => ({ words, what: { type: 'away', press: name } });
 const stayConnected = [press('Stay connected', 'stay')];
@@ -53,10 +53,10 @@ const ifGone = {
 };
 
 /** The connection ended without wayPoint's doing, or the pilot chose to stay off it. */
-function unaskedBar(away: AwayView, airline: string | false): AwayBar {
-  const off = away.sinceUnknown ? 'Off VATSIM' : `Off VATSIM since ${formatTime(away.since)}`;
+function unaskedBar(away: AwayView, airline: string | false, net: string): AwayBar {
+  const off = away.sinceUnknown ? `Off ${net}` : `Off ${net} since ${formatTime(away.since)}`;
   // Without vPilot's word it is VATSIM's data that says so.
-  const other = away.observer && (away.noPlugin ? `VATSIM shows you as ${away.observer}, not ${away.callsign}` : `vPilot is connected as ${away.observer}, not ${away.callsign}`);
+  const other = away.observer && (away.noPlugin ? `${net} shows you as ${away.observer}, not ${away.callsign}` : `vPilot is connected as ${away.observer}, not ${away.callsign}`);
   if (away.quiet) return { title: off, line: `${other || off}. You chose to stay off.`, main: press('Reconnect', 'back'), quiet: true };
   const asks = { main: press('Reconnect', 'back'), others: [press('Stay off', 'stay')] };
   const unsaved = away.notSaved && "wayPoint can't save this, so it did not connect.";
@@ -66,7 +66,7 @@ function unaskedBar(away: AwayView, airline: string | false): AwayBar {
       ? 'Reconnect shows what to enter in vPilot.' : 'Reconnect asks again before it ends that connection.'), ...asks,
   };
   return {
-    title: away.sinceUnknown ? "Off VATSIM. Can't tell since when: wayPoint was not watching." : off,
+    title: away.sinceUnknown ? `Off ${net}. Can't tell since when: wayPoint was not watching.` : off,
     line: sentences(unsaved, "wayPoint doesn't see why the connection ended.", ...(away.noPlugin
       ? [away.why, 'Reconnect checks who is online, then shows what to enter in vPilot.']
       : [`Reconnect connects vPilot as ${away.callsign} and looks for your flight plan.`,
@@ -78,31 +78,32 @@ function unaskedBar(away: AwayView, airline: string | false): AwayBar {
 export function awayBar(s: Snapshot): AwayBar | null {
   const away = s.flight?.away;
   if (!away) return null;
-  const airline = isAirline(s.flight!.start?.scenario) && AIRLINE;
+  const net = networkOf(s.flight!.start?.scenario);
+  const airline = isAirline(s.flight!.start?.scenario) && AIRLINE(net);
   const stayAway = [press(away.unasked ? 'Stay off' : 'Stay away', 'cancel')];
   const before = away.seenFiled ? 'The filed plan read' : away.unasked ? 'Before the connection ended it read' : 'When you left it read';
-  const back = `Back on VATSIM as ${away.callsign}`;
+  const back = `Back on ${net} as ${away.callsign}`;
   // The pilot's own page, for as long as the filing is theirs.
   const mine = away.byHand ? myself : undefined;
   switch (away.step) {
     case 'askLeave': return {
-      title: away.here ? 'Tell the controller before you leave' : 'Step away from VATSIM',
+      title: away.here ? 'Tell the controller before you leave' : `Step away from ${net}`,
       line: away.notSaved ? "wayPoint can't save this, so it did not disconnect."
         : sentences(away.here ? `${away.here.callsign} · ${away.here.frequency} is online here. VATSIM asks for their permission first.`
           : "wayPoint doesn't know if a controller covers you. If one does, tell them first.", airline),
       main: press('Disconnect now', 'now'), others: stayConnected,
     };
-    case 'leaving': return { title: 'Leaving VATSIM', line: 'wayPoint asked vPilot to disconnect.' };
+    case 'leaving': return { title: `Leaving ${net}`, line: 'wayPoint asked vPilot to disconnect.' };
     case 'leaveByHand': return {
       title: 'Disconnect in vPilot', line: 'vPilot did not disconnect. wayPoint will see it when you have.', others: stayConnected,
     };
-    case 'away': return away.unasked ? unaskedBar(away, airline) : {
+    case 'away': return away.unasked ? unaskedBar(away, airline, net) : {
       title: `Away, offline since ${formatTime(away.since)}`,
       line: sentences(away.notSaved && "wayPoint can't save this, so it did not connect.", ahead(s, away),
         airline && Date.parse(s.now) - Date.parse(away.since) < 60000 && `· ${airline}`),
       main: press("I'm back", 'back'), ticks: true,
     };
-    case 'checking': return { title: 'Going back to VATSIM', line: readingWords('online'), reads: true };
+    case 'checking': return { title: `Going back to ${net}`, line: readingWords('online', net), reads: true };
     case 'taken': return {
       title: `${away.callsign} is already online, flown by someone else`, line: `Press ${away.unasked ? 'Reconnect' : "I'm back"} again when it is free.`,
       main: press('Connect anyway', 'connect'), others: stayAway,
@@ -128,25 +129,25 @@ export function awayBar(s: Snapshot): AwayBar | null {
       title: 'Connect in vPilot', line: away.line ?? 'wayPoint goes on once you are connected.', copies: [['Callsign', away.callsign], ['Type', away.type]],
       others: stayAway,
     };
-    case 'lookingForPlan': return { title: back, line: readingWords('filedPlan'), reads: true, main: mine, others: mine && [carryOn], waits: !mine };
+    case 'lookingForPlan': return { title: back, line: readingWords('filedPlan', net), reads: true, main: mine, others: mine && [carryOn], waits: !mine };
     case 'planUnread': return {
-      title: "Can't tell if your flight plan is attached", line: "VATSIM's data can't be read. wayPoint keeps looking.", main: mine, others: [carryOn], waits: !mine,
+      title: "Can't tell if your flight plan is attached", line: `${net}'s data can't be read. wayPoint keeps looking.`, main: mine, others: [carryOn], waits: !mine,
     };
     case 'planWaits': return { title: back, line: 'A plan is filed, not attached yet.', main: mine, others: [carryOn], waits: true };
     case 'planChanged': return {
-      title: 'Your flight plan on VATSIM has changed', line: `It now reads ${away.mine}. ${before} ${away.theirs}.`,
+      title: `Your flight plan on ${net} has changed`, line: `It now reads ${away.mine}. ${before} ${away.theirs}.`,
       main: press('Keep this plan', 'keep'), others: [away.fileByHand ? myself : mine ?? fileAgain],
     };
     case 'planGone': return {
-      title: away.mine ? 'Your flight plan is no longer on VATSIM' : 'No flight plan of yours is on VATSIM',
+      title: away.mine ? `Your flight plan is no longer on ${net}` : `No flight plan of yours is on ${net}`,
       line: away.mine ? `${before} ${away.mine}. SimBrief's plan says ${away.theirs}.` : `SimBrief's plan says ${away.theirs}. File SimBrief's plan files it once.`, main: fileAgain, others: [myself, carryOn],
     };
-    case 'planByHand': return { title: 'Your flight plan is no longer on VATSIM', line: 'wayPoint does not file this one. It will see yours.', main: myself, others: [carryOn] };
+    case 'planByHand': return { title: `Your flight plan is no longer on ${net}`, line: 'wayPoint does not file this one. It will see yours.', main: myself, others: [carryOn] };
     case 'filing': return {
       title: 'Filing your flight plan again', line: away.line ?? '',
       main: !away.button ? undefined : away.button === MYSELF ? myself : { ...look, words: away.button }, others: away.button ? [carryOn] : undefined,
     };
-    case 'filingUnknown': return { title: "Can't tell if the plan was filed.", line: 'VATSIM does not show it yet. wayPoint keeps looking.', main: look, others: [carryOn] };
+    case 'filingUnknown': return { title: "Can't tell if the plan was filed.", line: `${net} does not show it yet. wayPoint keeps looking.`, main: look, others: [carryOn] };
     case 'back': {
       const online = !away.online ? 'not known' : away.online.length === 0 ? 'nobody' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
       return { title: back, line: `${back}.${away.filed ? ' wayPoint filed your flight plan again.' : ''} Check your squawk${away.squawk ? `: ${away.squawk} as last assigned` : ''}. Online here: ${online}.`, quiet: true };

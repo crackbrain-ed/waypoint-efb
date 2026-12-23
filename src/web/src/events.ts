@@ -4,10 +4,14 @@ import type { PcPage } from './onThePc.ts';
 import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
+import { toolOf, withRole } from './tools.ts';
 import { shortDate } from './viewModel.ts';
 
+/** The network the events are on. */
+export const networkName = () => toolOf(withRole('network')).name;
+
 /** Where a reading stands (WayPoint.Core/Events/NetworkEvents.cs). */
-export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck';
+export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck' | 'notInUse';
 export type AirlineEventKind = 'event' | 'focus' | 'tour';
 
 /** One of the airline's events (WayPoint.Core/Events/AirlineEvents.cs). */
@@ -23,7 +27,7 @@ export interface NetworkEvent {
 export interface EventsView {
   now: string;
   /** `at` is how the latest reading ended; a failed one keeps the events read before. `limit`: what wayPoint's own limit held back. */
-  airline: { at: EventsAt; readAt: string | null; events: AirlineEvent[]; limit?: string | null; limitSeconds?: number };
+  airline: { at: EventsAt; readAt: string | null; events: AirlineEvent[]; limit?: string | null; limitSeconds?: number; off?: string | null };
   networkAt: EventsAt; networkReadAt: string | null; network: NetworkEvent[];
   atc: Record<string, string[]> | null;
   places: Record<string, [number, number]>;
@@ -105,7 +109,7 @@ export function rowBadges(from: string | null, to: string, departure: string, vi
   }
   if (online) {
     for (const e of networkFor(view, served, false)) {
-      if (here(e.airports)) badges.push({ kind: 'vatsim', words: 'VATSIM event', title: `${e.name} · ${periodWords(e)}`, link: e.link });
+      if (here(e.airports)) badges.push({ kind: 'vatsim', words: `${networkName()} event`, title: `${e.name} · ${periodWords(e)}`, link: e.link });
     }
   }
   return badges;
@@ -128,7 +132,7 @@ export function firstMatching<T>(rows: T[], badges: (row: T) => RowBadge[], filt
 }
 
 /** `page`: what the tablet asks the program to open instead of the link. */
-export interface PassLine { kind: 'airline' | 'restriction' | 'vatsim' | 'atc'; words: string; link: string | null; page?: PcPage }
+export interface PassLine { kind: 'airline' | 'restriction' | 'network' | 'atc'; words: string; link: string | null; page?: PcPage }
 
 /**
  * What the pass says of events: the airline's event with its points, restriction and period; a VATSIM event at the
@@ -144,16 +148,16 @@ export function passLines(from: string, to: string, departure: string, view: Eve
     const kind = e.kind === 'focus' ? 'Focus airport' : e.kind === 'tour' ? 'Tour' : 'Event';
     lines.push({
       kind: 'airline',
-      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? 'VATSIM required' : null, periodWords(e)].filter(Boolean).join(' · '),
+      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? `${networkName()} required` : null, periodWords(e)].filter(Boolean).join(' · '),
       link: e.link,
     });
     if (__TABLET__) lines[lines.length - 1].page = ['airline-event', e.id];
-    if (e.vatsimRequired && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on VATSIM`, link: null });
+    if (e.vatsimRequired && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on ${networkName()}`, link: null });
   }
   if (online) {
     for (const e of networkFor(view, served, true)) {
       const where = [from, to].find((a) => e.airports.includes(a));
-      if (where) lines.push({ kind: 'vatsim', words: `Event at ${where} · ${e.name} · ${periodWords(e)}`, link: e.link });
+      if (where) lines.push({ kind: 'network', words: `Event at ${where} · ${e.name} · ${periodWords(e)}`, link: e.link });
       if (__TABLET__ && where) lines[lines.length - 1].page = ['vatsim-event', `${e.id}`];
     }
     lines.push({ kind: 'atc', words: atcWords([from, to].filter((a) => a.length === 4), view.atc), link: null });
@@ -200,6 +204,8 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
   // The flights wait for it, and the events with them.
   chooseAirline: () => ({ words: 'vAMSYS asks which airline.', presses: ['window'] }),
   robotCheck: () => ({ words: 'vAMSYS asks whether you are a person.', presses: ['window'] }),
+  // The core's sentence of the plugin stands here.
+  notInUse: () => ({ words: "Your airline's plugin does not work.", presses: ['open'] }),
 };
 
 export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
@@ -227,13 +233,13 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   const at: EventsAt = view.airline.at === 'signedOut' && signedIn ? (readAt ? 'ready' : 'none') : view.airline.at;
   const none = current(view.airline.events, view.now).length > 0 ? null : eventsStates.ready(name);
   if (readAt && (flightOpen || ['reading', 'limited'].includes(at))) return none;
-  const state = eventsStates[at](name);
+  const state = at === 'notInUse' && view.airline.off ? { ...eventsStates[at](name), words: view.airline.off } : eventsStates[at](name);
   if (waits && !readAt) return { words: ['none', 'limited'].includes(at) ? waits : `${state.words} ${waits}`, presses: state.presses.filter((p) => p !== 'read' && p !== 'again') };
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
       words: `Couldn't read again: ${state.words.replace(/^You're/, "you're")} Showing what was read ${readTime(readAt, view.now)}.`,
-      presses: waits ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
+      presses: waits || at === 'notInUse' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
   }
   return at === 'ready' ? none : state;

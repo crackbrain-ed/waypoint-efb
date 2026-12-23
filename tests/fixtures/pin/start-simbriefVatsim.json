@@ -1,0 +1,324 @@
+{
+  "asked": ["activeSky","Volanta.exe","msfs2024","vpilot","ExampleTool.exe"],
+  "setup": {
+    "version": "drawn at random",
+    "toolsChosen": true,
+    "detected": [
+      {"id":"msfs2024","found":true,"via":"Steam"},
+      {"id":"gsx","found":true,"via":"starts with the sim"},
+      {"id":"any2gsx","found":true,"via":null},
+      {"id":"activeSky","found":true,"via":null},
+      {"id":"vpilot","found":true,"via":null},
+      {"id":"pegasus","found":true,"via":null}
+    ],
+    "finishedLater": false,
+    "identifier": "set",
+    "proof": null,
+    "proofProblem": null,
+    "vatsimId": "set",
+    "airlineSite": "set",
+    "closing": {
+      "on": true,
+      "tools": [{"id":"any2gsx","close":true},{"id":"gsx","close":true},{"id":"activeSky","close":true},{"id":"vpilot","close":true},{"id":"pegasus","close":true}]
+    },
+    "starting": {"on":true,"tools":[{"id":"activeSky","start":true},{"id":"msfs2024","start":true},{"id":"vpilot","start":true},{"id":"pegasus","start":true}]},
+    "pegasus": {"on":false,"submit":false,"asks":[]},
+    "vPilot": {"on":false,"state":"ready"},
+    "window": {"onTop":false,"keepAwake":true},
+    "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
+    "notifications": {"needsYou":true,"countdown":true,"flightDone":true,"updates":true,"atcAhead":true,"atcOnline":true,"atcMessages":true,"offVatsim":true,"away":true},
+    "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
+    "flows": {
+      "simbriefVatsim": [
+        {
+          "id": "simbrief",
+          "name": "SimBrief",
+          "does": "You press Generate in wayPoint's window",
+          "byWayPoint": false,
+          "state": "account",
+          "control": {"kind":"account","on":false,"enabled":true},
+          "group": null,
+          "place": null
+        },
+        {
+          "id": "vatsim",
+          "name": "VATSIM",
+          "does": "wayPoint checks your filing; you press Submit",
+          "byWayPoint": true,
+          "state": "account",
+          "control": {"kind":"account","on":true,"enabled":true},
+          "group": null,
+          "place": null
+        },
+        {
+          "id": "activeSky",
+          "name": "Active Sky",
+          "does": "wayPoint starts it",
+          "byWayPoint": true,
+          "state": "found",
+          "control": {"kind":"switch","on":true,"enabled":true},
+          "group": null,
+          "place": "before"
+        },
+        {
+          "id": "volanta",
+          "name": "Volanta",
+          "does": "wayPoint starts it",
+          "byWayPoint": true,
+          "state": "found",
+          "control": {"kind":"switch","on":true,"enabled":true},
+          "group": "airline",
+          "place": "before"
+        },
+        {
+          "id": "msfs2024",
+          "name": "MSFS 2024",
+          "does": "wayPoint starts it and waits until it is ready",
+          "byWayPoint": true,
+          "state": "found",
+          "control": {"kind":"switch","on":true,"enabled":true},
+          "group": null,
+          "place": "sim"
+        },
+        {"id":"gsx","name":"GSX","does":"Starts with the sim; wayPoint follows boarding","byWayPoint":false,"state":"found","control":null,"group":null,"place":null},
+        {
+          "id": "any2gsx",
+          "name": "Any2GSX",
+          "does": "Starts with the sim; wayPoint follows boarding",
+          "byWayPoint": false,
+          "state": "found",
+          "control": null,
+          "group": null,
+          "place": null
+        },
+        {
+          "id": "vpilot",
+          "name": "vPilot",
+          "does": "wayPoint starts it; you press Connect",
+          "byWayPoint": true,
+          "state": "found",
+          "control": {"kind":"switch","on":true,"enabled":true},
+          "group": null,
+          "place": "after"
+        },
+        {
+          "id": "x-7727543b0025a5de",
+          "name": "Example Tool",
+          "does": "wayPoint starts it",
+          "byWayPoint": true,
+          "state": "found",
+          "control": {"kind":"switch","on":true,"enabled":true},
+          "group": "own",
+          "place": "after"
+        },
+        {
+          "id": "fr24",
+          "name": "Flightradar24",
+          "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+          "byWayPoint": true,
+          "state": "notSetUp",
+          "control": {"kind":"account","on":false,"enabled":true},
+          "group": null,
+          "place": null
+        }
+      ]
+    },
+    "suggestedOrder": false,
+    "apps": {
+      "scanned": true,
+      "canChange": true,
+      "simListReadable": true,
+      "groups": [
+        {
+          "id": "weather",
+          "title": "Weather and sky",
+          "apps": [{"id":"activeSky","name":"Active Sky FS","tool":true,"on":false,"moment":"onStart","close":false,"state":"running"}]
+        },
+        {
+          "id": "online",
+          "title": "Online flying",
+          "apps": [
+            {"id":"vpilot","name":"vPilot","tool":true,"on":false,"moment":"onStart","close":false,"state":"running"},
+            {"id":"discord","name":"Discord","tool":false,"on":false,"moment":"withWayPoint","close":false,"state":"notRunning"}
+          ]
+        },
+        {
+          "id": "airline",
+          "title": "Airline and logbook",
+          "apps": [
+            {"id":"pegasus","name":"vAMSYS Pegasus","tool":true,"on":false,"moment":"onStart","close":false,"state":"notRunning"},
+            {"id":"volanta","name":"Volanta","tool":false,"on":true,"moment":"beforeSim","close":false,"state":"running"}
+          ]
+        },
+        {
+          "id": "charts",
+          "title": "Charts and planning",
+          "apps": [{"id":"little-navmap","name":"Little Navmap","tool":false,"on":false,"moment":"beforeSim","close":false,"state":"notRunning"}]
+        },
+        {
+          "id": "aircraft",
+          "title": "Aircraft and ground",
+          "apps": [
+            {"id":"gsx","name":"GSX","tool":true,"on":false,"moment":"simRuns","close":false,"state":"notRunning"},
+            {"id":"any2gsx","name":"Any2GSX","tool":true,"on":false,"moment":"simRuns","close":false,"state":"notRunning"}
+          ]
+        },
+        {
+          "id": "own",
+          "title": "Added by you",
+          "apps": [{"id":"x-7727543b0025a5de","name":"Example Tool","tool":false,"on":true,"moment":"simRuns","close":false,"state":"running","options":"set"}]
+        }
+      ]
+    },
+    "stored": true,
+    "scenarios": ["vamsysVatsim","vamsysOffline","simbriefVatsim","simbriefOffline","justFly"],
+    "featured": "simbriefVatsim",
+    "featuredAt": "2026-01-10T10:00:00+00:00",
+    "simbrief": "saved",
+    "tools": [
+      {"id":"msfs2024","found":true,"ticked":true},
+      {"id":"gsx","found":true,"ticked":true},
+      {"id":"any2gsx","found":true,"ticked":true},
+      {"id":"activeSky","found":true,"ticked":true},
+      {"id":"vpilot","found":true,"ticked":true},
+      {"id":"pegasus","found":true,"ticked":true}
+    ],
+    "vatsim": "saved",
+    "airline": "saved",
+    "chartsButton": true
+  },
+  "starting": [
+    {
+      "live": true,
+      "coversSim": true,
+      "tools": [
+        {"id":"activeSky","state":"waiting","why":null,"name":null,"afterSim":false},
+        {"id":"volanta","state":"waiting","why":null,"name":"Volanta","afterSim":false},
+        {"id":"msfs2024","state":"waiting","why":null,"name":null,"afterSim":false},
+        {"id":"vpilot","state":"waiting","why":null,"name":null,"afterSim":true},
+        {"id":"x-7727543b0025a5de","state":"waiting","why":null,"name":"Example Tool","afterSim":true,"hasOptions":true}
+      ],
+      "held": true,
+      "heldFor": "filing",
+      "skipped": false,
+      "sim": null,
+      "next": null,
+      "up": 0,
+      "of": 5,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
+    },
+    {
+      "live": true,
+      "coversSim": true,
+      "tools": [
+        {"id":"activeSky","state":"starting","why":null,"name":null,"afterSim":false},
+        {"id":"volanta","state":"waiting","why":null,"name":"Volanta","afterSim":false},
+        {"id":"msfs2024","state":"waiting","why":null,"name":null,"afterSim":false},
+        {"id":"vpilot","state":"waiting","why":null,"name":null,"afterSim":true},
+        {"id":"x-7727543b0025a5de","state":"waiting","why":null,"name":"Example Tool","afterSim":true,"hasOptions":true}
+      ],
+      "held": false,
+      "heldFor": null,
+      "skipped": false,
+      "sim": null,
+      "next": null,
+      "up": 0,
+      "of": 5,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
+    },
+    {
+      "live": true,
+      "coversSim": true,
+      "tools": [
+        {"id":"activeSky","state":"running","why":null,"name":null,"afterSim":false},
+        {"id":"volanta","state":"running","why":null,"name":"Volanta","afterSim":false},
+        {"id":"msfs2024","state":"waiting","why":null,"name":null,"afterSim":false},
+        {"id":"vpilot","state":"waiting","why":null,"name":null,"afterSim":true},
+        {"id":"x-7727543b0025a5de","state":"waiting","why":null,"name":"Example Tool","afterSim":true,"hasOptions":true}
+      ],
+      "held": false,
+      "heldFor": null,
+      "skipped": false,
+      "sim": "waiting",
+      "next": "vPilot",
+      "up": 2,
+      "of": 5,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
+    },
+    {
+      "live": true,
+      "coversSim": true,
+      "tools": [
+        {"id":"activeSky","state":"running","why":null,"name":null,"afterSim":false},
+        {"id":"volanta","state":"running","why":null,"name":"Volanta","afterSim":false},
+        {"id":"msfs2024","state":"starting","why":null,"name":null,"afterSim":false},
+        {"id":"vpilot","state":"waiting","why":null,"name":null,"afterSim":true},
+        {"id":"x-7727543b0025a5de","state":"waiting","why":null,"name":"Example Tool","afterSim":true,"hasOptions":true}
+      ],
+      "held": false,
+      "heldFor": null,
+      "skipped": false,
+      "sim": "waiting",
+      "next": "vPilot",
+      "up": 2,
+      "of": 5,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
+    },
+    {
+      "live": true,
+      "coversSim": true,
+      "tools": [
+        {"id":"activeSky","state":"running","why":null,"name":null,"afterSim":false},
+        {"id":"volanta","state":"running","why":null,"name":"Volanta","afterSim":false},
+        {"id":"msfs2024","state":"running","why":null,"name":null,"afterSim":false},
+        {"id":"vpilot","state":"starting","why":null,"name":null,"afterSim":true},
+        {"id":"x-7727543b0025a5de","state":"waiting","why":null,"name":"Example Tool","afterSim":true,"hasOptions":true}
+      ],
+      "held": false,
+      "heldFor": null,
+      "skipped": false,
+      "sim": null,
+      "next": null,
+      "up": 3,
+      "of": 5,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
+    },
+    {
+      "live": false,
+      "coversSim": true,
+      "tools": [
+        {"id":"activeSky","state":"running","why":null,"name":null,"afterSim":false},
+        {"id":"volanta","state":"running","why":null,"name":"Volanta","afterSim":false},
+        {"id":"msfs2024","state":"running","why":null,"name":null,"afterSim":false},
+        {"id":"vpilot","state":"running","why":null,"name":null,"afterSim":true},
+        {"id":"x-7727543b0025a5de","state":"running","why":null,"name":"Example Tool","afterSim":true,"hasOptions":true}
+      ],
+      "held": false,
+      "heldFor": null,
+      "skipped": false,
+      "sim": null,
+      "next": null,
+      "up": 5,
+      "of": 5,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
+    }
+  ]
+}

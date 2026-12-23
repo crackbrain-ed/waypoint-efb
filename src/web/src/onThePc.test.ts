@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, beforeEach, test } from 'node:test';
 import type { EventsView } from './events.ts';
-import { findHelp } from './findHelp.ts';
+import { helps } from './testing/plugins.ts';
 import type { Snapshot } from './state.ts';
 import { load, loadSetup, type Name } from './testing/snapshots.ts';
 import { WINDOW_ROUTES } from './onThePc.ts';
@@ -71,7 +71,7 @@ async function opens(words: string, within?: ParentNode): Promise<unknown> {
 test('risk 5: every route that opens a window waits for the question, and Not now sends nothing', async () => {
   const page = render(load('start-empty'));
   for (const route of WINDOW_ROUTES) {
-    const url = route.replace(/\{[^}]+\}/g, 'x1'), body = route === '/api/reset' ? { kind: 'settings', word: '', copy: true } : { a: 1 };
+    const url = route.replace(/\{[^}]+\}/g, 'x1'), body = route === '/api/reset' ? { kind: 'settings', word: '', copy: true } : route.startsWith('/api/plugins/') ? { key: 'open' } : { a: 1 };
     sent = [];
     let told: { code?: string; message?: string } | null = null;
     act(() => void post(url, body).catch((e) => { told = e; }));
@@ -92,7 +92,8 @@ test('risk 5: every route that opens a window waits for the question, and Not no
 test('a press that opens nothing is not asked about, nor is any other', async () => {
   const page = render(load('start-empty'));
   for (const [url, body] of [['/api/flights', { scenario: 'justFly' }], ['/api/flights', { scenario: 'simbriefVatsim', planId: '1' }], ['/api/airline/jumpseat', { icao: 'XEXA', notThrough: true }],
-    ['/api/reset', { kind: 'settings', word: '', copy: false }], ['/api/flights/x1/cancel', undefined], ['/api/flights/x1/plan/read', { reason: 'made' }], ['/api/airline/read', { again: true }]] as const) {
+    ['/api/reset', { kind: 'settings', word: '', copy: false }], ['/api/flights/x1/cancel', undefined], ['/api/flights/x1/plan/read', { reason: 'made' }], ['/api/airline/read', { again: true }],
+    ['/api/plugins/x1/settings', { key: 'use', version: 'A1', value: true }]] as const) {
     sent = [];
     act(() => void post(url, body));
     await tick();
@@ -215,10 +216,10 @@ test('About, the help and the report name fixed pages, and the program knows eac
   // The names in the note's sentence are plain words there and presses in the list.
   assert.match(about.host.querySelector('.wp-about__note')!.textContent!, /VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4\.0\.$/);
   about.done();
-  for (const [id, help] of Object.entries(findHelp)) {
+  for (const [id, help] of [...Object.entries(helps()), ['pin', { link: undefined, words: '' }] as const]) {
     const { host, done } = drawn(createElement(FindHelp, { key: 'h', id }));
     leadsNowhere(id);
-    if (help.link) names.push((await opens(help.link.words, host) as { name: string }).name);
+    if (help.link) names.push((await opens(help.words!, host) as { name: string }).name);
     done();
   }
   const Prompt = () => createElement(Banner, { banners: useUpdatePrompt({ ...load('start-empty'), update: newer, flight: null } as Snapshot) });
@@ -243,7 +244,9 @@ test('About, the help and the report name fixed pages, and the program knows eac
     page.unmount();
   }
   const known = [...readFileSync(new URL('../../WayPoint.Core/Setup/PcLinks.cs', import.meta.url), 'utf8').matchAll(/^\s+\["([a-z0-9-]+)"\] =/gm)].map((m) => m[1]);
-  assert.deepEqual([...new Set(names)].sort(), known.sort());
+  // And where the pilot finds what a plugin asks for, which it declares itself: the name is made of its id.
+  const declared = Object.entries(helps()).flatMap(([id, help]) => (help.link ? [`help-${id}`] : []));
+  assert.deepEqual([...new Set(names)].sort(), [...known, ...declared].sort());
 });
 
 test('Dispatch and the sign-in ask too, through the calls the page really makes', async () => {

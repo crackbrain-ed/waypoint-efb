@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -39,7 +40,7 @@ public sealed class FlightValuesSessionTests : IDisposable
             AtcModel = "ATCCOM.AC_MODEL_XTWN.0.text", AtcType = "EXAMPLE", AtcId = id, AtcAirline = airline, AtcFlightNumber = number,
         };
 
-    private FlightSession New() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+    private FlightSession New() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet);
 
     private void Reopen()
     {

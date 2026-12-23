@@ -26,7 +26,7 @@ public sealed class LatestFileTests : IDisposable
 
     private LatestFile File(Func<string, HttpResponseMessage> answer, TimeProvider? clock = null)
     {
-        var calls = new OutsideCalls(Path.Combine(_folder.Path, OutsideCalls.FileName), clock ?? _clock, _ => { });
+        var calls = new OutsideCalls(Path.Combine(_folder.Path, OutsideCalls.FileName), clock ?? _clock, _ => { }, OutsideLimits.Sites);
         return new(new HttpClient(new OutsideHandler(calls, clock ?? _clock, new Server(r => { _asked.Add(r); return answer(r.RequestUri!.AbsoluteUri); }))), "1.0.6", _log.Add);
     }
 
@@ -85,7 +85,7 @@ public sealed class LatestFileTests : IDisposable
                 await stream.WriteAsync("HTTP/1.1 200 OK\r\nSet-Cookie: who=example; Path=/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"u8.ToArray());
             }
         });
-        using var http = LatestFile.Client(new OutsideCalls(null, _clock, _ => { }));
+        using var http = LatestFile.Client(new OutsideCalls(null, _clock, _ => { }, OutsideLimits.Sites));
         for (var i = 0; i < 2; i++) (await http.GetAsync($"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/")).Dispose();
         await server.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.All(asked, a => Assert.DoesNotContain("cookie", a, StringComparison.OrdinalIgnoreCase));

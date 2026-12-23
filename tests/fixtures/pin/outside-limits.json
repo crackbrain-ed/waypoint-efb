@@ -1,0 +1,40 @@
+{
+  "limits": [
+    {"site":"SimBrief","name":"SimBrief","gapSeconds":2,"perHour":30,"perDay":120},
+    {"site":"SimBriefPage","name":"SimBrief","gapSeconds":2,"perHour":20,"perDay":80},
+    {"site":"VatsimStatus","name":"VATSIM","gapSeconds":1,"perHour":12,"perDay":48},
+    {"site":"VatsimFeed","name":"VATSIM","gapSeconds":15,"perHour":260,"perDay":4000},
+    {"site":"VatsimAtis","name":"VATSIM","gapSeconds":15,"perHour":260,"perDay":4000},
+    {"site":"VatsimMember","name":"VATSIM","gapSeconds":1,"perHour":300,"perDay":1500},
+    {"site":"VatsimEvents","name":"VATSIM","gapSeconds":1,"perHour":4,"perDay":24},
+    {"site":"VatsimPage","name":"myVATSIM","gapSeconds":2,"perHour":20,"perDay":80},
+    {"site":"VamsysPage","name":"vAMSYS","gapSeconds":2,"perHour":60,"perDay":200},
+    {"site":"VamsysBooking","name":"vAMSYS","gapSeconds":120,"perHour":6,"perDay":12},
+    {"site":"VamsysJumpseat","name":"vAMSYS","gapSeconds":120,"perHour":6,"perDay":12},
+    {"site":"Flightradar24","name":"Flightradar24","gapSeconds":1,"perHour":600,"perDay":4000},
+    {"site":"AdsbLol","name":"adsb.lol","gapSeconds":1,"perHour":500,"perDay":500},
+    {"site":"WayPoint","name":"GitHub","gapSeconds":60,"perHour":6,"perDay":24},
+    {"site":"WayPointFile","name":"GitHub","gapSeconds":1,"perHour":24,"perDay":96},
+    {"site":"RealWeather","name":"aviationweather.gov","gapSeconds":1,"perHour":24,"perDay":96}
+  ],
+  "addresses": {
+    "https://www.simbrief.com/api/xml.fetcher.php": "SimBrief",
+    "https://dispatch.simbrief.com/options/custom": "SimBrief",
+    "https://status.vatsim.net/status.json": "VatsimStatus",
+    "https://data.vatsim.net/v3/vatsim-data.json": "VatsimFeed",
+    "https://data.vatsim.net/v3/afv-atis-data.json": "VatsimAtis",
+    "https://api.vatsim.net/v2/members/1/flightplans": "VatsimMember",
+    "https://my.vatsim.net/api/v2/events/latest": "VatsimEvents",
+    "https://auth.vatsim.net/": "refused",
+    "https://fr24api.flightradar24.com/api/usage": "Flightradar24",
+    "https://api.adsb.lol/v2/callsign/WPT101": "AdsbLol",
+    "https://aviationweather.gov/api/data/taf": "RealWeather",
+    "https://airline.example/": "refused",
+    "https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/latest.json": "WayPoint",
+    "https://github.com/": "WayPointFile",
+    "https://release-assets.githubusercontent.com/file": "WayPointFile",
+    "https://objects.githubusercontent.com/file": "WayPointFile",
+    "https://identity.api.navigraph.com/": "refused",
+    "https://example.com/": "refused"
+  }
+}

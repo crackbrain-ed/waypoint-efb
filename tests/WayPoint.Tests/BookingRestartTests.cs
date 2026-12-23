@@ -19,8 +19,8 @@ public sealed class BookingRestartTests : IDisposable
     private FlightSession _session;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"),
-        Vatsim = VatsimId.Parse("9000001"), BookForMe = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
+        Member = MemberId.Parse("9000001"), BookForMe = true,
     };
 
     public BookingRestartTests()
@@ -73,7 +73,7 @@ public sealed class BookingRestartTests : IDisposable
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-        public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+        public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);
         public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
         public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);
@@ -106,8 +106,8 @@ public sealed class BookingRestartTests : IDisposable
 
     private FlightSession New(IFlightStore store)
     {
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
-        session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
+        session.ToolsFound(Support.Programs.All.ToDictionary(t => t, _ => true));
         return session;
     }
 
@@ -120,19 +120,19 @@ public sealed class BookingRestartTests : IDisposable
     }
 
     /// <summary>One look of the run; a program it is not told about does not run.</summary>
-    private ToolId? Step(int t, params ToolId[] running)
+    private string? Step(int t, params string[] running)
     {
         var look = _session.StartLook(TimeSpan.FromSeconds(t));
         if (look.Count == 0) return null;
-        return _session.StartStep(look.ToDictionary(x => x, x => (bool?)running.Contains(x)), new HashSet<ToolId>(),
+        return _session.StartStep(look.ToDictionary(x => x, x => (bool?)running.Contains(x)), new HashSet<string>(),
             TimeSpan.FromSeconds(t), TimeSpan.FromSeconds(t), At(t))?.Entry.Tool;
     }
 
-    private List<ToolId> Steps(int from, int count, params ToolId[] running) =>
-        Enumerable.Range(from, count).Select(t => Step(t, running)).OfType<ToolId>().ToList();
+    private List<string> Steps(int from, int count, params string[] running) =>
+        Enumerable.Range(from, count).Select(t => Step(t, running)).OfType<string>().ToList();
 
-    private string? Tried(string id, ToolId tool) =>
-        _store.Load(id)!.State.Starts?.Tools.Single(m => m.Tool == Tools.Id(tool)).State;
+    private string? Tried(string id, string tool) =>
+        _store.Load(id)!.State.Starts?.Tools.Single(m => m.Tool == tool).State;
 
     /// <summary>A file whose network rows can't be read until told otherwise.</summary>
     private void ReopenUnread()
@@ -236,7 +236,9 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal(("XEXA", "XEXB", "X-EXMP", "VATSIM"), (job.Values.From, job.Values.To, job.Values.Registration, job.Values.Network));
         Assert.Null(job.Values.Callsign);
         Assert.False(job.Pressed);
-        Assert.Equal("https://airline.example/phoenix/flight-center/routes", job.Site.Start.AbsoluteUri);
+        // The saved host alone: which page of it the window begins on is what the plugin declares.
+        Assert.Equal("https://airline.example/", job.Site.Start.AbsoluteUri);
+        Assert.Equal("https://airline.example/phoenix/flight-center/routes", VamsysPages.At(job.Site)!.Place!.Flights.AbsoluteUri);
         _setup = _setup with { BookForMe = false };
         // Switched off, the pilot books in the same window.
         Assert.Equal((true, BookingValues.None), (Job(id)!.ByHand, Job(id)!.Values));
@@ -788,7 +790,7 @@ public sealed class BookingRestartTests : IDisposable
     public void A_flight_with_a_press_and_started_programs_does_neither_again_after_a_restart()
     {
         var id = StartWithPrograms();
-        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
         Assert.True(Press(id, 2));
         foreach (var at in new[] { 100, 1000 })
         {
@@ -809,7 +811,7 @@ public sealed class BookingRestartTests : IDisposable
         var id = StartWithPrograms();
         Connect(0);
         Run(1, 3, _ => Ground());
-        Assert.Equal(ToolId.ActiveSky, Step(4));
+        Assert.Equal(ProgramId.ActiveSky, Step(4));
         Assert.True(Press(id, 5));
         if (how == "load") _session.Handle(new SimFlightLoaded(At(6), false, false));
         else if (how == "close") _session.Handle(new SimClosed(At(6)));
@@ -819,7 +821,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.False(Press(id, 8));
         // The run goes on with the next program; the tried one is not tried again.
         Assert.True(Flight(9)!.Starting!.Live);
-        Assert.Equal(ToolId.Msfs2024, Assert.Single(Steps(9, 10, ToolId.ActiveSky)));
+        Assert.Equal(ProgramId.Msfs2024, Assert.Single(Steps(9, 10, ProgramId.ActiveSky)));
         Reopen();
         Assert.Equal(id, Flight()!.Id);
         Assert.False(Press(id, 30));
@@ -833,7 +835,7 @@ public sealed class BookingRestartTests : IDisposable
     {
         var id = StartWithPrograms();
         Connect(0);
-        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
         Assert.True(Press(id, 2));
         _fails.Fail = true;
         _session.Handle(new SimFlightLoaded(At(3), false, false));
@@ -848,7 +850,7 @@ public sealed class BookingRestartTests : IDisposable
     public void With_rows_unread_nothing_is_deleted_pressed_or_started(bool moves)
     {
         var id = StartWithPrograms();
-        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
         RecordRows(id);
         Assert.True(Press(id, 5));
         _session.Shutdown(At(6));
@@ -882,7 +884,7 @@ public sealed class BookingRestartTests : IDisposable
     public void After_12_h_a_flight_with_both_ends_and_the_next_Start_has_its_own()
     {
         var id = StartWithPrograms();
-        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
         Assert.True(Press(id, 2));
         Reopen();
         var late = 3600 * 14;
@@ -894,7 +896,7 @@ public sealed class BookingRestartTests : IDisposable
         _session.BeginStarts(At(late + 500), TimeSpan.FromSeconds(late + 500));
         var next = _session.FlightId!;
         Assert.NotEqual(id, next);
-        Assert.Equal(ToolId.ActiveSky, Step(late + 501));
+        Assert.Equal(ProgramId.ActiveSky, Step(late + 501));
         Assert.True(Press(next, late + 502));
     }
 
@@ -912,7 +914,7 @@ public sealed class BookingRestartTests : IDisposable
     {
         var id = StartWithPrograms();
         Connect(0);
-        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
         Assert.True(Press(id, 1));
         Run(2, 5, _ => Ground(engines: true));
         _session.Shutdown(At(10));
@@ -954,7 +956,7 @@ public sealed class BookingRestartTests : IDisposable
     public void A_file_opened_late_keeps_the_restored_flight_with_both_records_under_the_question()
     {
         var id = StartWithPrograms();
-        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
         RecordRows(id);
         Assert.True(Press(id, 5));
         _session.Shutdown(At(6));
@@ -1034,7 +1036,7 @@ public sealed class BookingRestartTests : IDisposable
         var next = StartWithPrograms(300);
         Assert.NotEqual(id, next);
         Assert.False(Job(next)!.Pressed);
-        Assert.Equal(ToolId.ActiveSky, Step(301));
+        Assert.Equal(ProgramId.ActiveSky, Step(301));
     }
 
     [Fact]

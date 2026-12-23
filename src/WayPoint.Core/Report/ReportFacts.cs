@@ -1,5 +1,5 @@
 using System.Text.Json;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -23,7 +23,7 @@ public static class ReportFacts
     private static readonly string[] Signs =
         ["failed", "can't", "could not", "couldn't", "didn't", "refused", "unreadable", "stopped", "error", "Crashed", "Exception"];
 
-    private static readonly string[] Asks = [.. Enum.GetNames<AskId>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+    private static readonly string[] Asks = [.. Enum.GetValues<AskId>().Select(AskIds.Shown)];
     private static readonly string[] Windows = ["working", "waiting", "stopped", "booked", "limited"];
     private static readonly string[] ToolStates =
         ["running", "notRunning", "cantTell", "starting", "waiting", "wasRunning", "didntStart", "withSim", "planRead", "noPlan"];
@@ -39,8 +39,11 @@ public static class ReportFacts
 
     /// <param name="fromPc">The pilot reports from the PC, not from a phone or tablet.</param>
     /// <param name="entries">The log of the run the report is about.</param>
-    public static IReadOnlyList<ReportFact> From(Snapshot snapshot, string version, bool installed, Version windows, bool fromPc, IReadOnlyList<LogEntry> entries)
+    /// <param name="programs">Only the ids of what wayPoint was built with are told, never one the snapshot has beside them.</param>
+    /// <param name="words">What free text may pass.</param>
+    public static IReadOnlyList<ReportFact> From(Snapshot snapshot, string version, bool installed, Version windows, bool fromPc, IReadOnlyList<LogEntry> entries, ProgramList programs, ReportWords words)
     {
+        string[] told = [.. programs.All, .. programs.Scenarios.Ids.Select(s => programs.Scenarios.Of(s).Planner).OfType<string>()];
         var ask = snapshot.Flight?.Asks.FirstOrDefault(a => a.State == "current");
         List<ReportFact> facts = [Version(version, installed)];
         void Add(string id, string name, string? text)
@@ -48,45 +51,45 @@ public static class ReportFacts
             if (!string.IsNullOrEmpty(text)) facts.Add(new(id, name, text));
         }
         Add("windows", "Windows", $"{windows.Major}.{windows.Minor}.{windows.Build}");
-        Add("flight", "Flight", Flight(snapshot));
+        Add("flight", "Flight", Flight(snapshot, programs.Scenarios));
         Add("step", "Step", ask is null ? null : Step(ask));
         // "Start the rest" names the pilot's own apps; the step and the starting say what matters of it.
-        Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(ReportWords.Clean($"{ask.Title} | {ask.Line}", numbers: false)));
+        Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(words.Clean($"{ask.Title} | {ask.Line}", numbers: false)));
         var sim = snapshot.Sim;
         Add("sim", "Sim", $"{Word(sim.State)}, flight loaded {YesNo(sim.FlightLoaded)}, main menu {YesNo(sim.MainMenu)}, loading {YesNo(sim.Loading)}");
-        Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => Tools.Parse(t.Id) is not null && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
-        Add("starting", "Starting", snapshot.Flight?.Starting is { } starting ? Starting(starting) : null);
-        Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, ("simbrief", s.Simbrief), ("vamsys", s.Vamsys), ("vatsim", s.Vatsim)) : null);
+        Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => told.Contains(t.Id) && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
+        Add("starting", "Starting", snapshot.Flight?.Starting is { } starting ? Starting(starting, told) : null);
+        Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, [.. s.Select(x => (x.Key, x.Value))]) : null);
         Add("recording", "Recording", Word(snapshot.Recorder.State));
         Add("seenFrom", "Seen from", fromPc ? "PC" : "phone or tablet");
-        Add("pegasusLook", "Pegasus page", PegasusShape(entries));
-        var log = entries.Reverse().Where(e => e.Lines.Any(l => Signs.Any(l.Contains))).Select(Entry).OfType<string>().Take(MaxEntries).Reverse().ToList();
+        Add(OldNames.TrackerLook, $"{programs.Find(programs.Scenarios.Pilots.Tracker ?? "")?.Name ?? "Tracker"} page", TrackerShape(entries));
+        var log = entries.Reverse().Where(e => e.Lines.Any(l => Signs.Any(l.Contains))).Select(e => Entry(e, words)).OfType<string>().Take(MaxEntries).Reverse().ToList();
         for (var i = 0; i < log.Count; i++) Add($"log{i + 1}", "Log", log[i]);
         return facts;
     }
 
-    /// <summary>The last shape of Pegasus's window that the log holds, only as wayPoint wrote it: states and counts.</summary>
-    private static string? PegasusShape(IReadOnlyList<LogEntry> entries)
+    /// <summary>The last shape of the tracker's window that the log holds, only as wayPoint wrote it: states and counts.</summary>
+    private static string? TrackerShape(IReadOnlyList<LogEntry> entries)
     {
         foreach (var entry in entries.Reverse())
             foreach (var line in entry.Lines.Reverse())
             {
-                var at = line.IndexOf(PegasusShapes.LookLine, StringComparison.Ordinal);
+                var at = line.IndexOf(LookWords.Mark, StringComparison.Ordinal);
                 if (at < 0) continue;
-                var shape = line[(at + PegasusShapes.LookLine.Length)..].Trim();
-                return PegasusShapes.IsDescription(shape) ? shape : null;
+                var shape = line[(at + LookWords.Mark.Length)..].Trim();
+                return LookWords.Are(shape) ? shape : null;
             }
         return null;
     }
 
-    private static string Flight(Snapshot snapshot)
+    private static string Flight(Snapshot snapshot, ScenarioTable scenarios)
     {
         var source = Word(snapshot.Source);
         if (snapshot.Flight is not { } flight) return $"none open, {source}";
         var scenario = flight.Start?.Scenario;
         return string.Join(", ", new[]
         {
-            scenario is not null && Tools.Scenarios.Contains(scenario) ? scenario : null,
+            scenarios.Has(scenario) ? scenario : null,
             snapshot.Stage.Id is { } stage ? Word(stage) : null,
             source,
         }.OfType<string>());
@@ -106,8 +109,9 @@ public static class ReportFacts
     }.OfType<string>());
 
     /// <summary>The tools by id; the pilot's own apps only as numbers.</summary>
-    private static string Starting(StartingView starting)
+    private static string Starting(StartingView starting, string[] told)
     {
+        bool IsTool(StartingToolView started) => started.Name is null && told.Contains(started.Id);
         var known = starting.Tools.Where(t => StartStates.Contains(t.State)).ToList();
         var own = known.Where(t => !IsTool(t)).GroupBy(t => t.State).Select(g => $"{g.Count()} {g.Key}").ToList();
         return string.Join(", ", new[] { starting.Sim is { } sim && StartSims.Contains(sim) ? $"sim {sim}" : null }.OfType<string>()
@@ -115,16 +119,14 @@ public static class ReportFacts
             .Concat(own.Count == 0 ? [] : [$"own apps {string.Join(" and ", own)}"]));
     }
 
-    private static bool IsTool(StartingToolView started) => started.Name is null && Tools.Parse(started.Id) is not null;
-
     private static string Listed(string[] words, params (string Id, string? State)[] states) =>
         string.Join(", ", states.Where(s => words.Contains(s.State)).Select(s => $"{s.Id} {s.State}"));
 
     /// <summary>One entry of the log as it is sent, or null when nothing of it may be said.</summary>
-    private static string? Entry(LogEntry entry)
+    private static string? Entry(LogEntry entry, ReportWords words)
     {
         // Cut after the cleaning: half a word could be another word.
-        var lines = entry.Lines.Take(1 + MaxMoreLines).Select(l => ReportWords.Clean(l)).Select(l => l.Length > MaxLine ? l[..MaxLine] : l).ToList();
+        var lines = entry.Lines.Take(1 + MaxMoreLines).Select(l => words.Clean(l)).Select(l => l.Length > MaxLine ? l[..MaxLine] : l).ToList();
         return lines.All(ReportWords.SaysNothing) ? null : $"{entry.Time} {string.Join('\n', lines)}";
     }
 

@@ -21,18 +21,26 @@
                       SkipGetTargetFrameworkProperties="true" OutputItemType="VPilotPluginBuild"
                       GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />
     <Compile Include="..\..\src\WayPoint.VPilotPlugin\PipeLink.cs" Link="sources\PipeLink.cs" />
+    <!-- Read as a file, never loaded; it is put beside the tests under a plugin's name. -->
+    <ProjectReference Include="..\WayPoint.PlantedPlugin\WayPoint.PlantedPlugin.csproj" ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true" OutputItemType="PlantedPluginBuild"
+                      GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />
     <ProjectReference Include="..\WayPoint.TestWindow\WayPoint.TestWindow.csproj" />
     <ProjectReference Include="..\WayPoint.WindowRounds\WayPoint.WindowRounds.csproj" />
     <Using Include="Xunit" />
+    <!-- The page script of the tests' own plugins, built in as a real one is. -->
+    <EmbeddedResource Include="Plugins\look.js" />
     <None Include="..\fixtures\*.jsonl" Link="fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\simbrief\*.json" Link="fixtures\simbrief\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\report\*.json" Link="fixtures\report\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\fixtures\weather\*.*" Link="fixtures\weather\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\forecast\*.*" Link="fixtures\forecast\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\activeSky\*.txt" Link="fixtures\activeSky\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\setup\*.json" Link="fixtures\setup\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\airline\*.json" Link="fixtures\airline\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\closing\*.jsonl" Link="fixtures\closing\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\starting\*.jsonl" Link="fixtures\starting\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\any2gsx\*.jsonl" Link="fixtures\any2gsx\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\exampletool\*.jsonl" Link="fixtures\exampletool\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\snapshots\*.json" Link="fixtures\snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\logbook\*.json*" Link="fixtures\logbook\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\insights\*.json" Link="fixtures\insights\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
@@ -70,6 +78,9 @@
     <Delete Files="@(OldVPilotPlugin)" Condition="'$(VPilotPluginIncluded)' != 'true'" />
     <Copy SourceFiles="@(VPilotPluginBuild)" DestinationFolder="$(OutDir)vpilot-plugin" SkipUnchangedFiles="true"
           Condition="'$(VPilotPluginIncluded)' == 'true'" />
+  </Target>
+  <Target Name="CopyPlantedPlugin" AfterTargets="Build">
+    <Copy SourceFiles="@(PlantedPluginBuild)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
   <!-- The dist files do not exist at evaluation time, so they are listed inside the target. -->
   <Target Name="CopyBuiltPage" AfterTargets="Build">

@@ -3,7 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Closing;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using static WayPoint.Tests.Support;
@@ -13,12 +14,12 @@ namespace WayPoint.Tests;
 /// <summary>A closer that only notes what it was asked.</summary>
 internal sealed class NotingCloser : IToolCloser
 {
-    public List<(ToolId Tool, string? Executable)> Asked { get; } = [];
-    public Func<ToolId, ToolClosed> Answer { get; set; } = _ => new(CloseResult.Closed);
+    public List<(string Tool, string? Executable)> Asked { get; } = [];
+    public Func<string, ToolClosed> Answer { get; set; } = _ => new(CloseResult.Closed);
     /// <summary>While set, an asked tool has not answered.</summary>
     public TaskCompletionSource? Held { get; set; }
 
-    public async Task<ToolClosed> CloseAsync(ToolId tool, string? executable, CancellationToken ct)
+    public async Task<ToolClosed> CloseAsync(string tool, string? executable, CancellationToken ct)
     {
         lock (Asked) Asked.Add((tool, executable));
         if (Held is { } held) await held.Task.WaitAsync(ct);
@@ -31,23 +32,16 @@ internal sealed class CountingWatch : IProgramWatch
     public FixedProgramWatch Inner { get; } = new();
     public int Reads;
 
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools)
+    public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools)
     {
         Interlocked.Increment(ref Reads);
         lock (Inner) return Inner.Running(tools);
     }
 
-    public void Set(ToolId tool, bool? running)
+    public void Set(string tool, bool? running)
     {
         lock (Inner) Inner.States[tool] = running;
     }
-}
-
-internal sealed class SaidReport : IPegasusReport
-{
-    public PegasusVerdict Verdict = PegasusVerdict.NoFlight;
-    public int Reads;
-    public PegasusVerdict Read() { Interlocked.Increment(ref Reads); return Verdict; }
 }
 
 internal sealed class Tooling
@@ -58,7 +52,9 @@ internal sealed class Tooling
     public ManualClock Clock { get; } = new();
     /// <summary>The closing rounds told before anything was asked.</summary>
     public List<int> Rounds { get; } = [];
-    public ClosingParts Parts => new(Watch, Closer, new FixedProgramDetector().Executable, Pegasus, Clock, r => { lock (Rounds) Rounds.Add(r); });
+    /// <summary>The plugins that may hold their program back: Pegasus on <see cref="Pegasus"/>, unless a test brings its own.</summary>
+    public IReadOnlyList<Filled<IClosingGuard>>? Guards { get; init; }
+    public ClosingParts Parts => new(Watch, Closer, new FixedProgramDetector(Support.Programs).Executable, Guards ?? PegasusOn.Guards(Pegasus), Clock, r => { lock (Rounds) Rounds.Add(r); });
 }
 
 public sealed class ClosingHostTests
@@ -75,7 +71,7 @@ public sealed class ClosingHostTests
         await host.PollClosing();
         tools.Clock.Advance(TimeSpan.FromSeconds(5));
         await host.PollClosing();
-        tools.Watch.Set(ToolId.Msfs2024, false);
+        tools.Watch.Set(ProgramId.Msfs2024, false);
         tools.Clock.Advance(TimeSpan.FromSeconds(5));
         await host.PollClosing();
     }
@@ -106,8 +102,8 @@ public sealed class ClosingHostTests
         await Countdown(host, tools, 29);
         Assert.Empty(tools.Closer.Asked);
         await Countdown(host, tools, 1);
-        Assert.Equal([ToolId.ActiveSky, ToolId.VPilot], tools.Closer.Asked.Select(a => a.Tool).Order());
-        Assert.All(tools.Closer.Asked, a => Assert.EndsWith(Tools.ProcessName(a.Tool) + ".exe", a.Executable));
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.VPilot], tools.Closer.Asked.Select(a => a.Tool).Order());
+        Assert.All(tools.Closer.Asked, a => Assert.EndsWith(Support.Programs.ProcessName(a.Tool) + ".exe", a.Executable));
         Assert.Null(await Closing(host));
         // Nothing of Pegasus, which is not ticked, was read.
         Assert.Equal(0, tools.Pegasus.Reads);
@@ -119,7 +115,7 @@ public sealed class ClosingHostTests
         var tools = new Tooling();
         await using var host = await Host.Start(new QuietSource(), closing: tools.Parts);
         await host.Setup("tools", new { ticked = new[] { "msfs2024", "activeSky", "vpilot", "pegasus" } });
-        tools.Watch.Set(ToolId.Msfs2024, false);
+        tools.Watch.Set(ProgramId.Msfs2024, false);
         await Countdown(host, tools, 60);
         Assert.Equal((0, 0, 0), (tools.Watch.Reads, tools.Pegasus.Reads, tools.Closer.Asked.Count));
         Assert.Null(await Closing(host));
@@ -195,7 +191,7 @@ public sealed class ClosingHostTests
         await Countdown(host, tools);
         Assert.Equal("closing", await State(host));
         // The sim is read while the tools are still waited for.
-        tools.Watch.Set(ToolId.Msfs2024, true);
+        tools.Watch.Set(ProgramId.Msfs2024, true);
         tools.Clock.Advance(TimeSpan.FromSeconds(1));
         await host.PollClosing();
         Assert.Null(await Closing(host));
@@ -221,7 +217,7 @@ public sealed class ClosingHostTests
     public async Task No_executable_path_leaves_the_core_and_a_closer_that_throws_is_named()
     {
         var tools = new Tooling();
-        tools.Closer.Answer = tool => tool == ToolId.VPilot
+        tools.Closer.Answer = tool => tool == ProgramId.VPilot
             ? throw new InvalidOperationException(@"C:\ExampleTools\secret") : new(CloseResult.LeftOpen, LeftOpen.OtherPlace);
         await using var host = await Host.Start(new QuietSource(), closing: tools.Parts);
         await On(host);
@@ -242,7 +238,7 @@ public sealed class ClosingHostTests
     public async Task A_declined_app_is_named_on_the_page()
     {
         var tools = new Tooling();
-        tools.Closer.Answer = tool => tool == ToolId.ActiveSky ? new(CloseResult.LeftOpen, LeftOpen.Declined) : new(CloseResult.Closed);
+        tools.Closer.Answer = tool => tool == ProgramId.ActiveSky ? new(CloseResult.LeftOpen, LeftOpen.Declined) : new(CloseResult.Closed);
         await using var host = await Host.Start(new QuietSource(), closing: tools.Parts);
         await On(host);
         await Gone(host, tools);
@@ -265,7 +261,7 @@ public sealed class ClosingHostTests
         var script = new ClosingScript(Path.Combine(fixtures, "closing", "example.jsonl"), () => at);
         var clock = new ManualClock();
         var parts = new ClosingParts(new ScriptedProgramWatch(script), new ScriptedToolCloser(script),
-            new FixedProgramDetector().Executable, new FixturePegasusReport(Path.Combine(fixtures, "pegasus", "example.jsonl"), () => at), clock);
+            new FixedProgramDetector(Support.Programs).Executable, PegasusOn.Guards(new FixtureProgramLog(Path.Combine(fixtures, "pegasus", "example.jsonl"), () => at)), clock);
         await using var host = await Host.Start(new QuietSource(), closing: parts);
         await host.Setup("tools", new { ticked = new[] { "msfs2024", "activeSky", "vpilot", "pegasus" } });
         await host.Setup("closing", new { on = true });
@@ -286,7 +282,7 @@ public sealed class ClosingHostTests
         await Turns(30);
         await host.ClosingAnswered();
         Assert.Equal("pegasus:waiting activeSky:leftOpen", await Lines());
-        Assert.False(script.Running(ToolId.VPilot));
+        Assert.False(script.Running(ProgramId.VPilot));
         at = TimeSpan.FromSeconds(2900);
         await Turns(40);
         await host.ClosingAnswered();
@@ -294,6 +290,6 @@ public sealed class ClosingHostTests
         Assert.Equal("pegasus:waiting activeSky:leftOpen", await Lines());
         Assert.Equal("reportUnproven", (await Closing(host))!.Value.GetProperty("tools").EnumerateArray()
             .Single(t => t.GetProperty("id").GetString() == "pegasus").GetProperty("why").GetString());
-        Assert.True(script.Running(ToolId.Pegasus));
+        Assert.True(script.Running(ProgramId.Pegasus));
     }
 }

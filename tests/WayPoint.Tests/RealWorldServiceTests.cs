@@ -1,3 +1,6 @@
+using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Plugins;
 using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Plans;
@@ -19,7 +22,7 @@ public sealed class RealWorldServiceTests : IDisposable
     private readonly ManualClock _clock = new();
     private readonly ScriptedFr24 _fr24 = new();
     private readonly ScriptedAdsb _adsb = new();
-    private readonly MemoryKeys _keys = new(Fr24Key.Parse("tok-abcdefghijklmnop-WXYZ"));
+    private readonly MemoryKeys _keys = new(SecretKey.Parse("tok-abcdefghijklmnop-WXYZ"));
     private readonly FlightSession _session;
     private readonly FlakyStore _flaky;
     private readonly SetupService _setup;
@@ -35,19 +38,19 @@ public sealed class RealWorldServiceTests : IDisposable
         public bool Save(SetupSettings settings) => true;
     }
 
-    private sealed class NoSource : ISimBriefSource
+    private sealed class NoSource : IPlanReads
     {
-        public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => throw new NotSupportedException();
-        public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) => throw new NotSupportedException();
+        public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct) => throw new NotSupportedException();
     }
 
     public RealWorldServiceTests()
     {
         _store = FlightStore.Open(_folder.Db);
         _clock.SetWall(new DateTimeOffset(2026, 1, 11, 12, 0, 0, TimeSpan.Zero));
-        _session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), setup: () => Plans.Setup);
+        _session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), setup: () => Plans.Setup, plugins: SimBriefPlugged.Quiet);
         _flaky = new FlakyStore(new DirectRealStore(_store));
-        _setup = new SetupService(new Memory(), new PlanReader(new NoSource()), new FixedProgramDetector());
+        _setup = new SetupService(new Memory(), new PlanReader(new NoSource()), new FixedProgramDetector(Support.Programs));
     }
 
     public void Dispose() { _store.Dispose(); _folder.Dispose(); }
@@ -57,7 +60,7 @@ public sealed class RealWorldServiceTests : IDisposable
     private RealWorldService Service()
     {
         var direct = new Direct(_session, _clock);
-        var calls = new RealWorldCalls(_fr24, _adsb, _keys, _flaky, () => _setup.Settings.Fr24Ceiling, _clock, _ => { });
+        var calls = new RealWorldCalls(_fr24, _adsb, _keys, _flaky, () => _setup.Settings.CreditCeiling, _clock, _ => { });
         return new RealWorldService(calls, new TwinFinder(calls, _flaky, _clock), _flaky, direct, _setup, _keys, _clock, _log.Add);
     }
 
@@ -72,7 +75,7 @@ public sealed class RealWorldServiceTests : IDisposable
     private void Twin(TwinRecord? record = null, string id = Id)
     {
         _store.SaveTwin(id, record ?? Found());
-        _store.SaveReal(id, "fr24", "light", JsonSerializer.Serialize(Light()), null, _clock.GetUtcNow());
+        _store.SaveReal(id, "fr24", "light", RealRows.Text("fr24", Light()), null, _clock.GetUtcNow());
     }
 
     private static RealTrackPoint P(int minute, double lat, int alt) =>
@@ -166,7 +169,7 @@ public sealed class RealWorldServiceTests : IDisposable
         var service = Service();
         _flaky.Closed = true;
         await service.TickAsync();
-        Assert.Equal("Real-world answers older than 30 days could not be cleared; tried again in an hour.", Assert.Single(_log));
+        Assert.Equal("Real-world answers that are due could not be cleared; tried again in an hour.", Assert.Single(_log));
         Assert.Equal("XA101", _store.LoadTwin(Id)!.Number);
         _flaky.Closed = false;
         await service.TickAsync();
@@ -222,7 +225,7 @@ public sealed class RealWorldServiceTests : IDisposable
         await service.FullOnceAsync(Id);
         Assert.Equal(1, _fr24.Fulls);
         Assert.True(_store.LoadTwin(Id)!.FullFetched);
-        Assert.Equal("16", JsonSerializer.Deserialize<RealFlightSummary>(_store.LoadReal(Id, "full")!.Body)!.RunwayTakeOff);
+        Assert.Equal("16", RealRows.Read<RealFlightSummary>(_store.LoadReal(Id, "full"))!.RunwayTakeOff);
     }
 
     [Fact]
@@ -239,7 +242,7 @@ public sealed class RealWorldServiceTests : IDisposable
     public async Task A_refusal_of_the_ceiling_is_not_a_try()
     {
         Twin();
-        await _setup.Fr24CeilingAsync(0, _setup.View().Version);
+        await _setup.CreditCeilingAsync(0, _setup.View().Version);
         var service = Service();
         await service.FullOnceAsync(Id);
         Assert.Equal((0, 0), (_fr24.Fulls, _store.LoadTwin(Id)!.FullTries));
@@ -287,9 +290,9 @@ public sealed class RealWorldServiceTests : IDisposable
         DebriefSessionTests.Store(_store, Id, 1);
         Twin();
         var service = Service();
-        await _setup.Fr24CeilingAsync(10, _setup.View().Version);
+        await _setup.CreditCeilingAsync(10, _setup.View().Version);
         Assert.Equal(RealResult.Ceiling, (await service.CompareAsync(Id)).Result);
-        await _setup.Fr24CeilingAsync(2000, _setup.View().Version);
+        await _setup.CreditCeilingAsync(2000, _setup.View().Version);
         _fr24.Fail = RealReason.RateLimited;
         _fr24.Wait = TimeSpan.FromSeconds(90);
         var held = await service.CompareAsync(Id);
@@ -344,14 +347,14 @@ public sealed class RealWorldServiceTests : IDisposable
     [Fact]
     public async Task The_ceiling_defaults_to_2000_and_one_outside_zero_to_100000_is_refused_not_clamped()
     {
-        Assert.Equal(2000, _setup.Settings.Fr24Ceiling);
+        Assert.Equal(2000, _setup.Settings.CreditCeiling);
         foreach (var bad in new[] { -1, 100_001 })
-            Assert.Equal(SetupResult.BadCeiling, await _setup.Fr24CeilingAsync(bad, _setup.View().Version));
-        Assert.Equal(2000, _setup.Settings.Fr24Ceiling);
-        Assert.Equal(SetupResult.SetupChanged, await _setup.Fr24CeilingAsync(5, "stale"));
-        Assert.Equal(SetupResult.Ok, await _setup.Fr24CeilingAsync(100_000, _setup.View().Version));
-        Assert.Equal(SetupResult.Ok, await _setup.Fr24CeilingAsync(0, _setup.View().Version));
-        Assert.Equal(0, _setup.Settings.Fr24Ceiling);
+            Assert.Equal(SetupResult.BadCeiling, await _setup.CreditCeilingAsync(bad, _setup.View().Version));
+        Assert.Equal(2000, _setup.Settings.CreditCeiling);
+        Assert.Equal(SetupResult.SetupChanged, await _setup.CreditCeilingAsync(5, "stale"));
+        Assert.Equal(SetupResult.Ok, await _setup.CreditCeilingAsync(100_000, _setup.View().Version));
+        Assert.Equal(SetupResult.Ok, await _setup.CreditCeilingAsync(0, _setup.View().Version));
+        Assert.Equal(0, _setup.Settings.CreditCeiling);
     }
 
     [Fact]
@@ -364,7 +367,7 @@ public sealed class RealWorldServiceTests : IDisposable
         Assert.Equal(RealResult.Ok, outcome.Result);
         Assert.Equal(("QRST", true, "fr24"), (view.Last4, view.HasKey, view.Source));
         Assert.DoesNotContain(typed, JsonSerializer.Serialize(view));
-        Assert.Equal(Fr24Key.Parse(typed), _keys.Key);
+        Assert.Equal(SecretKey.Parse(typed), _keys.Key);
     }
 
     [Fact]
@@ -414,6 +417,6 @@ public sealed class RealWorldServiceTests : IDisposable
     {
         _store.SaveCall("fr24", "light", 60, _clock.GetUtcNow().AddMinutes(-1));
         var view = await Service().AccountAsync(true);
-        Assert.Equal((2000, 60, 1940, 60), (view.Ceiling, view.MonthUsed, view.Left, view.Fr24Last30Days));
+        Assert.Equal((2000, 60, 1940, 60), (view.Ceiling, view.MonthUsed, view.Left, view.SourceLast30Days));
     }
 }

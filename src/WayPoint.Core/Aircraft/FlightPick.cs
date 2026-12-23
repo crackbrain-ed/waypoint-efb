@@ -6,9 +6,9 @@ namespace WayPoint.Core.Aircraft;
 /// <summary>What the pilot chose on Start for the plan. Stored with the flight.</summary>
 /// <param name="AircraftType">Null where it can't be told: a flight of the airline's list, or an airframe without one.</param>
 /// <param name="Row">The row of the airline's list the flight was chosen from.</param>
-/// <param name="Airframe">The id of the SimBrief profile, public or the pilot's own; null is SimBrief's default for the type.</param>
-/// <param name="ProfileName">What SimBrief calls the profile; null where it can't be told.</param>
-/// <param name="PlanId">The request id of the SimBrief plan already made that the pilot chose to use.</param>
+/// <param name="Airframe">The id of the planner's profile, public or the pilot's own; null is the planner's default for the type.</param>
+/// <param name="ProfileName">What the planner calls the profile; null where it can't be told.</param>
+/// <param name="PlanId">The request id of the plan already made that the pilot chose to use.</param>
 public sealed partial record FlightPick(string Registration, string? AircraftType, string? Callsign, DateTimeOffset DepartureTime,
     Booking.Lists.RowKey? Row = null, string? Airframe = null, string? PlanId = null,
     string? ProfileName = null)

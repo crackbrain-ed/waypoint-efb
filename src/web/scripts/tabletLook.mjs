@@ -22,10 +22,12 @@ const NAMED = '.wp-nav-rail, .wp-flight-header, .wp-app__main, .wp-app__bar, .wp
 const FAR = 2;
 // Not alike on purpose, each by its name and with the reason. A place that is alike after all fails: then it goes from here.
 // Where it says "On the PC." instead of controls, tabletLock.mjs looks at the place.
-const SWAP = 'swapping and adding programs is on the PC', KEY = 'the Flightradar24 key is changed on the PC', CARD = 'the card is not in the tablet';
+const SWAP = 'swapping and adding programs is on the PC', KEY = 'the Flightradar24 key is changed on the PC', USE = 'which programs are used is chosen on the PC', CARD = 'the card is not in the tablet';
 const APART = {
-  flows: SWAP, 'flows-vamsys': SWAP, 'flows-simbrief': SWAP, 'flows-vatsim': SWAP, 'flows-vpilot': SWAP, 'flows-flightradar24': KEY, 'flows-vamsys-several': SWAP,
-  'flows-vpilot-older': SWAP, 'flows-row': SWAP, 'flows-row-left': SWAP, 'flows-row-device': SWAP, 'flows-foot': SWAP, 'flows-every-line': SWAP, 'flows-fr24-none': KEY, 'flows-fr24-key': KEY,
+  flows: SWAP, 'flows-accounts': SWAP, 'flows-simbrief': SWAP, 'flows-vpilot': SWAP, 'flows-pegasus': SWAP,
+  'flows-vpilot-older': SWAP, 'flows-row': SWAP, 'flows-row-left': SWAP, 'flows-row-device': SWAP, 'flows-foot': SWAP, 'flows-every-line': SWAP,
+  'settings-plugins': USE, 'settings-plugins-unset': USE, 'settings-plugin-vamsys': USE, 'settings-plugin-vatsim': USE, 'settings-plugin-simbrief': USE, 'settings-plugin-fr24': KEY,
+  'settings-plugin-fr24-none': KEY, 'settings-plugin-fr24-phone': KEY, 'settings-plugin-vpilot': USE, 'settings-plugin-aircraft': USE, 'settings-plugin-own': USE, 'settings-plugin-own-phone': USE, 'settings-plugin-failed': USE,
   'settings-appearance': 'own pictures are added on the PC', 'settings-window': 'the window is the PC\'s',
   'settings-phone': 'phones and the PIN are set on the PC', 'settings-pin-on': 'the PIN is set on the PC',
   'settings-sim-tablet-waits': CARD, 'settings-sim-tablet-added': CARD, 'settings-sim-tablet-nofolder': CARD, 'settings-sim-tablet-failed': CARD,

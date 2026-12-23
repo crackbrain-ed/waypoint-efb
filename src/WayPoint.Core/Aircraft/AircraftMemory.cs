@@ -10,10 +10,10 @@ public sealed record AircraftMemory(
     string? Callsign,
     IReadOnlyDictionary<string, string> TypeByRegistration, IReadOnlyDictionary<string, string> TypeByModel)
 {
-    /// <summary>Stands for SimBrief's plain type, chosen by the pilot over a profile.</summary>
+    /// <summary>Stands for the planner's plain type, chosen by the pilot over a profile.</summary>
     public const string DefaultProfile = "default";
 
-    /// <summary>The SimBrief profile last sent for a registration, and the last one for its type.</summary>
+    /// <summary>The planner's profile last sent for a registration, and the last one for its type.</summary>
     public IReadOnlyDictionary<string, string> ProfileByRegistration { get; init; } = new Dictionary<string, string>();
     public IReadOnlyDictionary<string, string> ProfileByType { get; init; } = new Dictionary<string, string>();
 
@@ -120,7 +120,7 @@ public sealed class AircraftMemoryFile(string folder, Action<string> log)
         }
     }
 
-    /// <summary>For a reset of the settings: the remembered aircraft stay, the SimBrief profiles chosen for them go. Throws when it can't be written.</summary>
+    /// <summary>For a reset of the settings: the remembered aircraft stay, the planner's profiles chosen for them go. Throws when it can't be written.</summary>
     /// <returns>False when there was none to forget.</returns>
     public bool ForgetProfiles()
     {

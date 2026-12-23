@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { close, render } from './testing/dom.ts';
 import { load } from './testing/snapshots.ts';
-import { kindNames, scenarioName } from './viewModel.ts';
+import { kindName, scenarioName } from './viewModel.ts';
 
 after(close);
 
@@ -28,10 +28,10 @@ test('the pilot reads Free flight everywhere, never the old name', () => {
 });
 
 test('after Dispatch the pass says the scenario in the words of the choice on Fly', () => {
-  for (const [name, kind] of [['starting-held-booking', 'airline'], ['vatsim-make-plan', 'simbrief'], ['starting-waits-sim', 'free']] as const) {
+  for (const [name, kind] of [['starting-held-booking', 'airline'], ['vatsim-make-plan', 'planned'], ['starting-waits-sim', 'free']] as const) {
     const page = render(load(name));
     // On the ticket while Dispatch runs; on the flight page's pass after it.
-    assert.ok(page.text('.fx-pass__head .fx-tag').startsWith(kindNames[kind]), name);
+    assert.ok(page.text('.fx-pass__head .fx-tag').startsWith(kindName(kind)), name);
     page.unmount();
   }
   const free = render(load('starting-waits-sim'));

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -16,7 +17,7 @@ public sealed class AirlineRestartTests : IDisposable
     private FlightSession _session;
     private readonly SetupSettings _setup = Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = VatsimId.Parse("9000001"),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
     };
 
     public AirlineRestartTests()
@@ -32,7 +33,7 @@ public sealed class AirlineRestartTests : IDisposable
     }
 
     private FlightSession New(IFlightStore store) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet);
 
     private void Reopen()
     {
@@ -133,7 +134,7 @@ public sealed class AirlineRestartTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline, from: from, to: "XEXD"), At(10)));
         var id = Flight().Id;
         var raw = Plans.Text("matching.json", "vamsys-900001");
-        Read(id, new(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), 40);
+        Read(id, new(SimBriefPlugged.Plan(raw), raw), 40);
         var plan = Flight().Plan!;
         Assert.Equal(CommandResult.Ok, _session.UsePlanAirports(id, new(plan.RequestId, from, "XEXD"), At(41)));
         Run(42, 5, _ => Ground(engines: true));
@@ -149,6 +150,29 @@ public sealed class AirlineRestartTests : IDisposable
         _session.Shutdown(At(70));
         Reopen();
         Assert.Equal(before, Asked());
+    }
+
+    /// <summary>A flight of one of the five ids is saved with nothing of its plugins, also once its airports came from the plan: what the id means says it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Airports_that_come_from_the_plan_leave_no_plugins_in_the_file(bool booked)
+    {
+        Connect(0);
+        // Booked at the airline: Start has no airports, and the booking's plan names them.
+        Assert.Equal(CommandResult.Ok, _session.Start(booked ? Plans.Start(Tools.VamsysOffline, from: "", to: "") : Plans.Start(Tools.VamsysOffline, from: "XEXA", to: "XEXD"), At(10)));
+        var id = Flight().Id;
+        Assert.Null(_store.Load(id)!.Start!.Plugins);
+        var raw = Plans.Text("matching.json", "vamsys-900001");
+        Read(id, new(SimBriefPlugged.Plan(raw), raw), 40);
+        if (!booked) Assert.Equal(CommandResult.Ok, _session.UsePlanAirports(id, new(Flight().Plan!.RequestId, "XEXA", "XEXD"), At(41)));
+        _session.Shutdown(At(48));
+        var kept = _store.Load(id)!;
+        Assert.Equal(("XEXA", "XEXB"), (kept.Start!.From, kept.Start.To));
+        Assert.Null(kept.Start.Plugins);
+        Assert.Null(kept.State.Plugins);
+        // And it is still an airline's flight.
+        Assert.True(Registries.Ways.Of(kept.Start).Booked);
     }
 
     [Fact]
@@ -192,7 +216,7 @@ public sealed class AirlineRestartTests : IDisposable
         Assert.Null(ticket!.StaticId);
     }
 
-    private void Read(string id, SimBriefRead.Got read, int t)
+    private void Read(string id, PlanAnswer.Got read, int t)
     {
         var (result, ticket) = _session.PlanRead(id, ReadReason.MadeThePlan);
         Assert.Equal(CommandResult.Ok, result);
@@ -218,7 +242,7 @@ public sealed class AirlineRestartTests : IDisposable
         var older = AirlinePlanTests.Older(real: true);
         Read(id, older, 3612);
         Assert.Equal(CommandResult.Ok, _session.UseOffered(id, older.Plan.RequestId, At(3612)));
-        Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.RefreshPegasus, At(3613)));
+        Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.TrackerRefresh, At(3613)));
         Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, At(3614)));
         Assert.Equal("tonights", Flight().PlanRead!.Latest!.Verdict);
         Assert.Contains(Asked(), a => a is ("makePlan", "seen", not null));

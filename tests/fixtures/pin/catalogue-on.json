@@ -1,0 +1,261 @@
+{
+  "plugins": [
+    {
+      "id": "vamsys",
+      "name": "vAMSYS",
+      "group": "networks",
+      "icon": "ticket",
+      "tint": "plum",
+      "benefit": "Your airline's booking page.",
+      "state": "on",
+      "reason": null,
+      "settings": [
+        {
+          "key": "site",
+          "kind": "account",
+          "label": "Your airline's site address",
+          "help": "Copy it from the address bar. wayPoint opens it in a window of its own, where you sign in. wayPoint never sees your password. If you fly for several airlines, wayPoint lists them here once you are signed in.",
+          "value": "set",
+          "save": {"route":"/api/setup/airline","field":"value"},
+          "canChange": true
+        },
+        {"key":"signIn","kind":"signIn","label":"vAMSYS sign-in","save":{"route":"/api/sessions/vamsys/sign-in"},"canChange":true},
+        {
+          "key": "bookForMe",
+          "kind": "info",
+          "label": "Book for me in vAMSYS",
+          "help": "wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+          "value": true,
+          "link": "flows"
+        },
+        {"key":"tracker","kind":"info","label":"Tracker","words":"Pegasus","link":"plugins/pegasus"}
+      ]
+    },
+    {
+      "id": "simbrief",
+      "name": "SimBrief",
+      "group": "networks",
+      "icon": "route",
+      "tint": "olive",
+      "benefit": "The plan and its waypoints, and the prefilled planning page.",
+      "state": "on",
+      "reason": null,
+      "settings": [
+        {
+          "key": "identity",
+          "kind": "account",
+          "label": "SimBrief Pilot ID or username",
+          "help": "The Pilot ID on SimBrief's Account Settings page, or your username. wayPoint never asks for your password.",
+          "value": "set",
+          "save": {"route":"/api/setup/simbrief","field":"value","with":{"from":"connections"}},
+          "canChange": true
+        },
+        {"key":"signIn","kind":"signIn","label":"SimBrief sign-in","canChange":false},
+        {
+          "key": "browser",
+          "kind": "switch",
+          "label": "Use my browser instead",
+          "help": "For a sign-in with Google, Apple, Microsoft or Facebook. SimBrief opens in your browser, and you press Generate there.",
+          "value": false,
+          "save": {"route":"/api/setup/simbrief/browser","field":"on"},
+          "canChange": true
+        },
+        {
+          "key": "makePlan",
+          "kind": "info",
+          "label": "Generate the plan for me",
+          "help": "wayPoint opens SimBrief in a window you can see, checks the values it filled in and presses Generate Flight once. Off, you press it there.",
+          "value": true,
+          "link": "flows"
+        }
+      ]
+    },
+    {
+      "id": "vatsim",
+      "name": "VATSIM",
+      "group": "networks",
+      "icon": "globe",
+      "tint": "teal",
+      "benefit": "Filing check, connect check, ATIS, who is online, your squawk.",
+      "state": "on",
+      "reason": null,
+      "settings": [
+        {
+          "key": "id",
+          "kind": "account",
+          "label": "VATSIM ID",
+          "help": "wayPoint reads public data for this ID. It never asks for your VATSIM password.",
+          "value": "set",
+          "save": {"route":"/api/setup/vatsim","field":"value"},
+          "canChange": true
+        },
+        {"key":"signIn","kind":"signIn","label":"VATSIM sign-in","save":{"route":"/api/sessions/vatsim/sign-in"},"canChange":true},
+        {
+          "key": "fileForMe",
+          "kind": "info",
+          "label": "File the plan for me",
+          "help": "wayPoint fills in your filing at myVATSIM and presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
+          "value": true,
+          "link": "flows"
+        },
+        {"key":"client","kind":"info","label":"Client","words":"vPilot","link":"plugins/vpilot"}
+      ]
+    },
+    {
+      "id": "fr24",
+      "name": "Flightradar24",
+      "group": "networks",
+      "icon": "plane",
+      "tint": "azure",
+      "benefit": "The real flight on your route, for the debrief.",
+      "state": "on",
+      "reason": null,
+      "settings": [
+        {
+          "key": "key",
+          "kind": "secret",
+          "label": "Flightradar24 API token",
+          "help": "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The token stays on this PC.",
+          "value": "set",
+          "ending": "9999",
+          "save": {"route":"/api/setup/fr24","field":"token"},
+          "remove": {"route":"/api/setup/fr24/remove"},
+          "canChange": true
+        },
+        {
+          "key": "ceiling",
+          "kind": "number",
+          "label": "Monthly credit ceiling",
+          "value": 1234,
+          "min": 0,
+          "max": 100000,
+          "save": {"route":"/api/setup/fr24-ceiling","field":"ceiling"},
+          "canChange": true
+        }
+      ]
+    },
+    {"id":"adsblol","name":"adsb.lol","group":"networks","icon":"plane","tint":"slate","benefit":"A free source, which only knows the route.","state":"on","reason":null},
+    {
+      "id": "forecast",
+      "name": "Forecast",
+      "group": "networks",
+      "icon": "cloud",
+      "tint": "slate",
+      "benefit": "The forecast and the warnings, from aviationweather.gov.",
+      "state": "on",
+      "reason": null
+    },
+    {
+      "id": "charts",
+      "name": "Navigraph Charts",
+      "group": "networks",
+      "icon": "map",
+      "tint": "azure",
+      "benefit": "Opens tonight's route in Navigraph Charts, in your browser.",
+      "state": "on",
+      "reason": null
+    },
+    {"id":"gsx","name":"GSX","group":"apps","icon":"truck","tint":"sand","benefit":"Boarding, refuel and pushback progress.","state":"on","reason":null,"ticked":true},
+    {
+      "id": "any2gsx",
+      "name": "Any2GSX",
+      "group": "apps",
+      "icon": "fuel",
+      "tint": "copper",
+      "benefit": "The loading phase, and which plan it holds.",
+      "state": "on",
+      "reason": null,
+      "ticked": true
+    },
+    {
+      "id": "activeSky",
+      "name": "Active Sky",
+      "group": "apps",
+      "icon": "cloud",
+      "tint": "cyan",
+      "benefit": "Started for you before MSFS, so the weather is ready.",
+      "state": "on",
+      "reason": null,
+      "ticked": true,
+      "settings": [{"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"}]
+    },
+    {
+      "id": "vpilot",
+      "name": "vPilot",
+      "group": "apps",
+      "icon": "headset",
+      "tint": "indigo",
+      "benefit": "Started for you after MSFS is ready.",
+      "state": "on",
+      "reason": null,
+      "ticked": true,
+      "settings": [
+        {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
+        {
+          "key": "connectForMe",
+          "kind": "info",
+          "label": "Connect vPilot for me",
+          "help": "wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+          "value": true,
+          "link": "flows"
+        }
+      ]
+    },
+    {
+      "id": "pegasus",
+      "name": "vAMSYS Pegasus",
+      "group": "apps",
+      "icon": "pulse",
+      "tint": "rose",
+      "benefit": "Started for you after MSFS is ready.",
+      "state": "on",
+      "reason": null,
+      "ticked": true,
+      "settings": [
+        {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
+        {
+          "key": "handle",
+          "kind": "info",
+          "label": "wayPoint handles it",
+          "help": "On: wayPoint starts the flight in Pegasus, completes it on stand and submits the report. Off: you do these in Pegasus.",
+          "value": true,
+          "link": "flows"
+        },
+        {"key":"submit","kind":"info","label":"Flight report","value":true,"link":"flows"}
+      ]
+    },
+    {
+      "id": "a220-300",
+      "name": "Synaptic A220-300",
+      "group": "aircraft",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "Types: BCS3",
+      "state": "on",
+      "reason": null,
+      "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names; parking brake from the aircraft's own switch."}]
+    },
+    {
+      "id": "a320-family",
+      "name": "A320 family",
+      "group": "aircraft",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "Types: A318, A319, A320, A321, A19N, A20N, A21N",
+      "state": "on",
+      "reason": null,
+      "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names."}]
+    },
+    {
+      "id": "fenix-a320",
+      "name": "Fenix A320",
+      "group": "aircraft",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "Types: A320",
+      "state": "on",
+      "reason": null,
+      "settings": [{"key":"reads","kind":"info","label":"Reads","words":"parking brake from the aircraft's own switch."}]
+    }
+  ]
+}

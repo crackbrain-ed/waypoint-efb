@@ -13,11 +13,12 @@ public static class SignInPages
     ];
 
     /// <summary>Whether <paramref name="address"/> is a step of signing in, by its address or by a sign-in field on it.</summary>
-    public static bool Is(Uri? address, bool signInField = false)
+    /// <param name="hosts">Where the site signs the pilot in and nothing else is: every page there is a step of it.</param>
+    public static bool Is(Uri? address, bool signInField = false, IReadOnlyList<string>? hosts = null)
     {
         if (signInField) return true;
         if (address is not { IsAbsoluteUri: true }) return false;
-        if (address.Host.Equals("auth.vatsim.net", StringComparison.OrdinalIgnoreCase)) return true;
+        if (hosts?.Contains(address.Host, StringComparer.OrdinalIgnoreCase) == true) return true;
         return Is(address.AbsolutePath);
     }
 

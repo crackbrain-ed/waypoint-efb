@@ -1,6 +1,8 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -14,14 +16,14 @@ public sealed partial class PlanFlowTests
     private const string Id = "0123456789abcdef0123";
     private static readonly string Static = SimBriefAddress.StaticId(Id);
     private static readonly StartInfo Typed = new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0));
-    private static readonly ToolId[] All = [ToolId.SimBrief, ToolId.ActiveSky, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx];
+    private static readonly string[] All = [ProgramId.SimBrief, ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx];
 
-    private static PlanFlow Flow(params ToolId[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools);
+    private static PlanFlow Flow(params string[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools, plugins: BuiltIns());
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
     private static SimSample AtStand => Ground();
-    private static Any2GsxRead Status(long ofp) => new Any2GsxRead.Answer("Session", "Preparation", ofp);
+    private static Answer<LoadingStatus> Status(long ofp) => Answer.Of(new LoadingStatus("Preparation", ofp == 0 ? null : $"{ofp}"));
 
-    private static PlanFlow Picked(params ToolId[] tools)
+    private static PlanFlow Picked(params string[] tools)
     {
         var flow = Flow(tools);
         flow.Read(Plans.Read("matching.json", Static), At(40));
@@ -127,7 +129,7 @@ public sealed partial class PlanFlowTests
         Assert.True(origin.Remove("pos_long"));
         var raw = json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings(lineEnd);
         var flow = Flow();
-        flow.Read(new SimBriefRead.Got(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), At(40));
+        flow.Read(new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), At(40));
         flow.Sample(AtStand, true, At(41));
         Assert.Equal(("current", "done"), (Ask(flow, "loadAtOrigin").State, Ask(flow, "loadAtOrigin").Kind));
         Assert.Equal("cantTell", flow.Checks().Single(c => c.Id == "atOrigin").State);
@@ -152,7 +154,7 @@ public sealed partial class PlanFlowTests
         var flow = Picked();
         LoadingView After(int boarding, int refuel, int boarded = 0)
         {
-            flow.Sample(AtStand with { GsxBoardingState = boarding, GsxRefuelState = refuel, GsxBoarded = boarded }, true, At(50));
+            flow.Sample(AtStand.Own("gsx.boarding", boarding).Own("gsx.refuel", refuel).Own("gsx.boarded", boarded), true, At(50));
             return flow.Loading()!;
         }
         Assert.Equal(("Not yet", "Called in GSX"), (After(1, 4).Boarding.Words, flow.Loading()!.Refuel.Words));
@@ -166,10 +168,10 @@ public sealed partial class PlanFlowTests
     public void GSX_zero_is_cant_tell_and_absent_outside_the_flow()
     {
         var flow = Picked();
-        flow.Sample(AtStand with { GsxBoardingState = 0, GsxRefuelState = 0 }, true, At(50));
+        flow.Sample(AtStand.Own("gsx.boarding", 0).Own("gsx.refuel", 0), true, At(50));
         Assert.Equal("cantTell", flow.Loading()!.Boarding.State);
-        Assert.Equal("absent", Picked(ToolId.Any2Gsx).Loading()!.Boarding.State);
-        Assert.Null(Picked(ToolId.SimBrief).Loading());
+        Assert.Equal("absent", Picked(ProgramId.Any2Gsx).Loading()!.Boarding.State);
+        Assert.Null(Picked(ProgramId.SimBrief).Loading());
     }
 
     [Fact]
@@ -178,7 +180,7 @@ public sealed partial class PlanFlowTests
         // Risk 1: a figure that is not the aircraft's own is never shown as loaded.
         double? Fuel(PlanFlow flow, int refuel, double kg, int t)
         {
-            flow.Sample(AtStand with { GsxRefuelState = refuel, GsxBoardingState = 1, FuelKg = kg }, true, At(t));
+            flow.Sample(AtStand.Own("gsx.refuel", refuel).Own("gsx.boarding", 1) with { FuelKg = kg }, true, At(t));
             return flow.Loading()!.FuelNowKg;
         }
         var flat = Picked();
@@ -204,16 +206,16 @@ public sealed partial class PlanFlowTests
         Assert.NotNull(blockFuel);
         Assert.Equal(blockFuel, rising.Loading()!.FuelPlanKg);
         // Done is latched, and a fuel figure lost says nothing.
-        rising.Sample(AtStand with { GsxRefuelState = 1, FuelKg = null }, true, At(54));
+        rising.Sample(AtStand.Own("gsx.refuel", 1) with { FuelKg = null }, true, At(54));
         Assert.Null(rising.Loading()!.FuelNowKg);
 
         // Seen first when already done: nothing to measure the rise against.
         var late = Picked();
         Assert.Null(Fuel(late, 6, 5200, 50));
         // Without GSX there is no refuel to prove it.
-        var any2Only = Picked(ToolId.Any2Gsx);
-        any2Only.Sample(AtStand with { GsxRefuelState = 5, FuelKg = 3000 }, true, At(50));
-        any2Only.Sample(AtStand with { GsxRefuelState = 5, FuelKg = 5000 }, true, At(51));
+        var any2Only = Picked(ProgramId.Any2Gsx);
+        any2Only.Sample(AtStand.Own("gsx.refuel", 5) with { FuelKg = 3000 }, true, At(50));
+        any2Only.Sample(AtStand.Own("gsx.refuel", 5) with { FuelKg = 5000 }, true, At(51));
         Assert.Null(any2Only.Loading()!.FuelNowKg);
         // A new flight forgets the fuel the refuel began with.
         rising.SimGone();
@@ -226,7 +228,7 @@ public sealed partial class PlanFlowTests
         var flow = Picked();
         double? Fuel(int refuel, double kg, int t)
         {
-            flow.Sample(AtStand with { GsxRefuelState = refuel, GsxBoardingState = 1, FuelKg = kg }, true, At(t));
+            flow.Sample(AtStand.Own("gsx.refuel", refuel).Own("gsx.boarding", 1) with { FuelKg = kg }, true, At(t));
             return flow.Loading()!.FuelNowKg;
         }
         Assert.Null(Fuel(4, 3000, 50));
@@ -243,17 +245,17 @@ public sealed partial class PlanFlowTests
     public void Once_loading_ended_the_fuel_is_held_as_it_was(string moved)
     {
         var flow = Picked();
-        var parked = AtStand with { ParkingBrakeSet = true, GsxBoardingState = 5 };
-        flow.Sample(parked with { GsxRefuelState = 5, FuelKg = 3000 }, true, At(50));
-        flow.Sample(parked with { GsxRefuelState = 6, FuelKg = 5000 }, true, At(51));
-        flow.Sample(parked with { GsxRefuelState = 6, GsxBoardingState = 6, FuelKg = 5000 }, true, At(52));
+        var parked = AtStand.Own("gsx.boarding", 5) with { ParkingBrakeSet = true };
+        flow.Sample(parked.Own("gsx.refuel", 5) with { FuelKg = 3000 }, true, At(50));
+        flow.Sample(parked.Own("gsx.refuel", 6) with { FuelKg = 5000 }, true, At(51));
+        flow.Sample(parked.Own("gsx.refuel", 6).Own("gsx.boarding", 6) with { FuelKg = 5000 }, true, At(52));
         Assert.Equal(5000, flow.Loading()!.FuelNowKg);
-        SimSample Moved(double kg) => moved switch
+        SimSample Moved(double kg) => (moved switch
         {
             "engines" => parked with { EnginesRunning = [true, false, null, null], FuelKg = kg },
             "airborne" => parked with { OnGround = false, FuelKg = kg },
             _ => parked with { ParkingBrakeSet = null, FuelKg = kg },
-        } with { GsxRefuelState = 1, GsxBoardingState = 1 };
+        }).Own("gsx.refuel", 1).Own("gsx.boarding", 1);
         flow.Sample(Moved(4990), true, At(53));
         Assert.Equal(4990, flow.Loading()!.FuelNowKg);
         flow.Sample(Moved(4600), true, At(54));
@@ -261,18 +263,37 @@ public sealed partial class PlanFlowTests
         Assert.Equal(4990, flow.Loading()!.FuelNowKg);
         // A new flight starts loading again.
         flow.SimGone();
-        flow.Sample(parked with { GsxRefuelState = 5, FuelKg = 3000 }, true, At(60));
-        flow.Sample(parked with { GsxRefuelState = 5, FuelKg = 3200 }, true, At(61));
+        flow.Sample(parked.Own("gsx.refuel", 5) with { FuelKg = 3000 }, true, At(60));
+        flow.Sample(parked.Own("gsx.refuel", 5) with { FuelKg = 3200 }, true, At(61));
         Assert.Equal(3200, flow.Loading()!.FuelNowKg);
+    }
+
+    /// <summary>K28.4: a brake the pilot's own file says was set and released ends no loading; the built-in's does.</summary>
+    [Theory]
+    [InlineData(true, 4600d)]
+    [InlineData(false, 5000d)]
+    public void The_pilots_own_file_ends_no_loading(bool own, double fuel)
+    {
+        var made = Plugins.AircraftProfileTests.Profile();
+        var profile = own ? made with { Own = "0A" } : made;
+        var reader = new WayPoint.Core.Plugins.AircraftReader(null) { Profiles = new([profile]) };
+        var flow = Picked();
+        void Feed(int t, int brake, double kg) => flow.Sample(reader.Read((AtStand with { AtcModel = "XTWN", AircraftTitle = "Example Twin", FuelKg = kg })
+            .Own("gsx.refuel", 6).Own("gsx.boarding", 6) is var s ? s with { Declared = new Dictionary<string, double>(s.Declared) { [profile.KeyOf("brake")] = brake } } : s), true, At(t));
+        flow.Sample(AtStand.Own("gsx.refuel", 5).Own("gsx.boarding", 5) with { FuelKg = 3000 }, true, At(50));
+        Feed(51, 1, 5000);
+        Feed(52, 0, 5000);
+        Feed(53, 0, 4600);
+        Assert.Equal(fuel, flow.Loading()!.FuelNowKg);
     }
 
     [Fact]
     public void Loading_does_not_end_before_boarding_is_done()
     {
         var flow = Picked();
-        flow.Sample(AtStand with { GsxRefuelState = 5, GsxBoardingState = 5, FuelKg = 3000 }, true, At(50));
-        flow.Sample(AtStand with { GsxRefuelState = 5, GsxBoardingState = 5, FuelKg = 3500, EnginesRunning = [true, null, null, null] }, true, At(51));
-        flow.Sample(AtStand with { GsxRefuelState = 5, GsxBoardingState = 5, FuelKg = 3600 }, true, At(52));
+        flow.Sample(AtStand.Own("gsx.refuel", 5).Own("gsx.boarding", 5) with { FuelKg = 3000 }, true, At(50));
+        flow.Sample(AtStand.Own("gsx.refuel", 5).Own("gsx.boarding", 5) with { FuelKg = 3500, EnginesRunning = [true, null, null, null] }, true, At(51));
+        flow.Sample(AtStand.Own("gsx.refuel", 5).Own("gsx.boarding", 5) with { FuelKg = 3600 }, true, At(52));
         Assert.Equal(3600, flow.Loading()!.FuelNowKg);
     }
 
@@ -289,7 +310,7 @@ public sealed partial class PlanFlowTests
     {
         // Risk 2: an absent variable reads 0 and must not show "0 %" for ever.
         var flow = Picked();
-        flow.Sample(AtStand with { GsxBoardingState = boarding, GsxCargoPercent = cargo }, true, At(50));
+        flow.Sample(AtStand.Own("gsx.boarding", boarding).Own("gsx.cargo", cargo), true, At(50));
         Assert.Equal(expected, flow.Loading()!.CargoPercent);
     }
 
@@ -297,20 +318,20 @@ public sealed partial class PlanFlowTests
     public void Cargo_is_done_when_boarding_is_done_only_if_it_was_read()
     {
         var read = Picked();
-        read.Sample(AtStand with { GsxBoardingState = 5, GsxCargoPercent = 60 }, true, At(50));
-        read.Sample(AtStand with { GsxBoardingState = 6, GsxCargoPercent = 0 }, true, At(51));
+        read.Sample(AtStand.Own("gsx.boarding", 5).Own("gsx.cargo", 60), true, At(50));
+        read.Sample(AtStand.Own("gsx.boarding", 6).Own("gsx.cargo", 0), true, At(51));
         Assert.Equal(100, read.Loading()!.CargoPercent);
         read.SimGone();
-        read.Sample(AtStand with { GsxBoardingState = 6, GsxCargoPercent = 0 }, true, At(52));
+        read.Sample(AtStand.Own("gsx.boarding", 6).Own("gsx.cargo", 0), true, At(52));
         Assert.Null(read.Loading()!.CargoPercent);
 
         var never = Picked();
-        never.Sample(AtStand with { GsxBoardingState = 5, GsxCargoPercent = 0 }, true, At(50));
-        never.Sample(AtStand with { GsxBoardingState = 6, GsxCargoPercent = 0 }, true, At(51));
+        never.Sample(AtStand.Own("gsx.boarding", 5).Own("gsx.cargo", 0), true, At(50));
+        never.Sample(AtStand.Own("gsx.boarding", 6).Own("gsx.cargo", 0), true, At(51));
         Assert.Equal(("done", (int?)null), (never.Loading()!.Boarding.State, never.Loading()!.CargoPercent));
         // Passengers and "Called" as before.
         var called = Picked();
-        called.Sample(AtStand with { GsxBoardingState = 4, GsxCargoPercent = 30 }, true, At(50));
+        called.Sample(AtStand.Own("gsx.boarding", 4).Own("gsx.cargo", 30), true, At(50));
         Assert.Equal(("called", (int?)null), (called.Loading()!.Boarding.State, called.Loading()!.CargoPercent));
     }
 
@@ -325,10 +346,15 @@ public sealed partial class PlanFlowTests
         var hits = Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories)
             .Where(f => !f.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(p => p is "node_modules" or "bin" or "obj" or "dist"))
             .Where(f => Path.GetExtension(f) is ".cs" or ".ts" or ".tsx" or ".js" or ".json" or ".html")
-            .Where(f => File.ReadAllText(f) is var text && new[] { "service.trigger", "menu.pick", "/v1/external" }.Any(text.Contains))
+            .Where(f => File.ReadAllText(f) is var text && Commands.IsMatch(text))
             .ToList();
         Assert.Empty(hits);
+        Assert.All(new[] { "\"service.trigger\"", "'menu.pick'", "\"menu.open\"", "gate.select", "settings.set\"", "command.run", "http://localhost:1/v1/external/x" }, c => Assert.Matches(Commands, c));
     }
+
+    /// <summary>The words that command. A menu's own properties in code are not: those of the wire stand in quotes.</summary>
+    private static readonly System.Text.RegularExpressions.Regex Commands =
+        new(@"service\.trigger|menu\.pick|[""'`]menu\.|gate\.select|settings\.set\b|command\.run\b|/v1/external");
 
     [Fact]
     public void Planned_times_are_the_estimates_and_the_navlog_tops()

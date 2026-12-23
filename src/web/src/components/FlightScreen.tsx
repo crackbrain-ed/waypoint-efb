@@ -6,7 +6,7 @@ import { askQueue, type AskItem } from '../asks.ts';
 import type { AskId, Interruption, PlanAsk, Snapshot } from '../state.ts';
 import { useCountdown, usePageBanners } from '../useClosing.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
-import { formatTime, hasPlan } from '../viewModel.ts';
+import { formatTime, hasPlan, networkOf } from '../viewModel.ts';
 import { AtcCard } from './AtcCard.tsx';
 import { awayBar } from '../away.ts';
 import { askPlace, awayPlace } from '../askPlace.ts';
@@ -42,6 +42,7 @@ import { lastPosition, ResumeBoard } from './ResumeBoard.tsx';
 import type { ToastText } from './Toast.tsx';
 import { ToastContext } from '../useToast.ts';
 import { ToolsSheet } from './ToolsSheet.tsx';
+import { withRole } from '../tools.ts';
 
 /** What is told of an ask wayPoint saw closed. The two Prepare ones are silent unless the flight is open: they close with it. */
 function closedToast(ask: PlanAsk, flight: NonNullable<Snapshot['flight']>): ToastText | null {
@@ -281,7 +282,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
   // The list names what is really in front; whichever of the two is behind can be brought forward.
   const back = (item: AskItem): AskItem => ({ ...item, state: 'later', when: 'Later' });
   const awayItem: AskItem | null = awayOnCard ? {
-    id: 'away', ask: null, tool: 'vatsim', icon: 'headset', tint: 'slate', title: away!.title, byWayPoint: false,
+    id: 'away', ask: null, tool: withRole('network'), icon: 'headset', tint: 'slate', title: away!.title, byWayPoint: false,
     state: onCard === 'away' ? 'current' : 'later', when: onCard === 'away' ? 'Now, on this page' : 'Later',
   } : null;
   const behindAway = onCard === 'away' && coreOnCard;
@@ -316,7 +317,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
     .slice(0, 1)
     .map((r) => ({ tone: 'needs-you' as const, icon: 'needs-you', title: r!.words, body: '' }));
   const offSince = snapshot?.flight?.offSince;
-  const off = offSince && !away ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint doesn't see why. Check vPilot and connect again." }] : [];
+  const off = offSince && !away ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off ${networkOf(snapshot!.flight!.start?.scenario)} since ${formatTime(offSince)}.`, body: "wayPoint doesn't see why. Check vPilot and connect again." }] : [];
   const lines = usePageBanners([...off, ...told], snapshot, lost, true);
   const messages = snapshot?.flight?.messages;
   const atc = messages && <AtcCard messages={messages} disabled={pressing || lost} onClear={() => void post({ type: 'clearMessages' })} />;

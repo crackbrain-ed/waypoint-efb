@@ -60,6 +60,7 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
   @media (max-width: 600px) {
     .wp-board__aside:has(> .wp-atc) { display: gone; }
     .wp-pick__main { display: gone; }
+    .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__head { display: gone; }
     .wp-app--strip .wp-flight-header > .wp-flight-header__id { display: gone; }
   }
 }
@@ -72,6 +73,8 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
   .wp-flow-steps--lines > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) calc(var(--flow-control-w) - var(--flow-pad)); column-gap: var(--space-3); }
   .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) var(--flow-control-w) auto; }
 }
+/* The rows of Settings, Plugins: no number, and the control at the row's end. */
+.wp-flow-steps--lines.wp-flow-steps--plain > .wp-flow-step { grid-template-columns: auto minmax(0, 1fr) auto; }
 
 /* A bar at work slides without end; still, it is the whole bar, half as strong. */
 .ol-a-run { opacity: 0.5; }

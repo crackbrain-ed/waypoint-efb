@@ -1,6 +1,7 @@
 // The place lines, hints and tips of content-guide §28 and the settings of §29, word for word, apart from the example
 // aircraft in "wayPoint needs you" (the guide names the frames' example, which sources never do). tips.test.ts checks them.
 
+import { OFF_NETWORK } from './oldNames.ts';
 import type { FlightKind } from './viewModel.ts';
 
 export type PlaceId = 'fly' | 'flows' | 'logbook' | 'settings';
@@ -15,7 +16,7 @@ export const places: Record<PlaceId, { name: string; line: string }> = {
 
 /** Fly's line for each kind of flight. */
 export const flyLines: Record<FlightKind, string> = {
-  airline: 'Choose how you fly, pick the flight, press Dispatch.', simbrief: 'Choose how you fly, set the route, press Dispatch.', free: 'Choose how you fly, say where from, press Dispatch.',
+  airline: 'Choose how you fly, pick the flight, press Dispatch.', planned: 'Choose how you fly, set the route, press Dispatch.', free: 'Choose how you fly, say where from, press Dispatch.',
 };
 
 /** The airline's line while the pilot books. */
@@ -33,9 +34,10 @@ export const hints = {
 
 /** The "i" beside a control whose effect is not obvious. */
 export const tips = {
-  vatsim: 'On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself.',
-  vpilot: "On: once the sim is ready, wayPoint connects vPilot with your callsign through vPilot's plugin. Off: you press Connect in vPilot.",
-  pegasus: 'On: wayPoint starts the flight in Pegasus, completes it on stand and submits the report. Off: you do these in Pegasus.',
+  network: 'On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself.',
+  planner: 'On: wayPoint fills in SimBrief, checks the values and presses Generate Flight once. Off: you press it there.',
+  client: "On: once the sim is ready, wayPoint connects vPilot with your callsign through vPilot's plugin. Off: you press Connect in vPilot.",
+  tracker: 'On: wayPoint starts the flight in Pegasus, completes it on stand and submits the report. Off: you do these in Pegasus.',
   actions: 'Account signs in to a service or changes its account. Swap picks another app for the same job; wayPoint keeps the change in your own copy of this flow.',
   apps: "Change sets when the app starts. Locate points wayPoint at an app the scan didn't find.",
   countdown: 'Counts down to the plan\'s off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.',
@@ -56,7 +58,7 @@ export const flightNotes = [
   { key: 'atcAhead', title: 'ATC ahead', help: 'About 10 minutes before a sector with ATC online, and when you leave one.' },
   { key: 'atcOnline', title: 'ATC online or offline', help: 'A station on the rest of your route or at your airports comes or goes.' },
   { key: 'atcMessages', title: 'ATC messages me', help: 'A controller writes to you, names your callsign or sends a SELCAL.' },
-  { key: 'offVatsim', title: 'Connection to VATSIM lost', help: 'The connection ended during a flight and wayPoint did not end it.' },
+  { key: OFF_NETWORK, title: 'Connection to VATSIM lost', help: 'The connection ended during a flight and wayPoint did not end it.' },
   { key: 'away', title: "While I'm away", help: 'After Step away: before top of descent and before ATC.' },
 ] as const;
 export const noteFoot = 'Shown only when the wayPoint window is not in front.';

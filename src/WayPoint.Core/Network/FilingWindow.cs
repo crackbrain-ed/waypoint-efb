@@ -1,31 +1,57 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using WayPoint.Core.Pages;
-using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Network;
 
+/// <summary>Where a job's window starts, all it may show and the script it runs there, for the plugin of the job's network.</summary>
+/// <param name="Title">Of the window wayPoint works in, on which the pilot may have to sign in.</param>
+/// <param name="LookTitle">Of one that is only looked at.</param>
+/// <param name="SignInHosts">Where every page is a step of signing in.</param>
+public sealed record FilingPlace(string Title, string LookTitle, Uri Start, PageRules Rules, string Script, IReadOnlyList<string> SignInHosts)
+{
+    /// <summary>As <see cref="PageRequest.Account"/>.</summary>
+    public string? Account { get; init; }
+}
+
 /// <summary>
 /// Files the plan by pressing the one button of the filing page in wayPoint's window: one job at a time. The window is
-/// hidden while wayPoint works, and shown when the pilot asks for it.
+/// hidden while wayPoint works, and shown when the pilot asks for it. What is read and pressed on the form is the plugin's of the
+/// job's network; whether there is anything to press, and that it goes to the page once at most, is decided here.
 /// </summary>
-public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<PlanSite> site, Action<string>? log = null,
-    Action<SessionState>? session = null) : IFilingHandOver
+/// <param name="place">Asked when a window opens. It asks nothing of a plugin; null opens none.</param>
+public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<FilingJob, FilingPlace?> place, Action<string>? log = null,
+    Action<string, SessionState>? session = null) : IFilingHandOver
 {
     public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
 
-    private sealed class Running(FilingJob job, Uri start)
+    /// <summary>
+    /// How long the flight's yes is good for, if nothing takes it back. The plugin's part is one call without a wait, so this is for
+    /// a PC under load alone.
+    /// </summary>
+    public static readonly TimeSpan YesLasts = TimeSpan.FromSeconds(2);
+
+    private sealed class Running(FilingJob job, FilingPlace to)
     {
         public FilingJob Job = job;
-        public readonly Uri Start = start;
-        public readonly FilingSteps? Steps = job.LookOnly || job.Text is null ? null : new(start, job.Text, filed: job.Filed);
+        public readonly FilingPlace To = to;
+        public readonly Uri Start = to.Start;
+        public readonly FilingSteps? Steps = job.LookOnly || job.Text is null ? null : new(to.Start, job.Text, filed: job.Filed, signInHosts: to.SignInHosts);
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
         public FilingStep? Told;
         public bool Shown = job.LookOnly;
         public SessionState? Session;
+        /// <summary>The press is asked for and not handed to the page yet; and the pilot took it back before it was.</summary>
+        public bool Asking, TakenBack;
     }
 
+    private const string Look = """{"do":"look"}""";
+
+    private TimeProvider Clock => clock;
     private readonly object _gate = new();
     private Running? _running;
 
@@ -36,8 +62,13 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
 
     public void File(FilingJob job)
     {
-        var to = site();
-        var start = to.At(job.Address);
+        if (place(job) is not { } to)
+        {
+            Stop();
+            job.Told.NoWindow();
+            return;
+        }
+        var start = to.Start;
         Running running;
         lock (_gate)
         {
@@ -61,13 +92,13 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
             job.Told.Step(new(FilingAt.Limited, Shown: limited.Words, Until: job.LookOnly || job.Text is null ? null : limited.At));
             return;
         }
-        lock (_gate) running = _running = new(job, start);
+        lock (_gate) running = _running = new(job, to);
         // No script runs in a window that only looks.
-        var script = running.Steps is null ? "function () { return null; }" : FilingPageScript.Source;
-        var window = host.Open(new(running.Steps is null ? "myVATSIM · wayPoint" : PageTitles.SignInVatsim, start, to.Rules, script, () =>
+        var script = running.Steps is null ? "function () { return null; }" : to.Script;
+        var window = host.Open(new(running.Steps is null ? to.LookTitle : to.Title, start, to.Rules, script, () =>
         {
             lock (_gate) running.Shown = false;
-        }), end => Ended(running, end));
+        }) { Plugin = job.On.Plugin, Account = to.Account }, end => Ended(running, end));
         lock (_gate)
         {
             if (_running != running)
@@ -92,6 +123,16 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         }
     }
 
+    public bool TakeBack()
+    {
+        lock (_gate)
+        {
+            if (_running is not { Asking: true } running) return false;
+            running.TakenBack = true;
+            return true;
+        }
+    }
+
     // Callers hold _gate.
     private static void End(Running? running)
     {
@@ -111,12 +152,12 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         }
         if (end == PageEnd.NotAvailable)
         {
-            log?.Invoke("VATSIM filing window: not available");
+            Note(running, "not available");
             running.Job.Told.NoWindow();
             return;
         }
         if (end == PageEnd.Crashed) running.Window?.Close();
-        log?.Invoke("VATSIM filing window: closed");
+        Note(running, "closed");
     }
 
     private async Task Watch(Running running)
@@ -143,16 +184,19 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         try
         {
             if (!Current(running)) return;
-            var answer = await window.AskAsync(FilingPageScript.Look(), acts: false);
+            var answer = await window.AskAsync(Look, acts: false);
+            // The page was so at this time, however long the plugin takes to read it.
+            var seen = clock.GetUtcNow();
             if (!Current(running)) return;
-            var look = answer?.Json is { } json ? FilingPageScript.Parse(json) : answer is { Check: true } ? FilingLook.Checking : null;
-            if (look is not null && answer is { Check: false, Address: { } address } && FilingSteps.Session(look, address, running.Start) is { } state
+            var look = answer?.Json is { } json ? await running.Job.On.ReadAsync(json, running.Stop.Token) : answer is { Check: true } ? FilingSteps.Checking : null;
+            if (!Current(running)) return;
+            if (look is not null && answer is { Check: false, Address: { } address } && FilingSteps.Session(look, address, running.Start, running.To.SignInHosts) is { } state
                 && state != running.Session)
             {
                 running.Session = state;
-                session?.Invoke(state);
+                session?.Invoke(running.Job.On.Plugin, state);
             }
-            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, clock.GetUtcNow());
+            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen);
             switch (next)
             {
                 case FilingNext.Press press:
@@ -165,26 +209,95 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
             Tell(running);
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) { log?.Invoke($"VATSIM filing window: a look failed ({e.GetType().Name})"); }
+        catch (Exception e) { Note(running, $"a look failed ({e.GetType().Name})"); }
         finally { running.One.Release(); }
     }
 
     private async Task Press(Running running, FilingSteps steps, IPageWindow window, FilingNext.Press press)
     {
         // The flight records the press before the click, and says no once it no longer wants the filing.
-        if (!await running.Job.Told.MayPressAsync())
+        lock (_gate) (running.Asking, running.TakenBack) = (true, false);
+        var may = await running.Job.Told.MayPressAsync();
+        lock (_gate)
         {
-            steps.Refused();
-            // The flight has said why.
-            running.Told = steps.Step;
+            may &= !running.TakenBack;
+            if (!may) running.Asking = false;
+        }
+        if (!may)
+        {
+            Refused();
             return;
         }
         if (!Current(running)) return;
-        var answer = await window.AskAsync(FilingPageScript.Press(press.Values, press.Origin), acts: true, press.Document);
-        // Used either way: only the feed says whether it was filed.
-        steps.PressMade(clock.GetUtcNow());
-        if (answer?.Json is not { } json || !FilingPageScript.Pressed(json)) log?.Invoke("VATSIM filing window: the click did not answer");
+        // From here on the press is used, whatever comes of it: only the feed says whether it was filed.
+        var form = new Form(this, running, window, press);
+        var pressed = false;
+        try { pressed = (await running.Job.On.FileAsync(() => running.Job.Told.SwitchedOn, press.Values, form, running.Stop.Token)).Is(out var state) && state == ActState.Done; }
+        // Given up with its window, or a fault of the core's own: what went to the page is told below.
+        catch (Exception) { }
+        switch (form.Over())
+        {
+            case Went.ToThePage:
+                steps.PressMade(clock.GetUtcNow());
+                if (!pressed) Note(running, "the click did not answer");
+                break;
+            case Went.TakenBack:
+                Refused();
+                break;
+            // The plugin asked for no press, or too late. The flight has it as used, so none follows.
+            default:
+                steps.NotMade();
+                Note(running, "no press was made");
+                break;
+        }
+
+        // The flight has said why.
+        void Refused()
+        {
+            steps.Refused();
+            running.Told = steps.Step;
+        }
     }
+
+    private enum Went { Nowhere, TakenBack, ToThePage }
+
+    /// <summary>The form for one press. It is taken back, or it goes to the page: both are decided under the window's gate.</summary>
+    private sealed class Form(FilingWindow of, Running running, IPageWindow window, FilingNext.Press press) : IOpenForm
+    {
+        private readonly long _yes = of.Clock.GetTimestamp();
+        private bool _went, _over;
+
+        public async Task<Answer<string>> PressAsync(CancellationToken ct)
+        {
+            static Answer<string> No(string why) => Answer.CantTell<string>(why);
+            // The values the steps judged, and none of the plugin's.
+            var command = JsonSerializer.Serialize(new { @do = "press", origin = press.Origin, values = press.Values });
+            lock (of._gate)
+            {
+                if (_went || _over || of._running != running || running.TakenBack || of.Clock.GetElapsedTime(_yes) > YesLasts) return No("the press is not wanted now");
+                (_went, running.Asking) = (true, false);
+            }
+            return await window.AskAsync(command, acts: true, press.Document).WaitAsync(ct) switch
+            {
+                { Json.Length: > PluginPages.LongestAnswer } => No("the page's answer is too long"),
+                { Json: { } json } => Answer.Of(json),
+                _ => No("the page said nothing"),
+            };
+        }
+
+        /// <summary>The plugin's call is back, or was given up: nothing it still does reaches the page.</summary>
+        public Went Over()
+        {
+            lock (of._gate)
+            {
+                (_over, running.Asking) = (true, false);
+                return _went ? Went.ToThePage : running.TakenBack ? Went.TakenBack : Went.Nowhere;
+            }
+        }
+    }
+
+    /// <param name="what">Words of the core's alone.</param>
+    private void Note(Running running, string what) => log?.Invoke($"{running.Job.On.Name} filing window: {what}");
 
     private bool Current(Running running)
     {
@@ -206,6 +319,6 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
             running.Told = step;
             running.Job.Told.Step(step);
         }
-        log?.Invoke($"VATSIM filing window: {Regex.Replace(step.At.ToString(), "(?<=.)(?=[A-Z])", " ").ToLowerInvariant()}");
+        Note(running, Regex.Replace(step.At.ToString(), "(?<=.)(?=[A-Z])", " ").ToLowerInvariant());
     }
 }

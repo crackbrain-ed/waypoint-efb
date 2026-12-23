@@ -221,7 +221,7 @@ test('Finish without it says so to the core and closes the debrief', async () =>
   assert.deepEqual(buttons(page), ['Finish without it', 'Open Pegasus']);
   page.click(page.button('Open Pegasus'));
   await act(async () => {});
-  assert.deepEqual([page.planned, said], [[{ type: 'pegasusOpen' }], []]);
+  assert.deepEqual([page.planned, said], [[{ type: 'trackerOpen' }], []]);
   page.click(page.button('Finish without it'));
   await act(async () => {});
   assert.deepEqual(said, [true]);

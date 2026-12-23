@@ -63,30 +63,37 @@ public sealed partial class FlightSession
 
     private bool BookingAskOpen(string id) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && _plan is { } plan && plan.FlightId == id
-        && plan.StateOf(AskId.MakePlan) == "open" && Tools.Airline(plan.Start.Scenario);
+        && plan.StateOf(AskId.MakePlan) == "open" && On.Booked;
 
     /// <summary>
     /// Whether this flight still wants booking in the window, by wayPoint or by the pilot. The flight id is compared and not the generation:
     /// loading the aircraft after Start raises the generation and must not close the window.
     /// </summary>
     public bool BookingWanted(string id) =>
-        BookingAskOpen(id) && !_rowsUnread && Settings.Airline is not null && _flight!.State.Booking?.Number is null;
+        BookingAskOpen(id) && !_rowsUnread && AirlineAt is not null && _flight!.State.Booking?.Number is null;
+
+    /// <summary>The airline of the flight held, else the pilot's, by what its plugin declared.</summary>
+    public FlightAirline Site => FlightAirline.Of(_plugins, AirlineId);
+
+    /// <summary>wayPoint books at the flight's airline.</summary>
+    private bool BooksForMe => Its(On.Airline).On(Plugins.Contracts.SettingUse.Book);
 
     /// <summary>The job for the window; null when none is wanted or the flight has no pick.</summary>
     public BookingJob? BookingJobFor(string id, IBookingJobTold told)
     {
-        if (!BookingWanted(id) || Settings.Airline is not { } site) return null;
-        // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on vAMSYS's page.
-        if (!Settings.BookForMe || ValuesToBook() is not { } values)
-            return new(id, BookingSite.For(site), BookingValues.None, false, told) { ByHand = true };
+        if (!BookingWanted(id) || AirlineAt is not { } site) return null;
+        // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on the airline's page.
+        if (!BooksForMe || ValuesToBook() is not { } values)
+            return new(id, BookingSite.For(site, AirlineId), BookingValues.None, false, told) { ByHand = true };
         var record = _flight!.State.Booking;
-        return new(id, BookingSite.For(site), values, record is { PressedAt: not null, RetryAt: null }, told, record?.RetryAt is not null);
+        return new(id, BookingSite.For(site, AirlineId), values, record is { PressedAt: not null, RetryAt: null }, told, record?.RetryAt is not null);
     }
 
     /// <summary>From the Start and the pick alone: nothing read from the sim or a plan is booked.</summary>
     private BookingValues? ValuesToBook() =>
         _flight is { Start: { To: { } to } start, State.Pick: { } pick }
-            ? new(start.From, to, pick.Registration, pick.Callsign, pick.DepartureTime, Tools.Online(start.Scenario), pick.Row)
+            ? new(start.From, to, pick.Registration, pick.Callsign, pick.DepartureTime,
+                Site.NetworkWord(On.Network is { } network ? NetworkClient.FlightNetwork.Flown(_plugins, network).Name : null), pick.Row)
             : null;
 
     /// <summary>
@@ -98,8 +105,8 @@ public sealed partial class FlightSession
     {
         if (!BookingWanted(id) || _flight is not { } flight || flight.State.Booking is { PressedAt: not null, RetryAt: null }) return false;
         // Switched off since the window opened: the press is the pilot's.
-        if (!Settings.BookForMe) return Held(BookingAt.Yours);
-        if (!string.Equals(Settings.Airline!.Host, site.Start.Host, StringComparison.OrdinalIgnoreCase)) return Held(BookingAt.NotPressed);
+        if (!BooksForMe) return Held(BookingAt.Yours);
+        if (!string.Equals(AirlineAt!.Host, site.Start.Host, StringComparison.OrdinalIgnoreCase) || site.Airline is { } other && other != AirlineId) return Held(BookingAt.NotPressed);
         if (flight.Active) return Held(BookingAt.Moved);
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(BookingAt.NotRecorded);
         if (read != ValuesToBook()) return Held(BookingAt.NotPressed);
@@ -116,12 +123,35 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
+    /// After <see cref="MayBook"/> said yes: why the press is not to be made any more, while the flight still wants its booking. Null: it stands.
+    /// The values are the Start's and the pick's, so nothing that is read later appears in them or goes missing.
+    /// </summary>
+    public BookingAt? BookingOff(string id, BookingValues read) => !BookingWanted(id) ? null
+        : _flight!.Active ? BookingAt.Moved : read != ValuesToBook() ? BookingAt.NotPressed : null;
+
+    /// <summary>
+    /// The press allowed just before was taken back in time, so it was never made: the flight has it again, after a look for a
+    /// booking. One with an earlier press that may have booked keeps that.
+    /// </summary>
+    public void BookingTakenBack(string id, BookingAt why, DateTimeOffset now)
+    {
+        BookingNotMade(id, now);
+        Booking(id, new(why), now);
+    }
+
+    /// <summary>The same for a flight that no longer wants its booking in the window: only what was written down is given back.</summary>
+    public void BookingNotMade(string id, DateTimeOffset now)
+    {
+        if (_flight?.Id == id) GiveBackPress(now);
+    }
+
+    /// <summary>
     /// The pilot's "Try again": allowed while the booking ask is open, no booking number is known and wayPoint is not at
     /// it. With the press used, one more is allowed, and only after a look that finds no booking.
     /// </summary>
     public CommandResult RetryBooking(string id, DateTimeOffset now)
     {
-        if (!BookingWanted(id) || !Settings.BookForMe || _flight is not { } flight) return CommandResult.NoAsk;
+        if (!BookingWanted(id) || !BooksForMe || _flight is not { } flight) return CommandResult.NoAsk;
         if (_booking is { } held && held.FlightId == id && (held.Step.Works || held.Step.Waits)) return CommandResult.BookingBusy;
         TakeBackPress(id, now);
         if (flight.State.Booking is not { PressedAt: not null } record) return CommandResult.Ok;
@@ -138,8 +168,13 @@ public sealed partial class FlightSession
     /// </summary>
     private void TakeBackPress(string id, DateTimeOffset now)
     {
-        if (_booking is not { Step.At: BookingAt.NotPressed or BookingAt.OtherAirline } held || held.FlightId != id
-            || _flight!.State.Booking is not { PressedAt: not null, RetryAt: null, Again: false, Number: null } record) return;
+        if (_booking is not { Step.At: BookingAt.NotPressed or BookingAt.OtherAirline } held || held.FlightId != id) return;
+        GiveBackPress(now);
+    }
+
+    private void GiveBackPress(DateTimeOffset now)
+    {
+        if (_flight!.State.Booking is not { PressedAt: not null, RetryAt: null, Again: false, Number: null } record) return;
         _flight.State.Booking = record with { PressedAt = null, RetryAt = now };
         _recorder.Touch();
     }
@@ -164,7 +199,7 @@ public sealed partial class FlightSession
         flight.State.Booking = new(flight.State.Booking?.PressedAt, number, now);
         _recorder.Touch();
         if (_booking is not { Step.At: BookingAt.Booked } said || said.FlightId != id) Booking(id, new(BookingAt.Booked), now);
-        if (Plan is { } plan) Apply(plan.BookedInVamsys(now), now);
+        if (Plan is { } plan) Apply(plan.BookedAtAirline(now), now);
         _recorder.Flush(now);
         return true;
     }

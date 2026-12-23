@@ -57,7 +57,7 @@ public sealed class AirlineListsRoutesTests
     }
 
     private static IReadOnlyList<ScriptedWindow> EventWindows(ScriptedPages pages) =>
-        pages.Windows.Where(w => w.Request.Start.AbsolutePath == EventsPageScript.ListPath).ToList();
+        pages.Windows.Where(w => w.Request.Start.AbsolutePath == VamsysPages.Events).ToList();
 
     /// <summary>A page of the airline's site, for a look at its flights as for one at its events: one flight, and no event.</summary>
     private static object Page(Uri address) => Page(address, false);
@@ -229,7 +229,7 @@ public sealed class AirlineListsRoutesTests
         }
         // The invented pages stand in for the airline's site.
         var start = Assert.Single(pages.Windows).Request.Start;
-        Assert.Equal((true, EventsPageScript.ListPath, ""), (start.IsLoopback, start.AbsolutePath, start.Query));
+        Assert.Equal((true, VamsysPages.Events, ""), (start.IsLoopback, start.AbsolutePath, start.Query));
         Assert.Equal(0, pages.Window.Fronts);
         var view = await host.Http.GetFromJsonAsync<JsonElement>("/api/events");
         Assert.Equal("reading", view.GetProperty("airline").GetProperty("at").GetString());
@@ -301,27 +301,27 @@ public sealed class AirlineListsRoutesTests
         Assert.Single(EventWindows(others));
     }
 
-    private sealed class CountedEvents(OutsideCalls calls) : IVatsimEventsSource
+    private sealed class CountedEvents(OutsideCalls calls) : INetworkEventsSource
     {
         public int Asked;
         public bool Silent;
         /// <summary>The site takes until then to answer.</summary>
         public Task Slow = Task.CompletedTask;
 
-        public async Task<VatsimRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
+        public async Task<NetworkRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
         {
-            if (calls.Take(OutsideSite.VatsimEvents).No) return new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
+            if (calls.Take(OutsideSite.VatsimEvents).No) return new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
             Asked++;
             await Slow.WaitAsync(ct);
-            return Silent ? new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
-                : new VatsimRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow);
+            return Silent ? new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
+                : new NetworkRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow);
         }
     }
 
     [Fact]
     public async Task A_page_that_goes_away_does_not_end_the_reading_of_VATSIMs_events()
     {
-        var calls = new OutsideCalls(null, new ManualClock(), _ => { });
+        var calls = new OutsideCalls(null, new ManualClock(), _ => { }, OutsideLimits.Sites);
         var answer = new TaskCompletionSource();
         var pages = new ScriptedPages();
         var source = new CountedEvents(calls) { Slow = answer.Task };
@@ -342,7 +342,7 @@ public sealed class AirlineListsRoutesTests
     public async Task A_press_reads_VATSIMs_events_until_wayPoints_own_limit_and_then_says_from_when()
     {
         var clock = new ManualClock();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         var source = new CountedEvents(calls);
         await using var host = await Host.Start(new PumpedSource(), pages: new ScriptedPages(), events: source, outside: calls);
         // The page asks as often as it likes.
@@ -368,7 +368,7 @@ public sealed class AirlineListsRoutesTests
     {
         var pin = Pins.NewPin();
         var pages = new ScriptedPages();
-        var calls = new OutsideCalls(null, new ManualClock(), _ => { });
+        var calls = new OutsideCalls(null, new ManualClock(), _ => { }, OutsideLimits.Sites);
         var source = new CountedEvents(calls);
         await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, pin: pin, events: source, outside: calls);
         host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, pin));
@@ -393,6 +393,49 @@ public sealed class AirlineListsRoutesTests
         // With all in order it reads.
         Assert.True((await host.Http.PostAsJsonAsync(path, new { again = true })).IsSuccessStatusCode);
         Assert.Equal(1, pages.Windows.Count + source.Asked);
+    }
+
+    /// <summary>K24: with the airline's plugin off its lists and its events say so, with the sentence of Settings, Plugins, and nothing is opened.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_airline_whose_plugin_is_off_says_so_and_keeps_what_was_read(bool stopped)
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        pages.Says = Page;
+        await Read(host);
+        await Until(pages, async () => await EventsAre(host) == "ready");
+        var before = await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists");
+        Assert.False(before.TryGetProperty("off", out var _));
+        var (windows, plugins) = (pages.Windows.Count, host.Setup.Programs.Plugins);
+        var entry = plugins.Single(p => p.Id == "vamsys");
+        async Task Off<T>() where T : class, WayPoint.Core.Plugins.Contracts.IContract
+        {
+            for (var i = 0; i < 3; i++) await new WayPoint.Core.Plugins.Filled<T>(entry, (T)entry.Plugin!).AskAsync<string>((_, _) => throw new InvalidOperationException("example"), default);
+        }
+        // Another part of it: the lists and the events don't need it.
+        await Off<WayPoint.Core.Plugins.Contracts.IJumpseatPage>();
+        Assert.NotNull(entry.Trouble);
+        Assert.Equal("ready", await EventsAre(host));
+        if (stopped) await Off<WayPoint.Core.Plugins.Contracts.IAirlinePages>();
+        else entry.Fail("example");
+        var words = stopped ? "vAMSYS stopped answering. It is off until wayPoint restarts." : "vAMSYS is not used: example.";
+        Assert.Equal(words, entry.Trouble);
+
+        var (status, lists) = await host.Post("/api/airline/read", new { again = true });
+        Assert.Equal((HttpStatusCode.Accepted, "notInUse", words, 1), (status, lists.GetProperty("at").GetString(), lists.GetProperty("off").GetString(), lists.GetProperty("flights").GetArrayLength()));
+        Assert.Equal(before.GetProperty("readAt").GetString(), lists.GetProperty("readAt").GetString());
+        Assert.Equal((HttpStatusCode.Accepted, "notInUse"), await Press(host));
+        Assert.Equal(words, (await host.Http.GetFromJsonAsync<JsonElement>("/api/events")).GetProperty("airline").GetProperty("off").GetString());
+        var row = lists.GetProperty("flights")[0];
+        var (refused, body) = await host.Post("/api/airline/aircraft", new
+        {
+            to = row.GetProperty("to").GetString(), callsign = row.GetProperty("callsign").GetString(), departs = row.GetProperty("departs").GetString(), version = lists.GetProperty("version").GetString(),
+        });
+        Assert.Equal((HttpStatusCode.Conflict, "not-in-use", words), (refused, body.Code(), body.GetProperty("error").GetProperty("message").GetString()));
+        Assert.Equal((HttpStatusCode.Conflict, "not-in-use", words), await Refused(host, "/api/airline/choose"));
+        Assert.Equal(windows, pages.Windows.Count);
     }
 
     [Fact]

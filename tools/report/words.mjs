@@ -4,6 +4,8 @@
 //
 //   node tools/report/words.mjs
 //
+// It writes two lists: the products' names go to the plugins' own, src/WayPoint.Plugins/Report, and all else to the core's.
+//
 // Run it again when sentences have changed, and read what is new: an airport, a city, an airline, an aircraft, a first
 // name or a surname goes into DROP.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,9 +13,8 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Names that are neither lower-case nor Capitalised, or that are to pass in capitals. */
-const PRODUCTS = ['wayPoint', 'SimBrief', 'VATSIM', 'vAMSYS', 'Pegasus', 'MSFS', 'vPilot', 'GSX', 'Any2GSX', 'Navigraph', 'Flightradar24',
-  'adsblol', 'Windows', 'GitHub', 'ATC', 'ATIS', 'PIN', 'ID'];
-const KEPT = new Set(PRODUCTS.flatMap((name) => [name, `${name}'s`]));
+const PRODUCTS = ['SimBrief', 'VATSIM', 'vAMSYS', 'Pegasus', 'vPilot', 'GSX', 'Any2GSX', 'Navigraph', 'Flightradar24', 'adsblol'];
+const KEPT = new Set([...PRODUCTS, 'wayPoint', 'MSFS', 'Windows', 'GitHub', 'ATC', 'ATIS', 'PIN', 'ID'].flatMap((name) => [name, `${name}'s`]));
 
 /** Read out of the list by hand. Each goes in any case. */
 const DROP = [
@@ -25,6 +26,10 @@ const DROP = [
   'apple', 'facebook', 'google', 'steam',
   // Programs the pilot may have added: a report counts them and does not name them.
   'discord', 'little', 'navmap', 'volanta',
+  // The names of the plugins' tints: colours, some of them first names, surnames or an airline.
+  'azure', 'copper', 'cyan', 'indigo', 'olive', 'plum', 'rose', 'sand', 'slate', 'teal',
+  // In the plugins' manifests these are parts of folders and names of settings and variables, and no sentence has them.
+  'bin', 'boarded', 'cargo', 'dat', 'identity', 'keys', 'pro',
 ];
 
 /** Stands where a value goes into a sentence: a word it touches is no word. */
@@ -95,17 +100,26 @@ export function list(sources, drop = DROP) {
   return [...all].filter((word) => word === word.toLowerCase() || KEPT.has(word) || !all.has(word.toLowerCase())).sort();
 }
 
+/** The list in two: the products' names, in any case and with their "'s", and the rest. */
+export function parted(all) {
+  const products = new Set(PRODUCTS.flatMap((name) => [name, `${name}'s`]).map((name) => name.toLowerCase()));
+  return { core: all.filter((word) => !products.has(word.toLowerCase())), plugins: all.filter((word) => products.has(word.toLowerCase())) };
+}
+
+/** Where each of the two is. */
+export const FILES = { core: 'src/WayPoint.Core/Report/report-words.txt', plugins: 'src/WayPoint.Plugins/Report/report-words.txt' };
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 /** The program's own sources. The example flights, the invented pages and the list of airports are no sentences of wayPoint's. */
 export function sources() {
-  return ['src/WayPoint.Core', 'src/WayPoint.App'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true })
+  return ['src/WayPoint.Core', 'src/WayPoint.App', 'src/WayPoint.Plugins'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true })
     .filter((file) => file.endsWith('.cs') && !/^(bin|obj|Replay)[\\/]/.test(file) && !/^Fake|^KnownAirports\.cs$/.test(basename(file)))
     .map((file) => readFileSync(join(root, folder, file), 'utf8')));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const made = list(sources());
-  writeFileSync(join(root, 'src/WayPoint.Core/Report/report-words.txt'), `${made.join('\n')}\n`);
+  for (const [name, words] of Object.entries(parted(made))) writeFileSync(join(root, FILES[name]), `${words.join('\n')}\n`);
   console.log(`${made.length} words`);
 }

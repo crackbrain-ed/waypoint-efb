@@ -358,7 +358,7 @@ public sealed class WebViewPageHost : IPageWindowHost
                 {
                     if (Closed || _core is not { } core) return;
                     _notice = true;
-                    core.NavigateToString(EmbeddedSignIn.ElsewherePage(EmbeddedSignIn.Site(_request.Start), address, _request.Browser is not null));
+                    core.NavigateToString(EmbeddedSignIn.ElsewherePage(_request.Account ?? EmbeddedSignIn.Unnamed, address, _request.Browser is not null));
                 }
                 catch (Exception x) when (x is InvalidOperationException or COMException) { }
             });
@@ -375,7 +375,7 @@ public sealed class WebViewPageHost : IPageWindowHost
                 {
                     if (Closed || _core is not { } core) return;
                     _notice = true;
-                    core.NavigateToString(EmbeddedSignIn.Page(provider, EmbeddedSignIn.Site(_request.Start), _request.Browser is not null));
+                    core.NavigateToString(EmbeddedSignIn.Page(provider, _request.Account ?? EmbeddedSignIn.Unnamed, _request.Browser is not null));
                 }
                 catch (Exception x) when (x is InvalidOperationException or COMException) { }
             });

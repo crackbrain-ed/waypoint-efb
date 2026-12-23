@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
@@ -13,12 +14,14 @@ using static WayPoint.Tests.Support;
 namespace WayPoint.Tests;
 
 /// <summary>A VATSIM that says what the test says, stamped with the run's time.</summary>
-internal sealed class ScriptedVatsim(TimeProvider clock) : IVatsimSource
+internal sealed class ScriptedVatsim(TimeProvider clock) : INetworkSource
 {
     private const string Cid = "9000001";
     /// <summary>The member's filing made at this time; and their standing prefile.</summary>
     public Filing? Filed, Prefile, Connected;
     public bool Silent;
+    /// <summary>The member is connected and no plan is there for them.</summary>
+    public bool Planless;
     /// <summary>What <see cref="Connected"/> is connected as.</summary>
     public string Callsign = "XAMPLE1";
     /// <summary>What another pilot is connected as.</summary>
@@ -27,21 +30,21 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : IVatsimSource
     public static Filing Plan(DateTimeOffset at, string route = "XAAAB XAAAC XAAAD XAAAE") =>
         new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", route, at);
 
-    public Task<VatsimRead<NetworkFeed>> ReadFeedAsync(CancellationToken ct)
+    public Task<NetworkRead<NetworkFeed>> ReadFeedAsync(MemberId? id, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        if (Silent) return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout));
-        List<NetworkPilot> pilots = Connected is { } on ? [new(Cid, Callsign, "2000", null, on)] : [];
+        if (Silent) return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout));
+        List<NetworkPilot> pilots = Connected is { } on ? [new(Cid, Callsign, "2000", null, on)] : Planless ? [new(Cid, Callsign, "2000", null, null)] : [];
         if (Other is { } other) pilots.Add(new("9000009", other, "2000", null, null));
         IReadOnlyList<NetworkPrefile> prefiles = Prefile is { } held ? [new(Cid, held)] : [];
-        return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
+        return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
     }
 
-    public Task<VatsimRead<AtisList>> ReadAtisAsync(CancellationToken ct) =>
-        Task.FromResult<VatsimRead<AtisList>>(new VatsimRead<AtisList>.Got(new([]), clock.GetUtcNow()));
+    public Task<NetworkRead<AtisList>> ReadAtisAsync(CancellationToken ct) =>
+        Task.FromResult<NetworkRead<AtisList>>(new NetworkRead<AtisList>.Got(new([]), clock.GetUtcNow()));
 
-    public Task<VatsimRead<FilingList>> ReadFilingsAsync(VatsimId id, CancellationToken ct) =>
-        Task.FromResult<VatsimRead<FilingList>>(new VatsimRead<FilingList>.Got(new(Filed is { } f ? [f] : []), clock.GetUtcNow()));
+    public Task<NetworkRead<FilingList>> ReadFilingsAsync(MemberId id, CancellationToken ct) =>
+        Task.FromResult<NetworkRead<FilingList>>(new NetworkRead<FilingList>.Got(new(Filed is { } f ? [f] : []), clock.GetUtcNow()));
 }
 
 /// <summary>The whole path through the program with the scripted window: no browser.</summary>
@@ -57,7 +60,7 @@ public sealed class FilingWindowHostTests
         }
     }
 
-    private sealed class Run : IAsyncDisposable
+    internal sealed class Run : IAsyncDisposable
     {
         public required Host Host;
         public required ScriptedPages Pages;
@@ -68,14 +71,14 @@ public sealed class FilingWindowHostTests
         public ManualClock? Clock;
 
         public static async Task<Run> Start(bool on = true, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
-            ManualClock? clock = null)
+            ManualClock? clock = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, string? member = null)
         {
             var source = new PumpedSource();
             source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
             var pages = new ScriptedPages();
             var vatsim = new ScriptedVatsim(source.Hand);
-            var host = await Host.Start(source, pages: pages, vatsim: vatsim, store: store, folder: folder, filingClock: clock, windows: pages.Clock);
-            await VatsimRouteTests.SetUp(host);
+            var host = await Host.Start(source, pages: pages, vatsim: vatsim, store: store, folder: folder, filingClock: clock, windows: pages.Clock, plugins: plugins);
+            await VatsimRouteTests.SetUp(host, member ?? "9000001");
             if (on) await host.Setup("vatsim/window", new { on = true });
             await pages.ForgetChecks(host);
             return new() { Host = host, Pages = pages, Source = source, Vatsim = vatsim, Clock = clock };
@@ -172,7 +175,7 @@ public sealed class FilingWindowHostTests
         }
 
         /// <summary>A plan read with another answer than the fake SimBrief's script gives.</summary>
-        public async Task Read(Func<string, SimBriefRead.Got> read)
+        public async Task Read(Func<string, PlanAnswer.Got> read)
         {
             var id = (await Host.State()).GetProperty("flight").GetProperty("staticId").GetString()!;
             await Host.Command((s, now) =>
@@ -800,7 +803,7 @@ public sealed class FilingWindowHostTests
             var raw = Plans.Text("matching.json", id);
             var changed = raw.Replace(was, is_).Replace(was.Replace("/", "\\/"), is_.Replace("/", "\\/"));
             Assert.NotEqual(raw, changed);
-            return new(((PlanParse.Ok)PlanDocument.Parse(changed)).Plan, changed);
+            return new(SimBriefPlugged.Plan(changed), changed);
         });
         await run.Feed();
         var ask = await run.Ask(a => Line(a).StartsWith(line));

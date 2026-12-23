@@ -30,7 +30,7 @@ Each account sheet in **Flows** and the first run has a **Where do I find it?** 
 
 **Reset wayPoint** is in **Settings › Reset**: Reset settings (back to the first run, the logbook stays) or Erase everything; `WayPoint.App.exe --reset` does Reset settings without the page.
 
-Where ATC sectors are comes from two community projects, trimmed and merged into `src/WayPoint.Core/Network/sectors.json.gz` by `node tools/sectors/build-sectors.mjs <VATSpy.dat> <Boundaries.geojson> <TRACONBoundaries.geojson> --vatspy <tag> --tracon <tag>`; the script says where the files are. The file stays under CC BY-SA 4.0. `src/web/src/atcAhead.ts` names the same releases, and a test fails while they differ.
+Where ATC sectors are comes from two community projects, trimmed and merged into `src/WayPoint.Plugins/Vatsim/sectors.json.gz` by `node tools/sectors/build-sectors.mjs <VATSpy.dat> <Boundaries.geojson> <TRACONBoundaries.geojson> --vatspy <tag> --tracon <tag>`; the script says where the files are. The file stays under CC BY-SA 4.0. `src/web/src/atcAhead.ts` names the same releases, and a test fails while they differ.
 
 Airport names and search use a trimmed copy of the OurAirports data (https://ourairports.com/data, Public Domain), rebuilt by `node tools/airports/build-airports.mjs <airports.csv> <countries.csv> --date <day>`.
 
@@ -808,12 +808,13 @@ The draft's numbers are all in `src/WayPoint.Core/Insights/ScoreDraft.cs`. Score
 
 ## Your apps
 
-The last step of the first run has a card "Your apps": the simmer programs wayPoint knows and finds on this PC, the five tools it starts by its own rules, and the programs you add. In **Flows** each has the same controls on its own line, under **Change**, and **Add an app** lists what was found and is not on yet. The known ones are listed in `src/WayPoint.Core/Apps/known-apps.json`.
+The last step of the first run has a card "Your apps": the simmer programs wayPoint knows and finds on this PC, the five tools it starts by its own rules, and the programs you add. In **Flows** each has the same controls on its own line, under **Change**, and **Add an app** lists what was found and is not on yet. The known ones are listed in `src/WayPoint.Plugins/Apps/known-apps.json`.
 
 - wayPoint looks in the Start menu, in Windows' list of installed programs and at what the sim starts itself (`exe.xml`). **Scan again** looks once more. **Add an app** (in the first run **Add your own**) takes one from the installed list, from what runs now, or from Windows' file window.
 - An app you switch on starts **with wayPoint**, or with a flight: **before MSFS** or **after MSFS is ready**, in the one order shown on **Flows**. Those of a flight wait for its booking, plan and filing, as the programs do. Nothing is started that already runs, or that the sim starts itself.
 - **Close after the flight** asks an app wayPoint started to close, with the tools, after MSFS closed. It is never forced.
 - **Take off every flow** switches one you added off, in every flow. wayPoint keeps its options and the file you approved in `settings.json`, and the app stays under **Add an app**.
+- **Forget this app** asks once and then takes one you added out of `settings.json` and out of the start order: its options, its path and the hash of the file you approved. `settings.unreadable.json` is deleted if it holds any of them. The app itself is not touched, flights already flown keep its name, and a copy saved with Reset stays as it is. Added again, it is a new app.
 - The first switch-on keeps the file's hash. A changed file is not started until you say Start on the notice.
 - A program you added has **Start options (optional)**: the words it needs after its name, up to 200 characters on one line, passed on as typed. Example: ReShade's `inject64.exe` needs `FlightSimulator2024.exe` there, and starts **Before MSFS**. It waits for MSFS and then ends. An app with options that starts before MSFS and is gone while MSFS runs has done its work: it stays "Started" and is not started again until MSFS has closed too.
 - Start options can be read by any program on the PC while the app runs, so a password does not belong there.
@@ -846,6 +847,121 @@ No automated run does these: they act on the real PC.
 4. Close after the flight: close MSFS after a landed flight and see the app asked to close.
 5. Online on VATSIM, press Track on VATSIM Radar: it opens your flight.
 
+## Your own aircraft profile
+
+wayPoint knows some aircraft by itself: the names of their flap steps, and switches the sim's own values don't show. For another aircraft you can write a profile. It is one small file with data and nothing that runs.
+
+1. Settings, Plugins, Aircraft, **Open the folder** (on the PC). It is the folder `profiles` in wayPoint's data folder.
+2. Save the profile there as a `.json` file, then press **Read again**. It is listed with the badge **Yours**.
+3. Switch it on. Until then nothing of it counts, and after every change of the file it is off again.
+
+An invented aircraft with everything a profile can hold:
+
+```json
+{
+  "id": "example-xtwn",
+  "name": "Example XTWN",
+  "contract": 1,
+  "match": { "icaoTypes": ["XTWN"], "titleContains": ["Example Twin"] },
+  "flapNames": ["0", "1", "2", "FULL"],
+  "variables": [
+    { "key": "brake", "name": "L:EXAMPLE_PARK_BRAKE", "unit": "number", "min": 0, "max": 3 },
+    { "key": "pilot", "name": "L:EXAMPLE Pilot", "unit": "bool", "min": 0, "max": 1 }
+  ],
+  "readings": {
+    "parkingBrake": { "from": "brake", "onWhen": 1, "zeroCountsAfterOne": true },
+    "autopilot": { "from": "pilot", "onWhen": 1 }
+  },
+  "sources": { "flapNames": "the aircraft's manual" }
+}
+```
+
+- `id`: small letters, digits and hyphens, and none that wayPoint has already. `name`: up to 40 characters, and not the name of one of wayPoint's own. `contract`: 1.
+- `match`: the ICAO types it is for, up to 15. With `titleContains` it is only for those whose title in the sim holds one of these texts; leave it out for every aircraft of the type.
+- `flapNames`: a name for each step of the flap lever, from up to full, up to 12 characters each. Leave it out if you don't know them.
+- `variables`: what the sim is asked for, read only, each with the range its value can have. `readings` says what it means: `parkingBrake` or `autopilot` is on when the variable has the value `onWhen`. With `zeroCountsAfterOne` a 0 says off only once it has been on in this flight.
+- `sources`: where you read it, for yourself.
+- Not taken from your file: `atcModelEquals`, `notDriven`, `noteChanges` and `onEveryAircraft`. They reach past your one aircraft, or are for wayPoint's own notes.
+
+What wayPoint knows itself always comes first: your profile adds what is missing and changes nothing. Flap names count at once. What is read from the sim counts from the next time the sim connects, because the sim is told what to read only then.
+
+No automatic step of wayPoint's ever goes by your profile: presses, stages and the end of loading go by the sim's own values and wayPoint's own profiles alone. An autopilot reading shows on the page; a parking brake reading shows nowhere yet.
+
+A file wayPoint can't take is listed as **Not used**, with the reason. At most 20 files are read, the first ones by name, each up to 64 KB, with plain letters, digits, spaces and `_ . - ( )` in its name. Links and sub-folders are not followed. All profiles that are on, wayPoint's own included, may ask for 40 values together.
+
+## Adding a plugin
+
+What wayPoint does with one product stands in `WayPoint.Plugins`, a folder for each. The core and the app go by roles (airline, planner, flying network, its client, tracker, ground handling, loading, weather). A product's name stands elsewhere only as an old name that files, start options and older pages hold (`OldNames.cs`, `ProgramNames.cs`, `oldNames.ts`), in the sentences of the page's screens, and where the build puts vPilot's plugin and the outlines' licence. `ProductWordTests` holds the list of the old names and fails on any other in the core, the app and the page's tables. Plugins are built in and listed in `BuiltIn.cs`: none is loaded from a folder, and there are none from others. A pilot's own aircraft profile (above) is the one thing that is added without a build.
+
+A complete example is in the tests: `ExampleTool.cs` (a program), the profile in `AircraftProfileTests.cs`, and `AddedPluginsTests.cs`, which flies with both. An invented airline, planner and network lie beside them in the same folder.
+
+### An aircraft
+
+Put one `.json` file into `WayPoint.Plugins/Aircraft`, in the shape shown under **Your own aircraft profile**. Nothing else is needed: the build takes it in. It is data and may ask for nothing. A built-in one may also have `atcModelEquals`, `notDriven`, `noteChanges` and `onEveryAircraft`. In `sources` say for every entry where it was read; a test asks for it.
+
+### A program on this PC
+
+1. A class that implements `IPlugin` in a new folder, in the namespace of that folder, with a manifest of the kind `PluginKind.App`: id, name, version, contract, icon, tint, one line of benefit. The id is saved in the pilots' settings, so it never changes.
+2. The capabilities it needs and no more (below), and its program (`ProgramAccess`): the process name, how it is found, and its place in the start and closing order.
+3. The contracts it can fill, such as `ILoadingStatus`, `IGroundHandling`, `ISimWeather`, `INetworkClient`, `IFlightTracker` or `IClosingGuard`. An answer it can't give is `Answer.CantTell`, never a guess.
+4. A line in `BuiltIn.cs`, and its id in the role of a way to fly in `Scenarios.cs`. Without that it is only shown in Settings.
+
+A program that is only started and closed needs no plugin: one entry in `Apps/known-apps.json` does. wayPoint then finds and offers it, and starts it once the pilot has switched it on.
+
+### A network, an airline or a planner
+
+The same with `PluginKind.Network`, and these contracts:
+
+| It is | It fills | And, where it can |
+|---|---|---|
+| a flying network | `IFlyingNetwork` | `IFilesPlans` with `IFilingPage`; its client is a plugin of its own, and each names the other |
+| an airline | `IAirline` | `IAirlinePages`, `IBooksFlights` with `IBookingPage`, `IJumpseats` with `IJumpseatPage`, `ISwitchesAirlines`, `ISendsPlans` |
+| a planner | `IPlanSource` | `IMakesPlans` with `IPlanningPage` |
+| a source of real flights | `IFindsFlights`, `IKnowsRoutes` | it says in `Keeps` for how many days its answers are kept |
+
+Every part a service does not have is left out, and that step is the pilot's. A page script is a `.js` file in the plugin's folder: a fixed text that gets its values as data. What wayPoint may do on a page (the button's name, the fields) is declared in the manifest.
+
+### What it declares
+
+- **Settings:** `Settings`, each a `PluginSetting`: a switch, a number, a choice, an account, a secret, a sign-in or a line of words. The page draws it, the core checks and saves it. `Saved` is the name in the settings file: it begins with the plugin's id and never changes. A switch for something wayPoint does for the pilot says so with `Use`.
+- **Sites:** `Sites`, each with its hosts, the shortest gap between two calls and the most in an hour and a day. Nothing outside is asked without one. `LinkHosts` are the hosts its links lead to, such as the plan's own page; they open in the pilot's browser.
+- **Files:** `Program.Reads` names where the folder it reads in may be: the first place that is there counts. `SetupFiles` names files of the data folder that **Reset settings** takes away.
+- **Sign-ins:** `SignIn` with the page it starts on, the other hosts it leads over, and a script that only looks. `ISignInPage` says what the look means. The pilot types the password on the service's own page; the plugin never gets it, nor a cookie.
+- **Routes:** a plugin adds no route of its own making: `Routes` gives a path to something the core already does, with the core's guards before it. A setting needs none.
+
+What one plugin holds (an id, a host, a process, a saved name, a sign-in, a route) no other can have. The second one is refused.
+
+### Capabilities
+
+A plugin reaches nothing by itself: no file, network, process, registry, thread or timer. It asks the host it is given at the start (`host.Get<ILoopbackReader>()`) for the service of a capability in its manifest. Asking for one it did not declare puts the whole plugin out.
+
+| Capability | What it gives | Kept by the core |
+|---|---|---|
+| `sim.read` | the `L:` variables it declares, up to 40 | read only |
+| `loopback.get` | a GET to this PC, on the port in one of its variables | declared paths only, never wayPoint's own port |
+| `outside.http` | a GET to its declared hosts | https, the limiter, no redirect |
+| `page.window` | a window of wayPoint's own on its declared hosts, with its own script | no cookie, no profile folder |
+| `files.read` | text files in its declared folder, and its daily log | read only, no link below it is followed, a limit of size |
+| `install.read` | whether its program is on this PC | no path is given |
+| `process.watch` | whether its program runs | its declared process only |
+| `window.read`, `window.press` | the declared buttons in its own program's window | a press only within an action the core started, once |
+| `secret` | a secret the pilot saves | the plugin never sees it: the core puts it on the call |
+| `plugin.file`, `pipe.own` | one companion file beside its program, one pipe to it | one declared name each; the file is put there and taken away only while the program is closed |
+| `program.start`, `program.close` | the core starts or closes its program | nothing is added to the start |
+| `action.…` | book, jumpseat, switch airline, make the plan, file, connect, disconnect, and the tracker's start, complete and submit | the core decides and calls, on the flight's own plugin, while the pilot's switch is on |
+
+A network plugin may have `outside.http`, `page.window`, `secret` and actions only. An aircraft has none.
+
+**What the core does itself:** when something is asked, the limits, the order of a flight's steps, every comparison before a press, the countdowns, and saving. A call is given up after 50 ms in the sim's loop and after 10 s elsewhere, longer for a call outside. After three failures in a row that part is off until wayPoint restarts, its values say "can't tell", its step asks the pilot, and Settings, Plugins and its Flows line say why.
+
+**What no plugin gets, and no capability will give:** writing to the sim or sending it an event, a command to the ground handling or its loader, unpausing, cancelling or changing a booking, filing a report other than with the tracker's own button, another plugin's secrets, pages or values, starting any program but its own, or a route without the core's guards. If a product seems to need one of these, the step stays the pilot's.
+
+### Tests
+
+- Its own class in `tests/WayPoint.Tests/Plugins`, on invented answers in `tests/fixtures/<id>`: each contract with a good answer, a broken one and none; each press with a value that differs. No real names, numbers or keys.
+- They run by themselves over every plugin in the list: `PluginScanTests` (what the code uses, its folder, what it claims), `ManifestTests`, and `ProductWordTests`, whose list of words gets the new product's name.
+- They hold today's list and get a line for the new one: `PluginSettingsTests`, `CataloguePageTests` with `tests/fixtures/page`, and in the pin (`tests/fixtures/pin`) the catalogue and the lists the plugin adds to: its settings, sites, sign-in page, program and variables. No other line of the pin may change.
+
 ## Data and logs
 
 - Real flights: `%LOCALAPPDATA%\wayPoint\waypoint.sqlite`
@@ -858,6 +974,7 @@ No automated run does these: they act on the real PC.
 - The window's place: `window.json` beside `settings.json`. Its browser profile: the folder `app-profile` there.
 - The PIN: `pin.dat` beside `settings.json`. It is protected for your Windows account and holds a salted hash, never the PIN.
 - Your own wallpapers: the folder `wallpapers` in the data folder, two files per picture.
+- Your own aircraft profiles: the folder `profiles` in the data folder. **Reset settings** leaves the files and switches them off; **Erase everything** removes them. "Save a copy" holds them, but nothing behind a link there; a backup of the flights does not.
 
 ## Stop
 

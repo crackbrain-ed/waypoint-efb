@@ -113,7 +113,7 @@ public class OpenAsksTests
             Flight = snapshot.Flight! with
             {
                 Alerts = [Alert("msg:1", WayPoint.Core.Notifications.ToastKind.AtcMessage), Alert("msg:2", WayPoint.Core.Notifications.ToastKind.AtcMessage),
-                    Alert("off", WayPoint.Core.Notifications.ToastKind.OffVatsim)],
+                    Alert("off", WayPoint.Core.Notifications.ToastKind.OffNetwork)],
             },
         };
         Assert.Equal(2, OpenAsks.Messages(told));

@@ -1,7 +1,7 @@
 // What the Insights home page shows of the pilot's own flights. The verdicts are the core's; nothing is judged here.
 import type { Debrief, DebriefPlan, Figure, Insights, LogRow, Note, NoteTopic, PartId, Score } from './state.ts';
 import { blockText, dayName, numberText, plural, untold } from './insights.ts';
-import { altitudeText, formatNumber, isOnline } from './viewModel.ts';
+import { altitudeText, formatNumber, isOnline, networkOf } from './viewModel.ts';
 
 const metric = (d: Debrief, key: string) => d.metrics[key]?.value ?? null;
 
@@ -138,7 +138,7 @@ export function flownProfile(d: Debrief): FlownProfile | null {
 
 /** "Last night · XMP139 · XTRI XX-QAC · on VATSIM" */
 export const kicker = (row: LogRow, d: Debrief | null, today: string) => [
-  dayName(row.date, today), row.callsign, [row.aircraft, row.registration].filter(Boolean).join(' '), isOnline(d?.start?.scenario) && 'on VATSIM',
+  dayName(row.date, today), row.callsign, [row.aircraft, row.registration].filter(Boolean).join(' '), isOnline(d?.start?.scenario) && `on ${networkOf(d?.start?.scenario)}`,
 ].filter(Boolean).join(' · ');
 
 /** The debrief's notes in a few words: the debrief has them in full. */

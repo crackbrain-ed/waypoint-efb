@@ -11,7 +11,7 @@ public sealed class NotificationSettingsTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     private SetupService Service() =>
-        new(new JsonSettingsStore(_folder.Path, _ => { }), new PlanReader(new NoSimBrief(), _ => { }), new FixedProgramDetector());
+        new(new JsonSettingsStore(_folder.Path, _ => { }), new PlanReader(new NoSimBrief(), _ => { }), new FixedProgramDetector(Support.Programs));
 
     [Fact]
     public void A_file_without_notifications_reads_all_on()
@@ -38,7 +38,7 @@ public sealed class NotificationSettingsTests : IDisposable
         var setup = Service();
         Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(null, null, null, setup.View().Version, atcOnline: false));
         Assert.Equal(new NotificationSetup(true, true, true) with { AtcOnline = false }, setup.View().Notifications);
-        Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(null, null, null, setup.View().Version, atcAhead: false, atcMessages: false, offVatsim: false, away: false));
+        Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(null, null, null, setup.View().Version, atcAhead: false, atcMessages: false, offNetwork: false, away: false));
         Assert.Equal(new NotificationSetup(true, true, true, true, false, false, false, false, false), setup.View().Notifications);
     }
 

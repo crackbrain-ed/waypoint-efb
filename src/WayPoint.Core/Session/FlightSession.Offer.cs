@@ -4,26 +4,26 @@ using WayPoint.Core.Plans;
 
 namespace WayPoint.Core.Session;
 
-/// <summary>What Fly lists beside the airline's flights: the routes flown before, and the SimBrief plan already made.</summary>
+/// <summary>What Fly lists beside the airline's flights: the routes flown before, and the plan already made at the planner.</summary>
 public sealed partial class FlightSession
 {
     private PlanOffer? _latestPlan;
-    private (int Count, string? From, IReadOnlyList<FlownRoute> Routes)? _flown;
+    private (int Version, string? From, IReadOnlyList<FlownRoute> Routes)? _flown;
 
-    private (int Count, IReadOnlyDictionary<string, IReadOnlyList<string>> Airlines)? _flownFor;
+    private (int Version, IReadOnlyDictionary<string, IReadOnlyList<string>> Airlines)? _flownFor;
 
     /// <summary>The airlines each registration was flown for, from the callsigns in the logbook as it is held.</summary>
     private IReadOnlyDictionary<string, IReadOnlyList<string>> FlownFor()
     {
-        if (_flownFor is { } held && held.Count == _book.Count) return held.Airlines;
+        if (_flownFor is { } held && held.Version == _bookVersion) return held.Airlines;
         var airlines = FlownRoutes.Airlines(_book.Values);
-        _flownFor = (_book.Count, airlines);
+        _flownFor = (_bookVersion, airlines);
         return airlines;
     }
 
     private PlanLook? _planLook;
 
-    /// <summary>What became of the last press of "Check SimBrief for a plan": null before one. A plan read before stays, with its time, until another is.</summary>
+    /// <summary>What became of the last look for a plan at the planner that the pilot pressed for: null before one. A plan read before stays, with its time, until another is.</summary>
     public void PlanLooked(PlanLook? look, PlanSummary? plan)
     {
         if (look is null || plan is not null) _latestPlan = plan is null ? null : PlanOffer.Of(plan);
@@ -33,9 +33,9 @@ public sealed partial class FlightSession
     /// <summary>From the logbook as it is held: worked out again only when it or the suggested From changed.</summary>
     private IReadOnlyList<FlownRoute> FlownOffer(string? from)
     {
-        if (_flown is { } held && held.Count == _book.Count && held.From == from) return held.Routes;
+        if (_flown is { } held && held.Version == _bookVersion && held.From == from) return held.Routes;
         var routes = FlownRoutes.From(_book.Values, from);
-        _flown = (_book.Count, from, routes);
+        _flown = (_bookVersion, from, routes);
         return routes;
     }
 }

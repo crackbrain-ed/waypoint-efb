@@ -1,9 +1,11 @@
+using System.Collections.Immutable;
 using System.Net.Http.Json;
 using System.Text.Json;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 
@@ -110,7 +112,7 @@ public sealed class AirlineListStepsTests
         public readonly AirlineListWindow Lists;
         public readonly BookingSite Site = BookingSite.For(AirlineSite.Parse("airline.example")!);
 
-        public Reading() => Lists = new(Pages, Clock, s => s, Log.Add, session: Sessions.Add);
+        public Reading() => Lists = new(Pages, Clock, VamsysPages.At, Log.Add, session: Sessions.Add);
 
         public Window Window => Pages.Opened[^1];
         public ListsAt At => Lists.View.At;
@@ -151,11 +153,11 @@ public sealed class AirlineListStepsTests
     public async Task An_hour_of_presses_leaves_ten_turns_and_a_booking_still_opens_its_pages()
     {
         var clock = new Still();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         var pages = new Pages();
         var gated = new OutsidePages(pages, calls, clock);
         var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
-        var lists = new AirlineListWindow(gated, clock, s => s);
+        var lists = new AirlineListWindow(gated, clock, VamsysPages.At);
         int Turns() => calls.Today().GetValueOrDefault(OutsideSite.VamsysPage);
         Assert.Null(lists.Read(site, again: true));
         for (var i = 0; i < 6; i++)
@@ -184,7 +186,7 @@ public sealed class AirlineListStepsTests
         lists.Stop();
         clock.Now += TimeSpan.FromSeconds(5);
         Assert.Null(gated.Until(site.Start));
-        gated.Open(new("Booking", site.Start, site.Rules, ""), end => Assert.Fail($"{end}"));
+        gated.Open(new("Booking", site.Start, new([site.Start]), ""), end => Assert.Fail($"{end}"));
         // One turn was the choice page, in the first window: one window fewer than turns.
         Assert.Equal((52, 51), (Turns(), pages.Opened.Count));
     }
@@ -193,14 +195,14 @@ public sealed class AirlineListStepsTests
     public void A_list_never_read_takes_the_kept_turns_and_past_the_last_says_so()
     {
         var clock = new Still();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
         for (var i = 0; i < 55; i++)
         {
             calls.Take(OutsideSite.VamsysPage);
             clock.Now += TimeSpan.FromSeconds(2);
         }
-        var lists = new AirlineListWindow(new OutsidePages(new Pages(), calls, clock), clock, s => s);
+        var lists = new AirlineListWindow(new OutsidePages(new Pages(), calls, clock), clock, VamsysPages.At);
         Assert.Null(lists.Read(site, again: true));
         Assert.Equal(ListsAt.Reading, lists.View.At);
         calls.Answered(OutsideSite.VamsysPage, 429, TimeSpan.FromMinutes(5));
@@ -218,7 +220,7 @@ public sealed class AirlineListStepsTests
         var reading = new Reading();
         var day = reading.Clock.Now.AddDays(-300);
         var pages = reading.Pages;
-        var lists = new AirlineListWindow(pages, reading.Clock, s => s, today: () => day);
+        var lists = new AirlineListWindow(pages, reading.Clock, VamsysPages.At, today: () => day);
         lists.Read(reading.Site, again: false);
         for (var i = 0; i < 6; i++)
         {
@@ -427,7 +429,7 @@ public sealed class AirlineListStepsTests
     [InlineData("""{"ready":"yes"}""")]
     public async Task An_answer_of_another_shape_is_unreadable(string answer)
     {
-        Assert.Null(BookingPageScript.ParseList(answer));
+        Assert.Null(VamsysPages.List(answer));
         var reading = new Reading();
         reading.Lists.Read(reading.Site, again: false);
         reading.Window.Raw = answer;
@@ -514,7 +516,7 @@ public sealed class AirlineListStepsTests
     public async Task Change_airline_shows_the_choice_page_and_the_card_with_the_headers_username_names_the_airline()
     {
         var reading = await new Reading().Read();
-        Assert.Equal(PageTitles.SignInVamsys, reading.Window.Title);
+        Assert.Equal(VamsysPages.Title, reading.Window.Title);
         reading.Lists.Choose(reading.Site);
         var window = reading.Window;
         Assert.Equal(("/select", 1, PageTitles.ChooseAirline), (window.Address.AbsolutePath, window.Fronts, window.Title));
@@ -653,10 +655,10 @@ public sealed class AirlineListStepsTests
         Assert.Empty(reading.Window.Acts);
     }
 
-    private static ListLook Routes(int origin, string mark, bool more, params string[] to) =>
+    private static AirlineLook Routes(int origin, string mark, bool more, params string[] to) =>
         new(true, origin, "/phoenix/flight-center/routes", false, false, true, more, false, mark,
-            to.Select(t => new RawRow(t, "XEXA", "XAMPLE" + t[3..], "Example Air", "XTWN", "10:05", "12:05", "2:00", "Daily", ["UTC"])).ToList(),
-            null, null, null, null, []);
+            to.Select(t => new AirlineRow(t, "XEXA", "XAMPLE" + t[3..], "Example Air", "XTWN", "10:05", "12:05", "2:00", "Daily", ["UTC"])).ToImmutableList(),
+            null, null, null, null, []) { Page = AirlinePage.Flights };
 
     [Fact]
     public void Rows_read_before_the_airline_changed_are_dropped()
@@ -664,13 +666,13 @@ public sealed class AirlineListStepsTests
         var steps = new AirlineListSteps(new BookingLimits(), null);
         var routes = new Uri(Base + "routes");
         var now = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
-        ListNext Look(ListLook look, int document, Uri? at = null) => steps.Look(look, at ?? routes, document, now += TimeSpan.FromSeconds(1));
+        ListNext Look(AirlineLook look, int document, Uri? at = null) => steps.Look(look, at ?? routes, document, now += TimeSpan.FromSeconds(1));
         var first = Routes(1, "a", true, "XEXB");
         for (var i = 0; i < 3; i++) Look(first, 1);
         Assert.IsType<ListNext.Act>(Look(first, 1));
         Assert.Single(steps.Rows);
         var changed = new Uri("https://airline.example/phoenix/airline-changed");
-        Assert.IsType<ListNext.Reopen>(Look(first with { Path = changed.AbsolutePath, Changed = true, Rows = [] }, 2, changed));
+        Assert.IsType<ListNext.Reopen>(Look(first with { Path = changed.AbsolutePath, Page = AirlinePage.Other, Changed = true, Rows = [] }, 2, changed));
         Assert.Empty(steps.Rows);
         var after = Routes(3, "b", false, "XEXD");
         ListNext next = new ListNext.Nothing();
@@ -689,7 +691,7 @@ public sealed class AirlineListStepsTests
     [Fact]
     public void Card_texts_are_cut_and_cleaned()
     {
-        var look = BookingPageScript.ParseList(ListAnswer($$"""{"cards":[{"id":"901","name":"Example\u202e\u0007 Air<b>{{new string('x', 100)}}","prefix":" XEXA\u200b ","pilot":"EXA0000"}]}"""))!;
+        var look = VamsysPages.List(ListAnswer($$"""{"cards":[{"id":"901","name":"Example\u202e\u0007 Air<b>{{new string('x', 100)}}","prefix":" XEXA\u200b ","pilot":"EXA0000"}]}"""))!;
         var card = Assert.Single(look.Airlines!);
         Assert.Equal(("901", "Example Air<b>" + new string('x', 46), "XEXA", "EXA0000"), (card.Id, card.Name, card.Prefix, card.Pilot));
         // The username is in no text of the card.
@@ -706,8 +708,8 @@ public sealed class AirlineListStepsTests
             $$"""{"cards":[{{string.Join(',', Enumerable.Range(0, 51).Select(i => $$"""{"id":"{{i}}","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"}"""))}}]}""",
             """{"why":"<b>"}""",
         })
-            Assert.Equal((null, "badCard"), (BookingPageScript.ParseList(ListAnswer(bad))!.Airlines, BookingPageScript.ParseList(ListAnswer(bad))!.AirlinesWhy));
-        Assert.Equal("noCards", BookingPageScript.ParseList(ListAnswer("""{"cards":[]}"""))!.AirlinesWhy);
+            Assert.Equal((null, "badCard"), (VamsysPages.List(ListAnswer(bad))!.Airlines, VamsysPages.List(ListAnswer(bad))!.AirlinesWhy));
+        Assert.Equal("noCards", VamsysPages.List(ListAnswer("""{"cards":[]}"""))!.AirlinesWhy);
     }
 
     [Fact]
@@ -739,9 +741,9 @@ public sealed class AirlineListStepsTests
     [Fact]
     public void The_airlines_and_the_changed_page_are_optional_in_an_answer()
     {
-        var look = BookingPageScript.ParseList(ListAnswer("""{"why":"noPick"}""").Replace("\"airlines\"", "\"changed\":true,\"airlines\""))!;
+        var look = VamsysPages.List(ListAnswer("""{"why":"noPick"}""").Replace("\"airlines\"", "\"changed\":true,\"airlines\""))!;
         Assert.Equal((null, "noPick", true), (look.Airlines, look.AirlinesWhy, look.Changed));
-        var older = BookingPageScript.ParseList("""
+        var older = VamsysPages.List("""
             {"ready":true,"origin":1,"path":"/x","signIn":false,"robot":false,"listRead":false,"more":false,"pageSize":false,
              "mark":"","rows":[],"from":null,"passengers":null,"level":null,"alternate":null,"aircraft":[]}
             """)!;

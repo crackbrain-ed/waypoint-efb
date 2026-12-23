@@ -12,9 +12,10 @@ public sealed partial class FlightSession
         catch (StoreException) { return (CommandResult.StoreUnavailable, []); }
     }
 
-    public (CommandResult Result, int Added) BringIn(IReadOnlyList<HistorySession> sessions, DateTimeOffset now)
+    /// <param name="network">The name of the network they were read from, which is kept with them.</param>
+    public (CommandResult Result, int Added) BringIn(string network, IReadOnlyList<HistorySession> sessions, DateTimeOffset now)
     {
-        try { return (CommandResult.Ok, _recorder.Store.SaveImported(_source, sessions, now)); }
+        try { return (CommandResult.Ok, _recorder.Store.SaveImported(_source, network, sessions, now)); }
         catch (StoreException) { return (CommandResult.StoreUnavailable, 0); }
     }
 

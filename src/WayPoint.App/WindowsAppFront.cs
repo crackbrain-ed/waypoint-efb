@@ -13,11 +13,11 @@ public enum FrontPresence { None, Raised, Hidden }
 /// raised, as the pilot would with the task bar. Windows may refuse the raise when wayPoint is not in front; the
 /// window then flashes in the task bar and the answer is still <see cref="FrontResult.Brought"/>.
 /// </summary>
-internal sealed class WindowsAppFront(Func<ToolId, string?> processName, IToolStarter starter, Func<string, FrontPresence>? raise = null) : IAppFront
+internal sealed class WindowsAppFront(Func<string, string?> processName, IToolStarter starter, Func<string, FrontPresence>? raise = null) : IAppFront
 {
     private const int Restore = 9;
 
-    public async Task<FrontResult> BringAsync(ToolId tool, CancellationToken ct)
+    public async Task<FrontResult> BringAsync(string tool, CancellationToken ct)
     {
         if (processName(tool) is not { } name) return FrontResult.NotFound;
         switch ((raise ?? Raise)(name))

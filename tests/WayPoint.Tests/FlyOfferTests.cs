@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Aircraft;
@@ -15,7 +16,7 @@ public sealed class FlyOfferTests : IDisposable
     private readonly TempFolder _folder = new();
     public void Dispose() => _folder.Dispose();
 
-    private static FlightSession Session(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules());
+    private static FlightSession Session(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
 
     private static void Flown(IFlightStore store, string id, int daysEarlier, string from, string to)
     {
@@ -78,12 +79,12 @@ public sealed class FlyOfferTests : IDisposable
     [Fact]
     public async Task The_fixture_looks_at_the_latest_plan_without_moving_its_script()
     {
-        var source = new FixtureSimBriefSource(Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief"), () => null);
-        var id = new WayPoint.Core.Setup.SimBriefIdentity(WayPoint.Core.Setup.SimBriefIdKind.Username, "example-pilot");
+        var source = SimBriefPlugged.Played(() => null);
+        var id = new WayPoint.Core.Setup.PlannerId(WayPoint.Core.Setup.PlannerIdKind.Username, "example-pilot");
         var peek = await source.PeekLatestAsync(id, default);
-        Assert.IsType<SimBriefRead.Got>(peek);
+        Assert.IsType<PlanAnswer.Got>(peek);
         Assert.Equal((0, 0), (source.Reads, source.Log.Count));
         var peekAgain = await source.PeekLatestAsync(id, default);
-        Assert.Equal(((SimBriefRead.Got)peek).Plan.RequestId, ((SimBriefRead.Got)peekAgain).Plan.RequestId);
+        Assert.Equal(((PlanAnswer.Got)peek).Plan.RequestId, ((PlanAnswer.Got)peekAgain).Plan.RequestId);
     }
 }

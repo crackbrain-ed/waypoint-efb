@@ -80,7 +80,7 @@ function words() {
 
 test('every character of the page\'s own words is in the font', () => {
   const lacks = new Map<string, Set<string>>(), all = words(), used = new Set(all.flatMap(([, text]) => [...text]));
-  for (const c of '·…→°') assert.ok(used.has(c), `${c} is among the words`);
+  for (const c of '·…°') assert.ok(used.has(c), `${c} is among the words`);
   for (const font of files.filter((f) => f.endsWith('.ttf'))) {
     const has = drawn(font);
     assert.ok(!has.has('★') && has.has('A'), `${font} is read right`);

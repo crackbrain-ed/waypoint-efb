@@ -64,17 +64,12 @@ public sealed class BackgroundRunTests : IDisposable
     }
 
     private readonly UiThread _ui = new();
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
 
     public void Dispose()
     {
         _ui.Dispose();
-        // The browser holds its profile folder for a moment after its window is closed.
-        for (var i = 0; i < 40; i++)
-        {
-            try { _folder.Dispose(); return; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
-        }
+        _folder.Dispose();
     }
 
     private sealed record Run(Host Host, Pilot Pilot) : IAsyncDisposable

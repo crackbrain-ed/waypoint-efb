@@ -127,6 +127,13 @@ public sealed class VamsysRunTests
         Assert.Equal(["https://airline.example/", "https://airline.example/", "https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
     }
 
+    /// <summary>Without a window for the booking the browser opens by a command queued behind Start: the answer to Start may come before it.</summary>
+    private static async Task PageOpened(Host host)
+    {
+        for (var until = DateTime.UtcNow.AddSeconds(30); host.Opener.Opened.Count == 0; await Task.Delay(10))
+            if (DateTime.UtcNow > until) throw new TimeoutException("The airline's page was not opened within 30 s of Start.");
+    }
+
     internal sealed record Flown(string Id, JsonElement Flight, HashSet<string> Seen);
 
     /// <summary>
@@ -148,22 +155,21 @@ public sealed class VamsysRunTests
         string? id = null;
         var seconds = 0;
         var doneRefresh = false;
+        string? asked = null;
         foreach (var signal in signals)
         {
             var ahead = signal.At - source.Hand.GetUtcNow();
             if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
             sink.TryWrite(signal);
             if (signal is not SimSampled) continue;
-            var state = await host.State();
-            for (var tries = 0; !(state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
-                && at.GetDateTimeOffset() >= signal.At); state = await host.State())
-                Assert.True(++tries < 5000, $"the sample at {signal.At:o} never arrived");
+            await host.SampleIn(signal.At);
             seconds++;
 
             if (id is null)
             {
                 if (seconds < 2) continue;
                 id = (await host.Ok("/api/flights", Booking(scenario))).GetProperty("flight").GetProperty("id").GetString();
+                await PageOpened(host);
                 Assert.Single(host.Opener.Opened);
                 await host.Until(Calls.ReadIdle);
                 // Right after Start and before 100 s, or the tracking line is dropped.
@@ -176,8 +182,16 @@ public sealed class VamsysRunTests
             if (seconds % 5 == 0) await host.PollLocal();
             await host.PollNetwork();
             if (each is not null) await each();
-            state = await host.State();
-            flight = state.GetProperty("flight");
+            await host.Round();
+            // The asks are read as a page reads them whenever one of them changed, and twice a minute whatever changed.
+            var asks = string.Join(' ', host.Latest.Flight!.Asks!.Select(a => $"{a.Id} {a.State} {a.Window}"));
+            if (asks == asked && seconds % 30 != 0)
+            {
+                if (stop(seen, (signal.At - fixture.StartUtc).TotalSeconds)) break;
+                continue;
+            }
+            asked = asks;
+            flight = (await host.State()).GetProperty("flight");
             foreach (var ask in flight.GetProperty("asks").EnumerateArray())
                 seen.Add($"{ask.GetProperty("id").GetString()} {ask.GetProperty("state").GetString()}");
             // While wayPoint is at it itself the pilot has nothing to press, and it can close between this look and a press.
@@ -189,7 +203,7 @@ public sealed class VamsysRunTests
             }
             if (stop(seen, (signal.At - fixture.StartUtc).TotalSeconds)) break;
         }
-        return new(id!, flight, seen);
+        return new(id!, (await host.State()).GetProperty("flight"), seen);
     }
 
     internal static PumpedSource AtTheStart()

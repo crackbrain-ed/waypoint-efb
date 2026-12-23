@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { list, literals, sources, words } from './words.mjs';
+import { FILES, list, literals, parted, sources, words } from './words.mjs';
 
 const HOLE = '\uFFFC';
 
@@ -38,7 +38,12 @@ test('the list is sorted, holds a word once, and not what was dropped', () => {
 });
 
 /** A word that is missing only becomes "…", so this asks for the script and a reading of what is new. */
-test('the list in the program is the one made of its sentences today', () => {
-  const kept = readFileSync(new URL('../../src/WayPoint.Core/Report/report-words.txt', import.meta.url), 'utf8').trim().split(/\r?\n/);
-  assert.deepEqual(kept, list(sources()), 'run node tools/report/words.mjs and read what is new');
+test('the lists in the program are the ones made of its sentences today', () => {
+  const kept = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').trim().split(/\r?\n/);
+  const today = parted(list(sources()));
+  for (const part of ['core', 'plugins']) assert.deepEqual(kept(FILES[part]), today[part], 'run node tools/report/words.mjs and read what is new');
+});
+
+test('the names of products go to the plugins, in any case, and no word is lost or in both', () => {
+  assert.deepEqual(parted(['GSX', "SimBrief's", 'flight', 'gsx', 'the']), { core: ['flight', 'the'], plugins: ['GSX', "SimBrief's", 'gsx'] });
 });

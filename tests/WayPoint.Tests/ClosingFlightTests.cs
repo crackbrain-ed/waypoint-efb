@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
@@ -131,7 +132,7 @@ public sealed class ClosingFlightTests
     {
         var store = new ReopeningStore(() => throw new StoreException("store-unavailable", "no"));
         store.TryOpen(T0);
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         Assert.Null(session.OffBlocksUnfinished());
     }
 

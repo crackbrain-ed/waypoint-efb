@@ -1,67 +1,53 @@
+using System.Text.Json;
+
 namespace WayPoint.Core.Setup;
-
-public enum SimBriefIdKind { Username, UserId }
-
-/// <summary>The pilot's SimBrief name or pilot ID. It is never logged in full.</summary>
-public sealed record SimBriefIdentity(SimBriefIdKind Kind, string Value)
-{
-    public static SimBriefIdentity? Parse(string typed)
-    {
-        var value = (typed ?? "").Trim();
-        if (value.Length is 0 or > 64 || value.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))) return null;
-        return value.Length <= 7 && value.All(char.IsAsciiDigit)
-            ? new(SimBriefIdKind.UserId, value)
-            : new(SimBriefIdKind.Username, value);
-    }
-
-    /// <summary>What may stand in a log line.</summary>
-    public string Masked => $"{Value[0]}…{Value.Length}";
-
-    public override string ToString() => Masked;
-}
 
 /// <summary>The latest plan seen there when the identifier was saved.</summary>
 public sealed record PlanProof(string From, string To, DateTimeOffset MadeAt);
 
+/// <summary>An aircraft profile of the pilot's that is switched on: the file's name in its folder, and what it held then.</summary>
+public sealed record OwnProfileOn(string File, string Sha256);
+
 public sealed record SetupSettings(
     bool Stored, bool FinishedLater, IReadOnlyList<string> Scenarios, IReadOnlyDictionary<string, bool> Tools,
-    SimBriefIdentity? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
-    VatsimId? Vatsim = null, bool VatsimSkipped = false, AirlineSite? Airline = null, bool AirlineSkipped = false,
-    bool CloseTools = false, IReadOnlyList<string>? KeepOpen = null, bool MakePlan = false, bool BookForMe = false,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.Planner)] PlannerId? Planner, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.PlannerSkipped)] bool PlannerSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.Network)] MemberId? Member = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.NetworkSkipped)] bool MemberSkipped = false, [property: OfPlugin] AirlineSite? Airline = null, bool AirlineSkipped = false,
+    bool CloseTools = false, IReadOnlyList<string>? KeepOpen = null, [property: OfPlugin] bool MakePlan = false, [property: OfPlugin] bool BookForMe = false,
     bool StartTools = true, IReadOnlyList<string>? DontStart = null,
-    bool HandlePegasus = false, bool SubmitReport = false, bool KeepOnTop = false,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.HandleTracker)] bool HandleTracker = false, [property: OfPlugin] bool SubmitReport = false, bool KeepOnTop = false,
     IReadOnlyList<WayPoint.Core.Apps.PilotApp>? Apps = null,
     WallpaperSettings? Wallpaper = null,
-    bool FileForMe = true, bool ConnectForMe = true, int Defaults = 0,
-    bool PhoneAccess = false, string? PhoneAddress = null, int Fr24Ceiling = 2000,
+    [property: OfPlugin] bool FileForMe = true, [property: OfPlugin] bool ConnectForMe = true, int Defaults = 0,
+    bool PhoneAccess = false, string? PhoneAddress = null, [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.CreditCeiling)] int CreditCeiling = 2000,
     NotificationSettings? Notifications = null,
     IReadOnlyList<string>? StartOrder = null,
-    bool SimBriefInBrowser = false,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.PlanInBrowser)] bool PlanInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
     bool BackUp = true,
-    bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null)
+    bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null)
 {
+    // The values marked are a plugin's: their names are the file's from before there were plugins, and they are read and written
+    // through PluginValues. What a later plugin saves is in OfPlugins, by its own name.
+
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
     // SimTabletPc: the PC both belong to, not its name. On another PC neither counts: read them through SetupService.
 
-    /// <summary>SimBrief's page opens in wayPoint's own window, unless the pilot chose their browser.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public bool SimBriefInWindow => !SimBriefInBrowser;
-
     /// <summary>Goes up with each change <see cref="WithDefaults"/> makes once.</summary>
-    private const int DefaultsNow = 4;
+    internal const int DefaultsNow = 4;
 
-    /// <summary>The most credits a month wayPoint may spend at Flightradar24 (0 to 100,000).</summary>
-    public const int MaxFr24Ceiling = 100_000;
+    /// <summary>The most credits a month wayPoint may spend at the source of real flights that has a key (0 to 100,000).</summary>
+    public const int MaxCreditCeiling = 100_000;
 
     /// <summary>The one reading of the second switch: it does nothing without the first, however the file says it.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool SubmitsReport => HandlePegasus && SubmitReport;
+    public bool SubmitsReport => HandleTracker && SubmitReport;
 
     /// <summary>A first start: everything wayPoint can do is on.</summary>
     public static SetupSettings Empty { get; } =
-        new SetupSettings(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null).WithDefaults();
+        new SetupSettings(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null).WithDefaults(ProgramList.SimOnly);
 
     /// <summary>Stands while a settings file is there but can't be read: the pilot's choices aren't known, so nothing is switched on.</summary>
     public static SetupSettings Unread { get; } = new(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null);
@@ -73,16 +59,16 @@ public sealed record SetupSettings(
     /// whatever the pilot had, under the same number as 1.0.1: it is switched on once for both. Closing the apps after MSFS
     /// is on since 1.0.6, switched on once for everyone; nothing else of 1.0.3 to 1.0.5 changes.
     /// </summary>
-    public SetupSettings WithDefaults()
+    public SetupSettings WithDefaults(ProgramList programs)
     {
         if (Defaults >= DefaultsNow) return this;
         if (Defaults == 3) return this with { CloseTools = true, Defaults = DefaultsNow };
         var on = Defaults >= 1 ? this : this with
         {
-            MakePlan = true, StartTools = true, HandlePegasus = true, SubmitReport = true,
+            MakePlan = true, StartTools = true, HandleTracker = true, SubmitReport = true,
         };
         on = on with { CloseTools = true };
         if (Defaults != 1) on = on with { BookForMe = true };
-        return (Defaults < 2 ? WayPoint.Core.Starting.StartOrder.Migrate(on) : on) with { Defaults = DefaultsNow };
+        return (Defaults < 2 ? programs.Order.Migrate(on) : on) with { Defaults = DefaultsNow };
     }
 }

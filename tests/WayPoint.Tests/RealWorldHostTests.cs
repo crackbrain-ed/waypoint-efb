@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -26,7 +27,7 @@ public sealed class RealWorldHostTests
         Assert.Equal(HttpStatusCode.OK, status);
         var account = body.GetProperty("realWorld");
         Assert.Equal(("WXYZ", true, "account"), (account.GetProperty("last4").GetString(), account.GetProperty("hasKey").GetBoolean(), Fr24State(body)));
-        Assert.Equal(Fr24Key.Parse(Token), host.Keys.Key);
+        Assert.Equal(SecretKey.Parse(Token), host.Keys.Key);
         Assert.DoesNotContain(Token, body.GetRawText());
         Assert.DoesNotContain(Token, (await View(host)).GetRawText());
         Assert.DoesNotContain(host.Log, line => line.Contains(Token));

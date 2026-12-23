@@ -1,0 +1,78 @@
+{
+  "groups": [
+    { "id": "weather", "title": "Weather and sky", "apps": [
+      {"id": "activeSky", "name": "Active Sky FS", "names": ["Active Sky FS"], "moment": "onStart", "tool": "activeSky"},
+      {"id": "rex-atmos-core", "name": "REX Atmos Core", "names": ["REX Atmos Core"], "exe": "weathercreator.exe", "moment": "simRuns"},
+      {"id": "rex-atmos", "name": "REX Atmos", "names": ["REX Atmos"], "moment": "simRuns"},
+      {"id": "rex-weather-force", "name": "REX Weather Force", "names": ["REX Weather Force"], "moment": "simRuns"}
+    ] },
+    { "id": "online", "title": "Online flying", "apps": [
+      {"id": "vpilot", "name": "vPilot", "names": ["vPilot"], "moment": "onStart", "tool": "vpilot"},
+      {"id": "ivao-altitude", "name": "IVAO Altitude", "names": ["IVAO Altitude", "Altitude"], "moment": "onStart"},
+      {"id": "discord", "name": "Discord", "names": ["Discord"], "moment": "withWayPoint", "example": true}
+    ] },
+    { "id": "atc", "title": "ATC", "apps": [
+      {"id": "beyondatc", "name": "BeyondATC", "names": ["BeyondATC"], "moment": "simRuns"},
+      {"id": "sayintentions", "name": "SayIntentions.AI", "names": ["SayIntentions.AI", "SayIntentionsAI"], "moment": "simRuns"},
+      {"id": "pilot2atc", "name": "Pilot2ATC", "names": ["Pilot2ATC"], "moment": "simRuns"},
+      {"id": "fshud", "name": "FSHud", "names": ["FSHud"], "moment": "simRuns"}
+    ] },
+    { "id": "traffic", "title": "Traffic", "apps": [
+      {"id": "fsltl", "name": "FSLTL Traffic Injector", "names": ["FSLTL Traffic Injector"], "moment": "simRuns"},
+      {"id": "aig", "name": "AIG AI Manager", "names": ["AIG AI Manager", "AIG Manager"], "moment": "simRuns"},
+      {"id": "psxseecontraffic", "name": "PSXSeeconTraffic", "names": ["PSXSeeconTraffic"], "moment": "simRuns"}
+    ] },
+    { "id": "airline", "title": "Airline and logbook", "apps": [
+      {"id": "pegasus", "name": "vAMSYS Pegasus", "names": ["vAMSYS Pegasus", "Pegasus"], "moment": "onStart", "tool": "pegasus"},
+      {"id": "volanta", "name": "Volanta", "names": ["Volanta"], "moment": "onStart", "example": true},
+      {"id": "simtoolkitpro", "name": "SimToolkitPro", "names": ["SimToolkitPro"], "moment": "onStart"},
+      {"id": "smartcars", "name": "smartCARS", "names": ["smartCARS"], "moment": "onStart"},
+      {"id": "onair", "name": "OnAir Company", "names": ["OnAir Company"], "moment": "onStart"},
+      {"id": "neofly", "name": "NeoFly", "names": ["NeoFly"], "moment": "onStart"},
+      {"id": "a-pilots-life", "name": "A Pilot's Life", "names": ["A Pilot's Life"], "moment": "onStart"},
+      {"id": "self-loading-cargo", "name": "Self-Loading Cargo", "names": ["Self-Loading Cargo"], "moment": "onStart"}
+    ] },
+    { "id": "charts", "title": "Charts and planning", "apps": [
+      {"id": "navigraph-charts", "name": "Navigraph Charts", "names": ["Navigraph Charts"], "moment": "onStart"},
+      {"id": "navigraph-hub", "name": "Navigraph Hub", "names": ["Navigraph Hub"], "moment": "onStart"},
+      {"id": "navigraph-simlink", "name": "Navigraph Simlink", "names": ["Navigraph Simlink"], "moment": "onStart"},
+      {"id": "little-navmap", "name": "Little Navmap", "names": ["Little Navmap"], "moment": "onStart", "example": true},
+      {"id": "simbrief-downloader", "name": "SimBrief Downloader", "names": ["SimBrief Downloader"], "moment": "onStart"}
+    ] },
+    { "id": "aircraft", "title": "Aircraft and ground", "apps": [
+      {"id": "gsx", "name": "GSX", "names": ["GSX"], "moment": "simRuns", "tool": "gsx"},
+      {"id": "any2gsx", "name": "Any2GSX", "names": ["Any2GSX"], "moment": "simRuns", "tool": "any2gsx"},
+      {"id": "fenix2gsx", "name": "Fenix2GSX", "names": ["Fenix2GSX"], "moment": "simRuns"},
+      {"id": "fenix", "name": "Fenix", "names": ["Fenix", "Fenix App"], "moment": "simRuns"},
+      {"id": "pmdg-operations-center", "name": "PMDG Operations Center", "names": ["PMDG Operations Center"], "moment": "simRuns"},
+      {"id": "flybywire-simbridge", "name": "FlyByWire SimBridge", "names": ["FlyByWire SimBridge", "SimBridge"], "moment": "simRuns"}
+    ] },
+    { "id": "controls", "title": "Controls", "apps": [
+      {"id": "fsuipc7", "name": "FSUIPC7", "names": ["FSUIPC7"], "moment": "withWayPoint"},
+      {"id": "spad-next", "name": "SPAD.neXt", "names": ["SPAD.neXt"], "moment": "withWayPoint"},
+      {"id": "axis-and-ohs", "name": "Axis and Ohs", "names": ["Axis and Ohs"], "moment": "withWayPoint"},
+      {"id": "mobiflight", "name": "MobiFlight", "names": ["MobiFlight", "MobiFlight Connector"], "moment": "withWayPoint"},
+      {"id": "simapppro2", "name": "SimAppPro2", "names": ["SimAppPro2", "SimAppPro 2"], "moment": "withWayPoint"},
+      {"id": "simapppro", "name": "SimAppPro", "names": ["SimAppPro"], "moment": "withWayPoint"},
+      {"id": "stream-deck", "name": "Stream Deck", "names": ["Stream Deck", "Elgato Stream Deck"], "moment": "withWayPoint"},
+      {"id": "logitech-g-hub", "name": "Logitech G HUB", "names": ["Logitech G HUB"], "moment": "withWayPoint"},
+      {"id": "moza-cockpit", "name": "MOZA Cockpit", "names": ["MOZA Cockpit"], "moment": "withWayPoint"}
+    ] },
+    { "id": "tracking", "title": "Head and eye tracking", "apps": [
+      {"id": "trackir", "name": "TrackIR", "names": ["TrackIR"], "moment": "withWayPoint"},
+      {"id": "opentrack", "name": "opentrack", "names": ["opentrack"], "moment": "withWayPoint"},
+      {"id": "tobii-game-hub", "name": "Tobii Game Hub", "names": ["Tobii Game Hub"], "moment": "withWayPoint"},
+      {"id": "beam-eye-tracker", "name": "Beam Eye Tracker", "names": ["Beam Eye Tracker", "Beam"], "moment": "withWayPoint"}
+    ] },
+    { "id": "feel", "title": "Feel and performance", "apps": [
+      {"id": "fsrealistic", "name": "FSRealistic", "names": ["FSRealistic"], "moment": "simRuns"},
+      {"id": "autofps", "name": "AutoFPS", "names": ["AutoFPS"], "moment": "simRuns"},
+      {"id": "lossless-scaling", "name": "Lossless Scaling", "names": ["Lossless Scaling"], "moment": "simRuns"},
+      {"id": "simhub", "name": "SimHub", "names": ["SimHub"], "moment": "simRuns"}
+    ] },
+    { "id": "recording", "title": "Recording", "apps": [
+      {"id": "obs-studio", "name": "OBS Studio", "names": ["OBS Studio"], "moment": "onStart"},
+      {"id": "sky-dolly", "name": "Sky Dolly", "names": ["Sky Dolly"], "moment": "simRuns"}
+    ] }
+  ]
+}

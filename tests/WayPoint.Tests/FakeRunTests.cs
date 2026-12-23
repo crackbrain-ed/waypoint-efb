@@ -7,13 +7,16 @@ using WayPoint.App;
 using WayPoint.Core.Closing;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Network;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Replay;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -43,6 +46,19 @@ internal static class Calls
             await Task.Delay(50);
         }
         throw new TimeoutException((await host.State()).ToString());
+    }
+
+    /// <summary>
+    /// Waits for what is only there for a while in the flight: it stands at its next stand at the latest and goes on only once this
+    /// was seen. What never comes fails here, and the flight does not go on.
+    /// </summary>
+    public static async Task<JsonElement> SeenBeforeGoingOn(this Host host, GatedSource source, string what, Func<JsonElement, bool> done, int seconds = 90)
+    {
+        JsonElement state;
+        try { state = await host.Until(done, seconds); }
+        catch (TimeoutException e) { throw new TimeoutException($"Not seen within {seconds} s, with the flight at {source.Clock.GetUtcNow():HH:mm:ss}: {what}. {e.Message}", e); }
+        source.GoOn();
+        return state;
     }
 
     public static string Code(this JsonElement body) => body.GetProperty("error").GetProperty("code").GetString()!;
@@ -85,8 +101,8 @@ public class FakeRunTests
     [Fact]
     public async Task Example_flight_with_the_fixture_plan_from_Start_to_Done()
     {
-        // Slow enough that Prepare, with the plan seen in the aircraft, lasts over two seconds on a busy PC.
-        var source = new GatedSource(40);
+        // It stands at 10:01:50 until the test has seen the plan in the aircraft: that is told until the first engine runs, at 10:02:00.
+        var source = new GatedSource(40, stands: [110]);
         await using var host = await Host.Start(source);
         await host.SetUp();
         Assert.Equal(["FirstRunProof"], host.Reasons());
@@ -111,7 +127,7 @@ public class FakeRunTests
         // The replay loads the flight at once, which discards and re-holds it: the plan and the asks must stay.
         source.Release();
         // At 40x the replay is out of Prepare between two 5 s polls, so the test polls as it goes.
-        state = await host.Until(s =>
+        state = await host.SeenBeforeGoingOn(source, "the aircraft at the origin and the plan current in it", s =>
         {
             host.PollLocal().GetAwaiter().GetResult();
             return s.GetProperty("flight").Ask("loadAtOrigin") == "seen"
@@ -381,16 +397,16 @@ public sealed class WiringTests : IDisposable
         var options = AppOptions.Parse(["--sim", "fake", "--fixture", ExamplePath, "--data", _folder.Path]);
         var s = Services.Build(options, Example(), _ => { });
         Assert.Equal(
-            [typeof(ReplaySimSource), typeof(FixtureSimBriefSource), typeof(FixtureAny2GsxStatus), typeof(FixedProgramDetector),
-                typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(FixtureVatsimSource), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixturePegasusLog),
-                typeof(ScriptedToolWatch), typeof(ScriptedToolCloser), typeof(FixturePegasusReport),
+            [typeof(ReplaySimSource), typeof(FixturePlans), typeof(WayPoint.Core.Plugins.FixtureLoopback), typeof(FixedProgramDetector),
+                typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixtureProgramLog),
+                typeof(ScriptedToolWatch), typeof(ScriptedToolCloser),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
-                typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(WayPoint.Core.VPilot.ScriptedVPilot),
-                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.FixtureFr24Source), typeof(WayPoint.Core.RealWorld.FixtureAdsbLolSource)],
-            new object[] { s.Sim, s.SimBrief, s.Any2Gsx, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.Network, s.Firewall, s.Fr24, s.AdsbLol }.Select(x => x.GetType()));
+                typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(ScriptedTracker), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
+                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
+            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking[0].Log,
+                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
-        Assert.Same(s.Vatsim, s.History);
+        Assert.NotNull(s.FakeNetwork);
         // One watch for all, so a started program is seen.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Same(s.Watch, s.StartingWatch);
@@ -408,14 +424,15 @@ public sealed class WiringTests : IDisposable
     {
         var s = Services.Build(AppOptions.Parse(["--sim", "real", "--data", _folder.Path]), null, _ => { });
         Assert.Equal(
-            [typeof(SimLinkSource), typeof(SimBriefHttpSource), typeof(HttpAny2GsxStatus), typeof(WindowsProgramDetector),
-                typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(HttpVatsimSource), typeof(AskConnector), typeof(CommunityAircraft), typeof(PegasusLogFile),
-                typeof(ProcessWatch), typeof(WindowsToolCloser), typeof(PegasusReportFile),
-                typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(VPilotPipe), typeof(VPilotPluginFolder),
-                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.HttpFr24Source), typeof(WayPoint.Core.RealWorld.HttpAdsbLolSource)],
-            new object[] { s.Sim, s.SimBrief, s.Any2Gsx, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.PluginFolder!, s.Network, s.Firewall, s.Fr24, s.AdsbLol }.Select(x => x.GetType()));
-        Assert.Same(s.Vatsim, s.History);
+            [typeof(SimLinkSource), typeof(PluginPlans), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
+                typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(CommunityAircraft), typeof(DailyLogFiles),
+                typeof(ProcessWatch), typeof(WindowsToolCloser),
+                typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(PluginTrackerWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
+                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
+            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking[0].Log,
+                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
+        Assert.Same(s.Networks("vatsim"), s.History);
+        Assert.Null(s.FakeNetwork);
         // One process list for both.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Null(s.FakePage);
@@ -437,7 +454,7 @@ public sealed class WiringTests : IDisposable
         // Each window keeps its own browser profile, and neither is ever committed.
         var ignored = File.ReadAllText(Path.Combine(Root(), ".gitignore"));
         Assert.Contains(DesktopWindow.ProfileName + "/", ignored);
-        Only(@"identity\.api\.navigraph\.com", "SimBriefAddress.cs");
+        Only(@"identity\.api\.navigraph\.com", "SimBriefAddress.cs", "Manifest.cs");
         var generic = Sources().Where(f => f.Name is "WebViewPageHost.cs" or "PageRules.cs" or "IPageWindowHost.cs").ToList();
         Assert.Equal(3, generic.Count);
         Assert.All(generic, f => Assert.DoesNotMatch("(?i)simbrief|navigraph", f.Text));
@@ -459,12 +476,12 @@ public sealed class WiringTests : IDisposable
         var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(ExamplePath))!, "starting", name + ".jsonl");
         Assert.True(File.Exists(path));
         var lines = File.ReadAllLines(path).Where(l => l.Length > 0).Select(l => JsonDocument.Parse(l).RootElement).ToList();
-        var running = s.StartingWatch.Running([ToolId.ActiveSky, ToolId.Msfs2024, ToolId.VPilot, ToolId.Pegasus, ToolId.Gsx]);
-        foreach (var tool in new[] { ToolId.ActiveSky, ToolId.Msfs2024, ToolId.VPilot, ToolId.Pegasus })
-            Assert.Equal(lines.Any(l => l.GetProperty("tool").GetString() == Tools.Id(tool) && l.TryGetProperty("running", out _)), running[tool]);
-        Assert.Equal(running[ToolId.Msfs2024], running[ToolId.Gsx]);
+        var running = s.StartingWatch.Running([ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.VPilot, ProgramId.Pegasus, ProgramId.Gsx]);
+        foreach (var tool in new[] { ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.VPilot, ProgramId.Pegasus })
+            Assert.Equal(lines.Any(l => l.GetProperty("tool").GetString() == tool && l.TryGetProperty("running", out _)), running[tool]);
+        Assert.Equal(running[ProgramId.Msfs2024], running[ProgramId.Gsx]);
         var needsAdmin = lines.Any(l => l.GetProperty("tool").GetString() == "vpilot" && l.TryGetProperty("needsAdmin", out _));
-        Assert.Equal(needsAdmin ? StartResult.NeedsAdmin : StartResult.Started, await s.Starter.StartAsync(ToolId.VPilot, default));
+        Assert.Equal(needsAdmin ? StartResult.NeedsAdmin : StartResult.Started, await s.Starter.StartAsync(ProgramId.VPilot, default));
     }
 
     [Theory]
@@ -512,29 +529,30 @@ public sealed class WiringTests : IDisposable
         var s = Services.Build(AppOptions.Parse(["--sim", "fake", "--fixture", ExamplePath, "--data", _folder.Path, "--vpilot-drop", "60", "--drop-plan", plan]),
             Example(), _ => { }, source);
         s.Settings.Save(Plans.Off with { ConnectForMe = true });
-        s.VatsimStarted!(source.Hand.GetUtcNow());
-        s.VPilot.Listen(true);
+        s.NetworkStarted!(source.Hand.GetUtcNow());
+        s.Client.Listen(true);
         source.Hand.Advance(TimeSpan.FromSeconds(50));
-        async Task<VatsimRead<NetworkFeed>> Feed()
+        async Task<NetworkRead<NetworkFeed>> Feed()
         {
-            source.Hand.Advance(TimeSpan.FromSeconds(10));
-            return await s.Vatsim.ReadFeedAsync(default);
+            // A younger one is the feed read before it.
+            source.Hand.Advance(TimeSpan.FromSeconds(15));
+            return await s.Networks("vatsim")!.ReadFeedAsync(new("9000001"), default);
         }
-        async Task<NetworkPilot?> Pilot() => (await Feed() as VatsimRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
+        async Task<NetworkPilot?> Pilot() => (await Feed() as NetworkRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
 
         var ask = new VPilotCommand(true, "XAMPLE1", "XTWN");
-        await s.VPilot.SendAsync(ask, default);
-        await VPilotHostTests.Until(() => Task.FromResult(s.VPilot.State is VPilotState.Connected));
+        await s.Client.SendAsync(ask, null, () => true, default);
+        await VPilotHostTests.Until(() => Task.FromResult(s.Client.State is VPilotState.Connected));
         Assert.Equal("XAAAB XAAAC XAAAD XAAAE", (await Pilot())?.Plan?.Route);
         source.Hand.Advance(TimeSpan.FromSeconds(60));
-        Assert.IsType<VPilotState.Disconnected>(s.VPilot.State);
+        Assert.IsType<VPilotState.Disconnected>(s.Client.State);
         Assert.Null(await Pilot());
-        await s.VPilot.SendAsync(ask, default);
-        await VPilotHostTests.Until(() => Task.FromResult(s.VPilot.State is VPilotState.Connected));
-        Assert.Equal(read, await Feed() is VatsimRead<NetworkFeed>.Got);
+        await s.Client.SendAsync(ask, null, () => true, default);
+        await VPilotHostTests.Until(() => Task.FromResult(s.Client.State is VPilotState.Connected));
+        Assert.Equal(read, await Feed() is NetworkRead<NetworkFeed>.Got);
         if (read) Assert.Equal(route, (await Pilot())!.Plan?.Route);
         source.Hand.Advance(TimeSpan.FromSeconds(600));
-        Assert.IsType<VPilotState.Connected>(s.VPilot.State);
+        Assert.IsType<VPilotState.Connected>(s.Client.State);
     }
 
     /// <summary>A tool's picture is its maker's: it is read on the pilot's PC and never stored here.</summary>
@@ -581,7 +599,15 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|HttpAny2GsxStatus|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
+        @"new (LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|OwnWindows|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
+
+    /// <summary>Behind the files of <see cref="PluginPc.Local"/>, which is the real PC's.</summary>
+    [Fact]
+    public void Only_the_host_reads_a_program_s_log() => Only(@"new DailyLogFiles\b", "PluginPc.cs");
+
+    /// <summary>The look for the sim is the other place.</summary>
+    [Fact]
+    public void Only_two_places_open_the_registry_for_programs() => Only(@"new WindowsRegistry\b", "Services.cs", "WindowsProgramDetector.cs");
 
     [Fact]
     public void Only_the_tray_ends_the_program()
@@ -610,14 +636,12 @@ public sealed class WiringTests : IDisposable
             Regex.Matches(backups, @"new ProcessStartInfo\([^;]*\)").Select(m => m.Value));
         // MSFS is started by Steam's address or the Store package's own id, in one file.
         Only(@"steam://|ActivateApplication", "WindowsSimStart.cs");
-        // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file, for sign-in.
-        Only(@"(?i)vamsys\.(io|com|net|app)", "BookingAddress.cs");
+        // The airline is only ever the pilot's saved address. vAMSYS's own host is named in its plugin's declaration alone, for sign-in.
+        Only(@"(?i)vamsys\.(io|com|net|app)", "Manifest.cs");
         Only(@"(?i)pegasus\.vamsys");
-        // The Pegasus log is only read.
+        // The log of the airline's tracker is only read.
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
-            Sources().Single(s => s.Name == "PegasusLogFile.cs").Text);
-        Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
-            Sources().Single(s => s.Name == "PegasusReport.cs").Text);
+            Sources().Single(s => s.Name == "ProgramLog.cs").Text);
         // Erase everything removes wayPoint's own app id, and nothing else.
         Only(@"DeleteSubKey|DeleteValue|\.Kill\(", "WindowsToasts.cs");
         // The tablet's content policy names wayPoint's own live connection, and nothing else does.
@@ -632,10 +656,10 @@ public sealed class WiringTests : IDisposable
         Only(@"PostMessage|WM_CLOSE", "WindowsToolCloser.cs");
         // The windows of a process are listed in one place, shared by the closer and Pegasus.
         Only(@"EnumThreadWindows", "ToolProcess.cs");
-        // Pegasus is read and pressed in one file, which only reads and presses a button.
-        Only(@"System\.Windows\.Automation|AutomationElement|InvokePattern", "WindowsPegasusWindow.cs");
+        // The plugins' windows are read and pressed in one file, which only reads and presses a button.
+        Only(@"System\.Windows\.Automation|AutomationElement|InvokePattern", "OwnWindows.cs");
         Assert.DoesNotMatch(@"RootElement|\.SetValue\(|SetFocus|TransformPattern|WindowPattern|SetForegroundWindow|ShowWindow|SetWindowPos|mouse_event",
-            Sources().Single(s => s.Name == "WindowsPegasusWindow.cs").Text);
+            Sources().Single(s => s.Name == "OwnWindows.cs").Text);
         // The firewall is only read: no rule is added or removed, and no program is run for it.
         Assert.DoesNotMatch(@"\.Rules\.(Add|Remove)|Process\.Start|\.Rules\b.*=|FirewallEnabled\[[^\]]*\]\s*=",
             Sources().Single(f => f.Name == "WindowsFirewallCheck.cs").Text);
@@ -643,15 +667,17 @@ public sealed class WiringTests : IDisposable
         // Windows' own close, for a tool that runs as administrator, in one file: taskkill asks, never forces.
         Only(@"taskkill|runas", "WindowsElevatedClose.cs");
         Only(@"/v1/(?!status)");
-        Only(@"/v1/status", "IAny2GsxStatus.cs");
-        Only(@"(status|data|api)\.vatsim\.net", "HttpVatsimSource.cs", "OutsideCalls.cs");
-        Only(@"my\.vatsim\.net", "FilingAddress.cs");
+        Assert.Contains("class Any2GsxPlugin", Assert.Single(Sources(), s => s.Text.Contains("/v1/status")).Text);
+        Only(@"(status|data|api)\.vatsim\.net", "Reading.cs");
+        Only(@"my\.vatsim\.net", "Manifest.cs", "Reading.cs");
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.
-        Only(@"fr24api\.flightradar24\.com", "HttpFr24Source.cs", "OutsideCalls.cs");
+        Only(@"fr24api\.flightradar24\.com", "Fr24Plugin.cs");
         Only(@"(?i)(?<!fr24api\.)flightradar24\.com|data-live\.flightradar24|(?<![\w.])fr24\.com");
-        Only(@"adsb\.lol", "HttpAdsbLolSource.cs", "OutsideCalls.cs");
+        Only(@"(//|api\.)[\w.]*adsb\.lol", "AdsbLolPlugin.cs");
+        // That is its name too: the two manifests say it to the pilot.
+        Only(@"adsb\.lol", "AdsbLolPlugin.cs", "Fr24Plugin.cs");
         // The pilot's apps: each new call in its one file.
-        Only(@"vatsim-radar\.com", "VatsimRadar.cs");
+        Only(@"vatsim-radar\.com", "Manifest.cs");
         // No picture of a program or a page is read any more.
         Only(@"GetFaviconAsync|ExtractAssociatedIcon|ExtractIconEx|SHGetFileInfo|IIconReader|IconService");
         Only(@"OpenFileDialog", "WindowsAppPicker.cs");
@@ -668,10 +694,15 @@ public sealed class WiringTests : IDisposable
             .Select(f => Path.GetFileName(f)!).Order().ToArray();
         Assert.Equal(["WayPoint.App.csproj", "WayPoint.VPilotPlugin.csproj"], naming);
         // One pipe server, and the plugin is only ever its client.
-        Only(@"NamedPipeServerStream", "VPilotPipe.cs");
-        Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs");
+        Only(@"NamedPipeServerStream", "ClientPipe.cs");
+        Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs", "Reading.cs");
         // Nothing is written into the sim. Package files are read in one file, never written.
         Only(@"SetDataOnSimObject|TransmitClientEvent|SetInputEvent|SetClientData|WriteClientData|MapClientEventToSimEvent|SetInputGroup|SetSystemState");
+        // X8: one file speaks to it (by which calls, PluginVariableTests sees in the built program), and nothing runs calculator code or reaches a module that could.
+        Only(@"Microsoft\.FlightSimulator", "SimConnectLink.cs");
+        Only(@"(?i)calculator_?code|ClientDataDefinition|ClientDataName|RequestClientData|ExecuteAction");
+        // The plugins are among what is looked at.
+        Assert.Contains(Sources(), s => s.Text.Contains("namespace WayPoint.Plugins.Aircraft;"));
         Only(@"SimObjects|livery\.cfg|aircraft\.cfg", "PackageScan.cs");
         Only(@"InstalledPackagesPath", "SimUserConfig.cs");
         Only(@"UserCfg", "SimUserConfig.cs", "PackageScan.cs", "WindowsSimStart.cs", "TabletPackage.cs");

@@ -157,7 +157,7 @@ export interface FlightWords { landing: string | null; stable: string | null; ti
 export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
-  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable';
+  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread';
 export type PartId = 'stable' | 'rate' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
 /** What a counted part could not look at. */
@@ -255,12 +255,13 @@ export interface PlanRead {
   at: string | null;
   /** What is known about the plan the aircraft gets. Left out while there is nothing to say. */
   status?: { state: 'current' | 'otherFlight' | 'any2GsxOther' | 'cantTell'; line: string };
-  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cancelled' } | null;
+  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cantTell' | 'cancelled' } | null;
 }
 
 export type SessionState = 'checking' | 'signedIn' | 'signedOut' | 'cantTell';
 
-export type SessionSite = 'simbrief' | 'vamsys' | 'vatsim';
+/** A site the pilot signs in at, by the key its plugin declares. */
+export type SessionSite = string;
 
 export type AskId = 'startRest' | 'startActiveSky' | 'startMsfs' | 'startVpilot' | 'startPegasusApp' | 'jumpseat' | 'makePlan' | 'submitFiling' | 'refreshPegasus' | 'loadAtOrigin' | 'startPegasus' | 'connect' | 'completePegasus' | 'disconnect';
 
@@ -377,6 +378,52 @@ export interface ProfilesView {
 
 export interface SetupTool { id: string; found: boolean; ticked: boolean }
 
+export type PluginState = 'on' | 'off' | 'notFound' | 'notSetUp' | 'signInNeeded' | 'failed' | 'notUsed';
+/** A route a control posts to: `field` names its value in the body, `with` what the body holds besides. */
+export interface PluginRoute { route: string; field?: string; with?: Record<string, string> }
+/** One setting of a plugin, as declared, with what is set (WayPoint.Core/Plugins/PluginCatalogue.cs). What its kind has no use for is left out. */
+export interface PluginSetting {
+  key: string;
+  /** Switch, number, choice, account, secret, signIn or info; a later core may know more. */
+  kind: string;
+  label: string; help?: string;
+  /** For a secret "set" or "not set", never the secret. */
+  value?: string | number | boolean;
+  /** A secret's last four, where wayPoint may show them. */
+  ending?: string;
+  min?: number; max?: number; choices?: { value: string; label: string }[];
+  session?: SessionState; words?: string; link?: string;
+  save?: PluginRoute; remove?: PluginRoute;
+  /** Whether this page may change it from where it is. Absent where there is nothing to change. */
+  canChange?: boolean;
+}
+export interface Plugin {
+  id: string; name: string;
+  /** All four null for one whose own description could not be used. */
+  group: string | null; icon: string | null; tint: string | null; benefit: string | null;
+  state: PluginState; reason: string | null;
+  /** Whether the pilot uses this program; absent where there is no such tick. */
+  ticked?: boolean;
+  /** A file of the pilot's own; absent for all that is built in. */
+  yours?: boolean;
+  /** What switches it on and off, where this page may; else absent. */
+  use?: PluginRoute;
+  settings?: PluginSetting[];
+}
+/** "Where do I find it?" of one plugin: text, and a link that may lead to its own hosts only. */
+export interface CatalogueHelp { steps: string[]; cant: string; link?: string; words?: string; hosts?: string[] }
+/** What the page draws every tool from (WayPoint.Core/Plugins/CataloguePage.cs). All of it is text. */
+export interface CataloguePage {
+  about: { id: string; role?: string; called?: string; help?: CatalogueHelp }[];
+  tiles: { id: string; name: string; icon: string; tint: string }[];
+  scenarios: { id: string; tools: string[]; airline?: string; planner?: string; network?: string; asks: Record<string, string> }[];
+  asks: Record<string, string>;
+  /** Keys that are saved while their plugin can't be used, each with the press that takes it away. */
+  kept?: { id: string; name: string; label: string; remove: PluginRoute; canChange: boolean }[];
+}
+/** GET /api/plugins; `page` where it was asked for. */
+export interface PluginCatalogue { plugins: Plugin[]; page?: CataloguePage }
+
 export interface SetupBrief {
   stored: boolean;
   scenarios: string[];
@@ -423,10 +470,14 @@ export interface FlowLine {
   group: string | null;
   /** Its side of MSFS in the start order; `sim` is MSFS itself, null a line that is not in the order. */
   place?: 'before' | 'sim' | 'after' | null;
+  /** Its plugin is missing, was refused or failed. A program that is only not found is not that. */
+  pluginOut?: boolean;
+  /** What went wrong in its plugin, in the words of the Plugins section. */
+  trouble?: string;
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
-export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited';
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse';
 export interface FlightRow {
   to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
   departs: string | null; arrives: string | null; duration: string | null; days: string | null;
@@ -443,7 +494,7 @@ export interface AirlineChoice { id: string; name: string; prefix: string; curre
 /** Why the airline page could not be read: then there is no list, never a part of one. */
 export type AirlinesWhy = 'noCards' | 'badCard' | 'noPick' | 'notShown';
 export type AirlineSwitchAt = 'working' | 'done' | 'already' | 'bookingOpen' | 'bookingUnknown' | 'notListed' | 'unreadable' | 'notConfirmed'
-  | 'signedOut' | 'chooseInWindow' | 'noAnswer';
+  | 'signedOut' | 'chooseInWindow' | 'noAnswer' | 'notPressed';
 /**
  * The airline the pilot flies for, as vAMSYS showed it; `name` null is "can't tell". `list` absent: the airlines can't be told,
  * `why` says why when it is known. `switch`: the last switch, through the reading that follows it. `changed`: the airline was
@@ -457,6 +508,8 @@ export interface AirlineLists {
   airline?: AirlineIdentity;
   /** With `limited`: what to say, with the time vAMSYS may be read again. */
   limit?: string | null;
+  /** With notInUse: the airline's plugin does not work, and why. */
+  off?: string | null;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
   /** A booking is open in vAMSYS: its route when known, and where the flights listed now leave from. The name is vAMSYS's text. */
   open?: { from: string | null; to: string | null; listName: string | null; listCode: string | null };
@@ -464,7 +517,7 @@ export interface AirlineLists {
 
 /** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
 export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
-  | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notLoaded' | 'notSaved'
+  | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notPressed' | 'notLoaded' | 'notSaved'
   | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere';
 /** `says` is the limit's words, where vAMSYS has the pilot or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
 export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }
@@ -655,6 +708,8 @@ export interface Network {
     same: boolean;
     /** The values to file by hand, while wayPoint's own filing has stopped. */
     copy?: { name: string; value: string }[];
+    /** False on an airline flight whose booking has no button that files the plan. */
+    onBooking?: false;
   };
   connect: { callsign: string | null; type: string | null };
   squawk: { assigned: string | null; sent: string | null } | null;
@@ -743,7 +798,7 @@ export interface AwayView {
   filed?: boolean;
 }
 
-/** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */
+/** One message of a controller (WayPoint.Core/NetworkClient/AtcMessages.cs). */
 export interface AtcMessage { n: number; kind: 'private' | 'radio' | 'selcal'; from: string; frequency?: string; at: string; text?: string }
 
 export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | null; reason: string | null }

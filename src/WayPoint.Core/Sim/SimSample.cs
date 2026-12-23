@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace WayPoint.Core.Sim;
 
 /// <summary>One second of the aircraft. Every field is nullable: null means it could not be read.</summary>
@@ -30,7 +32,10 @@ public sealed record SimSample
     public double? SeaLevelPressureHpa { get; init; }
     public bool? OnGround { get; init; }
 
-    /// <summary>True when a brake variable reads 1, else null: never "released". Not stored with the track.</summary>
+    /// <summary>
+    /// True when a brake variable says "set". False only from the aircraft's own that said "set" before in this flight; the
+    /// sim's own never says "released". Not stored with the track.
+    /// </summary>
     public bool? ParkingBrakeSet { get; init; }
 
     /// <summary>The sim's own values for the last main wheel contact, held until the next one. Stored as read.</summary>
@@ -50,6 +55,9 @@ public sealed record SimSample
 
     /// <summary>The sim's autopilot master as read, 0 as false: the session judges what a 0 means. Not stored with the track.</summary>
     public bool? AutopilotMaster { get; init; }
+
+    /// <summary>What a profile of the pilot's own reads, for the page alone: whatever decides something goes by the two above. Not stored with the track.</summary>
+    public (bool? ParkingBrakeSet, bool? AutopilotMaster) PilotsFile { get; init; }
     public bool? GearDown { get; init; }
     public double? SimRate { get; init; }
     public bool? Slew { get; init; }
@@ -58,13 +66,15 @@ public sealed record SimSample
     public double? GlideSlopeNeedle { get; init; }
     public bool? HasGlideSlope { get; init; }
 
-    /// <summary>GSX's and Any2GSX's own variables. Not stored with the track; an absent one reads 0.</summary>
-    public int? GsxRefuelState { get; init; }
-    public int? GsxBoardingState { get; init; }
-    public int? GsxBoarded { get; init; }
-    public int? Any2GsxPort { get; init; }
-    /// <summary>GSX's cargo loaded, 0 to 100, as read: the flow judges what a 0 means.</summary>
-    public int? GsxCargoPercent { get; init; }
+    /// <summary>
+    /// What the plugins' variables read, by key ("plugin.key"). One that was not read is not in it; one that is absent in the
+    /// sim may read 0, and its plugin knows what a 0 means. Not stored with the track.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> Declared { get; init; } = ReadOnlyDictionary<string, double>.Empty;
+
+    /// <summary>A declared variable that counts or numbers something; null when it was not read or is no number a count can be.</summary>
+    public int? Whole(string key) =>
+        Declared.TryGetValue(key, out var value) && Math.Round(value) is >= int.MinValue and <= int.MaxValue and var whole ? (int)whole : null;
 
     /// <summary>Engines 1 to 4.</summary>
     public bool?[] EnginesRunning { get; init; } = new bool?[4];

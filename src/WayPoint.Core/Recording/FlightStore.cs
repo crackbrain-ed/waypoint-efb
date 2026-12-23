@@ -66,14 +66,15 @@ public interface IFlightStore : IDisposable
     /// <summary>
     /// All or nothing; returns how many were new. One already there keeps its row, and only gains a route where it had none.
     /// </summary>
-    int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at);
+    /// <param name="source">The network they were read from, by its name.</param>
+    int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at);
     /// <summary>Returns how many went.</summary>
     int RemoveImported(string origin);
-    /// <summary>Replaces the flight's row of the kind; it is purged 30 days after <paramref name="receivedAt"/> at the latest.</summary>
+    /// <summary>Replaces the flight's row of the kind; it is purged once the source's days (<see cref="RealAnswerRules"/>) after <paramref name="receivedAt"/> are over.</summary>
     void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt);
     RealRow? LoadReal(string flightId, string kind);
     /// <summary>
-    /// Deletes the raw rows whose time has come, and clears what the twins hold of Flightradar24's answers of that age, all
+    /// Deletes the raw rows whose time has come, and clears what the twins hold of their source's answers of that age, all
     /// or nothing; returns how many rows and twins. Nothing of them is left in the tables' pages.
     /// </summary>
     int PurgeReal(DateTimeOffset now);
@@ -93,7 +94,7 @@ public interface IFlightStore : IDisposable
     BriefingRecord? LoadBriefing(string flightId);
     /// <summary>Replaces what is kept of the briefing. Does nothing on a file that could not take the step to version 10.</summary>
     void SaveBriefing(string flightId, BriefingRecord briefing);
-    /// <summary>Completed flights with a found fr24 twin looked up since the time, whose full summary is still due.</summary>
+    /// <summary>Completed flights with a found twin looked up since the time, whose full summary is still due.</summary>
     IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since);
     void SaveCall(string provider, string call, int credits, DateTimeOffset at);
     int CreditsBetween(string provider, DateTimeOffset from, DateTimeOffset to);
@@ -244,7 +245,9 @@ public sealed class FlightStore : IFlightStore
     /// <summary>The file has the tables of version 10.</summary>
     private bool _keepsViews;
 
-    private FlightStore(SqliteConnection db) => _db = db;
+    private readonly RealAnswerRules _rules;
+
+    private FlightStore(SqliteConnection db, RealAnswerRules rules) => (_db, _rules) = (db, rules);
 
     internal static int VersionOf(SqliteConnection db)
     {
@@ -262,13 +265,14 @@ public sealed class FlightStore : IFlightStore
     /// up to date; without a copy it stays at a version that works, and is tried again at the next start.
     /// </summary>
     /// <param name="copyFirst">False for a file just made from a backup: that backup is the copy.</param>
-    public static FlightStore Open(string path, Action<string>? log = null, bool copyFirst = true)
+    /// <param name="rules">How long the answers about real flights are kept; without them the strictest rule counts for every source.</param>
+    public static FlightStore Open(string path, Action<string>? log = null, bool copyFirst = true, RealAnswerRules? rules = null)
     {
         // Not while a backup takes the file's place: what this finds, undoes and creates must stay true until the file is open.
-        lock (StoreBackup.Swapping) return OpenHeld(path, log, copyFirst);
+        lock (StoreBackup.Swapping) return OpenHeld(path, log, copyFirst, rules ?? RealAnswerRules.None);
     }
 
-    private static FlightStore OpenHeld(string path, Action<string>? log, bool copyFirst)
+    private static FlightStore OpenHeld(string path, Action<string>? log, bool copyFirst, RealAnswerRules rules)
     {
         SqliteConnection? db = null;
         try
@@ -285,7 +289,7 @@ public sealed class FlightStore : IFlightStore
             }
             db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 2 }.ToString());
             db.Open();
-            var store = new FlightStore(db) { StartedBeside = beside };
+            var store = new FlightStore(db, rules) { StartedBeside = beside };
             var version = VersionOf(db);
             if (version > Version) throw new StoreException("store-newer", "The flight file was written by a newer wayPoint.");
             if (version == 0 && Convert.ToInt64(store.Scalar("SELECT count(*) FROM sqlite_master"), CultureInfo.InvariantCulture) != 0)
@@ -336,14 +340,14 @@ public sealed class FlightStore : IFlightStore
     public string? StartedBeside { get; private init; }
 
     /// <summary>
-    /// The copy before a format upgrade. It is never removed, so like a backup it holds none of Flightradar24's answers: an
+    /// The copy before a format upgrade. It is never removed, so like a backup it holds none of the sources' answers: an
     /// older wayPoint opens it without them. False when it can't be made, a full disk say. A locked file throws: it is tried again.
     /// </summary>
     private bool Copied(string copy, Action<string>? log)
     {
         try
         {
-            StoreCopy.Make(_db, copy, overwrite: true, withoutRaw: true);
+            StoreCopy.Make(_db, copy, overwrite: true, withoutRaw: _rules);
             log?.Invoke($"The flight file was copied to {Path.GetFileName(copy)} before it is brought up to date.");
             return true;
         }
@@ -392,7 +396,7 @@ public sealed class FlightStore : IFlightStore
         {
             var made = DateTimeOffset.FromUnixTimeMilliseconds((long)row[3]);
             for (var i = 0; i < 3; i++)
-                if (Plans.PlanDocument.ReadAirport(row[i] as string) is { Lat: { } lat, Lon: { } lon } airport
+                if (SavedAirport.Read(row[i] as string) is { Lat: { } lat, Lon: { } lon } airport
                     && Aircraft.KnownAirports.IsCode(airport.Icao))
                     seen.Add(new(airport.Icao, lat, lon, made, airport.Name));
         }
@@ -465,6 +469,7 @@ public sealed class FlightStore : IFlightStore
             while (row.Read())
             {
                 DateTimeOffset? Time(string c) => row[c] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+                var state = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!;
                 flights.Add(new StoredFlight
                 {
                     Id = (string)row["id"],
@@ -478,9 +483,9 @@ public sealed class FlightStore : IFlightStore
                     InterruptedAt = Time("interrupted_at"),
                     InterruptionCause = row["interruption_cause"] is string c ? Enum.Parse<InterruptionCause>(c, true) : null,
                     ResumeRequestedAt = Time("resume_requested_at"),
-                    State = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!,
+                    State = state,
                     Start = row["start_pressed_at"] is DBNull ? null : new(
-                        (string)row["scenario"], (string)row["from_icao"], row["to_icao"] as string, Time("start_pressed_at")!.Value),
+                        (string)row["scenario"], (string)row["from_icao"], row["to_icao"] as string, Time("start_pressed_at")!.Value) { Plugins = state.Plugins },
                 });
             }
         }
@@ -542,21 +547,20 @@ public sealed class FlightStore : IFlightStore
 
     private void WriteNetwork(string id, NetworkRows rows, SqliteTransaction tx)
     {
-        // A pilot seen again is connected: the disconnect written before no longer holds.
-        if (rows.External.Any(r => r.Kind == "vatsimConnected") && rows.External.All(r => r.Kind != "vatsimDisconnected"))
-            Run("DELETE FROM external_records WHERE flight_id=$id AND kind='vatsimDisconnected'", tx, ("$id", id));
-        // The rows mirror memory: what is no longer held is deleted, not left to come back on a restart.
-        foreach (var kind in ExternalKinds.Where(k => rows.External.All(r => r.Kind != k)))
-            Run("DELETE FROM external_records WHERE flight_id=$id AND kind=$kind", tx, ("$id", id), ("$kind", kind));
+        // The rows mirror memory: what is no longer held is deleted, not left to come back on a restart. So goes the
+        // disconnect of a pilot seen again.
+        for (var place = 0; place < Network.NetworkFlow.RowEnds.Count; place++)
+            if (rows.External.All(r => Network.NetworkFlow.PlaceOf(r.Kind) != place))
+                Run("DELETE FROM external_records WHERE flight_id=$id AND seq=$seq", tx, ("$id", id), ("$seq", place));
         var held = rows.Asks.Select(a => a.Id).ToHashSet();
         foreach (var ask in ReadIds(id, tx).Where(a => !held.Contains(a)))
             Run("DELETE FROM asks WHERE flight_id=$id AND id=$ask", tx, ("$id", id), ("$ask", ask));
         // One row a kind: the kind is the key.
-        foreach (var r in rows.External)
+        foreach (var r in rows.External.Where(r => Network.NetworkFlow.PlaceOf(r.Kind) >= 0))
             Run("""
                 INSERT INTO external_records VALUES ($id,$seq,$kind,$at,$source,$fetched,$imported,$detail)
-                ON CONFLICT(flight_id, seq) DO UPDATE SET at=$at, source=$source, fetched_at=$fetched, imported=$imported, detail=$detail
-                """, tx, ("$id", id), ("$seq", Array.IndexOf(ExternalKinds, r.Kind)), ("$kind", r.Kind), ("$at", Ms(r.At)),
+                ON CONFLICT(flight_id, seq) DO UPDATE SET kind=$kind, at=$at, source=$source, fetched_at=$fetched, imported=$imported, detail=$detail
+                """, tx, ("$id", id), ("$seq", Network.NetworkFlow.PlaceOf(r.Kind)), ("$kind", r.Kind), ("$at", Ms(r.At)),
                 ("$source", r.Source), ("$fetched", Ms(r.FetchedAt)), ("$imported", r.Imported), ("$detail", r.Detail));
         foreach (var r in rows.Checks)
             Run("""
@@ -580,8 +584,6 @@ public sealed class FlightStore : IFlightStore
         while (row.Read()) ids.Add((string)row["id"]);
         return ids;
     }
-
-    private static readonly string[] ExternalKinds = ["vatsimFiling", "vatsimConnected", "vatsimDisconnected"];
 
     public NetworkRows LoadNetwork(string flightId) => Flights(() =>
     {
@@ -631,7 +633,7 @@ public sealed class FlightStore : IFlightStore
         using var row = command.ExecuteReader();
         while (row.Read())
             rows.Add(new((long)row["seq"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
-                Enum.Parse<EventKind>((string)row["kind"], true), row["detail"] as string, (int)(long)row["segment"]));
+                OldNames.Read<EventKind>((string)row["kind"]) ?? throw new ArgumentException("An event of no known kind."), row["detail"] as string, (int)(long)row["segment"]));
         return rows;
     });
 
@@ -740,7 +742,7 @@ public sealed class FlightStore : IFlightStore
         return rows;
     });
 
-    public int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) => Guard(() =>
+    public int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) => Guard(() =>
     {
         var added = 0;
         InTransaction(tx =>
@@ -749,9 +751,9 @@ public sealed class FlightStore : IFlightStore
             {
                 // Not OR IGNORE, which would also pass over a row that breaks a rule of the table.
                 using var insert = Command("""
-                    INSERT INTO imported_sessions VALUES ($origin,$key,'VATSIM',$at,$callsign,$start,$end,$from,$to)
+                    INSERT INTO imported_sessions VALUES ($origin,$key,$source,$at,$callsign,$start,$end,$from,$to)
                     ON CONFLICT(origin, key) DO NOTHING
-                    """, tx, ("$origin", origin), ("$key", s.Key), ("$at", Ms(at)), ("$callsign", s.Callsign),
+                    """, tx, ("$origin", origin), ("$key", s.Key), ("$source", source), ("$at", Ms(at)), ("$callsign", s.Callsign),
                     ("$start", Ms(s.Start)), ("$end", Ms(s.End)), ("$from", s.From), ("$to", s.To));
                 if (insert.ExecuteNonQuery() > 0) added++;
                 else Run("""
@@ -858,7 +860,7 @@ public sealed class FlightStore : IFlightStore
             VALUES ($f,$p,$k,$a,$r,$u,$b)
             ON CONFLICT(flight_id, kind) DO UPDATE SET provider=$p, attribution=$a, received_at=$r, purge_after=$u, body=$b
             """, null, ("$f", flightId), ("$p", provider), ("$k", kind), ("$a", attribution), ("$r", Ms(receivedAt)),
-            ("$u", Ms(receivedAt + RealAnswers.Kept)), ("$b", body)));
+            ("$u", Ms(receivedAt.AddDays(_rules.For(provider).Days))), ("$b", body)));
 
     public RealRow? LoadReal(string flightId, string kind) => Flights(() =>
     {
@@ -875,12 +877,7 @@ public sealed class FlightStore : IFlightStore
         var gone = 0;
         InTransaction(tx =>
         {
-            int Do(string sql)
-            {
-                using var command = Command(sql, tx, ("$due", Ms(now - RealAnswers.Kept)), ("$ahead", Ms(now + RealAnswers.ClockSlack)));
-                return command.ExecuteNonQuery();
-            }
-            gone = Do(RealAnswers.DropBrokenTwins) + Do(RealAnswers.ClearDueTwins) + Do(RealAnswers.DropDueRows);
+            gone = RealAnswers.ClearDue(_db, tx, _rules, now);
             if (gone == 0) return;
             WriteAnew("real_twins", tx);
             WriteAnew("real_world", tx);
@@ -921,7 +918,7 @@ public sealed class FlightStore : IFlightStore
     });
 
     public void SaveTwin(string flightId, TwinRecord twin) => Guard(() =>
-        Run(RealAnswers.SaveTwin, null, ("$f", flightId), ("$b", JsonSerializer.Serialize(twin))));
+        RealAnswers.Save(_db, _rules, flightId, twin.Source, JsonSerializer.Serialize(twin)));
 
     public TwinRecord? LoadTwin(string flightId) => Flights(() =>
         Scalar("SELECT body FROM real_twins WHERE flight_id = $f", ("$f", flightId)) is string body
@@ -953,7 +950,7 @@ public sealed class FlightStore : IFlightStore
         using var command = Command("""
             SELECT t.flight_id, t.body FROM real_twins t JOIN flights f ON f.id = t.flight_id
             WHERE f.status = 'completed' AND json_valid(t.body)
-              AND json_extract(t.body, '$.Source') = 'fr24' AND json_extract(t.body, '$.Outcome') = 'found'
+              AND json_extract(t.body, '$.Outcome') = 'found'
               AND json_extract(t.body, '$.FullFetched') = 0 AND json_extract(t.body, '$.FullTries') < 2
             ORDER BY f.rowid
             """, null);
@@ -1004,7 +1001,7 @@ public sealed class FlightStore : IFlightStore
         ("$id", f.Id), ("$status", Text(f.Status)), ("$source", f.Source), ("$aircraft", f.AircraftTitle),
         ("$started", Ms(f.StartedAt)), ("$ended", Ms(f.EndedAt)), ("$saved", Ms(f.LastSavedAt)), ("$active", f.Active),
         ("$interrupted", Ms(f.InterruptedAt)), ("$cause", Text(f.InterruptionCause)), ("$resume", Ms(f.ResumeRequestedAt)),
-        ("$state", JsonSerializer.Serialize(f.State)),
+        ("$state", JsonSerializer.Serialize(f.State with { Plugins = f.Start?.Plugins })),
         ("$scenario", f.Start?.Scenario), ("$from", f.Start?.From), ("$to", f.Start?.To), ("$pressed", Ms(f.Start?.At)));
 
     private static long? Ms(DateTimeOffset? time) => time?.ToUnixTimeMilliseconds();
@@ -1012,7 +1009,7 @@ public sealed class FlightStore : IFlightStore
     private static string? Text<T>(T? value) where T : struct, Enum =>
         value is { } v ? JsonNamingPolicy.CamelCase.ConvertName(v.ToString()) : null;
 
-    private static string Text<T>(T value) where T : struct, Enum => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
+    private static string Text<T>(T value) where T : struct, Enum => OldNames.Of(value);
 
     private void Insert(SqliteTransaction tx, string table, params object?[] values)
     {

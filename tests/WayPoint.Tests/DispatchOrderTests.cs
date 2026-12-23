@@ -67,7 +67,7 @@ public sealed class DispatchOrderTests
         await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
         await host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");
         await Turns(host, run);
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], run.Starter.Asked);
         Assert.False((await Flight(host)).GetProperty("starting").GetProperty("held").GetBoolean());
     }
 
@@ -85,7 +85,7 @@ public sealed class DispatchOrderTests
         Assert.Equal(("plan", true), (starting.GetProperty("heldFor").GetString(), starting.GetProperty("skipped").GetBoolean()));
         await host.Ok($"/api/flights/{id}/starting/anyway");
         await Turns(host, run);
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], run.Starter.Asked);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class DispatchOrderTests
         await using var host = await Ready(run);
         await Dispatch(host, new { scenario = "justFly", from = "XEXA" });
         await Turns(host, run);
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], run.Starter.Asked);
     }
 
     /// <summary>A dispatch on the airline, its booking booked for by wayPoint in a window that does nothing.</summary>
@@ -142,7 +142,7 @@ public sealed class DispatchOrderTests
         await BookedAndRead(host, id);
         await host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");
         await Turns(host, run);
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], run.Starter.Asked);
     }
 
     [Theory]
@@ -183,7 +183,7 @@ public sealed class DispatchOrderTests
         await host.Post($"/api/flights/{id}/plan/read", new { reason = "made" });
         await host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");
         await Turns(host, run);
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], run.Starter.Asked);
     }
 
     [Fact]
@@ -227,15 +227,15 @@ public sealed class DispatchOrderTests
         await host.Ok($"/api/flights/{id}/asks/makePlan/skip");
         await host.Ok($"/api/flights/{id}/starting/anyway");
         await Turns(host, run);
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], run.Starter.Asked);
         Assert.Equal("none", (await Flight(host)).Ask("startMsfs"));
     }
 
     private static (FixedApps Pc, AppsParts Parts) Pc()
     {
-        var pc = new FixedApps();
+        var pc = new FixedApps(WayPoint.App.Services.KnownApps);
         var sim = new FixedProgramWatch();
-        sim.States[ToolId.Msfs2024] = false;
+        sim.States[ProgramId.Msfs2024] = false;
         return (pc, new(pc, pc, pc, pc, pc, pc, sim, new ManualClock()));
     }
 
@@ -279,6 +279,6 @@ public sealed class DispatchOrderTests
         Assert.Empty(run.Starter.Asked);
         Assert.Equal([InventedPc.Volanta], pc.Started);
         await Turns(host, run);
-        Assert.Equal([ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal([ProgramId.Msfs2024], run.Starter.Asked);
     }
 }
