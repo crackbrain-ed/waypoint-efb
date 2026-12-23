@@ -13,8 +13,8 @@ One line carries the flight. Everything else is type, space and one sky. It will
 | `base.css`, `fonts.css` | The reset under `.wl-root`; the faces of B612 and B612 Mono. The font files, their licence and their source come in `fonts/` with a later change; nothing loads `fonts.css` before that |
 | `components/*.css` | One file per component |
 | `pages/*.css` | Where things stand on a page, nothing else |
-| `icons/*.svg`, `icons.js` | One file per icon; the sprite is generated |
-| `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines |
+| `icons/*.svg`, `icons.js` | One file per icon, most of them after Lucide (`THIRD-PARTY-NOTICES.md`); the sprite is generated |
+| `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines, wayPoint's own, drawn by hand: the same as in `src/web/src/worldMap.ts` |
 | `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
 | `tools/` | The checks, and what writes the generated files |
