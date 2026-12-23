@@ -283,7 +283,7 @@ test('no table of the page names a plugin any more', () => {
   for (const f of ['tools.ts', 'findHelp.ts', 'asks.ts', 'useCatalogue.ts', 'barModel.ts', 'components/FlowsPage.tsx', 'components/KeptKeys.tsx', 'components/FindHelp.tsx', 'components/ToolTile.tsx', 'components/StartingRun.tsx', 'components/SwapSheet.tsx']) {
     const code = readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     for (const id of ids) {
-      const times = code.match(new RegExp(`['"]${id.replace(/\./g, '\\.')}['"]`, 'g'))?.length ?? 0;
+      const times = code.match(new RegExp(`['"]${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]`, 'g'))?.length ?? 0;
       // The setup step /api/setup/pegasus, a public name an earlier page knows.
       assert.equal(times, f === 'components/FlowsPage.tsx' && id === 'pegasus' ? 1 : 0, `${f}: ${id}`);
     }
