@@ -462,6 +462,18 @@
       "state": "unavailable",
       "at": null,
       "reason": "simOff"
+    },
+    "pitchDeg": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "simTime": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
     }
   },
   "recorder": {

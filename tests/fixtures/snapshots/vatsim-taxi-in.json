@@ -1849,6 +1849,13 @@
       "vpilot"
     ],
     "quiet": true,
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    },
     "atc": {
       "state": "ok",
       "why": null,
@@ -1972,6 +1979,18 @@
     },
     "autopilot": {
       "value": false,
+      "state": "ok",
+      "at": "2026-01-10T10:45:00\u002B00:00",
+      "reason": null
+    },
+    "pitchDeg": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:45:00\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:44:00\u002B00:00",
       "state": "ok",
       "at": "2026-01-10T10:45:00\u002B00:00",
       "reason": null

@@ -47,5 +47,12 @@
   {"name":"FLAPS NUM HANDLE POSITIONS","unit":"number","read":"every second","optional":false,"from":0,"to":50,"field":"FlapPositions"},
   {"name":"L:FSDT_GSX_BOARDING_CARGO_PERCENT","unit":"number","read":"every second","optional":true,"from":0,"to":100,"field":"GsxCargoPercent"},
   {"name":"L:A22X Parking Brake","unit":"bool","read":"every second","optional":true,"from":0,"to":1,"field":"a220-300.parkingBrakeSwitch"},
-  {"name":"L:A22X AP Master","unit":"number","read":"every second","optional":true,"from":-65535,"to":65535,"field":"a220-300.autopilotMaster"}
+  {"name":"L:A22X AP Master","unit":"number","read":"every second","optional":true,"from":-65535,"to":65535,"field":"a220-300.autopilotMaster"},
+  {"name":"KOHLSMAN SETTING MB:1","unit":"millibars","read":"every second","optional":true,"from":870,"to":1085,"field":"Altimeter"},
+  {"name":"PLANE PITCH DEGREES","unit":"degrees","read":"every second","optional":true,"from":-90,"to":90,"field":"Pitch"},
+  {"name":"ZULU TIME","unit":"seconds","read":"every second","optional":true,"from":0,"to":86400,"field":"TimeOfDay"},
+  {"name":"ZULU DAY OF MONTH","unit":"number","read":"every second","optional":true,"from":1,"to":31,"field":"DayOfMonth"},
+  {"name":"ZULU MONTH OF YEAR","unit":"number","read":"every second","optional":true,"from":1,"to":12,"field":"MonthOfYear"},
+  {"name":"ZULU YEAR","unit":"number","read":"every second","optional":true,"from":1,"to":9999,"field":"Year"},
+  {"name":"ABSOLUTE TIME","unit":"seconds","read":"every second","optional":true,"from":1,"to":315537897599,"field":"AbsoluteTime"}
 ]

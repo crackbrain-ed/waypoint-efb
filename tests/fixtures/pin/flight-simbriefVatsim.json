@@ -347,6 +347,7 @@
           },
           "flow": ["simbrief","activeSky","msfs2024","gsx","any2gsx","vpilot"],
           "canCancel": true,
+          "altimeter": {"hpa":1012,"kind":"qnh","wrong":null,"qnhHpa":1012,"qnhInHg":null},
           "twin": {
             "source": "adsblol",
             "outcome": "route",
@@ -378,7 +379,9 @@
           "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null},
           "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null},
           "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:05+00:00","reason":"noNames"},
-          "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:05+00:00","reason":"notDriven"}
+          "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:05+00:00","reason":"notDriven"},
+          "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null},
+          "simTime": {"value":"2026-01-10T10:01:05+00:00","state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null}
         },
         "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:01:03+00:00","problem":null},
         "recent": [],
@@ -546,7 +549,9 @@
           "flaps": {"value":2,"at":"2026-01-10T10:05:00+00:00"},
           "flapPositions": {"at":"2026-01-10T10:05:00+00:00"},
           "flapName": {"at":"2026-01-10T10:05:00+00:00"},
-          "autopilot": {"at":"2026-01-10T10:05:00+00:00"}
+          "autopilot": {"at":"2026-01-10T10:05:00+00:00"},
+          "pitchDeg": {"at":"2026-01-10T10:05:00+00:00"},
+          "simTime": {"value":"2026-01-10T10:05:00+00:00","at":"2026-01-10T10:05:00+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:04:59+00:00"}
       }
@@ -586,7 +591,8 @@
           },
           "network": {"readAt":"2026-01-10T10:14:48+00:00","departure":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}}},
           "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00"}},
-          "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"}
+          "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"},
+          "altimeter": {"hpa":1013.2,"kind":"std"}
         },
         "values": {
           "aircraft": {"at":"2026-01-10T10:15:00+00:00"},
@@ -606,7 +612,9 @@
           "flaps": {"value":0,"at":"2026-01-10T10:15:00+00:00"},
           "flapPositions": {"at":"2026-01-10T10:15:00+00:00"},
           "flapName": {"at":"2026-01-10T10:15:00+00:00"},
-          "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
+          "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+          "pitchDeg": {"value":5.382716049382716,"at":"2026-01-10T10:15:00+00:00"},
+          "simTime": {"value":"2026-01-10T10:15:00+00:00","at":"2026-01-10T10:15:00+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:14:59+00:00"}
       }
@@ -673,7 +681,9 @@
           "flaps": {"at":"2026-01-10T10:24:10+00:00"},
           "flapPositions": {"at":"2026-01-10T10:24:10+00:00"},
           "flapName": {"at":"2026-01-10T10:24:10+00:00"},
-          "autopilot": {"at":"2026-01-10T10:24:10+00:00"}
+          "autopilot": {"at":"2026-01-10T10:24:10+00:00"},
+          "pitchDeg": {"value":2.5,"at":"2026-01-10T10:24:10+00:00"},
+          "simTime": {"value":"2026-01-10T10:24:10+00:00","at":"2026-01-10T10:24:10+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:24:06+00:00"}
       }
@@ -726,6 +736,7 @@
             "foot": "ATIS K 09:50Z · plan · real-world forecast 05:00Z"
           },
           "quiet": true,
+          "altimeter": {"hpa":1012,"kind":"qnh"},
           "sector": "gone",
           "warning": "gone",
           "canStepAway": "gone"
@@ -748,7 +759,9 @@
           "flaps": {"value":3,"at":"2026-01-10T10:42:20+00:00"},
           "flapPositions": {"at":"2026-01-10T10:42:20+00:00"},
           "flapName": {"at":"2026-01-10T10:42:20+00:00"},
-          "autopilot": {"at":"2026-01-10T10:42:20+00:00"}
+          "autopilot": {"at":"2026-01-10T10:42:20+00:00"},
+          "pitchDeg": {"value":3.116279069767442,"at":"2026-01-10T10:42:20+00:00"},
+          "simTime": {"value":"2026-01-10T10:41:20+00:00","at":"2026-01-10T10:42:20+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:42:16+00:00"}
       }
@@ -805,6 +818,7 @@
           },
           "starting": "gone",
           "quiet": "gone",
+          "altimeter": "gone",
           "atc": "gone"
         },
         "values": {
@@ -825,7 +839,9 @@
           "flaps": {"value":0,"at":"2026-01-10T10:48:00+00:00"},
           "flapPositions": {"at":"2026-01-10T10:48:00+00:00"},
           "flapName": {"at":"2026-01-10T10:48:00+00:00"},
-          "autopilot": {"value":false,"at":"2026-01-10T10:48:00+00:00"}
+          "autopilot": {"value":false,"at":"2026-01-10T10:48:00+00:00"},
+          "pitchDeg": {"value":0,"at":"2026-01-10T10:48:00+00:00"},
+          "simTime": {"value":"2026-01-10T10:47:00+00:00","at":"2026-01-10T10:48:00+00:00"}
         },
         "recorder": {"state":"idle","lastSavedAt":"2026-01-10T10:47:15+00:00"},
         "recent": [

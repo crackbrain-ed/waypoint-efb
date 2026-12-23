@@ -23,7 +23,9 @@
       "flaps": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
       "flapPositions": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
       "flapName": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
-      "autopilot": {"value":null,"state":"unavailable","at":null,"reason":"simOff"}
+      "autopilot": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
+      "pitchDeg": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
+      "simTime": {"value":null,"state":"unavailable","at":null,"reason":"simOff"}
     },
     "recorder": {"state":"idle","lastSavedAt":null,"problem":null},
     "recent": [],
@@ -681,7 +683,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:30+00:00","reason":"noNames"},
-      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:30+00:00","reason":"notDriven"}
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:30+00:00","reason":"notDriven"},
+      "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:01:30+00:00","state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null}
     },
     "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:01:26+00:00","problem":null},
     "recent": [],
@@ -979,6 +983,7 @@
           "at": "2026-01-10T10:07:03+00:00"
         }
       ],
+      "altimeter": {"hpa":1013.2,"kind":"std","wrong":null,"qnhHpa":null,"qnhInHg":null},
       "twin": {
         "source": "adsblol",
         "outcome": "route",
@@ -1010,7 +1015,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:15:00+00:00","reason":"noNames"},
-      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
+      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "pitchDeg": {"value":5.382716049382716,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:15:00+00:00","state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
     },
     "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:14:59+00:00","problem":null},
     "recent": [],
@@ -1319,6 +1326,7 @@
           "at": "2026-01-10T10:07:03+00:00"
         }
       ],
+      "altimeter": {"hpa":1012,"kind":"other","wrong":null,"qnhHpa":null,"qnhInHg":null},
       "twin": {
         "source": "adsblol",
         "outcome": "route",
@@ -1350,7 +1358,9 @@
       "flaps": {"value":3,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:42:20+00:00","reason":"noNames"},
-      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null}
+      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
+      "pitchDeg": {"value":3.116279069767442,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:41:20+00:00","state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null}
     },
     "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:42:16+00:00","problem":null},
     "recent": [],
@@ -1685,7 +1695,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:59:50+00:00","reason":"noNames"},
-      "autopilot": {"value":false,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null}
+      "autopilot": {"value":false,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
+      "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:47:10+00:00","state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null}
     },
     "recorder": {"state":"idle","lastSavedAt":"2026-01-10T10:59:03+00:00","problem":null},
     "recent": [

@@ -26,7 +26,18 @@
     "vPilot": {"on":false,"state":"ready"},
     "window": {"onTop":false,"keepAwake":true},
     "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
-    "notifications": {"needsYou":true,"countdown":true,"flightDone":true,"updates":true,"atcAhead":true,"atcOnline":true,"atcMessages":true,"offVatsim":true,"away":true},
+    "notifications": {
+      "needsYou": true,
+      "countdown": true,
+      "flightDone": true,
+      "updates": true,
+      "atcAhead": true,
+      "atcOnline": true,
+      "atcMessages": true,
+      "offVatsim": true,
+      "away": true,
+      "wrongAltimeter": true
+    },
     "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
     "flows": {
       "simbriefOffline": [
