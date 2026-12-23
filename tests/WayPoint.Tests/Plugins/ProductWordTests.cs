@@ -3,54 +3,219 @@ using System.Text.RegularExpressions;
 namespace WayPoint.Tests.Plugins;
 
 /// <summary>
-/// K2.6: the core names no product. files-with-product-words.txt lists the files that still do. A task that empties one of a
-/// product's words takes it off the list; nobody puts one on.
+/// R10, the standing check: the core and the app name no product, in no comment and no file name, and no table of the page does.
+/// A product's words belong to its plugin in WayPoint.Plugins. The one thing beside that is <see cref="Kept"/>: the exact names
+/// that 1.0.12 saved or answered with. No source and no text built into the program is left out, and there is no pattern.
 /// </summary>
+/// <remarks>
+/// Not covered, on purpose: the sentences on the page's screens ("Connect VATSIM to fly online"). They stay for the design release.
+/// Nor the two project files: WayPoint.App.csproj names the folder of vPilot's plugin, which it builds and copies.
+/// In a table of the page a text counts when it is a name: it has no space, or nothing is left of it without the products' names.
+/// </remarks>
 public sealed class ProductWordTests
 {
+    /// <summary>
+    /// The products, and the invented services of the tests: a core that knows those has been fitted to its tests. The app's own example
+    /// run has Example Air, Example Tool and the type XTWN, so these three can't stand here.
+    /// </summary>
     private static readonly Regex Words = new(
-        "fenix|a220|gsx|fsdt|couatl|pegasus|vamsys|vpilot|simbrief|navigraph|active[ _-]?sky|as_fs|vatsim|ivao|flightradar|fr24|ads-?b|aviationweather|discord|pmdg",
+        "fenix|a220|gsx|fsdt|couatl|pegasus|vamsys|vpilot|simbrief|navigraph|active[ _-]?sky|as_fs|vatsim|ivao|flightradar|fr24|ads-?b|aviationweather|discord|pmdg"
+        + "|example[ _-]?net(?!work)|example[ _-]?planner",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    private const string Saved = "saved by 1.0.12", Read = "read by an older page", Used = "a start option that people use", Address = "an address that is not a plugin's",
+        Shown = "shown until the page has read the plugins";
+    private const string Core = "src/WayPoint.Core/OldNames.cs", Options = "src/WayPoint.App/appsettings.json", Page = "src/web/src/oldNames.ts", Windows = "src/web/src/onThePc.ts";
+
+    /// <summary>
+    /// The names that can't change any more. The table is closed: 1.0.12 is out, so nothing can be added to what it saved.
+    /// Each stands once in its file, as a whole text in quotes, and in no other.
+    /// </summary>
+    private static readonly (string Name, string File, string Why)[] Kept =
+    [
+        ("simBrief", Core, Saved), ("simBriefSkipped", Core, Saved), ("vatsim", Core, Saved), ("vatsimSkipped", Core, Saved),
+        ("simBriefInBrowser", Core, Saved), ("handlePegasus", Core, Saved), ("fr24Ceiling", Core, Saved), ("offVatsim", Core, Saved),
+        ("startActiveSky", Core, Saved), ("startVpilot", Core, Saved), ("startPegasusApp", Core, Saved), ("refreshPegasus", Core, Saved),
+        ("startPegasus", Core, Saved), ("completePegasus", Core, Saved), ("pegasusPressed", Core, Saved), ("vPilot", Core, Saved),
+        ("simbrief", Core, Read), ("simBriefProfile", Core, Read), ("pegasus", Core, Read), ("pegasusLook", Core, Read), ("any2Gsx", Core, Read),
+        ("any2GsxOther", Core, Read), ("vatsimRequired", Core, Read), ("vatsim-event", Core, Read), ("https://github.com/vatsimnetwork/", Core, Address),
+        ("VPilot", Options, Used),
+        ("startActiveSky", Page, Read), ("startVpilot", Page, Read), ("startPegasusApp", Page, Read), ("refreshPegasus", Page, Read), ("startPegasus", Page, Read),
+        ("completePegasus", Page, Read), ("vamsysVatsim", Page, Read), ("vamsysOffline", Page, Read), ("simbriefVatsim", Page, Read), ("simbriefOffline", Page, Read),
+        ("vamsys", Page, Read), ("simbrief", Page, Read), ("vatsim", Page, Read), ("fr24", Page, Read), ("fr24/usage", Page, Read), ("fr24-ceiling", Page, Read),
+        ("offVatsim", Page, Read), ("pegasusCantTell", Page, Read), ("/api/simbrief/profiles", Page, Read), ("/api/flights/{id}/pegasus/open", Windows, Read),
+        ("vAMSYS", Page, Shown), ("SimBrief", Page, Shown), ("VATSIM", Page, Shown), ("vPilot", Page, Shown),
+    ];
+    private const int KeptBy1012 = 50;
 
     private static readonly string[] Kinds = [".cs", ".json", ".txt"];
 
-    private static string Tests => Path.Combine(PluginScanTests.Root(), "tests", "WayPoint.Tests", "Plugins");
-
-    /// <summary>The program's sources and the texts built into it, with their names. Comments count.</summary>
-    private static List<string> WithWords()
+    private static IEnumerable<(string Path, string Text)> Under(string folder, string[] kinds)
     {
         var root = PluginScanTests.Root();
-        return new[] { "src/WayPoint.Core", "src/WayPoint.App" }.SelectMany(p => Directory.EnumerateFiles(Path.Combine(root, p), "*", SearchOption.AllDirectories))
+        return Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories)
             .Select(f => (Full: f, Path: Path.GetRelativePath(root, f).Replace('\\', '/')))
-            .Where(f => Kinds.Contains(Path.GetExtension(f.Path)) && !Regex.IsMatch(f.Path, "/(bin|obj)/") && Holds(f.Path, File.ReadAllText(f.Full)))
-            .Select(f => f.Path).Order(StringComparer.Ordinal).ToList();
+            .Where(f => !Regex.IsMatch(f.Path, "/(bin|obj|testing|node_modules)/|[.]test[.]"))
+            .Select(f => (f.Path, kinds.Contains(Path.GetExtension(f.Path)) ? File.ReadAllText(f.Full) : ""));
     }
 
-    private static bool Holds(string path, string text) => Words.IsMatch(path) || Words.IsMatch(text);
+    private static List<(string Path, string Text)> CoreFiles() => [.. Under("src/WayPoint.Core", Kinds), .. Under("src/WayPoint.App", Kinds)];
+    private static List<(string Path, string Text)> PageFiles() => [.. Under("src/web/src", [".ts", ".tsx"]), .. Under("src/web/tablet", [".ts", ".tsx"])];
 
-    private static (List<string> New, List<string> Clean) Compare(IEnumerable<string> listed, IReadOnlyCollection<string> found) =>
-        (found.Except(listed).ToList(), listed.Except(found).ToList());
-
-    [Fact]
-    public void No_other_file_of_the_core_names_a_product()
+    /// <summary>What is wrong in these files: a product's word, a kept name that is gone, one that is named twice.</summary>
+    private static List<string> Wrong(IEnumerable<(string Path, string Text)> core, IEnumerable<(string Path, string Text)> page, IReadOnlyList<(string Name, string File, string Why)> kept)
     {
-        var listed = File.ReadAllLines(Path.Combine(Tests, "files-with-product-words.txt")).Where(l => l.Length > 0 && l[0] != '#').ToList();
-        Assert.Equal(listed.Distinct().Order(StringComparer.Ordinal), listed);
-        var (added, clean) = Compare(listed, WithWords());
-        Assert.True(added.Count == 0, $"These name a product and are not on the list. Move the words to the product's plugin; the list does not grow:\n{string.Join('\n', added)}");
-        Assert.True(clean.Count == 0, $"These name no product any more. Take them off the list:\n{string.Join('\n', clean)}");
-        // Everything of the plugins' frame is clean from the first day.
-        Assert.DoesNotContain(listed, l => l.StartsWith("src/WayPoint.Core/Plugins/") || l.EndsWith("/PluginRoutes.cs"));
+        var wrong = new List<string>();
+        var inPage = page.ToList();
+        foreach (var (path, text) in core.Concat(inPage.Where(f => f.Path == Page)))
+        {
+            if (Words.IsMatch(path)) wrong.Add($"{path}: the name of the file");
+            var rest = text;
+            foreach (var (name, _, why) in kept.Where(k => k.File == path))
+            {
+                var times = Regex.Matches(rest, $"(?<quote>[\"']){Regex.Escape(name)}\\k<quote>");
+                if (times.Count != 1)
+                {
+                    wrong.Add($"{path}: \"{name}\" ({why}) stands there {times.Count} times, not once");
+                    if (times.Count > 1) rest = rest.Replace(times[0].Value, "");
+                }
+                else if (!InComment(rest, times[0].Index)) rest = rest.Remove(times[0].Index, times[0].Length);
+            }
+            wrong.AddRange(rest.Split('\n').SelectMany((line, i) => Words.Matches(line).Select(m => $"{path}:{i + 1}: {m.Value}")));
+        }
+        foreach (var (path, text) in inPage)
+            foreach (var (name, line, table) in Named(text))
+            {
+                var listed = kept.Count(k => k.File == path && k.Name == name);
+                if (listed == 0) wrong.Add($"{path}:{line}: {name}, in the table {table}");
+            }
+        foreach (var (name, file, why) in kept.Where(k => k.File != Page && inPage.Any(f => f.Path == k.File)))
+            if (Named(inPage.Single(f => f.Path == file).Text).Count(n => n.Name == name) != 1) wrong.Add($"{file}: \"{name}\" ({why}) is not there once");
+        return wrong;
+    }
+
+    private static bool InComment(string text, int at)
+    {
+        var before = text[(text.LastIndexOf('\n', Math.Max(at - 1, 0)) + 1)..at];
+        return before.Contains("//") || before.Contains("/*") || before.TrimStart().StartsWith('*');
+    }
+
+    /// <summary>The names with a product's word in the tables of one file of the page: the constants that hold a list or a map.</summary>
+    private static List<(string Name, int Line, string Table)> Named(string text)
+    {
+        var found = new List<(string, int, string)>();
+        var starts = Regex.Matches(text, @"\b(?:const|let)\s+(\w+)[^;\n]*?=\s*(?:(?:new\s+)?[\w.]+(?:<[^\n]*?>)?\()?(?=[\[{])");
+        void Add(string name, int at, string table) => found.Add((name, text.AsSpan(0, at).Count('\n') + 1, table));
+        foreach (Match start in starts)
+        {
+            var table = start.Groups[1].Value;
+            if (Words.IsMatch(table)) Add(table, start.Index, table);
+            var depth = 0;
+            var last = '=';   // The last sign before this one that is no space and no comment.
+            for (var i = start.Index + start.Length; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (c is '[' or '{' or '(') { depth++; last = c; }
+                else if (c is ']' or '}' or ')') { if (--depth <= 0) break; last = c; }
+                else if (c == '/' && i + 1 < text.Length && text[i + 1] == '/') i = Math.Max(i, text.IndexOf('\n', i) is var end and >= 0 ? end : text.Length);
+                else if (c == '/' && i + 1 < text.Length && text[i + 1] == '*') i = text.IndexOf("*/", i, StringComparison.Ordinal) is var close and >= 0 ? close + 1 : text.Length;
+                else if (c is '\'' or '"' or '`' && Quoted(text, i) is { } said)
+                {
+                    if (Words.IsMatch(said) && (!said.Any(char.IsWhiteSpace) || !Words.Replace(said, "").Any(char.IsLetterOrDigit))) Add(said, i, table);
+                    i += said.Length + 1;
+                    last = c;
+                }
+                else if (char.IsLetterOrDigit(c) || c == '_')
+                {
+                    var word = Regex.Match(text[i..Math.Min(text.Length, i + 80)], @"^\w+").Value;
+                    // A key: the name before a colon, not after a question mark, whose colon is the other answer.
+                    if (Words.IsMatch(word) && Regex.IsMatch(text[(i + word.Length)..Math.Min(text.Length, i + word.Length + 3)], @"^\??\s?:(?!:)")
+                        && (last is '{' or ',')) Add(word, i, table);
+                    i += word.Length - 1;
+                    last = c;
+                }
+                else if (!char.IsWhiteSpace(c)) last = c;
+            }
+        }
+        return found.Distinct().ToList();
+    }
+
+    /// <summary>The text in quotes that starts here. Null when it does not end on its line: an apostrophe in a sentence.</summary>
+    private static string? Quoted(string text, int from)
+    {
+        for (var i = from + 1; i < text.Length && (text[from] == '`' || text[i] != '\n'); i++)
+            if (text[i] == '\\') i++;
+            else if (text[i] == text[from]) return text[(from + 1)..i];
+        return null;
     }
 
     [Fact]
-    public void A_new_name_and_a_cleaned_file_are_both_seen()
+    public void Nothing_of_the_core_the_app_or_the_pages_tables_names_a_product()
     {
-        Assert.All(new[] { "// as Active Sky does", "ActiveSkyFile", "AS_FS.exe", "\"adsbLol\"", "ADS-B", "ivao", "PMDG", "Any2GSX" }, t => Assert.True(Holds("src/WayPoint.Core/Example.cs", t), t));
-        Assert.True(Holds("src/WayPoint.Core/PegasusFile.cs", ""));
-        Assert.False(Holds("src/WayPoint.Core/Example.cs", "the airline, the flying network and the plan source"));
-        var (added, clean) = Compare(["a", "c"], ["b", "c"]);
-        Assert.Equal(["b"], added);
-        Assert.Equal(["a"], clean);
+        var (core, page) = (CoreFiles(), PageFiles());
+        Assert.True(core.Count > 350 && page.Count > 100, $"{core.Count} and {page.Count} files were found");
+        var wrong = Wrong(core, page, Kept);
+        Assert.True(wrong.Count == 0, $"A product's name belongs to its plugin, or go by the role. The table of kept names does not grow:\n{string.Join('\n', wrong)}");
+    }
+
+    /// <summary>What a change would have to look like to get past the check, on the real files: each is found.</summary>
+    [Theory]
+    [InlineData("a comment of the core", "src/WayPoint.Core/Example.cs", "// as Active Sky does", ":1: Active Sky")]
+    [InlineData("a file name", "src/WayPoint.App/PegasusFile.cs", "", "the name of the file")]
+    [InlineData("an invented service", "src/WayPoint.Core/Example.cs", "if (id == \"examplenet\")", ":1: examplenet")]
+    [InlineData("a kept name in another file", "src/WayPoint.Core/Example.cs", "var a = \"offVatsim\";", ":1: Vatsim")]
+    [InlineData("a kept name twice", Core, "\"vatsim\"", "stands there 2 times")]
+    [InlineData("a kept name in a comment", Core, "// \"IVAO\"", ": IVAO")]
+    [InlineData("a key of a page's table", "src/web/src/example.ts", "const icons: Record<string, string> = {\n  a: 'x', // the pilot's\n  gsx: 'truck',\n};", ":3: gsx, in the table icons")]
+    [InlineData("a name in a page's table", "src/web/src/example.ts", "export const called = new Map([['a', 'Active Sky']]);", "Active Sky, in the table called")]
+    [InlineData("a key in quotes of a page's table", "src/web/tablet/example.ts", "const helps = {\n  'fr24-ceiling': 1 };", ":2: fr24-ceiling, in the table helps")]
+    [InlineData("the name of a page's table", "src/web/src/example.ts", "const gsxHelp = ['a'];", "gsxHelp, in the table gsxHelp")]
+    public void A_new_name_is_found(string what, string path, string added, string said)
+    {
+        var (core, page) = (CoreFiles(), PageFiles());
+        var files = path.StartsWith("src/web/", StringComparison.Ordinal) ? page : core;
+        var at = files.FindIndex(f => f.Path == path);
+        if (at < 0) files.Add((path, added));
+        else files[at] = (path, files[at].Text + "\n" + added);
+        var wrong = Assert.Single(Wrong(core, page, Kept));
+        Assert.True(wrong.StartsWith(path, StringComparison.Ordinal) && wrong.Contains(said), $"{what}: {wrong}");
+    }
+
+    [Fact]
+    public void A_sentence_of_a_screen_and_the_roles_are_no_names()
+    {
+        var page = new[] { ("src/web/src/example.ts", "const tips = { network: 'Connect VATSIM to fly online', planner: ok ? 'a' : pegasus };\nconst a = 'vatsim';") };
+        Assert.Empty(Wrong([("src/WayPoint.Core/Example.cs", "the airline, the flying network and the plan source")], page, []));
+    }
+
+    [Fact]
+    public void A_kept_name_that_is_gone_or_new_is_found()
+    {
+        var (core, page) = (CoreFiles(), PageFiles());
+        Assert.Contains("stands there 0 times", Assert.Single(Wrong(core, page, [.. Kept, ("ivao", Core, Saved)])));
+        Assert.Contains("is not there once", Assert.Single(Wrong(core, page, [.. Kept, ("/api/ivao", Windows, Read)])));
+        Assert.All(Kept, k => Assert.NotEmpty(Wrong(core, page, Kept.Except([k]).ToList())));
+    }
+
+    [Fact]
+    public void The_table_of_kept_names_is_closed()
+    {
+        Assert.Equal(KeptBy1012, Kept.Length);
+        Assert.Equal(Kept.Length, Kept.Select(k => (k.Name, k.File)).Distinct().Count());
+        Assert.All(Kept, k =>
+        {
+            Assert.Contains(k.File, new[] { Core, Options, Page, Windows });
+            Assert.Contains(k.Why, new[] { Saved, Read, Used, Address, Shown });
+            Assert.Matches(@"^[\w/:.{}-]+$", k.Name);
+            Assert.Matches(Words, k.Name);
+        });
+    }
+
+    [Fact]
+    public void Every_built_in_plugin_has_its_name_in_the_words()
+    {
+        // One goes by what it reads and one is a type of many makers: no product's name.
+        var without = WayPoint.Plugins.BuiltIn.All.Select(p => p().Manifest).Where(m => !Words.IsMatch(m.Name) && !Words.IsMatch(m.Id)).Select(m => m.Id);
+        Assert.Equal(["forecast", "a320-family"], without);
     }
 }
