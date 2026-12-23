@@ -31,7 +31,11 @@ public sealed record AirportWeatherView(
 public sealed record WeatherView(AirportWeatherView Departure, AirportWeatherView? Arrival);
 
 /// <param name="Read">False when the list of ATIS could not be read.</param>
-public sealed record AtisFound(bool Read, string? Letter, string? Was, string? Text, DateTimeOffset? ReadAt);
+public sealed record AtisFound(bool Read, string? Letter, string? Was, string? Text, DateTimeOffset? ReadAt)
+{
+    /// <summary>The network's name, when it gives no ATIS to read at all; else null.</summary>
+    public string? NoneFrom { get; init; }
+}
 
 /// <summary>Picks the report for an airport: the ATIS, else the weather program's, else the sim where the aircraft stands.</summary>
 public static class AirportWeather
@@ -72,7 +76,7 @@ public static class AirportWeather
 
         List<string> why = [];
         if (atis is not null)
-            why.Add(!atis.Read ? "The ATIS list can't be read now." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
+            why.Add(atis.NoneFrom is { } network ? $"{network} gives no ATIS." : !atis.Read ? "The ATIS list can't be read now." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
         if (program?.Name is not { } name) why.Add("wayPoint has nothing to read the sim's weather with.");
         else if (skyRuns == false) why.Add($"{name} isn't running.");
         else if (skyRuns == true) why.Add(sky is null || sky.Asked is { } asked && !asked.Contains(icao, StringComparer.OrdinalIgnoreCase) ? $"{name}'s file is not read yet."

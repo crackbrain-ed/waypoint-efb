@@ -42,6 +42,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private bool _planAttached;
     /// <summary>The network doesn't tell a pilot's filed plans: that none was seen says nothing.</summary>
     private bool _filingsUntold;
+    /// <summary>The network gives no ATIS at all: a list that is not there is no failed read.</summary>
+    private bool _atisUntold;
     private string? _forId;
     /// <summary>A fresh feed showed the pilot's ID not connected.</summary>
     private bool _absent;
@@ -154,6 +156,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                 (_why, _held) = (no.Why, no.Held);
                 break;
         }
+        if (answer.Atis is { } read) _atisUntold = read is NetworkRead<AtisList>.NoAnswer { Why: NoAnswerReason.NotGiven };
         if (answer.Atis is NetworkRead<AtisList>.Got atis)
         {
             FollowLetters(atis.Value.Stations, now);
@@ -188,7 +191,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     /// <summary>The ATIS of an airport with its words, for the weather.</summary>
     public Weather.AtisFound AtisText(string icao, bool departing, DateTimeOffset now)
     {
-        if (_atisAt is not { } at || now - at > FreshFor) return new(false, null, null, null, _atisAt);
+        if (_atisAt is not { } at || now - at > FreshFor) return new(false, null, null, null, _atisAt) { NoneFrom = _atisUntold ? on.Name : null };
         return Station(icao, departing) is not { } station ? new(true, null, null, null, at)
             : new(true, Short(station.Letter), _letters.TryGetValue(station.Station, out var was) && now - was.At <= NewLetter ? was.Was : null, station.Text, at);
     }

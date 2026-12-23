@@ -3,6 +3,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using WayPoint.Core.Weather;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -291,6 +292,28 @@ public sealed class NetworkFlowTests
         // Read again without it, what was told stays.
         Filings(70, Attached with { Alternate = null, FiledAt = At(65) });
         Assert.Equal(("", At(40)), (_flow.Filed!.Alternate, _flow.Filed.FiledAt));
+    }
+
+    [Fact]
+    public void A_network_that_gives_no_atis_is_not_one_whose_list_can_t_be_read()
+    {
+        string Why(double at) => AirportWeather.At("XEXA", _flow.AtisText("XEXA", true, At(at)), null, null, null, null, At(at)).Why!;
+        void Atis(double at, NetworkRead<AtisList> read) => _flow.Apply(new(Atis: read), Id, Plan, At(at));
+        const string unread = "The ATIS list can't be read now. wayPoint has nothing to read the sim's weather with.";
+
+        Assert.Equal(unread, Why(0));
+        Atis(10, new NetworkRead<AtisList>.NoAnswer(NoAnswerReason.NotGiven));
+        Assert.Equal("VATSIM gives no ATIS. wayPoint has nothing to read the sim's weather with.", Why(10));
+        // A round that reads the feed alone says nothing of it.
+        Feed(20, null);
+        Assert.StartsWith("VATSIM gives no ATIS.", Why(20));
+        foreach (var why in Enum.GetValues<NoAnswerReason>().Where(w => w != NoAnswerReason.NotGiven))
+        {
+            Atis(30, new NetworkRead<AtisList>.NoAnswer(why));
+            Assert.Equal(unread, Why(30));
+        }
+        Atis(40, new NetworkRead<AtisList>.Got(new([]), At(40)));
+        Assert.StartsWith("No ATIS online.", Why(40));
     }
 
     [Fact]
