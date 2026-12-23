@@ -8,21 +8,26 @@ import { act, close, render, window } from '../../src/web/src/testing/dom.ts';
 after(close);
 
 const read = () => JSON.parse(readFileSync(new URL('../../tests/fixtures/example-services/marked.json', import.meta.url), 'utf8'));
-const IMG = '<img src=x onerror=alert(1)>', BOLD = '<b onclick=x>y</b>';
+const IMG = '<img src=x onerror=alert(1)>', BOLD = '<b onclick=x>y</b>', LOST = '<i onclick=x';
+const FILED = BOLD.replaceAll('>', '\u203a');
 const tick = () => act(async () => {});
 
 /** What the page shows now, once it is sure that no text of a service became a part of the page. */
 function shown() {
   const { body } = window.document;
   assert.deepEqual([...body.querySelectorAll('[onerror], [onclick], [src="x"]')].map((e) => e.outerHTML), []);
-  return body.textContent.replace(/\s+/g, ' ');
+  const text = body.textContent.replace(/\s+/g, ' ');
+  // What stood where only a code can: nowhere, also not in what a picture or a button is called.
+  assert.ok(!body.innerHTML.toLowerCase().includes(LOST) && !text.toLowerCase().includes(LOST), text);
+  return text;
 }
 
 const holds = (text, ...parts) => { for (const part of parts) assert.ok(text.includes(part), `${part}\nis not in\n${text}`); };
 
 /** One moment of the flight, and what is to be read in it. */
 const moments = {
-  state90: [`Alternate filed ${BOLD.replaceAll('>', '\u203a')}, plan ${IMG}`, `plan XAAAB ${IMG} XAAAC`, `Alternate ${IMG}.`, `Tower${BOLD}`],
+  state90: [`Departure filed ${FILED.toUpperCase()}, plan XEXA`, `arrival filed ${FILED.toUpperCase()}, plan XEXB`, `aircraft filed ${FILED.toUpperCase().split('/')[0]}, plan XTWN`,
+    `alternate filed ${FILED}, plan ${IMG}`, `plan XAAAB ${IMG} XAAAC`, `Alternate ${IMG}.`, `Tower${BOLD}`],
   state900: [`Route ahead${IMG}`],
   state2540: [`Alternate ${IMG}.`],
   state3590: [],
@@ -69,4 +74,30 @@ test("the airline's flights and aircraft and both lists of events show it as it 
   await tick();
   shown();
   assert.deepEqual(page.all('.wp-event-item__name').map((a) => a.textContent), [IMG, IMG]);
+});
+
+test('the past flights the network gave are brought in and drawn without it', async (t) => {
+  const { start, history, brought, insights } = read();
+  let inside = false;
+  const page = render(start, {
+    insights: async () => (inside ? insights : { ...insights, imported: null }), history: async () => (inside ? brought : history),
+    bringIn: async () => { inside = true; return brought; },
+  });
+  // Also after a failure: a page left standing keeps the run from ending.
+  t.after(() => page.unmount());
+  await tick();
+  const go = async (what, name) => { page.click(page.all(what).find((a) => a.textContent.trim() === name)); await tick(); };
+  await go('.wp-nav-rail__item', 'Logbook');
+  await go('.wp-tab', 'Insights');
+  holds(shown(), '2 sessions');
+  page.click(page.button('Bring in my VATSIM history'));
+  await tick();
+  await tick();
+  shown();
+  holds(shown(), 'Imported2 sessions');
+  assert.deepEqual(page.all('.wp-logbook__row[data-state=imported]').map((r) => r.children[1].textContent.replace(/\s+/g, ' ')), ['No route: no filing', "XEXAfiledto\u2013not in VATSIM's history"]);
+  for (const tab of ['Flights', 'You', 'Aircraft', 'Airports']) {
+    await go('.wp-tab', tab);
+    shown();
+  }
 });

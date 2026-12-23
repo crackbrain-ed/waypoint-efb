@@ -266,7 +266,9 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
     [InlineData("state90", "flight/plan/fixes/0/ident", ExampleRun.Img)]
     [InlineData("state90", "flight/plan/originRunway", ExampleRun.Img)]
     [InlineData("state90", "flight/plan/destinationRunway", ExampleRun.Img)]
-    [InlineData("state90", "flight/network/filing/differences/1/planned", $"XAAAB {ExampleRun.Img} XAAAC")]
+    [InlineData("oddPlan", "flight/planRead/latest/requestId", ExampleRun.Img)]
+    [InlineData("state90", "flight/network/filing/differences/2/planned", ExampleRun.Img)]
+    [InlineData("state90", "flight/network/filing/differences/4/planned", $"XAAAB {ExampleRun.Img} XAAAC")]
     [InlineData("state90", "flight/network/departure/atis/letter", ExampleRun.Img)]
     [InlineData("state90", "flight/network/departure/online/0/frequency", ExampleRun.Bold)]
     [InlineData("state90", "flight/weather/arrival/text", $"{ExampleRun.Img} RUNWAY 27")]
@@ -282,7 +284,29 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
     public void What_the_network_filed_reads_as_it_came()
     {
         var differences = flights.Marked.Said["state90"]["flight"]!["network"]!["filing"]!["differences"]!.AsArray();
-        Assert.Equal([ExampleRun.Filed(ExampleRun.Bold), $"XAAAB {ExampleRun.Filed(ExampleRun.Img)} XAAAC"], differences.Select(d => (string?)d!["filed"]));
+        var bold = ExampleRun.Filed(ExampleRun.Bold);
+        // Codes are compared in capitals, and a type is what stands before the first stroke.
+        Assert.Equal([("departure", bold.ToUpperInvariant()), ("arrival", bold.ToUpperInvariant()), ("alternate", bold), ("aircraft", bold.Split('/')[0].ToUpperInvariant()),
+            ("route", $"XAAAB {ExampleRun.Filed(ExampleRun.Img)} XAAAC")], differences.Select(d => ((string?)d!["field"], (string?)d["filed"])));
+    }
+
+    /// <summary>
+    /// Where only a code, a level, a registration or a callsign can stand, a text that is none is left out: an airline's flight from or
+    /// to it, its aircraft, an event's airport, the filed level, another pilot's callsign, the airports of a past flight. A plan for such
+    /// a registration is not taken.
+    /// </summary>
+    [Fact]
+    public void Markup_in_place_of_a_code_is_left_out()
+    {
+        var run = flights.Marked;
+        Assert.Equal(["XEXB", "XEXC"], run.Said["lists"]["flights"]!.AsArray().Select(f => (string?)f!["to"]));
+        Assert.Equal(["X-EXMP", "X-EXMQ"], run.Said["lists"]["fleet"]!["aircraft"]!.AsArray().Select(a => (string?)a!["registration"]));
+        Assert.Equal(["XEXA", "XEXB"], run.Said["events"]["airline"]!["events"]![0]!["airports"]!.AsArray().Select(a => (string?)a));
+        Assert.Equal("notTonights", (string?)At(run.Said["oddPlan"], "flight/planRead/latest/verdict"));
+        Assert.Null(run.Said["oddPlan"]["flight"]!["plan"]);
+        Assert.Equal([("2026-01-08", null, null), ("2026-01-07", "XEXA", null)], run.Said["insights"]["imported"]!["rows"]!.AsArray().Select(r => ((string?)r!["date"], (string?)r["from"], (string?)r["to"])));
+        foreach (var lost in new[] { ExampleRun.Lost, ExampleRun.Filed(ExampleRun.Lost) })
+            foreach (var said in run.Said.Values.Select(Text).Concat(run.Run.Log).Concat(run.Asks)) Assert.DoesNotContain(lost, said, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>With what words a service says that it can't answer is its own: the core says it in the core's.</summary>
@@ -323,7 +347,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         var said = flights.Marked.Said;
         var id = flights.Marked.Run.FlightId!;
         var drawn = new JsonObject();
-        foreach (var name in new[] { "start", "state90", "state900", "state2540", "state3590", "lists", "events", "debrief" }) drawn[name] = JsonNode.Parse(said[name].ToJsonString().Replace(id, "{flight}"));
+        foreach (var name in new[] { "start", "state90", "state900", "state2540", "state3590", "lists", "events", "debrief", "history", "brought", "insights" }) drawn[name] = JsonNode.Parse(said[name].ToJsonString().Replace(id, "{flight}"));
         foreach (var state in new[] { "state90", "state900", "state2540", "state3590" })
         {
             var flight = drawn[state]!["flight"]!.AsObject();
@@ -333,6 +357,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
             if (flight["profile"] is JsonArray or JsonObject) flight.Remove("profile");
         }
         foreach (var at in new[] { "start", "lists" }) (at == "start" ? drawn[at]!["lists"]! : drawn[at]!)["version"] = "a version";
+        drawn["history"]!["preview"]!["stamp"] = "a stamp";
         PinnedFile.Check("marked", drawn, Path.Combine(PluginScanTests.Root(), "tests", "fixtures", "example-services"), PinnedFile.Writes(Environment.GetEnvironmentVariable));
     }
 }

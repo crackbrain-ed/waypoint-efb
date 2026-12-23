@@ -18,6 +18,8 @@ internal sealed class ExampleRun : IAsyncDisposable
     public const string Way = "exampleFlight", Member = "AB1234";
     /// <summary>Markup, a short one for a value that may not be longer than 20 characters, and one in the words with which a service says that it can't answer.</summary>
     public const string Img = "<img src=x onerror=alert(1)>", Bold = "<b onclick=x>y</b>", Reason = "because <img src=x onerror=alert(2)>";
+    /// <summary>Stands where only a code, a level or a callsign can: it is no such thing, so it is to be nowhere.</summary>
+    public const string Lost = "<i onclick=x>z</i>";
     /// <summary>The network has a '>' of its own between the parts of a plan.</summary>
     public static string Filed(string text) => text.Replace('>', '\u203a');
     private const int Read = 6, Made = 10, FiledAt = 60, Online = 100, More = 400, Quiet = 1100, Off = 3500;
@@ -30,7 +32,7 @@ internal sealed class ExampleRun : IAsyncDisposable
     public List<string> Asks { get; } = [];
 
     private readonly bool _markup;
-    private bool _sorry, _made;
+    private bool _sorry, _made, _odd;
     private int _second;
 
     private ExampleRun(bool markup) => (_markup, _sorry) = (markup, markup);
@@ -45,7 +47,7 @@ internal sealed class ExampleRun : IAsyncDisposable
         var net = new ExampleNet().Manifest;
         var settings = (PinnedRun.Everything with { Scenarios = [.. ways.Ids] }).Of(net).With(net.Settings[0], Member)!;
         settings = settings with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true };
-        made.Run = await PinnedRun.Start(settings, guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => markup ? new MarkedNet() : new ExampleNet()], ways, made.Answers)
+        made.Run = await PinnedRun.Start(settings, guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => markup ? new MarkedNet() : new ExampleNet(keeps: false)], ways, made.Answers)
             { Keys = m => m.Id == "exampleair" ? Core.Plugins.SecretKey.Parse(AirlineKeyTests.Token) : null });
         foreach (var tool in Support.Programs.All) made.Run.Programs.Runs(tool, true);
         return made;
@@ -59,22 +61,25 @@ internal sealed class ExampleRun : IAsyncDisposable
         if ((_sorry || _markup && _second is >= Quiet and < Quiet + 360 && request.RequestUri!.AbsolutePath == "/online") && request.RequestUri!.Host.Contains("example-")) return ExampleAir.Sorry + Reason;
         var (now, start) = (Run.Now, Support.Example().StartUtc);
         var route = T("XAAAB DCT XAAAC", $"XAAAB {Img} XAAAC");
+        string Odd(string plain) => T(plain, Filed(Bold));
         // As the plan has it, without an alternate: nothing but the missing client keeps wayPoint from connecting.
-        var plan = $"XEXA>XEXB>{T("", Filed(Bold))}>FL250>XTWN>{Filed(route)}";
+        var plan = $"{Odd("XEXA")}>{Odd("XEXB")}>{Odd("")}>{T("FL250", Filed(Lost))}>{Odd("XTWN")}>{Filed(route)}";
         return (request.RequestUri!.Host, Uri.UnescapeDataString(request.RequestUri.AbsolutePath)) switch
         {
-            (ExamplePlanner.Host, _) => !_made ? "" : ExamplePlanner.Line(T("P1", Img), now, off: start.AddMinutes(5),
+            (ExamplePlanner.Host, _) => !_made ? "" : ExamplePlanner.Line(T("P1", Img), now, registration: _odd ? Lost : "X-EXMP", off: start.AddMinutes(5),
                 more: ["callsign=WPT101", $"route={route}", "level=25000", .. _markup ? new[] { "alternate", "fromName", "toName", "out", "in", "airline", "number", "briefing", "fix" }.Select(name => $"{name}={Img}") : []]),
             (ExampleAir.Host, "/place") => "XEXA",
-            (ExampleAir.Host, "/flights/XEXA") => $"{T("WPT101", Img)}|XEXA|XEXB|XTWN+{T("XJET", Img)}|{start.AddMinutes(5):O}\nWPT102|XEXA|XEXC|XTWN|",
-            (ExampleAir.Host, "/events") => string.Create(CultureInfo.InvariantCulture, $"7|{T("Invented evening", Img)}|{start:O}|{start.AddHours(2):O}|XEXA+XEXB|{T("example net", Img)}|https://{ExampleAir.Links}/e/7"),
-            (ExampleAir.Host, var path) when path.StartsWith("/aircraft/") => $"X-EXMP|{T("Example type", Img)}|\nX-EXMQ|Example type|taken",
+            (ExampleAir.Host, "/flights/XEXA") => $"{T("WPT101", Img)}|XEXA|XEXB|XTWN+{T("XJET", Img)}|{start.AddMinutes(5):O}\nWPT102|XEXA|XEXC|XTWN|" + T("", $"\nWPT103|XEXA|{Lost}|XTWN|\nWPT104|{Lost}|XEXB|XTWN|"),
+            (ExampleAir.Host, "/events") => string.Create(CultureInfo.InvariantCulture, $"7|{T("Invented evening", Img)}|{start:O}|{start.AddHours(2):O}|XEXA+XEXB{T("", "+" + Lost)}|{T("example net", Img)}|https://{ExampleAir.Links}/e/7"),
+            (ExampleAir.Host, var path) when path.StartsWith("/aircraft/") => $"X-EXMP|{T("Example type", Img)}|\nX-EXMQ|Example type|taken" + T("", $"\n{Lost}|Example type|"),
             (ExampleNet.Host, "/online") => $"made|{now:O}\nstation|Tower {T("XEXA", Bold + " XEXA")}|{T("120.500", Bold)}"
                 + (_second >= More ? $"\nstation|Radar {T("XEXB", Bold + " XEXB")}|119.100\nstation|{T("Company XEXA", $"Company {Bold} XEXA")}|130.000" : "")
+                + T("", $"\npilot|CD5678|{Lost}|1200|1200|XEXA>XEXB>>FL250>XTWN>{Filed(Lost)}")
                 + (_second is >= Online and < Off ? $"\npilot|{Member}|WPT101|{T("1200", Bold)}|{T("1200", Bold)}|{plan}" : ""),
             (ExampleNet.Host, "/plans/atis") => $"{T("Weather XEXA", Img)}|XEXA|{T("A", Img)}|{Img} RUNWAY 09\n{Img}|XEXB|B|{Img} RUNWAY 27",
             (ExampleNet.Host, "/plans/events") => $"1|{Img}|{start:O}|{start.AddHours(3):O}|XEXA+{Img}|{Img}|https://{ExampleNet.Host}/{Img}|{Img}",
-            (ExampleNet.Host, "/plans/past") => $"{Img}|{Img}|{start.AddDays(-2):O}|{start.AddDays(-2).AddHours(1):O}",
+            (ExampleNet.Host, "/plans/past") => $"{Img}|{Img}|{start.AddDays(-2):O}|{start.AddDays(-2).AddHours(1):O}\npast two|{Img}|{start.AddDays(-3):O}|{start.AddDays(-3).AddHours(1):O}",
+            (ExampleNet.Host, "/plans/routes") => $"{Img}|{Img}|{Lost}|{Lost}|{start.AddDays(-2):O}\npast two|{Img}|XEXA|{Lost}|{start.AddDays(-3):O}",
             (ExampleNet.Host, _) => _second >= FiledAt ? $"plan|WPT101|{plan}|{now:O}" : "",
             _ => null,
         };
@@ -107,6 +112,14 @@ internal sealed class ExampleRun : IAsyncDisposable
             if (second is Read or Made)
             {
                 (_made, _sorry) = (second == Made, _sorry && second == Read);
+                if (_markup && second == Made)
+                {
+                    // A registration that is none is no registration of this flight's aircraft: that plan is not taken.
+                    _odd = true;
+                    await Run.Post($"/api/flights/{Run.FlightId}/plan/read", new { reason = "made" });
+                    Said["oddPlan"] = await Run.Until(s => s["flight"]!["planRead"]!["latest"] is not null, "the answer of the planner");
+                    _odd = false;
+                }
                 await Run.Post($"/api/flights/{Run.FlightId}/plan/read", new { reason = "made" });
                 await Run.Until(s => second == Made ? s["flight"]!["plan"] is not null : !_markup || s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "failed", "the answer of the planner");
             }
@@ -120,6 +133,8 @@ internal sealed class ExampleRun : IAsyncDisposable
         await Run.Post("/api/history/read");
         await Ready("/api/history", h => h["state"]!.GetValue<string>() != "reading", () => Run.Clock.Advance(TimeSpan.FromSeconds(1)));
         Said["history"] = await Run.Get("/api/history");
+        if (Said["history"]["preview"] is { } preview) Said["brought"] = await Run.Post("/api/history/bring-in", new { preview = preview["stamp"]!.GetValue<string>() });
+        Said["insights"] = await Run.Get("/api/insights");
         Said["plugins"] = await Run.Get("/api/plugins");
         Said["setup"] = await Run.Get("/api/setup");
     }
@@ -164,6 +179,9 @@ internal sealed class MarkedNet : ExampleNet, IPlugin, IFlyingNetwork
         var page = lines.Skip(offset).Take(count).Select(l => new NetworkFlight(l[0], l[1], At(l[2]), At(l[3]))).ToImmutableList();
         return new NetworkFlights(page, page.Count, lines.Count, 1);
     }, ct);
+
+    Task<Answer<PastFilings>> IFlyingNetwork.PastFilingsAsync(string memberId, CancellationToken ct) => Read("routes", lines =>
+        new PastFilings([.. lines.Select(l => new PastFiling(l[0], l[1], l[2], l[3], At(l[4])))], 1), ct);
 
     private async Task<Answer<T>> Read<T>(string what, Func<List<string[]>, T> read, CancellationToken ct) where T : notnull
     {
