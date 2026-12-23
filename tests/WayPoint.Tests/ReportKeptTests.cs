@@ -27,8 +27,8 @@ public sealed class ReportKeptTests : IDisposable
     private readonly SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = MemberId.Parse("9000001"),
-        HandlePegasus = true, SubmitReport = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
+        HandleTracker = true, SubmitReport = true,
     };
 
     public ReportKeptTests()
@@ -489,11 +489,11 @@ public sealed class ReportKeptTests : IDisposable
         var id = Fly();
         Log(TrackerSign.Completed);
         Assert.Null(Turns(End(), 2));
-        var round = Snap().Pegasus!.Round;
+        var round = Snap().Tracker!.Round;
         Assert.Equal(new ReportView(true, false, false), Snap().Flight!.Report);
         Assert.Equal(CommandResult.NoFlight, _session.SendReport("other", At(_now)));
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
-        Assert.Equal((round, 0), (Snap().Pegasus!.Round, _presses));
+        Assert.Equal((round, 0), (Snap().Tracker!.Round, _presses));
         Assert.Equal(CommandResult.Ok, _session.LeaveTracker(id, round));
         Assert.False(Snap().Flight!.Report!.CanSend);
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
@@ -503,7 +503,7 @@ public sealed class ReportKeptTests : IDisposable
     [Fact]
     public void Without_the_handling_the_question_comes_and_the_pilot_sends_it()
     {
-        _setup = _setup with { HandlePegasus = false };
+        _setup = _setup with { HandleTracker = false };
         var id = Fly();
         // Its log can't be read, or was not yet: it may be sent.
         Assert.Equal(new ReportView(false, true, false), Snap().Flight!.Report);

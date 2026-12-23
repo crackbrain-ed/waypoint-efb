@@ -10,18 +10,18 @@ public sealed record OwnProfileOn(string File, string Sha256);
 
 public sealed record SetupSettings(
     bool Stored, bool FinishedLater, IReadOnlyList<string> Scenarios, IReadOnlyDictionary<string, bool> Tools,
-    [property: OfPlugin] PlannerId? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
-    [property: OfPlugin] MemberId? Vatsim = null, bool VatsimSkipped = false, [property: OfPlugin] AirlineSite? Airline = null, bool AirlineSkipped = false,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.Planner)] PlannerId? Planner, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.PlannerSkipped)] bool PlannerSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.Network)] MemberId? Member = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.NetworkSkipped)] bool MemberSkipped = false, [property: OfPlugin] AirlineSite? Airline = null, bool AirlineSkipped = false,
     bool CloseTools = false, IReadOnlyList<string>? KeepOpen = null, [property: OfPlugin] bool MakePlan = false, [property: OfPlugin] bool BookForMe = false,
     bool StartTools = true, IReadOnlyList<string>? DontStart = null,
-    [property: OfPlugin] bool HandlePegasus = false, [property: OfPlugin] bool SubmitReport = false, bool KeepOnTop = false,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.HandleTracker)] bool HandleTracker = false, [property: OfPlugin] bool SubmitReport = false, bool KeepOnTop = false,
     IReadOnlyList<WayPoint.Core.Apps.PilotApp>? Apps = null,
     WallpaperSettings? Wallpaper = null,
     [property: OfPlugin] bool FileForMe = true, [property: OfPlugin] bool ConnectForMe = true, int Defaults = 0,
-    bool PhoneAccess = false, string? PhoneAddress = null, [property: OfPlugin] int Fr24Ceiling = 2000,
+    bool PhoneAccess = false, string? PhoneAddress = null, [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.CreditCeiling)] int CreditCeiling = 2000,
     NotificationSettings? Notifications = null,
     IReadOnlyList<string>? StartOrder = null,
-    [property: OfPlugin] bool SimBriefInBrowser = false,
+    [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.PlanInBrowser)] bool PlanInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
     bool BackUp = true,
     bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
@@ -38,12 +38,12 @@ public sealed record SetupSettings(
     /// <summary>Goes up with each change <see cref="WithDefaults"/> makes once.</summary>
     internal const int DefaultsNow = 4;
 
-    /// <summary>The most credits a month wayPoint may spend at Flightradar24 (0 to 100,000).</summary>
-    public const int MaxFr24Ceiling = 100_000;
+    /// <summary>The most credits a month wayPoint may spend at the source of real flights that has a key (0 to 100,000).</summary>
+    public const int MaxCreditCeiling = 100_000;
 
     /// <summary>The one reading of the second switch: it does nothing without the first, however the file says it.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool SubmitsReport => HandlePegasus && SubmitReport;
+    public bool SubmitsReport => HandleTracker && SubmitReport;
 
     /// <summary>A first start: everything wayPoint can do is on.</summary>
     public static SetupSettings Empty { get; } =
@@ -65,7 +65,7 @@ public sealed record SetupSettings(
         if (Defaults == 3) return this with { CloseTools = true, Defaults = DefaultsNow };
         var on = Defaults >= 1 ? this : this with
         {
-            MakePlan = true, StartTools = true, HandlePegasus = true, SubmitReport = true,
+            MakePlan = true, StartTools = true, HandleTracker = true, SubmitReport = true,
         };
         on = on with { CloseTools = true };
         if (Defaults != 1) on = on with { BookForMe = true };

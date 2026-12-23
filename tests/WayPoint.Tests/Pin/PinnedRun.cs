@@ -73,7 +73,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     {
         Stored = true, Scenarios = Tools.Scenarios,
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
-        SimBrief = PlannerId.Parse(Pilot), Vatsim = MemberId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
+        Planner = PlannerId.Parse(Pilot), Member = MemberId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
         StartTools = true, CloseTools = true, FileForMe = false, ConnectForMe = false, BackUp = false,
     };
 
@@ -126,7 +126,7 @@ internal sealed class PinnedRun : IAsyncDisposable
 
         var realStore = new WorkerRealStore(_worker, Clock);
         var realCalls = new RealWorldCalls(services.KeyedFlights, RealSources.Free(new RealHttp(http, version, Clock, Note), Note), keys, realStore,
-            () => setup.Settings.Fr24Ceiling, Clock, Note);
+            () => setup.Settings.CreditCeiling, Clock, Note);
         _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
         (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);
         var vatsim = _plans.Networks!(Support.OnVatsim.Id)!;

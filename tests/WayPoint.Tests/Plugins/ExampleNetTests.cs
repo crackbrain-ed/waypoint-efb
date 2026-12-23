@@ -262,7 +262,7 @@ public sealed class ExampleNetTests
         Assert.All(texts, t => Assert.DoesNotContain(Mine, $"{t}"));
         Assert.Empty(log);
         // The settings know whose an id is.
-        var saved = Plans.Setup with { Vatsim = new(NetFacts.Cid) };
+        var saved = Plans.Setup with { Member = new(NetFacts.Cid) };
         MemberId? On(string? network) => saved.Of(plugins.Programs.Declared(network)).Member;
         Assert.Equal((new MemberId(NetFacts.Cid), null, null), (On("vatsim"), On("examplenet"), On(null)));
     }

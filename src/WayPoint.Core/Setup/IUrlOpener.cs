@@ -24,7 +24,7 @@ public sealed class RecordingUrlOpener(Action<string>? log = null) : IUrlOpener
     /// <summary>The plugins, whose networks declare their filing pages.</summary>
     public Func<Plugins.PluginRegistry?> Plugins { get; init; } = () => null;
 
-    /// <summary>True after an airline address, false after a SimBrief planning page.</summary>
+    /// <summary>True after an airline address, false after a planning page.</summary>
     public bool LastWasAirline { get; private set; }
 
     public IReadOnlyList<Uri> Opened { get { lock (_opened) return _opened.ToList(); } }

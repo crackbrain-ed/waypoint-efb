@@ -39,7 +39,7 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>
-    /// "Open vAMSYS" on Fly: the same window without a flight. wayPoint looks at the page the pilot has open, for where the
+    /// Opening the airline's site from Fly: the same window without a flight. wayPoint looks at the page the pilot has open, for where the
     /// airline has them, and does nothing on it.
     /// </summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync() => Command((s, _) =>

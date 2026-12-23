@@ -309,7 +309,7 @@ public sealed partial class PlanSessionTests
         // VATSIM's data still shows the pilot for a while, then not: no new end.
         Feeds(Pilot(), 1);
         Feeds(null, 5);
-        Assert.Null(Flight(_t).Alerts?.FirstOrDefault(a => a.Kind == ToastKind.OffVatsim));
+        Assert.Null(Flight(_t).Alerts?.FirstOrDefault(a => a.Kind == ToastKind.OffNetwork));
         RestartNow();
         Second(5);
         Assert.True(Away!.Quiet);
@@ -940,7 +940,7 @@ public sealed partial class PlanSessionTests
         Connect(0);
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), At(0)));
         var id = _session.FlightId!;
-        ReadTicket Ticket() => new(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!);
+        ReadTicket Ticket() => new(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.Planner!);
         PlanAnswer.Got Made(string request, double at)
         {
             var read = Plans.Read("vamsys.json");

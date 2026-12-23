@@ -133,7 +133,7 @@ public sealed class PluginSettingsTests
             Assert.Contains(texts, t => today(t));
         }
         var ceiling = registry.Declared("fr24Ceiling")!.Value.Setting;
-        Assert.Equal((0, SetupSettings.MaxFr24Ceiling), (ceiling.Min, ceiling.Max));
+        Assert.Equal((0, SetupSettings.MaxCreditCeiling), (ceiling.Min, ceiling.Max));
     }
 
     private sealed class Facts : IPluginFacts

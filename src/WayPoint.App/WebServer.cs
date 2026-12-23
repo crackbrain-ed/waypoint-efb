@@ -471,7 +471,7 @@ public static class WebServer
     private sealed record RemoveWallpaperBody(string? Id, string? Version);
 
     private static AskId? AskNamed(string ask) =>
-        Enum.GetValues<AskId>().Where(a => JsonNamingPolicy.CamelCase.ConvertName(a.ToString()) == ask).Select(a => (AskId?)a).FirstOrDefault();
+        Enum.GetValues<AskId>().Where(a => AskIds.Shown(a) == ask).Select(a => (AskId?)a).FirstOrDefault();
 
     /// <summary>A route only a page on this PC may use: it changes which programs wayPoint starts.</summary>
     internal sealed class PcOnly;

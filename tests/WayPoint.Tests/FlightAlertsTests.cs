@@ -53,7 +53,7 @@ public class FlightAlertsTests
         Raise("online", ToastKind.AtcOnline, 9);
         Raise("ahead", ToastKind.AtcAhead, 8);
         Raise("away", ToastKind.Away, 7);
-        Raise("off", ToastKind.OffVatsim, 6);
+        Raise("off", ToastKind.OffNetwork, 6);
         Raise("msg:1", ToastKind.AtcMessage, 1);
         Raise("msg:2", ToastKind.AtcMessage, 2);
         Assert.Equal(["msg:2", "msg:1", "off", "away", "ahead", "online"], Told());

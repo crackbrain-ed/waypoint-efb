@@ -71,7 +71,7 @@ public sealed class PlanMakingSessionTests : IDisposable
     [Fact]
     public void In_the_pilots_browser_there_is_no_job_and_the_ask_says_so()
     {
-        _setup = _setup with { SimBriefInBrowser = true };
+        _setup = _setup with { PlanInBrowser = true };
         var id = Start();
         Assert.Null(Job(id));
         Assert.False(_session.MayPress(id, At(1)));
@@ -243,7 +243,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         Assert.DoesNotContain("does not press again", Shown(new(MakingAt.Reading)).Item2);
 
         // In the pilot's browser too, a plan may be there.
-        _setup = _setup with { SimBriefInBrowser = true };
+        _setup = _setup with { PlanInBrowser = true };
         Assert.Equal(("Generate the plan", PressedOnce), (Ask().Title, Ask().Line));
     }
 }

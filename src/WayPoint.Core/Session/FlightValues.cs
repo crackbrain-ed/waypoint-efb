@@ -20,7 +20,7 @@ public sealed record FlightValue(string? Value, ValueSource? Source, string? Rea
     public bool Known => Value is not null;
 }
 
-/// <summary>What is passed on to SimBrief for one flight, one slot each.</summary>
+/// <summary>What is passed on to the planner for one flight, one slot each.</summary>
 public sealed record FlightValues(FlightValue Departure, FlightValue Destination, FlightValue AircraftType,
     FlightValue Registration, FlightValue Airline, FlightValue FlightNumber, FlightValue Callsign,
     FlightValue DepartureTime, FlightValue Network)

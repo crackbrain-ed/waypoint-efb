@@ -209,9 +209,9 @@ public sealed class AirlinePlanTests
     [Fact]
     public void Ask_ids_on_stand_are_the_report_and_the_disconnect()
     {
-        Assert.All(new[] { AskId.CompletePegasus, AskId.Disconnect }, id => Assert.True(AskIds.OnStand(id)));
+        Assert.All(new[] { AskId.TrackerComplete, AskId.Disconnect }, id => Assert.True(AskIds.OnStand(id)));
         Assert.All(new[] { "completePegasus", "disconnect" }, id => Assert.True(AskIds.OnStand(id)));
-        Assert.All(Enum.GetValues<AskId>().Where(id => id is not (AskId.CompletePegasus or AskId.Disconnect)), id => Assert.False(AskIds.OnStand(id)));
+        Assert.All(Enum.GetValues<AskId>().Where(id => id is not (AskId.TrackerComplete or AskId.Disconnect)), id => Assert.False(AskIds.OnStand(id)));
     }
 
     private static PlanAnswer.Got Newer(string request = "900000002", string made = "2026-01-10T11:05:00Z")

@@ -100,7 +100,7 @@ public sealed class SetupTests : IDisposable
         Assert.True(store.Save(saved));
         var read = store.Load();
         Assert.NotNull(read);
-        Assert.Equal((true, saved.SimBrief, saved.Proof), (read.Stored, read.SimBrief, read.Proof));
+        Assert.Equal((true, saved.Planner, saved.Proof), (read.Stored, read.Planner, read.Proof));
         Assert.Equal(["simbriefOffline"], read.Scenarios);
         Assert.True(read.Tools["gsx"]);
         Assert.Equal(["settings.json"], Directory.GetFiles(_folder.Path).Select(Path.GetFileName));
@@ -131,7 +131,7 @@ public sealed class SetupTests : IDisposable
     [Fact]
     public void Handling_Pegasus_is_on_in_new_settings_and_off_where_the_file_has_no_choice_yet()
     {
-        Assert.Equal((true, true, true), (SetupSettings.Empty.HandlePegasus, SetupSettings.Empty.SubmitReport, SetupSettings.Empty.SubmitsReport));
+        Assert.Equal((true, true, true), (SetupSettings.Empty.HandleTracker, SetupSettings.Empty.SubmitReport, SetupSettings.Empty.SubmitsReport));
         var store = new JsonSettingsStore(_folder.Path, _ => { });
         store.Save(Plans.Setup);
         var path = Path.Combine(_folder.Path, "settings.json");
@@ -140,7 +140,7 @@ public sealed class SetupTests : IDisposable
         node.Remove("submitReport");
         File.WriteAllText(path, node.ToJsonString());
         var read = store.Load()!;
-        Assert.Equal((false, false), (read.HandlePegasus, read.SubmitReport));
+        Assert.Equal((false, false), (read.HandleTracker, read.SubmitReport));
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class SetupTests : IDisposable
         var store = new JsonSettingsStore(_folder.Path, _ => { });
         store.Save(Plans.Off);
         var setup = new WayPoint.App.SetupService(new JsonSettingsStore(_folder.Path, _ => { }), new WayPoint.Core.Plans.PlanReader(null!), new FixedProgramDetector(Support.Programs));
-        (bool, bool) Now() => (setup.View().Pegasus.On, setup.View().Pegasus.Submit);
+        (bool, bool) Now() => (setup.View().Tracker.On, setup.View().Tracker.Submit);
 
         Assert.Equal((false, false), Now());
         // While the first is off the second stays off.
@@ -179,7 +179,7 @@ public sealed class SetupTests : IDisposable
         // Off and on again restores what the pilot had.
         Assert.Equal((true, true), Now());
         // Which controls have no proven name: the page words them from this. All are proven.
-        Assert.Empty(setup.View().Pegasus.Asks);
+        Assert.Empty(setup.View().Tracker.Asks);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class SetupTests : IDisposable
     {
         var setup = Plans.Setup with { Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["gsx"] = false } };
         Assert.Equal([ProgramId.SimBrief, ProgramId.Msfs2024], Tools.Flow(Tools.SimBriefOffline, setup));
-        Assert.Equal([ProgramId.Msfs2024], Tools.Flow(Tools.JustFly, setup with { SimBrief = null }));
+        Assert.Equal([ProgramId.Msfs2024], Tools.Flow(Tools.JustFly, setup with { Planner = null }));
     }
 
     [Fact]
@@ -253,8 +253,8 @@ public sealed class VatsimSetupTests : IDisposable
     {
         var plugins = BuiltIns();
         var store = new JsonSettingsStore(_folder.Path, _ => { }, (name, value) => plugins.Fits(name, value));
-        Assert.True(store.Save(Plans.Setup with { Vatsim = new(saved) }));
-        Assert.Equal(read, store.Load()?.Vatsim?.Value == saved);
+        Assert.True(store.Save(Plans.Setup with { Member = new(saved) }));
+        Assert.Equal(read, store.Load()?.Member?.Value == saved);
     }
 
     [Fact]
@@ -267,10 +267,10 @@ public sealed class VatsimSetupTests : IDisposable
         foreach (var key in old.Select(p => p.Key).Where(k => k.Contains("atsim", StringComparison.OrdinalIgnoreCase)).ToList()) old.Remove(key);
         File.WriteAllText(path, old.ToJsonString());
         var read = store.Load()!;
-        Assert.Equal((true, (MemberId?)null, false), (read.Stored, read.Vatsim, read.VatsimSkipped));
+        Assert.Equal((true, (MemberId?)null, false), (read.Stored, read.Member, read.MemberSkipped));
 
-        Assert.True(store.Save(read with { Vatsim = MemberId.Parse("9000001") }));
-        Assert.Equal("9000001", store.Load()!.Vatsim!.Value);
+        Assert.True(store.Save(read with { Member = MemberId.Parse("9000001") }));
+        Assert.Equal("9000001", store.Load()!.Member!.Value);
     }
 
     private sealed class Found : IProgramDetector
@@ -293,10 +293,10 @@ public sealed class VatsimSetupTests : IDisposable
         var shown = setup.View().Version;
         Assert.Equal(WayPoint.App.SetupResult.BadMemberId, await setup.VatsimAsync("a b", shown));
         Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.SkipVatsimAsync(shown));
-        Assert.Equal("skipped", setup.View().Vatsim);
+        Assert.Equal("skipped", setup.View().Network);
         Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.VatsimAsync("9000001", shown));
         Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.VatsimAsync(" 9000001 ", setup.View().Version));
-        Assert.Equal(("saved", "9000001", false), (setup.View().Vatsim, setup.View().VatsimId, setup.Settings.VatsimSkipped));
+        Assert.Equal(("saved", "9000001", false), (setup.View().Network, setup.View().Member, setup.Settings.MemberSkipped));
     }
 
     [Fact]
@@ -437,7 +437,7 @@ public sealed class ClosingSetupTests : IDisposable
         Assert.True(setup.Settings.StartTools);
         Assert.True(setup.Settings.CloseTools);
         Assert.Equal(["activeSky"], setup.Settings.KeepOpen!);
-        Assert.Equal(Plans.Setup.SimBrief, setup.Settings.SimBrief);
+        Assert.Equal(Plans.Setup.Planner, setup.Settings.Planner);
         await Task.CompletedTask;
     }
 

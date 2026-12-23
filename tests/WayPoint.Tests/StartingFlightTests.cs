@@ -15,7 +15,7 @@ public sealed class StartingFlightTests : IDisposable
     private FlightSession _session = null!;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = MemberId.Parse("9000001"),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
     };
     private int _t;
 
@@ -134,11 +134,11 @@ public sealed class StartingFlightTests : IDisposable
         Step();
         Assert.Equal(("current", "waiting", "waiting", "waiting"), (Ask("startRest"), Ask("startActiveSky"), Ask("startMsfs"), Ask("makePlan")));
         Assert.Equal("startRest", Flight.Asks[0].Id);
-        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.StartActiveSky, At(_t)));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.StartWeather, At(_t)));
         Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.StartMsfs, At(_t)));
         Assert.Equal(("skipped", "done", "current"), (Ask("startActiveSky"), Ask("startMsfs"), Ask("makePlan")));
         Assert.Equal(CommandResult.AskClosed, _session.DoneAsk(id, AskId.StartMsfs, At(_t)));
-        Assert.Equal(CommandResult.NoAsk, _session.SkipAsk(id, AskId.StartVpilot, At(_t)));
+        Assert.Equal(CommandResult.NoAsk, _session.SkipAsk(id, AskId.StartClient, At(_t)));
         Restart();
         Step();
         Assert.Equal(("skipped", "done"), (Ask("startActiveSky"), Ask("startMsfs")));

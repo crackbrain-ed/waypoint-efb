@@ -478,7 +478,7 @@ public sealed class PlanRaceTests : IDisposable
     {
         var source = new Gated();
         var reader = new PlanReader(source);
-        var held = Plans.Setup with { MakePlan = handOver is not null, SimBriefInBrowser = !simBriefWindow };
+        var held = Plans.Setup with { MakePlan = handOver is not null, PlanInBrowser = !simBriefWindow };
         if (booking is not null) held = held with { Airline = AirlineSite.Parse("airline.example"), BookForMe = true };
         var settings = new Memory { Held = held };
         var setup = new SetupService(settings, reader, new FixedProgramDetector(Support.Programs));
@@ -728,7 +728,7 @@ public sealed class PlanRaceTests : IDisposable
         Assert.Equal(written, File.ReadAllText(file));
         setup.Reload();
         Assert.True(setup.Settings.Stored);
-        Assert.Equal("example-pilot", setup.Settings.SimBrief!.Value);
+        Assert.Equal("example-pilot", setup.Settings.Planner!.Value);
     }
 
     [Fact]

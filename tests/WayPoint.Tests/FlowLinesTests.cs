@@ -15,7 +15,7 @@ public sealed class FlowLinesTests
     private static SetupSettings On => SetupSettings.Empty with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
-        SimBrief = PlannerId.Parse("example-pilot"), Vatsim = MemberId.Parse("9000001"),
+        Planner = PlannerId.Parse("example-pilot"), Member = MemberId.Parse("9000001"),
         Airline = AirlineSite.Parse("airline.example"),
     };
 
@@ -69,14 +69,14 @@ public sealed class FlowLinesTests
     [Fact]
     public void Switched_off_says_who_does_it_and_the_report_waits_for_Pegasus()
     {
-        var lines = Lines(Tools.VamsysOffline, On with { BookForMe = false, StartTools = false, HandlePegasus = false });
+        var lines = Lines(Tools.VamsysOffline, On with { BookForMe = false, StartTools = false, HandleTracker = false });
         Assert.Equal("You book in vAMSYS, in wayPoint's window", lines[0].Does);
         Assert.Equal("You start it", lines.Single(l => l.Id == "msfs2024").Does);
         Assert.Equal("You handle it", lines.Single(l => l.Id == "pegasus").Does);
         var report = lines.Single(l => l.Id == "report");
         Assert.Equal(("You press Submit", false, false), (report.Does, report.Control!.On, report.Control.Enabled));
         Assert.Equal("You press Generate in wayPoint's window", Lines(Tools.SimBriefOffline, On with { MakePlan = false })[0].Does);
-        Assert.Equal("You generate it in SimBrief, in your browser", Lines(Tools.SimBriefOffline, On with { SimBriefInBrowser = true })[0].Does);
+        Assert.Equal("You generate it in SimBrief, in your browser", Lines(Tools.SimBriefOffline, On with { PlanInBrowser = true })[0].Does);
     }
 
     /// <summary>Of an airline that keeps no switch and no plans, a planner that takes no flight and a network that takes no plan, each line says what the pilot does.</summary>

@@ -62,7 +62,7 @@ public sealed partial class SessionWorker
 
     private BookingSite? AirlineToRead() => SiteOf(PilotsAirline) is { } airline ? BookingSite.For(airline, PilotsAirline) : null;
 
-    /// <summary>Reading is refused with the switch off, while a flight or the vAMSYS window is open, and while wayPoint jumpseats.</summary>
+    /// <summary>Reading is refused with the switch off, while a flight or the airline's window is open, and while wayPoint jumpseats.</summary>
     private ListsResult MayRead(FlightSession session, out BookingSite site)
     {
         site = null!;
@@ -115,7 +115,7 @@ public sealed partial class SessionWorker
     });
 
     /// <summary>
-    /// Switches vAMSYS to another of the pilot's airlines, as Account or Fly listed it. Refused as any reading is, while a switch
+    /// Switches the site to another of the pilot's airlines, as Account or Fly listed it. Refused as any reading is, while a switch
     /// runs or the pilot looks at the window of a reading, and when the airline is not held as it was shown. The window itself
     /// refuses with a booking open.
     /// </summary>
@@ -129,7 +129,7 @@ public sealed partial class SessionWorker
         if (lists.Shown) return ListsResult.WindowOpen;
         if (!lists.Holds(id, name)) return ListsResult.AirlinesChanged;
         var host = site.Start.Host;
-        // The window frees vAMSYS's one window; what is said of a jumpseat goes only once a press was made.
+        // The window frees the site's one window; what is said of a jumpseat goes only once a press was made.
         lists.Switch(site, id, TakeAirlineWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)), () => MaySwitchAsync(host),
             () => ReadsAirline);
         return result;
@@ -213,13 +213,13 @@ public sealed partial class SessionWorker
             lists.Stop();
         }
         if (!lists.Busy) return events.Read(site, again) is { } held ? (ListsResult.TooEarly, held) : (ListsResult.Ok, null);
-        // After the flights, in the one window vAMSYS has; what they wait for is what the view says.
+        // After the flights, in the one window the site has; what they wait for is what the view says.
         if (again || !events.Fresh) (_eventsDue, _eventsAgain) = (true, _eventsAgain || again);
         return (ListsResult.Ok, null);
     });
 
     /// <summary>
-    /// The airline's events are also read once after each reading of its flights, while nothing else works on vAMSYS. A
+    /// The airline's events are also read once after each reading of its flights, while nothing else works on the site. A
     /// sign-in is never asked for here.
     /// </summary>
     private void ReadEvents(FlightSession session)
@@ -317,7 +317,7 @@ internal static class CommandAnswers
         CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
         CommandResult.ReportOpen => Failure(409, "report-open", $"The {tracker ?? "flight"} report was not seen as sent. Nothing was changed."),
         CommandResult.ReportYours => Failure(409, "report-yours", $"wayPoint can't press it now. Send it in {tracker ?? "your tracker"}."),
-        CommandResult.TrackerOver => Failure(409, "pegasus-over", $"That countdown is over. Look in {tracker ?? "your tracker"}."),
+        CommandResult.TrackerOver => Failure(409, WayPoint.Plugins.ProgramNames.CountdownOver, $"That countdown is over. Look in {tracker ?? "your tracker"}."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
         CommandResult.NotOnline => new Named(409, "not-online", on => $"{on.Network} doesn't show you online now."),
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),

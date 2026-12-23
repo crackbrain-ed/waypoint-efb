@@ -4,6 +4,8 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
+using WayPoint.Core;
+using WayPoint.Plugins;
 
 namespace WayPoint.App;
 
@@ -22,9 +24,9 @@ public sealed record StartingSetup(bool On, IReadOnlyList<StartingTick> Tools);
 
 public sealed record StartingTick(string Id, bool Start);
 
-/// <summary>The setting "wayPoint handles Pegasus" and its second switch.</summary>
+/// <summary>The setting by which wayPoint handles the tracker, and its second switch.</summary>
 /// <param name="Asks">The steps whose control has no proven name, which stay asks.</param>
-public sealed record PegasusSetup(bool On, bool Submit, IReadOnlyList<string> Asks);
+public sealed record TrackerSetup(bool On, bool Submit, IReadOnlyList<string> Asks);
 
 /// <param name="On">"Connect for me".</param>
 /// <param name="State">ready, nextStart, waits, leftOut, notFound, foreign or failed: where the plugin stands.</param>
@@ -42,25 +44,25 @@ public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, 
 
 /// <summary>The three Windows toast switches.</summary>
 public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true,
-    bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, bool OffVatsim = true, bool Away = true);
+    bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool OffNetwork = true, bool Away = true);
 
 /// <summary>Which of its lines wayPoint sends to Windows too; one that is left out stays as it is.</summary>
 internal sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null,
-    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, bool? OffVatsim = null, bool? Away = null)
+    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool? OffNetwork = null, bool? Away = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffVatsim ?? Away) is null;
+    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffNetwork ?? Away) is null;
 
     public Task<SetupResult> SaveAsync(SetupService setup) =>
-        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffVatsim, Away);
+        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffNetwork, Away);
 }
 
 /// <summary>The account of the real flight's source as the settings page shows it. The key itself never leaves the PC.</summary>
 /// <param name="Left">The ceiling less what wayPoint's own ledger counts this month; null while that is not read.</param>
-/// <param name="Fr24Last30Days">The source's own count from the last usage read; null reads "can't tell".</param>
+/// <param name="SourceLast30Days">The source's own count from the last usage read; null reads "can't tell".</param>
 /// <param name="Source">The key of the source that is asked now.</param>
 public sealed record RealAccountView(
-    bool HasKey, string? Last4, int Ceiling, int? MonthUsed, int? Left, int? Fr24Last30Days, DateTimeOffset? UsageReadAt, string Source);
+    bool HasKey, string? Last4, int Ceiling, int? MonthUsed, int? Left, [property: System.Text.Json.Serialization.JsonPropertyName(ProgramNames.SourceLast30Days)] int? SourceLast30Days, DateTimeOffset? UsageReadAt, string Source);
 
 /// <summary>What the first run and Connections are sent: the only answer that carries the identifier.</summary>
 public sealed record SetupView : WayPoint.Core.Session.SetupBrief
@@ -75,17 +77,20 @@ public sealed record SetupView : WayPoint.Core.Session.SetupBrief
     public string? Identifier { get; init; }
     public PlanProof? Proof { get; init; }
     public string? ProofProblem { get; init; }
-    public string? VatsimId { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName(ProgramNames.MemberId)]
+    public string? Member { get; init; }
     /// <summary>The saved airline address: carried by this answer only.</summary>
     public string? AirlineSite { get; init; }
     public required ClosingSetup Closing { get; init; }
     public required StartingSetup Starting { get; init; }
-    public required PegasusSetup Pegasus { get; init; }
-    public required ClientSetup VPilot { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName(OldNames.Tracker)]
+    public required TrackerSetup Tracker { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName(OldNames.Client)]
+    public required ClientSetup Client { get; init; }
     public required WindowSetup Window { get; init; }
     public required WallpaperSetup Wallpaper { get; init; }
     public required NotificationSetup Notifications { get; init; }
-    /// <summary>The Flightradar24 account: the key's last four, the ceiling and what is left. Null where nothing reports it.</summary>
+    /// <summary>The account of the source of real flights that has a key: the key's last four, the ceiling and what is left. Null where nothing reports it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RealAccountView? RealWorld { get; init; }
     /// <summary>What happens in each scenario's flow, in order.</summary>
@@ -99,8 +104,8 @@ public sealed record SetupView : WayPoint.Core.Session.SetupBrief
 }
 
 /// <summary>
-/// Settings writes and the proof read. They run beside the session, never on its channel, so a slow SimBrief
-/// answer never stalls the recording.
+/// Settings writes and the proof read. They run beside the session, never on its channel, so a slow answer of the planner
+/// never stalls the recording.
 /// </summary>
 public sealed class SetupService
 {
@@ -259,27 +264,27 @@ public sealed class SetupService
         var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Programs.Scenarios.Plain ?? "";
         var brief = new WayPoint.Core.Session.SetupBrief(
             s.Stored, s.Scenarios, featured, s.LastScenario is null ? null : s.LastScenarioAt,
-            s.SimBrief is not null ? "saved" : s.SimBriefSkipped ? "skipped" : "none",
+            s.Planner is not null ? "saved" : s.PlannerSkipped ? "skipped" : "none",
             _detected.Select(d => new WayPoint.Core.Session.SetupTool(d.Id, d.Found, s.Tools.GetValueOrDefault(d.Id))).ToList())
         {
-            Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
+            Network = s.Member is not null ? "saved" : s.MemberSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
-            MakePlan = s.MakePlan, SimBriefInBrowser = s.SimBriefInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
+            MakePlan = s.MakePlan, PlanInBrowser = s.PlanInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
         };
         return new SetupView(brief)
         {
             Detected = _detected.Select(d => new SetupDetected(d.Id, d.Found, d.Via)).ToList(),
             Flows = Flows(),
             SuggestedOrder = Programs.Order.IsSuggested(Settings),
-            Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.SimBrief?.Value, VatsimId = s.Vatsim?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
-            VPilot = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
+            Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.Planner?.Value, Member = s.Member?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
+            Client = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
             Window = new(s.KeepOnTop, s.KeepAwake),
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
             RealWorld = RealWorld?.Invoke(),
             Closing = new(s.CloseTools, Tickable(s, Programs.Closable).Select(t => new ClosingTick(t, Closes(s, t))).ToList()),
             Starting = new(s.StartTools, Tickable(s, Programs.Startable).Select(t => new StartingTick(t, Starts(s, t))).ToList()),
-            Pegasus = new(s.HandlePegasus, s.SubmitsReport, ByHand(Pilots.Tracker)),
+            Tracker = new(s.HandleTracker, s.SubmitsReport, ByHand(Pilots.Tracker)),
         };
     }
 
@@ -294,7 +299,7 @@ public sealed class SetupService
     private static NotificationSetup NotificationsOf(SetupSettings s)
     {
         var n = s.Notifications ?? new();
-        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffVatsim, n.Away);
+        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away);
     }
 
     /// <summary>Looks at the PC again, for the pages that list what was found.</summary>
@@ -478,7 +483,7 @@ public sealed class SetupService
     }
 
     /// <summary>The most credits a month that wayPoint spends on real flights.</summary>
-    public int CreditCeiling => Settings.Fr24Ceiling;
+    public int CreditCeiling => Settings.CreditCeiling;
 
     /// <summary>A null switch stays as it is.</summary>
     public Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown) =>
@@ -533,7 +538,7 @@ public sealed class SetupService
 
     /// <summary>A null switch stays as it is.</summary>
     public Task<SetupResult> NotificationsAsync(bool? needsYou, bool? countdown, bool? flightDone, string? shown, bool? updates = null,
-        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offVatsim = null, bool? away = null) =>
+        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offNetwork = null, bool? away = null) =>
         FromPage(shown, s =>
         {
             var n = s.Notifications ?? new();
@@ -543,7 +548,7 @@ public sealed class SetupService
                 {
                     NeedsYou = needsYou ?? n.NeedsYou, Countdown = countdown ?? n.Countdown, FlightDone = flightDone ?? n.FlightDone, Updates = updates ?? n.Updates,
                     AtcAhead = atcAhead ?? n.AtcAhead, AtcOnline = atcOnline ?? n.AtcOnline, AtcMessages = atcMessages ?? n.AtcMessages,
-                    OffVatsim = offVatsim ?? n.OffVatsim, Away = away ?? n.Away,
+                    OffNetwork = offNetwork ?? n.OffNetwork, Away = away ?? n.Away,
                 },
             };
         });

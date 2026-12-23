@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace WayPoint.App;
 
 /// <summary>
-/// Invented vAMSYS pages for the fake source, on a listener of their own on 127.0.0.1. They are not routes of wayPoint's
+/// The invented airline's pages for the fake source, on a listener of their own on 127.0.0.1. They are not routes of wayPoint's
 /// server, so they carry no PIN token. They start with the first use and record every element clicked.
 /// </summary>
 /// <param name="made">Told the booking's number and time when a booking is submitted.</param>
@@ -292,7 +292,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         });
         """;
 
-    /// <summary>The invented airline's events: a focus airport, an event flown on VATSIM only, and a tour on the second page.</summary>
+    /// <summary>The invented airline's events: a focus airport, an event flown on one network only, and a tour on the second page.</summary>
     private sealed record FakeEvent(string Id, string Name, string Type, int Points, string Start, string End, string[] Airports,
         string[] Connected, string Networks, string Description);
 
@@ -301,7 +301,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         new("41", "Focus on Example Harbour", "Focus Airport", 100, "1st January 26 00:00", "1st February 26 00:00",
             ["Example Harbour Airport | XEXB / XHB"], ["Example Field | XEXA / XEA", "Example Coast Airport | XEXD / XED"], "", "Fly to and from the harbour."),
         new("42", "Invented Horizons", "Event", 2500, "10th January 26 09:00", "10th January 26 15:00",
-            ["Example Coast Airport | XEXD / XED"], [], "VATSIM", "An invented evening at the coast."),
+            ["Example Coast Airport | XEXD / XED"], [], WayPoint.Plugins.ProgramNames.ExampleNetwork, "An invented evening at the coast."),
         new("43", "Example Coast Tour", "Tour", 500, "5th January 26 00:00", "31st January 26 23:59",
             [], [], "", "Legs: Harbour – XEXC, Coast – XEXD."),
     ];
@@ -451,7 +451,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             ("{callsign}", mode == "callsign" ? "XAMPLE9" : "XAMPLE1"),
             ("{action}", context.Request.Path.Value!),
             ("{timeLabel}", mode == "no-zone" ? "Departure time" : "Departure time (UTC)"),
-            ("{networks}", string.Concat((mode == "no-network" ? new[] { "Offline", "Other" } : ["Offline", "VATSIM", "Other"]).Select(n => $"<div role=\"option\">{n}</div>"))),
+            ("{networks}", string.Concat((mode == "no-network" ? new[] { "Offline", "Other" } : ["Offline", WayPoint.Plugins.ProgramNames.ExampleNetwork, "Other"]).Select(n => $"<div role=\"option\">{n}</div>"))),
             ("{ready}", mode == "not-ready" ? "Checking the flight" : "Ready to dispatch"),
             ("{button}", mode == "no-button" ? "Book" : "Create Booking"));
     }

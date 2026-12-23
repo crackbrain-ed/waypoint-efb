@@ -8,7 +8,7 @@ namespace WayPoint.App;
 
 /// <summary>
 /// Wires the jumpseat to the session's channel. A press is written down before it is made, and stands until a reading of the
-/// flights begun after it says where vAMSYS has the pilot: until then there is no second one.
+/// flights begun after it says where the airline has the pilot: until then there is no second one.
 /// </summary>
 public sealed partial class SessionWorker
 {
@@ -48,7 +48,7 @@ public sealed partial class SessionWorker
     /// <summary>One window per site: the one left open for the pilot goes. One at work stays.</summary>
     private void LeaveJumpseat() => _plans?.Jumpseat?.Leave();
 
-    /// <summary>The pilot opens vAMSYS at another airline: its readings say nothing of a jumpseat at the last one.</summary>
+    /// <summary>The pilot opens the site at another airline: its readings say nothing of a jumpseat at the last one.</summary>
     private void LeaveAirline(FlightSession session)
     {
         if (_pressed is null) return;
@@ -87,7 +87,7 @@ public sealed partial class SessionWorker
         }
     }
 
-    /// <param name="notThrough">The pilot looked at vAMSYS, which says no airport: the last one did nothing.</param>
+    /// <param name="notThrough">The pilot looked at the site, which says no airport: the last one did nothing.</param>
     public Task<ListsResult> JumpseatAsync(string icao, bool notThrough) => Command((s, _) =>
     {
         // The pilot's own answer opens no page, so the window they looked in may still be there.

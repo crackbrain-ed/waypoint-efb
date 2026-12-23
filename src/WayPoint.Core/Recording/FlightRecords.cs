@@ -8,11 +8,10 @@ namespace WayPoint.Core.Recording;
 
 public enum FlightStatus { Open, Interrupted, Completed, Incomplete }
 public enum InterruptionCause { SimClosed, FlightReplaced, CoreRestart }
-public enum EventKind { PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep, PegasusPressed }
-/// <summary>Kinds whose saved name says more than the core does.</summary>
-public static class SavedAs
+public enum EventKind
 {
-    public const EventKind TrackerPressed = EventKind.PegasusPressed;
+    PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep,
+    [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.TrackerPressed)] TrackerPressed,
 }
 
 public enum RecorderState { Idle, Recording, Waiting, Failed }
@@ -49,7 +48,7 @@ public sealed record SavedState
     /// </summary>
     public List<FlownMark> Flown { get; set; } = [];
 
-    /// <summary>What is passed on to SimBrief. Null in older files: it then reads as the typed airports alone.</summary>
+    /// <summary>What is passed on to the planner. Null in older files: it then reads as the typed airports alone.</summary>
     public Session.FlightValues? Values { get; set; }
 
     /// <summary>The flight's plugins by role, as its start has them: written and read with the flight. Null in older files and for a scenario whose id says them.</summary>
@@ -62,7 +61,7 @@ public sealed record SavedState
     /// <summary>Where the logbook last saw the pilot arrive, read at Start of an airline flight. Null when not known.</summary>
     public string? LastArrival { get; set; }
 
-    /// <summary>The last time the pilot stepped away from VATSIM. Null in older files and for a flight without one.</summary>
+    /// <summary>The last time the pilot stepped away from the network. Null in older files and for a flight without one.</summary>
     public NetworkClient.AwayRecord? Away { get; set; }
 
     /// <summary>wayPoint's press of Create Booking, and the booking seen. Null in older files and for a flight without either.</summary>
@@ -77,11 +76,11 @@ public sealed record SavedState
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
-    /// <summary>The filing this flight may make by itself, and its one press. Null in older files and off VATSIM.</summary>
+    /// <summary>The filing this flight may make by itself, and its one press. Null in older files and off the network.</summary>
     public FilingRecord? Filing { get; set; }
 
     /// <summary>The connect and disconnect wayPoint used up. Null in older files and while neither was.</summary>
-    [System.Text.Json.Serialization.JsonPropertyName("vPilot")]
+    [System.Text.Json.Serialization.JsonPropertyName(OldNames.Client)]
     public ClientRecord? Client { get; set; }
 
     /// <summary>The programs whose tick the pilot took away during this flight: their steps are the pilot's until it is over. Not in the file while there are none.</summary>
@@ -176,7 +175,7 @@ public sealed record NetworkRows(IReadOnlyList<ExternalRecord> External, IReadOn
 /// <summary>What is remembered of a cancelled flight, so its plan is never taken for another one.</summary>
 public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Airline, IReadOnlyList<string> RequestIds);
 
-/// <summary>The plan picked up for a flight, with SimBrief's document as it was read.</summary>
+/// <summary>The plan picked up for a flight, with the planner's document as it was read.</summary>
 public sealed record PlanRecord(string RequestId, string? StaticId, DateTimeOffset MadeAt, DateTimeOffset PickedAt, string RawJson);
 
 public sealed record StoredFlight
@@ -262,7 +261,7 @@ public sealed record BriefingRecord
 public sealed record StormSpell(DateTimeOffset From, DateTimeOffset To);
 /// <param name="Near">The waypoint of the plan nearest to it.</param>
 public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffset To);
-/// <param name="Source">atis or activeSky.</param>
+/// <param name="Source">atis, or the id of the plugin with the sim's weather.</param>
 /// <param name="Rain">light, moderate, heavy, or null for none.</param>
 public sealed record LastReport(string Source, DateTimeOffset At, string? Rain, bool Storms, double? GustKt);
 

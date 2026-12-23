@@ -104,7 +104,7 @@ public sealed partial class PlanSessionTests : IDisposable
     public void Start_offline_needs_To_and_an_identifier_and_a_refusal_changes_nothing()
     {
         Assert.Equal(CommandResult.BadCode, _session.Start(Offline with { To = "" }, At(0)));
-        _setup = _setup with { SimBrief = null };
+        _setup = _setup with { Planner = null };
         Assert.Equal(CommandResult.SetupNeeded, _session.Start(Offline, At(0)));
         Assert.Null(At_(0).Flight);
         Assert.Null(_session.TakeWantedRead());
@@ -116,7 +116,7 @@ public sealed partial class PlanSessionTests : IDisposable
     public void Alerts_are_gone_with_the_flight_and_after_a_restart()
     {
         OnTheProgramsFile();
-        void Raise() => _session.Alerts.Raise(new("off", WayPoint.Core.Notifications.ToastKind.OffVatsim, "Title", "Body", At(0)));
+        void Raise() => _session.Alerts.Raise(new("off", WayPoint.Core.Notifications.ToastKind.OffNetwork, "Title", "Body", At(0)));
         _session.Start(Offline, At(0));
         Assert.Null(Flight().Alerts);
         Raise();

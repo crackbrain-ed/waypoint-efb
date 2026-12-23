@@ -33,7 +33,7 @@ internal sealed class TableRig : IAsyncDisposable
     {
         Stored = true,
         Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["vpilot"] = true, ["gsx"] = false, ["any2gsx"] = false },
-        Vatsim = id,
+        Member = id,
     };
 
     public TableRig(TempFolder folder, ManualClock clock, SettingsFile mode, SetupSettings? content)

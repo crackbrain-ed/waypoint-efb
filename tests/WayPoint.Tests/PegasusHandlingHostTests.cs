@@ -187,7 +187,7 @@ internal sealed class HandledRun : IAsyncDisposable
         await Task.WhenAny(_turn, Window.PressBegan.Task.ContinueWith(_ => { }, TaskScheduler.Default).ContinueWith(
             async _ => { if (Window.Gate is null) await _turn; }, TaskScheduler.Default).Unwrap());
         var latest = Host.Latest;
-        Countdowns.Add((latest.Pegasus is { Step: "complete" or "submit" }, latest.Closing?.State == "countdown"));
+        Countdowns.Add((latest.Tracker is { Step: "complete" or "submit" }, latest.Closing?.State == "countdown"));
         foreach (var ask in latest.Flight?.Asks ?? [])
             if (ask.Id.EndsWith("Pegasus", StringComparison.Ordinal) && !Lines.Contains(ask.Line)) Lines.Add(ask.Line);
     }
@@ -198,7 +198,7 @@ internal sealed class HandledRun : IAsyncDisposable
     public IReadOnlyList<TrackerStep> Pressed => Script.Presses.Where(c => c is TrackerStep.Complete or TrackerStep.Submit).ToList();
 
     /// <summary>A countdown for Complete Flight or Submit shows.</summary>
-    public bool StandCountdown => Host.Latest.Pegasus is { Step: "complete" or "submit" };
+    public bool StandCountdown => Host.Latest.Tracker is { Step: "complete" or "submit" };
 
     /// <summary>Flies until the test says so, given the seconds of the replay so far.</summary>
     public Task<VamsysRunTests.Flown> FlyTo(Func<bool> stop, out Func<double> seconds)
@@ -422,10 +422,10 @@ public sealed class PegasusHandlingHostTests
         run.Host.Lock.LockAll();
         await run.Run(30);
         Assert.Empty(run.Window.Attempts);
-        Assert.Null(run.Host.Latest.Pegasus);
+        Assert.Null(run.Host.Latest.Tracker);
         Assert.Equal(WayPoint.Core.Lock.PinResult.Ok, (await run.Host.Lock.UnlockAsync("2580")).Result);
         await run.Run(2);
-        Assert.InRange(run.Host.Latest.Pegasus!.SecondsLeft, 8, 10);
+        Assert.InRange(run.Host.Latest.Tracker!.SecondsLeft, 8, 10);
     }
 
     [Fact]

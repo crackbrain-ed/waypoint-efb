@@ -13,7 +13,7 @@ public static class PcLinks
     /// <summary>The OFP and the charts of the flight whose id is given.</summary>
     public const string Ofp = "ofp", Charts = "charts";
     /// <summary>An event's page, by the event's id: the flying network's, and the airline's own.</summary>
-    public const string NetworkEvent = "vatsim-event", AirlineEvent = "airline-event";
+    public const string NetworkEvent = OldNames.NetworkEvent, AirlineEvent = "airline-event";
 
     private const string HelpStart = "help-";
 
@@ -26,8 +26,8 @@ public static class PcLinks
         ["about-releases"] = Repo + "/releases",
         ["about-licences"] = Repo + "/blob/main/THIRD-PARTY-NOTICES.md",
         ["about-page"] = "https://crackbrain-ed.github.io/waypoint-efb/",
-        ["about-vatspy"] = "https://github.com/vatsimnetwork/vatspy-data-project",
-        ["about-tracon"] = "https://github.com/vatsimnetwork/simaware-tracon-project",
+        ["about-vatspy"] = OldNames.SectorSources + "vatspy-data-project",
+        ["about-tracon"] = OldNames.SectorSources + "simaware-tracon-project",
         ["about-cc"] = "https://creativecommons.org/licenses/by-sa/4.0/",
         // The empty form: what the pilot typed stays in the page, as no text may come with a name.
         ["report-problem"] = Repo + "/issues/new?template=problem.yml",

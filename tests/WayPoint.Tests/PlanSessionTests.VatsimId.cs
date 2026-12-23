@@ -77,7 +77,7 @@ public sealed partial class PlanSessionTests
     {
         OnTheProgramsFile();
         var id = Online();
-        _setup = _setup with { Vatsim = OtherId };
+        _setup = _setup with { Member = OtherId };
         Filings(Filed with { Callsign = "XOTHER9" });
         Feed(new(OtherId.Value, "XOTHER9", "2000", "4021", Filed with { Callsign = "XOTHER9", FiledAt = null }));
         Taxi();
@@ -88,7 +88,7 @@ public sealed partial class PlanSessionTests
         Reopen();
         _session = New(new FailsOnce(_store) { FailNetwork = true });
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t + 1)));
-        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
+        _setup = _setup with { Member = MemberId.Parse(Cid) };
         _session.BindNetwork(At(_t + 2));
         // The read-back has not worked yet: nothing is deleted from the file.
         Assert.Contains(_store.LoadNetwork(id).External, r => r.Detail.Contains("XOTHER9"));

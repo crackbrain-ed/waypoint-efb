@@ -71,7 +71,7 @@ public sealed partial class PlanSessionTests
         Assert.Null(Flight(10).Atc);
     }
 
-    private FlightAlert? OffAlert => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.OffVatsim);
+    private FlightAlert? OffAlert => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.OffNetwork);
 
     private void Enroute()
     {

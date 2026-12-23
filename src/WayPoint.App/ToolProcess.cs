@@ -7,7 +7,7 @@ using Microsoft.Win32.SafeHandles;
 namespace WayPoint.App;
 
 /// <summary>
-/// The checks on a tool's process and its windows, shared by what asks tools to close and what reads Pegasus. Nothing
+/// The checks on a tool's process and its windows, shared by what asks tools to close and what reads the tracker. Nothing
 /// here changes anything.
 /// </summary>
 internal static class ToolProcess

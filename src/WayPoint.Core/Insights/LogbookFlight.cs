@@ -33,7 +33,7 @@ public sealed record LogbookFlight
     public string? Title { get; init; }
     public string? Registration { get; init; }
     public string? Callsign { get; init; }
-    /// <summary>The callsign VATSIM showed it connected with.</summary>
+    /// <summary>The callsign the network showed it connected with.</summary>
     public string? NetworkCallsign { get; init; }
     public string? Scenario { get; init; }
     public DateTimeOffset? StartAt { get; init; }

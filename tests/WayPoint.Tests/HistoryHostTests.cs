@@ -341,8 +341,8 @@ public sealed class HistoryHostTests : IDisposable
         public bool Reads, Writes;
         private static StoreException No() => new("store-unavailable", "no");
         public override IReadOnlyList<ImportedSession> LoadImported(string origin) => Reads ? throw No() : base.LoadImported(origin);
-        public override int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) =>
-            Writes ? throw No() : base.SaveImported(origin, sessions, at);
+        public override int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) =>
+            Writes ? throw No() : base.SaveImported(origin, source, sessions, at);
         public override int RemoveImported(string origin) => Writes ? throw No() : base.RemoveImported(origin);
     }
 

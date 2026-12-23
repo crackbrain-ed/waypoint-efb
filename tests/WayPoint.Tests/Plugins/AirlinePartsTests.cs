@@ -176,7 +176,7 @@ public sealed class AirlinePartsTests
     {
         var plugins = Registries.Start([() => new ExampleAir(), .. WayPoint.Plugins.BuiltIn.All], _ => { }, scenarios: Registries.With(airline));
         Assert.Equal(airline == "vamsys", FlightAirline.Of(plugins, airline).SendsPlans);
-        var setup = WayPoint.Tests.Plans.Setup with { Airline = AirlineSite.Parse("airline.example"), Vatsim = MemberId.Parse("9000001"), FileForMe = false };
+        var setup = WayPoint.Tests.Plans.Setup with { Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"), FileForMe = false };
         using var folder = new TempFolder();
         using var store = FlightStore.Open(folder.Db);
         var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), setup: () => setup, plugins: plugins);

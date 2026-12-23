@@ -289,7 +289,7 @@ public sealed class LoopbackTests : IDisposable
         Assert.Equal(CommandResult.Ok, session.Start(Plans.Start(Tools.SimBriefOffline), At(1)));
         FlightView Flight() => session.Snapshot(At(5)).Flight!;
         var id = Flight().Id;
-        session.PlanArrived(new ReadTicket(id, session.Generation, ReadReason.Start, new ReadContext(true), setup.SimBrief!), Plans.Read("matching.json", SimBriefAddress.StaticId(id)), At(41));
+        session.PlanArrived(new ReadTicket(id, session.Generation, ReadReason.Start, new ReadContext(true), setup.Planner!), Plans.Read("matching.json", SimBriefAddress.StaticId(id)), At(41));
         var other = Answer.Of(new LoadingStatus("Departure", "5"));
         session.LoaderArrived(session.Generation, other, At(42));
         Assert.Equal((PlanStatusView.OtherInLoader, false), (Flight().PlanRead!.Status!.State, session.LoaderUnread));

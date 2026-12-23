@@ -4,7 +4,7 @@ using WayPoint.Core.Plans;
 
 namespace WayPoint.Core.Session;
 
-/// <summary>What Fly lists beside the airline's flights: the routes flown before, and the SimBrief plan already made.</summary>
+/// <summary>What Fly lists beside the airline's flights: the routes flown before, and the plan already made at the planner.</summary>
 public sealed partial class FlightSession
 {
     private PlanOffer? _latestPlan;
@@ -23,7 +23,7 @@ public sealed partial class FlightSession
 
     private PlanLook? _planLook;
 
-    /// <summary>What became of the last press of "Check SimBrief for a plan": null before one. A plan read before stays, with its time, until another is.</summary>
+    /// <summary>What became of the last look for a plan at the planner that the pilot pressed for: null before one. A plan read before stays, with its time, until another is.</summary>
     public void PlanLooked(PlanLook? look, PlanSummary? plan)
     {
         if (look is null || plan is not null) _latestPlan = plan is null ? null : PlanOffer.Of(plan);

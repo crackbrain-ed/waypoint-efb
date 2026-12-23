@@ -10,7 +10,7 @@ public sealed class OpenPegasusTests
     public async Task Open_Pegasus_brings_its_window_or_starts_it()
     {
         await using var run = await HandledRun.Start();
-        var flown = await run.Fly(() => run.Host.Latest.Pegasus is not null);
+        var flown = await run.Fly(() => run.Host.Latest.Tracker is not null);
         var (status, _) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal([ProgramId.Pegasus], run.Host.Front.Asked);
@@ -34,7 +34,7 @@ public sealed class OpenPegasusTests
     public async Task Open_Pegasus_for_another_flight_is_refused_and_changes_nothing()
     {
         await using var run = await HandledRun.Start();
-        await run.Fly(() => run.Host.Latest.Pegasus is not null);
+        await run.Fly(() => run.Host.Latest.Tracker is not null);
         var (status, body) = await run.Host.Post("/api/flights/not-this-one/pegasus/open");
         Assert.Equal((HttpStatusCode.NotFound, "no-flight"), (status, body.Code()));
         Assert.Empty(run.Host.Front.Asked);

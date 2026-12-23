@@ -19,7 +19,7 @@ public sealed class MsfsLoadingTests : IDisposable
     private readonly Rig _rig = new(setup: Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
-        Vatsim = MemberId.Parse(NetFacts.Cid), HandlePegasus = true, ConnectForMe = true,
+        Member = MemberId.Parse(NetFacts.Cid), HandleTracker = true, ConnectForMe = true,
     });
 
     public void Dispose() => _rig.Dispose();
@@ -93,7 +93,7 @@ public sealed class MsfsLoadingTests : IDisposable
         for (var i = 0; i < 2; i++)
             _rig.Session.TrackerTurn(At(_rig.T + i), TimeSpan.FromSeconds(i), true, true, Looks.Empty.Told(), _rig.Session.TrackerLogNow());
 
-        Assert.Equal("refresh", _rig.Now.Pegasus?.Step);
+        Assert.Equal("refresh", _rig.Now.Tracker?.Step);
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public sealed class MsfsLoadingTests : IDisposable
                 rig.Session.ClientAnswered(given.FlightId, given.Command.Connect, VPilotAnswer.Taken);
                 _link = new VPilotState.Connected(given.Command.Callsign!, given.Command.Type);
             }
-            if (rig.Now.Pegasus is { SecondsLeft: 10 } counting) Counted.Add(counting.Step);
+            if (rig.Now.Tracker is { SecondsLeft: 10 } counting) Counted.Add(counting.Step);
         }
     }
 
@@ -214,7 +214,7 @@ public sealed class MsfsLoadingTests : IDisposable
         var programs = new Programs(_rig);
         _rig.Connect();
         for (var i = 0; i < 4; i++) { _rig.Parked(1); programs.Turn(); }
-        Assert.Equal("continue", _rig.Now.Pegasus!.Step);
+        Assert.Equal("continue", _rig.Now.Tracker!.Step);
         return programs;
     }
 
@@ -222,7 +222,7 @@ public sealed class MsfsLoadingTests : IDisposable
     public void The_pilots_own_stop_stays_through_a_load()
     {
         var programs = CountingContinue();
-        Assert.Equal(CommandResult.Ok, _rig.Session.LeaveTracker(_rig.Id, _rig.Now.Pegasus!.Round));
+        Assert.Equal(CommandResult.Ok, _rig.Session.LeaveTracker(_rig.Id, _rig.Now.Tracker!.Round));
         _rig.Load();
         for (var i = 0; i < 40; i++) { _rig.Parked(1); programs.Turn(); }
         Assert.Empty(programs.Presses);

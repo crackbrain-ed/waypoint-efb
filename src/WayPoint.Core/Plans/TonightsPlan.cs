@@ -38,7 +38,7 @@ public static class TonightsPlan
         && id.StartsWith(tag, StringComparison.Ordinal) && id.AsSpan(tag.Length).IndexOfAnyExceptInRange('0', '9') < 0;
 
     /// <param name="start">With the flight's plugins, which say whether it is an airline's.</param>
-    /// <param name="accepted">The request id of an older plan the pilot chose with "Use this plan". On a SimBrief flight it
+    /// <param name="accepted">The request id of an older plan the pilot chose with "Use this plan". On a flight without an airline it
     /// counts even when it was a cancelled flight's: choosing it again says so.</param>
     /// <param name="tag">On an airline flight: what the tag of its plans begins with. Null when they are not known by one, because the pilot
     /// makes them, they are matched by their values, or the planner keeps no tag.</param>

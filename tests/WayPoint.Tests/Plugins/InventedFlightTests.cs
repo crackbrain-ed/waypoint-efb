@@ -31,7 +31,7 @@ public sealed class InventedFlightTests
         var net = new ExampleNet().Manifest;
         var settings = (PinnedRun.Everything with { Scenarios = [.. ways.Ids] }).Of(net).With(net.Settings[0], Member)!;
         // Every switch of the program's own is on, and none of them is for this flight.
-        settings = settings with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true };
+        settings = settings with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true };
         await using var run = flown = await PinnedRun.Start(settings, guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => new ExampleNet()], ways, Answers));
         foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         List<string> asks = [];

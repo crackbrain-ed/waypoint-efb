@@ -23,7 +23,7 @@ public static class ReportFacts
     private static readonly string[] Signs =
         ["failed", "can't", "could not", "couldn't", "didn't", "refused", "unreadable", "stopped", "error", "Crashed", "Exception"];
 
-    private static readonly string[] Asks = [.. Enum.GetNames<AskId>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+    private static readonly string[] Asks = [.. Enum.GetValues<AskId>().Select(AskIds.Shown)];
     private static readonly string[] Windows = ["working", "waiting", "stopped", "booked", "limited"];
     private static readonly string[] ToolStates =
         ["running", "notRunning", "cantTell", "starting", "waiting", "wasRunning", "didntStart", "withSim", "planRead", "noPlan"];
@@ -62,14 +62,14 @@ public static class ReportFacts
         Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, [.. s.Select(x => (x.Key, x.Value))]) : null);
         Add("recording", "Recording", Word(snapshot.Recorder.State));
         Add("seenFrom", "Seen from", fromPc ? "PC" : "phone or tablet");
-        Add("pegasusLook", "Pegasus page", PegasusShape(entries));
+        Add(OldNames.TrackerLook, $"{programs.Find(programs.Scenarios.Pilots.Tracker ?? "")?.Name ?? "Tracker"} page", TrackerShape(entries));
         var log = entries.Reverse().Where(e => e.Lines.Any(l => Signs.Any(l.Contains))).Select(e => Entry(e, words)).OfType<string>().Take(MaxEntries).Reverse().ToList();
         for (var i = 0; i < log.Count; i++) Add($"log{i + 1}", "Log", log[i]);
         return facts;
     }
 
     /// <summary>The last shape of the tracker's window that the log holds, only as wayPoint wrote it: states and counts.</summary>
-    private static string? PegasusShape(IReadOnlyList<LogEntry> entries)
+    private static string? TrackerShape(IReadOnlyList<LogEntry> entries)
     {
         foreach (var entry in entries.Reverse())
             foreach (var line in entry.Lines.Reverse())

@@ -89,7 +89,7 @@ public sealed class InsightsHostTests : IDisposable
         using (var store = QuickStore.Open(_folder.Db))
         {
             DebriefSessionTests.Store(store, "incomplete", 0, source: "replay", status: FlightStatus.Incomplete);
-            store.SaveImported("replay", [new("s1", "XMP12", At(90000), At(93600), "XEXA", "XEXB")], At(99999));
+            store.SaveImported("replay", "VATSIM", [new("s1", "XMP12", At(90000), At(93600), "XEXA", "XEXB")], At(99999));
         }
         await using var host = await Start(1);
         var view = await View(host);

@@ -18,13 +18,13 @@ public sealed class RolesTests
     [Fact]
     public void A_program_has_the_ask_of_what_it_is_on_a_flight_and_one_that_is_none_of_it_has_no_ask_of_its_own()
     {
-        Assert.Equal([("activeSky", AskId.StartActiveSky), ("msfs2024", AskId.StartMsfs), ("vpilot", AskId.StartVpilot), ("pegasus", AskId.StartPegasusApp)],
+        Assert.Equal([("activeSky", AskId.StartWeather), ("msfs2024", AskId.StartMsfs), ("vpilot", AskId.StartClient), ("pegasus", AskId.StartTracker)],
             Programs.Startable.Select(t => (t, AskIds.Start(Programs.Find(t))!.Value)));
         var other = new KnownProgram("other", "Other", "OtherExample");
-        Assert.Equal(AskId.StartVpilot, AskIds.Start(other with { IsClient = true }));
+        Assert.Equal(AskId.StartClient, AskIds.Start(other with { IsClient = true }));
         Assert.Null(AskIds.Start(other));
         Assert.Null(AskIds.Start(null));
-        Assert.Equal([AskId.StartActiveSky, AskId.StartMsfs, AskId.StartVpilot, AskId.StartPegasusApp], Enum.GetValues<AskId>().Where(AskIds.Starts));
+        Assert.Equal([AskId.StartWeather, AskId.StartMsfs, AskId.StartClient, AskId.StartTracker], Enum.GetValues<AskId>().Where(AskIds.Starts));
     }
 
     /// <summary>K24.2: the five ids of 1.0.12, as they stand in its flights, mean what they meant: with the plugins the program had then.</summary>

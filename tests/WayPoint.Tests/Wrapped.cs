@@ -31,7 +31,7 @@ internal class Wrapped(IFlightStore inner) : IFlightStore
     public virtual IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
     public virtual void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
     public virtual IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-    public virtual int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+    public virtual int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
     public virtual int RemoveImported(string origin) => inner.RemoveImported(origin);
     public virtual void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
     public virtual WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);

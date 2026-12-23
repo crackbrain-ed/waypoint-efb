@@ -20,7 +20,7 @@ public sealed class ImportedStoreTests : IDisposable
     public void Sessions_are_read_back_oldest_first_with_their_source_and_time()
     {
         using var store = Open();
-        Assert.Equal(2, store.SaveImported("real", [Session("b", 100, "XEXA", "XEXB"), Session("a") with { Callsign = null }], At(500)));
+        Assert.Equal(2, store.SaveImported("real", "VATSIM", [Session("b", 100, "XEXA", "XEXB"), Session("a") with { Callsign = null }], At(500)));
 
         Assert.Equal(
         [
@@ -33,9 +33,9 @@ public sealed class ImportedStoreTests : IDisposable
     public void Only_what_is_new_is_added_and_a_missing_route_is_filled()
     {
         using var store = Open();
-        store.SaveImported("real", [Session("a"), Session("b", 100, "XEXA", "XEXB")], At(500));
+        store.SaveImported("real", "VATSIM", [Session("a"), Session("b", 100, "XEXA", "XEXB")], At(500));
 
-        var added = store.SaveImported("real", [Session("a", 7, "XEXC", "XEXA"), Session("b", 100, "XEXC", "XEXC"), Session("c", 200)], At(900));
+        var added = store.SaveImported("real", "VATSIM", [Session("a", 7, "XEXC", "XEXA"), Session("b", 100, "XEXC", "XEXC"), Session("c", 200)], At(900));
 
         Assert.Equal(1, added);
         var held = store.LoadImported("real");
@@ -48,8 +48,8 @@ public sealed class ImportedStoreTests : IDisposable
     public void Origins_are_apart()
     {
         using var store = Open();
-        store.SaveImported("real", [Session("a")], At(0));
-        Assert.Equal(1, store.SaveImported("replay", [Session("a")], At(0)));
+        store.SaveImported("real", "VATSIM", [Session("a")], At(0));
+        Assert.Equal(1, store.SaveImported("replay", "VATSIM", [Session("a")], At(0)));
 
         Assert.Equal(1, store.RemoveImported("replay"));
 
@@ -63,7 +63,7 @@ public sealed class ImportedStoreTests : IDisposable
     {
         using var store = Open();
 
-        Assert.Throws<StoreException>(() => store.SaveImported("real", [Session("a"), Session(null!)], At(0)));
+        Assert.Throws<StoreException>(() => store.SaveImported("real", "VATSIM", [Session("a"), Session(null!)], At(0)));
 
         Assert.Empty(store.LoadImported("real"));
     }
@@ -97,7 +97,7 @@ public sealed class ImportedStoreTests : IDisposable
         store.SaveCoaching("goal", [new("goal", "pushback", At(0), null, null, null)]);
         var before = Dump();
 
-        store.SaveImported("replay", [Session("a")], At(0));
+        store.SaveImported("replay", "VATSIM", [Session("a")], At(0));
         store.RemoveImported("replay");
 
         var after = Dump();

@@ -353,13 +353,13 @@ public sealed partial class FlightSession
         var s = Settings;
         var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Scenarios.Plain;
         return new(s.Stored, s.Scenarios, featured, s.LastScenario is null ? null : s.LastScenarioAt,
-            s.SimBrief is not null ? "saved" : s.SimBriefSkipped ? "skipped" : "none",
+            s.Planner is not null ? "saved" : s.PlannerSkipped ? "skipped" : "none",
             _programs.All.Select(t => new SetupTool(t, _found.GetValueOrDefault(t), s.Tools.GetValueOrDefault(t))).ToList())
         {
-            Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
+            Network = s.Member is not null ? "saved" : s.MemberSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
             MakePlan = s.MakePlan, BookForMe = s.BookForMe, FileForMe = s.FileForMe,
-            ConnectForMe = s.ConnectForMe, HandlePegasus = s.HandlePegasus, StartTools = s.StartTools, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
+            ConnectForMe = s.ConnectForMe, HandleTracker = s.HandleTracker, StartTools = s.StartTools, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
         };
     }
 
