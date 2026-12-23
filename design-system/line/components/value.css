@@ -1,0 +1,18 @@
+/* Value: A small figure with its label and unit.
+   Use it for a figure the pilot reads at a glance. Not for one already shown elsewhere on the page. An arrow beside the wind shows where it blows to. For ATC it holds the station, its frequency and the next one, each with the sign of its kind.
+   States: normal, old, no reading, opens a list, wind with its arrow, ATC station.
+   Where: Fly, Logbook. */
+@layer wl-components {
+  .wl-value { position: relative; display: block; min-width: 0; white-space: nowrap; }
+  .wl-value__label { display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-value__figure { display: flex; align-items: baseline; gap: var(--wl-space-2); font: var(--wl-type-value); }
+  .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-value__sign { color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-value[data-state="stale"] .wl-value__figure { color: var(--wl-color-muted); }
+  .wl-value__arrow { align-self: center; }
+  .wl-value__next { display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-value__frequency { color: var(--wl-color-text); font: var(--wl-type-body-strong); }
+  .wl-value--call .wl-value__figure { font: var(--wl-type-call); }
+  .wl-value--more::after { content: ""; position: absolute; inset: calc(var(--wl-space-1) * -1) calc(var(--wl-space-2) * -1); border-radius: var(--wl-radius-m); }
+  .wl-value--more:hover .wl-value__figure { color: var(--wl-color-accent); }
+}

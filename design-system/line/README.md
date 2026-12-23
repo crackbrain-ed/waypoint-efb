@@ -1,0 +1,64 @@
+# Line: the design system of wayPoint EFB
+
+One line carries the flight. Everything else is type, space and one sky. It will replace `../tokens.css`, `../components.css`, `../flight.css`, `../insights.css` and `../gallery.html` when the new pages are finished. Until then both stand side by side and share no name. No page loads it yet.
+
+**See it:** the gallery is built from the real components and comes with them. Until then `COMPONENTS.md` says in words what each part is for and which states it has.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `line.css` | The one entry: declares the layers, imports the rest |
+| `tokens.css`, `sky.json` | Every raw value: Dark, Light, sizes, type, movement; the sky by the sun's height |
+| `base.css`, `fonts.css` | The reset under `.wl-root`; the faces of B612 and B612 Mono. The font files, their licence and their source come in `fonts/` with a later change; nothing loads `fonts.css` before that |
+| `components/*.css` | One file per component |
+| `pages/*.css` | Where things stand on a page, nothing else |
+| `icons/*.svg`, `icons.js` | One file per icon; the sprite is generated |
+| `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines |
+| `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
+| `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
+| `tools/` | The checks, and what writes the generated files |
+
+## Rules
+
+1. **Layers:** tokens, base, components, pages. Line wins over the old system by layer, never by weight.
+2. **Names:** a class starts with `wl-` and its file's name: block, `__part`, `--kind`. A state is an attribute (`aria-*`, `data-state`), so the word a screen reader hears and the look can't differ.
+3. **Values:** a component uses tokens only. Colours are named by meaning, never by hue.
+4. **A component knows only itself.** The space between two is the parent's.
+5. **Colour has a job.** Accent: what wayPoint does and where you are. Amber: look at this. Red: failed. Green: online. "Your turn" has no hue. Every state also has a word, a shape or a thickness.
+6. **No boxes.** Controls and overlays may have a frame; a stage, a value, a step and a sector may not. There is no card.
+7. **One sky** behind everything, coloured by the sun's real height. It is the only colour gradient. No glow, glass, pill, ring for a score, or sparkle.
+8. **Each value once.** What is missing is not drawn, or says so in two words. What is old is muted.
+9. **No control that cycles.** Two or three choices stand side by side (`choice`); more open a list (`select-box`).
+10. **Movement** happens once and ends, or runs only while wayPoint works (`data-work="on"`). The weather's movement needs `data-move="on"`. A change takes its time from `--wl-motion-short`, `mid` or `long`, which are 0 in still mode; a repeating movement has its own still rule. With `data-wl-motion="still"` nothing moves and the picture is complete.
+11. **Touch:** 44 px for every press, 48 px for main buttons on a phone. Nothing appears only by hovering.
+12. **Type:** B612 for text, B612 Mono for codes, only in the named styles of `tokens.css` (`--wl-type-*`), never under 13 px. A strong style is its plain twin at the same size. Figures have equal width. No capitals by style, codes too: the page turns them into capitals. `COMPONENTS.md` shows every style, its use and what not to do.
+
+## Checks
+
+```powershell
+node design-system/line/tools/check-tokens.mjs
+```
+
+Contrast of every pair in both themes and at every whole degree of sun height, also of words on the drawn weather and cities, states that stay apart for red-weak and green-weak sight, no purple, a gentle sky.
+
+```powershell
+node design-system/line/tools/check-line.mjs
+```
+
+The rules above that a machine can see, the tablet rules, and the size (limit 160 KB). The rules are in `tools/rules.mjs`. Before it says yes the guard tries itself: `tools/planted.mjs` holds an offence of every kind, each is planted into a copy of the real files in memory, and one that is not caught fails the check. A new rule needs its planted offence.
+
+Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stands in `theme-rules.json` under `values`, `units` and `widths`, each with the components it is for and the reason; one that nobody uses any more fails the check.
+
+`npm test` in `src/web` runs both, and the two below with `--check`.
+
+After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes the words into every component file and `COMPONENTS.md`; with `--check` it only compares. `tools/gallery-data.mjs` writes the tables and words as script for a gallery opened from disk; there is none here, so nobody needs to run it.
+
+## Adding a component
+
+Write its words in `descriptions.json` first: what it is, its use, its states, where it stands. Then its file in `components/`, its line in `line.css`, the checks, and a look at it in every state, in Dark, Light, still and at 390 wide.
+
+## Not here yet
+
+- Behaviour. Focus, keys, placing and the live line belong to the React components, which follow. This folder holds only the looks.
+- The older aircraft, wallpapers, cities and app icons are used where they are: `../wallpapers`, `../skylines.js`, `../app-icons`, `../brand`.

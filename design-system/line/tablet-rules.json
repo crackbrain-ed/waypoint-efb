@@ -1,0 +1,11 @@
+{
+  "source": "what the old browser of the sim's tablet can't show; src/web/tablet/convert.mjs repairs the rest",
+  "rules": [
+    { "id": "TR1", "rule": "no subgrid" },
+    { "id": "TR2", "rule": "min(), max() and clamp() only after the same property with a plain value" },
+    { "id": "TR3", "rule": "a repeating animation only in the listed files, only under data-work or data-move, and stopped in still mode" },
+    { "id": "TR4", "rule": "a :hover rule changes colour, background, border and shadow only" },
+    { "id": "TR5", "rule": ":has() once per selector, holding one simple selector" },
+    { "id": "TR6", "rule": "a flex row has one gap length and does not wrap" }
+  ]
+}

@@ -1,0 +1,15 @@
+/* StepList: The steps of a flight from top to bottom.
+   Use it to choose who does each step. Not to show how far a flight is; that is the Line.
+   States: wayPoint does it, you do it.
+   Where: Flows, first start. */
+@layer wl-components {
+  .wl-step-list__step { position: relative; display: grid; grid-template-columns: var(--wl-size-node) minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-5); padding: var(--wl-space-2) 0; }
+  .wl-step-list__step:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--wl-size-node) / 2 - var(--wl-size-stroke)); top: calc(var(--wl-size-hit) - var(--wl-space-1)); bottom: calc(var(--wl-space-4) * -1); border-left: var(--wl-size-line) dotted var(--wl-color-edge); }
+  .wl-step-list__step[data-on="true"]:not(:last-child)::before { border-left: var(--wl-size-line) solid var(--wl-color-accent); }
+  .wl-step-list__mark { position: relative; z-index: var(--wl-layer-page); display: grid; place-items: center; width: var(--wl-size-node); height: var(--wl-size-node); border: var(--wl-size-stroke) solid var(--wl-color-edge); border-radius: var(--wl-radius-round); background: var(--wl-color-ground); }
+  .wl-step-list__step[data-on="true"] > .wl-step-list__mark { border-color: var(--wl-color-accent); background: var(--wl-color-accent); color: var(--wl-color-on-accent); }
+  .wl-step-list__name { display: flex; align-items: center; gap: var(--wl-space-4); min-height: var(--wl-size-hit); font: var(--wl-type-lead-strong); }
+  .wl-step-list__by { color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-step-list__open { grid-column: 2 / -1; }
+  @media (max-width: 700px) { .wl-step-list__step { gap: 0 var(--wl-space-4); } .wl-step-list__name { display: grid; gap: 0; align-content: center; } }
+}

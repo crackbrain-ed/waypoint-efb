@@ -1,0 +1,12 @@
+/* CityBackdrop: The city behind its airport.
+   Use it before the flight and after landing. Not in the air, nor over a chosen picture.
+   States: dim, bright, off.
+   Where: Fly. */
+@layer wl-components {
+  .wl-city-backdrop { --color-skyline-sky-top: transparent; --color-skyline-sky-bottom: transparent; --color-skyline-disc: transparent; --color-skyline-accent: transparent; --color-skyline-far: var(--wl-color-city-far); --color-skyline-mass: var(--wl-color-city-mass); --color-skyline-landmark: var(--wl-color-city-landmark); position: absolute; bottom: 0; overflow: visible; pointer-events: none; transition: opacity var(--wl-motion-long); }
+  .wl-city-backdrop[data-side="left"] { left: 0; mask-image: linear-gradient(90deg, var(--wl-color-mask) 70%, transparent); }
+  .wl-city-backdrop[data-side="right"] { right: 0; mask-image: linear-gradient(270deg, var(--wl-color-mask) 70%, transparent); }
+  .wl-city-backdrop[data-strength="dim"] { opacity: .5; }
+  .wl-city-backdrop[data-strength="bright"] { opacity: .8; }
+  .wl-city-backdrop[data-strength="off"] { opacity: 0; }
+}

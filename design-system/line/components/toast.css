@@ -1,0 +1,7 @@
+/* Toast: A short message that goes away by itself.
+   Use it to confirm something small, with Undo where that works. Not for a caution or a fault.
+   States: plain, with a button.
+   Where: all pages. */
+@layer wl-components {
+  .wl-toast { position: fixed; left: 50%; bottom: var(--wl-space-8); z-index: var(--wl-layer-toast); display: flex; align-items: center; gap: var(--wl-space-5); min-height: var(--wl-size-hit); max-width: calc(var(--wl-size-view-wide) - var(--wl-space-8)); padding: var(--wl-space-1) var(--wl-space-5); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-raised); transform: translateX(-50%); }
+}

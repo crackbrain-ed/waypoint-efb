@@ -1,0 +1,10 @@
+/* Tabs: The places inside one page.
+   Use them to move between parts of a page. Not to change a setting.
+   States: chosen, not chosen, scrolling on a phone.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-tabs { display: flex; gap: var(--wl-space-7); overflow-x: auto; scrollbar-width: none; }
+  .wl-tabs__tab { flex: none; min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-line) solid transparent; color: var(--wl-color-muted); font: var(--wl-type-control); text-align: center; white-space: nowrap; }
+  .wl-tabs__tab:hover { color: var(--wl-color-text); }
+  .wl-tabs__tab[aria-selected="true"] { border-color: var(--wl-color-text); color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
+}

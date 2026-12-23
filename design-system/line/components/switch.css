@@ -1,0 +1,12 @@
+/* Switch: On or off, for a setting.
+   Use it when the change takes hold at once. Not for a choice between two named things; that is a Choice.
+   States: on, off, busy or disabled.
+   Where: Flows, Settings. */
+@layer wl-components {
+  .wl-switch { position: relative; flex: none; width: var(--wl-size-switch); height: var(--wl-size-hit); }
+  .wl-switch__track { position: absolute; inset: 50% 0 auto; height: var(--wl-size-switch-h); margin-top: calc(var(--wl-size-switch-h) / -2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-size-switch-h); background: var(--wl-color-picked); transition: background var(--wl-motion-mid); }
+  .wl-switch__knob { position: absolute; left: var(--wl-size-stroke); top: var(--wl-size-stroke); width: var(--wl-size-knob); height: var(--wl-size-knob); border-radius: var(--wl-radius-round); background: var(--wl-color-text); transition: transform var(--wl-motion-mid) var(--wl-motion-ease); }
+  .wl-switch[aria-checked="true"] .wl-switch__track { border-color: var(--wl-color-accent); background: var(--wl-color-accent); }
+  .wl-switch[aria-checked="true"] .wl-switch__knob { background: var(--wl-color-on-accent); transform: translateX(var(--wl-size-knob)); }
+  .wl-switch:disabled { opacity: .55; }
+}

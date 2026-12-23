@@ -1,0 +1,135 @@
+/* Line: every raw value of the system stands here, or in sky.json. */
+@layer wl-tokens {
+  :root {
+    /* raw: used in this file only */
+    --wl-raw-ink-950: #0b0d10; --wl-raw-ink-900: #171b21; --wl-raw-ink-850: #20262e; --wl-raw-ink-800: #262b33;
+    --wl-raw-ink-700: #343b45; --wl-raw-ink-500: #7b8693; --wl-raw-ink-400: #8a95a3; --wl-raw-ink-300: #a3acb8; --wl-raw-ink-50: #f1f4f8;
+    --wl-raw-paper-0: #ffffff; --wl-raw-paper-50: #f3f5f8; --wl-raw-paper-100: #e6ebf0; --wl-raw-paper-200: #d3dae2;
+    --wl-raw-paper-300: #c3cad3; --wl-raw-paper-500: #6c7683; --wl-raw-paper-600: #5b6571; --wl-raw-paper-700: #38414b; --wl-raw-paper-950: #11161c;
+
+    /* colour, Dark */
+    color-scheme: dark;
+    --wl-color-ground: var(--wl-raw-ink-950);
+    --wl-color-panel: var(--wl-raw-ink-900);
+    --wl-color-raised: var(--wl-raw-ink-850);
+    --wl-color-picked: var(--wl-raw-ink-700);
+    --wl-color-rule: var(--wl-raw-ink-800);
+    --wl-color-edge: var(--wl-raw-ink-500);
+    --wl-color-edge-strong: var(--wl-raw-ink-400);
+    --wl-color-text: var(--wl-raw-ink-50);
+    --wl-color-muted: var(--wl-raw-ink-300);
+    --wl-color-inverse: var(--wl-raw-ink-50);
+    --wl-color-on-inverse: var(--wl-raw-ink-950);
+    --wl-color-accent: #8ccbff;
+    --wl-color-accent-strong: #a9d8ff;
+    --wl-color-on-accent: #06121c;
+    --wl-color-caution: #f0b45a;
+    --wl-color-danger: #ff9385;
+    --wl-color-ok: #7fd99a;
+    --wl-color-dim: rgb(0 0 0 / .62);
+    --wl-color-mask: var(--wl-raw-ink-950); /* a mask reads only that it is solid */
+    --wl-color-shadow: rgb(0 0 0 / .5);
+    /* drawings behind the page: words lie on them, so each stays quiet enough for the muted text (check-tokens.mjs) */
+    --wl-color-city-far: #22314a; --wl-color-city-mass: #1c2736; --wl-color-city-landmark: #314157;
+    --wl-color-cloud: #323f4c; --wl-color-storm: #10161d; --wl-color-rain: #29405a; --wl-color-snow: #393f47; --wl-color-star: #dfe6f2; --wl-color-qr-ground: var(--wl-raw-paper-0); --wl-color-qr-mark: var(--wl-raw-ink-950); --wl-color-fog: #323f4c;
+    /* charts and the globe: never caution or danger */
+    --wl-color-chart: var(--wl-color-accent); --wl-color-chart-newest: var(--wl-raw-paper-0);
+    --wl-color-chart-band: rgb(127 217 154 / .13); --wl-color-chart-grid: var(--wl-raw-ink-700);
+    --wl-color-sea: #111a24; --wl-color-land: #2b3a4b;
+
+    /* space, one 4 px step */
+    --wl-space-1: 4px; --wl-space-2: 8px; --wl-space-3: 12px; --wl-space-4: 16px; --wl-space-5: 20px; --wl-space-6: 24px;
+    --wl-space-7: 28px; --wl-space-8: 32px; --wl-space-10: 40px; --wl-space-12: 48px; --wl-space-16: 64px;
+    --wl-space-page: 40px;
+
+    /* size */
+    --wl-size-hit: 44px; --wl-size-hit-wide: 44px;
+    --wl-size-hair: 1px; --wl-size-stroke: 2px; --wl-size-line: 4px; --wl-size-icon-stroke: 1.6px;
+    --wl-size-icon-s: 18px; --wl-size-icon: 22px; --wl-size-icon-l: 30px;
+    --wl-size-dot: 10px; --wl-size-tick: 16px; --wl-size-node: 30px; --wl-size-ring: 36px; --wl-size-rail: 88px;
+    --wl-size-switch: 46px; --wl-size-switch-h: 26px; --wl-size-knob: 20px;
+    --wl-size-menu: 270px; --wl-size-list: 430px; --wl-size-dialog: 480px; --wl-size-row: 640px; --wl-size-label: 220px; --wl-size-chart: 220px; --wl-size-bar-name: 170px; --wl-size-bar-figure: 110px; --wl-size-range: 260px; --wl-size-options: 320px; --wl-size-box: 150px;
+    --wl-size-weather: 346px; --wl-size-weather-side: 332px; --wl-size-foot: 124px; --wl-size-top: 232px;
+    --wl-size-fade: 64px; --wl-size-axis: 199px; --wl-size-plane: 128px; --wl-size-landing: 210px;
+    /* sizes that follow the window or the letters */
+    --wl-size-view: 100vh; --wl-size-view-wide: 100vw; --wl-size-sheet: 80vh;
+    --wl-size-digit: 1ch; --wl-size-digit-high: 1.2em; --wl-size-code: 5.2ch; --wl-size-pin: 8ch; --wl-size-percent: 5ch; --wl-size-gate: 9ch;
+
+    /* radius: round is for marks only */
+    --wl-radius-s: 4px; --wl-radius-m: 8px; --wl-radius-round: 50%;
+
+    /* type */
+    --wl-face: "B612", "Segoe UI", sans-serif; --wl-face-code: "B612 Mono", Consolas, monospace;
+    --wl-type-small: 400 13px/18px var(--wl-face);
+    --wl-type-small-strong: 700 13px/18px var(--wl-face);
+    --wl-type-label: 400 14px/20px var(--wl-face);
+    --wl-type-label-strong: 700 14px/20px var(--wl-face);
+    --wl-type-body: 400 15px/22px var(--wl-face);
+    --wl-type-body-strong: 700 15px/22px var(--wl-face);
+    --wl-type-control: 400 16px/22px var(--wl-face);
+    --wl-type-control-strong: 700 16px/22px var(--wl-face);
+    --wl-type-lead: 400 18px/26px var(--wl-face);
+    --wl-type-lead-strong: 700 18px/26px var(--wl-face);
+    --wl-type-value: 700 26px/32px var(--wl-face);
+    --wl-type-title: 700 34px/44px var(--wl-face);
+    --wl-type-call: 700 44px/54px var(--wl-face);
+    --wl-type-word: 700 64px/72px var(--wl-face);
+    --wl-type-figure: 700 88px/92px var(--wl-face);
+    --wl-type-code: 400 14px/22px var(--wl-face-code);
+    --wl-type-code-strong: 700 15px/22px var(--wl-face-code);
+    --wl-type-code-control: 400 16px/22px var(--wl-face-code);
+    --wl-weight-strong: 700; /* only to turn a style into its strong twin */
+    --wl-spacing-pin: .3em; /* the one letter spacing */
+
+    /* motion */
+    --wl-motion-ease: cubic-bezier(.22, .9, .24, 1);
+    --wl-motion-short: 150ms; --wl-motion-mid: 280ms; --wl-motion-long: 420ms;
+    --wl-motion-work: 1.3s; --wl-motion-drift: 9s; --wl-motion-fall: 2.4s;
+
+    /* depth, the only z-index values */
+    --wl-layer-sky: 0; --wl-layer-page: 1; --wl-layer-line: 2; --wl-layer-sticky: 3; --wl-layer-popover: 20;
+    --wl-layer-sheet: 30; --wl-layer-dialog: 40; --wl-layer-toast: 50; --wl-layer-lock: 60;
+  }
+
+  [data-wl-theme="light"] {
+    color-scheme: light;
+    --wl-color-ground: var(--wl-raw-paper-50);
+    --wl-color-panel: var(--wl-raw-paper-0);
+    --wl-color-raised: var(--wl-raw-paper-100);
+    --wl-color-picked: var(--wl-raw-paper-200);
+    --wl-color-rule: var(--wl-raw-paper-300);
+    --wl-color-edge: var(--wl-raw-paper-500);
+    --wl-color-edge-strong: var(--wl-raw-paper-600);
+    --wl-color-text: var(--wl-raw-paper-950);
+    --wl-color-muted: var(--wl-raw-paper-700);
+    --wl-color-inverse: var(--wl-raw-paper-950);
+    --wl-color-on-inverse: var(--wl-raw-paper-0);
+    --wl-color-accent: #0a579c;
+    --wl-color-accent-strong: #084678;
+    --wl-color-on-accent: #ffffff;
+    --wl-color-caution: #7a4300;
+    --wl-color-danger: #a81f17;
+    --wl-color-ok: #12613a;
+    --wl-color-dim: rgb(17 22 28 / .45);
+    --wl-color-shadow: rgb(17 22 28 / .22);
+    --wl-color-city-far: #c3cfdb; --wl-color-city-mass: #b4c2d0; --wl-color-city-landmark: #aebdcb;
+    --wl-color-cloud: #aebac6; --wl-color-storm: #a2afbc; --wl-color-rain: #92b2d2; --wl-color-snow: #a0afbd; --wl-color-star: transparent; --wl-color-fog: #aebac6;
+    --wl-color-chart-newest: var(--wl-raw-paper-950);
+    --wl-color-chart-band: rgb(18 97 58 / .13); --wl-color-chart-grid: var(--wl-raw-paper-300);
+    --wl-color-sea: #dfe7ee; --wl-color-land: #b3c1cd;
+  }
+
+  /* Still: a change is there at once. Every transition of the system takes its time from these three. */
+  [data-wl-motion="still"] { --wl-motion-short: 0s; --wl-motion-mid: 0s; --wl-motion-long: 0s; }
+
+  @media (max-width: 1160px) { :root { --wl-space-page: 28px; --wl-size-axis: 187px; } }
+  @media (max-width: 700px) {
+    :root {
+      --wl-space-page: 18px; --wl-size-hit-wide: 48px; --wl-size-plane: 78px; --wl-size-fade: 32px; --wl-size-top: 0px; --wl-size-chart: 180px; --wl-size-bar-name: 110px; --wl-size-bar-figure: 84px;
+      --wl-type-lead: 400 16px/23px var(--wl-face); --wl-type-lead-strong: 700 16px/23px var(--wl-face);
+      --wl-type-value: 700 21px/27px var(--wl-face);
+      --wl-type-title: 700 26px/34px var(--wl-face); --wl-type-call: 700 30px/36px var(--wl-face);
+      --wl-type-word: 700 40px/50px var(--wl-face); --wl-type-figure: 700 68px/74px var(--wl-face);
+    }
+  }
+}

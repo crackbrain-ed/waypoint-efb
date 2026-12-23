@@ -1,0 +1,12 @@
+/* FlightList: Your flights, one per row.
+   Use it to find and open a flight. G comes first, ft/min and its word after it. Not to compare them; that is a chart.
+   States: recorded, not recorded, phone.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-flight-list__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) var(--wl-size-landing) var(--wl-size-icon); align-items: center; width: 100%; min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); font: var(--wl-type-control); }
+  .wl-flight-list__row:hover { background: var(--wl-color-raised); }
+  .wl-flight-list__figure { font: var(--wl-type-control-strong); }
+  .wl-flight-list__rate { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-flight-list__quiet { color: var(--wl-color-muted); }
+  @media (max-width: 700px) { .wl-flight-list__row { grid-template-columns: 1fr auto var(--wl-size-icon); gap: 0 var(--wl-space-3); } .wl-flight-list__quiet { display: none; } .wl-flight-list__rate { display: block; margin-left: 0; } }
+}
