@@ -1,6 +1,7 @@
 // The steps of Dispatch as the ticket lists them: at most one is open, and it holds the ask that goes with it. Pure.
 import type { AskItem, AskQueueView } from './asks.ts';
 import { chainProgress, shortTime, type ChainId } from './flyModel.ts';
+import { ASK } from './oldNames.ts';
 import type { PlanAsk, Snapshot, Starting } from './state.ts';
 import { alreadyWords, doneWords, heldWords, missingWords, runHalted, runShort } from './startRun.ts';
 import { isAirline, networkOf } from './viewModel.ts';
@@ -28,7 +29,7 @@ export function stepOfAsk(item: AskItem, scenario: string | null | undefined): C
     case 'makePlan': return isAirline(scenario) && item.ask?.window !== 'booked' ? 'book' : 'plan';
     case 'submitFiling': return 'file';
     case 'connect': return 'connect';
-    case 'sim': case 'startRest': case 'startActiveSky': case 'startMsfs': case 'startVpilot': case 'startPegasusApp': return 'start';
+    case 'sim': case 'startRest': case ASK.startWeather: case 'startMsfs': case ASK.startClient: case ASK.startTracker: return 'start';
     default: return null;
   }
 }

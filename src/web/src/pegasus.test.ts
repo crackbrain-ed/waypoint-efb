@@ -232,7 +232,7 @@ test('the amber Start Pegasus ask leads with Open Pegasus, and Done leads once i
   assert.ok(!page.button('Done').className.includes('wp-button--primary'));
   assert.ok(page.button('Open Pegasus').className.includes('wp-button--primary'));
   page.click(page.button('Open Pegasus'));
-  assert.deepEqual(page.planned, [{ type: 'pegasusOpen' }]);
+  assert.deepEqual(page.planned, [{ type: 'trackerOpen' }]);
   const after = presses();
   assert.deepEqual(after.map((b) => b.textContent), ['Open Pegasus', 'Not this time', 'Done']);
   assert.ok(!after[0].className.includes('wp-button--primary'));

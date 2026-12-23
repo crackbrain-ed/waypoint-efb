@@ -5,6 +5,7 @@ import type { AskItem } from './asks.ts';
 import type { AwayBar } from './away.ts';
 import { stepOfAsk } from './dispatchRun.ts';
 import type { ChainId } from './flyModel.ts';
+import { ASK } from './oldNames.ts';
 import { readingWords } from './reading.ts';
 import type { AwayView } from './state.ts';
 
@@ -12,9 +13,9 @@ export type AskPlace = { at: 'card' } | { at: 'step'; step: ChainId } | { at: 'm
 
 /** Asks that a step of Dispatch holds while the ticket is up; the others are the pilot's own beside it. */
 const inTicket: Record<AskItem['id'], boolean> = {
-  sim: true, startRest: true, startActiveSky: true, startMsfs: true, startVpilot: true, startPegasusApp: true,
+  sim: true, startRest: true, [ASK.startWeather]: true, startMsfs: true, [ASK.startClient]: true, [ASK.startTracker]: true,
   jumpseat: true, makePlan: true, submitFiling: true, loadAtOrigin: true, connect: true,
-  refreshPegasus: false, startPegasus: false, completePegasus: false, disconnect: false, away: false,
+  [ASK.refresh]: false, [ASK.start]: false, [ASK.complete]: false, disconnect: false, away: false,
 };
 
 export function askPlace(item: AskItem, scenario: string | null | undefined, dispatching: boolean): AskPlace {

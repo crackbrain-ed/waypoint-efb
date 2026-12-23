@@ -2,6 +2,7 @@
 // the words that come from the setup view. A step that is not here gets what the catalogue says of it.
 import { helpOf } from './tools.ts';
 import type { SetupPost } from './answer.ts';
+import { KEY, SITE } from './oldNames.ts';
 import { proofLine } from './setup.ts';
 import type { PluginRoute, PluginSetting, SessionSite, SetupView } from './state.ts';
 import { BAD_VATSIM_ID, isVatsimId } from './vatsimId.ts';
@@ -26,12 +27,12 @@ export interface FieldNote {
 }
 
 const notes: Record<string, FieldNote> = {
-  simbrief: { placeholder: 'Pilot ID or username', help: (view) => proofLine(view)?.text },
-  vatsim: { placeholder: 'VATSIM ID', numeric: true, bad: (typed) => (isVatsimId(typed) ? null : BAD_VATSIM_ID) },
+  [SITE.planner]: { placeholder: 'Pilot ID or username', help: (view) => proofLine(view)?.text },
+  [SITE.network]: { placeholder: 'VATSIM ID', numeric: true, bad: (typed) => (isVatsimId(typed) ? null : BAD_VATSIM_ID) },
   airline: { placeholder: 'https://' },
-  // Flightradar24's own count of credits used, which costs nothing.
-  fr24: { look: ['fr24/usage'], refused: 'Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.' },
-  'fr24-ceiling': {
+  // The source's own count of credits used, which costs nothing.
+  [KEY.save]: { look: [KEY.usage], refused: 'Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.' },
+  [KEY.ceiling]: {
     bad: (typed) => (/^\d{1,6}$/.test(typed) && Number(typed) <= 100000 ? null : BAD_CEILING),
     help: ({ realWorld: r }) => (r?.hasKey ? `Credits left this month: ${credits(r.left)} of your ${credits(r.ceiling)}` : undefined),
     after: ({ realWorld: r }) => (!r?.hasKey ? undefined : r.fr24Last30Days === null ? 'Credits used in the last 30 days: not read from Flightradar24'

@@ -1,10 +1,11 @@
 // The asks of a flight as one queue: at most one is current, the rest wait or are closed.
 import type { AskId, PlanAsk, Snapshot } from './state.ts';
+import { ASK } from './oldNames.ts';
 import { formatTime } from './viewModel.ts';
 import { SIM, toolOf, toolOfAsk } from './tools.ts';
 
 export interface AskItem {
-  /** 'away' is the step of a time away from VATSIM, while it stands on the card. */
+  /** 'away' is the step of a time away from the network, while it stands on the card. */
   id: PlanAsk['id'] | 'sim' | 'away';
   title: string;
   /** The tool it is at. */
@@ -22,9 +23,9 @@ export interface AskItem {
 export interface AskQueueView { current: AskItem | null; later: AskItem[]; closed: AskItem[]; items: AskItem[] }
 
 /** The asks that wait on stand, after the flight is completed and until Done. */
-export const onStandAsks: AskId[] = ['completePegasus', 'disconnect'];
+export const onStandAsks: AskId[] = [ASK.complete, 'disconnect'];
 
-const startAskIds: AskId[] = ['startRest', 'startActiveSky', 'startMsfs', 'startVpilot', 'startPegasusApp'];
+const startAskIds: AskId[] = ['startRest', ASK.startWeather, 'startMsfs', ASK.startClient, ASK.startTracker];
 export const isStartAsk = (id: AskId): boolean => startAskIds.includes(id);
 
 /**
@@ -41,12 +42,12 @@ export function dueAsk(asks: PlanAsk[]): AskId | null {
 export function doneByWayPoint(id: AskItem['id'], setup: Snapshot['setup'] | undefined): boolean {
   if (!setup) return false;
   switch (id) {
-    // Booked in vAMSYS or generated in SimBrief by the pilot.
+    // Booked at the airline or generated at the planner by the pilot.
     case 'makePlan': return false;
     case 'submitFiling': return !!setup.fileForMe;
     case 'connect': case 'disconnect': return !!setup.connectForMe;
-    case 'startPegasus': case 'completePegasus': case 'refreshPegasus': return !!setup.handlePegasus;
-    case 'startActiveSky': case 'startMsfs': case 'startVpilot': case 'startPegasusApp': return !!setup.startTools;
+    case ASK.start: case ASK.complete: case ASK.refresh: return !!setup.handlePegasus;
+    case ASK.startWeather: case 'startMsfs': case ASK.startClient: case ASK.startTracker: return !!setup.startTools;
     default: return false;
   }
 }
