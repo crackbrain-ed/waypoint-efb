@@ -176,8 +176,7 @@
             }
           },
           "flow": ["activeSky","msfs2024"],
-          "canCancel": true,
-          "altimeter": {"hpa":1012,"kind":"qnh","wrong":null,"qnhHpa":1012,"qnhInHg":null}
+          "canCancel": true
         },
         "values": {
           "aircraft": {"value":"Example Twinjet","state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null},
@@ -245,6 +244,7 @@
           "figures": {"offBlocksAt":"2026-01-10T10:03:09+00:00","distanceNm":0.05464696238798238},
           "active": true,
           "weather": {"departure":{"readAt":"2026-01-10T10:05:00+00:00"},"arrival":{"readAt":"2026-01-10T10:05:00+00:00"}},
+          "altimeter": {"hpa":1012,"kind":"qnh","wrong":null,"qnhHpa":1012,"qnhInHg":null},
           "canCancel": "gone"
         },
         "values": {

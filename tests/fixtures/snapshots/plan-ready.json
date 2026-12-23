@@ -500,7 +500,14 @@
       "gsx",
       "any2gsx"
     ],
-    "canCancel": true
+    "canCancel": true,
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {

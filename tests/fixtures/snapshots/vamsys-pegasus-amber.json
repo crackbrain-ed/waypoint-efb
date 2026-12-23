@@ -551,7 +551,14 @@
       "gsx",
       "any2gsx",
       "pegasus"
-    ]
+    ],
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {

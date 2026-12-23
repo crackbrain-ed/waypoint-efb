@@ -652,6 +652,7 @@
       },
       "flow": ["exampleplanner","msfs2024"],
       "canCancel": true,
+      "altimeter": {"hpa":1012,"kind":"other","wrong":null,"qnhHpa":null,"qnhInHg":null},
       "twin": {
         "source": "adsblol",
         "outcome": "route",

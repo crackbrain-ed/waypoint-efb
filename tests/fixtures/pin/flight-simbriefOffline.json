@@ -297,7 +297,6 @@
           },
           "flow": ["simbrief","activeSky","msfs2024","gsx","any2gsx"],
           "canCancel": true,
-          "altimeter": {"hpa":1012,"kind":"qnh","wrong":null,"qnhHpa":1012,"qnhInHg":null},
           "twin": {
             "source": "adsblol",
             "outcome": "route",
@@ -396,6 +395,7 @@
             "cargoPercent": 100
           },
           "weather": {"departure":{"readAt":"2026-01-10T10:05:00+00:00"},"arrival":{"readAt":"2026-01-10T10:05:00+00:00"}},
+          "altimeter": {"hpa":1012,"kind":"qnh","wrong":null,"qnhHpa":1012,"qnhInHg":null},
           "brief": "gone",
           "canCancel": "gone"
         },

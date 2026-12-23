@@ -520,7 +520,14 @@
       "msfs2024",
       "gsx",
       "any2gsx"
-    ]
+    ],
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {

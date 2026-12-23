@@ -695,13 +695,6 @@
       "any2gsx",
       "vpilot"
     ],
-    "altimeter": {
-      "hpa": 1012,
-      "kind": "other",
-      "wrong": null,
-      "qnhHpa": null,
-      "qnhInHg": null
-    },
     "atc": {
       "state": "none",
       "why": null,
