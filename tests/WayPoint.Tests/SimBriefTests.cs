@@ -193,8 +193,8 @@ public sealed class SimBriefTests
         Assert.Equal("XEXC", Alternate("""[{"icao_code":"XEXC"},{"icao_code":"XEXD"}]"""));
         Assert.Equal("XEXC", Alternate("""{"icao_code":"XEXC"}"""));
         foreach (var none in new[] { "[]", "{}", "null", "\"\"", """{"icao_code":""}""", """{"icao_code":{}}""", """[{"icao_code":null}]""" }) Assert.Equal("", Alternate(none));
-        // Only a document without the field says nothing of one.
-        Assert.Null(Changed(n => n.AsObject().Remove("alternate")).Alternate);
+        // As in 1.0.12, also without the field: else wayPoint would stop filing such a plan by itself.
+        Assert.Equal("", Changed(n => n.AsObject().Remove("alternate")).Alternate);
     }
 
     [Theory]

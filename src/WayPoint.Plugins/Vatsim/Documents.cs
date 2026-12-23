@@ -67,7 +67,7 @@ public static class VatsimDocument
 
     public static ImmutableList<FiledPlan>? Filings(string json) => Read(json, root => Array(root) is { } list
         ? List(list, f => f.ValueKind == JsonValueKind.Object
-            ? new FiledPlan(Text(f, "callsign"), Text(f, "dep"), Text(f, "arr"), Told(f, "alt"), Text(f, "altitude"), Text(f, "aircraft"),
+            ? new FiledPlan(Text(f, "callsign"), Text(f, "dep"), Text(f, "arr"), Text(f, "alt") ?? "", Text(f, "altitude"), Text(f, "aircraft"),
                 Text(f, "route"), Time(Text(f, "filed")))
             : null).ToImmutableList()
         : null);
@@ -95,11 +95,9 @@ public static class VatsimDocument
         ? new PilotTime(Get(root, "pilot") is { ValueKind: JsonValueKind.Number } n && n.TryGetDouble(out var hours) ? hours : null, json.Length)
         : null);
 
-    /// <summary>Empty when the field is there and holds nothing; null without the field.</summary>
-    private static string? Told(JsonElement node, string name) => Get(node, name) is null ? null : Text(node, name) ?? "";
-
+    /// <summary>One filed without an alternate has none, whichever way VATSIM leaves it out.</summary>
     private static FiledPlan FeedPlan(JsonElement plan, string? callsign, string? updated) => new(
-        callsign, Text(plan, "departure"), Text(plan, "arrival"), Told(plan, "alternate"), Text(plan, "altitude"),
+        callsign, Text(plan, "departure"), Text(plan, "arrival"), Text(plan, "alternate") ?? "", Text(plan, "altitude"),
         Text(plan, "aircraft_short") ?? Text(plan, "aircraft"), Text(plan, "route"), Time(updated));
 
     /// <summary>Whatever is odd in the text, it is the text that can't be read: no fault of the plugin's.</summary>

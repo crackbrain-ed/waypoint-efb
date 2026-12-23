@@ -71,13 +71,13 @@ public sealed class VatsimDocumentTests
         Assert.Empty(feed.Prefiles);
     }
 
-    /// <summary>VATSIM leaves the field empty for a plan filed without an alternate. Only without the field nothing is told.</summary>
+    /// <summary>A plan filed without an alternate has none, also without the field, as in 1.0.12.</summary>
     [Theory]
     [InlineData("\"NAME\":\"XEXC\",", "XEXC")]
     [InlineData("\"NAME\":\"\",", "")]
     [InlineData("\"NAME\":null,", "")]
-    [InlineData("", null)]
-    public void A_filed_plan_without_an_alternate_says_so(string field, string? alternate)
+    [InlineData("", "")]
+    public void A_filed_plan_without_an_alternate_says_so(string field, string alternate)
     {
         var filed = VatsimDocument.Filings($$"""[{"callsign":"XAMPLE1",{{field.Replace("NAME", "alt")}}"dep":"XEXA"}]""")!;
         Assert.Equal(alternate, Assert.Single(filed).Alternate);
