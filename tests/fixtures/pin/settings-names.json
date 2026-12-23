@@ -37,6 +37,7 @@
   "notifications.needsYou: yes or no",
   "notifications.offVatsim: yes or no",
   "notifications.updates: yes or no",
+  "notifications.wrongAltimeter: yes or no",
   "phoneAccess: yes or no",
   "phoneAddress: string",
   "proof.from: string",

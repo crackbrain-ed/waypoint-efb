@@ -21,7 +21,18 @@
   "vPilot": {"on":true,"state":"ready"},
   "window": {"onTop":true,"keepAwake":true},
   "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
-  "notifications": {"needsYou":true,"countdown":true,"flightDone":true,"updates":true,"atcAhead":true,"atcOnline":true,"atcMessages":true,"offVatsim":true,"away":true},
+  "notifications": {
+    "needsYou": true,
+    "countdown": true,
+    "flightDone": true,
+    "updates": true,
+    "atcAhead": true,
+    "atcOnline": true,
+    "atcMessages": true,
+    "offVatsim": true,
+    "away": true,
+    "wrongAltimeter": true
+  },
   "realWorld": {"hasKey":true,"last4":"9999","ceiling":1234,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"fr24"},
   "flows": {
     "vamsysVatsim": [
