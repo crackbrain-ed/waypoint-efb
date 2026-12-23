@@ -24,7 +24,7 @@ public sealed partial class FlightSession
     private void LookAtAltimeter(DateTimeOffset now)
     {
         _altimeter = _flight is { Status: FlightStatus.Open } flight && LoadedSample(now) is { AltimeterHpa: not null } sample
-            ? _altimeterRule.Look(AltimeterFactsOf(flight, sample, now)) : null;
+            ? _altimeterRule.Look(AltimeterFactsOf(flight, sample, now), now) : null;
         TellAltimeter(now);
     }
 
@@ -32,24 +32,24 @@ public sealed partial class FlightSession
     {
         var facts = new AltimeterFacts(sample.AltimeterHpa, _detector?.Stage, sample.PressureAltitudeFt, sample.HeightAboveGroundFt);
         // The sim's own pressure is no airport's report.
-        if (WeatherOf(flight, now) is not { } weather || AtArrival(sample) is not { } arrival
+        if (WeatherOf(flight, now) is not { } weather || NearerEnd(sample) is not var (arrival, nm)
             || (arrival ? weather.Arrival : weather.Departure) is not { Given: true, Report: { } report }) return facts;
         return facts with
         {
-            QnhHpa = report.QnhHpa, QnhInHg = report.QnhInHg, TransitionFt = report.TransitionLevel * 100,
+            QnhHpa = report.QnhHpa, QnhInHg = report.QnhInHg, TransitionFt = report.TransitionLevel * 100, AirportNm = nm,
             // The altitude last seen on the ground. The arrival's is not known before the landing.
             FieldElevationFt = !arrival || sample.OnGround == true ? _departureAltitudeFt : null,
         };
     }
 
-    /// <summary>Whether the arrival is the nearer of the two airports; null when that can't be told.</summary>
-    private bool? AtArrival(SimSample sample)
+    /// <summary>Whether the arrival is the nearer of the two airports, and how far that one is; null when it can't be told. Before the take-off it is the departure.</summary>
+    private (bool Arrival, double? Nm)? NearerEnd(SimSample sample)
     {
-        if (_detector?.Stage is FlightStage.Prepare or FlightStage.TaxiOut) return false;
+        if (_detector?.Stage is FlightStage.Prepare or FlightStage.TaxiOut) return (false, null);
         if (_flight is not { } flight || Ends(flight) is not var (from, to) || sample is not { Latitude: { } lat, Longitude: { } lon }) return null;
         var plan = Plan?.Picked;
         return Far(from, plan?.Origin.Lat, plan?.Origin.Lon) is { } departure && Far(to, plan?.Destination.Lat, plan?.Destination.Lon) is { } arrival
-            ? arrival < departure : null;
+            ? (arrival < departure, Math.Min(arrival, departure)) : null;
 
         double? Far(string? icao, double? planLat, double? planLon)
         {

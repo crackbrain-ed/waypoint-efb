@@ -17,16 +17,23 @@ public class AltimeterRuleTests
 {
     /// <summary>High in the climb out of an airport with QNH 1002 and transition level 70.</summary>
     private static AltimeterFacts Facts(double? setting, FlightStage stage = FlightStage.Climb, double altitude = 12_000, double? height = 11_000) =>
-        new(setting, stage, altitude, height) { QnhHpa = 1002, TransitionFt = 7000 };
+        new(setting, stage, altitude, height) { QnhHpa = 1002, TransitionFt = 7000, AirportNm = 30 };
 
     /// <summary>A rule that has seen the setting move in this flight.</summary>
     private static AltimeterRule Moved()
     {
         var rule = new AltimeterRule();
-        rule.Look(Facts(990));
-        rule.Look(Facts(991));
-        Assert.True(rule.Followed);
+        Assert.Null(Stand(rule, 990, 0, 30));
+        Assert.NotNull(rule.Look(Facts(991), At(31)));
         return rule;
+    }
+
+    /// <summary>Looks every second from one to the other, with the same setting.</summary>
+    private static AltimeterView? Stand(AltimeterRule rule, double? setting, int from, int to)
+    {
+        AltimeterView? view = null;
+        for (var t = from; t <= to; t++) view = rule.Look(Facts(setting), At(t));
+        return view;
     }
 
     [Fact]
@@ -34,44 +41,77 @@ public class AltimeterRuleTests
     {
         // Risk 1.
         var rule = new AltimeterRule();
-        Assert.Null(rule.Look(Facts(1020)));
-        Assert.Null(rule.Look(Facts(1020.1)));
-        Assert.Null(rule.Look(Facts(null)));
+        Assert.Null(Stand(rule, 1020, 0, 60));
+        Assert.Null(Stand(rule, 1020.1, 61, 70));
+        Assert.Null(rule.Look(Facts(null), At(71)));
         Assert.False(rule.Followed);
-        Assert.Equal(AltimeterWrong.SetStandard, rule.Look(Facts(1021))!.Wrong);
+        Assert.Equal(AltimeterWrong.SetStandard, rule.Look(Facts(1021), At(72))!.Wrong);
         // Read no more: nothing is said of the last one.
-        Assert.Null(rule.Look(Facts(null)));
+        Assert.Null(rule.Look(Facts(null), At(73)));
         rule.Forget();
-        Assert.Null(rule.Look(Facts(1021)));
+        Assert.Null(rule.Look(Facts(1021), At(74)));
     }
 
     [Theory]
-    [InlineData(1002, 1002, true)]
-    [InlineData(1003, 1002, true)]
-    [InlineData(1004, 1002, false)]
-    // Never touched, it stands at standard: that proves nothing, whatever QNH is near it.
-    [InlineData(1013.25, 1013, false)]
-    [InlineData(1013.25, 1014, false)]
-    [InlineData(1013, 1012, false)]
-    public void It_counts_as_followed_once_it_fits_the_QNH_and_is_not_standard(double setting, int qnh, bool followed) =>
-        Assert.Equal(followed, new AltimeterRule().Look(Facts(setting) with { QnhHpa = qnh }) is not null);
+    [InlineData(1002)]
+    [InlineData(1013.25)]
+    public void A_setting_stuck_at_a_QNH_or_at_standard_proves_nothing(double setting)
+    {
+        // Risk 1: some aircraft are loaded with the pressure of the place, which is the airport's QNH.
+        var rule = new AltimeterRule();
+        Assert.Null(Stand(rule, setting, 0, 600));
+        Assert.False(rule.Followed);
+    }
+
+    [Fact]
+    public void A_jump_while_the_aircraft_loads_proves_nothing()
+    {
+        // Risk 1.
+        var rule = new AltimeterRule();
+        Stand(rule, 1013.25, 0, 5);
+        Stand(rule, 990, 6, 6);
+        Assert.Null(Stand(rule, 1002, 7, 600));
+        // The next one is the pilot's.
+        Assert.Equal(AltimeterKind.Std, rule.Look(Facts(1013.25), At(601))!.Kind);
+    }
+
+    [Theory]
+    [InlineData(29, false)]
+    [InlineData(30, true)]
+    public void A_change_counts_once_the_first_setting_has_stood_for_30_seconds(int seconds, bool followed)
+    {
+        var rule = new AltimeterRule();
+        Stand(rule, 1013.25, 0, seconds - 1);
+        Assert.Equal(followed, rule.Look(Facts(1002), At(seconds)) is not null);
+    }
+
+    [Fact]
+    public void After_a_gap_in_the_readings_the_setting_settles_anew()
+    {
+        var rule = new AltimeterRule();
+        Stand(rule, 1013.25, 0, 60);
+        Assert.Null(Stand(rule, 1002, 70, 90));
+        Assert.Null(Stand(rule, 1002, 91, 120));
+        Assert.NotNull(rule.Look(Facts(1003), At(121)));
+    }
 
     [Theory]
     [InlineData(1013.25, AltimeterKind.Std)]
     [InlineData(1013, AltimeterKind.Std)]
     [InlineData(29.92 * AltimeterRule.HpaPerInHg, AltimeterKind.Std)]
     [InlineData(29.91 * AltimeterRule.HpaPerInHg, AltimeterKind.Other)]
+    [InlineData(29.93 * AltimeterRule.HpaPerInHg, AltimeterKind.Other)]
     [InlineData(1014, AltimeterKind.Other)]
     [InlineData(1001, AltimeterKind.Qnh)]
     [InlineData(1003, AltimeterKind.Qnh)]
     [InlineData(1003.1, AltimeterKind.Other)]
-    public void The_kind_is_told_from_the_setting(double setting, AltimeterKind kind) => Assert.Equal(kind, Moved().Look(Facts(setting))!.Kind);
+    public void The_kind_is_told_from_the_setting(double setting, AltimeterKind kind) => Assert.Equal(kind, Moved().Look(Facts(setting), At(32))!.Kind);
 
     [Fact]
     public void A_QNH_in_inches_is_compared_as_closely_as_it_is_reported()
     {
         var facts = Facts(29.55 * AltimeterRule.HpaPerInHg) with { QnhHpa = 1001, QnhInHg = 29.55 };
-        var view = Moved().Look(facts)!;
+        var view = Moved().Look(facts, At(32))!;
         Assert.Equal((AltimeterKind.Qnh, 1000.7, 29.55), (view.Kind, view.Hpa, view.QnhInHg));
     }
 
@@ -91,7 +131,7 @@ public class AltimeterRuleTests
         Assert.Equal((AltimeterKind.Qfe, null), Said(ground with { SettingHpa = low, FieldElevationFt = 301 }));
     }
 
-    private static (AltimeterKind, AltimeterWrong?) Said(AltimeterFacts facts) => Moved().Look(facts) is { } v ? (v.Kind, v.Wrong) : default;
+    private static (AltimeterKind, AltimeterWrong?) Said(AltimeterFacts facts) => Moved().Look(facts, At(32)) is { } v ? (v.Kind, v.Wrong) : default;
 
     public static TheoryData<string, AltimeterFacts, AltimeterWrong?> Warnings => new()
     {
@@ -101,6 +141,11 @@ public class AltimeterRuleTests
         { "climb, inside the margin", Facts(1002, altitude: 9000), null },
         { "climb, standard", Facts(1013.25, altitude: 20_000), null },
         { "climb, no transition value", Facts(1002, altitude: 20_000) with { TransitionFt = null }, null },
+        { "climb, the airport is just near enough", Facts(1002, altitude: 20_000) with { AirportNm = 60 }, AltimeterWrong.SetStandard },
+        { "climb, the airport is too far", Facts(1002, altitude: 20_000) with { AirportNm = 60.1 }, null },
+        { "climb, the airport can't be placed", Facts(1002, altitude: 20_000) with { AirportNm = null }, null },
+        { "descent, the airport is just near enough", Facts(1013.25, FlightStage.Descent, 3000, 2000) with { AirportNm = 60 }, AltimeterWrong.SetQnh },
+        { "descent, the airport is too far", Facts(1013.25, FlightStage.Descent, 3000, 2000) with { AirportNm = 60.1 }, null },
         { "climb over high ground", Facts(1002, height: 999), null },
         { "climb, height can't be read", Facts(1002, height: null), null },
         { "climb, just high enough", Facts(1002, height: 1000), AltimeterWrong.SetStandard },
@@ -121,7 +166,7 @@ public class AltimeterRuleTests
 
     [Theory, MemberData(nameof(Warnings))]
     public void It_is_wrong_only_as_listed(string name, AltimeterFacts facts, AltimeterWrong? wrong) =>
-        Assert.True(wrong == Moved().Look(facts)!.Wrong, name);
+        Assert.True(wrong == Moved().Look(facts, At(32))!.Wrong, name);
 }
 
 /// <summary>The setting and the sim's time by the session, over the example flight.</summary>
@@ -129,10 +174,11 @@ public class AltimeterSessionTests
 {
     private const string Atis = """[{"callsign":"XEXA_ATIS","frequency":"127.000","atis_code":"C","text_atis":["RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. QNH 1012."]},{"callsign":"XEXB_ATIS","frequency":"127.000","atis_code":"K","text_atis":["RUNWAY IN USE 34. TRANSITION LEVEL 60. WIND 220 DEGREES 12 KNOTS. QNH 1003."]}]""";
 
-    /// <summary>The example flight with other lines for its three altimeter settings.</summary>
-    private static FixtureFlight Set(double ground, double climb, double descent) => Changed(t => t
-        .Replace("\"altimeterHpa\":1012,\"pitchDeg\"", FormattableString.Invariant($"\"altimeterHpa\":{ground},\"pitchDeg\""))
-        .Replace("\"altimeterHpa\":1013.25", FormattableString.Invariant($"\"altimeterHpa\":{climb}"))
+    /// <summary>The example flight with other settings: as it was loaded, and from 80, 600 and 2,280 seconds on.</summary>
+    private static FixtureFlight Set(double ground, double climb, double descent, double loaded = 1013.25) => Changed(t => t
+        .Replace("\"t\":600,\"type\":\"state\",\"altimeterHpa\":1013.25", FormattableString.Invariant($"\"t\":600,\"type\":\"state\",\"altimeterHpa\":{climb}"))
+        .Replace("\"altimeterHpa\":1013.25,\"pitchDeg\"", FormattableString.Invariant($"\"altimeterHpa\":{loaded},\"pitchDeg\""))
+        .Replace("\"t\":80,\"type\":\"state\",\"altimeterHpa\":1012", FormattableString.Invariant($"\"t\":80,\"type\":\"state\",\"altimeterHpa\":{ground}"))
         .Replace("\"t\":2280,\"type\":\"state\",\"altimeterHpa\":1012", FormattableString.Invariant($"\"t\":2280,\"type\":\"state\",\"altimeterHpa\":{descent}")));
 
     private static FixtureFlight Changed(Func<string, string> change)
@@ -221,10 +267,22 @@ public class AltimeterSessionTests
     }
 
     [Fact]
-    public void An_aircraft_that_passes_nothing_on_is_never_warned()
+    public void Far_from_both_airports_no_transition_level_counts()
     {
-        // Risk 1: it stands at standard all flight, whatever the pilot sets.
-        using var drive = new Flown(Set(1013.25, 1013.25, 1013.25));
+        using var drive = new Flown(Set(1012, 1012, 1012)).To(1000);
+        Assert.NotNull(Told(drive.Snapshot));
+        // About 90 nm out, still on QNH.
+        Assert.Null(Told(drive.To(1450).Snapshot));
+        Assert.NotNull(drive.Snapshot.Flight!.Altimeter);
+    }
+
+    [Theory]
+    [InlineData(1013.25)]
+    [InlineData(1012)]
+    public void An_aircraft_that_passes_nothing_on_is_never_warned(double stuck)
+    {
+        // Risk 1: it stands at standard, or at the pressure it was loaded with, whatever the pilot sets.
+        using var drive = new Flown(Set(stuck, stuck, stuck, stuck));
         foreach (var t in new[] { 300, 900, 1450, 2410, 2700 })
         {
             Assert.Null(drive.To(t).Snapshot.Flight!.Altimeter);

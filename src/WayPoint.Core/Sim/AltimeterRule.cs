@@ -24,6 +24,8 @@ public sealed record AltimeterFacts(double? SettingHpa, FlightStage? Stage, doub
     public double? QnhInHg { get; init; }
     public double? FieldElevationFt { get; init; }
     public int? TransitionFt { get; init; }
+    /// <summary>How far the airport of the report is; null when it can't be told.</summary>
+    public double? AirportNm { get; init; }
 
     /// <summary>The reported QNH as closely as the report gives it.</summary>
     internal double? Qnh => QnhInHg * AltimeterRule.HpaPerInHg ?? QnhHpa;
@@ -31,13 +33,14 @@ public sealed record AltimeterFacts(double? SettingHpa, FlightStage? Stage, doub
 
 /// <summary>
 /// The altimeter setting of one flight (plan C2). Not every aircraft passes its setting on to the sim, so the setting
-/// counts only once it was seen to follow. Every doubt gives no warning. Nothing is ever set.
+/// counts only once it was seen to move after it had stood still: an aircraft may be loaded with any pressure, also the
+/// airport's own, and the setting may jump while it loads. A missed warning is better than a false one. Every doubt gives no warning. Nothing is ever set.
 /// </summary>
 public sealed class AltimeterRule
 {
     public const double StandardHpa = 1013.25, HpaPerInHg = 33.8639;
     /// <summary>1013 hPa and 29.92 inHg are both standard; 29.91, 29.93 and 1014 are not.</summary>
-    private const double StandardWithin = 0.3;
+    private const double StandardWithin = 0.27;
     private const double QnhWithin = 1;
     /// <summary>One hPa more than for a QNH: the field's elevation is read with the height of the aircraft on its wheels.</summary>
     private const double QfeWithin = 2;
@@ -47,23 +50,42 @@ public sealed class AltimeterRule
     // First values, not tried in flights yet.
     public const double MarginFt = 2000;
     public const double QuietBelowFt = 1000;
+    /// <summary>Further away than this an airport's transition level says nothing about where the aircraft is.</summary>
+    public const double TransitionWithinNm = 60;
+    /// <summary>So long the first setting has to stand unchanged before a change of it proves anything.</summary>
+    public static readonly TimeSpan SettledAfter = TimeSpan.FromSeconds(30);
 
-    private double? _first;
+    /// <summary>After a gap as long as this in the readings the setting has to settle anew.</summary>
+    private static readonly TimeSpan Gap = TimeSpan.FromSeconds(10);
+
+    private (double Hpa, DateTimeOffset Since)? _stood;
+    private DateTimeOffset _last;
 
     /// <summary>The setting was seen to follow the aircraft in this flight.</summary>
     public bool Followed { get; private set; }
 
     /// <summary>Another flight or another aircraft: what was seen before says nothing about it.</summary>
-    public void Forget() => (_first, Followed) = (null, false);
+    public void Forget() => (_stood, Followed) = (null, false);
 
     /// <summary>Null while the setting is not read or not seen to follow: the page says "not read".</summary>
-    public AltimeterView? Look(AltimeterFacts f)
+    public AltimeterView? Look(AltimeterFacts f, DateTimeOffset now)
     {
         if (f.SettingHpa is not { } setting) return null;
-        _first ??= setting;
-        // A setting at standard proves nothing by fitting a QNH near it: an aircraft that passes nothing on stays there.
-        if (Math.Abs(setting - _first.Value) >= Changed || !IsStandard(setting) && FitsQnh(setting, f)) Followed = true;
+        if (!Followed) Watch(setting, now);
         return Followed ? new(Math.Round(setting, 1), KindOf(setting, f), WrongOf(setting, f), f.QnhHpa, f.QnhInHg) : null;
+    }
+
+    /// <summary>The start is the first setting that stood long enough; another one after it is the pilot's.</summary>
+    private void Watch(double setting, DateTimeOffset now)
+    {
+        var broken = now < _last || now - _last >= Gap;
+        _last = now;
+        if (broken || _stood is not { } stood) _stood = (setting, now);
+        else if (Math.Abs(setting - stood.Hpa) >= Changed)
+        {
+            if (now - stood.Since >= SettledAfter) Followed = true;
+            else _stood = (setting, now);
+        }
     }
 
     private static bool IsStandard(double setting) => Math.Abs(setting - StandardHpa) <= StandardWithin;
@@ -80,7 +102,7 @@ public sealed class AltimeterRule
 
     private static AltimeterWrong? WrongOf(double setting, AltimeterFacts f)
     {
-        if (f.TransitionFt is not { } transition || f.PressureAltitudeFt is not { } altitude || f.HeightAboveGroundFt is not >= QuietBelowFt) return null;
+        if (f.TransitionFt is not { } transition || f.AirportNm is not <= TransitionWithinNm || f.PressureAltitudeFt is not { } altitude || f.HeightAboveGroundFt is not >= QuietBelowFt) return null;
         return f.Stage switch
         {
             // Level flight counts with the climb: a setting forgotten on the way up is still wrong at the top.
