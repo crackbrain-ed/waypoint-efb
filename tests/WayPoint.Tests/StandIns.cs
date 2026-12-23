@@ -7,6 +7,14 @@ using WayPoint.Core.Weather;
 
 namespace WayPoint.Tests;
 
+/// <summary>The reset as the program has it, with what the plugins it was built with declare.</summary>
+internal sealed class FolderReset(string folder) : WayPoint.Core.Reset.FolderReset(folder, WayPoint.Plugins.BuiltIn.All)
+{
+    private static readonly WayPoint.Core.Reset.FolderReset Built = new("", WayPoint.Plugins.BuiltIn.All);
+    public static new IReadOnlyList<string> SettingsParts => Built.SettingsParts;
+    public static new WayPoint.Core.Reset.ResetOutline Outline(WayPoint.Core.Reset.ResetKind kind) => Built.Outline(kind);
+}
+
 /// <summary>The weather to come, for a flight that is driven without the program.</summary>
 internal interface IRealWeatherSource
 {

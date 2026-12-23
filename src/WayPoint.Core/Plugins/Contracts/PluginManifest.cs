@@ -103,6 +103,12 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     /// </summary>
     public string? ReportFile { get; init; }
 
+    /// <summary>
+    /// The files of the data folder that hold what the pilot chose for this plugin, each called after it: its id, a dash, one word and
+    /// ".json". "Reset settings" takes them away, also when the plugin itself can't be used.
+    /// </summary>
+    public ImmutableList<string> SetupFiles { get; init; } = [];
+
     /// <summary>For <see cref="Capability.PipeOwn"/>; null when it has no companion to talk to.</summary>
     public OwnPipe? Pipe { get; init; }
 

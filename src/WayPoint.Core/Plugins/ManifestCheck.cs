@@ -78,6 +78,10 @@ public static partial class ManifestCheck
     [GeneratedRegex(@"^[a-z]{2,20}-report\.json\z", RegexOptions.CultureInvariant)]
     private static partial Regex ReportShape();
 
+    /// <summary>One word and the ending behind a plugin's own id: no separator, no "..", no drive and no other name of the data folder's.</summary>
+    [GeneratedRegex(@"^-[a-z]{2,20}\.json\z", RegexOptions.CultureInvariant)]
+    private static partial Regex SetupFileShape();
+
     private static readonly string[] Units = ["number", "bool"];
 
     [GeneratedRegex(@"^/api(/[a-z0-9-]+|/\{[a-z]+\})+\z", RegexOptions.CultureInvariant)]
@@ -197,6 +201,13 @@ public static partial class ManifestCheck
 
     /// <summary>A path below a folder a plugin may read in: a few plain names.</summary>
     internal static bool IsOwnPath(string? path) => path?.Split('\\') is { Length: <= MostFolders } parts && parts.All(PartShape().IsMatch);
+
+    /// <summary>
+    /// A file of the setup that is this plugin's own: it goes by the plugin's id, so none is wayPoint's or another plugin's. The reminder
+    /// of a report is no setup, and wayPoint's own files of such a name are nobody's.
+    /// </summary>
+    internal static bool IsSetupFile(string id, string? file) => IsId(id) && file is not null && file.StartsWith(id, StringComparison.Ordinal)
+        && SetupFileShape().IsMatch(file[id.Length..]) && !file.EndsWith("-report.json", StringComparison.Ordinal) && !Reset.FolderReset.IsKept(file);
 
     /// <summary>The name of a file for a tracker's report, whoever's it is.</summary>
     internal static bool IsReportFile(string name) => ReportShape().IsMatch(name);
@@ -364,6 +375,7 @@ public static partial class ManifestCheck
         if (manifest.File is { } file && !IsFile(file, manifest)) return "it declares a file beside its program that is not valid";
         if (manifest.Window is { } window && !IsWindow(window, manifest)) return "it declares a window that is not valid";
         if (manifest.ReportFile is { } reminder && !(manifest.Program is not null && IsReportFile(reminder))) return "it declares a file for its report that is not valid";
+        if (manifest.SetupFiles is not { Count: <= MostFolders } files || !files.All(f => IsSetupFile(manifest.Id, f)) || Twice(files)) return "it declares a file of its setup that is not valid";
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";

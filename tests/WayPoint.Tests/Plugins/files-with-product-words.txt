@@ -17,7 +17,6 @@ src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
 src/WayPoint.Core/Aircraft/FlightPick.cs
 src/WayPoint.Core/Aircraft/StartOffer.cs
-src/WayPoint.Core/Booking/BookingHand.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
 src/WayPoint.Core/Notifications/Toasts.cs
@@ -30,7 +29,6 @@ src/WayPoint.Core/Recording/FlightRecords.cs
 src/WayPoint.Core/Recording/FlightStore.cs
 src/WayPoint.Core/Report/ReportFacts.cs
 src/WayPoint.Core/Report/report-words.txt
-src/WayPoint.Core/Reset/DataReset.cs
 src/WayPoint.Core/Session/FlightSession.Atc.cs
 src/WayPoint.Core/Session/FlightSession.Away.cs
 src/WayPoint.Core/Session/FlightSession.Offer.cs

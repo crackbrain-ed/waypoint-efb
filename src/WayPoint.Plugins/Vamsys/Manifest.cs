@@ -22,6 +22,8 @@ public sealed partial class VamsysPlugin : IPlugin
             Choice = Choice, Booking = OpenBooking, SwitchScript = "switch", Jumpseats = new("jumpseat", "VamsysJumpseat"),
             Books = new("booking", "VamsysBooking", "/phoenix/flight-center/dispatch", 2, "Create Booking", "Offline"),
         },
+        // The airport its page had the pilot at.
+        SetupFiles = ["vamsys-airport.json"],
         Routes =
         [
             new("site", RouteMethod.Post, "/api/setup/airline"),

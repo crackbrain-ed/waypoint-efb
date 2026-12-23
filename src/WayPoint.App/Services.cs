@@ -238,7 +238,7 @@ public sealed record Services(
                 host, window, booking, tools, new ScriptedToolStarter(starting, closing, listed), script, sessions)
             {
                 Profiles = new(planned, o.DataFolder, planner, TimeProvider.System, log),
-                Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
+                Airframes = airframes, AirlineAirport = new(o.DataFolder, ways.Pilots.Airline ?? "airline", log), JumpseatPress = new(o.DataFolder, log),
                 Plugins = plugins, OwnPages = standIns, Own = new(o.DataFolder, plugins),
                 KeyedFlights = new KeyedPluginSource(WayPoint.Plugins.BuiltIn.KeyedFlights, plugins, savedFlights, log),
                 FreeFlights = new FreePluginSource(WayPoint.Plugins.BuiltIn.FreeFlights, plugins, savedFlights, log),
@@ -297,7 +297,7 @@ public sealed record Services(
             new PluginTrackerWindow(presses), checks)
         {
             Profiles = new(reads, o.DataFolder, planner, TimeProvider.System, log, calls, reads.Site),
-            Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
+            Airframes = airframes, AirlineAirport = new(o.DataFolder, ways.Pilots.Airline ?? "airline", log), JumpseatPress = new(o.DataFolder, log),
             Plugins = plugins, OwnPages = own, Own = ownProfiles,
             KeyedFlights = new KeyedPluginSource(WayPoint.Plugins.BuiltIn.KeyedFlights, plugins, flights, log),
             FreeFlights = new FreePluginSource(WayPoint.Plugins.BuiltIn.FreeFlights, plugins, flights, log),

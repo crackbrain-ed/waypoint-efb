@@ -235,6 +235,13 @@ public sealed class PluginRegistry
     /// <summary>The sites of such a list, for the limiter: it stands before the plugins start, as what they are handed goes through it.</summary>
     public static Outside.OutsideSites SitesDeclaredBy(IEnumerable<Func<IPlugin>> builtIn) => new(InOrder(builtIn));
 
+    /// <summary>
+    /// What such a list declares, those that are refused at the start among them: whoever takes something of it looks at that itself. One
+    /// whose declaration can't be read at all is left out.
+    /// </summary>
+    public static IReadOnlyList<PluginManifest> DeclarationsOf(IEnumerable<Func<IPlugin>> builtIn) =>
+        builtIn.Select(make => Read(make, new PluginLimits().Elsewhere).Manifest).OfType<PluginManifest>().ToList();
+
     private static List<PluginManifest> InOrder(IEnumerable<Func<IPlugin>> builtIn)
     {
         var (ids, held) = (new HashSet<string>(StringComparer.OrdinalIgnoreCase), new HashSet<(ClaimKind, string)>());

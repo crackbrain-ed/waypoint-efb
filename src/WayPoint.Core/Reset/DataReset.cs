@@ -1,4 +1,6 @@
 using System.IO.Compression;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Reset;
 
@@ -13,11 +15,12 @@ public sealed record ResetDone(ResetKind Kind, IReadOnlyList<string> Removed, IR
 
 /// <summary>
 /// wayPoint's reset of its own data folder. Nothing outside it is touched: not the sim, the tools, their files, the client's
-/// plugin, nor anything on vAMSYS, SimBrief or VATSIM. A reset asked from the page is done at the next start, before any
+/// plugin, nor anything at the airline, the plan source or the network. A reset asked from the page is done at the next start, before any
 /// store or window holds a file.
 /// </summary>
 public interface IDataReset
 {
+    ResetOutline Outline(ResetKind kind);
     /// <summary>A zip of the data folder, without the windows' browser data and the backups of the logbook, written where the pilot chose.</summary>
     void SaveCopy(string zipPath);
     /// <summary>Marks the reset for the next start.</summary>
@@ -29,17 +32,30 @@ public interface IDataReset
     ResetDone Run(ResetKind kind);
 }
 
-public sealed class FolderReset(string folder) : IDataReset
+/// <param name="builtIn">The plugins this wayPoint was built with. Only what they declare counts, so the files of one that is refused go too.</param>
+public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : IDataReset
 {
     public const string Marker = "reset.pending";
 
-    /// <summary>The files and folders of the setup: settings, flows, switches, wallpapers, accounts, PIN, phones, window sign-ins.</summary>
-    public static readonly IReadOnlyList<string> SettingsParts =
+    /// <summary>wayPoint's own files and folders of the setup: settings, flows, switches, wallpapers, PIN, phones, the plugins' secrets, window sign-ins.</summary>
+    private static readonly string[] Own =
     [
-        "settings.json", "settings.unreadable.json", "fr24.dat", "pin.dat", "devices.dat", "window.json",
-        "wallpapers", Plugins.SecretSlots.Folder, "window-profile", "app-profile", "simbrief-profiles.json", "simbrief-airframes.json", Booking.AirlineAirportFile.FileName,
+        "settings.json", "settings.unreadable.json", "pin.dat", "devices.dat", "window.json", "wallpapers", SecretSlots.Folder, "window-profile", "app-profile",
         Booking.JumpseatPressFile.FileName,
     ];
+
+    private IReadOnlyList<PluginManifest>? _declared;
+    private IReadOnlyList<PluginManifest> Declared => _declared ??= PluginRegistry.DeclarationsOf(builtIn);
+
+    /// <summary>All of the setup: wayPoint's own, and the files that each plugin declares or has its secret in.</summary>
+    public IReadOnlyList<string> SettingsParts =>
+        [.. Own.Concat(Declared.SelectMany(m => (m.SetupFiles ?? []).Where(f => ManifestCheck.IsSetupFile(m.Id, f)).Append(SecretSlots.FileBeside(m)).OfType<string>())).Distinct()];
+
+    /// <summary>wayPoint's own files that are called as a plugin's might be. They stay with the logbook, so no plugin may declare one.</summary>
+    internal static bool IsKept(string file) => file == Outside.OutsideCalls.FileName || file.EndsWith(EventsEnd, StringComparison.Ordinal);
+
+    /// <summary>What a network's public events are kept in, behind its id.</summary>
+    public const string EventsEnd = "-events.json";
 
     /// <summary>The browser data of wayPoint's windows: never in a copy, which may leave the PC.</summary>
     private static readonly string[] BrowserData = ["window-profile", "app-profile"];
@@ -50,23 +66,42 @@ public sealed class FolderReset(string folder) : IDataReset
     /// <summary>The example flights' own folder, beside the real one: another wayPoint's, never erased from here.</summary>
     private const string ReplayFolder = "replay";
 
-    public static ResetOutline Outline(ResetKind kind)
+    private static string Listed(IEnumerable<string> names) => names.ToList() is var all && all.Count > 1 ? $"{string.Join(", ", all.SkipLast(1))} and {all[^1]}" : string.Concat(all);
+
+    /// <summary>A line about the plugins; none when it is about none of them.</summary>
+    private static IEnumerable<string> Line(IEnumerable<string> names, Func<string, string> says) => Listed(names) is { Length: > 0 } all ? [says(all)] : [];
+
+    /// <summary>What the pilot saved for a plugin, by its kind: "Example ID", "Example site".</summary>
+    private static string? Saved(PluginManifest m, PluginSetting s) => s.Kind switch
     {
+        SettingKind.Secret => $"{m.Name} key",
+        SettingKind.Account => $"{m.Name} {(s.Shapes.Any(x => x.Kind == ShapeKind.Address) ? "site" : "ID")}",
+        _ => null,
+    };
+
+    /// <summary>The site the sign-in's window shows, as the plugin calls it.</summary>
+    private static string Window(PluginManifest m, PluginSignIn s) =>
+        m.Sites.FirstOrDefault(x => s.Host is { } host ? x.Use == SiteUse.Pages && x.Hosts.Contains(host) : x.Use == SiteUse.PilotsPages)?.Name ?? m.Name;
+
+    public ResetOutline Outline(ResetKind kind)
+    {
+        // One that is refused is named too, where its name can be shown: what the pilot saved for it goes with the rest.
+        var named = Declared.Where(m => ManifestCheck.IsName(m.Name) && m is { Settings: not null, SetupFiles: not null, Sites: not null, Capabilities: not null }).ToList();
         string[] settings =
         [
             "Your settings, the tool and app list, flows and switches",
             "Wallpaper choices and notification switches",
-            "The SimBrief profiles you chose for your aircraft",
-            "The vAMSYS site, SimBrief ID, VATSIM ID and Flightradar24 key",
+            .. Line(named.Where(m => m.SetupFiles.Any(f => f.EndsWith(Aircraft.ProfileShelf.FileEnd, StringComparison.Ordinal))).Select(m => m.Name), of => $"The {of} profiles you chose for your aircraft"),
+            .. Line(named.SelectMany(m => m.Settings.Select(s => Saved(m, s))).OfType<string>(), all => $"The {all}"),
             "The phone PIN and the signed-in phones",
-            "The sign-ins of wayPoint's own vAMSYS, SimBrief and myVATSIM windows",
+            .. Line(named.Where(m => m.SignIn is not null).Select(m => Window(m, m.SignIn!)), of => $"The sign-ins of wayPoint's own {of} windows"),
         ];
         string[] book = ["The logbook and its backups, recorded flights and debriefs", "The stored plan copies, the remembered aircraft and the logs"];
         string[] untouched =
         [
             "The sim, your tools and their files",
-            "The vPilot plugin: remove it from the vPilot line in Flows if you want it gone",
-            "Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled",
+            .. named.Where(m => m.File is not null).Select(m => $"The {m.Name} plugin: remove it from the {m.Name} line in Flows if you want it gone"),
+            .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings, plans and filings on {at}: nothing is cancelled"),
         ];
         return kind == ResetKind.Settings
             ? new(kind, settings, book, untouched)
@@ -101,9 +136,12 @@ public sealed class FolderReset(string folder) : IDataReset
         return done;
     }
 
-    /// <summary>What a planner's list and page left here is the setup's, whichever planner it is.</summary>
-    private List<string> OfPlanners() => Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>()
-        .Where(n => n.EndsWith(Aircraft.ProfileShelf.FileEnd, StringComparison.Ordinal) || n.EndsWith(Aircraft.SavedAirframesFile.FileEnd, StringComparison.Ordinal)).ToList();
+    /// <summary>
+    /// A secret, and what an airline's or a planner's pages left here, is the setup's, whichever plugin's it is and also when nobody
+    /// declares it any more.
+    /// </summary>
+    private List<string> LeftByPlugins() => Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>()
+        .Where(n => new[] { Aircraft.ProfileShelf.FileEnd, Aircraft.SavedAirframesFile.FileEnd, Booking.AirlineAirportFile.FileEnd, SecretSlots.FileEnd }.Any(end => n.EndsWith(end, StringComparison.Ordinal))).ToList();
 
     public ResetDone Run(ResetKind kind)
     {
@@ -111,7 +149,7 @@ public sealed class FolderReset(string folder) : IDataReset
         var failed = new List<string>();
         if (!Directory.Exists(folder)) return new(kind, removed, failed);
         IEnumerable<string> parts = kind == ResetKind.Settings
-            ? [.. SettingsParts, .. OfPlanners().Except(SettingsParts, StringComparer.OrdinalIgnoreCase)]
+            ? [.. SettingsParts, .. LeftByPlugins().Except(SettingsParts, StringComparer.OrdinalIgnoreCase)]
             : Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).OfType<string>()
                 .Where(n => !n.Equals(ReplayFolder, StringComparison.OrdinalIgnoreCase) && n != Marker).ToList();
         foreach (var name in parts)

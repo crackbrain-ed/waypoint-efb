@@ -19,6 +19,8 @@ public sealed partial class SimBriefPlugin : IPlugin
         ],
         SignIn = new("simbrief", "Sign in to SimBrief", "dispatch.simbrief.com", "/options/custom", "signIn") { Hosts = [SignInHost] },
         Planning = PlanningPage,
+        // The profiles the pilot chose, and those the page listed.
+        SetupFiles = ["simbrief-profiles.json", "simbrief-airframes.json"],
         Routes =
         [
             new("profiles", RouteMethod.Get, "/api/simbrief/profiles"),
