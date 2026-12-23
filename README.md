@@ -27,6 +27,8 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
 - **Logbook and Insights.** Every flight is kept on your PC, with landing scores, your form over time, your last approaches side by side and one thing to try next time. Your VATSIM history can be imported.
+- **Plugins.** **Settings › Plugins** lists the networks, the apps on your PC and the aircraft wayPoint knows, each with its state, and holds your accounts, sign-ins and the Flightradar24 key. All are built in. If the part for one service or app stops working, only that part goes off; wayPoint says why and asks you to do that step.
+- **Your own aircraft.** A small file adds the flap names and readings of an aircraft wayPoint doesn't know. It counts only once you switch it on, on the PC. How to write one: [src/README.md](src/README.md#your-own-aircraft-profile).
 - **Phone and tablet.** The same page on your home network, behind a PIN.
 - **In the sim's tablet.** wayPoint's own page as an app in the tablet of MSFS 2024, and as a panel behind an icon in the sim's toolbar. Off until you press **Add to the tablet** in **Settings › Phone and tablet**; **Remove** takes both out. wayPoint writes only its own two folders in the sim's Community folder, and only while MSFS is closed. It shows wayPoint on this PC only, so wayPoint must be running. With a PIN set, it asks for the PIN. A link opens on the PC's screen, after a question.
 - **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
@@ -61,6 +63,8 @@ No whole flight has been confirmed on the real sites yet. Confirmed there: wayPo
 **New in 1.0.12 and not tried for real yet:** the loading numbers with the real GSX; the flap lever, the autopilot, the Mach number and the weather of the route ahead on a real flight.
 
 **New in build 2 of 1.0.12:** a trial version of the app in the sim's tablet and of the toolbar's panel worked in MSFS 2024. The version in this release was tried only outside the sim.
+
+**New in 1.0.13 and not tried on a real flight yet:** the services and apps as plugins, and the Synaptic A220-300's profile. A data folder of 1.0.12 was opened with it, and nothing was lost.
 
 ## Requirements
 
