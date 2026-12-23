@@ -112,7 +112,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
             .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings, plans and filings on {at}: nothing is cancelled"),
         ];
         return kind == ResetKind.Settings
-            ? new(kind, settings, [.. book, .. Line(LeftOfUnread(), files => $"Files of a plugin that can't be read now, perhaps a saved key: {files}")], untouched)
+            ? new(kind, settings, [.. book, .. Line(LeftOfUnread(), files => $"Files of a plugin that can't be read now. One may be a saved key: {files}")], untouched)
             : new(kind, [.. settings, .. book, "The aircraft profiles you added"], [], untouched);
     }
 

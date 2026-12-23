@@ -88,7 +88,7 @@ public sealed class ResetPartsTests : IDisposable
         string[] left = ["fr24.dat", "vamsys-airport.json"];
         var reset = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins);
         // The sheet tells it before the press, and only where they stay.
-        Assert.Contains("Files of a plugin that can't be read now, perhaps a saved key: fr24.dat and vamsys-airport.json", reset.Outline(ResetKind.Settings).Stays);
+        Assert.Contains("Files of a plugin that can't be read now. One may be a saved key: fr24.dat and vamsys-airport.json", reset.Outline(ResetKind.Settings).Stays);
         Assert.Empty(reset.Outline(ResetKind.Everything).Stays);
         var done = reset.Run(ResetKind.Settings);
         Assert.Equal(Kept.Concat(left).Append("Private note.dat").Order(StringComparer.Ordinal), Left());

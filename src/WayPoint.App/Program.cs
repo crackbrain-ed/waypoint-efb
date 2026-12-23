@@ -71,7 +71,7 @@ internal static class Program
             if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
             if (done.Unread.Count > 0)
-                log.Write($"Reset: what {string.Join(", ", done.Unread)} declares can't be read, so its files stayed{(done.Left.Count > 0 ? $"; a saved key may be among them: {string.Join(", ", done.Left)}" : "")}.");
+                log.Write($"Reset: what {string.Join(", ", done.Unread)} declares can't be read, so its files stayed{(done.Left.Count > 0 ? $"; one may be a saved key: {string.Join(", ", done.Left)}" : "")}.");
         }
 
         // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
