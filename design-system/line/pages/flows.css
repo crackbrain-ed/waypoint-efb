@@ -1,0 +1,4 @@
+/* Layout only: the width of the Flows and Settings pages. */
+@layer wl-pages {
+  .wl-page-flows { max-width: calc(var(--wl-size-row) + var(--wl-size-label)); }
+}

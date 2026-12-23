@@ -1,0 +1,11 @@
+/* Digits: Figures that roll when they change.
+   Use it inside a value that changes during the flight. Not for codes or typed text.
+   States: rolling, still.
+   Where: Fly. */
+@layer wl-components {
+  .wl-digits { display: inline-flex; }
+  .wl-digits__cell { position: relative; display: inline-block; width: var(--wl-size-digit); height: var(--wl-size-digit-high); line-height: var(--wl-size-digit-high); clip-path: inset(0); }
+  .wl-digits__cell::before { content: "0"; visibility: hidden; }
+  .wl-digits__reel { position: absolute; inset: 0 0 auto; text-align: center; transition: transform var(--wl-motion-long) var(--wl-motion-ease); }
+  .wl-digits__figure { display: block; height: var(--wl-size-digit-high); }
+}

@@ -1,0 +1,10 @@
+/* Bars: Names with a bar and a figure.
+   Use them to compare a few amounts. Not for change over many flights; that is a TrendLine.
+   States: empty, part filled, full.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-bars__row { display: grid; grid-template-columns: var(--wl-size-bar-name) minmax(0, 1fr) var(--wl-size-bar-figure); align-items: center; gap: 0 var(--wl-space-5); min-height: var(--wl-size-hit); }
+  .wl-bars__bar { height: var(--wl-space-1); background: var(--wl-color-chart-grid); }
+  .wl-bars__share { display: block; height: 100%; background: var(--wl-color-accent); }
+  .wl-bars__figure { font: var(--wl-type-body-strong); text-align: right; }
+}

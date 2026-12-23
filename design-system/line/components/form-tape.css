@@ -1,0 +1,12 @@
+/* FormTape: Your first ten and last ten landings against the aim.
+   Use it to show which way a habit moves. Not for one flight.
+   States: first, last, aim.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-form-tape { position: relative; height: var(--wl-space-5); }
+  .wl-form-tape__tape { position: absolute; inset: 50% 0 auto; height: var(--wl-size-stroke); background: var(--wl-color-chart-grid); }
+  .wl-form-tape__aim { position: absolute; top: 20%; height: 60%; background: var(--wl-color-chart-band); }
+  .wl-form-tape__way { position: absolute; top: 50%; height: var(--wl-size-stroke); background: var(--wl-color-accent); }
+  .wl-form-tape__point { position: absolute; top: 50%; width: var(--wl-size-dot); height: var(--wl-size-dot); border: var(--wl-size-stroke) solid var(--wl-color-muted); border-radius: var(--wl-radius-round); background: var(--wl-color-ground); transform: translate(-50%, -40%); }
+  .wl-form-tape__point--last { border-color: var(--wl-color-text); background: var(--wl-color-text); }
+}

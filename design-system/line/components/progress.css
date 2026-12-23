@@ -1,0 +1,10 @@
+/* Progress: How much is done and how much is to go.
+   Use it for a goal with an end, such as hours on a type. Not for work going on; that is a WorkingRing.
+   States: empty, part filled, full.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-1) var(--wl-space-4); }
+  .wl-progress__left { color: var(--wl-color-muted); }
+  .wl-progress__bar { grid-column: 1 / -1; height: var(--wl-space-1); background: var(--wl-color-chart-grid); }
+  .wl-progress__share { display: block; height: 100%; background: var(--wl-color-accent); }
+}

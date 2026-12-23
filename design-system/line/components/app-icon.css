@@ -1,0 +1,10 @@
+/* AppIcon: The sign of an app or service.
+   Use it before the app's name. Not as the only sign that an app failed.
+   States: plain, not running, running, failed.
+   Where: Fly, Flows, Settings. */
+@layer wl-components {
+  .wl-app-icon { display: block; flex: none; width: var(--wl-size-icon); height: var(--wl-size-icon); fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
+  .wl-app-icon[data-state="dim"] { color: var(--wl-color-muted); }
+  .wl-app-icon[data-state="lit"] { color: var(--wl-color-accent); }
+  .wl-app-icon[data-state="failed"] { color: var(--wl-color-danger); }
+}

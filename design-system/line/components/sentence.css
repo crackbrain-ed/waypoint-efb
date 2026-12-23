@@ -1,0 +1,14 @@
+/* Sentence: The one sentence that says what is happening or asked.
+   Use one per stage, under the values. Not for a second fact; that goes in a list one press away. Your turn stands as the tag, then the sign, then the words.
+   States: plain, working, your turn, caution, failed.
+   Where: Fly. */
+@layer wl-components {
+  .wl-sentence { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-space-7); font: var(--wl-type-lead); }
+  .wl-sentence__time { color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-sentence__second { display: block; color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-sentence[data-tone="turn"] { display: grid; grid-template-columns: auto auto minmax(0, 1fr); }
+  .wl-sentence[data-tone="caution"] { color: var(--wl-color-caution); }
+  .wl-sentence[data-tone="failed"] { color: var(--wl-color-danger); }
+  .wl-sentence--ask { font: var(--wl-type-title); }
+  @media (max-width: 700px) { .wl-sentence { align-items: flex-start; } .wl-sentence[data-tone="turn"] .wl-sentence__words { grid-column: 1 / -1; } }
+}

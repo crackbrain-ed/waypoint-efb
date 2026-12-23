@@ -1,0 +1,8 @@
+/* Layout only: the twelve columns of Insights. */
+@layer wl-pages {
+  .wl-page-logbook { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--wl-space-12); }
+  .wl-page-logbook__all { grid-column: 1 / -1; }
+  .wl-page-logbook__wide { grid-column: span 7; }
+  .wl-page-logbook__narrow { grid-column: span 5; }
+  @media (max-width: 1000px) { .wl-page-logbook__wide, .wl-page-logbook__narrow { grid-column: 1 / -1; } }
+}

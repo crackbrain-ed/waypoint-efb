@@ -1,0 +1,8 @@
+/* Aircraft: The booked type on the line, at its real pitch.
+   Use it to mark where the flight is. Not as decoration.
+   States: normal, dim without the sim.
+   Where: Fly. */
+@layer wl-components {
+  .wl-aircraft { color: var(--wl-color-text); fill: currentColor; }
+  .wl-aircraft[data-dim="true"] { opacity: .4; }
+}
