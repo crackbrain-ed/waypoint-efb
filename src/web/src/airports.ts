@@ -4,7 +4,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { request } from './answer.ts';
 
-export interface AirportInfo { icao: string; iata: string | null; name: string | null; city: string | null; country: string | null }
+export interface AirportInfo {
+  icao: string; iata: string | null; name: string | null; city: string | null; country: string | null;
+  /** Where it lies, in degrees. Left out, both, when the core has no position for it. */
+  lat?: number; lon?: number;
+}
 
 const ICAO = /^[A-Z]{4}$/;
 export const isIcao = (code: string | null | undefined): code is string => !!code && ICAO.test(code);
@@ -16,6 +20,15 @@ export function airportLine(a: AirportInfo | null | undefined): string | null {
   const city = a.city?.trim() || null;
   if (name && city && name.toLowerCase().includes(city.toLowerCase())) return name;
   return [city, name].filter(Boolean).join(' · ') || null;
+}
+
+/** The great circle between two airports in nautical miles, on the core's own globe. Null when either has no position. */
+export function distanceNm(a: AirportInfo | null | undefined, b: AirportInfo | null | undefined): number | null {
+  if (a?.lat === undefined || a.lon === undefined || b?.lat === undefined || b.lon === undefined) return null;
+  const rad = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2
+    + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 2 * 3440.065 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
 type Fetch = (codes: string[]) => Promise<Record<string, AirportInfo>>;
