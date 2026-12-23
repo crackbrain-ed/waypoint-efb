@@ -58,12 +58,17 @@ public sealed class OwnActionsTests
         // A flight that begins by itself is of no way to fly.
         var free = (await run.State())["flight"]!;
         Assert.Null(free["start"]);
+        // The presses of a flight with a plan, on this very flight.
+        var its = $"/api/flights/{free["id"]!.GetValue<string>()}";
+        List<string> refused = [];
         foreach (var press in new[] { "filing/open", "booking/retry", "plan/open", "plan/read" })
-            await Assert.ThrowsAnyAsync<Exception>(() => run.Post($"/api/flights/none/{press}", new { reason = "made" }));
-
-        await run.Post($"/api/flights/{free["id"]!.GetValue<string>()}/end-now");
+            refused.Add($"{press} {await run.Refused($"{its}/{press}", new { reason = "made" })}");
+        Assert.Equal(["filing/open (404, no-ask)", "booking/retry (404, no-ask)", "plan/open (409, not-plan-flight)", "plan/read (409, not-plan-flight)"], refused);
+        await run.Second(131);
+        await run.Post($"{its}/end-now");
 
         Assert.Empty(done);
+        Assert.Empty(asked);
         Assert.DoesNotContain(run.Log, l => l.Contains("window opened") || l.Contains("VATSIM filing") || l.Contains("Starting "));
 
         // They were there to be called: a flight of the first one asks it, and never the other.

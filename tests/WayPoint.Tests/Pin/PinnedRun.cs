@@ -211,6 +211,13 @@ internal sealed class PinnedRun : IAsyncDisposable
         return JsonNode.Parse(text)!;
     }
 
+    /// <summary>A press that is to be refused: the status and the code of the refusal.</summary>
+    public async Task<(int Status, string? Code)> Refused(string path, object? body = null)
+    {
+        using var answer = await _http!.PostAsync(path, JsonContent.Create(body ?? new { }));
+        return ((int)answer.StatusCode, JsonNode.Parse(await answer.Content.ReadAsStringAsync())?["error"]?["code"]?.GetValue<string>());
+    }
+
     /// <summary>A setup step as a page sends it: with the version of the setup it has just read.</summary>
     public async Task<JsonNode> Setup(string step, object body)
     {
