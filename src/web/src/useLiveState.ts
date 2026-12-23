@@ -15,7 +15,8 @@ export function useLiveState() {
     return () => session.stop();
   }, [session]);
 
-  useCatalogue(getPlugins, lost, lock.locked);
+  // Once the core has let this page in: before that a phone's lock is not known.
+  useCatalogue(getPlugins, lost || !snapshot, lock.locked);
 
   const { take } = session;
   const answer = useCallback(async (flightId: string, action: 'resume' | 'end', question: Interruption) => {
