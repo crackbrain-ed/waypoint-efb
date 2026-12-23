@@ -1,0 +1,9 @@
+/* LockCard: The lock screen, with the PIN and how many things wait.
+   Use it when wayPoint is locked. It shows nothing of the flight.
+   States: locked, wrong PIN, wait.
+   Where: lock screen. */
+@layer wl-components {
+  .wl-lock-card { position: fixed; inset: 0; z-index: var(--wl-layer-lock); display: grid; place-content: center; justify-items: center; gap: var(--wl-space-6); background: var(--wl-color-ground); text-align: center; }
+  .wl-lock-card__title { font: var(--wl-type-title); }
+  .wl-lock-card__note { color: var(--wl-color-muted); }
+}

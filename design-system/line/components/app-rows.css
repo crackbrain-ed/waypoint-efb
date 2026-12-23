@@ -1,0 +1,12 @@
+/* AppRows: The apps wayPoint found, in the order they start.
+   Use it to choose the apps and their order. Not to turn a plugin on or off; that is in Settings.
+   States: on, off, not found, first and last.
+   Where: Flows, first start. */
+@layer wl-components {
+  .wl-app-rows__app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 0 var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-app-rows__state { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-app-rows__state[data-tone="caution"] { color: var(--wl-color-caution); }
+  .wl-app-rows__move { display: grid; place-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); color: var(--wl-color-muted); }
+  .wl-app-rows__move:hover { color: var(--wl-color-text); }
+  .wl-app-rows__move:disabled { opacity: .35; }
+}

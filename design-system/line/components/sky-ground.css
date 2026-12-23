@@ -1,0 +1,12 @@
+/* SkyGround: The sky behind the page, coloured by the sun's real height.
+   Use it once, behind everything. Not to set a mood; without a known place or time it is one flat tone.
+   States: sky, picture with the sky over it, flat.
+   Where: all pages. */
+@layer wl-components {
+  .wl-sky-ground { position: absolute; inset: 0; z-index: var(--wl-layer-sky); background: var(--wl-color-ground); }
+  .wl-sky-ground__picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .wl-sky-ground__sky { position: absolute; inset: 0; opacity: var(--wl-sky-ground-veil, 1); background: linear-gradient(90deg, var(--wl-sky-ground-left), var(--wl-sky-ground-middle), var(--wl-sky-ground-right)); }
+  .wl-sky-ground__top { position: absolute; inset: 0; opacity: var(--wl-sky-ground-veil, 1); background: linear-gradient(180deg, var(--wl-sky-ground-tone) 0%, var(--wl-sky-ground-tone-82) 28%, var(--wl-sky-ground-tone-38) 62%, var(--wl-sky-ground-tone-0) 100%); }
+  .wl-sky-ground[data-sky="none"] .wl-sky-ground__sky { background: none; }
+  .wl-sky-ground[data-sky="none"] .wl-sky-ground__top { background: none; }
+}

@@ -1,0 +1,10 @@
+/* Dialog: A question that must be answered before going on.
+   Use it before something that can't be undone. Not for news; that is a Toast or a Banner.
+   States: open.
+   Where: Fly, Settings. */
+@layer wl-components {
+  .wl-dialog { position: fixed; left: 50%; top: 50%; z-index: var(--wl-layer-dialog); width: var(--wl-size-dialog); max-width: calc(var(--wl-size-view-wide) - var(--wl-space-8)); padding: var(--wl-space-6); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-raised); transform: translate(-50%, -50%); }
+  .wl-dialog__title { font: var(--wl-type-lead-strong); }
+  .wl-dialog__text { margin-top: var(--wl-space-2); color: var(--wl-color-muted); }
+  .wl-dialog__actions { display: flex; justify-content: flex-end; gap: var(--wl-space-4); margin-top: var(--wl-space-6); }
+}

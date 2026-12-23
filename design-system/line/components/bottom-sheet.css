@@ -1,0 +1,8 @@
+/* BottomSheet: The same panel on a phone, from the bottom edge.
+   Use it at phone width in place of a Popover. Not on a PC.
+   States: short, scrolling.
+   Where: all pages, on a phone. */
+@layer wl-components {
+  .wl-bottom-sheet { position: fixed; inset: auto 0 0; z-index: var(--wl-layer-sheet); max-height: var(--wl-size-sheet); padding: var(--wl-space-3) var(--wl-space-3) var(--wl-space-5); overflow-y: auto; border-top: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m) var(--wl-radius-m) 0 0; background: var(--wl-color-raised); }
+  .wl-bottom-sheet__title { padding: var(--wl-space-2) var(--wl-space-3); font: var(--wl-type-lead-strong); }
+}

@@ -1,0 +1,9 @@
+/* ApproachChart: Height and speed on one approach.
+   Use it for one landing. Not to compare several; that is ApproachLanes.
+   States: height, speed, gates.
+   Where: Logbook, Fly after landing. */
+@layer wl-components {
+  .wl-approach-chart__gate { stroke: var(--wl-color-chart-grid); stroke-width: var(--wl-size-hair); }
+  .wl-approach-chart__height { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
+  .wl-approach-chart__speed { fill: none; stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 6 5; }
+}
