@@ -163,7 +163,7 @@ public sealed class ExampleActsTests
         await using var flown = await Fly(Link(at), "exampleair", until: 90);
         Assert.Empty(flown.Windows);
         Assert.Empty(flown.Run.Plugins.SelectMany(r => r.All).SelectMany(p => p.Counts).Where(c => c.Key == nameof(IFilesPlans) && c.Value.Calls > 0));
-        Assert.Contains(flown.Asks, a => a == "submitFiling: Submit the filing / File your plan on Example Net yourself.");
+        Assert.Contains(flown.Asks, a => a.StartsWith("submitFiling: Submit the filing / wayPoint did not file: the plan has no filing text it can read."));
         Assert.DoesNotContain(new Uri(at).Host, JsonSerializer.Serialize(await flown.Run.State()));
     }
 
