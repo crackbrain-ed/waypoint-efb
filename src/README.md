@@ -889,6 +889,79 @@ No automatic step of wayPoint's ever goes by your profile: presses, stages and t
 
 A file wayPoint can't take is listed as **Not used**, with the reason. At most 20 files are read, the first ones by name, each up to 64 KB, with plain letters, digits, spaces and `_ . - ( )` in its name. Links and sub-folders are not followed. All profiles that are on, wayPoint's own included, may ask for 40 values together.
 
+## Adding a plugin
+
+Everything wayPoint knows of one product stands in `WayPoint.Plugins`, a folder for each. The core and the app know roles only (airline, planner, flying network, its client, tracker, ground handling, loading, weather), and `ProductWordTests` fails on a product's name in them. Plugins are built in and listed in `BuiltIn.cs`: none is loaded from a folder, and there are none from others. A pilot's own aircraft profile (above) is the one thing that is added without a build.
+
+A complete example is in the tests: `ExampleTool.cs` (a program), the profile in `AircraftProfileTests.cs`, and `AddedPluginsTests.cs`, which flies with both. `ExampleAir.cs`, `ExamplePlanner.cs` and `ExampleNet.cs` are an airline, a planner and a network.
+
+### An aircraft
+
+Put one `.json` file into `WayPoint.Plugins/Aircraft`, in the shape shown under **Your own aircraft profile**. Nothing else is needed: the build takes it in. It is data and may ask for nothing. A built-in one may also have `atcModelEquals`, `notDriven`, `noteChanges` and `onEveryAircraft`. In `sources` say for every entry where it was read; a test asks for it.
+
+### A program on this PC
+
+1. A class that implements `IPlugin` in a new folder, in the namespace of that folder, with a manifest of the kind `PluginKind.App`: id, name, version, contract, icon, tint, one line of benefit. The id is saved in the pilots' settings, so it never changes.
+2. The capabilities it needs and no more (below), and its program (`ProgramAccess`): the process name, how it is found, and its place in the start and closing order.
+3. The contracts it can fill, such as `ILoadingStatus`, `IGroundHandling`, `ISimWeather`, `INetworkClient`, `IFlightTracker` or `IClosingGuard`. An answer it can't give is `Answer.CantTell`, never a guess.
+4. A line in `BuiltIn.cs`, and its id in the role of a way to fly in `Scenarios.cs`. Without that it is only shown in Settings.
+
+A program that is only started and closed needs no plugin: one entry in `Apps/known-apps.json` does.
+
+### A network, an airline or a planner
+
+The same with `PluginKind.Network`, and these contracts:
+
+| It is | It fills | And, where it can |
+|---|---|---|
+| a flying network | `IFlyingNetwork` | `IFilesPlans` with `IFilingPage`; its client is a plugin of its own, and each names the other |
+| an airline | `IAirline` | `IAirlinePages`, `IBooksFlights` with `IBookingPage`, `IJumpseats` with `IJumpseatPage`, `ISwitchesAirlines`, `ISendsPlans` |
+| a planner | `IPlanSource` | `IMakesPlans` with `IPlanningPage` |
+| a source of real flights | `IFindsFlights`, `IKnowsRoutes` | it says in `Keeps` for how many days its answers are kept |
+
+Every part a service does not have is left out, and that step is the pilot's. A page script is a `.js` file in the plugin's folder: a fixed text that gets its values as data. What wayPoint may do on a page (the button's name, the fields) is declared in the manifest.
+
+### What it declares
+
+- **Settings:** `Settings`, each a `PluginSetting`: a switch, a number, a choice, an account, a secret, a sign-in or a line of words. The page draws it, the core checks and saves it. `Saved` is the name in the settings file: it begins with the plugin's id and never changes. A switch for something wayPoint does for the pilot says so with `Use`.
+- **Sites:** `Sites`, each with its hosts, the shortest gap between two calls and the most in an hour and a day. Nothing outside is asked without one. `LinkHosts` are the hosts its links lead to, such as the plan's own page; they open in the pilot's browser.
+- **Files:** `Program.Reads` names where the folder it reads in may be: the first place that is there counts. `SetupFiles` names files of the data folder that **Reset settings** takes away.
+- **Sign-ins:** `SignIn` with the page it starts on, the other hosts it leads over, and a script that only looks. `ISignInPage` says what the look means. The pilot types the password on the service's own page; the plugin never gets it, nor a cookie.
+- **Routes:** a plugin adds no route of its own making: `Routes` gives a path to something the core already does, with the core's guards before it. A setting needs none.
+
+What one plugin holds (an id, a host, a process, a saved name, a sign-in, a route) no other can have. The second one is refused.
+
+### Capabilities
+
+A plugin reaches nothing by itself: no file, network, process, registry, thread or timer. It asks the host it is given at the start (`host.Get<ILoopbackReader>()`) for the service of a capability in its manifest. Asking for one it did not declare puts the whole plugin out.
+
+| Capability | What it gives | Kept by the core |
+|---|---|---|
+| `sim.read` | the `L:` variables it declares, up to 40 | read only |
+| `loopback.get` | a GET to this PC, on the port in one of its variables | declared paths only, never wayPoint's own port |
+| `outside.http` | a GET to its declared hosts | https, the limiter, no redirect |
+| `page.window` | a window of wayPoint's own on its declared hosts, with its own script | no cookie, no profile folder |
+| `files.read` | text files in its declared folder, and its daily log | read only, no link below it is followed, a limit of size |
+| `install.read` | whether its program is on this PC | no path is given |
+| `process.watch` | whether its program runs | its declared process only |
+| `window.read`, `window.press` | the declared buttons in its own program's window | a press only within an action the core started, once |
+| `secret` | a secret the pilot saves | the plugin never sees it: the core puts it on the call |
+| `plugin.file`, `pipe.own` | one companion file beside its program, one pipe to it | one declared name each; the file is put there and taken away only while the program is closed |
+| `program.start`, `program.close` | the core starts or closes its program | nothing is added to the start |
+| `action.…` | book, jumpseat, switch airline, make the plan, file, connect, disconnect, and the tracker's start, complete and submit | the core decides and calls, on the flight's own plugin, while the pilot's switch is on |
+
+A network plugin may have `outside.http`, `page.window`, `secret` and actions only. An aircraft has none.
+
+**What the core does itself:** when something is asked, the limits, the order of a flight's steps, every comparison before a press, the countdowns, and saving. A call is given up after 50 ms in the sim's loop and after 10 s elsewhere, longer for a call outside. After three failures in a row that part is off until wayPoint restarts, its values say "can't tell", its step asks the pilot, and Settings, Plugins and its Flows line say why.
+
+**What no plugin gets, and no capability will give:** writing to the sim or sending it an event, a command to the ground handling or its loader, unpausing, cancelling or changing a booking, filing a report other than with the tracker's own button, another plugin's secrets, pages or values, starting any program but its own, or a route without the core's guards. If a product seems to need one of these, the step stays the pilot's.
+
+### Tests
+
+- Its own class in `tests/WayPoint.Tests/Plugins`, on invented answers in `tests/fixtures/<id>`: each contract with a good answer, a broken one and none; each press with a value that differs. No real names, numbers or keys.
+- They run by themselves over every plugin in the list: `PluginScanTests` (what the code uses, its folder, what it claims), `ManifestTests`, and `ProductWordTests`, whose list of words gets the new product's name.
+- They hold today's list and get a line for the new one: `PluginSettingsTests`, `CataloguePageTests` with `tests/fixtures/page`, and in the pin (`tests/fixtures/pin`) the catalogue and the lists the plugin adds to: its settings, sites, sign-in page, program and variables. No other line of the pin may change.
+
 ## Data and logs
 
 - Real flights: `%LOCALAPPDATA%\wayPoint\waypoint.sqlite`
