@@ -316,7 +316,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         }
     }
 
-    /// <summary>The answers the page is drawn with in tools/example-services/markup.test.mjs. WAYPOINT_WRITE_PIN=1 writes them anew.</summary>
+    /// <summary>The answers the page is drawn with in tools/example-services/markup.test.mjs. The switch of <see cref="PinnedFile"/> writes them anew.</summary>
     [Fact]
     public void The_page_s_test_draws_what_the_core_says()
     {
