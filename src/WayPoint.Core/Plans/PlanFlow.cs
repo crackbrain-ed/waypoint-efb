@@ -110,6 +110,7 @@ public sealed partial class PlanFlow
     /// <summary>Pegasus signs that came before their ask was raised.</summary>
     private bool _tracking, _sending, _onStand;
     private StartInfo _start;
+    private readonly FlightPlugins? _keeps;
     private PlanSummary? _picked;
     private PlanSummary? _latest;
     /// <summary>The last answer of this run, with its text: "Use this plan" takes it without asking the planner again.</summary>
@@ -168,7 +169,8 @@ public sealed partial class PlanFlow
         string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null, PluginRegistry? plugins = null)
     {
         var on = plugins?.Scenarios.Of(start) ?? start.Plugins ?? FlightPlugins.None;
-        // The flight's plan is judged by what kind of flight it is.
+        // The flight's plan is judged by what kind of flight it is. What the flight itself keeps of that is not changed by it.
+        _keeps = start.Plugins;
         start = start with { Plugins = on };
         string? InFlow(string? program) => program is not null && tools.Contains(program) ? program : null;
         _ground = plugins?.Filler<IGroundHandling>(InFlow(on.Handling));
@@ -208,7 +210,8 @@ public sealed partial class PlanFlow
     private bool WithTracker { get; }
 
     public string FlightId { get; }
-    public StartInfo Start => _start;
+    /// <summary>As it is saved with the flight: with its plugins only where the flight keeps them itself.</summary>
+    public StartInfo Start => _start with { Plugins = _keeps };
     public PlanRecord? Record { get; private set; }
     public PlanSummary? Picked => _picked;
     public string StaticId => _staticId;
