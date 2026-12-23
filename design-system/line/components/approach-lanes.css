@@ -1,0 +1,10 @@
+/* ApproachLanes: The last approaches over each other, the newest bright.
+   Use it to see a habit. Not for one approach alone.
+   States: newest, earlier, gear and flaps.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-approach-lanes__zone { fill: var(--wl-color-chart-band); }
+  .wl-approach-lanes__past { fill: none; stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-approach-lanes__newest { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
+  .wl-approach-lanes__config { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-line); }
+}

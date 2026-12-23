@@ -1,0 +1,8 @@
+/* ProfileChart: The height you flew, over the height planned.
+   Use it for one whole flight. Not for the last miles; that is the ApproachChart.
+   States: plan, flown.
+   Where: Logbook, Fly after landing. */
+@layer wl-components {
+  .wl-profile-chart__plan { fill: none; stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 7; stroke-linecap: round; }
+  .wl-profile-chart__flown { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); stroke-linecap: round; stroke-linejoin: round; }
+}

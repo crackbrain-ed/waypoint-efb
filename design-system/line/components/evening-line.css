@@ -1,0 +1,10 @@
+/* EveningLine: The time from Start to pushback, in pieces.
+   Use it to show where an evening went. Not for the flight itself; that is the Line.
+   States: wayPoint's time, other time.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-evening-line { display: flex; gap: var(--wl-size-stroke); }
+  .wl-evening-line__piece { min-width: 0; overflow: hidden; color: var(--wl-color-muted); font: var(--wl-type-label); text-overflow: ellipsis; white-space: nowrap; }
+  .wl-evening-line__bar { display: block; height: var(--wl-space-1); margin-bottom: var(--wl-space-1); background: var(--wl-color-edge); }
+  .wl-evening-line__piece[data-kind="work"] .wl-evening-line__bar { background: var(--wl-color-accent); }
+}

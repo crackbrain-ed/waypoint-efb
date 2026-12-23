@@ -1,0 +1,10 @@
+/* SectorMark: Where the next ATC sector starts, with its frequency.
+   Use it for sectors ahead. Not for the one you are in; its frequency stands at the top.
+   States: ground, tower, approach, control, likely.
+   Where: Fly. */
+@layer wl-components {
+  .wl-sector-mark__tick { stroke: var(--wl-color-text); stroke-width: var(--wl-size-hair); }
+  .wl-sector-mark__sign { color: var(--wl-color-muted); }
+  .wl-sector-mark__name { fill: var(--wl-color-text); }
+  .wl-sector-mark__likely { fill: var(--wl-color-muted); }
+}

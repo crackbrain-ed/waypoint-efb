@@ -1,0 +1,11 @@
+/* Chart: The space, name and axis words of every chart.
+   Use it around each chart. Not for one figure; that is a Value.
+   States: drawn, empty with a reason.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-chart { display: block; width: 100%; height: var(--wl-size-chart); overflow: visible; touch-action: pan-y; }
+  .wl-chart__word { fill: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-chart__word--strong { fill: var(--wl-color-text); font: var(--wl-type-small-strong); }
+  .wl-chart__grid { stroke: var(--wl-color-chart-grid); stroke-width: var(--wl-size-hair); }
+  .wl-chart__empty { color: var(--wl-color-muted); }
+}

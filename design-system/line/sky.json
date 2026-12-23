@@ -1,0 +1,20 @@
+{
+  "note": "Colours by the sun's height in degrees. Only SkyGround reads this. sky: across the page; ground: laid over it from the top.",
+  "maxLightnessSpan": 0.12,
+  "dark": [
+    { "sun": -18, "sky": [18, 28, 42], "ground": [9, 13, 19] },
+    { "sun": -9, "sky": [22, 35, 52], "ground": [10, 15, 22] },
+    { "sun": -4, "sky": [43, 45, 51], "ground": [12, 18, 26] },
+    { "sun": 0, "sky": [64, 49, 42], "ground": [15, 22, 31] },
+    { "sun": 5, "sky": [56, 52, 49], "ground": [16, 25, 35] },
+    { "sun": 12, "sky": [31, 51, 69], "ground": [16, 28, 40] }
+  ],
+  "light": [
+    { "sun": -18, "sky": [205, 214, 226], "ground": [236, 240, 244] },
+    { "sun": -9, "sky": [209, 218, 229], "ground": [238, 241, 245] },
+    { "sun": -4, "sky": [220, 222, 226], "ground": [240, 242, 245] },
+    { "sun": 0, "sky": [237, 222, 208], "ground": [243, 244, 245] },
+    { "sun": 5, "sky": [240, 231, 219], "ground": [244, 245, 246] },
+    { "sun": 12, "sky": [211, 227, 241], "ground": [243, 246, 249] }
+  ]
+}

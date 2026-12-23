@@ -1,0 +1,14 @@
+/* PictureChoice: One picture out of several, each with its name.
+   Use it for the wallpaper. Not for options that words describe better.
+   States: chosen, not chosen.
+   Where: Settings. */
+@layer wl-components {
+  .wl-picture-choice { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--wl-space-4); }
+  .wl-picture-choice__option { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-picture-choice__picture { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; margin-bottom: var(--wl-space-2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel) center / cover no-repeat; }
+  .wl-picture-choice__check { position: absolute; right: var(--wl-space-2); top: var(--wl-space-2); display: none; padding: var(--wl-size-stroke); border-radius: var(--wl-radius-round); background: var(--wl-color-accent); color: var(--wl-color-on-accent); }
+  .wl-picture-choice__option[aria-checked="true"] { color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
+  .wl-picture-choice__option[aria-checked="true"] .wl-picture-choice__picture { outline: var(--wl-size-stroke) solid var(--wl-color-accent); outline-offset: var(--wl-size-stroke); }
+  .wl-picture-choice__option[aria-checked="true"] .wl-picture-choice__check { display: block; }
+  @media (max-width: 700px) { .wl-picture-choice { grid-template-columns: 1fr 1fr; gap: var(--wl-space-3); } }
+}

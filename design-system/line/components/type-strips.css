@@ -1,0 +1,10 @@
+/* TypeStrips: Every landing by aircraft type, with the middle marked.
+   Use it to compare types. Not to compare flights over time.
+   States: one type, several types.
+   Where: Logbook. */
+@layer wl-components {
+  .wl-type-strips__dot { fill: var(--wl-color-chart); opacity: .7; }
+  .wl-type-strips__median { stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
+  .wl-type-strips__band { fill: var(--wl-color-chart-band); }
+  .wl-type-strips__lane { stroke: var(--wl-color-chart-grid); stroke-width: var(--wl-size-hair); }
+}

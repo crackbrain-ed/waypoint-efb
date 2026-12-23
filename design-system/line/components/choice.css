@@ -1,0 +1,15 @@
+/* Choice: Two or three short words side by side, with one chosen.
+   Use it when every option fits and can be seen. Not for four or more; that is a SelectBox.
+   States: chosen, not chosen, disabled, small.
+   Where: Fly, Settings. */
+@layer wl-components {
+  .wl-choice { display: inline-flex; padding: var(--wl-size-stroke); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); }
+  .wl-choice__option { display: flex; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); border-radius: var(--wl-radius-s); color: var(--wl-color-muted); font: var(--wl-type-control); white-space: nowrap; }
+  .wl-choice__option:hover { color: var(--wl-color-text); }
+  .wl-choice__option[aria-checked="true"] { background: var(--wl-color-picked); color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
+  .wl-choice__option:disabled { opacity: .55; }
+  .wl-choice--small { position: relative; padding: var(--wl-size-stroke); }
+  .wl-choice--small .wl-choice__option { position: relative; min-height: 0; padding: 0 var(--wl-space-2); font: var(--wl-type-label); }
+  .wl-choice--small .wl-choice__option::after { content: ""; position: absolute; inset: calc(var(--wl-space-3) * -1) 0; }
+  @media (max-width: 700px) { .wl-choice--wide { display: flex; width: 100%; } .wl-choice--wide .wl-choice__option { flex: 1; padding: 0 var(--wl-space-2); } }
+}

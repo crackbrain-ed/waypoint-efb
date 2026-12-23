@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace WayPoint.Tests;
 
@@ -53,6 +55,33 @@ public class BuildOutputTests
         Assert.Equal(13, files.Count);
         foreach (var file in files)
             Assert.True(made.Contains(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))), Path.GetFileName(file));
+    }
+
+    /// <summary>The files a build does not watch: after a change in one the page would stay as it was.</summary>
+    private static string[] NotWatched(IEnumerable<string> files, string watched)
+    {
+        var patterns = watched.Split(';').Select(p => "^" + Regex.Escape(p.Trim().Replace('\\', '/')).Replace(@"\*\*/", "(.*/)?").Replace(@"\*\*", ".*").Replace(@"\*", "[^/]*") + "$").ToList();
+        return [.. files.Where(f => !patterns.Any(p => Regex.IsMatch(f, p)))];
+    }
+
+    [Fact]
+    public void A_changed_file_of_the_design_system_builds_the_page_again()
+    {
+        const string design = "$(MSBuildThisFileDirectory)../../design-system/";
+        var watched = string.Join(';', XDocument.Load(Path.Combine(Root(), "src", "WayPoint.App", "WayPoint.App.csproj")).Descendants("WebSource").Select(s => s.Attribute("Include")!.Value));
+        var imported = Regex.Matches(File.ReadAllText(Path.Combine(Root(), "src", "web", "src", "main.tsx")), @"'(?:\.\./)+design-system/([^']+)'").Select(m => design + m.Groups[1].Value).ToList();
+        Assert.Contains(design + "flight.css", imported);
+        var system = Path.Combine(Root(), "design-system");
+        var whole = new[] { "line", "app-icons" }.SelectMany(d => Directory.EnumerateFiles(Path.Combine(system, d), "*", SearchOption.AllDirectories)).Select(f => design + Path.GetRelativePath(system, f).Replace('\\', '/')).ToList();
+        Assert.Contains(design + "line/components/button.css", whole);
+        Assert.Contains(design + "app-icons/gsx.svg", whole);
+
+        Assert.Empty(NotWatched([.. imported, .. whole], watched));
+
+        // A list without a style and without the new folder is found out.
+        const string before = design + "tokens.css;" + design + "wallpapers/**/*.svg;" + design + "fonts/**";
+        Assert.Equal([design + "flight.css", design + "line/line.css"],
+            NotWatched([design + "tokens.css", design + "flight.css", design + "line/line.css", design + "wallpapers/a.svg", design + "wallpapers/aircraft/a320.svg", design + "fonts/OFL.txt"], before));
     }
 
     [Theory]

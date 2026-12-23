@@ -1,0 +1,19 @@
+/* NetState: Whether you are online, with a mark and a word.
+   Use it beside the callsign. Not for whether an app runs; that is an AppIcon.
+   States: not yet, connecting, online, lost, away, offline, can't tell.
+   Where: Fly. */
+@layer wl-components {
+  .wl-net-state { display: flex; align-items: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); color: var(--wl-color-muted); }
+  .wl-net-state__mark { width: var(--wl-size-dot); height: var(--wl-size-dot); border: var(--wl-size-stroke) solid currentColor; border-radius: var(--wl-radius-round); }
+  .wl-net-state[data-state="online"] { color: var(--wl-color-ok); }
+  .wl-net-state[data-state="online"] .wl-net-state__mark { background: currentColor; }
+  .wl-net-state[data-state="connecting"] .wl-net-state__mark { border-color: var(--wl-color-edge); border-top-color: var(--wl-color-accent); }
+  .wl-net-state[data-state="connecting"][data-work="on"] .wl-net-state__mark { animation: wl-net-state var(--wl-motion-work) linear infinite; }
+  .wl-net-state[data-state="lost"] { color: var(--wl-color-caution); font-weight: var(--wl-weight-strong); }
+  .wl-net-state[data-state="lost"] .wl-net-state__mark { border-radius: 0; background: currentColor; transform: rotate(45deg); }
+  .wl-net-state[data-state="away"] { color: var(--wl-color-text); }
+  .wl-net-state[data-state="offline"] .wl-net-state__mark { height: 0; border-width: var(--wl-size-hair); border-radius: 0; }
+  .wl-net-state[data-state="unknown"] .wl-net-state__mark { border-style: dotted; }
+  [data-wl-motion="still"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }
+  @keyframes wl-net-state { to { transform: rotate(360deg); } }
+}
