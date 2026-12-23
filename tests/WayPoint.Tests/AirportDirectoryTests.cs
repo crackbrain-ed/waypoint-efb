@@ -1,8 +1,13 @@
+using System.Diagnostics;
 using System.IO.Compression;
+using System.Net;
 using System.Text;
+using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Airports;
+using WayPoint.Core.Lock;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Session;
 
 namespace WayPoint.Tests;
 
@@ -152,6 +157,95 @@ public sealed class AirportDirectoryTests
             + "XEXC\t\tExample Strip\tExampleton\tXA\t0.01\t0\tS\n");
         Assert.Equal(["XEXC"], airports.Near(0, 0, 5));
         Assert.NotNull(airports.Find("XEXD"));
+    }
+
+    private static JsonElement Answer(object? value) => JsonSerializer.SerializeToElement(value, Snapshot.Json);
+    private static string Fields(JsonElement airport) => string.Join(' ', airport.EnumerateObject().Select(p => p.Name));
+    private const string Named = "icao iata name city country", Placed = Named + " lat lon";
+
+    [Fact]
+    public void Three_airports_of_the_file_answer_with_their_positions()
+    {
+        var names = Answer(AirportView.Names(Read(), "XEXA,XEXB,XEXC"));
+        foreach (var (code, lat, lon) in new[] { ("XEXA", -35.0, -25.0), ("XEXB", -35.1, -24.9), ("XEXC", 10.0, 20.0) })
+        {
+            var a = names.GetProperty(code);
+            Assert.Equal((lat, lon), (a.GetProperty("lat").GetDouble(), a.GetProperty("lon").GetDouble()));
+        }
+    }
+
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("12", "")]
+    [InlineData("", "22")]
+    [InlineData("0", "0")]
+    [InlineData("NaN", "22")]
+    [InlineData("91", "22")]
+    [InlineData("12", "181")]
+    public void An_airport_without_a_position_answers_without_the_two_fields(string lat, string lon)
+    {
+        var airports = Read($"# x\n# countries\nXA\tExampleland\n# airports\nXEXD\t\tExample Field\tExampleton\tXA\t{lat}\t{lon}\tS\n");
+        Assert.Equal(Named, Fields(Answer(AirportView.Names(airports, "XEXD")).GetProperty("XEXD")));
+    }
+
+    [Fact]
+    public void An_airport_on_the_equator_or_the_prime_meridian_keeps_its_position()
+    {
+        var airports = Read("# x\n# countries\n# airports\nXEXA\t\tA\t\tXA\t0\t20\tS\nXEXB\t\tB\t\tXA\t10\t0\tS\n");
+        foreach (var a in Answer(AirportView.Names(airports, "XEXA,XEXB")).EnumerateObject()) Assert.Equal(Placed, Fields(a.Value));
+    }
+
+    [Fact]
+    public void A_plans_airport_the_file_lacks_answers_without_a_position_and_a_plans_name_keeps_the_files()
+    {
+        var airports = Read();
+        airports.Learn("XQZZ", "Example Harbour Intl");
+        airports.Learn("XEXA", "Example Intl");
+        var names = Answer(AirportView.Names(airports, "XQZZ,XEXA"));
+        Assert.Equal(Named, Fields(names.GetProperty("XQZZ")));
+        Assert.Equal(-35, names.GetProperty("XEXA").GetProperty("lat").GetDouble());
+    }
+
+    [Fact]
+    public void A_search_in_the_shipped_file_stays_small_and_quick()
+    {
+        var airports = AirportDirectory.Shipped();
+        string Ask(string q) => JsonSerializer.Serialize(airports.Search(q).Select(AirportView.Of), Snapshot.Json);
+        Ask("warm up");
+        var clock = Stopwatch.StartNew();
+        // What a hand types on the way to a city: every letter asks again.
+        foreach (var q in new[] { "am", "ams", "amst", "amste", "inter", "san", "field", "zz", "united", "airport" })
+        {
+            var answer = Ask(q);
+            Assert.InRange(JsonDocument.Parse(answer).RootElement.GetArrayLength(), 0, 8);
+            Assert.InRange(answer.Length, 2, 4_000);
+        }
+        // Ten asks; the page waits 150 ms after a letter before each.
+        Assert.InRange(clock.ElapsedMilliseconds, 0, 1_500);
+    }
+
+    [Fact]
+    public async Task Both_routes_answer_the_position_and_no_other_new_field_and_a_locked_call_gets_nothing()
+    {
+        await using var host = await Host.Start(parted: p => p with { Airports = Read() });
+        string[] paths = ["/api/airports?q=xexa", "/api/airports/names?codes=XEXA"];
+        var found = JsonDocument.Parse(await host.Http.GetStringAsync(paths[0])).RootElement;
+        var names = JsonDocument.Parse(await host.Http.GetStringAsync(paths[1])).RootElement;
+        foreach (var a in new[] { Assert.Single(found.EnumerateArray()), names.GetProperty("XEXA") })
+        {
+            Assert.Equal(Placed, Fields(a));
+            Assert.Equal((-35.0, -25.0), (a.GetProperty("lat").GetDouble(), a.GetProperty("lon").GetDouble()));
+        }
+
+        Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pins.NewPin(), null, null)).Result);
+        host.Lock.LockAll();
+        foreach (var path in paths)
+        {
+            using var refused = await host.Http.GetAsync(path);
+            Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+            var text = await refused.Content.ReadAsStringAsync();
+            foreach (var secret in new[] { "XEXA", "Exampleton", "\"lat\"", "\"lon\"" }) Assert.DoesNotContain(secret, text);
+        }
     }
 
     [Fact]
