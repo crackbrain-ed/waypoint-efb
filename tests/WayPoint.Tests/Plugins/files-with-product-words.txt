@@ -1,10 +1,8 @@
 # The files of the program that name a product today. A task that moves a product takes its files off; no line is added.
-# Two came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name, with their addresses; OpenRoutes.cs, which looks up what such a name leads to.
+# One came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name: what is left there is a public name and a credit.
 src/WayPoint.App/AppOptions.cs
 src/WayPoint.App/FakeBookingPages.cs
 src/WayPoint.App/FakeFilingPage.cs
-src/WayPoint.App/HistoryService.cs
-src/WayPoint.App/OpenRoutes.cs
 src/WayPoint.App/SessionWorker.Booking.cs
 src/WayPoint.App/SessionWorker.Filing.cs
 src/WayPoint.App/SessionWorker.Jumpseat.cs
@@ -17,13 +15,9 @@ src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
 src/WayPoint.Core/Aircraft/FlightPick.cs
 src/WayPoint.Core/Aircraft/StartOffer.cs
-src/WayPoint.Core/Apps/FixedApps.cs
-src/WayPoint.Core/Apps/known-apps.json
-src/WayPoint.Core/Booking/BookingHand.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
 src/WayPoint.Core/Notifications/Toasts.cs
-src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Plans/Airframes.cs
 src/WayPoint.Core/Plans/PlanFlow.cs
 src/WayPoint.Core/Plans/PlanViews.cs
@@ -31,8 +25,6 @@ src/WayPoint.Core/Plans/TonightsPlan.cs
 src/WayPoint.Core/Recording/FlightRecords.cs
 src/WayPoint.Core/Recording/FlightStore.cs
 src/WayPoint.Core/Report/ReportFacts.cs
-src/WayPoint.Core/Report/report-words.txt
-src/WayPoint.Core/Reset/DataReset.cs
 src/WayPoint.Core/Session/FlightSession.Atc.cs
 src/WayPoint.Core/Session/FlightSession.Away.cs
 src/WayPoint.Core/Session/FlightSession.Offer.cs

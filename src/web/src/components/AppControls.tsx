@@ -5,6 +5,7 @@ import type { SetupPost } from '../answer.ts';
 import type { AppMoment, AppRow, SetupView } from '../state.ts';
 import { Icon } from './Icon.tsx';
 import { FindHelp } from './FindHelp.tsx';
+import { withRole } from '../tools.ts';
 import { Select } from './Select.tsx';
 import { BookForMe, SwitchRow } from './SwitchRow.tsx';
 
@@ -179,7 +180,7 @@ export function ConnectControls({ view, busy, post }: ForMe) {
         help="wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop." />
       {(on || state !== 'ready') && <p className="wp-conn__quiet">{on && older
         ? "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start." : pluginWords[state]}</p>}
-      <FindHelp id="vpilot" />
+      <FindHelp id={withRole('client')} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 // A weather report in plain words. Only what the report holds is said, and nothing is worked out from it: a part that
 // could not be read stays in the report's own words. What comes from outside is text and stays text.
 import type { AirportWeather, WeatherReport } from './state.ts';
+import { toolOf } from './tools.ts';
 import { degreesText, formatNumber, formatTime } from './viewModel.ts';
 
 const SIDES = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -142,11 +143,14 @@ function aboutWords(r: WeatherReport, name: string): string | null {
 
 export const approachWords = (r: WeatherReport) => (r.approaches.length ? `${r.approaches.join(' or ')} approach` : null);
 
+/** Whether it comes from a weather program, which gives the airports' own reports. */
+const fromProgram = (w: AirportWeather) => !!w.source && w.source !== 'atis' && w.source !== 'sim';
+
 /** "ATIS K, 21:45Z", "Active Sky, 21:57Z", "The sim, at your aircraft". Null without a report. */
 export function sourceWords(w: AirportWeather): string | null {
   const at = w.at ? `, ${formatTime(w.at)}` : '';
-  return w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}${at}` : w.source === 'activeSky' ? `Active Sky${at}`
-    : w.source === 'sim' ? 'The sim, at your aircraft' : null;
+  return w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}${at}`
+    : w.source === 'sim' ? 'The sim, at your aircraft' : w.source ? `${toolOf(w.source).name}${at}` : null;
 }
 
 /** "The sim's weather differs: 230°, QNH 1009". */
@@ -185,7 +189,7 @@ export type Told = ('runway' | 'approach')[];
 
 export function weatherCard(w: AirportWeather, told: Told, runway: string | null = null): WeatherCardView {
   // Without a report the text is that of an ATIS that gives no weather.
-  const name = w.source === 'activeSky' ? 'METAR' as const : 'ATIS' as const;
+  const name = fromProgram(w) ? 'METAR' as const : 'ATIS' as const;
   const base = { title: `Weather at ${w.icao}`, source: sourceWords(w), letter: w.source === 'atis' ? w.letter : null, was: w.source === 'atis' ? w.was : null, differs: differsWords(w), original: w.text, originalName: name };
   const r = w.report;
   if (!r) return { ...base, rows: [], more: [], sky: [], none: { title: `No weather report for ${w.icao}`, why: w.why } };

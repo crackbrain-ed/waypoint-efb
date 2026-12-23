@@ -4,13 +4,14 @@ namespace WayPoint.Core.Report;
 
 /// <summary>
 /// What free text may pass into a report: the words of wayPoint's own sentences (report-words.txt, made by
-/// tools/report/words.mjs), short numbers, and the names of exceptions and of code. Every other word becomes "…".
+/// tools/report/words.mjs) with the products' names among them, which come with the plugins, short numbers, and the names of exceptions and of code. Every other word becomes "…".
 /// </summary>
-public static partial class ReportWords
+/// <param name="names">The products' names, one a line.</param>
+public sealed partial class ReportWords(string names)
 {
     private const string Gone = "…";
     private static readonly char[] Ends = [.. ".,:;!?()[]'\"|"];
-    private static readonly HashSet<string> Listed = Read();
+    private readonly HashSet<string> _listed = [.. Lines(Own.Value), .. Lines(names)];
 
     private enum Kind { Word, Number, Gone, Punctuation }
 
@@ -39,7 +40,7 @@ public static partial class ReportWords
 
     /// <summary>The text with one space between its words; what may not pass is "…", and neighbours of that kind are one.</summary>
     /// <param name="numbers">False where a sentence names the flight's own numbers and times: then none passes.</param>
-    public static string Clean(string text, bool numbers = true)
+    public string Clean(string text, bool numbers = true)
     {
         var tokens = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Cut).ToList();
         DropRows(tokens, numbers ? 3 : 1);
@@ -85,7 +86,7 @@ public static partial class ReportWords
         }
     }
 
-    private static Token Cut(string word)
+    private Token Cut(string word)
     {
         var middle = word.Trim(Ends);
         if (middle.Length == 0) return new(word, "", "", Kind.Punctuation);
@@ -94,15 +95,17 @@ public static partial class ReportWords
         return new(word[..at], middle, word[(at + middle.Length)..], kind);
     }
 
-    private static bool Passes(string word) =>
-        Listed.Contains(word) || (Plain().IsMatch(word) && Listed.Contains(word.ToLowerInvariant())) || ExceptionName().IsMatch(word)
-        || (CodeName().IsMatch(word) && Capitals().Matches(word).All(m => Listed.Contains(m.Value)));
+    private bool Passes(string word) =>
+        _listed.Contains(word) || (Plain().IsMatch(word) && _listed.Contains(word.ToLowerInvariant())) || ExceptionName().IsMatch(word)
+        || (CodeName().IsMatch(word) && Capitals().Matches(word).All(m => _listed.Contains(m.Value)));
 
-    private static HashSet<string> Read()
+    private static IEnumerable<string> Lines(string list) => list.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    private static readonly Lazy<string> Own = new(() =>
     {
         using var stream = typeof(ReportWords).Assembly.GetManifestResourceStream("WayPoint.Core.Report.report-words.txt")
             ?? throw new InvalidOperationException("The list of a report's words is missing.");
         using var reader = new StreamReader(stream);
-        return [.. reader.ReadToEnd().Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
-    }
+        return reader.ReadToEnd();
+    });
 }

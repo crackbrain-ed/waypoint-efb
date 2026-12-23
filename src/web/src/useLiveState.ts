@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { listCalls, getAppChoices, getWallpaper, getWallpaperThumb, postAppBrowse, postAppNotice, getDebrief, getInsights, getApproaches, getHistory, getPlugins, postHistoryRead, postBringIn, postDropHistory, postRemoveHistory, postGoals, postMute, postUnmute, getSetup, postAnswer, postCancel, postCompare, postCheckSessions, postCheckPlan, postDone, postNext, postKeepOpen, postLeave, postStopVPilot, postPlan, postSetup, postSignIn, postStart, type PlanPost, type StartRequest } from './answer.ts';
 import { createSession } from './session.ts';
 import type { Interruption, SessionSite } from './state.ts';
+import { useCatalogue } from './useCatalogue.ts';
 
 export { newest } from './session.ts';
 
@@ -13,6 +14,9 @@ export function useLiveState() {
     session.start();
     return () => session.stop();
   }, [session]);
+
+  // Once the core has let this page in: before that a phone's lock is not known.
+  useCatalogue(getPlugins, lost || !snapshot, lock.locked);
 
   const { take } = session;
   const answer = useCallback(async (flightId: string, action: 'resume' | 'end', question: Interruption) => {

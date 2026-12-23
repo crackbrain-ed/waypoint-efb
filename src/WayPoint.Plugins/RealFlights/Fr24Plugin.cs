@@ -25,6 +25,12 @@ public sealed class Fr24Plugin : IPlugin, IFindsFlights
         ],
         // Where the pilot finds the key.
         LinkHosts = [Host],
+        Help = new(
+        [
+            "Sign in at the Flightradar24 API site and open key management. An Explorer plan or higher gives a key.",
+            "Copy the key as soon as it is shown: it may be shown only once.",
+        ], "No key? It is optional: wayPoint uses adsb.lol, which needs none. The key's page shows only after sign-in, so its exact wording is unchecked.")
+            { Link = $"https://{Host}", Words = Host },
         // "Should not be stored for more than 30 days from the date it was first received" (integrations.md, "Storage"). Of its
         // answer a look-up keeps the number, the type and the day.
         Keeps = new(30) { Cleared = ["number", "type", "day"] },

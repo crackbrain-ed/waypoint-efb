@@ -6,7 +6,7 @@ import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, t
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import {
-  altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, hasPlan, reasonText, staleWords, verticalSpeedText, waitingForFlight,
+  altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, hasPlan, networkOf, reasonText, staleWords, verticalSpeedText, waitingForFlight,
 } from './viewModel.ts';
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
@@ -158,6 +158,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const flight = s.flight;
   const interrupted = flight?.interruption ?? null;
   const leg: StageId | 'unknown' = stage === 'resume' || stage === 'unknown' ? interrupted?.stageBefore ?? s.stage.id ?? 'unknown' : stage;
+  const net = networkOf(flight?.start?.scenario);
   const figures = flight?.figures;
   const plan = flight?.plan ?? null;
   const planless = !plan || !hasPlan(flight?.start?.scenario);
@@ -268,7 +269,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     const { runway, from, note } = runwayOf(airport, departing, plannedRunway(departing));
     if (!airport && !runway) return [];
     const measure: Measure = from === 'plan' ? planMeasure("The plan's runway: no ATIS says which is in use.") : {
-      source: `VATSIM data: ${airport!.icao} ${note}`, age: airport!.atis.readAt ? `ATIS read ${formatAge(airport!.atis.readAt!, s.now)}` : undefined, stale: false,
+      source: `${net} data: ${airport!.icao} ${note}`, age: airport!.atis.readAt ? `ATIS read ${formatAge(airport!.atis.readAt!, s.now)}` : undefined, stale: false,
       method: 'The runway is taken from the ATIS text as given.',
     };
     if (!runway) return [tile('runway', 'Runway', 'runway', null, measure, { plan: `${note}.` })];
@@ -410,7 +411,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       planKg('tow', 'Take-off fuel', plan?.takeoffFuelKg);
       tagged('first', 'waypoint', 'First waypoint', first);
       const squawk = code ? [tile('squawk', 'Squawk', 'radio', [{ text: code }], {
-        source: 'VATSIM data', age: network?.readAt ? formatAge(network.readAt, s.now) : undefined, stale: false, method: 'The code a controller assigned, and the one the network sees.',
+        source: `${net} data`, age: network?.readAt ? formatAge(network.readAt, s.now) : undefined, stale: false, method: 'The code a controller assigned, and the one the network sees.',
       }, { plan: !sent ? undefined : sent === code ? 'The network sees the same' : `The network sees ${sent}` })] : [];
       return { ...base, values: [...runwayTile(network?.departure, departure, true), qnh(departure), ...squawk, surface('Wind', departure, true), flaps()], instrument: runwayPicture(false) };
     }
@@ -518,7 +519,8 @@ export function atcBox(s: Snapshot): AtcBox | null {
   const departing = leg === null || leg === 'prepare' || leg === 'taxiOut';
   const airport = departing ? network.departure : leg === 'climb' ? null : network.arrival;
   const read = network.readAt ? formatTime(network.readAt) : null;
-  const unread = airport?.icao ? `Who is online at ${airport.icao}: VATSIM not read.` : 'Who is online: VATSIM not read.';
+  const net = networkOf(s.flight!.start?.scenario);
+  const unread = airport?.icao ? `Who is online at ${airport.icao}: ${net} not read.` : `Who is online: ${net} not read.`;
   if (network.state === 'unknown') return { rows: [], empty: unread, foot: [network.why, read && `Last read ${read}.`, 'wayPoint keeps trying.'].filter(Boolean).join(' ') };
   const rows: AtcBox['rows'] = [];
   // One station is listed once, under what matters most: here, then next, then at the airport.
@@ -533,5 +535,5 @@ export function atcBox(s: Snapshot): AtcBox | null {
   for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at arrival', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()
     : airport?.icao ? `Nobody is online at ${airport.icao}.` : 'No ATC seen online ahead.';
-  return { rows: rows.slice(0, 6), empty, foot: read && `VATSIM read ${read}` };
+  return { rows: rows.slice(0, 6), empty, foot: read && `${net} read ${read}` };
 }

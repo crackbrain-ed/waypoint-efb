@@ -1,0 +1,278 @@
+{
+  "about": [
+    {
+      "id": "vamsys",
+      "role": "airline",
+      "help": {
+        "steps": [
+          "Sign in at vAMSYS, choose your airline, then copy the address in the browser\u0027s address bar.",
+          "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between."
+        ],
+        "cant": "Can\u0027t find it? The airline list shows only after sign-in, so wayPoint couldn\u0027t check it from outside. Your airline\u0027s Discord or website links its vAMSYS page.",
+        "link": "https://vamsys.io/select",
+        "words": "vamsys.io/select",
+        "hosts": [
+          "vamsys.io"
+        ]
+      }
+    },
+    {
+      "id": "simbrief",
+      "role": "planner",
+      "help": {
+        "steps": [
+          "Sign in at SimBrief in your browser and open Account Settings: the Pilot ID is the number shown there. Your username works too.",
+          "wayPoint opens SimBrief in a window of its own. Sign in there once, with your Navigraph email and password; wayPoint never sees them. Signed up with Google? Set a password with Forgot your password, or choose Use my browser instead."
+        ],
+        "cant": "Can\u0027t find it? The page shows it only once you are signed in; wayPoint couldn\u0027t check its wording from outside. Type your username instead.",
+        "link": "https://dispatch.simbrief.com/account",
+        "words": "SimBrief Account Settings",
+        "hosts": [
+          "www.simbrief.com",
+          "dispatch.simbrief.com",
+          "identity.api.navigraph.com"
+        ]
+      }
+    },
+    {
+      "id": "vatsim",
+      "role": "network",
+      "help": {
+        "steps": [
+          "Sign in at myVATSIM. Your VATSIM ID (CID) is the member number on your dashboard.",
+          "It is the same number you sign in to vPilot with."
+        ],
+        "cant": "Can\u0027t find it? It is also in VATSIM\u0027s welcome email. wayPoint never needs your VATSIM password.",
+        "link": "https://my.vatsim.net",
+        "words": "my.vatsim.net",
+        "hosts": [
+          "status.vatsim.net",
+          "data.vatsim.net",
+          "api.vatsim.net",
+          "my.vatsim.net",
+          "auth.vatsim.net"
+        ]
+      }
+    },
+    {
+      "id": "fr24",
+      "role": "realFlights",
+      "help": {
+        "steps": [
+          "Sign in at the Flightradar24 API site and open key management. An Explorer plan or higher gives a key.",
+          "Copy the key as soon as it is shown: it may be shown only once."
+        ],
+        "cant": "No key? It is optional: wayPoint uses adsb.lol, which needs none. The key\u0027s page shows only after sign-in, so its exact wording is unchecked.",
+        "link": "https://fr24api.flightradar24.com",
+        "words": "fr24api.flightradar24.com",
+        "hosts": [
+          "fr24api.flightradar24.com"
+        ]
+      }
+    },
+    {
+      "id": "gsx",
+      "role": "handling"
+    },
+    {
+      "id": "any2gsx",
+      "role": "loading"
+    },
+    {
+      "id": "activeSky",
+      "role": "weather"
+    },
+    {
+      "id": "vpilot",
+      "role": "client",
+      "help": {
+        "steps": [
+          "vPilot is VATSIM\u0027s pilot client. Install it, then press the switch here: wayPoint\u0027s plugin goes in with one press."
+        ],
+        "cant": "Can\u0027t find it after installing? Start vPilot once, then come back here.",
+        "link": "https://vpilot.rosscarlson.dev",
+        "words": "vpilot.rosscarlson.dev",
+        "hosts": [
+          "vpilot.rosscarlson.dev"
+        ]
+      }
+    },
+    {
+      "id": "pegasus",
+      "role": "tracker",
+      "called": "Pegasus",
+      "help": {
+        "steps": [
+          "Pegasus comes from your airline: get it from its download page or Discord.",
+          "Once it is installed, wayPoint finds it by itself."
+        ],
+        "cant": "Can\u0027t find it? Ask in your airline\u0027s Discord: each airline gives its own download."
+      }
+    }
+  ],
+  "tiles": [
+    {
+      "id": "myVatsim",
+      "name": "myVATSIM",
+      "icon": "radio-tower",
+      "tint": "teal"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "vamsysVatsim",
+      "tools": [
+        "vamsys",
+        "simbrief",
+        "myVatsim",
+        "activeSky",
+        "msfs2024",
+        "any2gsx",
+        "vpilot",
+        "pegasus"
+      ],
+      "airline": "vamsys",
+      "planner": "simbrief",
+      "network": "vatsim",
+      "asks": {
+        "completePegasus": "pegasus",
+        "connect": "vpilot",
+        "disconnect": "vpilot",
+        "jumpseat": "vamsys",
+        "loadAtOrigin": "msfs2024",
+        "makePlan": "vamsys",
+        "refreshPegasus": "pegasus",
+        "startActiveSky": "activeSky",
+        "startMsfs": "msfs2024",
+        "startPegasus": "pegasus",
+        "startPegasusApp": "pegasus",
+        "startRest": "starting",
+        "startVpilot": "vpilot",
+        "submitFiling": "vamsys"
+      }
+    },
+    {
+      "id": "vamsysOffline",
+      "tools": [
+        "vamsys",
+        "simbrief",
+        "activeSky",
+        "msfs2024",
+        "any2gsx",
+        "pegasus"
+      ],
+      "airline": "vamsys",
+      "planner": "simbrief",
+      "asks": {
+        "completePegasus": "pegasus",
+        "connect": "vpilot",
+        "disconnect": "vpilot",
+        "jumpseat": "vamsys",
+        "loadAtOrigin": "msfs2024",
+        "makePlan": "vamsys",
+        "refreshPegasus": "pegasus",
+        "startActiveSky": "activeSky",
+        "startMsfs": "msfs2024",
+        "startPegasus": "pegasus",
+        "startPegasusApp": "pegasus",
+        "startRest": "starting",
+        "startVpilot": "vpilot",
+        "submitFiling": "vamsys"
+      }
+    },
+    {
+      "id": "simbriefVatsim",
+      "tools": [
+        "simbrief",
+        "myVatsim",
+        "activeSky",
+        "msfs2024",
+        "any2gsx",
+        "vpilot"
+      ],
+      "planner": "simbrief",
+      "network": "vatsim",
+      "asks": {
+        "completePegasus": "pegasus",
+        "connect": "vpilot",
+        "disconnect": "vpilot",
+        "jumpseat": "vamsys",
+        "loadAtOrigin": "msfs2024",
+        "makePlan": "simbrief",
+        "refreshPegasus": "pegasus",
+        "startActiveSky": "activeSky",
+        "startMsfs": "msfs2024",
+        "startPegasus": "pegasus",
+        "startPegasusApp": "pegasus",
+        "startRest": "starting",
+        "startVpilot": "vpilot",
+        "submitFiling": "myVatsim"
+      }
+    },
+    {
+      "id": "simbriefOffline",
+      "tools": [
+        "simbrief",
+        "activeSky",
+        "msfs2024",
+        "any2gsx"
+      ],
+      "planner": "simbrief",
+      "asks": {
+        "completePegasus": "pegasus",
+        "connect": "vpilot",
+        "disconnect": "vpilot",
+        "jumpseat": "vamsys",
+        "loadAtOrigin": "msfs2024",
+        "makePlan": "simbrief",
+        "refreshPegasus": "pegasus",
+        "startActiveSky": "activeSky",
+        "startMsfs": "msfs2024",
+        "startPegasus": "pegasus",
+        "startPegasusApp": "pegasus",
+        "startRest": "starting",
+        "startVpilot": "vpilot",
+        "submitFiling": "myVatsim"
+      }
+    },
+    {
+      "id": "justFly",
+      "tools": [
+        "activeSky",
+        "msfs2024"
+      ],
+      "asks": {
+        "completePegasus": "pegasus",
+        "connect": "vpilot",
+        "disconnect": "vpilot",
+        "jumpseat": "vamsys",
+        "loadAtOrigin": "msfs2024",
+        "makePlan": "simbrief",
+        "refreshPegasus": "pegasus",
+        "startActiveSky": "activeSky",
+        "startMsfs": "msfs2024",
+        "startPegasus": "pegasus",
+        "startPegasusApp": "pegasus",
+        "startRest": "starting",
+        "startVpilot": "vpilot",
+        "submitFiling": "myVatsim"
+      }
+    }
+  ],
+  "asks": {
+    "completePegasus": "pegasus",
+    "connect": "vpilot",
+    "disconnect": "vpilot",
+    "jumpseat": "vamsys",
+    "loadAtOrigin": "msfs2024",
+    "makePlan": "simbrief",
+    "refreshPegasus": "pegasus",
+    "startActiveSky": "activeSky",
+    "startMsfs": "msfs2024",
+    "startPegasus": "pegasus",
+    "startPegasusApp": "pegasus",
+    "startRest": "starting",
+    "startVpilot": "vpilot",
+    "submitFiling": "myVatsim"
+  }
+}

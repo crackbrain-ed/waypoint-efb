@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { findHelp, findHosts, findLink } from './findHelp.ts';
+import { findLink } from './findHelp.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView } from './state.ts';
 import { act, close, document, media, render, window, type Page } from './testing/dom.ts';
 import { accountOf, field, input, lineOf, link, openAccount, openFlows, openPlugin, openPlugins, rowOf, type } from './testing/flows.ts';
-import { catalogue, catalogueFor, ownProfiles, pcOnly } from './testing/plugins.ts';
+import { catalogue, catalogueFor, cataloguePage, helps, ownProfiles, pcOnly } from './testing/plugins.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -103,12 +103,15 @@ test('X29: names, labels, help, reasons and refusals are text, and there is no w
 });
 
 test('X29: a help link is drawn only over https to an official page', () => {
-  for (const [id, help] of Object.entries(findHelp)) assert.equal(findLink(help), help.link, id);
-  const to = (url: string) => findLink({ steps: [], cant: '', link: { url, words: 'x' } });
-  for (const url of ['http://my.vatsim.net', 'https://my.vatsim.net.example', 'https://example.com/my.vatsim.net', 'javascript:alert(1)', 'nothing', 'https://my.vatsim.net@example.com']) {
+  const hosts = helps().vatsim.hosts!;
+  const to = (link: string, of: string[] | undefined = hosts) => findLink({ steps: [], cant: '', link, words: 'x', hosts: of });
+  for (const url of ['http://my.vatsim.net', 'https://my.vatsim.net.example', 'https://example.com/my.vatsim.net', 'javascript:alert(1)', 'nothing', 'https://my.vatsim.net@example.com',
+    'https://name:word@my.vatsim.net', 'https://my.vatsim.net:8443', 'https://vamsys.io/select']) {
     assert.equal(to(url), null, url);
   }
-  assert.ok(findHosts.every((h) => to(`https://${h}/`)));
+  assert.ok(hosts.every((h) => to(`https://${h}/`)));
+  assert.equal(to('https://my.vatsim.net', []), null, 'a plugin without a host has no link');
+  assert.equal(findLink({ steps: [], cant: '', link: 'https://my.vatsim.net', words: 'x' }), null);
 });
 
 // The words that are a plugin's id too and may stand there, each with how often and why.

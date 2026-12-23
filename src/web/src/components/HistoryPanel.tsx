@@ -12,6 +12,7 @@ import { PlacesContext } from './NavRail.tsx';
 import { Reading } from './Reading.tsx';
 import { Tip } from './Tip.tsx';
 import { tips } from '../tips.ts';
+import { withRole } from '../tools.ts';
 
 const TITLE = 'Start with the flying you have already done';
 const IN = 'Your VATSIM history is in';
@@ -94,7 +95,7 @@ export function SeedCard({ history, compact }: { history: History; compact?: boo
   const body = compact ? 'VATSIM publishes your past sessions. wayPoint can bring them in for Insights, marked imported.'
     : 'VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.';
   let { action } = steps;
-  if (!kept && !now.hasId) action = button('Settings', () => places('settings', { plugin: 'vatsim' }), false);
+  if (!kept && !now.hasId) action = button('Settings', () => places('settings', { plugin: withRole('network') }), false);
   else if (!kept && now.state === 'idle') action = button('See what VATSIM has', history.read);
   return (
     <section className={compact ? 'wp-card wp-card--compact' : 'wp-panel'} aria-labelledby="history-seed">

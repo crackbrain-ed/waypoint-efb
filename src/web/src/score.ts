@@ -2,7 +2,7 @@
 // written here, and every code it can send has some.
 import type { Measure } from './flightScreen.ts';
 import type { CheckId, Debrief, Gate, MissingId, Note, NoteTopic, Part, PartId, Reason, Score } from './state.ts';
-import { angleText, durationText, formatNumber, formatTime, windText } from './viewModel.ts';
+import { angleText, durationText, formatNumber, formatTime, networkOf, windText } from './viewModel.ts';
 
 export const REASON_WORDS: Record<Reason, string> = {
   noRunwayData: 'wayPoint has no runway data.',
@@ -391,7 +391,7 @@ export function firstFlight(d: Debrief): { sub: string; lines: Milestone[] } | n
   lines.push({ icon: 'plane', tint: 'sand', name: `First flight on ${type}`, when: d.first.registration ?? 'Tonight' });
   if (d.first.connected) {
     const callsign = d.plan?.callsign;
-    lines.push({ icon: 'globe', tint: 'indigo', name: 'First flight on VATSIM with wayPoint', when: callsign ? `As ${callsign}` : 'Tonight' });
+    lines.push({ icon: 'globe', tint: 'indigo', name: `First flight on ${networkOf(d.start?.scenario)} with wayPoint`, when: callsign ? `As ${callsign}` : 'Tonight' });
   }
   lines.push({ icon: 'insights', name: 'Trends after 5 flights', when: 'Your notes then compare with your own flights', next: true });
   return { sub: sentences(d.plan ? 'Tonight is compared with the plan.' : '', 'Your own history starts here.'), lines };

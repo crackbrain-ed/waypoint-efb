@@ -7,6 +7,9 @@ public sealed partial class SimBriefPlugin : IPlugin
     /// <summary>Navigraph's sign-in. Not proven on the real site: no source in the repository names it.</summary>
     private const string SignInHost = "identity.api.navigraph.com";
 
+    /// <summary>Where the pilot finds the id SimBrief knows them by.</summary>
+    private const string AccountHost = "dispatch.simbrief.com";
+
     public PluginManifest Manifest { get; } = new("simbrief", "SimBrief", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "route", "olive",
         "The plan and its waypoints, and the prefilled planning page.")
     {
@@ -17,8 +20,18 @@ public sealed partial class SimBriefPlugin : IPlugin
             new("SimBrief", "SimBrief", TimeSpan.FromSeconds(2), 30, 120, "read SimBrief", "read") { Hosts = ["www.simbrief.com", "dispatch.simbrief.com"] },
             new("SimBriefPage", "SimBrief", TimeSpan.FromSeconds(2), 20, 80, "opened SimBrief", "open it") { Use = SiteUse.Pages, Hosts = ["www.simbrief.com", "dispatch.simbrief.com"] },
         ],
-        SignIn = new("simbrief", "Sign in to SimBrief", "dispatch.simbrief.com", "/options/custom", "signIn") { Hosts = [SignInHost] },
+        SignIn = new("simbrief", "Sign in to SimBrief", "dispatch.simbrief.com", "/options/custom", "signIn") { Hosts = [SignInHost], Account = "SimBrief (Navigraph)" },
         Planning = PlanningPage,
+        // Where the flight's papers are, which the pilot opens.
+        LinkHosts = ["www.simbrief.com"],
+        Help = new(
+        [
+            "Sign in at SimBrief in your browser and open Account Settings: the Pilot ID is the number shown there. Your username works too.",
+            "wayPoint opens SimBrief in a window of its own. Sign in there once, with your Navigraph email and password; wayPoint never sees them. Signed up with Google? Set a password with Forgot your password, or choose Use my browser instead.",
+        ], "Can't find it? The page shows it only once you are signed in; wayPoint couldn't check its wording from outside. Type your username instead.")
+            { Link = $"https://{AccountHost}/account", Words = "SimBrief Account Settings" },
+        // The profiles the pilot chose, and those the page listed.
+        SetupFiles = ["simbrief-profiles.json", "simbrief-airframes.json"],
         Routes =
         [
             new("profiles", RouteMethod.Get, "/api/simbrief/profiles"),

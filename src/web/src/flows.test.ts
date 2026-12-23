@@ -107,6 +107,22 @@ test('the opened line of a plugin that is out has no switch of the plugin, only 
   page.unmount();
 });
 
+test('a line whose plugin is out has no Locate, and one that is only not found keeps it', async () => {
+  for (const out of [true, false]) {
+    const view = loadSetup('connections');
+    const lines = view.flows!.vamsysVatsim.filter((l) => ['gsx', 'vpilot', 'activeSky'].includes(l.id));
+    assert.equal(lines.length, 3);
+    for (const line of lines) Object.assign(line, { control: null, state: 'missing', ...(out && { pluginOut: true }) });
+    const page = render(load('start-empty'), { setup: view });
+    await openFlows(page, 'vAMSYS');
+    for (const { name } of lines) {
+      assert.ok(steps(page).includes(name), name);
+      assert.equal(page.all(`[aria-label="Locate ${name}"]`).length, out ? 0 : 1, `${name}, out: ${out}`);
+    }
+    page.unmount();
+  }
+});
+
 test('the flight report is off limits while Pegasus is left to the pilot', async () => {
   const view: SetupView = loadSetup('connections');
   view.flows!.vamsysVatsim.find((l) => l.id === 'report')!.control!.enabled = false;

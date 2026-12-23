@@ -21,7 +21,7 @@ public sealed class ResetService(IDataReset reset, IResetCopyPlace place, Func<b
     private int _busy;
 
     public View Now() => new(!flightOpen(), flightOpen() ? FlightOpenReason : null,
-        FolderReset.Outline(ResetKind.Settings), FolderReset.Outline(ResetKind.Everything), EraseWord);
+        reset.Outline(ResetKind.Settings), reset.Outline(ResetKind.Everything), EraseWord);
 
     public async Task<(Result Result, string? Copy)> ResetAsync(ResetKind kind, string? word, bool copy)
     {

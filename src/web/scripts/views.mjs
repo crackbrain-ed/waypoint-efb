@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { someApproaches } from '../src/testing/approaches.ts';
-import { catalogueFor, ownProfiles } from '../src/testing/plugins.ts';
+import { catalogueFor, cataloguePage, ownProfiles } from '../src/testing/plugins.ts';
 import { ended, gone, sleep } from './edge.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -431,10 +431,10 @@ export const views = [
   ['settings-plugin-aircraft', pluginRow('Fenix A320')],
   // The pilot's own aircraft profiles: one off, one on and one not used; and on a phone.
   ...[['settings-plugin-own', false], ['settings-plugin-own-phone', true]].map(([name, device]) => [name, then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts,
-    '/api/plugins': { plugins: [...catalogueFor(accounts, {}, device).plugins, ...ownProfiles(device)] },
+    '/api/plugins': { page: cataloguePage(), plugins: [...catalogueFor(accounts, {}, device).plugins, ...ownProfiles(device)] },
     ...(device && { '/api/lock': { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'device' } }) }), place('Settings'), settingsPlugins, openRow('Example XTWN'))]),
   // One that failed, with its reason on the row.
-  ['settings-plugin-failed', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { plugins: catalogueFor(accounts).plugins.map((p) => (p.id === 'simbrief'
+  ['settings-plugin-failed', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { page: cataloguePage(), plugins: catalogueFor(accounts).plugins.map((p) => (p.id === 'simbrief'
     ? { ...p, state: 'failed', reason: 'SimBrief stopped answering. It is off until wayPoint restarts.' } : p)) } }), place('Settings'), settingsPlugins, openRow('SimBrief'))],
   // The list read once and not again since, and one with nothing in it.
   ['settings-plugins-unread', then(plugins({ realWorld: key() }), place('Settings'), settingsPlugins, async (page) => {
@@ -442,7 +442,7 @@ export const views = [
     await page.evaluate("document.querySelector('.wp-conn-group .wp-flow-step__toggle').click()");
     await page.until("!!document.querySelector('.wp-settings__panel [role=\"alert\"]')", 'the line that it is not read');
   })],
-  ['settings-plugins-empty', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { plugins: [] } }), place('Settings'), tab('Plugins'))],
+  ['settings-plugins-empty', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { page: cataloguePage(), plugins: [] } }), place('Settings'), tab('Plugins'))],
   // The card "In the sim's tablet": waiting for MSFS to close, added, without a folder, and refused by Windows. In the tablet's version it is a line.
   ...[['waits', { state: 'adds', wanted: true, unsure: false }], ['added', { state: 'added', wanted: true, unsure: false }],
     ['nofolder', { state: 'notFound', wanted: false, unsure: false, removing: true }],

@@ -7,14 +7,14 @@ namespace WayPoint.Tests;
 /// <summary>Invented programs on an invented PC.</summary>
 public sealed class AppScanTests
 {
-    private readonly FixedApps _pc = new();
+    private readonly FixedApps _pc = new(WayPoint.App.Services.KnownApps);
 
     public AppScanTests() => _pc.Listed.Clear();
 
     private const string Volanta = @"C:\Invented\Volanta\Volanta.exe";
 
     private ScanResult Scan(params string?[] toolPaths) =>
-        AppScan.Join(AppScan.Read(_pc), KnownApps.Shipped, _pc, new OwnRules(Support.Programs, toolPaths));
+        AppScan.Join(AppScan.Read(_pc), WayPoint.App.Services.KnownApps, _pc, new OwnRules(Support.Programs, toolPaths));
 
     private void Has(params string[] paths)
     {
@@ -24,7 +24,7 @@ public sealed class AppScanTests
     [Fact]
     public void Known_apps_hold_every_group_and_app_with_unique_ids()
     {
-        var known = KnownApps.Shipped;
+        var known = WayPoint.App.Services.KnownApps;
         Assert.Equal(["Weather and sky", "Online flying", "ATC", "Traffic", "Airline and logbook", "Charts and planning",
             "Aircraft and ground", "Controls", "Head and eye tracking", "Feel and performance", "Recording"],
             known.Groups.Select(g => g.Title));
@@ -35,6 +35,34 @@ public sealed class AppScanTests
         Assert.Equal(5, known.Apps.Count(a => a.Tool is not null));
         Assert.Equal("weathercreator.exe", Assert.Single(known.Apps, a => a.Exe is not null).Exe);
         Assert.DoesNotContain(known.Apps, a => a.Moment == AppMoment.BeforeSim);
+    }
+
+    [Fact]
+    public void An_app_with_rules_of_its_own_is_a_plugins_program() =>
+        Assert.All(WayPoint.App.Services.KnownApps.Apps.Select(a => a.Tool).OfType<string>(), tool => Assert.NotNull(Support.Programs.Find(tool)));
+
+    /// <summary>X24: the list decides what wayPoint looks for and may start, so no file beside the program or among the pilot's has a say in it.</summary>
+    [Fact]
+    public async Task The_list_of_apps_is_in_the_built_file_and_one_on_the_disk_is_nothing_to_it()
+    {
+        Assert.DoesNotContain(Directory.EnumerateFiles(BuildOutputTests.AppFolder(), "*", SearchOption.AllDirectories), f => Path.GetFileName(f).Contains("known-apps", StringComparison.OrdinalIgnoreCase));
+        const string planted = """{"groups":[{"id":"weather","title":"Planted","apps":[{"id":"planted","name":"Planted","names":["Volanta"],"moment":"onStart"}]}]}""";
+        using var data = new TempFolder();
+        // Beside the program, where a relative path would look, and among the pilot's files.
+        var beside = Path.Combine(AppContext.BaseDirectory, "Apps");
+        Assert.False(Directory.Exists(beside));
+        Directory.CreateDirectory(beside);
+        try
+        {
+            foreach (var folder in new[] { beside, data.Path }) File.WriteAllText(Path.Combine(folder, "known-apps.json"), planted);
+            Assert.Null(KnownApps.Read(WayPoint.Plugins.BuiltIn.KnownApps).Find("planted"));
+            await using var host = await Host.Start(new QuietSource(), folder: data);
+            Assert.Null(host.Setup.Programs.Known.Find("planted"));
+            Assert.NotEmpty(host.Setup.Programs.Known.Apps);
+        }
+        finally { Directory.Delete(beside, recursive: true); }
+        // The same text as a list is read, so the look above would have seen it.
+        Assert.NotNull(KnownApps.Read(planted).Find("planted"));
     }
 
     [Fact]

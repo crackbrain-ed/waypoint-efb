@@ -1,4 +1,4 @@
-import { kindNames, switchesOf, scenarioFor, type FlightKind, type ScenarioId } from '../viewModel.ts';
+import { kindNames, networkOf, switchesOf, scenarioFor, type FlightKind, type ScenarioId } from '../viewModel.ts';
 
 const kinds = Object.entries(kindNames) as [FlightKind, string][];
 
@@ -21,7 +21,7 @@ export function ScenarioSwitches({ scenario, online, pick }: {
       </div>
       {now.kind !== 'free' && (
         <div className="wp-segmented" role="radiogroup" aria-label="Network">
-          {([[true, 'VATSIM'], [false, 'Offline']] as const).map(([value, words]) => (
+          {([[true, networkOf(scenarioFor(now.kind, true))], [false, 'Offline']] as const).map(([value, words]) => (
             <button type="button" className="wp-segmented__item" role="radio" aria-checked={net === value} key={words}
               onClick={() => pick(scenarioFor(now.kind, value), value)}>{words}</button>
           ))}

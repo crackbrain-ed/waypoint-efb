@@ -62,6 +62,44 @@ public sealed class AdsbLolDocumentTests : IDisposable
         Assert.Null(AdsbLolDocument.Route(new string('[', 5000) + new string(']', 5000), "WPT101"));
     }
 
+    private sealed class InTurn(params string[] bodies) : HttpMessageHandler
+    {
+        private int _at;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(bodies[_at++], Encoding.UTF8, "application/json") });
+    }
+
+    /// <summary>A track that can't be read is the answer's fault: the plugin goes on, however often it comes.</summary>
+    [Fact]
+    public async Task Three_broken_tracks_are_not_read_and_the_next_good_one_is()
+    {
+        var good = File.ReadAllText(Path.Combine(Fixtures, "trace", "4b1815.json"));
+        string[] broken = ["""{"timestamp":"soon","trace":[]}""", """{"timestamp":1e300,"trace":[[0,1,2,3,4]]}""", """{"timestamp":{},"trace":[[0,1,2,3,4]]}"""];
+        List<string> log = [];
+        var plugins = Registries.Start([() => new AdsbLolPlugin()], _ => { });
+        // As far apart as a look-up asks, on a clock of its own.
+        var clock = new ManualClock();
+        var source = RealSources.Free(new RealHttp(new HttpClient(new InTurn([.. broken, good])), "1", clock, log.Add), log.Add, plugins);
+        foreach (var _ in broken)
+        {
+            Assert.Equal(RealReason.BadAnswer, Assert.IsType<RealRead<IReadOnlyList<RealTrackPoint>>.NoAnswer>(await source.RecentTraceAsync("abc123", default)).Why);
+            clock.Advance(TimeSpan.FromMinutes(1));
+        }
+        Assert.NotEmpty(Assert.IsType<RealRead<IReadOnlyList<RealTrackPoint>>.Got>(await source.RecentTraceAsync("abc123", default)).Value);
+        Assert.Equal(Enumerable.Repeat("adsb.lol trace: answer not read", 3), log);
+        Assert.Null(plugins.All.Single().Trouble);
+        var count = Assert.Single(plugins.All.Single().Counts).Value;
+        Assert.True(count.Calls >= 4);
+        Assert.Equal(0, count.Failures);
+    }
+
+    [Theory]
+    [InlineData("[[1e300,1,2,3,4],[60,1,2,300,200]]")]
+    [InlineData("[[-1e12,1,2,3,4],[60,1,2,300,200]]")]
+    [InlineData("[[60,1,2,300,200],[\"x\",1,2,3,4],[0,null,2,3,4],7]")]
+    public void A_row_with_no_time_is_left_out_and_the_others_stay(string rows) =>
+        Assert.Equal([new RealTrackPoint(DateTimeOffset.FromUnixTimeSeconds(1768039980), 1, 2, 300, 200)], AdsbLolDocument.Trace($$"""{"timestamp":1768039920,"trace":{{rows}}}""")!);
+
     [Fact]
     public async Task The_client_reads_an_empty_list_as_got_nothing()
     {

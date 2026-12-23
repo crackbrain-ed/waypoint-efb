@@ -446,10 +446,10 @@ public sealed class AirlinePagesTests
     public void An_event_counts_on_the_flight_s_network_by_the_names_that_network_declares(string said, bool only, params string[] names)
     {
         var read = AirlineEvent.Of(new("1", "/events/1", "Invented", new()), Start).With(new() { Networks = [said] });
-        Assert.Equal((only, said), (read.For(names).VatsimRequired, read.For(names).Networks.Single()));
+        Assert.Equal((only, said), (read.For(names).NetworkRequired, read.For(names).Networks.Single()));
         // Two, or none said: it is not this network alone.
-        Assert.False(read.With(new() { Networks = [said, "Offline"] }).For(names).VatsimRequired);
-        Assert.False(read.With(new()).For(names).VatsimRequired);
+        Assert.False(read.With(new() { Networks = [said, "Offline"] }).For(names).NetworkRequired);
+        Assert.False(read.With(new()).For(names).NetworkRequired);
     }
 
     [Fact]

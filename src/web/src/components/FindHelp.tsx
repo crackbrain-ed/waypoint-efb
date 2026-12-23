@@ -1,10 +1,12 @@
-import { findHelp, findLink, type FindId } from '../findHelp.ts';
+import { findHelp, findLink } from '../findHelp.ts';
 import { Icon } from './Icon.tsx';
 import { PcLink } from './OnThePc.tsx';
 
 /** "Where do I find it?" under a field: closed until pressed, then the steps, the official page and a "can't find it?" line. */
-export function FindHelp({ id }: { id: FindId }) {
-  const help = findHelp[id], link = findLink(help);
+export function FindHelp({ id }: { id: string }) {
+  const help = findHelp(id);
+  if (!help) return null;
+  const link = findLink(help);
   return (
     <details className="wp-find-help" data-help={id}>
       <summary className="wp-find-help__summary"><Icon name="search" />Where do I find it?</summary>

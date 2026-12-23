@@ -6,7 +6,7 @@ import type { CoreError, PlanPost } from '../answer.ts';
 import type { Brief, Debrief, MuteTopic, Snapshot } from '../state.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
 import { usePageBanners } from '../useClosing.ts';
-import { formatNumber, formatTime, isOnline, scenarioName, type BannerText } from '../viewModel.ts';
+import { formatNumber, formatTime, isOnline, networkOf, scenarioName, type BannerText } from '../viewModel.ts';
 import { ApproachPanel } from './ApproachPanel.tsx';
 import { BarFrame } from './ActionBar.tsx';
 import { BriefLines } from './BriefBox.tsx';
@@ -346,7 +346,7 @@ export function DebriefScreen({ id, snapshot, lost, load, done, plan, onClose, f
             {meta && <span className="wp-flight-header__meta">{meta}</span>}
             {/* Only the flight the snapshot holds says anything of the network. */}
             <NetworkBadge network={snapshot.flight?.id === id && snapshot.flight.network ? snapshot.flight.network.state
-              : isOnline(debrief?.start?.scenario) ? 'unknown' : 'offline'} />
+              : isOnline(debrief?.start?.scenario) ? 'unknown' : 'offline'} scenario={debrief?.start?.scenario} />
           </div>
           <div className="wp-flight-header__end">
             <LockButton />
@@ -363,7 +363,7 @@ export function DebriefScreen({ id, snapshot, lost, load, done, plan, onClose, f
                     : `The Pegasus report${debrief?.plan?.callsign ? ` for ${debrief.plan.callsign}` : ''} is not sent yet.`
                     : sending ? 'wayPoint is sending the report in Pegasus. Press Done once it is sent.'
                     : unsent ? 'The report was not seen as sent. Send it in Pegasus first.' : 'The flight is saved.'}
-                  {leaves && !asking && ` Fly on from here also disconnects ${leaves} from VATSIM.`}
+                  {leaves && !asking && ` Fly on from here also disconnects ${leaves} from ${networkOf(debrief?.start?.scenario)}.`}
                 </span>
               </>
             )}

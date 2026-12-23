@@ -9,7 +9,7 @@ import { atcBox, openLeg } from './openLeg.ts';
 import { readingWords } from './reading.ts';
 import { runHalted } from './startRun.ts';
 import type { FlightValue, Snapshot } from './state.ts';
-import { altitudeText, durationText, formatNumber, formatTime, isAirline, isOnline } from './viewModel.ts';
+import { altitudeText, durationText, formatNumber, formatTime, isAirline, isOnline, networkOf } from './viewModel.ts';
 
 const before: ChainId[] = ['book', 'plan', 'file', 'start'];
 const open = (a: { state: string } | undefined) => a?.state === 'current' || a?.state === 'waiting';
@@ -49,15 +49,15 @@ export interface OpenStep {
 export interface TicketView { steps: TicketStepView[]; open: OpenStep; done: string }
 
 const icons: Record<ChainId, string> = { book: 'ticket', plan: 'file', file: 'globe', start: 'app', connect: 'globe', record: 'record' };
-const titles: Record<ChainId, string> = {
-  book: 'Booking on vAMSYS', plan: 'Making the plan', file: 'Filing on VATSIM', start: 'Starting your apps', connect: 'Connecting to VATSIM', record: 'Tracking the flight',
-};
+const titles = (net: string): Record<ChainId, string> => ({
+  book: 'Booking on vAMSYS', plan: 'Making the plan', file: `Filing on ${net}`, start: 'Starting your apps', connect: `Connecting to ${net}`, record: 'Tracking the flight',
+});
 /** A step at work with no ask of its own. */
-const nows: Record<ChainId, string> = {
+const nows = (net: string): Record<ChainId, string> => ({
   book: 'wayPoint is booking your flight on vAMSYS. Nothing to press.', plan: 'wayPoint is getting your plan. Nothing to press.',
-  file: 'wayPoint is filing your plan on VATSIM. Nothing to press.', start: 'Your apps start in their order. Nothing to press.',
-  connect: 'wayPoint is connecting vPilot to VATSIM. Nothing to press.', record: 'wayPoint tracks the flight by itself.',
-};
+  file: `wayPoint is filing your plan on ${net}. Nothing to press.`, start: 'Your apps start in their order. Nothing to press.',
+  connect: `wayPoint is connecting vPilot to ${net}. Nothing to press.`, record: 'wayPoint tracks the flight by itself.',
+});
 const waits = ['Cruise level', 'Block and trip fuel', 'Alternate', 'Passengers', 'Runway'];
 
 const level = (ft: number | null | undefined) => {
@@ -86,6 +86,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
   const { plan, values, starting: run, network, asks = [] } = flight;
   const scenario = flight.start?.scenario;
   const online = isOnline(scenario);
+  const net = networkOf(scenario);
   const rows = runRows(s, queue, front).rows.filter((r) => before.includes(r.key as ChainId) || r.key === 'connect' || r.key === 'record') as (RunRow & { key: ChainId })[];
   const placed = queue.current ? askPlace(queue.current, scenario, true) : null;
   const at = placed?.at === 'step' ? placed.step : null;
@@ -122,12 +123,12 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
           values: [
             ...passed('departure', 'Departure', 'off-blocks', off, clock, isTime(off?.value) ? away(off.value) : undefined),
             ...passed('aircraft', 'Aircraft', 'plane', type ? values?.aircraftType : values?.registration, type ?? reg ?? null, type ? reg ?? undefined : undefined),
-            tile('network', 'Network', 'globe', [{ text: online ? 'VATSIM' : 'Offline' }], { source: 'Your choice on Fly', stale: false, method: 'As Dispatch passes it on.' }, { words: true, plan: online ? 'The plan will be filed' : 'Nothing is filed' }),
+            tile('network', 'Network', 'globe', [{ text: online ? net : 'Offline' }], { source: 'Your choice on Fly', stale: false, method: 'As Dispatch passes it on.' }, { words: true, plan: online ? 'The plan will be filed' : 'Nothing is filed' }),
           ], next: 'The plan. It brings the cruise level, the fuel and the runway.',
         };
       }
       case 'plan': {
-        const next = online ? 'Filing on VATSIM, with this level and route.' : 'Your apps start.';
+        const next = online ? `Filing on ${net}, with this level and route.` : 'Your apps start.';
         // Before it is read: what Dispatch hands to SimBrief for it.
         if (!plan) {
           const off = values?.departureTime, type = values?.aircraftType?.value, reg = values?.registration?.value;
@@ -159,7 +160,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
             ...(callsign ? [tile('callsign', 'Callsign', 'id-card', [{ text: callsign }], fromPlan('The callsign the plan is filed with.'))] : []),
             ...(cruise === null ? [] : [tile('cruiseLevel', 'Level', 'altitude', asText(altitudeText(cruise, cruise)), fromPlan("The plan's first cruise level."))]),
             ...(fixes.length ? [tile('route', 'Route', 'route', [{ text: fixes.length > 1 ? `${fixes[0].ident} … ${fixes.at(-1)!.ident}` : fixes[0].ident }], fromPlan("The first and the last waypoint of the plan's route."), { words: true, plan: `${fixes.length} ${fixes.length === 1 ? 'waypoint' : 'waypoints'}, plan` })] : []),
-            ...(filing?.same || differs.length ? [tile('check', 'Plan check', filing!.same ? 'clipboard' : 'mismatch', [{ text: filing!.same ? 'The same' : 'Differs' }], { source: 'VATSIM data', stale: false, method: 'The filed flight plan against the plan.' }, {
+            ...(filing?.same || differs.length ? [tile('check', 'Plan check', filing!.same ? 'clipboard' : 'mismatch', [{ text: filing!.same ? 'The same' : 'Differs' }], { source: `${net} data`, stale: false, method: 'The filed flight plan against the plan.' }, {
               words: true, plan: differs[0] ? `Filed ${differs[0].filed}, plan ${differs[0].planned}` : undefined,
             })] : []),
           ], next: 'Your apps start.',
@@ -172,7 +173,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
           values: [
             ...(run && run.of > 0 ? [tile('running', 'Running', 'app', [{ text: String(run.up), unit: `of ${run.of}` }], { source: 'Windows, seen by wayPoint', stale: false, method: 'How many of your apps were seen running.' })] : []),
             ...(off && left !== null ? [tile('offBlocks', 'Off blocks', 'off-blocks', left > 0 && left < 100 ? [{ text: String(left), unit: 'min' }] : [{ text: formatTime(off) }], fromPlan("The plan's off-blocks time."), left > 0 && left < 100 ? { plan: `${formatTime(off)}, plan` } : { state: 'plan', flag: 'plan' })] : []),
-          ], next: online ? `Connecting to VATSIM${callsign ? ` as ${callsign}` : ''}.` : 'The flight opens, at the stand.',
+          ], next: online ? `Connecting to ${net}${callsign ? ` as ${callsign}` : ''}.` : 'The flight opens, at the stand.',
         };
       }
       case 'connect': {
@@ -182,7 +183,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
           values: [
             ...(callsign ? [tile('callsign', 'Callsign', 'id-card', [{ text: callsign }], fromPlan('The callsign vPilot connects with.'))] : []),
             ...ofStand('runway'), ...ofStand('qnh').map((v): Vital => ({ ...v, plan: v.value ? v.measure.source.split(' · ')[0] : v.plan })),
-            ...(atc && icao && network!.departure.online !== null ? [tile('atc', `ATC at ${icao}`, 'headset', [{ text: network!.departure.online.length ? `${network!.departure.online.length} online` : 'Nobody' }], { source: 'VATSIM data', stale: false, method: 'Who is online at the airport now.' }, { words: true, plan: atc.foot?.split(',')[0] })] : []),
+            ...(atc && icao && network!.departure.online !== null ? [tile('atc', `ATC at ${icao}`, 'headset', [{ text: network!.departure.online.length ? `${network!.departure.online.length} online` : 'Nobody' }], { source: `${net} data`, stale: false, method: 'Who is online at the airport now.' }, { words: true, plan: atc.foot?.split(',')[0] })] : []),
           ], next: 'The flight opens, at the stand.',
         };
       }
@@ -222,8 +223,8 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
     })),
     open: {
       id: now.key, number: rows.indexOf(now) + 1, of: rows.length, icon: failed ? 'failed' : icons[now.key],
-      title: unread ? 'The plan could not be read' : item && !works ? item.title : now.key === 'plan' && plan ? 'The plan is read' : titles[now.key],
-      now: reading ? readingWords('plan') : unread ? [flight.planRead!.message && `${flight.planRead!.message.replace(/\.$/, '')}.`, isAirline(scenario) && done.some((r) => r.key === 'book') ? 'Your booking is kept.' : null].filter(Boolean).join(' ') : nows[now.key],
+      title: unread ? 'The plan could not be read' : item && !works ? item.title : now.key === 'plan' && plan ? 'The plan is read' : titles(net)[now.key],
+      now: reading ? readingWords('plan') : unread ? [flight.planRead!.message && `${flight.planRead!.message.replace(/\.$/, '')}.`, isAirline(scenario) && done.some((r) => r.key === 'book') ? 'Your booking is kept.' : null].filter(Boolean).join(' ') : nows(net)[now.key],
       reads: reading, next: unread ? 'Nothing until the plan is read.' : next, tone, values: shown, group, waits: unread ? waits : [], ask: item,
     },
     done: doneWords(done.map((r) => r.key)),

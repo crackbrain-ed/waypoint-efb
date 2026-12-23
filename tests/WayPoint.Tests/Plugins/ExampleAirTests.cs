@@ -90,10 +90,10 @@ public sealed class ExampleAirTests
         await Air.Until(() => !air.Events.Busy);
         var events = air.Events.View;
         Assert.Equal((EventsAt.Ready, 2), (events.At, events.Events.Count));
-        Assert.Equal(("7", true, $"https://{ExampleAir.Links}/e/7"), (events.Events[0].Id, events.Events[0].VatsimRequired, events.Events[0].Link));
+        Assert.Equal(("7", true, $"https://{ExampleAir.Links}/e/7"), (events.Events[0].Id, events.Events[0].NetworkRequired, events.Events[0].Link));
         Assert.Equal(["XEXA"], events.Events[0].Airports);
         // Another network's, and a link to a host nobody declared.
-        Assert.Equal((false, null), (events.Events[1].VatsimRequired, events.Events[1].Link));
+        Assert.Equal((false, null), (events.Events[1].NetworkRequired, events.Events[1].Link));
 
         Assert.Empty(air.Windows.Windows);
         // One airline to an account: there is none to switch to, and no window to show.
@@ -153,11 +153,11 @@ public sealed class ExampleAirTests
         var air = new Air(() => names);
         air.Events.Read(Site);
         await Air.Until(() => !air.Events.Busy);
-        (bool, string) First() => (air.Events.View.Events[0].VatsimRequired, air.Events.View.Events[0].Networks.Single());
+        (bool, string) First() => (air.Events.View.Events[0].NetworkRequired, air.Events.View.Events[0].Networks.Single());
         Assert.Equal((false, "example net"), First());
         names = ["Example Net"];
         Assert.Equal((true, "example net"), First());
-        Assert.False(air.Events.View.Events[1].VatsimRequired);
+        Assert.False(air.Events.View.Events[1].NetworkRequired);
     }
 
     [Fact]

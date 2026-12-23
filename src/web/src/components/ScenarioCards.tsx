@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { isOnline, kindNames, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
+import { isOnline, kindNames, networkOf, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 
 const cards: { kind: FlightKind; icon: string; line: string }[] = [
@@ -23,7 +23,7 @@ export const useNarrow = media('(max-width: 900px)');
 function Network({ kind, online, pick, fill }: { kind: FlightKind; online: boolean; pick: (scenario: ScenarioId) => void; fill?: boolean }) {
   return (
     <div className={fill ? 'wp-segmented wp-segmented--fill' : 'wp-segmented'} role="radiogroup" aria-label={`Network for ${kindNames[kind]}`}>
-      {([[true, 'VATSIM'], [false, 'Offline']] as const).map(([value, words]) => (
+      {([[true, networkOf(scenarioFor(kind, true))], [false, 'Offline']] as const).map(([value, words]) => (
         <button type="button" className="wp-segmented__item" role="radio" aria-checked={online === value} key={words}
           onClick={() => pick(scenarioFor(kind, value))}>{words}</button>
       ))}
@@ -49,7 +49,7 @@ export function ScenarioCards({ scenario, netOf, lacking, pick, locked, hint, ch
   const net = (kind: FlightKind) => (kind === now ? isOnline(scenario) : netOf?.(kind) ?? false);
   const side = (kind: FlightKind, fill?: boolean) => {
     if (kind === 'free') return <span className="fx-tag">No network</span>;
-    if (locked) return kind === now ? <span className="fx-tag"><Icon name="lock" />{net(kind) ? 'VATSIM' : 'Offline'}</span> : null;
+    if (locked) return kind === now ? <span className="fx-tag"><Icon name="lock" />{net(kind) ? networkOf(scenario) : 'Offline'}</span> : null;
     if (lacking?.(kind)) return <span className="fx-tag fx-card__lacks"><Icon name="plug" />Not connected</span>;
     return <Network kind={kind} online={net(kind)} pick={pick!} fill={fill} />;
   };

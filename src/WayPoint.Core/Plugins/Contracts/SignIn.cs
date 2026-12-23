@@ -23,6 +23,12 @@ public sealed record PluginSignIn(string Site, string Title, string? Host, strin
     /// <summary>Nothing but signing in is done on those hosts: every page there is a step of it.</summary>
     public bool HostsAreSteps { get; init; }
 
+    /// <summary>
+    /// Whose email and password the pilot signs in with there, for the notice in a window that a provider's sign-in refuses. Null where the
+    /// site is at the pilot's own address: then it is the name of that site, or the airline's.
+    /// </summary>
+    public string? Account { get; init; }
+
     /// <summary>The pilot can open the window by a press of its own.</summary>
     public bool ByPress { get; init; }
 }

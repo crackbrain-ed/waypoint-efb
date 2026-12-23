@@ -1,12 +1,12 @@
 import type { SetupView } from '../state.ts';
-import { toolOf } from '../tools.ts';
+import { roleOf, toolOf } from '../tools.ts';
 import { CloseButton } from './Modal.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
 /** The weather programs found on this PC: one of them does the job, or none. */
 export function SwapSheet({ view, busy, swap, onClose }: { view: SetupView; busy: boolean; swap: (to: string) => void; onClose: () => void }) {
   const weather = view.apps?.groups.find((g) => g.id === 'weather')?.apps.filter((a) => a.state !== 'missing') ?? [];
-  const sky = view.starting.on && view.starting.tools.some((t) => t.id === 'activeSky' && t.start);
+  const sky = view.starting.on && view.starting.tools.some((t) => roleOf(t.id) === 'weather' && t.start);
   return (
     <section className="wp-sheet" role="dialog" aria-modal="true" aria-labelledby="swap-title" data-open="">
       <div className="wp-sheet__head">

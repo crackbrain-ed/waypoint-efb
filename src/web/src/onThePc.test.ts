@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, beforeEach, test } from 'node:test';
 import type { EventsView } from './events.ts';
-import { findHelp } from './findHelp.ts';
+import { helps } from './testing/plugins.ts';
 import type { Snapshot } from './state.ts';
 import { load, loadSetup, type Name } from './testing/snapshots.ts';
 import { WINDOW_ROUTES } from './onThePc.ts';
@@ -216,10 +216,10 @@ test('About, the help and the report name fixed pages, and the program knows eac
   // The names in the note's sentence are plain words there and presses in the list.
   assert.match(about.host.querySelector('.wp-about__note')!.textContent!, /VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4\.0\.$/);
   about.done();
-  for (const [id, help] of Object.entries(findHelp)) {
+  for (const [id, help] of [...Object.entries(helps()), ['pin', { link: undefined, words: '' }] as const]) {
     const { host, done } = drawn(createElement(FindHelp, { key: 'h', id }));
     leadsNowhere(id);
-    if (help.link) names.push((await opens(help.link.words, host) as { name: string }).name);
+    if (help.link) names.push((await opens(help.words!, host) as { name: string }).name);
     done();
   }
   const Prompt = () => createElement(Banner, { banners: useUpdatePrompt({ ...load('start-empty'), update: newer, flight: null } as Snapshot) });
@@ -244,8 +244,9 @@ test('About, the help and the report name fixed pages, and the program knows eac
     page.unmount();
   }
   const known = [...readFileSync(new URL('../../WayPoint.Core/Setup/PcLinks.cs', import.meta.url), 'utf8').matchAll(/^\s+\["([a-z0-9-]+)"\] =/gm)].map((m) => m[1]);
-  // And where the pilot finds a key, which its plugin declares: the name is made of the plugin's id.
-  assert.deepEqual([...new Set(names)].sort(), [...known, 'help-fr24'].sort());
+  // And where the pilot finds what a plugin asks for, which it declares itself: the name is made of its id.
+  const declared = Object.entries(helps()).flatMap(([id, help]) => (help.link ? [`help-${id}`] : []));
+  assert.deepEqual([...new Set(names)].sort(), [...known, ...declared].sort());
 });
 
 test('Dispatch and the sign-in ask too, through the calls the page really makes', async () => {

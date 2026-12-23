@@ -1,10 +1,21 @@
 // The catalogue a test's core answers with (GET /api/plugins): the one its pin holds, with the values the setup view says.
 import { readFileSync } from 'node:fs';
-import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
+import { learn } from '../tools.ts';
+import type { CatalogueHelp, CataloguePage, Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
 
 const pinned = readFileSync(new URL('../../../../tests/fixtures/pin/catalogue-on.json', import.meta.url), 'utf8');
 /** The pinned catalogue as it is: every setting a plugin has, with the routes and what may be changed on the PC. */
 export const catalogue = (): PluginCatalogue => JSON.parse(pinned);
+
+/** What the core answers today's page with beside it. Its own test (CataloguePageTests) holds the core to this file. */
+const pageFile = readFileSync(new URL('../../../../tests/fixtures/page/catalogue-page.json', import.meta.url), 'utf8');
+export const cataloguePage = (): CataloguePage => JSON.parse(pageFile);
+/** Both, as the page reads them. */
+export const wholeCatalogue = (): PluginCatalogue => ({ ...catalogue(), page: cataloguePage() });
+/** Every "Where do I find it?" the plugins declare, by plugin. */
+export const helps = (): Record<string, CatalogueHelp> => Object.fromEntries(cataloguePage().about.flatMap((a) => (a.help ? [[a.id, a.help]] : [])));
+// A test of the page's own modules knows the tools as the page does once the core has said them.
+learn(wholeCatalogue());
 
 /** The routes only the PC may use. */
 export const pcOnly = ['/api/setup/fr24', '/api/setup/fr24/remove'];
@@ -43,6 +54,7 @@ export function catalogueFor(view: SetupView, sessions?: Snapshot['sessions'], o
     };
   };
   return {
+    page: cataloguePage(),
     plugins: catalogue().plugins.map((plugin) => {
       const settings = plugin.settings?.map((s) => setting(plugin, s));
       const tool = plugin.ticked === undefined ? undefined : view.tools.find((t) => t.id === plugin.id) ?? { found: false, ticked: false };

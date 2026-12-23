@@ -214,13 +214,23 @@ public sealed class PluginSettingsTests
         var shown = PluginCatalogue.Of(registry).Plugins.Take(12).ToList();
         Assert.Equal([.. Enumerable.Repeat(PluginGroup.Networks, 7), .. Enumerable.Repeat(PluginGroup.Apps, 5)], shown.Select(p => p.Group!.Value));
 
-        var page = Regex.Matches(File.ReadAllText(Path.Combine(PluginScanTests.Root(), "src", "web", "src", "tools.ts")),
-                @"(?m)^  \{ id: '(\w+)', name: '([^']+)', icon: '([\w-]+)', tint: '(\w+)', benefit: '((?:[^'\\]|\\.)*)'")
-            .ToDictionary(m => m.Groups[1].Value, m => (m.Groups[2].Value, m.Groups[3].Value, m.Groups[4].Value, m.Groups[5].Value.Replace("\\'", "'")));
-        // What the page has beside the plugins is the sim and one page of a network's.
-        Assert.Equal(["msfs2024", "myVatsim"], page.Keys.Except(shown.Select(p => p.Id)).Order());
+        // The table that the page of 1.0.12 had, word by word. Today's page has none: it draws them from here (K26.1, K26.6).
+        Dictionary<string, (string, string, string, string)> page = new()
+        {
+            ["gsx"] = ("GSX", "truck", "sand", "Boarding, refuel and pushback progress."),
+            ["any2gsx"] = ("Any2GSX", "fuel", "copper", "The loading phase, and which plan it holds."),
+            ["activeSky"] = ("Active Sky", "cloud", "cyan", "Started for you before MSFS, so the weather is ready."),
+            ["vpilot"] = ("vPilot", "headset", "indigo", "Started for you after MSFS is ready."),
+            ["pegasus"] = ("vAMSYS Pegasus", "pulse", "rose", "Started for you after MSFS is ready."),
+            ["simbrief"] = ("SimBrief", "route", "olive", "The plan and its waypoints, and the prefilled planning page."),
+            ["vamsys"] = ("vAMSYS", "ticket", "plum", "Your airline's booking page."),
+            ["vatsim"] = ("VATSIM", "globe", "teal", "Filing check, connect check, ATIS, who is online, your squawk."),
+            ["fr24"] = ("Flightradar24", "plane", "azure", "The real flight on your route, for the debrief."),
+        };
         Assert.Equal(["adsblol", "charts", "forecast"], shown.Select(p => p.Id).Except(page.Keys).Order());
-        Assert.All(shown.Where(p => page.ContainsKey(p.Id)), p => Assert.Equal(page[p.Id], (p.Name, p.Icon!, p.Tint!, p.Benefit!)));
+        Assert.All(page, p => Assert.Equal(p.Value, shown.Where(s => s.Id == p.Key).Select(s => (s.Name, s.Icon!, s.Tint!, s.Benefit!)).Single()));
+        var tile = Assert.Single(CataloguePage.Of(registry).Tiles);
+        Assert.Equal(("myVatsim", "myVATSIM", "radio-tower", "teal"), (tile.Id, tile.Name, tile.Icon, tile.Tint));
     }
 
     /// <summary>K2b.3, K2b.8: nothing a flow does is a switch here, and every link leads to a plugin there is.</summary>

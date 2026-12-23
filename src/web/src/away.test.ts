@@ -3,7 +3,9 @@ import { after, test } from 'node:test';
 import { awayBar } from './away.ts';
 import { CoreError } from './answer.ts';
 import { act, close, render } from './testing/dom.ts';
+import { wholeCatalogue } from './testing/plugins.ts';
 import { load } from './testing/snapshots.ts';
+import { learn } from './tools.ts';
 import type { AwayView, Snapshot } from './state.ts';
 
 after(close);
@@ -28,6 +30,23 @@ test('every step has its words, and no dash in them', () => {
     assert.doesNotMatch(JSON.stringify(bar), /[\u2012-\u2015]|undefined|null/, step);
   }
   assert.equal(awayBar(load('vatsim-cruise')), null);
+});
+
+test('every step names the network of its flight; the rules and pages of VATSIM keep its name', () => {
+  const said = wholeCatalogue();
+  said.plugins.push({ ...said.plugins.find((p) => p.id === 'vatsim')!, id: 'example-net', name: 'Example Net' });
+  said.page!.scenarios.push({ ...said.page!.scenarios.find((s) => s.id === 'vamsysVatsim')!, id: 'example', network: 'example-net' });
+  const more: Partial<AwayView>[] = [{}, { here, observer: 'WPT101_OBS', mine: 'XAAAB', theirs: 'XAAAC' }, { offline: true, unasked: true }, { offline: true, unasked: true, quiet: true },
+    { offline: true, unasked: true, sinceUnknown: true, noPlugin: true, observer: 'WPT101_OBS' }];
+  const words = (scenario: string) => steps.flatMap((step) => more.map((m) =>
+    JSON.stringify(awayBar(away(step, m, { start: { ...load('vatsim-cruise').flight!.start!, scenario } })))));
+  const before = words('vamsysVatsim');
+  learn(said);
+  const now = words('example');
+  learn(null);
+  assert.deepEqual(now.map((w) => w.replaceAll('Example Net', 'VATSIM')), before);
+  assert.ok(now.filter((w) => w.includes('Example Net')).length > 50);
+  assert.deepEqual(now.filter((w) => w.replaceAll('myVATSIM', '').replaceAll('VATSIM asks', '').includes('VATSIM')), []);
 });
 
 test('no step needs a controller or a callsign to be drawn, and each is in one place: the card, or the word in the mark', () => {

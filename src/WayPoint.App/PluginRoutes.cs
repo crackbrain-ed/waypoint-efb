@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
@@ -40,7 +41,13 @@ internal static class PluginRoutes
         IResult Now(HttpContext context)
         {
             var here = WebServer.FromThisPc(context);
-            return Results.Json(PluginCatalogue.Of(plugins, facts, route => MayUse(app, route, here), own?.Look()), Snapshot.Json);
+            // The running server's own list: a map's builds every route anew each time it is asked, which took over a second for one answer.
+            var paths = context.RequestServices.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToLookup(e => e.RoutePattern.RawText);
+            var shown = PluginCatalogue.Of(plugins, facts, route => MayUse(paths, route, here), own?.Look());
+            // Asked for by name: a page of an earlier wayPoint gets the answer it knows.
+            if (context.Request.Method == HttpMethods.Get && context.Request.Query["with"] == "page")
+                shown = shown with { Page = CataloguePage.Of(plugins, parts is null ? null : [.. RealFlightRoutes.Kept(parts, route => MayUse(paths, route, here))]) };
+            return Results.Json(shown, Snapshot.Json);
         }
         app.MapGet("/api/plugins", Now);
         // For what has no route of its own: a plugin's settings, and the pilot's own aircraft profiles. The key is looked up at the plugin in the path only.
@@ -136,7 +143,7 @@ internal static class PluginRoutes
         && a.Zip(b).All(s => s.First.StartsWith('{') || s.Second.StartsWith('{') || s.First.Equals(s.Second, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>From the route's own guard, so that the page is told what the route will do.</summary>
-    private static bool MayUse(IEndpointRouteBuilder app, string route, bool here) =>
-        app.DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>().FirstOrDefault(e => e.RoutePattern.RawText == route) is { } endpoint
+    private static bool MayUse(ILookup<string?, RouteEndpoint> paths, string route, bool here) =>
+        paths[route].FirstOrDefault() is { } endpoint
         && (here || endpoint.Metadata.GetMetadata<WebServer.PcOnly>() is null);
 }

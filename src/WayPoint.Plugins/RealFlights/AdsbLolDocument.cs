@@ -27,7 +27,7 @@ public static class AdsbLolDocument
                 ? new RealRoute(Fr24Document.Text(row, "callsign") ?? callsign, parts[0].ToUpperInvariant(), parts[1].ToUpperInvariant())
                 : new RealRoute(callsign, null, null);
         }
-        catch (JsonException) { return null; }
+        catch (Exception e) when (Unread(e)) { return null; }
     }
 
     /// <summary>False when the text is not an answer; true with a null aircraft when none was seen.</summary>
@@ -46,31 +46,43 @@ public static class AdsbLolDocument
                 }
             return true;
         }
-        catch (JsonException) { return false; }
+        catch (Exception e) when (Unread(e)) { return false; }
     }
 
-    /// <summary>Points are <c>[offsetSeconds, lat, lon, altitude|"ground", groundSpeed, …]</c> from the base <c>timestamp</c>.</summary>
+    /// <summary>
+    /// Points are <c>[offsetSeconds, lat, lon, altitude|"ground", groundSpeed, …]</c> from the base <c>timestamp</c>. A base that is no
+    /// time gives null; a row that is no point, or whose time is none, is left out.
+    /// </summary>
     public static ImmutableList<RealTrackPoint>? Trace(string json)
     {
         try
         {
             var root = JsonDocument.Parse(json).RootElement;
-            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("timestamp", out var ts) || !ts.TryGetDouble(out var basis)
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("timestamp", out var ts) || Number(ts) is not { } basis || Time(basis) is null
                 || !root.TryGetProperty("trace", out var trace) || trace.ValueKind != JsonValueKind.Array) return null;
             List<RealTrackPoint> points = [];
             foreach (var p in trace.EnumerateArray())
             {
                 if (p.ValueKind != JsonValueKind.Array || p.GetArrayLength() < 4
-                    || p[0].ValueKind != JsonValueKind.Number || p[1].ValueKind != JsonValueKind.Number || p[2].ValueKind != JsonValueKind.Number) continue;
-                int? alt = p[3].ValueKind == JsonValueKind.Number ? (int)Math.Round(p[3].GetDouble())
-                    : p[3].ValueKind == JsonValueKind.String && p[3].GetString() == "ground" ? 0 : null;
-                int? speed = p.GetArrayLength() > 4 && p[4].ValueKind == JsonValueKind.Number ? (int)Math.Round(p[4].GetDouble()) : null;
-                points.Add(new RealTrackPoint(DateTimeOffset.FromUnixTimeMilliseconds((long)((basis + p[0].GetDouble()) * 1000)), p[1].GetDouble(), p[2].GetDouble(), alt, speed));
+                    || Number(p[0]) is not { } offset || Number(p[1]) is not { } lat || Number(p[2]) is not { } lon || Time(basis + offset) is not { } at) continue;
+                var alt = p[3].ValueKind == JsonValueKind.String && p[3].GetString() == "ground" ? 0 : Whole(p[3]);
+                points.Add(new RealTrackPoint(at, lat, lon, alt, p.GetArrayLength() > 4 ? Whole(p[4]) : null));
             }
             return [.. points];
         }
-        catch (JsonException) { return null; }
+        catch (Exception e) when (Unread(e)) { return null; }
     }
+
+    /// <summary>The second is what a text gives that is not whole.</summary>
+    private static bool Unread(Exception e) => e is JsonException or InvalidOperationException;
+
+    private static double? Number(JsonElement value) => value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number) && double.IsFinite(number) ? number : null;
+
+    private static int? Whole(JsonElement value) => Number(value) is { } number && Math.Abs(number) < int.MaxValue ? (int)Math.Round(number) : null;
+
+    /// <summary>Null for seconds that no date can hold.</summary>
+    private static DateTimeOffset? Time(double seconds) =>
+        seconds >= DateTimeOffset.MinValue.ToUnixTimeSeconds() && seconds < DateTimeOffset.MaxValue.ToUnixTimeSeconds() ? DateTimeOffset.FromUnixTimeMilliseconds((long)(seconds * 1000)) : null;
 
     private static bool Icao(string s) => s.Length == 4 && s.All(char.IsLetterOrDigit);
 }
