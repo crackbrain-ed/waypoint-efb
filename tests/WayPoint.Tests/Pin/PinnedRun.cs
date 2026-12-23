@@ -61,7 +61,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     public DateTimeOffset Now => Clock.GetUtcNow();
     public PinnedWeb Outside { get; }
     public PinnedTools Programs { get; } = new();
-    public FixedApps Pc { get; } = new();
+    public FixedApps Pc { get; } = new(WayPoint.App.Services.KnownApps);
     /// <summary>The flight started last.</summary>
     public string? FlightId { get; set; }
     public string DataFolder { get; }

@@ -16,6 +16,9 @@ public static class BuiltIn
         .. Aircraft.Profiles.All,
     ];
 
+    /// <summary>The apps that are only started and closed, as the text of their file.</summary>
+    public static string KnownApps => BuiltInFile.Text(typeof(BuiltIn), "Apps/known-apps.json");
+
     /// <summary>What the two sources of real flights declare, also when one of them can't be used: how long an answer is kept doesn't depend on that.</summary>
     public static PluginManifest KeyedFlights => RealFlights.Fr24Plugin.Declared;
     public static PluginManifest FreeFlights => RealFlights.AdsbLolPlugin.Declared;

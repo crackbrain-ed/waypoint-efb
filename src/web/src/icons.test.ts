@@ -41,7 +41,7 @@ test("then the services' drawn icon, then the group's, then one plain app icon",
 });
 
 test('every group of the known apps has an icon of the sprite, and so has every tool', () => {
-  const known = JSON.parse(read('../../WayPoint.Core/Apps/known-apps.json')) as { groups: { id: string }[] };
+  const known = JSON.parse(read('../../WayPoint.Plugins/Apps/known-apps.json')) as { groups: { id: string }[] };
   for (const { id } of known.groups) assert.notEqual(groupIcon(id), 'app', id);
   for (const name of [...known.groups.map((g) => groupIcon(g.id)), ...tools.map((t) => t.icon), 'app'])
     assert.ok(sprites.includes(`"${name}":`), name);

@@ -35,10 +35,10 @@ public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, D
 /// The pilot's apps beside the session: the scan, the lists and the writes. The page names an app by an id this gave
 /// out, never by a path.
 /// </summary>
-public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDetector detector, Action<string>? log = null, KnownApps? known = null)
+public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDetector detector, Action<string>? log = null)
 {
     private const string Own = "own";
-    private readonly KnownApps _known = known ?? KnownApps.Shipped;
+    private readonly KnownApps _known = detector.Programs.Known;
     private readonly object _gate = new();
     private Task? _scanning;
     private ScanResult? _scan;
@@ -107,7 +107,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
         AppMoment MomentOf(string id, PilotApp? kept) =>
             (kept?.Moment ?? _known.Find(id)?.Moment) == AppMoment.WithWayPoint ? AppMoment.WithWayPoint
-            : (kept is null ? StartOrder.SuggestedAfter(id) : detector.Programs.Order.After(setup.Settings, id)) ? AppMoment.SimRuns : AppMoment.BeforeSim;
+            : (kept is null ? detector.Programs.Order.SuggestedAfter(id) : detector.Programs.Order.After(setup.Settings, id)) ? AppMoment.SimRuns : AppMoment.BeforeSim;
 
         AppRowView Of(string id, string name, PilotApp? kept, string path) => new(
             id, name, false, kept?.On == true, MomentOf(id, kept), kept?.Close == true,

@@ -808,7 +808,7 @@ The draft's numbers are all in `src/WayPoint.Core/Insights/ScoreDraft.cs`. Score
 
 ## Your apps
 
-The last step of the first run has a card "Your apps": the simmer programs wayPoint knows and finds on this PC, the five tools it starts by its own rules, and the programs you add. In **Flows** each has the same controls on its own line, under **Change**, and **Add an app** lists what was found and is not on yet. The known ones are listed in `src/WayPoint.Core/Apps/known-apps.json`.
+The last step of the first run has a card "Your apps": the simmer programs wayPoint knows and finds on this PC, the five tools it starts by its own rules, and the programs you add. In **Flows** each has the same controls on its own line, under **Change**, and **Add an app** lists what was found and is not on yet. The known ones are listed in `src/WayPoint.Plugins/Apps/known-apps.json`.
 
 - wayPoint looks in the Start menu, in Windows' list of installed programs and at what the sim starts itself (`exe.xml`). **Scan again** looks once more. **Add an app** (in the first run **Add your own**) takes one from the installed list, from what runs now, or from Windows' file window.
 - An app you switch on starts **with wayPoint**, or with a flight: **before MSFS** or **after MSFS is ready**, in the one order shown on **Flows**. Those of a flight wait for its booking, plan and filing, as the programs do. Nothing is started that already runs, or that the sim starts itself.

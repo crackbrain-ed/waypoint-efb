@@ -29,7 +29,7 @@ internal static class Registries
     public static WayPoint.Core.Plugins.PluginRegistry Start(IEnumerable<Func<WayPoint.Core.Plugins.Contracts.IPlugin>> builtIn, Action<string> log,
         Func<WayPoint.Core.Plugins.Contracts.PluginManifest, Type, WayPoint.Core.Plugins.Contracts.IHostService?>? services = null,
         WayPoint.Core.Plugins.PluginLimits? limits = null, TimeProvider? clock = null, ScenarioTable? scenarios = null) =>
-        WayPoint.Core.Plugins.PluginRegistry.Start(builtIn, log, services, limits, clock, scenarios ?? Registries.Ways);
+        WayPoint.Core.Plugins.PluginRegistry.Start(builtIn, log, services, limits, clock, scenarios ?? Registries.Ways, WayPoint.App.Services.KnownApps);
 
     /// <summary>The ways to fly wayPoint ships, each with these in the place of the shipped ones it has.</summary>
     public static ScenarioTable With(string? airline = null, string? planner = null, string? network = null, string? client = null, string? tracker = null)

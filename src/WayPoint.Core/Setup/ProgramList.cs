@@ -95,6 +95,9 @@ public sealed class ProgramList
     /// <summary>The ways to fly, and which plugin each has for every role.</summary>
     public ScenarioTable Scenarios { get; init; } = ScenarioTable.None;
 
+    /// <summary>The apps beside the plugins' programs that wayPoint can find by itself.</summary>
+    public Apps.KnownApps Known { get; init; } = Apps.KnownApps.None;
+
     /// <summary>What this plugin declares; null when there is none of this id, or it was refused.</summary>
     public PluginManifest? Declared(string? id) => id is null ? null : Plugins.FirstOrDefault(p => p.Id == id)?.Manifest;
 

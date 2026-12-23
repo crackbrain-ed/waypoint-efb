@@ -11,9 +11,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
-    <!-- LogicalName is the default name, said so that a move of the file fails the read loudly. -->
-    <EmbeddedResource Include="Apps\known-apps.json" LogicalName="WayPoint.Core.Apps.known-apps.json" />
-    <!-- Made by tools/report/words.mjs from the program's own sentences. -->
+    <!-- LogicalName is the default name, said so that a move of the file fails the read loudly.
+         Made by tools/report/words.mjs from the program's own sentences. -->
     <EmbeddedResource Include="Report\report-words.txt" LogicalName="WayPoint.Core.Report.report-words.txt" />
     <!-- Built by tools/airports/build-airports.mjs from OurAirports, which is Public Domain. -->
     <EmbeddedResource Include="Airports\airports.tsv.gz" LogicalName="WayPoint.Core.Airports.airports.tsv.gz" />

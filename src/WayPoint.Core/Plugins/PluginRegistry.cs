@@ -105,6 +105,9 @@ public sealed class PluginRegistry
     /// <summary>The ways to fly, and which plugin each has for every role.</summary>
     public Setup.ScenarioTable Scenarios { get; private init; } = Setup.ScenarioTable.None;
 
+    /// <summary>The apps that are only started and closed: data, no plugins.</summary>
+    public Apps.KnownApps Known { get; private init; } = Apps.KnownApps.None;
+
     /// <summary>In the order of the list, with those that were left out.</summary>
     public IReadOnlyList<PluginEntry> All => _all;
 
@@ -136,9 +139,9 @@ public sealed class PluginRegistry
     /// <param name="builtIn">Makes each plugin. One that throws is left out.</param>
     /// <param name="services">The host service of this type, for this plugin alone; null when wayPoint has none.</param>
     public static PluginRegistry Start(IEnumerable<Func<IPlugin>> builtIn, Action<string> log, Func<PluginManifest, Type, IHostService?>? services = null,
-        PluginLimits? limits = null, TimeProvider? clock = null, Setup.ScenarioTable? scenarios = null)
+        PluginLimits? limits = null, TimeProvider? clock = null, Setup.ScenarioTable? scenarios = null, Apps.KnownApps? known = null)
     {
-        var registry = new PluginRegistry { Scenarios = scenarios ?? Setup.ScenarioTable.None };
+        var registry = new PluginRegistry { Scenarios = scenarios ?? Setup.ScenarioTable.None, Known = known ?? Apps.KnownApps.None };
         var (held, bounds) = (new HashSet<(ClaimKind, string)>(), limits ?? new());
         PluginEntry Entry(string id, string name, PluginManifest? manifest = null, IPlugin? plugin = null) =>
             new(id, name, manifest, bounds, clock ?? TimeProvider.System, log) { Plugin = plugin };
@@ -264,7 +267,7 @@ public sealed class PluginRegistry
             GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient, Tracks = p.Plugin is IFlightTracker,
             WithSim = program.Start is null && p.Plugin is (IGroundHandling or ILoadingStatus),
             ByHand = [.. (manifest.Window?.Controls ?? []).Where(c => c.For.Count == 0).Select(c => c.Key)] };
-    })) { Plugins = _all, Scenarios = Scenarios, PlansOfBookings = _airlines.ToDictionary(a => a.Key.Id, a => a.Value.PlanOfBooking is not null) };
+    })) { Plugins = _all, Scenarios = Scenarios, Known = Known, PlansOfBookings = _airlines.ToDictionary(a => a.Key.Id, a => a.Value.PlanOfBooking is not null) };
 
     /// <summary>The profiles of the aircraft in use.</summary>
     public AircraftProfiles Profiles => new(_all.Where(p => p.Failed is null).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());

@@ -17,8 +17,6 @@ src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
 src/WayPoint.Core/Aircraft/FlightPick.cs
 src/WayPoint.Core/Aircraft/StartOffer.cs
-src/WayPoint.Core/Apps/FixedApps.cs
-src/WayPoint.Core/Apps/known-apps.json
 src/WayPoint.Core/Booking/BookingHand.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs

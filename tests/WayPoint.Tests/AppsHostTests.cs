@@ -13,7 +13,7 @@ namespace WayPoint.Tests;
 /// <summary>An invented PC for the pilot's apps, with a watch and a clock the test sets.</summary>
 internal sealed class InventedPc
 {
-    public FixedApps Pc { get; } = new();
+    public FixedApps Pc { get; } = new(WayPoint.App.Services.KnownApps);
     public CountingWatch Programs { get; } = new();
     public ManualClock Clock { get; } = new();
     public AppsParts Parts => new(Pc, Pc, Pc, Pc, Pc, Pc, Programs, Clock);

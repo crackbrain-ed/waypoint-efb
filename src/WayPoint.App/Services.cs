@@ -128,6 +128,9 @@ public sealed record Services(
     /// <summary>The ways to fly this wayPoint was built with.</summary>
     public static ScenarioTable Ways { get; } = new(WayPoint.Plugins.Scenarios.All) { RealFlights = WayPoint.Plugins.BuiltIn.KeyedFlights.Id };
 
+    /// <summary>The apps this wayPoint knows without a plugin: built in, and read from no file beside it.</summary>
+    public static KnownApps KnownApps { get; } = KnownApps.Read(WayPoint.Plugins.BuiltIn.KnownApps);
+
     /// <param name="source">Stands in for the replay, for a test that holds it back.</param>
     /// <param name="post">Posts to the UI thread; without one wayPoint's own window is not available.</param>
     /// <param name="pages">Stands in for the window host, for a test without a browser.</param>
@@ -168,7 +171,7 @@ public sealed record Services(
             var tools = new ScriptedToolWatch(starting, closing, () => plugins.Programs);
             var page = new FakePlanPage(Path.Combine(folder, planner + "-page"), o.PlanPage, opener.PlanMade);
             var host = pages ?? new WebViewPageHost(o.DataFolder, post, opener, localOnly: true, log);
-            var apps = new FixedApps();
+            var apps = new FixedApps(KnownApps);
             var bookingPages = new FakeBookingPages(Path.Combine(folder, airline + "-page"), o.BookPage, sim.Clock.GetUtcNow, opener.BookingMade, pagesFaster);
             var filingPage = new FakeFilingPage(Path.Combine(folder, network + "-page"), o.FilePage, sim.Clock.GetUtcNow);
             // Every window of a plugin shows the invented pages that stand for its site.
@@ -220,7 +223,7 @@ public sealed record Services(
                 bookedFlight: () => bookingPages.BookedFlight, airlineScript: $"script-{airline}.json");
             var invented = new FixtureLoopback(folder, Elapsed);
             var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow, _ => trackerLog);
-            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)).With(network, flown).With(planner, plans), standIns), scenarios: ways);
+            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)).With(network, flown).With(planner, plans), standIns), scenarios: ways, known: KnownApps);
             var planned = PluginPlans.Of(plugins);
             plans.Plans = planned;
             var invents = PluginNetwork.Of(plugins, sim.Clock);
@@ -264,7 +267,7 @@ public sealed record Services(
         var pc = PluginPc.Local(finder, ProcessWatch.Runs, log);
         var keys = new SecretSlots(o.DataFolder, new DpapiProtector(), log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, pc,
-            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version).WithKeys(m => keys.OfAirline(plugins, m)), own, pipe, windows), scenarios: ways);
+            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version).WithKeys(m => keys.OfAirline(plugins, m)), own, pipe, windows), scenarios: ways, known: KnownApps);
         var flights = new RealHttp(PluginOutside.ClientOf(calls), version, log: log);
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);
