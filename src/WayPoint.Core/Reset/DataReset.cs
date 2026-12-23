@@ -147,15 +147,12 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
     private IEnumerable<string> Ending(params string[] ends) => !Directory.Exists(folder) ? [] :
         Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>().Where(n => ends.Any(end => n.EndsWith(end, StringComparison.Ordinal))).ToList();
 
-    /// <summary>What a planner's list and page left here is the setup's, whichever planner it is.</summary>
-    private IEnumerable<string> OfPlanners() => Ending(Aircraft.ProfileShelf.FileEnd, Aircraft.SavedAirframesFile.FileEnd);
-
     /// <summary>
     /// While a declaration can't be read nobody knows what is its plugin's: a file that is called as a plugin's may be, and that nobody
     /// else declares, stays and is told.
     /// </summary>
     private IReadOnlyList<string> LeftOfUnread() => Unread.Count == 0 ? []
-        : [.. Ending(Booking.AirlineAirportFile.FileEnd, SecretSlots.FileEnd).Where(ManifestCheck.MayBeAPluginsFile).Except(SettingsParts, StringComparer.OrdinalIgnoreCase)];
+        : [.. Ending(Aircraft.ProfileShelf.FileEnd, Aircraft.SavedAirframesFile.FileEnd, Booking.AirlineAirportFile.FileEnd, SecretSlots.FileEnd).Where(ManifestCheck.MayBeAPluginsFile).Except(SettingsParts, StringComparer.OrdinalIgnoreCase)];
 
     public ResetDone Run(ResetKind kind)
     {
@@ -163,7 +160,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         var failed = new List<string>();
         if (!Directory.Exists(folder)) return new(kind, removed, failed);
         IEnumerable<string> parts = kind == ResetKind.Settings
-            ? [.. SettingsParts, .. OfPlanners().Except(SettingsParts, StringComparer.OrdinalIgnoreCase)]
+            ? SettingsParts
             : Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).OfType<string>()
                 .Where(n => !n.Equals(ReplayFolder, StringComparison.OrdinalIgnoreCase) && n != Marker).ToList();
         foreach (var name in parts)

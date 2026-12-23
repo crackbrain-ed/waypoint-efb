@@ -61,7 +61,7 @@ public sealed class ResetPartsTests : IDisposable
         };
         if (how == "refused") Assert.All(Registries.Start(plugins, _ => { }).All, p => Assert.NotNull(p.Failed));
         Fill();
-        string[] strays = ["x.dat", "other.dat", "y-airport.json", "vamsys-airport.json.txt"];
+        string[] strays = ["x.dat", "other.dat", "x-profiles.json", "x-airframes.json", "y-airport.json", "vamsys-airport.json.txt"];
         foreach (var stray in strays) File.WriteAllText(At(stray), "{}");
         var done = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins).Run(ResetKind.Settings);
         Assert.Empty(done.Failed);
@@ -78,21 +78,23 @@ public sealed class ResetPartsTests : IDisposable
         IPlugin Instead(IPlugin p) => p.Manifest.Id switch
         {
             "fr24" => throw new InvalidOperationException("an example"),
-            "vamsys" => new As(p.Manifest with { SetupFiles = null! }),
+            "vamsys" or "simbrief" => new As(p.Manifest with { SetupFiles = null! }),
             _ => p,
         };
         var place = BuiltIn.All.Select(make => make().Manifest.Id).ToList().IndexOf("fr24") + 1;
         Func<IPlugin>[] plugins = [.. BuiltIn.All.Select(make => (Func<IPlugin>)(() => Instead(make())))];
         Fill();
         File.WriteAllText(At("Private note.dat"), "{}");
-        string[] left = ["fr24.dat", "vamsys-airport.json"];
+        string[] left = ["fr24.dat", "simbrief-airframes.json", "simbrief-profiles.json", "vamsys-airport.json"];
         var reset = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins);
         // The sheet tells it before the press, and only where they stay.
-        Assert.Contains("Files of a plugin that can't be read now. One may be a saved key: fr24.dat and vamsys-airport.json", reset.Outline(ResetKind.Settings).Stays);
+        var told = Assert.Single(reset.Outline(ResetKind.Settings).Stays, l => l.StartsWith("Files of a plugin that can't be read now. One may be a saved key: "));
+        Assert.All(left, file => Assert.Contains(file, told));
+        Assert.DoesNotContain("Private", told);
         Assert.Empty(reset.Outline(ResetKind.Everything).Stays);
         var done = reset.Run(ResetKind.Settings);
         Assert.Equal(Kept.Concat(left).Append("Private note.dat").Order(StringComparer.Ordinal), Left());
-        Assert.Equal(new[] { "vAMSYS", $"plugin {place}" }.Order(), done.Unread.Order());
+        Assert.Equal(new[] { "SimBrief", "vAMSYS", $"plugin {place}" }.Order(), done.Unread.Order());
         Assert.Equal(left, done.Left.Order());
         Assert.Empty(new WayPoint.Core.Reset.FolderReset(_data.Path, plugins).Run(ResetKind.Everything).Left);
         Assert.Equal(["replay"], Left());
