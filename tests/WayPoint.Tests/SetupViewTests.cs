@@ -29,7 +29,7 @@ public sealed class SetupViewTests
     /// <summary>An invented PC: one app on, one of the pilot's own, one the sim starts itself and one running.</summary>
     private static async Task<AppsView> Apps(SetupService setup, TimeProvider clock)
     {
-        var pc = new FixedApps();
+        var pc = new FixedApps(WayPoint.App.Services.KnownApps);
         const string atmos = @"C:\ExampleApps\REX\Atmos.exe";
         pc.Put(atmos, "REX Atmos Core");
         pc.Listed.Add(new("REX Atmos Core", atmos, ""));

@@ -133,7 +133,7 @@ public sealed class SimWeatherTests : IDisposable
     {
         var detector = _pc.Detector(registry);
         var setup = new SetupService(new JsonSettingsStore(data.Path, _log.Enqueue), new WayPoint.Core.Plans.PlanReader(null!), detector);
-        var pc = new FixedApps();
+        var pc = new FixedApps(WayPoint.App.Services.KnownApps);
         pc.Put(Atmos, "REX Atmos");
         pc.Listed.Add(new("REX Atmos", Atmos, ""));
         var apps = new AppsService(new(pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), TimeProvider.System), setup, detector);

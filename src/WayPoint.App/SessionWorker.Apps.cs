@@ -110,7 +110,7 @@ public sealed partial class SessionWorker
             {
                 await apps.ScanAsync();
                 // Only a known app is looked for elsewhere, and what is found there needs the pilot's yes.
-                if (KnownApps.Shipped.Find(id) is null || apps.LastScan?.Found.FirstOrDefault(f => f.Id == id) is not { } moved)
+                if (_plans.Setup.Programs.Known.Find(id) is null || apps.LastScan?.Found.FirstOrDefault(f => f.Id == id) is not { } moved)
                 {
                     AppAnswered(id, AppStartResult.Missing);
                     return;
@@ -143,7 +143,7 @@ public sealed partial class SessionWorker
                 return;
             }
             // Checked again: the settings file can be changed by hand.
-            if (StartOptions.Of(app) is not { } options)
+            if (StartOptions.Of(app, _plans.Setup.Programs.Known) is not { } options)
             {
                 AppAnswered(id, AppStartResult.BadOptions);
                 return;

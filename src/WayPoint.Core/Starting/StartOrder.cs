@@ -20,11 +20,11 @@ public sealed class StartOrder(ProgramList programs)
     public bool InFlight(PilotApp app) => app.Moment != AppMoment.WithWayPoint && !programs.Has(app.Id);
 
     /// <summary>The side of MSFS wayPoint suggests for an app; an app it doesn't know starts before it.</summary>
-    public static bool SuggestedAfter(string id) => KnownApps.Shipped.Find(id)?.Moment == AppMoment.SimRuns;
+    public bool SuggestedAfter(string id) => programs.Known.Find(id)?.Moment == AppMoment.SimRuns;
 
-    private static bool Weather(string id) => KnownApps.Shipped.Find(id) is { Group: "weather" };
+    private bool Weather(string id) => programs.Known.Find(id) is { Group: "weather" };
 
-    private static int Place(string id) => KnownApps.Shipped.Apps.ToList().FindIndex(a => a.Id == id);
+    private int Place(string id) => programs.Known.Apps.ToList().FindIndex(a => a.Id == id);
 
     private List<PilotApp> AppsOf(SetupSettings s) => (s.Apps ?? []).Where(InFlight).ToList();
 
@@ -95,13 +95,13 @@ public sealed class StartOrder(ProgramList programs)
             {
                 if (has(order[i])) entries.Add(new(order[i], programs.Name(order[i]), order[i], i > sim));
             }
-            else if (apps.TryGetValue(order[i], out var app)) entries.Add(new(app.Id, app.Name, null, i > sim, StartOptions.Of(app) is { Length: > 0 }));
+            else if (apps.TryGetValue(order[i], out var app)) entries.Add(new(app.Id, app.Name, null, i > sim, StartOptions.Of(app, programs.Known) is { Length: > 0 }));
         }
         return entries;
     }
 
     /// <summary>The programs a scenario's page lists, whether or not they are found or switched on.</summary>
-    public IReadOnlyList<StartEntry> Shown(SetupSettings s, string scenario) => For(s, programs.Scenarios.Of(scenario).InFlow.Contains);
+    public IReadOnlyList<StartEntry> Shown(SetupSettings s, string scenario) => For(s, programs.Scenarios.Of(scenario).InFlow().Contains);
 
     /// <summary>One step up or down among what the page lists; over MSFS it changes sides. MSFS itself stays.</summary>
     /// <returns>Null when there is nothing to move, or nowhere to go.</returns>
@@ -153,6 +153,6 @@ public sealed class StartOrder(ProgramList programs)
     }
 
     /// <summary>The moment an app had by itself up to 1.0.1.</summary>
-    private static AppMoment ShippedBefore(string id) => id is "rex-atmos-core" or "rex-atmos" or "rex-weather-force"
-        ? AppMoment.BeforeSim : KnownApps.Shipped.Find(id)?.Moment ?? AppMoment.OnStart;
+    private AppMoment ShippedBefore(string id) => id is "rex-atmos-core" or "rex-atmos" or "rex-weather-force"
+        ? AppMoment.BeforeSim : programs.Known.Find(id)?.Moment ?? AppMoment.OnStart;
 }

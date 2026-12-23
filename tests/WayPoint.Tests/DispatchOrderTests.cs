@@ -233,7 +233,7 @@ public sealed class DispatchOrderTests
 
     private static (FixedApps Pc, AppsParts Parts) Pc()
     {
-        var pc = new FixedApps();
+        var pc = new FixedApps(WayPoint.App.Services.KnownApps);
         var sim = new FixedProgramWatch();
         sim.States[ProgramId.Msfs2024] = false;
         return (pc, new(pc, pc, pc, pc, pc, pc, sim, new ManualClock()));

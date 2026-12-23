@@ -107,7 +107,7 @@ public sealed class BookingWindowHostTests
         Assert.Equal("XEXC", (await again.State()).GetProperty("airlineAirport").GetProperty("icao").GetString());
         await again.Setup("airline", new { value = "other.example" });
         await again.Until(s => !s.TryGetProperty("airlineAirport", out _));
-        Assert.False(File.Exists(Path.Combine(folder.Path, "replay", WayPoint.Core.Booking.AirlineAirportFile.FileName)));
+        Assert.False(File.Exists(Path.Combine(folder.Path, "replay", "vamsys-airport.json")));
     }
 
     [Fact]

@@ -29,6 +29,9 @@ public sealed class PegasusPlugin : IPlugin, IFlightTracker, IStartsFlights, ICo
         },
         Window = PegasusNames.Shipped.Window,
         ReportFile = "pegasus-report.json",
+        // It is the airline's own: there is no page for everybody.
+        Help = new(["Pegasus comes from your airline: get it from its download page or Discord.", "Once it is installed, wayPoint finds it by itself."],
+            "Can't find it? Ask in your airline's Discord: each airline gives its own download."),
         Routes =
         [
             new("handle", RouteMethod.Post, "/api/setup/pegasus"),

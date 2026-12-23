@@ -20,6 +20,14 @@
   <ItemGroup>
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
   </ItemGroup>
+  <!-- The apps wayPoint only starts and closes: names and moments, no plugin. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Apps\known-apps.json" LogicalName="Apps/known-apps.json" />
+  </ItemGroup>
+  <!-- The products' names a report may hold. Made by tools/report/words.mjs from the program's own sentences. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Report\report-words.txt" LogicalName="Report/report-words.txt" />
+  </ItemGroup>
   <!-- Each aircraft is a data file, built in: none is read from beside the program. -->
   <ItemGroup>
     <EmbeddedResource Include="Aircraft\*.json" LogicalName="Aircraft/%(Filename)%(Extension)" />

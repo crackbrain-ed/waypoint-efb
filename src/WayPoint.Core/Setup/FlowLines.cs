@@ -44,7 +44,7 @@ public static class FlowLines
         var on = programs.Scenarios.Of(scenario);
         var flow = on.Flow(s, programs);
         var lines = new List<FlowLine>();
-        var known = KnownApps.Shipped;
+        var known = programs.Known;
         string GroupOf(string id) => known.Find(id)?.Group ?? "own";
         PluginEntry? Entry(string id) => programs.Plugins.FirstOrDefault(p => p.Id == id);
         string Name(string? id) => id is null ? "" : Entry(id)?.Name ?? id;
@@ -104,7 +104,7 @@ public static class FlowLines
         {
             var place = entry.AfterSim ? "after" : "before";
             if (entry.Tool is not { } tool)
-                App(own[entry.Id], !entry.AfterSim && StartOrder.SuggestedAfter(entry.Id)
+                App(own[entry.Id], !entry.AfterSim && programs.Order.SuggestedAfter(entry.Id)
                     ? "Needs MSFS running. Move it below MSFS." : "wayPoint starts it", place);
             else if (tool == on.Weather)
             {

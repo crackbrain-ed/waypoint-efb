@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { act, close, render, window } from '../../src/web/src/testing/dom.ts';
+import { act, close, render as draw, window } from '../../src/web/src/testing/dom.ts';
 
 after(close);
 
@@ -11,6 +11,8 @@ const read = () => JSON.parse(readFileSync(new URL('../../tests/fixtures/example
 const IMG = '<img src=x onerror=alert(1)>', BOLD = '<b onclick=x>y</b>', LOST = '<i onclick=x';
 const FILED = BOLD.replaceAll('>', '\u203a');
 const tick = () => act(async () => {});
+/** The page with the catalogue that names the invented services and their way to fly. */
+const render = (snapshot, options = {}) => draw(snapshot, { plugins: async () => read().catalogue, ...options });
 
 /** What the page shows now, once it is sure that no text of a service became a part of the page. */
 function shown() {
@@ -55,7 +57,7 @@ test('the debrief is drawn without it', async (t) => {
 
 test("the airline's flights and aircraft and both lists of events show it as it was typed", async (t) => {
   const { start, lists, events } = read();
-  // The airline's card, until the page draws a way to fly that it does not know.
+  // Fly draws the cards of the ways it knows itself: the invented one would be a free flight there.
   start.setup.featured = 'vamsysVatsim';
   start.offer.from = { icao: 'XEXA', source: 'sim' };
   const answered = async () => lists;

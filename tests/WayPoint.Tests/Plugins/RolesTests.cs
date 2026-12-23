@@ -102,13 +102,14 @@ public sealed class RolesTests
     }
 
     [Fact]
-    public void A_reset_of_the_settings_takes_what_any_planner_left_there()
+    public void A_reset_of_the_settings_takes_what_each_planner_declares_and_no_file_that_is_only_called_so()
     {
         using var folder = new TempFolder();
-        string[] files = ["simbrief-profiles.json", "simbrief-airframes.json", "exampleplanner-profiles.json", "exampleplanner-airframes.json", "exampleplanner-other.json"];
+        string[] files = ["simbrief-profiles.json", "simbrief-airframes.json", "exampleplanner-profiles.json", "exampleplanner-airframes.json", "exampleplanner-other.json", "x-airframes.json", "x-profiles.json"];
+        var other = Whatever.Make(TestPlugin.Manifested("exampleplanner") with { SetupFiles = ["exampleplanner-profiles.json", "exampleplanner-airframes.json"] }, _ => null);
         foreach (var file in files) File.WriteAllText(Path.Combine(folder.Path, file), "example");
-        var done = new FolderReset(folder.Path).Run(ResetKind.Settings);
-        Assert.Equal(["exampleplanner-other.json"], Directory.GetFiles(folder.Path).Select(Path.GetFileName));
+        var done = new WayPoint.Core.Reset.FolderReset(folder.Path, [.. WayPoint.Plugins.BuiltIn.All, () => other]).Run(ResetKind.Settings);
+        Assert.Equal(files[4..], Directory.GetFiles(folder.Path).Select(Path.GetFileName).Order());
         Assert.Equal(files[..4].Order(), done.Removed.Order());
     }
 

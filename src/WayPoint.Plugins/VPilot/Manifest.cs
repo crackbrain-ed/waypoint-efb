@@ -19,6 +19,9 @@ public sealed partial class VPilotPlugin : IPlugin
         // As its companion looks for it: the 1 names the pipe, not the version.
         Pipe = new("wayPoint-vpilot-1", FirstLine),
         File = new("WayPoint.VPilotPlugin.dll", "vpilot-plugin", "Plugins"),
+        LinkHosts = ["vpilot.rosscarlson.dev"],
+        Help = new(["vPilot is VATSIM's pilot client. Install it, then press the switch here: wayPoint's plugin goes in with one press."],
+            "Can't find it after installing? Start vPilot once, then come back here.") { Link = "https://vpilot.rosscarlson.dev", Words = "vpilot.rosscarlson.dev" },
         Routes =
         [
             new("connectForMe", RouteMethod.Post, "/api/setup/vpilot/connect"),

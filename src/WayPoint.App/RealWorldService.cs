@@ -340,6 +340,17 @@ internal static class RealFlightRoutes
     private sealed record VersionBody(string? Version);
     private sealed record CeilingBody(int? Ceiling, string? Version);
 
+    private static PluginRoute Own(string key) => BuiltIn.KeyedFlights.Routes.Single(r => r.Key == key);
+
+    /// <summary>The key that is saved while its plugin was refused or is missing, so that the pilot can still take it away. Nothing of the key itself.</summary>
+    public static IEnumerable<CatalogueKept> Kept(WebServer.WebParts parts, Func<string, bool> mayUse)
+    {
+        var declared = BuiltIn.KeyedFlights;
+        if (parts.Setup?.RealWorld?.Invoke() is not { HasKey: true } || parts.Plugins?.Find(declared.Id)?.Manifest is not null) yield break;
+        var remove = Own("removeKey").Path;
+        yield return new(declared.Id, declared.Name, declared.Settings.Single(s => s.Kind == SettingKind.Secret).Label, new(remove, null, null), mayUse(remove));
+    }
+
     public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
     {
         if (parts.Setup is not { } setup) yield break;
@@ -350,7 +361,6 @@ internal static class RealFlightRoutes
         if (source is null) yield break;
         var plugin = plugins?.Find(source)?.Manifest;
         bool Fits(string? token) => token is not null && (plugin?.Settings.Find(s => s.Kind == SettingKind.Secret) is not { } key || SettingCheck.Fits(plugin, key, token));
-        static PluginRoute Own(string key) => BuiltIn.KeyedFlights.Routes.Single(r => r.Key == key);
         IResult Refused(RealOutcome outcome, bool compare) => outcome is { Result: RealResult.NotInUse, Source: { } asked }
             ? Failure(409, "not-in-use", plugins?.Find(asked)?.Trouble ?? PluginRoutes.NotInUse) : RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
         yield return new(source, "ceiling", RouteMethod.Post, async (HttpRequest request) =>

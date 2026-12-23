@@ -20,7 +20,7 @@ import { PopupsContext, usePopups } from '../usePopups.ts';
 import { DEFAULT_PROFILE } from '../useProfiles.ts';
 import { useCrashLine } from '../useReport.ts';
 import { useUpdatePrompt } from '../useUpdatePrompt.ts';
-import { kindIcons, kindNames, scenarioFor, type BannerText, type FlightKind } from '../viewModel.ts';
+import { kindIcons, kindNames, networkOf, scenarioFor, type BannerText, type FlightKind } from '../viewModel.ts';
 import { AirportField } from './AirportField.tsx';
 import { AirportName, type Choice } from './AirportSuggest.tsx';
 import { Banner } from './Banner.tsx';
@@ -750,7 +750,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                 {kind === 'free' ? <NoneFacts /> : airline && !row ? (
                   <dl className="fx-facts" data-empty="">
                     {(fly.listed ? [['Aircraft', 'From your airline'], ['Departure', 'From the flight'], ['By the airline', 'From the booking']]
-                      : [['Aircraft', 'From your booking'], ['Departure', 'From your booking'], ['Network', online ? 'VATSIM' : 'Offline, nothing filed']]).map(([name, words]) => (
+                      : [['Aircraft', 'From your booking'], ['Departure', 'From your booking'], ['Network', online ? networkOf(scenario) : 'Offline, nothing filed']]).map(([name, words]) => (
                       <div key={name}><dt>{name}</dt><dd><span className="fx-fact">{words}</span></dd></div>
                     ))}
                   </dl>
@@ -863,7 +863,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                     {!airline && (
                       <>
                         {plan && <div><dt>Plan</dt><dd><span className="fx-fact">Already made</span></dd></div>}
-                        <div><dt>Network</dt><dd><span className="fx-fact">{online ? 'VATSIM' : 'Offline, nothing filed'}</span></dd></div>
+                        <div><dt>Network</dt><dd><span className="fx-fact">{online ? networkOf(scenario) : 'Offline, nothing filed'}</span></dd></div>
                       </>
                     )}
                   </dl>

@@ -61,7 +61,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     {
         if (plugins().Find(on.Plugin) is not { Manifest: { } manifest } plugin || Place(plugin, address) is not { } place
             || on.Script is not { } name || ScriptOf(plugin, name) is not { } script) return null;
-        return new(Titled(manifest.SignIn?.Title ?? on.Site), Titled(on.Site), place.Start, place.Rules, script, StepsOf(plugin));
+        return new(Titled(manifest.SignIn?.Title ?? on.Site), Titled(on.Site), place.Start, place.Rules, script, StepsOf(plugin)) { Account = AccountOf(manifest, place.Start) };
     }
 
     /// <summary>
@@ -99,11 +99,11 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     {
         if (plugins().Find(on.Plugin) is not { Manifest: { Planning: { Script: { } name, MadePath: { } made } } manifest } plugin
             || Place(plugin, address) is not { } place || ScriptOf(plugin, name) is not { } script) return null;
-        return new(Titled(plugin.Name), place.Start, place.Rules, script, made, manifest.SignIn?.Hosts ?? []);
+        return new(Titled(plugin.Name), place.Start, place.Rules, script, made, manifest.SignIn?.Hosts ?? []) { Account = AccountOf(manifest, place.Start) };
     }
 
-    /// <summary>The plugin's own site where the pilot's address is on it: an airline's own domain has no name but the airline's.</summary>
-    private static string? AccountOf(PluginManifest manifest, Uri start) => manifest.SignIn is { } signIn && manifest.Sites.FirstOrDefault(s => s.Use == SiteUse.PilotsPages) is { } site
+    /// <summary>The name the plugin gives the account, or its own site's where the pilot's address is on it: an airline's own domain has no name but the airline's.</summary>
+    private static string? AccountOf(PluginManifest manifest, Uri start) => manifest.SignIn is { Account: { } own } ? own : manifest.SignIn is { } signIn && manifest.Sites.FirstOrDefault(s => s.Use == SiteUse.PilotsPages) is { } site
         && signIn.Hosts.Any(h => start.Host == h || start.Host.EndsWith("." + h, StringComparison.Ordinal)) ? site.Name : null;
 
     private static string Titled(string words) => words + " · wayPoint";

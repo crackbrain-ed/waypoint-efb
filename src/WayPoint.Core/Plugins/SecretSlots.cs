@@ -24,6 +24,13 @@ public sealed class SecretSlots(string folder, IProtector protector, Action<stri
     /// <summary>The folder of the data folder with one file for each. A reset takes it away whole.</summary>
     public const string Folder = "keys";
 
+    /// <summary>How the file of a secret ends, behind the plugin's id.</summary>
+    internal const string FileEnd = ".dat";
+
+    /// <summary>The file of a plugin's secret that stands in the data folder itself; null when it has none there.</summary>
+    internal static string? FileBeside(PluginManifest plugin) => ManifestCheck.IsId(plugin.Id)
+        && plugin.Settings?.FirstOrDefault(s => s?.Kind == SettingKind.Secret) is { ShowsEnding: true } ? plugin.Id + FileEnd : null;
+
     /// <summary>
     /// The key the questions of this plugin may carry: an airline's alone. The real flights are asked by a client of their own, which counts
     /// what each question costs, and no other kind of plugin has a key put on what it asks.
@@ -36,7 +43,7 @@ public sealed class SecretSlots(string folder, IProtector protector, Action<stri
         if (!plugin.Capabilities.Contains(Capability.Secret) || !ManifestCheck.IsId(plugin.Id)
             || plugin.Settings.FirstOrDefault(s => s.Kind == SettingKind.Secret) is not { Saved: { } saved } secret || !Setup.PluginNames.May(plugin, saved)) return null;
         // The one key from before there were plugins stays where it is: it is the one whose ending is shown.
-        return new FileSecretSlot(Path.Combine(secret.ShowsEnding ? folder : Path.Combine(folder, Folder), plugin.Id + ".dat"), plugin.Name, protector, log);
+        return new FileSecretSlot(Path.Combine(secret.ShowsEnding ? folder : Path.Combine(folder, Folder), plugin.Id + FileEnd), plugin.Name, protector, log);
     }
 }
 

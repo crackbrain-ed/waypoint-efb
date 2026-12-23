@@ -5,7 +5,7 @@ import { HistoryQuestion } from './HistoryQuestion.tsx';
 import { SeedCard } from './HistoryPanel.tsx';
 import { doneRows, featuredName, forWhom, found, proofLine, scenarios, stepCount, steps, waitingWords, type StepId } from '../setup.ts';
 import type { SetupView } from '../state.ts';
-import { toolNames, toolOf } from '../tools.ts';
+import { SIM, toolNames, toolOf, toolsOf, withRole } from '../tools.ts';
 import { AddApp, type AppCalls } from './AddApp.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { YourApps } from './YourApps.tsx';
@@ -15,6 +15,7 @@ import { BAD_VATSIM_ID, isVatsimId } from '../vatsimId.ts';
 import { Banner } from './Banner.tsx';
 import { Mark } from './Mark.tsx';
 import { FindHelp } from './FindHelp.tsx';
+import { PIN } from '../findHelp.ts';
 import { BookForMe } from './SwitchRow.tsx';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
@@ -300,7 +301,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
               <span className="wp-list-row__lead"><ToolTile id="msfs2024" icon="sim" tint="slate" /></span>
               <span className="wp-list-row__main">
                 <span className="wp-list-row__title">MSFS 2024 {sim.via && <span className="wp-list-row__suffix">· {sim.via}</span>}</span>
-                <span className="wp-benefit"><Icon name="plus" />{toolOf('msfs2024').benefit}</span>
+                <span className="wp-benefit"><Icon name="plus" />{toolOf(SIM).benefit}</span>
               </span>
               <span />
               <span className="wp-list-row__trail"><span className="wp-state" data-state="running">Found</span></span>
@@ -329,8 +330,8 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                 <span className="wp-flow-check__box" aria-hidden="true"><Icon name="check" /></span>
               </span>
               <span className="wp-flow-check__who">{s.who}</span>
-              <Tiles ids={s.tools} />
-              <span className="wp-visually-hidden">Tools: {toolNames(s.tools)}. </span>
+              <Tiles ids={toolsOf(s.id)} />
+              <span className="wp-visually-hidden">Tools: {toolNames(toolsOf(s.id))}. </span>
               <span className="wp-flow-check__needs"><Icon name="id-card" />{s.needs}</span>
             </button>
           ))}
@@ -411,14 +412,14 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       if (askSite && siteUnsaved && !(await saveSite())) return;
       if (!unsaved && !(askCid && cidUnsaved) && !(askSite && siteUnsaved)) setStep(after('identifiers'));
     };
-    const vatsim = toolOf('vatsim');
+    const vatsim = toolOf(withRole('network'));
     const cidSkipped = view.vatsim === 'skipped' && cid === null;
-    const airlineTool = toolOf('vamsys');
+    const airlineTool = toolOf(withRole('airline'));
     const siteSkipped = view.airline === 'skipped' && site === null;
     const forWhomOf = (needed: (id: string) => boolean) => forWhom(chosen.filter(needed));
     const waiting = (needed: (id: string) => boolean) => waitingWords(chosen.filter(needed));
     const count = 1 + (askCid ? 1 : 0) + (askSite ? 1 : 0);
-    const tool = toolOf('simbrief');
+    const tool = toolOf(withRole('planner'));
     const isSkipped = view.simbrief === 'skipped' && typed === null;
     return (
       <Page {...common} tight wide back={() => setStep(before('identifiers'))} next={{ label: 'Continue', go: () => void go(), disabled: busy }}>
@@ -457,7 +458,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                       ? `Saved now: ${view.identifier}. Continue replaces it.`
                       : 'wayPoint reads your latest plan once, to show it is yours. No password.')}
                   </p>
-                  <FindHelp id="simbrief" />
+                  <FindHelp id={withRole('planner')} />
                 </>
               )}
             </div>
@@ -495,7 +496,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                     <p className="wp-setup-id__state" id="id-vatsim-state">
                       <Icon name="info" />wayPoint reads public data for this ID. No password.
                     </p>
-                    <FindHelp id="vatsim" />
+                    <FindHelp id={withRole('network')} />
                   </>
                 )}
               </div>
@@ -530,7 +531,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                     </div>
                     <p className="wp-setup-id__state" id="id-airline-state"><Icon name="info" />You sign in once, in wayPoint's window. wayPoint never sees your password.</p>
                     <BookForMe on={view.bookForMe === true} busy={busy} set={(on) => void post('airline/window', { on })} />
-                    <FindHelp id="vamsys" />
+                    <FindHelp id={withRole('airline')} />
                   </>
                 )}
               </div>
@@ -577,7 +578,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                 onChange={(v) => { setPinError(null); setRepeatPin(v); }} onEnter={() => void go()} />
               <a className="wp-button wp-button--ghost" href="#" aria-label="Skip the PIN" onClick={(e) => { e.preventDefault(); skip(); }}>Skip</a>
             </div>
-            <FindHelp id="pin" />
+            <FindHelp id={PIN} />
           </>
         )}
       </Page>

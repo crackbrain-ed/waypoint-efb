@@ -636,8 +636,8 @@ public sealed class WiringTests : IDisposable
             Regex.Matches(backups, @"new ProcessStartInfo\([^;]*\)").Select(m => m.Value));
         // MSFS is started by Steam's address or the Store package's own id, in one file.
         Only(@"steam://|ActivateApplication", "WindowsSimStart.cs");
-        // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file beside its plugin's declaration, for sign-in.
-        Only(@"(?i)vamsys\.(io|com|net|app)", "PcLinks.cs", "Manifest.cs");
+        // The airline is only ever the pilot's saved address. vAMSYS's own host is named in its plugin's declaration alone, for sign-in.
+        Only(@"(?i)vamsys\.(io|com|net|app)", "Manifest.cs");
         Only(@"(?i)pegasus\.vamsys");
         // The log of the airline's tracker is only read.
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
@@ -669,8 +669,7 @@ public sealed class WiringTests : IDisposable
         Only(@"/v1/(?!status)");
         Assert.Contains("class Any2GsxPlugin", Assert.Single(Sources(), s => s.Text.Contains("/v1/status")).Text);
         Only(@"(status|data|api)\.vatsim\.net", "Reading.cs");
-        // PcLinks' help link to the pilot's id goes to the plugin with K26, and its name here with it.
-        Only(@"my\.vatsim\.net", "PcLinks.cs", "Manifest.cs", "Reading.cs");
+        Only(@"my\.vatsim\.net", "Manifest.cs", "Reading.cs");
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.
         Only(@"fr24api\.flightradar24\.com", "Fr24Plugin.cs");
         Only(@"(?i)(?<!fr24api\.)flightradar24\.com|data-live\.flightradar24|(?<![\w.])fr24\.com");

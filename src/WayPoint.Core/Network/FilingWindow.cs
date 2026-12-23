@@ -10,7 +10,11 @@ namespace WayPoint.Core.Network;
 /// <param name="Title">Of the window wayPoint works in, on which the pilot may have to sign in.</param>
 /// <param name="LookTitle">Of one that is only looked at.</param>
 /// <param name="SignInHosts">Where every page is a step of signing in.</param>
-public sealed record FilingPlace(string Title, string LookTitle, Uri Start, PageRules Rules, string Script, IReadOnlyList<string> SignInHosts);
+public sealed record FilingPlace(string Title, string LookTitle, Uri Start, PageRules Rules, string Script, IReadOnlyList<string> SignInHosts)
+{
+    /// <summary>As <see cref="PageRequest.Account"/>.</summary>
+    public string? Account { get; init; }
+}
 
 /// <summary>
 /// Files the plan by pressing the one button of the filing page in wayPoint's window: one job at a time. The window is
@@ -94,7 +98,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         var window = host.Open(new(running.Steps is null ? to.LookTitle : to.Title, start, to.Rules, script, () =>
         {
             lock (_gate) running.Shown = false;
-        }) { Plugin = job.On.Plugin }, end => Ended(running, end));
+        }) { Plugin = job.On.Plugin, Account = to.Account }, end => Ended(running, end));
         lock (_gate)
         {
             if (_running != running)

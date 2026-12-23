@@ -9,7 +9,7 @@ public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
-        MostControls = 20, MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365, MostFormParts = 4;
+        MostControls = 20, MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365, MostFormParts = 4, MostSteps = 4;
 
     /// <summary>No companion may send a longer line, whatever its plugin says, in bytes.</summary>
     public const int LongestCompanionLine = 4096;
@@ -77,6 +77,10 @@ public static partial class ManifestCheck
 
     [GeneratedRegex(@"^[a-z]{2,20}-report\.json\z", RegexOptions.CultureInvariant)]
     private static partial Regex ReportShape();
+
+    /// <summary>One word and the ending behind a plugin's own id: no separator, no "..", no drive and no other name of the data folder's.</summary>
+    [GeneratedRegex(@"^-[a-z]{2,20}\.json\z", RegexOptions.CultureInvariant)]
+    private static partial Regex SetupFileShape();
 
     private static readonly string[] Units = ["number", "bool"];
 
@@ -198,6 +202,17 @@ public static partial class ManifestCheck
     /// <summary>A path below a folder a plugin may read in: a few plain names.</summary>
     internal static bool IsOwnPath(string? path) => path?.Split('\\') is { Length: <= MostFolders } parts && parts.All(PartShape().IsMatch);
 
+    /// <summary>
+    /// A file of the setup that is this plugin's own: it goes by the plugin's id, so none is wayPoint's or another plugin's. The reminder
+    /// of a report is no setup, and wayPoint's own files of such a name are nobody's.
+    /// </summary>
+    internal static bool IsSetupFile(string id, string? file) => IsId(id) && file is not null && file.StartsWith(id, StringComparison.Ordinal)
+        && SetupFileShape().IsMatch(file[id.Length..]) && !file.EndsWith("-report.json", StringComparison.OrdinalIgnoreCase) && !Reset.FolderReset.IsKept(file);
+
+    /// <summary>A name that a plugin's own file could have, whoever's it is: nothing else of the data folder is told by name.</summary>
+    internal static bool MayBeAPluginsFile(string name) => name.EndsWith(SecretSlots.FileEnd, StringComparison.Ordinal) ? IsId(name[..^SecretSlots.FileEnd.Length])
+        : name.LastIndexOf('-') is > 0 and var dash && IsSetupFile(name[..dash], name);
+
     /// <summary>The name of a file for a tracker's report, whoever's it is.</summary>
     internal static bool IsReportFile(string name) => ReportShape().IsMatch(name);
 
@@ -259,6 +274,7 @@ public static partial class ManifestCheck
     /// <summary>It starts on a page of the plugin's own, or at the pilot's address where the plugin has those pages.</summary>
     private static bool IsSignIn(PluginSignIn s, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.PageWindow)
         && s.Site is not null && KeyShape().IsMatch(s.Site) && IsLine(s.Title, LongestLabel) && s.Path is { Length: <= LongestPath } && PathShape().IsMatch(s.Path) && IsScript(s.Script)
+        && (s.Account is null || IsName(s.Account))
         && (s.Host is null ? manifest.Sites.Any(x => x.Use == SiteUse.PilotsPages) : manifest.Sites.Any(x => x.Use == SiteUse.Pages && x.Hosts.Contains(s.Host)))
         && s.Hosts is { Count: <= MostHosts } hosts && hosts.All(h => IsClaim(new(ClaimKind.Host, h)));
 
@@ -273,12 +289,18 @@ public static partial class ManifestCheck
         && (p.Script is null || (manifest.Capabilities.Contains(Capability.PageWindow) && IsScript(p.Script) && IsLine(p.Button, LongestLabel)
             && p.MadePath is { Length: <= LongestPath } made && PathShape().IsMatch(made) && !p.Path.StartsWith(made, StringComparison.Ordinal)));
 
+    /// <summary>All of it is plain text, and its link leads over https to a host the plugin declares.</summary>
+    private static bool IsHelp(PluginHelp h, PluginManifest manifest) => h.Steps is { Count: > 0 and <= MostSteps } steps && steps.All(s => IsLine(s, LongestHelp)) && IsLine(h.Cant, LongestHelp)
+        && (h.Link is null) == (h.Words is null)
+        && (h.Link is null || (h.Link.Length <= LongestLabel && IsLine(h.Words, LongestLabel) && PluginLink.Help(manifest, h.Link) is not null));
+
     /// <summary>On a page of the plugin's own; its link has a value for the plan.</summary>
     private static bool IsFiling(PluginFiling f, PluginManifest manifest) => manifest.Kind == PluginKind.Network && manifest.Capabilities.Contains(Capability.File)
         && f.Host is not null && manifest.Sites.Any(s => s.Use == SiteUse.Pages && s.Hosts.Contains(f.Host))
         && f.Path is { Length: <= LongestPath } && PathShape().IsMatch(f.Path) && f.Text is not null && KeyShape().IsMatch(f.Text)
         && (f.Endurance is null || KeyShape().IsMatch(f.Endurance)) && (f.Script is null) == (f.Button is null)
-        && (f.Script is null || (IsScript(f.Script) && IsLine(f.Button, LongestLabel)));
+        && (f.Script is null || (IsScript(f.Script) && IsLine(f.Button, LongestLabel)))
+        && (f.Tile is not { } tile || (MayHave(tile.Id) && tile.Id != manifest.Id && IsName(tile.Name) && tile.Icon is not null && Icons.Contains(tile.Icon)));
 
     /// <summary>All of it is at the address the pilot gave, in a window whose sign-in the plugin declares too.</summary>
     private static bool IsAirline(PluginAirline a, PluginManifest manifest) => manifest.SignIn is not null && manifest.Sites.Any(s => s.Use == SiteUse.PilotsPages)
@@ -364,10 +386,12 @@ public static partial class ManifestCheck
         if (manifest.File is { } file && !IsFile(file, manifest)) return "it declares a file beside its program that is not valid";
         if (manifest.Window is { } window && !IsWindow(window, manifest)) return "it declares a window that is not valid";
         if (manifest.ReportFile is { } reminder && !(manifest.Program is not null && IsReportFile(reminder))) return "it declares a file for its report that is not valid";
+        if (manifest.SetupFiles is not { Count: <= MostFolders } files || !files.All(f => IsSetupFile(manifest.Id, f)) || Twice(files)) return "it declares a file of its setup that is not valid";
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";
         if (manifest.Planning is { } planning && !IsPlanning(planning, manifest)) return "it declares a planning page that is not valid";
+        if (manifest.Help is { } help && !IsHelp(help, manifest)) return "it declares a help that is not valid";
         if (manifest.Filing is { } filing && !IsFiling(filing, manifest)) return "it declares a filing page that is not valid";
         if (manifest.Airline is { } airline && !IsAirline(airline, manifest)) return "it declares an airline's pages that are not valid";
         if (manifest.Routes is not { Count: <= MostRoutes } routes || !routes.All(IsRoute)) return "it declares a route that is not valid";

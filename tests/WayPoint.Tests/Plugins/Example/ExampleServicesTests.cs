@@ -375,7 +375,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         var said = flights.Marked.Said;
         var id = flights.Marked.Run.FlightId!;
         var drawn = new JsonObject();
-        foreach (var name in new[] { "start", "state90", "state900", "state2540", "state3590", "lists", "events", "debrief", "history", "brought", "insights" }) drawn[name] = JsonNode.Parse(said[name].ToJsonString().Replace(id, "{flight}"));
+        foreach (var name in new[] { "start", "catalogue", "state90", "state900", "state2540", "state3590", "lists", "events", "debrief", "history", "brought", "insights" }) drawn[name] = JsonNode.Parse(said[name].ToJsonString().Replace(id, "{flight}"));
         foreach (var state in new[] { "state90", "state900", "state2540", "state3590" })
         {
             var flight = drawn[state]!["flight"]!.AsObject();
@@ -386,6 +386,9 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         }
         foreach (var at in new[] { "start", "lists" }) (at == "start" ? drawn[at]!["lists"]! : drawn[at]!)["version"] = "a version";
         drawn["history"]!["preview"]!["stamp"] = "a stamp";
+        // Of the program's own plugins the page draws no more here than it does of any.
+        var plugins = drawn["catalogue"]!["plugins"]!.AsArray();
+        foreach (var other in plugins.Where(p => !Three.Contains((string?)p!["id"])).ToList()) plugins.Remove(other);
         PinnedFile.Check("marked", drawn, Path.Combine(PluginScanTests.Root(), "tests", "fixtures", "example-services"), PinnedFile.Writes(Environment.GetEnvironmentVariable));
     }
 }

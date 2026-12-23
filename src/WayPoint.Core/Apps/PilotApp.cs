@@ -32,5 +32,5 @@ public static class StartOptions
     /// What an app is started with, as the settings have it now; null when that is refused, as the file can be changed by
     /// hand. An app wayPoint knows has none, whatever the file says.
     /// </summary>
-    public static string? Of(PilotApp app) => KnownApps.Shipped.Find(app.Id) is null ? Parse(app.Options) : "";
+    public static string? Of(PilotApp app, KnownApps known) => known.Find(app.Id) is null ? Parse(app.Options) : "";
 }

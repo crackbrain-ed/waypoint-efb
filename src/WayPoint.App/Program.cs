@@ -52,7 +52,7 @@ internal static class Program
         // One instance per data folder: a second start asks the running one to show its window.
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.DataFolder.ToUpperInvariant())))[..16];
         using var mutex = new Mutex(true, $@"Local\wayPoint-{key}", out var first);
-        var reset = new FolderReset(options.DataFolder);
+        var reset = new FolderReset(options.DataFolder, WayPoint.Plugins.BuiltIn.All);
         // A restart after a reset waits for the wayPoint that asked for it to have gone.
         if (!first && reset.Pending is not null) first = WaitedFor(mutex);
         if (!first && options.Reset)
@@ -70,6 +70,8 @@ internal static class Program
         {
             if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
+            if (done.Unread.Count > 0)
+                log.Write($"Reset: what {string.Join(", ", done.Unread)} declares can't be read, so its files stayed{(done.Left.Count > 0 ? $"; one may be a saved key: {string.Join(", ", done.Left)}" : "")}.");
         }
 
         // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
@@ -124,7 +126,7 @@ internal static class Program
             var network = WayPoint.Core.NetworkClient.FlightNetwork.Flown(services.Plugins, services.Plugins.Scenarios.Pilots.Network ?? "");
             var history = new HistoryService(services.History, network, worker, setup, TimeProvider.System, log.Write);
             var events = services.NetworkEvents is { } eventsSource
-                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, network.Id + "-events.json"), log.Write, network.Name),
+                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, network.Id + FolderReset.EventsEnd), log.Write, network.Name),
                     services.Networks(network.Id), services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside, network.Name, services.Plugins.EventsSiteOf(network.Id))
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);

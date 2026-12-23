@@ -71,9 +71,10 @@ public sealed class ExampleShapeTests
     [Fact]
     public void No_source_of_the_product_names_an_invented_service()
     {
+        // The page's own tests lie beside it and are no part of it: they may use the names.
         var source = Path.Combine(PluginScanTests.Root(), "src");
         var files = Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
-            .Where(f => !Regex.IsMatch(Path.GetRelativePath(source, f), @"(^|[\\/])(bin|obj|node_modules|dist)[\\/]")).ToList();
+            .Where(f => !Regex.IsMatch(Path.GetRelativePath(source, f), @"(^|[\\/])(bin|obj|node_modules|dist)[\\/]|\.test\.tsx?$")).ToList();
         Assert.Contains(files, f => f.EndsWith("Scenarios.cs"));
         Assert.Contains(files, f => f.EndsWith("App.tsx"));
         Assert.Empty(files.Where(f => Invented.IsMatch(Path.GetFileName(f)) || Holds(f)).Select(f => Path.GetRelativePath(source, f)));

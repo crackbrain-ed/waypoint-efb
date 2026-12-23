@@ -6,6 +6,7 @@ import { looksOf, stepOf } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginRoute, SessionSite, SessionState, SetupView } from '../state.ts';
 import { usePlugins } from '../usePlugins.ts';
 import { Icon } from './Icon.tsx';
+import { KeptKeys } from './KeptKeys.tsx';
 import { LockContext } from './LockButton.tsx';
 import type { PluginPage } from './PluginField.tsx';
 import { nameId, panelId, PluginRow } from './PluginRow.tsx';
@@ -37,7 +38,7 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   under: Record<string, ReactNode>;
 }) {
   const { view, busy } = setup;
-  const { plugins, problem, read } = usePlugins(get, JSON.stringify(sessions ?? null), lost);
+  const { plugins, kept, problem, read } = usePlugins(get, JSON.stringify(sessions ?? null), lost);
   // The pilot's own aircraft profiles: their switches and their folder, on the PC only.
   const onDevice = useContext(LockContext).here === 'device';
   const [own, setOwn] = useState<{ busy: boolean; problem?: string }>({ busy: false });
@@ -84,7 +85,6 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   );
   if (!view) return setup.problem ? null : <Reading id="setup" />;
   if (!plugins) return unread || <Reading id="setup" />;
-  if (plugins.length === 0) return unread || <p className="wp-conn__quiet">wayPoint has no plugins to show.</p>;
   const page: PluginPage = {
     view, busy: busy || own.busy, lost, sessions, signIn, under,
     save: async (route: PluginRoute, value, told) => {
@@ -116,7 +116,7 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   };
   return (
     <>
-      {unread}
+      {unread || (plugins.length === 0 && <p className="wp-conn__quiet">wayPoint has no plugins to show.</p>)}
       {groupsOf(plugins).map(([group, rows]) => {
         const words = Object.prototype.hasOwnProperty.call(titles, group) ? titles[group] : null;
         return (
@@ -151,6 +151,7 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
           </section>
         );
       })}
+      {!stale && kept && <KeptKeys kept={kept} page={page} />}
     </>
   );
 }

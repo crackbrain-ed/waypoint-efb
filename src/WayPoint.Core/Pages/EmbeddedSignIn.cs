@@ -23,14 +23,8 @@ public static class EmbeddedSignIn
         return null;
     }
 
-    /// <summary>Whose account the window signs in to, from its first page.</summary>
-    public static string Site(Uri start)
-    {
-        var host = start.Host.ToLowerInvariant();
-        if (host.Contains("simbrief") || host.Contains("navigraph")) return "SimBrief (Navigraph)";
-        if (host.Contains("vatsim")) return "VATSIM";
-        return "airline";
-    }
+    /// <summary>Whose account the window signs in to, where no plugin gives it a name: an airline's own site.</summary>
+    public const string Unnamed = "airline";
 
     /// <summary>What a pop-up the page asks for becomes.</summary>
     public enum PopupMove { Nothing, SameWindow, Browser, Notice }

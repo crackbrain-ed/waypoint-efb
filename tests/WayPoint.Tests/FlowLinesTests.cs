@@ -142,7 +142,7 @@ public sealed class FlowLinesTests
     {
         PluginManifest Like(PluginManifest shipped, string name) => shipped with
         {
-            Id = "other", Name = "Other", Routes = [], Claims = [], Pipe = null, File = null, SignIn = null, LinkHosts = [], Sites = [], Program = shipped.Program is null ? null : shipped.Program with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") },
+            Id = "other", Name = "Other", Routes = [], Claims = [], Pipe = null, File = null, SignIn = null, LinkHosts = [], Sites = [], Help = null, Program = shipped.Program is null ? null : shipped.Program with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") },
             Settings = [new("does", SettingKind.Info, "Does") { Saved = $"other{name}", Use = shipped.Settings.First(s => s.Use is not null && s.Under is null).Use, Link = "flows" }],
         };
         var vpilot = new WayPoint.Plugins.VPilot.VPilotPlugin().Manifest;

@@ -3,7 +3,7 @@ import type { AskItem, AskQueueView } from './asks.ts';
 import { chainProgress, shortTime, type ChainId } from './flyModel.ts';
 import type { PlanAsk, Snapshot, Starting } from './state.ts';
 import { alreadyWords, doneWords, heldWords, missingWords, runHalted, runShort } from './startRun.ts';
-import { isAirline } from './viewModel.ts';
+import { isAirline, networkOf } from './viewModel.ts';
 
 export type Tone = 'needs' | 'differs' | 'failed' | 'done';
 
@@ -78,7 +78,7 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
       const tone = failed ? 'failed' : state === 'needs' ? 'needs' : null;
       return { ...base, state, tone, word: !failed && state === 'needs' && !runShort(run) ? 'Needs you' : startWord(run) };
     }
-    if (s.id === 'connect' && off) return { ...base, state: 'needs', tone: 'needs', word: 'Off VATSIM' };
+    if (s.id === 'connect' && off) return { ...base, state: 'needs', tone: 'needs', word: `Off ${networkOf(scenario)}` };
     const ask = item?.ask;
     if (ask?.window === 'limited') return { ...base, state: 'limited', tone: null, word: !open && ask.until ? `Until ${shortTime(ask.until)}Z` : null };
     // What the pilot has to do is told by the ask, not guessed from the step.

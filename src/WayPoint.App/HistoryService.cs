@@ -62,6 +62,9 @@ public sealed class HistoryService(
 
     /// <summary>The network whose history it is.</summary>
     public string Network => network.Id;
+
+    /// <summary>What the pilot calls it.</summary>
+    public string NetworkName => network.Name;
     private Core.Plugins.Contracts.PluginManifest? Declared => setup.Programs.Declared(network.Id);
     private MemberId? Saved => setup.Of(network.Id).Member;
 
@@ -297,28 +300,29 @@ public sealed class HistoryService(
     }
 }
 
-/// <summary>The pilot's VATSIM history. Nothing is read from VATSIM but on the read route.</summary>
+/// <summary>The pilot's history on their network. Nothing is read there but on the read route.</summary>
 internal static class HistoryRoutes
 {
     private sealed record BringInBody(string? Preview);
 
-    internal static IResult Refusal(HistoryResult result) => result switch
+    /// <param name="network">Its name.</param>
+    internal static IResult Refusal(HistoryResult result, string network) => result switch
     {
-        HistoryResult.NoId => Failure(409, "history-no-id", "Save your VATSIM ID in Settings, Plugins first."),
-        HistoryResult.Running => Failure(409, "history-running", "wayPoint is already reading your VATSIM history."),
-        HistoryResult.Wait => Failure(409, "history-wait", "wayPoint waits between two reads of VATSIM. Try again in a few minutes."),
+        HistoryResult.NoId => Failure(409, "history-no-id", $"Save your {network} ID in Settings, Plugins first."),
+        HistoryResult.Running => Failure(409, "history-running", $"wayPoint is already reading your {network} history."),
+        HistoryResult.Wait => Failure(409, "history-wait", $"wayPoint waits between two reads of {network}. Try again in a few minutes."),
         HistoryResult.Changed => Failure(409, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),
-        HistoryResult.Question => Failure(409, "history-question", "Your imported VATSIM history is still here. Choose what happens to it."),
+        HistoryResult.Question => Failure(409, "history-question", $"Your imported {network} history is still here. Choose what happens to it."),
         HistoryResult.BadChoice => BadRequest(),
         HistoryResult.NotRemoved => Failure(503, "history-not-removed",
-            "Your VATSIM ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Insights."),
+            $"Your {network} ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Insights."),
         _ => Failure(503, "store-unavailable", "wayPoint can't save that. Nothing was changed."),
     };
 
     public static void Map(WebApplication app, HistoryService history)
     {
-        static IResult Told((HistoryResult Result, HistoryStateView? View) answer, int status = 200) =>
-            answer.Result == HistoryResult.Ok ? Results.Json(answer.View, Snapshot.Json, statusCode: status) : Refusal(answer.Result);
+        IResult Told((HistoryResult Result, HistoryStateView? View) answer, int status = 200) =>
+            answer.Result == HistoryResult.Ok ? Results.Json(answer.View, Snapshot.Json, statusCode: status) : Refusal(answer.Result, history.NetworkName);
         app.MapGet("/api/history", async () =>
         {
             var (result, view) = await history.ViewAsync();
@@ -358,7 +362,7 @@ internal static class NetworkRoutes
             var (result, saved) = await history.ChangeIdAsync(typed, shown, choice, network);
             // Also when the history could not be removed: the ID is saved by then.
             if (saved == SetupResult.Ok) await parts.Worker.SettingAppliedAsync();
-            return result == HistoryResult.Ok ? Told(saved) : HistoryRoutes.Refusal(result);
+            return result == HistoryResult.Ok ? Told(saved) : HistoryRoutes.Refusal(result, network.Name);
         }
         yield return new(id, "id", RouteMethod.Post, async (HttpRequest request) =>
             await Body<IdBody>(request) is { Value: { } value } body ? await Member(value, body.Version, body.History) : Told(SetupResult.BadMemberId)) { Field = "value" };

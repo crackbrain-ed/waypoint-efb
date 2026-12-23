@@ -92,7 +92,7 @@ public class ReportWordsTests
     public void Every_frame_of_wayPoints_own_passes()
     {
         const System.Reflection.BindingFlags all = (System.Reflection.BindingFlags)62;
-        var frames = new[] { typeof(ReportWords).Assembly, typeof(WayPoint.App.FileLog).Assembly }.SelectMany(a => a.GetTypes())
+        var frames = new[] { typeof(WayPoint.Core.Report.ReportFacts).Assembly, typeof(WayPoint.App.FileLog).Assembly }.SelectMany(a => a.GetTypes())
             // "<-ctor>": a trace names the constructor's lambda itself instead.
             .Where(t => t.FullName!.StartsWith("WayPoint.", StringComparison.Ordinal) && !t.FullName.Contains('-'))
             .SelectMany(t => t.GetMethods(all).Where(m => !m.Name.Contains("1000")).Select(m =>

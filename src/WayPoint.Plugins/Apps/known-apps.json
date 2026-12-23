@@ -9,7 +9,7 @@
     { "id": "online", "title": "Online flying", "apps": [
       {"id": "vpilot", "name": "vPilot", "names": ["vPilot"], "moment": "onStart", "tool": "vpilot"},
       {"id": "ivao-altitude", "name": "IVAO Altitude", "names": ["IVAO Altitude", "Altitude"], "moment": "onStart"},
-      {"id": "discord", "name": "Discord", "names": ["Discord"], "moment": "withWayPoint"}
+      {"id": "discord", "name": "Discord", "names": ["Discord"], "moment": "withWayPoint", "example": true}
     ] },
     { "id": "atc", "title": "ATC", "apps": [
       {"id": "beyondatc", "name": "BeyondATC", "names": ["BeyondATC"], "moment": "simRuns"},
@@ -24,7 +24,7 @@
     ] },
     { "id": "airline", "title": "Airline and logbook", "apps": [
       {"id": "pegasus", "name": "vAMSYS Pegasus", "names": ["vAMSYS Pegasus", "Pegasus"], "moment": "onStart", "tool": "pegasus"},
-      {"id": "volanta", "name": "Volanta", "names": ["Volanta"], "moment": "onStart"},
+      {"id": "volanta", "name": "Volanta", "names": ["Volanta"], "moment": "onStart", "example": true},
       {"id": "simtoolkitpro", "name": "SimToolkitPro", "names": ["SimToolkitPro"], "moment": "onStart"},
       {"id": "smartcars", "name": "smartCARS", "names": ["smartCARS"], "moment": "onStart"},
       {"id": "onair", "name": "OnAir Company", "names": ["OnAir Company"], "moment": "onStart"},
@@ -36,7 +36,7 @@
       {"id": "navigraph-charts", "name": "Navigraph Charts", "names": ["Navigraph Charts"], "moment": "onStart"},
       {"id": "navigraph-hub", "name": "Navigraph Hub", "names": ["Navigraph Hub"], "moment": "onStart"},
       {"id": "navigraph-simlink", "name": "Navigraph Simlink", "names": ["Navigraph Simlink"], "moment": "onStart"},
-      {"id": "little-navmap", "name": "Little Navmap", "names": ["Little Navmap"], "moment": "onStart"},
+      {"id": "little-navmap", "name": "Little Navmap", "names": ["Little Navmap"], "moment": "onStart", "example": true},
       {"id": "simbrief-downloader", "name": "SimBrief Downloader", "names": ["SimBrief Downloader"], "moment": "onStart"}
     ] },
     { "id": "aircraft", "title": "Aircraft and ground", "apps": [

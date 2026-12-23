@@ -55,14 +55,15 @@ public sealed class BookingHand(AirlinePaths paths)
 public sealed record AirlineAirport(string Icao, DateTimeOffset At);
 
 /// <summary>The airport read last, kept for the airline it was read at.</summary>
-public sealed class AirlineAirportFile(string folder, Action<string> log)
+/// <param name="airline">The airline's plugin: the file goes by its id.</param>
+public sealed class AirlineAirportFile(string folder, string airline, Action<string> log)
 {
-    public const string FileName = "vamsys-airport.json";
+    public const string FileEnd = "-airport.json";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private sealed record Stored(string Host, string Icao, DateTimeOffset At);
 
-    private string Path_ => Path.Combine(folder, FileName);
+    private string Path_ => Path.Combine(folder, airline + FileEnd);
 
     /// <summary>Nothing for another airline's.</summary>
     public AirlineAirport? Load(AirlineSite? airline)

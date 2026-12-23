@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import type { AppChoice, ListCalls, LockState, PhoneView, PlanPost, SetupPost, StartRequest } from '../answer.ts';
 import type { PhoneApi, PinApi } from '../components/LockButton.tsx';
 import type { ReportCalls } from '../useReport.ts';
-import { catalogueFor } from './plugins.ts';
+import { catalogueFor, wholeCatalogue } from './plugins.ts';
 import type { PluginCatalogue, AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
@@ -48,6 +48,9 @@ const server = await createServer({
 const { AppView } = await server.ssrLoadModule('/src/App.tsx');
 /** A module of the page, for a test that renders one component by itself. */
 export const source = (path: string) => server.ssrLoadModule(path);
+/** The page's own table of tools, filled as the core fills it before a page is drawn. */
+export const pageTools = await source('/src/tools.ts') as typeof import('../tools.ts');
+pageTools.learn(wholeCatalogue());
 export { createElement, createRoot };
 
 export { act };

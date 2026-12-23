@@ -851,7 +851,11 @@ public sealed class PegasusPagesHostTests
             object Of(object from, string field) => from.GetType().GetField(field, Own)!.GetValue(from)!;
             var plans = Of(s, "_keptPlans");
             ((System.Collections.IList)Of(plans, "_held")).Clear();
-            plans.GetType().GetField("_failedAt", Own)!.SetValue(plans, run.Source.Hand.GetTimestamp());
+            // Kept by planner: this flight's own failed just now.
+            var planners = (WayPoint.Core.Plans.PluginPlans)Assert.Single(plans.GetType().GetFields(Own), f => f.FieldType == typeof(WayPoint.Core.Plans.PluginPlans)).GetValue(plans)!;
+            var planner = Registries.Ways.Of(((StoredFlight)Of(s, "_flight")).Start).Planner;
+            ((Dictionary<WayPoint.Core.Plans.PluginPlans, long>)Of(plans, "_failedAt"))[planners.By(planner)] = run.Source.Hand.GetTimestamp();
+            Assert.True(((WayPoint.Core.Plans.KeptPlans)plans).RestingFor(planner));
             Assert.NotNull(s.TrackedFlight());
             s.GetType().GetMethod("RestorePlan", Own)!.Invoke(s, [Of(s, "_flight")]);
             Assert.Null(s.TrackedFlight());

@@ -1,7 +1,6 @@
 ATC
 ATIS
 Airplanes
-Any2GSX
 Bearer
 Bringing
 Bypassed
@@ -17,19 +16,16 @@ Description
 Details
 Discarding
 Disconnecting
-Each
 Enter
 Exception
+Explorer
 Fill
-Finds
-Flightradar24
 Forgot
-GSX
 GitHub
-Handling
 I'm
 I've
 ID
+Install
 Leaving
 Load
 Lock
@@ -37,12 +33,10 @@ Logged
 MSFS
 Microsoft
 Minimise
-Navigraph
 Networks
 Notifications
 PIN
 Panels
-Pegasus
 Plugins
 Points
 Pressing
@@ -52,8 +46,6 @@ Registrations
 Restrictions
 Saving
 Selection
-SimBrief
-SimBrief's
 Simulator
 Sky
 Store
@@ -62,8 +54,6 @@ Telemetry
 They
 Tower
 Unlock
-VATSIM
-VATSIM's
 Velopack
 Windows
 World
@@ -83,7 +73,6 @@ address
 addresses
 adds
 administrator
-adsblol
 advfirewall
 affected
 after
@@ -107,6 +96,7 @@ all
 allow
 along
 already
+also
 alt
 alternate
 altitude
@@ -198,6 +188,7 @@ briefings
 broke
 brought
 browser
+browser's
 browsers
 buffer
 build
@@ -253,6 +244,7 @@ coaching
 code
 colours
 come
+comes
 command
 comment
 common
@@ -296,6 +288,7 @@ cruise
 current
 daily
 damaged
+dashboard
 data
 date
 day
@@ -337,12 +330,14 @@ doesn't
 don't
 done
 down
+download
 draft
 dropped
 dry
 due
 duration
 during
+each
 earlier
 early
 eet
@@ -367,6 +362,7 @@ event
 events
 every
 everything
+exact
 example
 exe
 exists
@@ -400,6 +396,7 @@ filled
 fills
 find
 finding
+finds
 finish
 finished
 firewall
@@ -447,6 +444,7 @@ gear
 general
 generate
 generated
+get
 gforce
 give
 given
@@ -461,13 +459,13 @@ gone
 good
 ground
 gspeed
-gsx
 gust
 gusts
 hail
 handle
 handled
 handles
+handling
 hangar
 happens
 hardly
@@ -482,9 +480,11 @@ heavy
 heights
 held
 hello
+help
 here
 hex
 hidden
+higher
 history
 hold
 holds
@@ -518,6 +518,7 @@ inside
 insights
 installed
 installer
+installing
 instead
 international
 interrupted
@@ -543,6 +544,7 @@ keeping
 keeps
 kept
 key
+key's
 keyboard
 kg
 kgs
@@ -613,6 +615,7 @@ main
 make
 makes
 making
+management
 manifest
 many
 map
@@ -622,6 +625,7 @@ matched
 matches
 may
 me
+member
 menu
 message
 messages
@@ -653,7 +657,6 @@ myself
 name
 named
 names
-navigraph
 navlog
 ndv
 near
@@ -704,6 +707,7 @@ opened
 opening
 opens
 operator
+optional
 options
 or
 orig
@@ -732,7 +736,6 @@ path
 paused
 pc
 pdf
-pegasus
 pellets
 per
 persons
@@ -922,7 +925,6 @@ signing
 signs
 sim
 sim's
-simbrief
 since
 sink
 sinking
@@ -1063,6 +1065,7 @@ types
 unable
 unauthorised
 unavailable
+unchecked
 under
 understand
 understood
@@ -1093,22 +1096,16 @@ use
 used
 username
 uses
-vAMSYS
-vAMSYS's
-vPilot
 valid
 value
 values
-vamsys
 variable
 variables
 varied
-vatsim
 version
 version's
 view
 visibility
-vpilot
 wait
 waiting
 waits
@@ -1126,8 +1123,10 @@ wayPoint's
 waypoint
 waypoints
 weather
+website
 wed
 weights
+welcome
 well
 went
 were
@@ -1149,10 +1148,12 @@ windows
 with
 without
 word
+wording
 words
 work
 worked
 working
+works
 would
 write
 written

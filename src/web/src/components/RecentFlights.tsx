@@ -1,11 +1,11 @@
 import { useContext } from 'react';
 import type { RecentFlight } from '../state.ts';
-import { kindNames, shortDate, switchesOf } from '../viewModel.ts';
+import { kindNameOf, shortDate } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 import { PlacesContext } from './NavRail.tsx';
 
 function Words({ flight }: { flight: RecentFlight }) {
-  const meta = [shortDate(flight.startedAt), flight.scenario ? kindNames[switchesOf(flight.scenario).kind] : null, flight.status === 'completed' ? null : 'ended incomplete'];
+  const meta = [shortDate(flight.startedAt), flight.scenario ? kindNameOf(flight.scenario) : null, flight.status === 'completed' ? null : 'ended incomplete'];
   return (
     <>
       {flight.from ? <b>{flight.from}</b> : 'Recorded by itself'}

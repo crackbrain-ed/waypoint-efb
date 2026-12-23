@@ -61,7 +61,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     public DateTimeOffset Now => Clock.GetUtcNow();
     public PinnedWeb Outside { get; }
     public PinnedTools Programs { get; } = new();
-    public FixedApps Pc { get; } = new();
+    public FixedApps Pc { get; } = new(WayPoint.App.Services.KnownApps);
     /// <summary>Every window that was opened, and what was asked of the client.</summary>
     public ScriptedPages Pages { get; } = new();
     public ScriptedVPilot Client { get; }

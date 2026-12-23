@@ -114,6 +114,7 @@ internal sealed class ExampleRun : IAsyncDisposable
         Said["lists"] = await Run.Get("/api/airline/lists");
         Said["events"] = await Run.Get("/api/events");
         Said["start"] = await Run.State();
+        Said["catalogue"] = await Run.Get("/api/plugins?with=page");
         _sorry = _markup;
         await PinnedFlightTests.Fly(Run, Way, Support.Example(), pilot: false, until: Off + 90, each: async second =>
         {

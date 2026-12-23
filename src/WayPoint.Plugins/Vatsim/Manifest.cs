@@ -27,9 +27,14 @@ public sealed partial class VatsimPlugin : IPlugin
             new("VatsimEvents", "VATSIM", TimeSpan.FromSeconds(1), 4, 24, "read VATSIM's events", "read") { Hosts = [EventsHost], LongestWait = Wait },
             new("VatsimPage", "myVATSIM", TimeSpan.FromSeconds(2), 20, 80, "opened myVATSIM", "open it") { Use = SiteUse.Pages, Hosts = [PageHost] },
         ],
-        SignIn = new("vatsim", "Sign in to VATSIM", PageHost, FilingPath, "signIn") { Hosts = [SignInHost], HostsAreSteps = true, ByPress = true },
+        SignIn = new("vatsim", "Sign in to VATSIM", PageHost, FilingPath, "signIn") { Hosts = [SignInHost], HostsAreSteps = true, ByPress = true, Account = "VATSIM" },
         // The endurance is what myVATSIM reads beside the message, which has no place for it.
-        Filing = new(PageHost, FilingPath, "raw") { Endurance = "fuel_time", Script = "filing", Button = "File Plan" },
+        Filing = new(PageHost, FilingPath, "raw") { Endurance = "fuel_time", Script = "filing", Button = "File Plan", Tile = new("myVatsim", "myVATSIM", "radio-tower") },
+        Help = new(
+        [
+            "Sign in at myVATSIM. Your VATSIM ID (CID) is the member number on your dashboard.",
+            "It is the same number you sign in to vPilot with.",
+        ], "Can't find it? It is also in VATSIM's welcome email. wayPoint never needs your VATSIM password.") { Link = $"https://{PageHost}", Words = PageHost },
         Routes =
         [
             new("id", RouteMethod.Post, "/api/setup/vatsim"),

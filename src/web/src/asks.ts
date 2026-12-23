@@ -1,7 +1,7 @@
 // The asks of a flight as one queue: at most one is current, the rest wait or are closed.
 import type { AskId, PlanAsk, Snapshot } from './state.ts';
-import { formatTime, isAirline } from './viewModel.ts';
-import { toolOf } from './tools.ts';
+import { formatTime } from './viewModel.ts';
+import { SIM, toolOf, toolOfAsk } from './tools.ts';
 
 export interface AskItem {
   /** 'away' is the step of a time away from VATSIM, while it stands on the card. */
@@ -23,28 +23,6 @@ export interface AskQueueView { current: AskItem | null; later: AskItem[]; close
 
 /** The asks that wait on stand, after the flight is completed and until Done. */
 export const onStandAsks: AskId[] = ['completePegasus', 'disconnect'];
-
-// Typed on every id: an ask the page does not place fails the type check.
-const askTools: Record<AskId, { plain: string; airline: string }> = {
-  startRest: { plain: 'starting', airline: 'starting' },
-  startActiveSky: { plain: 'activeSky', airline: 'activeSky' },
-  startMsfs: { plain: 'msfs2024', airline: 'msfs2024' },
-  startVpilot: { plain: 'vpilot', airline: 'vpilot' },
-  startPegasusApp: { plain: 'pegasus', airline: 'pegasus' },
-  jumpseat: { plain: 'vamsys', airline: 'vamsys' },
-  makePlan: { plain: 'simbrief', airline: 'vamsys' },
-  submitFiling: { plain: 'myVatsim', airline: 'vamsys' },
-  refreshPegasus: { plain: 'pegasus', airline: 'pegasus' },
-  loadAtOrigin: { plain: 'msfs2024', airline: 'msfs2024' },
-  startPegasus: { plain: 'pegasus', airline: 'pegasus' },
-  connect: { plain: 'vpilot', airline: 'vpilot' },
-  completePegasus: { plain: 'pegasus', airline: 'pegasus' },
-  disconnect: { plain: 'vpilot', airline: 'vpilot' },
-};
-
-/** The tool an ask is at; on an airline flight the booking and the filing are the airline's site. */
-export const toolOfAsk = (id: AskId, scenario: string | null | undefined): string =>
-  askTools[id][isAirline(scenario) ? 'airline' : 'plain'];
 
 const startAskIds: AskId[] = ['startRest', 'startActiveSky', 'startMsfs', 'startVpilot', 'startPegasusApp'];
 export const isStartAsk = (id: AskId): boolean => startAskIds.includes(id);
@@ -98,7 +76,7 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
     };
   });
   const own: AskItem[] = sim
-    ? [{ id: 'sim', ask: null, tool: 'msfs2024', title: sim.title, icon: 'sim', tint: 'slate', state: 'later', when: 'Later in Prepare', byWayPoint: false }] : [];
+    ? [{ id: 'sim', ask: null, tool: SIM, title: sim.title, icon: 'sim', tint: 'slate', state: 'later', when: 'Later in Prepare', byWayPoint: false }] : [];
   const items = [...core, ...own];
   const onStandId = (id: string) => (onStandAsks as string[]).includes(id);
   // "Start the rest" speaks for the single programs: one of them is in the queue only while the pilot has chosen it.

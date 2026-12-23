@@ -8,7 +8,11 @@ namespace WayPoint.Core.Plans;
 /// <summary>Where a job's window starts, all it may show and the script it runs there, for the plugin of the flight's planner.</summary>
 /// <param name="Made">How the path begins on which the site shows the plan that was made.</param>
 /// <param name="SignInHosts">Where the site's sign-in leads.</param>
-public sealed record PlanPlace(string Title, Uri Start, PageRules Rules, string Script, string Made, IReadOnlyList<string> SignInHosts);
+public sealed record PlanPlace(string Title, Uri Start, PageRules Rules, string Script, string Made, IReadOnlyList<string> SignInHosts)
+{
+    /// <summary>As <see cref="PageRequest.Account"/>.</summary>
+    public string? Account { get; init; }
+}
 
 /// <summary>
 /// Makes a plan on the planner's own page in wayPoint's window: one job at a time. The window is hidden while wayPoint works
@@ -92,7 +96,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         }
         lock (_gate) running = _running = new(job, to);
         var window = host.Open(new(to.Title, start, to.Rules, to.Script, () => PilotClosed(running))
-            { Plugin = job.On.Plugin, Browser = () => running.Job.Told.UseBrowser() }, end => Ended(running, end));
+            { Plugin = job.On.Plugin, Account = to.Account, Browser = () => running.Job.Told.UseBrowser() }, end => Ended(running, end));
         lock (_gate)
         {
             if (_running != running)

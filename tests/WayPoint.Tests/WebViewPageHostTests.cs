@@ -612,8 +612,7 @@ public sealed class WebViewPageHostTests : IDisposable
             Assert.Equal("vAMSYS", VamsysPages.At(new(new Uri("https://vamsys.io/")))!.Place!.Account);
             // At an address of the airline's own there is no such name, as before.
             Assert.Null(VamsysPages.Place.Account);
-            Assert.Equal("airline", EmbeddedSignIn.Site(new Uri("https://airline.example/select")));
-            Assert.Equal("VATSIM", EmbeddedSignIn.Site(new Uri("https://my.vatsim.net/")));
+            Assert.Equal("airline", EmbeddedSignIn.Unnamed);
             Assert.Contains("Sign in with your VATSIM email and password instead.", EmbeddedSignIn.Page("Google", "VATSIM"));
             Assert.Contains("Back to sign-in", EmbeddedSignIn.Page("Google", "VATSIM"));
         }
