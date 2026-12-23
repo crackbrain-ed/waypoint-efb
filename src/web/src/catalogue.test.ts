@@ -12,6 +12,7 @@ import * as tools from './tools.ts';
 import { hasPlan, isAirline, isOnline, networkOf, scenarioName, scenarioTable } from './viewModel.ts';
 
 const { useCatalogue } = await source('/src/useCatalogue.ts') as typeof import('./useCatalogue.ts');
+const { usePlugins } = await source('/src/usePlugins.ts') as typeof import('./usePlugins.ts');
 after(close);
 afterEach(() => pageTools.learn(wholeCatalogue()));
 const tick = () => act(async () => {});
@@ -143,6 +144,35 @@ test('risk 3 and 4: it is read when the page is open to the pilot, again after a
     assert.equal(reads, 3);
     act(() => root.unmount());
   } finally { window.setTimeout = real; }
+});
+
+test('until the core has said it an ask is at a plain tile, not at one of wayPoint\'s own', () => {
+  tools.learn(null);
+  for (const scenario of ['vamsysVatsim', null]) {
+    const tile = tools.toolOf(tools.toolOfAsk('startPegasus', scenario));
+    assert.deepEqual([tile.name, tile.icon], ['An app', 'unknown']);
+  }
+  tools.learn(wholeCatalogue());
+  assert.deepEqual(['startPegasus', 'startRest', 'example'].map((ask) => tools.toolOf(tools.toolOfAsk(ask, 'vamsysVatsim')).name), ['vAMSYS Pegasus', 'wayPoint', 'An app']);
+});
+
+test('an older answer never takes the place of a newer one, whichever of the two readers asked', async () => {
+  pageTools.learn(null);
+  const named = (name: string) => { const said = wholeCatalogue(); said.plugins.find((p) => p.id === 'vamsys')!.name = name; return said; };
+  const waits: ((said: PluginCatalogue) => void)[] = [];
+  const get = () => new Promise<PluginCatalogue>((done) => waits.push(done));
+  const Reads = () => { useCatalogue(get, false, false); return null; };
+  const Section = () => { usePlugins(get, 'a', false); return null; };
+  const root = createRoot(document.body.appendChild(document.createElement('div')));
+  await act(async () => root.render(createElement(Reads)));
+  await act(async () => root.render(createElement('div', null, createElement(Reads), createElement(Section))));
+  // The page's own first question and its second were asked before the section's.
+  assert.ok(waits.length >= 2);
+  await act(async () => waits.at(-1)!(named('Newer')));
+  assert.equal(pageTools.toolOf('vamsys').name, 'Newer');
+  await act(async () => waits.slice(0, -1).forEach((done) => done(named('Older'))));
+  assert.equal(pageTools.toolOf('vamsys').name, 'Newer');
+  act(() => root.unmount());
 });
 
 const kept = (canChange: boolean) => ({ id: 'fr24', name: 'Flightradar24', label: 'API key', remove: { route: '/api/setup/fr24/remove' }, canChange });

@@ -9,9 +9,13 @@ export const SIM = 'msfs2024';
 /** The run of starting itself: what "Start the rest" is at. */
 const STARTING = 'starting';
 
+/** What an ask is at while the core has not said it. */
+const UNTOLD = 'untold';
+
 const own: Tool[] = [
   { id: SIM, name: 'MSFS 2024', icon: 'sim', tint: 'slate', benefit: 'Position, stages and the tracking of your flight.' },
   { id: STARTING, name: 'wayPoint', icon: 'flows', tint: 'slate', benefit: '' },
+  { id: UNTOLD, name: 'An app', icon: 'unknown', tint: 'slate', benefit: '' },
 ];
 
 interface Known {
@@ -25,12 +29,17 @@ interface Known {
 const nothing = (): Known => ({ tools: new Map(own.map((t) => [t.id, t])), called: new Map(), roles: new Map(), helps: new Map(), scenarios: new Map(), asks: {} });
 
 let known = nothing();
+/** The questions asked so far, and the newest of them that was answered. */
+let questions = 0, answered = 0;
+/** The turn of a question that starts now, for its answer to be told with. */
+export const asking = () => ++questions;
 const listeners = new Set<() => void>();
 
-/** Takes what the core said. An answer without the page's part changes nothing; null forgets it all. */
-export function learn(catalogue: PluginCatalogue | null) {
+/** Takes what the core said. An answer without the page's part changes nothing, nor does one to an older question than was answered last; null forgets it all. */
+export function learn(catalogue: PluginCatalogue | null, turn = asking()) {
   const page = catalogue?.page;
-  if (catalogue && !page) return;
+  if (catalogue && !page || turn < answered) return;
+  answered = turn;
   const next = nothing();
   if (catalogue && page) {
     // The page's own come first, then the plugins: nothing takes the place of one that is there.
@@ -82,10 +91,10 @@ export const withRole = (role: Role): string => [...known.roles].find(([, r]) =>
 /** The tools a scenario uses, in the order of its steps. */
 export const toolsOf = (scenario: string): string[] => known.scenarios.get(scenario)?.tools ?? [];
 
-/** The tool an ask is at; until the core says it, wayPoint's own. */
+/** The tool an ask is at; until the core says it, a plain one. */
 export const toolOfAsk = (ask: string, scenario: string | null | undefined): string => {
   const asks = known.scenarios.get(scenario ?? '')?.asks ?? known.asks;
-  return Object.hasOwn(asks, ask) ? asks[ask] : STARTING;
+  return Object.hasOwn(asks, ask) ? asks[ask] : UNTOLD;
 };
 
 /** Who a scenario is flown for, who makes its plan and on which network; undefined for one the core does not name. */

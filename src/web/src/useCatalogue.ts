@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { learn } from './tools.ts';
+import { asking, learn } from './tools.ts';
 import type { PluginCatalogue } from './state.ts';
 
 const AGAIN = 5000;
@@ -14,7 +14,8 @@ export function useCatalogue(get: () => Promise<PluginCatalogue>, lost: boolean,
     let left = false;
     let timer: number | undefined;
     const read = () => {
-      get().then((said) => { if (!left) learn(said); }, () => { if (!left) timer = window.setTimeout(read, AGAIN); });
+      const turn = asking();
+      get().then((said) => { if (!left) learn(said, turn); }, () => { if (!left) timer = window.setTimeout(read, AGAIN); });
     };
     read();
     return () => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CataloguePage, Plugin, PluginCatalogue } from './state.ts';
-import { learn } from './tools.ts';
+import { asking, learn } from './tools.ts';
 
 /**
  * The plugins as the core has them now: read on opening the page, whenever `watch` changes, and on `read`. Only the newest answer
@@ -14,12 +14,13 @@ export function usePlugins(get: () => Promise<PluginCatalogue>, watch: string, l
   const asked = useRef(0);
   const read = useCallback(async () => {
     const mine = ++asked.current;
+    const turn = asking();
     try {
       const next = await get();
       if (mine !== asked.current) return;
       setPlugins(next.plugins);
       setKept(next.page?.kept);
-      learn(next);
+      learn(next, turn);
       setProblem(null);
     } catch (e) {
       if (mine === asked.current) setProblem((e as Error).message);
