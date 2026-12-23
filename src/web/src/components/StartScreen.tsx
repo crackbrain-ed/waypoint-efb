@@ -658,7 +658,9 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const names = view?.starting?.on ? toolNames(view.starting.tools.filter((t) => t.start).map((t) => t.id)) : '';
   const steps = chainFor(scenario, names || 'Sim and your apps', !!plan, !!fly.setup.simBriefInBrowser);
   const running = busy ? steps.map((s, i) => ({ ...s, state: i === 0 ? 'working' as const : s.state })) : steps;
-  const profileSays = profiles.problem ?? (profiles.view?.state !== 'cantRead' ? null : fly.waits.profiles ? '' : "SimBrief's profiles can't be read now.");
+  const profileSays = profiles.problem ?? (profiles.view?.state !== 'cantRead' ? null : fly.waits.profiles ? ''
+    // A reason without a time holds no press back.
+    : (profiles.view.limitSeconds == null && profiles.view.limit) || "SimBrief's profiles can't be read now.");
   const minutes = hhmm ? minutesFrom(snapshot.now, hhmm) : null;
   const groups = airline ? fleetGroups(fleet?.aircraft ?? [], offer?.aircraft ?? [], lastFlown) : ownGroups(offer, fly.callsignOf);
   const aircraftType = airline ? fleetEntry?.typeName ?? null : type || null;

@@ -78,6 +78,35 @@ test('a line whose plugin is not in use has no switch, whatever is saved', async
   page.unmount();
 });
 
+test('the opened line of a plugin that is out has no switch of the plugin, only the ticks of the program itself', async () => {
+  for (const out of [true, false]) {
+    const view: SetupView = { ...loadSetup('connections'), airline: 'saved', bookForMe: true };
+    view.closing = { ...view.closing, on: true, tools: [{ id: 'vpilot', close: true }] };
+    for (const line of view.flows!.vamsysVatsim) if (['vamsys', 'vpilot'].includes(line.id)) Object.assign(line, { control: null, state: 'missing', ...(out && { pluginOut: true }) });
+    const page = render(load('start-empty'), { setup: view });
+    await openFlows(page, 'vAMSYS');
+    assert.equal(page.all('#change-vamsys').length, out ? 0 : 1);
+    if (!out) {
+      page.click(page.find('#change-vamsys'));
+      assert.equal(page.all('#line-vamsys [role="switch"]').length, 1);
+    }
+    page.click(page.button('Change vPilot'));
+    assert.equal(page.all('#line-vpilot [role="switch"]').length, out ? 0 : 1);
+    assert.equal(page.text('#line-vpilot').includes('Connect vPilot for me'), !out);
+    assert.ok(page.text('#line-vpilot').includes('Close after the flight'));
+    page.unmount();
+  }
+  // With nothing to start or close there is nothing to open.
+  const bare: SetupView = { ...loadSetup('connections') };
+  bare.starting = { ...bare.starting, on: false };
+  bare.closing = { ...bare.closing, on: false };
+  Object.assign(bare.flows!.vamsysVatsim.find((l) => l.id === 'vpilot')!, { control: null, pluginOut: true });
+  const page = render(load('start-empty'), { setup: bare });
+  await openFlows(page, 'vAMSYS');
+  assert.equal(page.all('#change-vpilot').length, 0);
+  page.unmount();
+});
+
 test('the flight report is off limits while Pegasus is left to the pilot', async () => {
   const view: SetupView = loadSetup('connections');
   view.flows!.vamsysVatsim.find((l) => l.id === 'report')!.control!.enabled = false;

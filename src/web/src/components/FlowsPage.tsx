@@ -158,13 +158,15 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
   const detailsOf = (line: FlowLine): { app?: AppRow; state?: string; edits: boolean } | null => {
     if (!view) return null;
     // What booking means for the account stands beside its switch, so it is in the opened line.
-    if (line.id === 'vamsys') return view.airline === 'saved' ? { edits: true } : null;
+    if (line.id === 'vamsys') return !line.pluginOut && view.airline === 'saved' ? { edits: true } : null;
     const row = appRows.get(line.id);
     const state = row && row.state !== 'missing' ? appStates[row.state] : undefined;
     if (row && !row.tool) return { app: row, state, edits: !!view.apps?.canChange };
     const { starts, closes } = ticksOf(view, line.id);
     // Connecting is switched in vPilot's line, also when vPilot isn't found, so that it can be turned off; in the tablet too.
-    return starts || closes || line.id === 'vpilot' ? { state, edits: !__TABLET__ || line.id === 'vpilot' } : null;
+    // Not while its plugin is out: then only the ticks for the program itself are left.
+    const connects = line.id === 'vpilot' && !line.pluginOut;
+    return starts || closes || connects ? { state, edits: !__TABLET__ || connects } : null;
   };
   /** What wayPoint does for the pilot at a service, where the line's own switch says it: only once the account is there. */
   const forMe = (line: FlowLine): { on: boolean; enabled: boolean; post: (on: boolean) => SetupPost } | null => {
@@ -290,7 +292,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                         {line.id === 'vamsys' ? <BookingControls view={view!} busy={busy} post={changeApp} />
                           : __TABLET__ ? null : !details.app ? <ToolControls id={line.id} name={line.name} view={view!} busy={busy} post={changeApp} />
                           : details.edits && <AppControls app={details.app} busy={busy} post={changeApp} start />}
-                        {line.id === 'vpilot' && <ConnectControls view={view!} busy={busy} post={changeApp} />}
+                        {line.id === 'vpilot' && !line.pluginOut && <ConnectControls view={view!} busy={busy} post={changeApp} />}
                         {about && <div className="wp-flow-step__about"><p>{about}</p></div>}
                         {/* One switch serves every flow, and nothing is forgotten by it: the words say both. */}
                         {takesOff && (

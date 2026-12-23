@@ -217,6 +217,18 @@ test('profiles that can not be read say whose limit it is, in the list too', asy
   page.unmount();
 });
 
+test('profiles whose plugin is not in use say so, and the press stays', async () => {
+  const words = 'wayPoint did not ask this service: its plugin is not in use.';
+  const { page } = await simBrief({ profiles: async () => ({ ...many, state: 'cantRead', limit: words, limitSeconds: null }), readProfiles: never });
+  airport(page, '#fly-to', 'XEXB');
+  await tick();
+  assert.ok(page.text('.fx-facts').includes(words));
+  assert.ok(page.all('.fx-facts .wp-read-line button').length > 0);
+  page.click(page.find('[aria-controls="fly-profile-list"]'));
+  assert.ok(page.text('#fly-profile-list').endsWith(words));
+  page.unmount();
+});
+
 test('Check now too early says when, in the place of the press, and never "try again later"', async () => {
   const words = 'wayPoint asked GitHub a moment ago. It can ask again at 10:06Z.';
   const update = { state: 'none', version: null, build: null, newBuild: false, inApp: false, prompt: false, failed: false, checkedAt: null, couldNotCheck: true };

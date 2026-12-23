@@ -458,6 +458,8 @@ export interface FlowLine {
   group: string | null;
   /** Its side of MSFS in the start order; `sim` is MSFS itself, null a line that is not in the order. */
   place?: 'before' | 'sim' | 'after' | null;
+  /** Its plugin is missing, was refused or failed. A program that is only not found is not that. */
+  pluginOut?: boolean;
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
