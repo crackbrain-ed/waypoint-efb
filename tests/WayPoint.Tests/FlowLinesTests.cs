@@ -124,7 +124,11 @@ public sealed class FlowLinesTests
         var plugins = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { });
         FlowLine Line(string id) => FlowLines.For(plugins.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []).Single(l => l.Id == id);
         Assert.Equal(("wayPoint starts it and connects it after a countdown", "wayPoint handles it", "wayPoint submits it in Pegasus"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
+        string[] three = ["vpilot", "pegasus", "report"];
+        Assert.All(three, id => Assert.Equal(new("switch", true), Line(id).Control));
         foreach (var id in new[] { "vpilot", "pegasus" }) plugins.Find(id)!.Fail("example");
+        // Nothing to switch, as on a service's line.
+        Assert.All(three, id => Assert.Null(Line(id).Control));
         Assert.Equal(("wayPoint starts it; you press Connect", "You handle it", "You press Submit"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
     }
 

@@ -168,6 +168,8 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
   };
   /** What wayPoint does for the pilot at a service, where the line's own switch says it: only once the account is there. */
   const forMe = (line: FlowLine): { on: boolean; enabled: boolean; post: (on: boolean) => SetupPost } | null => {
+    // Its plugin is not in use: there is nothing to switch.
+    if (!line.control) return null;
     if (line.id === 'vatsim' && view?.vatsim === 'saved') return { on: view.fileForMe === true, enabled: true, post: (on) => ['vatsim/window', { on }] };
     // On an airline's flight vAMSYS makes the plan; in the pilot's own browser they press Generate themselves.
     if (line.id === 'simbrief' && view?.simbrief === 'saved' && !isAirline(scenario)) {
