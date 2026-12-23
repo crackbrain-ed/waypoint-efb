@@ -5,7 +5,6 @@ using System.Text.Json;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
-using WayPoint.Plugins.Vatsim;
 
 namespace WayPoint.Tests.Plugins;
 
@@ -16,7 +15,11 @@ namespace WayPoint.Tests.Plugins;
 internal sealed class FilingNet : ExampleNet, IPlugin, IFlyingNetwork, IFilingPage, IFilesPlans
 {
     public const string Pages = "file.example-net.example", Switch = "examplenetFile";
-    private readonly IFilingPage _form = new VatsimPlugin();
+    /// <summary>What its form calls its boxes, and what of a plan stands in each.</summary>
+    public static readonly ImmutableDictionary<string, string> Boxes = new Dictionary<string, string>
+    {
+        ["Flight"] = "callsign", ["Kind"] = "type", ["Out of"] = "departure", ["Into"] = "destination", ["Or else"] = "alternate", ["Height"] = "level", ["Leaves"] = "offBlock", ["Way"] = "route",
+    }.ToImmutableDictionary();
 
     public ConcurrentQueue<string> Handed { get; } = new();
 
@@ -32,7 +35,14 @@ internal sealed class FilingNet : ExampleNet, IPlugin, IFlyingNetwork, IFilingPa
         Settings = net.Settings.Add(new("fileForMe", SettingKind.Info, "File") { Saved = Switch, Use = SettingUse.File, Link = "flows" }),
     };
 
-    Answer<FilingLook> IFilingPage.Read(string json) => _form.Read(json);
+    /// <summary>Its page says a sheet of boxes, or that there is none yet. It has no sign-in, no robot check and no error marks to tell of.</summary>
+    Answer<FilingLook> IFilingPage.Read(string json)
+    {
+        using var said = JsonDocument.Parse(json);
+        if (!said.RootElement.TryGetProperty("sheet", out var sheet) || !said.RootElement.TryGetProperty("send", out var send)) return Answer.CantTell<FilingLook>("no sheet");
+        var fields = Boxes.ToImmutableDictionary(b => b.Value, b => sheet.TryGetProperty(b.Key, out var value) ? value.GetString() : null);
+        return Answer.Of(new FilingLook(true, false, false, 1, 0, 1, send.GetBoolean() ? 1 : 0, fields));
+    }
 
     async Task<Answer<ActState>> IFilesPlans.FileAsync(FilingHandOver plan, IOpenForm form, CancellationToken ct)
     {
@@ -83,11 +93,11 @@ public sealed class ExampleActsTests
         // The form shows what its link holds, and says of a press that it was made.
         flown.Hands.Pages.Says = at => at.Host != FilingNet.Pages ? null : new
         {
-            ready = true, signIn = false, robot = false, origin = 1, errors = 0, buttons = 1, usable = 1, pressed = true,
-            fields = new Dictionary<string, string>
+            send = true, pressed = true,
+            sheet = new Dictionary<string, string>
             {
-                ["callsign"] = "WPT101", ["type"] = "XTWN", ["departure"] = "XEXA", ["destination"] = "XEXB", ["alternate"] = "XEXC", ["level"] = "F250",
-                ["offBlock"] = Support.Example().StartUtc.AddMinutes(5).ToString("HHmm", CultureInfo.InvariantCulture), ["route"] = "XAAAB DCT XAAAC",
+                ["Flight"] = "WPT101", ["Kind"] = "XTWN", ["Out of"] = "XEXA", ["Into"] = "XEXB", ["Or else"] = "XEXC", ["Height"] = "F250",
+                ["Leaves"] = Support.Example().StartUtc.AddMinutes(5).ToString("HHmm", CultureInfo.InvariantCulture), ["Way"] = "XAAAB DCT XAAAC",
             },
         };
         string? Answers(HttpRequestMessage request)

@@ -18,7 +18,7 @@ internal sealed class ExampleRun : IAsyncDisposable
     public const string Way = "exampleFlight", Member = "AB1234";
     /// <summary>Markup, a short one for a value that may not be longer than 20 characters, and one in the words with which a service says that it can't answer.</summary>
     public const string Img = "<img src=x onerror=alert(1)>", Bold = "<b onclick=x>y</b>", Reason = "because <img src=x onerror=alert(2)>";
-    /// <summary>Stands where only a code, a level or a callsign can: it is no such thing, so it is to be nowhere.</summary>
+    /// <summary>Stands where only a code, a level or a registration can: it is no such thing, so it is to be nowhere.</summary>
     public const string Lost = "<i onclick=x>z</i>";
     /// <summary>The network has a '>' of its own between the parts of a plan.</summary>
     public static string Filed(string text) => text.Replace('>', '\u203a');
@@ -32,7 +32,7 @@ internal sealed class ExampleRun : IAsyncDisposable
     public List<string> Asks { get; } = [];
 
     private readonly bool _markup;
-    private bool _sorry, _made, _odd;
+    private bool _sorry, _made, _odd, _lostPlace;
     private int _second;
 
     private ExampleRun(bool markup) => (_markup, _sorry) = (markup, markup);
@@ -68,13 +68,14 @@ internal sealed class ExampleRun : IAsyncDisposable
         {
             (ExamplePlanner.Host, _) => !_made ? "" : ExamplePlanner.Line(T("P1", Img), now, registration: _odd ? Lost : "X-EXMP", off: start.AddMinutes(5),
                 more: ["callsign=WPT101", $"route={route}", "level=25000", .. _markup ? new[] { "alternate", "fromName", "toName", "out", "in", "airline", "number", "briefing", "fix" }.Select(name => $"{name}={Img}") : []]),
-            (ExampleAir.Host, "/place") => "XEXA",
-            (ExampleAir.Host, "/flights/XEXA") => $"{T("WPT101", Img)}|XEXA|XEXB|XTWN+{T("XJET", Img)}|{start.AddMinutes(5):O}\nWPT102|XEXA|XEXC|XTWN|" + T("", $"\nWPT103|XEXA|{Lost}|XTWN|\nWPT104|{Lost}|XEXB|XTWN|"),
+            (ExampleAir.Host, "/place") => _lostPlace ? Lost : "XEXA",
+            // From the very place it told: nothing but what a code looks like is against it.
+            (ExampleAir.Host, var path) when _lostPlace && path.StartsWith("/flights/") => $"WPT104|{Lost}|XEXB|XTWN|",
+            (ExampleAir.Host, "/flights/XEXA") => $"{T("WPT101", Img)}|XEXA|XEXB|XTWN+{T("XJET", Img)}|{start.AddMinutes(5):O}\nWPT102|XEXA|XEXC|XTWN|" + T("", $"\nWPT103|XEXA|{Lost}|XTWN|"),
             (ExampleAir.Host, "/events") => string.Create(CultureInfo.InvariantCulture, $"7|{T("Invented evening", Img)}|{start:O}|{start.AddHours(2):O}|XEXA+XEXB{T("", "+" + Lost)}|{T("example net", Img)}|https://{ExampleAir.Links}/e/7"),
             (ExampleAir.Host, var path) when path.StartsWith("/aircraft/") => $"X-EXMP|{T("Example type", Img)}|\nX-EXMQ|Example type|taken" + T("", $"\n{Lost}|Example type|"),
             (ExampleNet.Host, "/online") => $"made|{now:O}\nstation|Tower {T("XEXA", Bold + " XEXA")}|{T("120.500", Bold)}"
                 + (_second >= More ? $"\nstation|Radar {T("XEXB", Bold + " XEXB")}|119.100\nstation|{T("Company XEXA", $"Company {Bold} XEXA")}|130.000" : "")
-                + T("", $"\npilot|CD5678|{Lost}|1200|1200|XEXA>XEXB>>FL250>XTWN>{Filed(Lost)}")
                 + (_second is >= Online and < Off ? $"\npilot|{Member}|WPT101|{T("1200", Bold)}|{T("1200", Bold)}|{plan}" : ""),
             (ExampleNet.Host, "/plans/atis") => $"{T("Weather XEXA", Img)}|XEXA|{T("A", Img)}|{Img} RUNWAY 09\n{Img}|XEXB|B|{Img} RUNWAY 27",
             (ExampleNet.Host, "/plans/events") => $"1|{Img}|{start:O}|{start.AddHours(3):O}|XEXA+{Img}|{Img}|https://{ExampleNet.Host}/{Img}|{Img}",
@@ -94,6 +95,14 @@ internal sealed class ExampleRun : IAsyncDisposable
             Said["sorryLists"] = await Run.Get("/api/airline/lists");
         }
         _sorry = false;
+        if (_markup)
+        {
+            _lostPlace = true;
+            await Run.Post("/api/airline/read", new { again = true });
+            await Ready("/api/airline/lists", l => l["at"]!.GetValue<string>() is not ("reading" or "none"));
+            Said["lostPlace"] = await Run.Get("/api/airline/lists");
+            _lostPlace = false;
+        }
         await Run.Post("/api/airline/read", new { again = true });
         await Ready("/api/airline/lists", l => l["at"]!.GetValue<string>() is not ("reading" or "none"));
         await Run.State();

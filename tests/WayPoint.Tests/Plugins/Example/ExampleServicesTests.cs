@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using WayPoint.App;
+using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plugins;
@@ -291,15 +292,17 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
     }
 
     /// <summary>
-    /// Where only a code, a level, a registration or a callsign can stand, a text that is none is left out: an airline's flight from or
-    /// to it, its aircraft, an event's airport, the filed level, another pilot's callsign, the airports of a past flight. A plan for such
-    /// a registration is not taken.
+    /// Where only a code, a level or a registration can stand, a text that is none is left out: the place the airline has
+    /// the pilot at and its flights to one, its aircraft, an event's airport, the filed level, the airports of a past flight. A plan for
+    /// such a registration is not taken.
     /// </summary>
     [Fact]
     public void Markup_in_place_of_a_code_is_left_out()
     {
         var run = flights.Marked;
         Assert.Equal(["XEXB", "XEXC"], run.Said["lists"]["flights"]!.AsArray().Select(f => (string?)f!["to"]));
+        Assert.Equal(("unreadable", null, 0), ((string?)run.Said["lostPlace"]["at"], (string?)run.Said["lostPlace"]["from"], run.Said["lostPlace"]["flights"]!.AsArray().Count));
+        Assert.DoesNotContain(run.To(ExampleAir.Host), a => Uri.UnescapeDataString(a).Contains(ExampleRun.Lost));
         Assert.Equal(["X-EXMP", "X-EXMQ"], run.Said["lists"]["fleet"]!["aircraft"]!.AsArray().Select(a => (string?)a!["registration"]));
         Assert.Equal(["XEXA", "XEXB"], run.Said["events"]["airline"]!["events"]![0]!["airports"]!.AsArray().Select(a => (string?)a));
         Assert.Equal("notTonights", (string?)At(run.Said["oddPlan"], "flight/planRead/latest/verdict"));
@@ -320,6 +323,22 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         // Its feed was not read for minutes, and what it said of that is nowhere.
         Assert.Equal("unknown", (string?)run.Said["state1440"]["flight"]!["network"]!["state"]);
         foreach (var said in run.Said.Values.Select(Text).Concat(run.Run.Log).Concat(run.Asks)) Assert.DoesNotContain("because", said);
+    }
+
+    /// <summary>The filed level is compared: one that differs is said. One that is no level is said to be nothing that can be compared, and its text is not in it.</summary>
+    [Fact]
+    public void A_filed_level_that_is_none_is_not_compared()
+    {
+        var plan = Plans.Read("matching.json").Plan! with { InitialAltitudeFt = 25000 };
+        FilingVerdict With(string level) => FilingComparison.Judge(plan, new("WPT101", "XEXA", "XEXB", null, level, "XTWN", "", null));
+        var other = With("FL230");
+        Assert.Equal(new("level", "FL230", "FL250"), Assert.Single(other.Differences, d => d.Field == "level"));
+        Assert.DoesNotContain("level", other.CantTell);
+        var none = With(ExampleRun.Filed(ExampleRun.Lost));
+        Assert.Contains("level", none.CantTell);
+        Assert.DoesNotContain(none.Differences, d => d.Field == "level");
+        // In the flight the level was filed so, on every plan, and all else that differs is said.
+        Assert.DoesNotContain(flights.Marked.Said["state90"]["flight"]!["network"]!["filing"]!["differences"]!.AsArray(), d => (string?)d!["field"] == "level");
     }
 
     [Fact]
