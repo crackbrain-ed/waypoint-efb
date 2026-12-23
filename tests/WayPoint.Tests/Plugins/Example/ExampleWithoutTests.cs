@@ -94,7 +94,8 @@ public sealed class ExampleWithoutTests
     }
 
     /// <summary>The example flight on the three, up to its debrief. The pilot makes and files the plan and connects.</summary>
-    private static async Task<Flown> Fly(IPlugin air, IPlugin planner, IPlugin net, bool events = true)
+    /// <param name="listed">The airline gives its flights and its events: each is waited for by its row, and the aircraft of the flight are asked for.</param>
+    private static async Task<Flown> Fly(IPlugin air, IPlugin planner, IPlugin net, bool listed = true)
     {
         var flown = new Flown();
         var (made, now, start) = (false, 0, Support.Example().StartUtc);
@@ -119,25 +120,34 @@ public sealed class ExampleWithoutTests
         var run = flown.Run;
         foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
 
-        async Task<JsonNode> Ready(string path, Func<JsonNode, bool> there)
+        async Task<JsonNode> Ready(string path, string what, Func<JsonNode, bool> there)
         {
             var until = DateTime.UtcNow.AddSeconds(30);
             JsonNode said;
             while (!there(said = await run.Get(path)))
             {
-                Assert.True(DateTime.UtcNow < until, $"{path}: {said.ToJsonString()}");
+                Assert.True(DateTime.UtcNow < until, $"{what} did not come within 30 seconds. {path}: {said.ToJsonString()}");
                 await Task.Delay(10);
             }
             return said;
         }
         await run.Post("/api/airline/read", new { again = true });
-        flown.Lists = await Ready("/api/airline/lists", l => (string?)l["at"] is not ("reading" or "none"));
-        if (flown.Lists["flights"]!.AsArray().FirstOrDefault() is { } row)
+        if (listed)
         {
+            flown.Lists = await Ready("/api/airline/lists", "The airline's one flight", l => (string?)l["at"] == "ready" && l["flights"]!.AsArray().Count == 1);
+            // The events are read by themselves after the flights, and are waited for here: aircraft that can't be read, asked for before
+            // that, take the reading of the events with them ("unreadable", and not asked again), as in 1.0.12.
+            flown.Events = await Ready("/api/events", "The airline's one event", e => (string?)e["airline"]!["at"] == "ready" && e["airline"]!["events"]!.AsArray().Count == 1);
+            var row = flown.Lists["flights"]![0]!;
             await run.Post("/api/airline/aircraft", new { to = "XEXB", flight = (string?)row["callsign"], callsign = (string?)row["callsign"], departs = (string?)row["departs"], version = (string?)flown.Lists["version"] });
-            flown.Lists = await Ready("/api/airline/lists", l => l["fleet"] is { } f && (string?)f["at"] != "reading");
+            flown.Lists = await Ready("/api/airline/lists", "An answer for the aircraft", l => (string?)l["fleet"]?["at"] is not (null or "none" or "reading"));
         }
-        flown.Events = await Ready("/api/events", e => (string?)e["airline"]!["at"] is var at && at != "reading" && (at != "none") == events);
+        else
+        {
+            // Without a flight there is none to ask the aircraft of.
+            flown.Lists = await Ready("/api/airline/lists", "An answer for the flights", l => (string?)l["at"] is not ("reading" or "none"));
+            flown.Events = await Ready("/api/events", "An end of the events", e => (string?)e["airline"]!["at"] != "reading");
+        }
 
         await PinnedFlightTests.Fly(run, ExampleRun.Way, Support.Example(), pilot: false, until: 3590, each: async second =>
         {
@@ -179,7 +189,7 @@ public sealed class ExampleWithoutTests
     [Fact]
     public async Task With_every_optional_part_left_out_the_flight_is_flown_and_nothing_is_made_up()
     {
-        await using var flown = await Fly(new LessAir("PlaceAsync", "FlightsAsync", "AircraftAsync", "EventsAsync"), new LessPlanner("LatestAsync", "RecentAsync", "KeptAsync"), new LessNet("LookAsync", "FiledAsync", "KindOf"), events: false);
+        await using var flown = await Fly(new LessAir("PlaceAsync", "FlightsAsync", "AircraftAsync", "EventsAsync"), new LessPlanner("LatestAsync", "RecentAsync", "KeptAsync"), new LessNet("LookAsync", "FiledAsync", "KindOf"), listed: false);
         NotRead(flown.Lists, "flights");
         Assert.Null(flown.Lists["from"]);
         Assert.Empty(flown.Events["airline"]!["events"]!.AsArray());
@@ -202,7 +212,7 @@ public sealed class ExampleWithoutTests
     [Fact]
     public async Task Without_the_flights_the_recent_plans_the_filings_and_the_kinds_the_rest_is_as_ever()
     {
-        await using var flown = await Fly(new LessAir("FlightsAsync", "EventsAsync"), new LessPlanner("RecentAsync", "KeptAsync"), new LessNet("FiledAsync", "KindOf"), events: false);
+        await using var flown = await Fly(new LessAir("FlightsAsync", "EventsAsync"), new LessPlanner("RecentAsync", "KeptAsync"), new LessNet("FiledAsync", "KindOf"), listed: false);
         NotRead(flown.Lists, "flights");
         Assert.Empty(flown.Events["airline"]!["events"]!.AsArray());
         // The latest plan alone is enough. What is filed can't be told, before the connect and after it: the filing stays the pilot's.
