@@ -127,6 +127,13 @@ public sealed class VamsysRunTests
         Assert.Equal(["https://airline.example/", "https://airline.example/", "https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
     }
 
+    /// <summary>Without a window for the booking the browser opens by a command queued behind Start: the answer to Start may come before it.</summary>
+    private static async Task PageOpened(Host host)
+    {
+        for (var until = DateTime.UtcNow.AddSeconds(30); host.Opener.Opened.Count == 0; await Task.Delay(10))
+            if (DateTime.UtcNow > until) throw new TimeoutException("The airline's page was not opened within 30 s of Start.");
+    }
+
     internal sealed record Flown(string Id, JsonElement Flight, HashSet<string> Seen);
 
     /// <summary>
@@ -162,6 +169,7 @@ public sealed class VamsysRunTests
             {
                 if (seconds < 2) continue;
                 id = (await host.Ok("/api/flights", Booking(scenario))).GetProperty("flight").GetProperty("id").GetString();
+                await PageOpened(host);
                 Assert.Single(host.Opener.Opened);
                 await host.Until(Calls.ReadIdle);
                 // Right after Start and before 100 s, or the tracking line is dropped.
