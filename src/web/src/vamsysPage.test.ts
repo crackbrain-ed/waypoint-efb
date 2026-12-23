@@ -199,6 +199,19 @@ test('the airline filing opens the site, or only says where', async () => {
   page.unmount();
 });
 
+test('an airline whose bookings have no button for it is filed as a flight without one', () => {
+  const snapshot = load('vamsys-submit');
+  snapshot.flight!.network!.filing.onBooking = false;
+  snapshot.flight!.asks!.find((a) => a.id === 'submitFiling')!.line = 'Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.';
+  const page = render(snapshot);
+  assert.match(line(page), /myVATSIM opens, filled in from your plan, and Submit there files it\.$/);
+  const none = structuredClone(snapshot);
+  none.flight!.network!.filing.canOpen = false;
+  page.update(none);
+  assert.equal(line(page), 'Submit the filing at myVATSIM.');
+  page.unmount();
+});
+
 test('no amber ask shows in a critical phase', () => {
   const snapshot = load('vamsys-pegasus-amber');
   snapshot.flight!.quiet = true;

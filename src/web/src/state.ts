@@ -692,6 +692,8 @@ export interface Network {
     same: boolean;
     /** The values to file by hand, while wayPoint's own filing has stopped. */
     copy?: { name: string; value: string }[];
+    /** False on an airline flight whose booking has no button that files the plan. */
+    onBooking?: false;
   };
   connect: { callsign: string | null; type: string | null };
   squawk: { assigned: string | null; sent: string | null } | null;

@@ -93,13 +93,16 @@ public sealed partial class FlightSession
         Apply(plan.Parked(network.ParkedSince, network.OnlineNow(now), now), now);
     }
 
+    /// <summary>The pilot files this flight on its booking at the airline, else on the network's own page.</summary>
+    private bool FiledOnBooking => On.Booked && Site.SendsPlans;
+
     /// <summary>The filing page of the plan, while the ask for it is open.</summary>
     public (CommandResult Result, Uri? Address) OpenFiling(string id)
     {
         if (_flight?.Id != id) return (CommandResult.NoFlight, null);
         if (Plan?.StateOf(AskId.SubmitFiling) is not { } state) return (CommandResult.NoAsk, null);
         if (state != "open" || _flight.Status != FlightStatus.Open) return (CommandResult.AskClosed, null);
-        if (On.Booked)
+        if (FiledOnBooking)
             return AirlineAt is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
         return OnNetwork.Filing?.AddressOf(Plan.Picked) is { } address
             ? (CommandResult.Ok, address) : (CommandResult.NoFilingLink, null);
@@ -175,7 +178,8 @@ public sealed partial class FlightSession
         // "Online" alone is not enough: the data stays when the ID is removed, or another is saved after the flight.
         if (view.State == "online" && Member is { } id && Network!.ConnectionOf(id) && OnNetwork.HasMap) view = view with { CanTrack = true };
         view = view with { Filing = view.Filing with { CanOpen = OnNetwork.Filing?.AddressOf(plan.Picked) is not null, Copy = FilingCopy(flight.Id, plan) } };
-        // On an airline flight the filing page is the airline's site, so it opens whenever one is saved.
-        return On.Booked ? view with { Filing = view.Filing with { CanOpen = AirlineAt is not null } } : view;
+        if (!On.Booked) return view;
+        // Where the booking has the button the filing page is the airline's site, so it opens whenever one is saved.
+        return view with { Filing = FiledOnBooking ? view.Filing with { CanOpen = AirlineAt is not null } : view.Filing with { OnBooking = false } };
     }
 }

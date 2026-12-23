@@ -12,6 +12,8 @@ public sealed record AirlineFacts
     public PlanMatch? PlanOfBooking { get; init; }
     /// <summary>With <see cref="PlanMatch.Tag"/>: how the tag of such a plan begins. Digits and nothing else follow it, and they are not read.</summary>
     public string? PlanTag { get; init; }
+    /// <summary>A booking on its site has a button that sends the plan to the flying network, named "Send to" and the network: the pilot can file there.</summary>
+    public bool SendsPlans { get; init; }
 }
 
 /// <summary>One flight the airline offers. A value its list does not have is null.</summary>

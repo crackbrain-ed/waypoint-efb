@@ -10,6 +10,10 @@ public sealed record FilingView(
     /// <summary>The values to file by hand, while wayPoint's own filing is stopped.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<CopyValue>? Copy { get; init; }
+
+    /// <summary>False on an airline flight whose booking has no button that files the plan: then it is filed as without an airline. Else not said.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? OnBooking { get; init; }
 }
 
 public sealed record CopyValue(string Name, string Value);

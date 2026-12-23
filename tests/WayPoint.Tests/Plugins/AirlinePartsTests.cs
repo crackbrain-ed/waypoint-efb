@@ -6,7 +6,9 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using WayPoint.Core.Stages;
 using PlanMatch = WayPoint.Core.Plugins.Contracts.PlanMatch;
 
 namespace WayPoint.Tests.Plugins;
@@ -163,6 +165,32 @@ public sealed class AirlinePartsTests
         Assert.Empty(pages.Windows);
         // And so it is with no airline's plugin at all.
         Assert.Equal((null, null, "your airline"), (FlightAirline.Of(null, null).Books, FlightAirline.Of(null, null).JumpseatSite, FlightAirline.Of(null, null).Name));
+    }
+
+    /// <summary>"Send to" the network is said of an airline whose booking has that button, and of no other: there the pilot files as without an airline.</summary>
+    [Theory]
+    [InlineData("vamsys", "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.", "https://airline.example/", null)]
+    [InlineData("exampleair", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
+    [InlineData("gone", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
+    public void How_the_pilot_files_goes_by_what_the_airline_said_of_its_bookings(string airline, string line, string opens, bool? onBooking)
+    {
+        var plugins = Registries.Start([() => new ExampleAir(), .. WayPoint.Plugins.BuiltIn.All], _ => { }, scenarios: Registries.With(airline));
+        Assert.Equal(airline == "vamsys", FlightAirline.Of(plugins, airline).SendsPlans);
+        var setup = WayPoint.Tests.Plans.Setup with { Airline = AirlineSite.Parse("airline.example"), Vatsim = MemberId.Parse("9000001"), FileForMe = false };
+        using var folder = new TempFolder();
+        using var store = FlightStore.Open(folder.Db);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), setup: () => setup, plugins: plugins);
+        Assert.Equal(CommandResult.Ok, session.Start(WayPoint.Tests.Plans.Start(Tools.VamsysVatsim), Support.At(10)));
+        var id = session.FlightId!;
+        var raw = WayPoint.Tests.Plans.Text("vamsys.json");
+        session.PlanArrived(session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), Support.At(40));
+        if (session.Snapshot(Support.At(40)).Flight!.Plan is null)
+            Assert.Equal(CommandResult.Ok, session.UseOffered(id, SimBriefPlugged.Plan(raw).RequestId, Support.At(41)));
+        session.Tick(Support.At(42));
+        var flight = session.Snapshot(Support.At(42)).Flight!;
+        Assert.Equal(line, flight.Asks.Single(a => a.Id == "submitFiling").Line);
+        Assert.Equal((true, onBooking), (flight.Network!.Filing.CanOpen, flight.Network.Filing.OnBooking));
+        Assert.StartsWith(opens, session.OpenFiling(id).Address!.AbsoluteUri);
     }
 
     /// <summary>The built-in one has all of them, by what it declares.</summary>

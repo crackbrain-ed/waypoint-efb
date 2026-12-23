@@ -35,6 +35,7 @@ public sealed class InventedFlightTests
         await using var run = flown = await PinnedRun.Start(settings, guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => new ExampleNet()], ways, Answers));
         foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         List<string> asks = [];
+        HashSet<string> lines = [];
         await PinnedFlightTests.Fly(run, Way, Support.Example(), pilot: false, each: async second =>
         {
             if (second == 10)
@@ -44,6 +45,7 @@ public sealed class InventedFlightTests
             }
             (filed, online) = (second >= 60, second >= 100);
             if ((await run.State())["flight"] is not { } flight) return;
+            lines.UnionWith(flight["asks"]!.AsArray().Select(a => a!["line"]?.GetValue<string>() ?? ""));
             foreach (var ask in flight["asks"]!.AsArray().Select(a => $"{a!["id"]} {a["state"]}: {a["title"]}").Where(a => a.Contains(" current: ") && !asks.Contains(a))) asks.Add(ask);
         });
 
@@ -63,6 +65,9 @@ public sealed class InventedFlightTests
 
         foreach (var other in new[] { "vamsys", "simbrief", "vatsim", "vpilot", "pegasus", "gsx", "active sky" })
             Assert.All(new[] { state.ToJsonString(), debrief.ToJsonString() }, text => Assert.DoesNotContain(other, text, StringComparison.OrdinalIgnoreCase));
+        // Nothing is said of a button on its bookings: this airline has none.
+        Assert.Contains("File your plan on Example Net yourself.", lines);
+        Assert.DoesNotContain(lines, l => l.Contains("Send to"));
         // A press refused now says so of this flight's network.
         var refused = await Assert.ThrowsAnyAsync<Exception>(() => run.Post($"/api/flights/{run.FlightId}/filing/read"));
         Assert.Contains("only for a flight on Example Net.", refused.Message);

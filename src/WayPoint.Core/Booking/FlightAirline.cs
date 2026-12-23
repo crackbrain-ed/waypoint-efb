@@ -29,6 +29,9 @@ public sealed record FlightAirline
     /// <summary>What the tag of such a plan begins with; null when it is not known by one.</summary>
     public string? PlanTag { get; private init; }
 
+    /// <summary>A booking on its site has the button that sends the plan to the network. False too when nothing is known of the airline.</summary>
+    public bool SendsPlans { get; private init; }
+
     /// <summary>How it books on its pages; null when it does not.</summary>
     public PluginBooks? Books { get; private init; }
 
@@ -43,7 +46,7 @@ public sealed record FlightAirline
         var facts = plugins.AirlineFactsOf(entry);
         return new()
         {
-            Name = manifest.Sites.FirstOrDefault(s => s.Use == SiteUse.PilotsPages)?.Name ?? manifest.Name, SaysOfPlans = facts is not null, PlanOfBooking = facts?.PlanOfBooking, PlanTag = facts?.PlanTag,
+            Name = manifest.Sites.FirstOrDefault(s => s.Use == SiteUse.PilotsPages)?.Name ?? manifest.Name, SaysOfPlans = facts is not null, PlanOfBooking = facts?.PlanOfBooking, PlanTag = facts?.PlanTag, SendsPlans = facts?.SendsPlans == true,
             Books = plugin is IBooksFlights and IBookingPage ? manifest.Airline?.Books : null,
             JumpseatSite = plugin is IJumpseats and IJumpseatPage ? manifest.Airline?.Jumpseats?.Site : null,
         };
