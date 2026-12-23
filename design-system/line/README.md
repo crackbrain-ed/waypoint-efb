@@ -58,7 +58,14 @@ After changing an icon run `node design-system/line/tools/icons.mjs`. After `des
 
 Write its words in `descriptions.json` first: what it is, its use, its states, where it stands. Then its file in `components/`, its line in `line.css`, the checks, and a look at it in every state, in Dark, Light, still and at 390 wide.
 
+## Signs and drawings
+
+`icons.js` holds one sprite. `wl-i-<name>` is a sign of `icons/`: the page's own signs, the services, the stages of a flight, the weather, the stations of ATC and the wind arrow, which points up until the page turns it. `wl-app-<id>` is an app's sign from `../app-icons`. No name is shared with `../icons.js`, so both can be in one page. Every sign is an outline in the colour of the text beside it; an app has no colour of its own.
+
+A sign's file holds plain shapes only. `tools/icons.mjs` refuses a script, an event, an address, a style and a colour, and the names of `bannedIcons` in `theme-rules.json`. The sprite is hidden by an attribute, because the tablet's page allows no inline style.
+
+Taken over as they are, where they are: the aircraft (`../wallpapers/aircraft`), the wallpapers and what puts them together (`../wallpapers`), the cities and the airfield (`../skylines.js`), the app icons (`../app-icons`) and the brand marks (`../brand`). A new drawing in `../skylines.js` needs its point in `landmarks.json`.
+
 ## Not here yet
 
 - Behaviour. Focus, keys, placing and the live line belong to the React components, which follow. This folder holds only the looks.
-- The older aircraft, wallpapers, cities and app icons are used where they are: `../wallpapers`, `../skylines.js`, `../app-icons`, `../brand`.
