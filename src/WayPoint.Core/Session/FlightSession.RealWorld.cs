@@ -158,7 +158,7 @@ public sealed partial class FlightSession
             if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
             var debrief = FlightDebrief.From(flight, store.LoadTrack(id));
             var f = debrief.Figures;
-            var kept = PlanOf(id, store.LoadPlan(id));
+            var kept = PlanOf(flight, store.LoadPlan(id));
             // The comparison is stored for good, so it waits for the plan.
             if (kept.Unread) return (CommandResult.PlanUnread, null);
             var plan = kept.Plan;

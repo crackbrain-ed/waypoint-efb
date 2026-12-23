@@ -36,6 +36,77 @@ test('a step\'s switch posts the press that step stands for', async () => {
   page.unmount();
 });
 
+test('every line that has a switch posts to its own plugin, whichever flow it stands in', async () => {
+  const own: Record<string, [string, string?]> = {
+    vatsim: ['vatsim/window'], simbrief: ['simbrief/make'], pegasus: ['pegasus'], report: ['pegasus/submit'],
+    activeSky: ['starting/tool', 'activeSky'], msfs2024: ['starting/tool', 'msfs2024'], vpilot: ['starting/tool', 'vpilot'],
+  };
+  const flows = [['SimBrief', 'simbriefVatsim'], ['vAMSYS', 'vamsysVatsim']] as const;
+  const seen = new Set<string>();
+  for (const [name, scenario] of flows) {
+    const view: SetupView = { ...loadSetup('connections'), vatsim: 'saved', simbrief: 'saved', fileForMe: true, makePlan: true, simBriefInBrowser: false };
+    // The report's switch can be pressed only while wayPoint handles the tracker.
+    for (const line of view.flows![scenario]) if (line.id === 'report') line.control = { ...line.control!, enabled: true };
+    const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
+    await openFlows(page, name);
+    for (const line of view.flows![scenario]) {
+      const [button] = page.all<HTMLButtonElement>(`.wp-switch[aria-label="${line.name}"]`);
+      if (!button || button.disabled) continue;
+      const on = button.getAttribute('aria-checked') !== 'true';
+      page.click(button);
+      await tick();
+      const [step, id] = own[line.id] ?? ['apps/app', line.id];
+      assert.deepEqual(page.setupPosts.at(-1), [step, id ? { id, [step === 'starting/tool' ? 'start' : 'on']: on } : { on }], `${scenario} ${line.id}`);
+      seen.add(line.id);
+    }
+    page.unmount();
+  }
+  for (const id of Object.keys(own)) assert.ok(seen.has(id), `${id} was never pressed`);
+});
+
+test('a line whose plugin is not in use has no switch, whatever is saved', async () => {
+  const view: SetupView = { ...loadSetup('connections'), vatsim: 'saved', simbrief: 'saved', fileForMe: true, makePlan: true, simBriefInBrowser: false };
+  const names: string[] = [];
+  for (const line of view.flows!.simbriefVatsim) if (['vatsim', 'simbrief', 'vpilot'].includes(line.id)) {
+    Object.assign(line, { control: null, state: 'missing', does: 'Its plugin is missing' });
+    names.push(line.name);
+  }
+  const page = render(load('start-empty'), { setup: view });
+  await openFlows(page, 'SimBrief');
+  assert.equal(names.length, 3);
+  for (const name of names) assert.equal(page.all(`.wp-switch[aria-label="${name}"]`).length, 0, name);
+  page.unmount();
+});
+
+test('the opened line of a plugin that is out has no switch of the plugin, only the ticks of the program itself', async () => {
+  for (const out of [true, false]) {
+    const view: SetupView = { ...loadSetup('connections'), airline: 'saved', bookForMe: true };
+    view.closing = { ...view.closing, on: true, tools: [{ id: 'vpilot', close: true }] };
+    for (const line of view.flows!.vamsysVatsim) if (['vamsys', 'vpilot'].includes(line.id)) Object.assign(line, { control: null, state: 'missing', ...(out && { pluginOut: true }) });
+    const page = render(load('start-empty'), { setup: view });
+    await openFlows(page, 'vAMSYS');
+    assert.equal(page.all('#change-vamsys').length, out ? 0 : 1);
+    if (!out) {
+      page.click(page.find('#change-vamsys'));
+      assert.equal(page.all('#line-vamsys [role="switch"]').length, 1);
+    }
+    page.click(page.button('Change vPilot'));
+    assert.equal(page.all('#line-vpilot [role="switch"]').length, out ? 0 : 1);
+    assert.equal(page.text('#line-vpilot').includes('Connect vPilot for me'), !out);
+    assert.ok(page.text('#line-vpilot').includes('Close after the flight'));
+    page.unmount();
+  }
+  // With nothing to start or close there is nothing to open.
+  const bare: SetupView = { ...loadSetup('connections') };
+  bare.starting = { ...bare.starting, on: false };
+  bare.closing = { ...bare.closing, on: false };
+  Object.assign(bare.flows!.vamsysVatsim.find((l) => l.id === 'vpilot')!, { control: null, pluginOut: true });
+  const page = render(load('start-empty'), { setup: bare });
+  await openFlows(page, 'vAMSYS');
+  assert.equal(page.all('#change-vpilot').length, 0);
+  page.unmount();
+});
+
 test('the flight report is off limits while Pegasus is left to the pilot', async () => {
   const view: SetupView = loadSetup('connections');
   view.flows!.vamsysVatsim.find((l) => l.id === 'report')!.control!.enabled = false;

@@ -143,7 +143,7 @@ public sealed class ManifestTests
     public void A_plugin_without_a_manifest_or_that_throws_when_made_is_left_out()
     {
         var log = new List<string>();
-        var registry = PluginRegistry.Start([() => new TestPlugin(null!), () => throw new InvalidOperationException(@"C:\Example\marker"), () => null!], log.Add);
+        var registry = Registries.Start([() => new TestPlugin(null!), () => throw new InvalidOperationException(@"C:\Example\marker"), () => null!], log.Add);
         Assert.Equal(["it has no manifest", "it failed at the start (InvalidOperationException)", "it failed at the start (NullReferenceException)"], registry.All.Select(p => p.Failed));
         Assert.Equal(["refused.1", "refused.2", "refused.3"], registry.All.Select(p => p.Id));
         Assert.DoesNotContain(log, l => l.Contains("marker"));

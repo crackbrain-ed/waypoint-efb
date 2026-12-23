@@ -5,6 +5,8 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Plugins;
 using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
@@ -343,26 +345,28 @@ internal static class RealFlightRoutes
         if (parts.Setup is not { } setup) yield break;
         var (apps, plugins) = (parts.Apps, parts.Plugins);
         // A refused plugin declares nothing: what is the core's of its paths goes by the source's own name.
-        var (source, name) = plugins?.Declared(SavedSettings.RealFlightKey)?.Manifest is { } manifest ? (manifest.Id, manifest.Name)
+        var (source, name) = plugins?.Find(BuiltIn.KeyedFlights.Id)?.Manifest is { } manifest ? (manifest.Id, manifest.Name)
             : parts.RealWorld?.Keyed is { } keyed ? (keyed.Key, keyed.Name) : default;
         if (source is null) yield break;
-        static PluginRoute Own(string key) => WayPoint.Plugins.BuiltIn.KeyedFlights.Routes.Single(r => r.Key == key);
+        var plugin = plugins?.Find(source)?.Manifest;
+        bool Fits(string? token) => token is not null && (plugin?.Settings.Find(s => s.Kind == SettingKind.Secret) is not { } key || SettingCheck.Fits(plugin, key, token));
+        static PluginRoute Own(string key) => BuiltIn.KeyedFlights.Routes.Single(r => r.Key == key);
         IResult Refused(RealOutcome outcome, bool compare) => outcome is { Result: RealResult.NotInUse, Source: { } asked }
             ? Failure(409, "not-in-use", plugins?.Find(asked)?.Trouble ?? PluginRoutes.NotInUse) : RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
         yield return new(source, "ceiling", RouteMethod.Post, async (HttpRequest request) =>
         {
             if (await Body<CeilingBody>(request) is not { Ceiling: { } ceiling } body) return BadRequest();
-            var result = await setup.CreditCeilingAsync(SetupAnswers.Fits(plugins, SavedSettings.CreditCeiling, ceiling) ? ceiling : -1, body.Version);
+            var result = await setup.SaveAsync(plugin, plugin?.Settings.Find(s => s.Kind == SettingKind.Number), ceiling, body.Version, SetupResult.BadCeiling);
             if (result == SetupResult.Ok && parts.RealWorld is { } shown) await shown.KeyOrCeilingChanged();
             return SetupAnswers.Told(setup, apps, result);
-        });
+        }) { Field = "ceiling" };
         if (parts.RealWorld is not { } real) yield break;
         yield return new(source, "key", RouteMethod.Post, async (HttpRequest request) =>
         {
             if (await Body<KeyBody>(request) is not { } body) return BadRequest();
-            var (outcome, _) = await real.SaveKeyAsync(SetupAnswers.Checked(plugins, SavedSettings.RealFlightKey, body.Token), body.Version);
+            var (outcome, _) = await real.SaveKeyAsync(Fits(body.Token) ? body.Token! : "", body.Version);
             return outcome.Result == RealResult.Ok ? new SetupAnswer(setup, apps) : Refused(outcome, false);
-        }, ThisPcOnly: true);
+        }, ThisPcOnly: true) { Field = "token" };
         yield return new(source, "removeKey", RouteMethod.Post, async (HttpRequest request) =>
         {
             if (await Body<VersionBody>(request) is not { } body) return BadRequest();

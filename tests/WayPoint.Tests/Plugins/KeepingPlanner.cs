@@ -6,7 +6,7 @@ using WayPoint.Plugins.SimBrief;
 namespace WayPoint.Tests.Plugins;
 
 /// <summary>A planner that reads the plans kept with flights as SimBrief's does, when it is told to, and whose service never answers.</summary>
-internal sealed class KeepingPlanner : IPlugin, IPlanSource
+internal sealed class KeepingPlanner(string id = "simbrief") : IPlugin, IPlanSource
 {
     private readonly SimBriefPlugin _reads = new();
     private int _looked;
@@ -18,7 +18,7 @@ internal sealed class KeepingPlanner : IPlugin, IPlanSource
     public Func<SourcePlan, SourcePlan> Gives = plan => plan;
     public int Looked => Volatile.Read(ref _looked);
 
-    public PluginManifest Manifest { get; } = TestPlugin.Manifested("keeps");
+    public PluginManifest Manifest { get; } = TestPlugin.Manifested(id);
     public PlanSourceFacts Facts => _reads.Facts;
     public void Start(IPluginHost host) { }
     public Task<Answer<PlanFound>> LatestAsync(string pilot, CancellationToken ct) => throw new InvalidOperationException();

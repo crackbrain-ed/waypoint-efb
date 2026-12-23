@@ -1,4 +1,6 @@
+using WayPoint.Core.Plugins.Contracts;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Events;
@@ -9,7 +11,7 @@ using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
-public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, AirlinesChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport, Switching }
+public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, AirlinesChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport, Switching, NotInUse }
 
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
@@ -32,7 +34,7 @@ public sealed partial class SessionWorker
             if (view is { At: ListsAt.Ready, ReadAt: { } at } && lists.Began != _flightsRead)
             {
                 (_flightsRead, _eventsDue) = (lists.Began, true);
-                if (view.From is { } icao && plans.Setup.Settings.Airline is { } airline) AirportSeen(s, icao, airline.Host, at);
+                if (view.From is { } icao && SiteOf(PilotsAirline) is { } airline) AirportSeen(s, icao, airline.Host, at);
             }
             ReadEvents(s);
         });
@@ -40,15 +42,32 @@ public sealed partial class SessionWorker
         _session.ListsSeen(new(first.Version, first.At) { Airline = first.Airline });
     }
 
-    public AirlineListsView? ListsView => _plans?.Lists?.View;
+    public AirlineListsView? ListsView => _plans?.Lists?.View.With(AirlineOff);
 
-    private BookingSite? AirlineToRead() => _plans!.Setup.Settings.Airline is { } airline ? BookingSite.For(airline) : null;
+    /// <summary>The airline whose lists, events and jumpseat the pilot has: also while a flight of another is open.</summary>
+    private string? PilotsAirline => _plans?.Setup.Pilots.Airline;
+
+    /// <summary>What the pilot's airline is called where they read it.</summary>
+    internal string AirlineName => _plans?.Setup.Programs.Plugins.FirstOrDefault(p => p.Id == PilotsAirline)?.Called ?? "your airline";
+
+    /// <summary>The sentence of Settings, Plugins while the plugin of the pilot's airline can't be read; null while it can, and without an airline.</summary>
+    internal string? AirlineOff => _plans?.Setup is not { } setup || setup.Pilots.Airline is not { } airline ? null
+        : setup.Programs.Plugins.FirstOrDefault(p => p.Id == airline) is { } plugin ? plugin.TroubleOf(typeof(IAirline), typeof(IAirlinePages)) : "Your airline's plugin is missing.";
+
+    /// <summary>Where an airline of the pilot's is.</summary>
+    private WayPoint.Core.Setup.AirlineSite? SiteOf(string? airline) => _plans?.Setup.Of(airline).Site;
+
+    /// <summary>The one gate for reading it: the pilot's switch for the airline.</summary>
+    private bool ReadsAirline => _plans is { } plans && AirlinePages.Automatic(plans.Setup.Of(PilotsAirline));
+
+    private BookingSite? AirlineToRead() => SiteOf(PilotsAirline) is { } airline ? BookingSite.For(airline, PilotsAirline) : null;
 
     /// <summary>Reading is refused with the switch off, while a flight or the vAMSYS window is open, and while wayPoint jumpseats.</summary>
     private ListsResult MayRead(FlightSession session, out BookingSite site)
     {
         site = null!;
-        if (_plans is not { Lists: not null } plans || !AirlinePages.Automatic(plans.Setup.Settings) || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
+        if (AirlineOff is not null) return ListsResult.NotInUse;
+        if (_plans is not { Lists: not null } || !ReadsAirline || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
         site = airline;
         if (!session.CanStart) return ListsResult.FlightOpen;
         if (_plans.Booking?.Busy == true) return ListsResult.WindowOpen;
@@ -56,11 +75,11 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>A check or a sign-in has its own window there: it goes only for a reading that opens one.</summary>
-    private void TakeVamsysWindow()
+    private void TakeAirlineWindow()
     {
-        _plans!.Sessions?.Stop(SignInSites.Airline);
+        StopSignIn(PilotsAirline);
         LeaveJumpseat();
-        if (_plans.Events is not { Busy: true } events) return;
+        if (_plans!.Events is not { Busy: true } events) return;
         // Read after this one instead.
         (_eventsDue, _eventsAgain) = (true, events.Stop());
     }
@@ -72,7 +91,7 @@ public sealed partial class SessionWorker
         // A jumpseat is done only once a reading says where it went: that one always may, and so may one its words ask the pilot for.
         var needed = _pressed is not null || _jumpseat?.At is JumpseatAt.Refused or JumpseatAt.Unknown or JumpseatAt.Several or JumpseatAt.BookingOpen
             or JumpseatAt.NoButton or JumpseatAt.UnknownPage or JumpseatAt.NoWindow;
-        return result == ListsResult.Ok && _plans!.Lists!.Read(site, again, TakeVamsysWindow, needed: needed) is { } held
+        return result == ListsResult.Ok && _plans!.Lists!.Read(site, again, TakeAirlineWindow, needed: needed) is { } held
             ? (ListsResult.TooEarly, held) : (result, null);
     });
 
@@ -81,7 +100,7 @@ public sealed partial class SessionWorker
         if (_plans?.Lists is not { } lists) return ListsResult.SetupNeeded;
         if (lists.View.Version != version || lists.Find(flight) is null) return ListsResult.ListsChanged;
         var result = MayRead(s, out var site);
-        if (result == ListsResult.Ok) lists.ReadAircraft(site, flight, TakeVamsysWindow);
+        if (result == ListsResult.Ok) lists.ReadAircraft(site, flight, TakeAirlineWindow);
         return result;
     });
 
@@ -91,7 +110,7 @@ public sealed partial class SessionWorker
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
         LeaveAirline(s);
-        _plans!.Lists!.Choose(site, TakeVamsysWindow);
+        _plans!.Lists!.Choose(site, TakeAirlineWindow);
         return result;
     });
 
@@ -111,8 +130,8 @@ public sealed partial class SessionWorker
         if (!lists.Holds(id, name)) return ListsResult.AirlinesChanged;
         var host = site.Start.Host;
         // The window frees vAMSYS's one window; what is said of a jumpseat goes only once a press was made.
-        lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)), () => MaySwitchAsync(host),
-            () => _plans is { } plans && AirlinePages.Automatic(plans.Setup.Settings));
+        lists.Switch(site, id, TakeAirlineWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)), () => MaySwitchAsync(host),
+            () => ReadsAirline);
         return result;
     });
 
@@ -152,7 +171,7 @@ public sealed partial class SessionWorker
     {
         if (at is not (AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed) || _plans is not { } plans) return;
         LeaveAirline(session);
-        if (plans.Setup.Settings.Airline is { } airline && string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase))
+        if (SiteOf(PilotsAirline) is { } airline && string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase))
         {
             session.AirlineAirportSeen(null);
             plans.AirlineAirport?.Save(airline, null);
@@ -162,7 +181,7 @@ public sealed partial class SessionWorker
 
     /// <summary>Waiting for the flights to be read first is part of the reading, and so is what they wait for.</summary>
     public WayPoint.Core.Events.AirlineEventsView? EventsView => _plans?.Events?.View is not { } view ? null
-        : _eventsDue && _plans.Lists is { Busy: true } lists ? view with { At = Said(lists.Told), Limit = null, LimitSeconds = null } : view;
+        : (_eventsDue && _plans.Lists is { Busy: true } lists ? view with { At = Said(lists.Told), Limit = null, LimitSeconds = null } : view).With(AirlineOff);
 
     private static EventsAt Said(ListsAt at) => at switch
     {
@@ -186,7 +205,7 @@ public sealed partial class SessionWorker
         if (result == ListsResult.Ok && _plans!.Jumpseat?.Left == true) return (ListsResult.WindowOpen, null);
         if (result != ListsResult.Ok) return (result, null);
         if (_plans is not { Events: { } events, Lists: { } lists } plans) return (ListsResult.SetupNeeded, null);
-        if (plans.Sessions?.Busy(SignInSites.Airline) == true) return (ListsResult.WindowOpen, null);
+        if (SignInOpen) return (ListsResult.WindowOpen, null);
         if (again && lists is { Busy: true, Told: ListsAt.Unreadable })
         {
             if (lists.Shown) return (ListsResult.WindowOpen, null);
@@ -209,7 +228,7 @@ public sealed partial class SessionWorker
         var again = _eventsAgain;
         // Now or not at all: nothing is read by itself later.
         (_eventsDue, _eventsAgain) = (false, false);
-        if (MayRead(session, out var site) != ListsResult.Ok || _plans.Sessions?.Busy(SignInSites.Airline) == true || lists.Ended == ListsAt.None) return;
+        if (MayRead(session, out var site) != ListsResult.Ok || SignInOpen || lists.Ended == ListsAt.None) return;
         if (lists.Ended == ListsAt.Ready) events.Read(site, again);
         else events.NotRead(Said(lists.Ended), lists.Held);
     }
@@ -218,7 +237,10 @@ public sealed partial class SessionWorker
         (Jumpseating ? _plans!.Jumpseat!.Show() : _plans?.Lists?.Show() == true) ? ListsResult.Ok : ListsResult.NothingToShow);
 }
 
-/// <summary>What a press is answered with. The sentences that name a product go to its plugin with its code.</summary>
+/// <summary>
+/// What a press is answered with. A sentence about the planner or the network names the one of the flight, or without a flight the
+/// pilot's; it is asked for once the answer is written, as the many places that refuse a press don't know it.
+/// </summary>
 internal static class CommandAnswers
 {
     /// <summary>202: the reading goes on after the answer. The view says where it stands.</summary>
@@ -229,36 +251,49 @@ internal static class CommandAnswers
         ListsResult.FlightOpen => Refusal(CommandResult.FlightOpen),
         ListsResult.ListsChanged => Failure(409, "lists-changed", "The list was read again. Pick the flight once more."),
         ListsResult.AirlinesChanged => Failure(409, "lists-changed", "Your airlines were read again. Pick the airline once more."),
-        ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press again."),
+        ListsResult.WindowOpen => Failure(409, "window-open", $"The {worker.AirlineName} window is open. Close it, then press again."),
         ListsResult.Switching => Failure(409, "switch-busy", "wayPoint is still switching the airline. Nothing was changed."),
+        ListsResult.NotInUse => Failure(409, "not-in-use", worker.AirlineOff ?? PluginRoutes.NotInUse),
         ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
-        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", "wayPoint does not know yet what the last jumpseat did. Press Read vAMSYS again first."),
-        ListsResult.NoAirport => Failure(409, "no-airport", "wayPoint must know where vAMSYS has you first. Press Read vAMSYS again."),
+        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", $"wayPoint does not know yet what the last jumpseat did. Press Read {worker.AirlineName} again first."),
+        ListsResult.NoAirport => Failure(409, "no-airport", $"wayPoint must know where {worker.AirlineName} has you first. Press Read {worker.AirlineName} again."),
         _ => Failure(409, "nothing-to-show", "There is nothing to show."),
     };
 
     /// <summary>The press that reads again. After the flight the page reads by itself.</summary>
     internal static IResult ReadAnswer(ListsResult result, WayPoint.Core.Outside.OutsideHold? held, SessionWorker worker) =>
         held is not null ? TooEarly(held)
-        : result == ListsResult.FlightOpen ? Failure(409, "flight-open", "vAMSYS is read again after this flight.") : ListsAnswer(result, worker);
+        // Nothing is read, and the view says why.
+        : result == ListsResult.NotInUse ? Results.Json(worker.ListsView, Snapshot.Json, statusCode: 202)
+        : result == ListsResult.FlightOpen ? Failure(409, "flight-open", $"{worker.AirlineName} is read again after this flight.") : ListsAnswer(result, worker);
 
     /// <param name="tracker">What the flight's tracker is called, where the answer may be about it.</param>
     internal static IResult Told((CommandResult Result, Snapshot Snapshot) answer, string? tracker) =>
         answer.Result == CommandResult.Ok ? Answer(answer) : Refusal(answer.Result, tracker);
 
+    private sealed class Named(int status, string code, Func<(string Airline, string Planner, string Network), string> words) : IResult
+    {
+        public Task ExecuteAsync(HttpContext context)
+        {
+            var worker = context.RequestServices.GetRequiredService<SessionWorker>();
+            var (planner, network) = worker.RoleNames;
+            return Failure(status, code, words((worker.AirlineName, planner, network))).ExecuteAsync(context);
+        }
+    }
+
     internal static IResult Refusal(CommandResult result, string? tracker = null) => result switch
     {
         CommandResult.BadCode => Failure(400, "bad-code", "Type a four-letter airport code."),
-        CommandResult.SameAirports => Failure(400, "same-airports", "From and To are the same airport. SimBrief needs two."),
+        CommandResult.SameAirports => new Named(400, "same-airports", on => $"From and To are the same airport. {on.Planner} needs two."),
         CommandResult.BadRegistration => Failure(400, "bad-registration", "Type the registration: letters, digits and a hyphen."),
-        CommandResult.BadType => Failure(400, "bad-type", "Pick this aircraft's SimBrief type, or type it as 2 to 4 letters or digits."),
+        CommandResult.BadType => new Named(400, "bad-type", on => $"Pick this aircraft's {on.Planner} type, or type it as 2 to 4 letters or digits."),
         CommandResult.BadCallsign => Failure(400, "bad-callsign", "Type the callsign as 2 to 7 letters and digits, or leave it empty."),
         CommandResult.BadDeparture => Failure(400, "bad-departure", "Type the departure time as hours and minutes, like 10:40."),
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
         CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
         CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
         CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),
-        CommandResult.Jumpseating => Failure(409, "jumpseating", "wayPoint is jumpseating in vAMSYS. It takes about a minute."),
+        CommandResult.Jumpseating => new Named(409, "jumpseating", on => $"wayPoint is jumpseating in {on.Airline}. It takes about a minute."),
         CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         CommandResult.ToolNotFound => Failure(409, "tool-not-found", $"wayPoint can't find {tracker ?? "your tracker"} on this PC."),
         CommandResult.ToolNotStarted => Failure(409, "tool-not-started", $"wayPoint couldn't start {tracker ?? "your tracker"}. Start it yourself, then press Done."),
@@ -267,10 +302,10 @@ internal static class CommandAnswers
         CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Settings, Plugins."),
         CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),
         CommandResult.AskClosed => Failure(409, "ask-closed", "That ask is already closed."),
-        CommandResult.ReadRefused => Failure(409, "read-refused", "wayPoint reads SimBrief only when you ask."),
-        CommandResult.NotPlanFlight => Failure(409, "not-plan-flight", "This flight has no SimBrief plan to work with."),
-        CommandResult.NoFilingLink => Failure(409, "no-filing-link", "The plan has no VATSIM filing link."),
-        CommandResult.NotOnlineFlight => Failure(409, "not-online-flight", "The filing is checked before the flight moves, or only for a flight on VATSIM."),
+        CommandResult.ReadRefused => new Named(409, "read-refused", on => $"wayPoint reads {on.Planner} only when you ask."),
+        CommandResult.NotPlanFlight => new Named(409, "not-plan-flight", on => $"This flight has no {on.Planner} plan to work with."),
+        CommandResult.NoFilingLink => new Named(409, "no-filing-link", on => $"The plan has no {on.Network} filing link."),
+        CommandResult.NotOnlineFlight => new Named(409, "not-online-flight", on => $"The filing is checked before the flight moves, or only for a flight on {on.Network}."),
         CommandResult.NotCancellable => Failure(409, "not-cancellable",
             "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."),
         CommandResult.NotOpen => Failure(409, "not-open", "This flight is no longer open. Nothing was changed."),
@@ -284,7 +319,7 @@ internal static class CommandAnswers
         CommandResult.ReportYours => Failure(409, "report-yours", $"wayPoint can't press it now. Send it in {tracker ?? "your tracker"}."),
         CommandResult.TrackerOver => Failure(409, "pegasus-over", $"That countdown is over. Look in {tracker ?? "your tracker"}."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
-        CommandResult.NotOnline => Failure(409, "not-online", "VATSIM doesn't show you online now."),
+        CommandResult.NotOnline => new Named(409, "not-online", on => $"{on.Network} doesn't show you online now."),
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),
         CommandResult.NoticeOver => Failure(409, "notice-over", "That question is over. Nothing was started."),
         CommandResult.UnknownSite => Failure(400, "unknown-site", "wayPoint doesn't know that site."),

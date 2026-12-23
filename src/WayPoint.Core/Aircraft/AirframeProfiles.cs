@@ -30,10 +30,12 @@ public sealed record ProfilesKept(DateTimeOffset? ReadAt, IReadOnlyList<Airframe
 /// The list, fetched when Fly first needs it and then at most once a day, with a copy in the data folder. No answer, or one that
 /// is not the list: the copy serves, however old; without one it can't be read. The next try is then ten minutes away.
 /// </summary>
+/// <param name="planner">The plugin that gives the list: its copy is its own.</param>
 /// <param name="site">The site the list is counted at.</param>
-public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvider clock, Action<string> log, OutsideCalls? outside = null, string? site = null)
+public sealed class ProfileShelf(IProfileSource source, string folder, string planner, TimeProvider clock, Action<string> log, OutsideCalls? outside = null, string? site = null)
 {
-    public const string FileName = Tools.Planner + "-profiles.json";
+    /// <summary>What the file of every planner ends with, after its id.</summary>
+    public const string FileEnd = "-profiles.json";
     public static readonly TimeSpan Fresh = TimeSpan.FromDays(1), RetryAfter = TimeSpan.FromMinutes(10);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -45,7 +47,7 @@ public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvi
     private DateTimeOffset? _tried;
     private int _tries;
     private bool _failed;
-    private string Path_ => Path.Combine(folder, FileName);
+    private string Path_ => Path.Combine(folder, planner + FileEnd);
 
     /// <summary>A name for the pass; null for an id the list does not hold.</summary>
     public string? NameOf(string id) => _copy?.Profiles?.FirstOrDefault(p => p.Id == id)?.Name;
@@ -103,14 +105,16 @@ public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvi
 }
 
 /// <summary>The pilot's own saved airframes, as the planner's page listed them last, kept for the next start with the name they belong to.</summary>
-public sealed class SavedAirframesFile(string folder, Action<string> log)
+/// <param name="planner">The plugin whose page lists them: the file is its own.</param>
+public sealed class SavedAirframesFile(string folder, string planner, Action<string> log)
 {
-    public const string FileName = Tools.Planner + "-airframes.json";
+    /// <summary>What the file of every planner ends with, after its id.</summary>
+    public const string FileEnd = "-airframes.json";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private sealed record Stored(string Pilot, List<Plans.RawAirframe>? Airframes);
 
-    private string Path_ => Path.Combine(folder, FileName);
+    private string Path_ => Path.Combine(folder, planner + FileEnd);
     private readonly object _gate = new();
     private IReadOnlyList<Plans.RawAirframe> _listed = [];
 

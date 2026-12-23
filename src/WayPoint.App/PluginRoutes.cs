@@ -13,7 +13,14 @@ namespace WayPoint.App;
 /// <param name="ThisPcOnly">Kept to this PC whatever the plugin declares.</param>
 /// <param name="OpensWindow">It can open a window on the PC: the tablet's page asks first.</param>
 /// <param name="Always">The path as it was built in, for what must work also while the plugin is refused or has failed. Null: only while it is in use.</param>
-internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, Delegate Run, bool ThisPcOnly = false, bool OpensWindow = false, PluginRoute? Always = null);
+internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, Delegate Run, bool ThisPcOnly = false, bool OpensWindow = false, PluginRoute? Always = null)
+{
+    /// <summary>The field of the body that takes the value, for a path that saves a setting.</summary>
+    public string? Field { get; init; }
+
+    /// <summary>What else such a body holds.</summary>
+    public System.Collections.Immutable.ImmutableDictionary<string, string>? With { get; init; }
+}
 
 /// <summary>
 /// The plugins, how each stands and what is set, for the page to draw: no route adds, starts or runs a plugin. And the paths the
@@ -28,7 +35,7 @@ internal static class PluginRoutes
     /// <param name="Version">What the page showed when it was pressed, as the catalogue gave it.</param>
     private sealed record SettingBody(string? Key, JsonElement? Value, string? Version);
 
-    public static void Map(WebApplication app, PluginRegistry plugins, IPluginFacts? facts, OwnAircraft? own)
+    public static void Map(WebApplication app, PluginRegistry plugins, IPluginFacts? facts, OwnAircraft? own, WebServer.WebParts? parts = null, IReadOnlyList<CoreRoute>? routes = null)
     {
         IResult Now(HttpContext context)
         {
@@ -36,10 +43,26 @@ internal static class PluginRoutes
             return Results.Json(PluginCatalogue.Of(plugins, facts, route => MayUse(app, route, here), own?.Look()), Snapshot.Json);
         }
         app.MapGet("/api/plugins", Now);
-        // For what has no route from before: in this version the pilot's own aircraft profiles alone. The key is looked up at the plugin in the path only.
+        // For what has no route of its own: a plugin's settings, and the pilot's own aircraft profiles. The key is looked up at the plugin in the path only.
         WebServer.PcOnlyRoute(app.MapPost("/api/plugins/{id}/settings", async (string id, HttpContext context) =>
         {
             if (await WebServer.Body<SettingBody>(context.Request) is not { Key: { } key } body) return BadRequest();
+            if (parts?.Setup is { } setup && plugins.Find(id)?.Manifest is { } plugin && plugin.Settings.Find(s => s.Key == key) is { Saved: not null } setting)
+            {
+                if (PluginFacts.RouteOf(plugin, setting.SavedBy, routes ?? []) is not null) return Unknown();
+                if (setting.Kind == SettingKind.Secret)
+                {
+                    // Without a value it is taken away; what is no text is neither.
+                    if (setting.ShowsEnding || body.Value is not (null or { ValueKind: JsonValueKind.Null or JsonValueKind.String })) return Unknown();
+                    return await SetupAnswers.Applied(parts, setup, await setup.KeyAsync(plugin, setting, body.Value?.GetString(), body.Version));
+                }
+                object? given = body.Value switch
+                {
+                    { ValueKind: JsonValueKind.True } => true, { ValueKind: JsonValueKind.False } => false, { ValueKind: JsonValueKind.String } text => text.GetString(),
+                    { ValueKind: JsonValueKind.Number } number when number.TryGetInt32(out var whole) => whole, _ => null,
+                };
+                return await SetupAnswers.Applied(parts, setup, await setup.SaveAsync(plugin, setting, given, body.Version));
+            }
             if (own is null) return Unknown();
             if ((id, key) is (OwnFolder, OpenKey))
                 return own.OpenFolder() ? Now(context) : WebServer.Refused(503, "folder-not-opened", "Windows could not open the folder.");

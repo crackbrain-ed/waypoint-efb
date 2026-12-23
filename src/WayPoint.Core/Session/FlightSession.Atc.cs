@@ -70,7 +70,7 @@ public sealed partial class FlightSession
             : network.Places == PlacesTold.NotGiven ? null : network.Fresh(now) && _atc is { } atc ? atc : AtcAheadView.Unread(OnNetwork.Names.Network);
 
     private StoredFlight? FlownOnNetwork =>
-        _flight is { Status: FlightStatus.Open, Start: { } start } flight && Settings.MemberOn(Tools.NetworkOf(start.Scenario)) is not null ? flight : null;
+        _flight is { Status: FlightStatus.Open, Start: not null } flight && Member is not null ? flight : null;
 
     private static bool BeforeOffBlocks(StoredFlight flight) => flight.Stages.All(s => s.Stage is null or FlightStage.Prepare);
 

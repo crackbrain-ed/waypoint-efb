@@ -7,7 +7,7 @@ import { clock } from './startFields.ts';
 import { shortDate } from './viewModel.ts';
 
 /** Where a reading stands (WayPoint.Core/Events/NetworkEvents.cs). */
-export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck';
+export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck' | 'notInUse';
 export type AirlineEventKind = 'event' | 'focus' | 'tour';
 
 /** One of the airline's events (WayPoint.Core/Events/AirlineEvents.cs). */
@@ -23,7 +23,7 @@ export interface NetworkEvent {
 export interface EventsView {
   now: string;
   /** `at` is how the latest reading ended; a failed one keeps the events read before. `limit`: what wayPoint's own limit held back. */
-  airline: { at: EventsAt; readAt: string | null; events: AirlineEvent[]; limit?: string | null; limitSeconds?: number };
+  airline: { at: EventsAt; readAt: string | null; events: AirlineEvent[]; limit?: string | null; limitSeconds?: number; off?: string | null };
   networkAt: EventsAt; networkReadAt: string | null; network: NetworkEvent[];
   atc: Record<string, string[]> | null;
   places: Record<string, [number, number]>;
@@ -200,6 +200,8 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
   // The flights wait for it, and the events with them.
   chooseAirline: () => ({ words: 'vAMSYS asks which airline.', presses: ['window'] }),
   robotCheck: () => ({ words: 'vAMSYS asks whether you are a person.', presses: ['window'] }),
+  // The core's sentence of the plugin stands here.
+  notInUse: () => ({ words: "Your airline's plugin does not work.", presses: ['open'] }),
 };
 
 export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
@@ -227,13 +229,13 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   const at: EventsAt = view.airline.at === 'signedOut' && signedIn ? (readAt ? 'ready' : 'none') : view.airline.at;
   const none = current(view.airline.events, view.now).length > 0 ? null : eventsStates.ready(name);
   if (readAt && (flightOpen || ['reading', 'limited'].includes(at))) return none;
-  const state = eventsStates[at](name);
+  const state = at === 'notInUse' && view.airline.off ? { ...eventsStates[at](name), words: view.airline.off } : eventsStates[at](name);
   if (waits && !readAt) return { words: ['none', 'limited'].includes(at) ? waits : `${state.words} ${waits}`, presses: state.presses.filter((p) => p !== 'read' && p !== 'again') };
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
       words: `Couldn't read again: ${state.words.replace(/^You're/, "you're")} Showing what was read ${readTime(readAt, view.now)}.`,
-      presses: waits ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
+      presses: waits || at === 'notInUse' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
   }
   return at === 'ready' ? none : state;

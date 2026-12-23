@@ -98,7 +98,7 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
     {
         var (m, trouble) = (plugin.Manifest, plugin.Trouble);
         var program = m is { Kind: PluginKind.App } ? facts?.Program(m.Id) : null;
-        var settings = m is null || facts is null ? [] : m.Settings.Select(s => Shown(s, facts, mayUse)).OfType<CatalogueSetting>().ToList();
+        var settings = m is null || facts is null ? [] : m.Settings.Select(s => Shown(m, s, facts, mayUse)).OfType<CatalogueSetting>().ToList();
         return new(plugin.Id, plugin.Name, m is null ? null : GroupOf(m.Kind), m?.Icon, m?.Tint, m?.Benefit,
             trouble is null ? StateOf(program, settings) : PluginState.Failed, trouble)
         {
@@ -117,16 +117,16 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
     private const string Set = "set", NotSet = "not set";
 
     /// <summary>Null for one that is no saved value a plugin may have.</summary>
-    private static CatalogueSetting? Shown(PluginSetting s, IPluginFacts facts, Func<string, bool> mayUse)
+    private static CatalogueSetting? Shown(PluginManifest m, PluginSetting s, IPluginFacts facts, Func<string, bool> mayUse)
     {
-        var saved = s.Saved is { } name ? facts.Saved(name) : null;
+        var saved = s.Saved is not null ? facts.Saved(m, s) : null;
         if (s.Saved is not null && saved is null) return null;
         var save = s.Kind switch { SettingKind.Info => null, SettingKind.SignIn => facts.SignIn(s.Site!), _ => saved!.Save };
         var secret = s.Kind == SettingKind.Secret;
         return new(s.Key, s.Kind, s.Label, s.Help, secret ? (saved!.Value is null ? NotSet : Set) : saved?.Value, secret && s.ShowsEnding && saved!.Ending is { Length: 4 } ending ? ending : null,
             s.Min, s.Max, s.Choices.Count > 0 ? s.Choices : null, s.Site is { } site ? facts.Session(site) : null, s.Words, s.Link,
             Route(save), secret && saved!.Value is not null ? Route(saved.Remove) : null, s.Kind == SettingKind.Info ? null : save is not null && mayUse(save.Route));
-        CatalogueRoute? Route(SettingRoute? r) => r is null ? null : new(r.Route.Replace("{site}", s.Site), r.Field, r.With);
+        CatalogueRoute? Route(SettingRoute? r) => r is null ? null : new(r.Route.Replace("{site}", s.Site).Replace("{id}", m.Id), r.Field, r.With);
     }
 
     /// <summary>The kind decides it; a plugin has no say.</summary>

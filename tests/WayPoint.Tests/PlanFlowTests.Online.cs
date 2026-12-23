@@ -227,7 +227,7 @@ public sealed partial class PlanFlowTests
         again.Network(null, false, null, At(1720));
         Assert.Equal("Off VATSIM", again.Asks().Single(a => a.Id == "disconnect").Fact);
         // A network that can't be named gets no name of its own in the file.
-        var without = Parked(null);
+        var without = Parked(Registries.Start([], _ => { }));
         Assert.Equal(("seen", null), (without.StateOf(AskId.Disconnect)!, without.Asks().Single(a => a.Id == "disconnect").Fact));
         Assert.DoesNotContain(without.Rewrite(), e => e.Detail?.Contains("your network") == true);
     }

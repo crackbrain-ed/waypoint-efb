@@ -41,13 +41,13 @@ public sealed partial class VatsimPlugin : IPlugin
             new("id", SettingKind.Account, "VATSIM ID")
             {
                 Help = "wayPoint reads public data for this ID. It never asks for your VATSIM password.",
-                Saved = "vatsim", Shapes = [new(ShapeKind.Digits, 1, 10)],
+                Saved = "vatsim", SavedBy = "id", Shapes = [new(ShapeKind.Digits, 1, 10)],
             },
             new("signIn", SettingKind.SignIn, "VATSIM sign-in") { Site = "vatsim" },
             new("fileForMe", SettingKind.Info, "File the plan for me")
             {
                 Help = "wayPoint fills in your filing at myVATSIM and presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
-                Saved = "fileForMe", Link = "flows",
+                Saved = "fileForMe", SavedBy = "fileForMe", Use = SettingUse.File, Link = "flows",
             },
             new("client", SettingKind.Info, "Client") { Words = "vPilot", Link = "plugins/vpilot" },
         ],

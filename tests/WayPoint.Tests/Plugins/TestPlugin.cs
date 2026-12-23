@@ -64,9 +64,9 @@ internal class TestPlugin(PluginManifest manifest, Func<SimSample, Answer<double
 
     /// <summary>A registry of these plugins, with what it logged.</summary>
     public static (PluginRegistry Registry, ConcurrentQueue<string> Log) Started(IEnumerable<IPlugin> plugins, PluginLimits? limits = null, TimeProvider? clock = null,
-        Func<PluginManifest, Type, IHostService?>? services = null)
+        Func<PluginManifest, Type, IHostService?>? services = null, WayPoint.Core.Setup.ScenarioTable? scenarios = null)
     {
         var log = new ConcurrentQueue<string>();
-        return (PluginRegistry.Start(plugins.Select(p => (Func<IPlugin>)(() => p)), log.Enqueue, services, limits, clock), log);
+        return (Registries.Start(plugins.Select(p => (Func<IPlugin>)(() => p)), log.Enqueue, services, limits, clock, scenarios), log);
     }
 }

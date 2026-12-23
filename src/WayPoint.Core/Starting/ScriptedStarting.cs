@@ -48,13 +48,13 @@ public sealed class StartingScript
 }
 
 /// <summary>Joins the two scripts, so a tool runs if it came and has not been closed.</summary>
-public sealed class ScriptedToolWatch(StartingScript starting, ClosingScript closing) : IProgramWatch
+public sealed class ScriptedToolWatch(StartingScript starting, ClosingScript closing, Func<ProgramList> programs) : IProgramWatch
 {
     public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools) =>
         tools.Distinct().ToDictionary(t => t, t => (bool?)Runs(t));
 
-    // GSX and Any2GSX come and go with the sim.
-    private bool Runs(string tool) => tool is Tools.Gsx or Tools.Any2Gsx
+    // Some come and go with the sim.
+    private bool Runs(string tool) => programs().Find(tool)?.WithSim == true
         ? closing.Running(tool) && Runs(ProgramList.Sim)
         : closing.Running(tool) && starting.Came(tool);
 }

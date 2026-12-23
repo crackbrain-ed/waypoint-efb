@@ -47,16 +47,16 @@ public sealed class SignInTests
     {
         var windows = new ScriptedPages();
         PluginRegistry registry = null!;
-        var pages = new PluginPages(windows, () => registry) { PilotsHost = () => pilots };
+        var pages = new PluginPages(windows, () => registry) { PilotsHost = _ => pilots };
         var parts = Services.HostParts(new FixtureLoopback(Path.GetTempPath(), () => TimeSpan.Zero), PluginPc.Invented(Path.GetTempPath(), _ => null), PluginOutside.Nothing, pages);
-        registry = PluginRegistry.Start(plugins.Select(p => (Func<IPlugin>)(() => p)), _ => { }, parts, new() { SimLoop = TimeSpan.FromSeconds(30) });
+        registry = Registries.Start(plugins.Select(p => (Func<IPlugin>)(() => p)), _ => { }, parts, new() { SimLoop = TimeSpan.FromSeconds(30) });
         return (registry, pages, windows);
     }
 
     private static PluginPages BuiltInPages(string pilots = Pilots)
     {
         var registry = Support.BuiltIns();
-        return new(null, () => registry) { PilotsHost = () => pilots };
+        return new(null, () => registry) { PilotsHost = _ => pilots };
     }
 
     public static TheoryData<string> Keys => [SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim];
@@ -233,7 +233,7 @@ public sealed class SignInTests
         var asked = new Asked();
         PluginRegistry registry = null!;
         var pages = new PluginPages(asked, () => registry);
-        registry = PluginRegistry.Start([() => one], _ => { }, (plugin, _) => pages.For(plugin));
+        registry = Registries.Start([() => one], _ => { }, (plugin, _) => pages.For(plugin));
         Assert.True(one.Pages.Open("https://one.example/start", "look").Is(out var window));
         foreach (var no in new[] { "", "command)", "{}); alert(1); ({}", "function () { }", "{\"do\":\"look\"} x" })
             Assert.Equal("the command is not JSON", (await window.AskAsync(no, default)).CantTell);
@@ -433,7 +433,7 @@ public sealed class SignInTests
         var registry = Support.BuiltIns();
         var windows = new ScriptedPages();
         var clock = new ManualClock();
-        var sessions = new SiteSessions(windows, clock, new PluginPages(windows, () => registry) { PilotsHost = () => Pilots }.SignIn);
+        var sessions = new SiteSessions(windows, clock, new PluginPages(windows, () => registry) { PilotsHost = _ => Pilots }.SignIn);
         string Json() => JsonSerializer.Serialize(sessions.View(), WayPoint.Core.Session.Snapshot.Json);
         Assert.Equal("null", Json());
         windows.Says = address =>
@@ -512,7 +512,7 @@ public sealed class SignInLookTests : IDisposable
     public async Task Each_look_sees_on_every_made_up_page_what_the_core_s_script_sees()
     {
         var registry = Support.BuiltIns();
-        var own = new PluginPages(null, () => registry) { PilotsHost = () => "airline.example" };
+        var own = new PluginPages(null, () => registry) { PilotsHost = _ => "airline.example" };
         (string Script, string Folder, string Core, string Command)[] all =
         [
             (own.SignIn(SessionSite.SimBrief)!.Script, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look([])),

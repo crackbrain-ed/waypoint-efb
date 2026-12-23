@@ -152,6 +152,29 @@ public sealed class AirlineRestartTests : IDisposable
         Assert.Equal(before, Asked());
     }
 
+    /// <summary>A flight of one of the five ids is saved with nothing of its plugins, also once its airports came from the plan: what the id means says it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Airports_that_come_from_the_plan_leave_no_plugins_in_the_file(bool booked)
+    {
+        Connect(0);
+        // Booked at the airline: Start has no airports, and the booking's plan names them.
+        Assert.Equal(CommandResult.Ok, _session.Start(booked ? Plans.Start(Tools.VamsysOffline, from: "", to: "") : Plans.Start(Tools.VamsysOffline, from: "XEXA", to: "XEXD"), At(10)));
+        var id = Flight().Id;
+        Assert.Null(_store.Load(id)!.Start!.Plugins);
+        var raw = Plans.Text("matching.json", "vamsys-900001");
+        Read(id, new(SimBriefPlugged.Plan(raw), raw), 40);
+        if (!booked) Assert.Equal(CommandResult.Ok, _session.UsePlanAirports(id, new(Flight().Plan!.RequestId, "XEXA", "XEXD"), At(41)));
+        _session.Shutdown(At(48));
+        var kept = _store.Load(id)!;
+        Assert.Equal(("XEXA", "XEXB"), (kept.Start!.From, kept.Start.To));
+        Assert.Null(kept.Start.Plugins);
+        Assert.Null(kept.State.Plugins);
+        // And it is still an airline's flight.
+        Assert.True(Registries.Ways.Of(kept.Start).Booked);
+    }
+
     [Fact]
     public void An_old_file_without_the_last_arrival_names_only_this_flight()
     {

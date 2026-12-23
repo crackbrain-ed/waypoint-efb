@@ -14,6 +14,8 @@ public sealed partial class FlightSession
     private readonly IReportKeeper? _reports;
     /// <summary>The flight finished without its report seen as sent, until the next Start or "It's sent".</summary>
     private (string FlightId, string Callsign)? _unsentReport;
+    /// <summary>The tracker of that flight.</summary>
+    private string? _unsentTo;
     /// <summary>The finished flight taken up from the file: for its report and for nothing else.</summary>
     private ReportKept? _takenForReport;
     private ReportKept? _reportWritten;
@@ -69,7 +71,7 @@ public sealed partial class FlightSession
     /// <summary>The flight is put away: its open report becomes Fly's reminder.</summary>
     private void LeaveReport()
     {
-        if (OpenReport() is { } open) _unsentReport = open;
+        if (OpenReport() is { } open) (_unsentReport, _unsentTo) = (open, On.Tracker);
     }
 
     /// <summary>The small file says what is still to be remembered. One that can't be written is tried again on the tick.</summary>
@@ -78,7 +80,7 @@ public sealed partial class FlightSession
         if (_reports is null or { Away: true } || _reportUnread) return;
         var kept = OpenReport() is { } open ? new ReportKept(open.FlightId, open.Callsign, false)
             : _unsentReport is { } left ? new ReportKept(left.FlightId, left.Callsign, true) : null;
-        if (kept != _reportWritten && _reports.Save(kept)) _reportWritten = kept;
+        if (kept != _reportWritten && _reports.Save(kept, kept is { Left: false } ? On.Tracker : _unsentTo)) _reportWritten = kept;
     }
 
     /// <summary>
@@ -90,7 +92,7 @@ public sealed partial class FlightSession
         _reportUnread = _recorder.Store is ReopeningStore { IsOpen: false };
         if (_reports is null || _reportUnread) return;
         if (_reports.Load() is not { } kept) return;
-        _reportWritten = kept;
+        (_reportWritten, _unsentTo) = (kept, _reports.Tracker);
         // Held after all, as its end never reached the flight file: its own ask speaks of the report.
         if (kept.FlightId == _flight?.Id) return;
         if (_reports.Away)

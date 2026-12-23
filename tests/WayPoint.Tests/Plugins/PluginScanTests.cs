@@ -305,12 +305,12 @@ public sealed class PluginScanTests
     public void Every_built_in_plugin_is_in_order_and_none_claims_what_another_holds()
     {
         static IEnumerable<string> LeftOut(PluginRegistry registry) => registry.All.Where(p => p.Failed is not null).Select(p => $"{p.Id}: {p.Failed}");
-        var registry = PluginRegistry.Start(BuiltIn.All, _ => { });
+        var registry = Registries.Start(BuiltIn.All, _ => { });
         Assert.Equal(BuiltIn.All.Count, registry.All.Count);
         Assert.Empty(LeftOut(registry));
         Assert.All(registry.All, p => Assert.Equal(Core.Plugins.Contracts.PluginManifest.CurrentContract, p.Manifest!.Contract));
 
         var one = TestPlugin.Manifested("one") with { Claims = [new(Core.Plugins.Contracts.ClaimKind.Host, "one.example")] };
-        Assert.Equal(["two: it claims what another one holds"], LeftOut(PluginRegistry.Start([() => new TestPlugin(one), () => new TestPlugin(one with { Id = "two" })], _ => { })));
+        Assert.Equal(["two: it claims what another one holds"], LeftOut(Registries.Start([() => new TestPlugin(one), () => new TestPlugin(one with { Id = "two" })], _ => { })));
     }
 }

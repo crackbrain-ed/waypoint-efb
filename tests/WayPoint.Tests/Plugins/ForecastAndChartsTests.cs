@@ -12,7 +12,7 @@ public sealed class ForecastAndChartsTests
 {
     private static readonly PlanSummary Plan = WayPoint.Tests.Plans.Read("matching.json").Plan;
 
-    private static IPlugin Linking(Func<object?> link, params string[] hosts) => Whatever.Make(Manifested("pages", PluginKind.Network) with { LinkHosts = [.. hosts] }, _ => link());
+    private static IPlugin Linking(Func<object?> link, params string[] hosts) => Whatever.Make(Manifested("charts", PluginKind.Network) with { LinkHosts = [.. hosts] }, _ => link());
 
     private static string? Of(IPlugin plugin, out bool settled) => ChartsLink.Of(Plan, Started([plugin]).Registry.Filler<ICharts>(), out settled);
 
@@ -36,7 +36,7 @@ public sealed class ForecastAndChartsTests
         PlanView View(PluginRegistry? registry)
         {
             const string id = "0123456789abcdef0123";
-            var flow = new PlanFlow(id, new(WayPoint.Core.Setup.Tools.SimBriefOffline, "XEXA", "XEXB", Support.At(0)), [], plugins: registry);
+            var flow = new PlanFlow(id, new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.At(0)), [], plugins: registry);
             flow.Read(WayPoint.Tests.Plans.Read("matching.json", SimBriefAddress.StaticId(id)), Support.At(40));
             for (var i = 0; i < 5; i++) _ = flow.Plan;
             return flow.Plan!;

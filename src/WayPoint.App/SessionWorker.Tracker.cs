@@ -78,6 +78,11 @@ public sealed partial class SessionWorker
         catch (Exception e) { _log?.Invoke($"Handling the tracker failed: {e.GetType().Name}"); }
     }
 
+    /// <summary>The tracker the answers to the flight's asks name.</summary>
+    public string? TrackedBy => _session.TrackedBy;
+
+    internal (string Planner, string Network) RoleNames => _session.RoleNames;
+
     private async Task ReadTrackerAsync(FlightTracking tracking, string watch)
     {
         await _trackerLog.WaitAsync(_stop.Token);
@@ -103,7 +108,7 @@ public sealed partial class SessionWorker
         var leaving = await Command((_, _) => _busy.Contains(id));
 
         // The log of another tracker says nothing of this flight.
-        if (plans.Tracking is { } tracking && tracking.Program == id) await ReadTrackerAsync(tracking, watch);
+        if (plans.Tracking.FirstOrDefault(t => t.Program == id) is { } tracking) await ReadTrackerAsync(tracking, watch);
         var logAtLook = await Command((s, _) => s.TrackerLogNow());
         var running = leaving ? false
             : (await Task.Run(() => plans.Watch.Running([id]), _stop.Token)).GetValueOrDefault(id);
@@ -130,7 +135,7 @@ public sealed partial class SessionWorker
         // Every press has a countdown, so every press needs a screen that could have stopped it. A switch or a tick that went off
         // counts from its save on: the channel takes the press back only when it comes to it.
         bool May() => !_stop.IsCancellationRequested && !token.IsCancellationRequested && ScreenSeen()
-            && SwitchedOn(plans, PluginActions.Of(made.Step).Action) && _trackerTaken == taken && made.GoesOut();
+            && SwitchedOn(plans, id, PluginActions.Of(made.Step).Action) && _trackerTaken == taken && made.GoesOut();
         PressAnswer answer;
         try
         {
@@ -155,8 +160,8 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>The pilot's switches as they are saved now. The report has one of its own beside the first.</summary>
-    private static bool SwitchedOn(WorkerPlans plans, string action) =>
-        plans.Setup.Settings is { HandlesTracker: true } saved && (action != Capability.TrackerSubmit || saved.SubmitReport);
+    private static bool SwitchedOn(WorkerPlans plans, string? tracker, string action) =>
+        plans.Setup.Of(tracker) is var saved && saved.On(SettingUse.Handle) && (action != Capability.TrackerSubmit || saved.On(SettingUse.Submit));
 
     /// <summary>One line when the reason changes; the words are fixed and hold nothing of the window.</summary>
     private void LogWhy(FlightSession session)
@@ -244,14 +249,14 @@ internal static class TrackerRoutes
     {
         var trackers = (parts.Plugins?.Filling<IFlightTracker>() ?? []).Select(t => t.Plugin).ToList();
         foreach (var tracker in trackers)
-            foreach (var route in Of(parts, tracker.Id, tracker.Called)) yield return route;
+            foreach (var route in Of(parts, tracker.Manifest!, tracker.Id, tracker.Called)) yield return route;
         // The reminder is wayPoint's own and outlives its tracker: the pilot's word that it was sent is taken without it too.
         foreach (var id in trackers.Select(t => t.Id).DefaultIfEmpty(""))
             yield return new(id, "reportSent", RouteMethod.Post, async (string id) => CommandAnswers.Told(await parts.Worker.ReportSentAsync(id), null),
                 Always: new("reportSent", RouteMethod.Post, "/api/flights/{id}/report/sent"));
     }
 
-    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, string plugin, string called)
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, PluginManifest declared, string plugin, string called)
     {
         var worker = parts.Worker;
         IResult Answer((CommandResult Result, Snapshot Snapshot) done) => Told(done, called);
@@ -261,7 +266,7 @@ internal static class TrackerRoutes
         yield return new(plugin, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenTrackerAsync(id)), OpensWindow: true);
         yield return new(plugin, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
         if (parts.Setup is not { } setup) yield break;
-        yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerAsync));
-        yield return new(plugin, "submit", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerSubmitAsync));
+        yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Handle, on, shown))) { Field = "on" };
+        yield return new(plugin, "submit", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Submit, on, shown))) { Field = "on" };
     }
 }

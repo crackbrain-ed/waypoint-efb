@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Network;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Outside;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -59,7 +60,10 @@ public sealed class HistoryService(
     private Held? _preview;
     private (MemberId Id, string Sentence)? _problem;
 
-    private MemberId? Saved => setup.Settings.MemberOn(network.Id);
+    /// <summary>The network whose history it is.</summary>
+    public string Network => network.Id;
+    private Core.Plugins.Contracts.PluginManifest? Declared => setup.Programs.Declared(network.Id);
+    private MemberId? Saved => setup.Of(network.Id).Member;
 
     public async Task<(HistoryResult, HistoryStateView)> ViewAsync()
     {
@@ -259,12 +263,15 @@ public sealed class HistoryService(
     /// of them.
     /// </summary>
     /// <param name="typed">Null for Skip.</param>
+    /// <param name="declared">What the network declares, as the page had it.</param>
     /// <param name="history">keep, remove, or null while the pilot has not been asked.</param>
-    public async Task<(HistoryResult, SetupResult)> ChangeIdAsync(string? typed, string? shown, string? history)
+    public async Task<(HistoryResult, SetupResult)> ChangeIdAsync(string? typed, string? shown, string? history, PluginManifest? declared = null)
     {
+        declared ??= Declared;
         if (history is not (null or "keep" or "remove")) return (HistoryResult.BadChoice, default);
         var next = MemberId.Parse(typed);
-        if (typed is not null && next is null) return (HistoryResult.Ok, SetupResult.BadVatsimId);
+        // Refused before the pilot is asked anything.
+        if (typed is not null && (next is null || (declared is not null && !SettingCheck.IsMember(declared, next)))) return (HistoryResult.Ok, SetupResult.BadMemberId);
         await _writing.WaitAsync();
         try
         {
@@ -275,7 +282,7 @@ public sealed class HistoryService(
                 // A file that can't be read keeps its rows, so nothing is lost by saving without asking.
                 if (read == CommandResult.Ok && stored.Count > 0) return (HistoryResult.Question, default);
             }
-            var saved = typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown);
+            var saved = typed is null ? await setup.SkipAsync(declared, shown) : await setup.AccountAsync(declared, typed, shown, SetupResult.BadMemberId);
             if (saved != SetupResult.Ok) return (HistoryResult.Ok, saved);
             await Forget(of: id => id != next);
             return history == "remove" && !await Remove() ? (HistoryResult.NotRemoved, saved) : (HistoryResult.Ok, saved);
@@ -329,40 +336,44 @@ internal static class HistoryRoutes
 /// <summary>Behind the paths the network's plugin declares.</summary>
 internal static class NetworkRoutes
 {
-    private const string Id = "vatsim";
-
     private sealed record IdBody(string? Value, string? Version, string? History);
     private sealed record SkipBody(string? Version, string? History);
 
     public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
     {
+        foreach (var network in parts.Plugins?.Filling<Core.Plugins.Contracts.IFlyingNetwork>() ?? [])
+            foreach (var route in Of(parts, network.Plugin.Manifest!)) yield return route;
+    }
+
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, Core.Plugins.Contracts.PluginManifest network)
+    {
         if (parts.Setup is not { } setup) yield break;
-        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result);
+        var id = network.Id;
+        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result, network);
         // The imported history belongs to an ID: its service asks what becomes of it before the ID changes.
-        async Task<IResult> VatsimId(string? typed, string? shown, string? choice)
+        async Task<IResult> Member(string? typed, string? shown, string? choice)
         {
-            if (parts.History is not { } history)
-                return await SetupAnswers.Applied(parts, setup, typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown));
-            var (result, saved) = await history.ChangeIdAsync(typed, shown, choice);
+            if (parts.History is not { } history || history.Network != id)
+                return await SetupAnswers.Applied(parts, setup, typed is null ? await setup.SkipAsync(network, shown) : await setup.AccountAsync(network, typed, shown, SetupResult.BadMemberId), network);
+            var (result, saved) = await history.ChangeIdAsync(typed, shown, choice, network);
             // Also when the history could not be removed: the ID is saved by then.
             if (saved == SetupResult.Ok) await parts.Worker.SettingAppliedAsync();
             return result == HistoryResult.Ok ? Told(saved) : HistoryRoutes.Refusal(result);
         }
-        yield return new(Id, "id", RouteMethod.Post, async (HttpRequest request) =>
-            await Body<IdBody>(request) is { Value: { } value } body
-                ? await VatsimId(SetupAnswers.Checked(parts.Plugins, SavedSettings.Vatsim, value), body.Version, body.History) : Told(SetupResult.BadVatsimId));
-        yield return new(Id, "skip", RouteMethod.Post, async (HttpRequest request) =>
+        yield return new(id, "id", RouteMethod.Post, async (HttpRequest request) =>
+            await Body<IdBody>(request) is { Value: { } value } body ? await Member(value, body.Version, body.History) : Told(SetupResult.BadMemberId)) { Field = "value" };
+        yield return new(id, "skip", RouteMethod.Post, async (HttpRequest request) =>
         {
             var body = await Body<SkipBody>(request);
-            return await VatsimId(null, body?.Version, body?.History);
+            return await Member(null, body?.Version, body?.History);
         });
         // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
         // a settings file read late fires that too. Turned off, it is answered once what it takes back has ended.
-        yield return new(Id, "fileForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, async (on, shown) =>
+        yield return new(id, "fileForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, async (on, shown) =>
         {
-            var result = await setup.FileForMeAsync(on, shown);
-            if (result == SetupResult.Ok && on) parts.Worker.CheckSessions(SignInSites.Network);
+            var result = await setup.SwitchAsync(network, Core.Plugins.Contracts.SettingUse.File, on, shown);
+            if (result == SetupResult.Ok && on) parts.Worker.CheckSessions(id);
             return result;
-        }));
+        })) { Field = "on" };
     }
 }

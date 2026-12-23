@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using System.Threading.Channels;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Closing;
@@ -15,15 +16,15 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
 {
     /// <summary>The flying network with this id; null for one that is not in use. Without it no network is read.</summary>
     public Func<string, INetworkSource?>? Networks { get; init; }
-    /// <summary>The program that gives the sim its weather; without one there is none to read.</summary>
-    public Core.Plugins.Filled<Core.Plugins.Contracts.ISimWeather>? Sky { get; init; }
-    /// <summary>The forecast and the warnings of the real world; without it there are none.</summary>
-    public Core.Plugins.Filled<Core.Plugins.Contracts.IForecast>? RealWeather { get; init; }
+    /// <summary>The program with this id that gives the sim its weather; without one there is none to read.</summary>
+    public Func<string?, Core.Plugins.Filled<Core.Plugins.Contracts.ISimWeather>?>? Sky { get; init; }
+    /// <summary>The forecast and the warnings of the real world, of this plugin; without it there are none.</summary>
+    public Func<string?, Core.Plugins.Filled<Core.Plugins.Contracts.IForecast>?>? RealWeather { get; init; }
     public INetworkConnector? Connector { get; init; }
     public Action<DateTimeOffset>? NetworkStarted { get; init; }
     public IInstalledAircraft? Installed { get; init; }
-    /// <summary>Follows the flight in the log of the airline's tracker. Without it nothing is known of that.</summary>
-    public WayPoint.Core.Tracking.FlightTracking? Tracking { get; init; }
+    /// <summary>Each follows its flights in the log of its own tracker. Without the flight's nothing is known of that.</summary>
+    public IReadOnlyList<WayPoint.Core.Tracking.FlightTracking> Tracking { get; init; } = [];
     public IPlanHandOver? HandOver { get; init; }
     public WayPoint.Core.Booking.IBookingHandOver? Booking { get; init; }
     /// <summary>Filing in wayPoint's own window. Without it the ask opens the browser, as before.</summary>
@@ -75,7 +76,7 @@ public sealed record ProfileChoice(string Id, string Name);
 /// <param name="Remembered">What was sent last for this aircraft, "default" among it; null when nothing was, or it is no longer offered.</param>
 /// <param name="ReadAt">When SimBrief gave its list.</param>
 /// <param name="Limit">With cantRead: why wayPoint may not ask now, and from when it may.</param>
-/// <param name="LimitSeconds">How long that still is.</param>
+/// <param name="LimitSeconds">How long that still is; null where no time can be told, as of a plugin that is not in use.</param>
 public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Listed, IReadOnlyList<ProfileChoice> Saved, string? Remembered,
     DateTimeOffset? ReadAt, string? Limit, int? LimitSeconds);
 
@@ -146,17 +147,17 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (plans?.Apps is not null) _appStarts.WayPointStarted();
         if (plans is not null)
         {
-            plans.Opener.Airline = () => plans.Setup.Settings.Airline;
+            plans.Opener.Airline = () => plans.Setup.Of(session.AirlineId).Site;
             session.ToolsFound(plans.Setup.Found);
             session.Remember(plans.Aircraft?.Load() ?? AircraftMemory.Empty);
             if (plans.Connector is not null) session.Connector = plans.Connector;
             if (plans.Client is { } client)
             {
                 plans.Setup.PluginSpeaks = () => client.Link.Speaks;
-                client.Link.Allowed = _ => plans.Setup.Settings.ConnectForMe;
+                client.Link.Allowed = _ => plans.Setup.Of(client.Of ?? plans.Setup.Pilots.Client).On(SettingUse.Connect);
                 WireMessages(client);
             }
-            if (plans.Handling is { } handling) handling.Window.Allowed = action => SwitchedOn(plans, action);
+            if (plans.Handling is { } handling) handling.Window.Allowed = action => SwitchedOn(plans, session.TrackerId, action);
             if (plans.HandOver is not null) session.HandOver = plans.HandOver;
             plans.Setup.Changed = () => _work.Writer.TryWrite((s, now) =>
             {
@@ -254,7 +255,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_closingFrom);
         // Lines of the tracker that nobody understood may say that another report is open.
-        bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking?.Behind != true;
+        bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking.Any(t => t.Behind) != true;
         var (needs, look, apps, proven) = await Command((s, _) =>
         {
             var apps = AppsToClose();
@@ -277,7 +278,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         {
             // The proof went while they were asked: what was said with it counts for nothing.
             if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
-            if (_plans?.Tracking is { Missed: true, Program: var tracked } && guards.TryGetValue(tracked, out var told)) guards[tracked] = ClosingRules.WithLinesMissed(told);
+            foreach (var tracked in _plans?.Tracking.Where(t => t.Missed).Select(t => t.Program) ?? [])
+                if (guards.TryGetValue(tracked, out var told)) guards[tracked] = ClosingRules.WithLinesMissed(told);
             var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ProgramList.Sim),
                 s.OffBlocksUnfinished(), running, guards)
             {
@@ -408,7 +410,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<string, bool?>();
                 await Command((s, now) => { s.ToolsSeen(running, at, now); return true; });
                 // Before the early return for the loading program: an airline flight follows its tracker whatever else is read.
-                if (plans.Tracking is { } tracking && await Command((s, _) => s.TrackerId == tracking.Program ? s.TrackerWatch() : null) is { } watch)
+                if (await Command((s, _) => (Of: s.TrackerId, Watch: s.TrackerWatch())) is ({ } tracker, { } watch) && plans.Tracking.FirstOrDefault(t => t.Program == tracker) is { } tracking)
                     await ReadTrackerAsync(tracking, watch);
             }
             var (ask, generation) = await Command((s, _) => (due || s.LoaderUnread ? s.LoaderToAsk() : null, s.Generation));
@@ -446,10 +448,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// <summary>One read, when the plan has come in or the descent has begun. The read is made off the channel.</summary>
     public async Task PollRealWeatherAsync()
     {
-        if (_plans?.RealWeather is not { } source) return;
+        if (_plans?.RealWeather is not { } sources) return;
         try
         {
-            if (await Command((s, now) => (Ticket: s.RealWeatherRequest(now), Now: now)) is not ({ } ticket, var asked)) return;
+            if (await Command((s, now) => (Source: sources(s.ForecastId), Now: now)) is not ({ } source, _)) return;
+            if (await Command((s, now) => (Ticket: s.ForecastId == source.Plugin.Id ? s.RealWeatherRequest(now) : null, Now: now)) is not ({ } ticket, var asked)) return;
             var said = await source.AskAsync((p, ct) => p.ReadAsync([.. ticket.Airports], asked, ct), _stop.Token, outsideCalls: Core.Plugins.Contracts.IForecast.MostCalls);
             await Command((s, now) => { s.ApplyRealWeather(ticket, WayPoint.Core.Weather.RealWeatherRead.Of(said, ticket.Airports, asked, now), now); return true; });
         }
@@ -475,10 +478,10 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// <summary>One look at what the weather program wrote, while it runs and a flight needs it. The read is made off the channel.</summary>
     public async Task PollSkyAsync()
     {
-        if (_plans?.Sky is not { } program) return;
+        if (_plans?.Sky is not { } programs) return;
         try
         {
-            if (await Command((s, _) => s.SkyAirports()) is not { Count: > 0 } airports) return;
+            if (await Command((s, _) => (Program: programs(s.WeatherId), Airports: s.SkyAirports())) is not ({ } program, { Count: > 0 } airports)) return;
             var said = await program.AskAsync((p, ct) => p.ReadAsync([.. airports], ct), _stop.Token);
             // It may just not have written it yet.
             if (said.CantTell is { } why and not (nameof(FileNotFoundException) or nameof(DirectoryNotFoundException)) && why != _skyUnread)
@@ -695,7 +698,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         {
             try
             {
-                var read = await plans.Reader.ReadAsync(ticket.Reason, ticket.Identity, ticket.Owner, cancel, ticket.StaticId);
+                var read = await plans.Reader.ReadAsync(ticket.Reason, ticket.Identity, ticket.Owner, cancel, ticket.StaticId, ticket.Planner);
                 _work.Writer.TryWrite((s, at) =>
                 {
                     s.PlanArrived(ticket, read, at);
@@ -726,7 +729,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             if (result == CommandResult.Ok) StopReading();
             if (result == CommandResult.Ok) FlightAfterJumpseat(s);
             // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
-            if (result == CommandResult.Ok && Tools.Airline(request.Scenario!) && s.FlightId is { } id
+            if (result == CommandResult.Ok && s.OfAirline && s.FlightId is { } id
                 && s.OpenPlanPage(id) is { Address: { } address })
             {
                 if (!Book(s, id, address, now)) _plans?.Opener.Open(address);
@@ -761,7 +764,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         if (_plans?.Profiles is not { } shelf) return (null, CommandResult.SetupNeeded, null);
         if (await AtWorkAsync() is var busy and not CommandResult.Ok) return (null, busy, null);
-        if (_plans.Outside?.Until(_plans.Reader.Site, pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
+        if (_plans.Outside?.Until(_plans.Reader.SiteOf(null), pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
         var kept = await shelf.ReadAsync(_stop.Token, again: true);
         return kept.Answered ? (await ProfilesAsync(kept, type, registration), CommandResult.Ok, null) : (null, CommandResult.ReadRefused, kept.Held);
     }
@@ -776,7 +779,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var chosen = s.ProfileFor(registration, type);
             return new ProfilesView(kept.ReadAt is null ? "cantRead" : "ready", listed, saved,
                 chosen == AircraftMemory.DefaultProfile || listed.Concat(saved).Any(p => p.Id == chosen) ? chosen : null, kept.ReadAt,
-                kept.ReadAt is null ? kept.Held?.Words : null, kept.ReadAt is null && kept.Held is { } held ? (int)Math.Ceiling(held.In.TotalSeconds) : null);
+                kept.ReadAt is null ? kept.Held?.Words : null, kept.ReadAt is null && kept.Held is { Why: not OutsideWhy.NotDeclared } held ? (int)Math.Ceiling(held.In.TotalSeconds) : null);
         });
     }
 
@@ -906,11 +909,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.HandOver?.Stop();
         _plans?.Booking?.Stop();
         _plans?.Filing?.Stop();
-        _plans?.Sessions?.Stop(SignInSites.Network);
         _plans?.Lists?.Stop();
         _plans?.Jumpseat?.Stop();
-        _plans?.Sessions?.Stop(SignInSites.Plan);
-        _plans?.Sessions?.Stop(SignInSites.Airline);
+        foreach (var (_, site) in SignIns) _plans?.Sessions?.Stop(site);
         await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _clientLoop, _appsLoop);
         // The pipe closes and nothing is sent: the client stays as it is.
         _plans?.Client?.Link.Listen(false);

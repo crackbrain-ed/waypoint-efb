@@ -62,8 +62,8 @@ public sealed class AirlinePagesTests
 
     private static AirlineSource Source(IPlugin plugin)
     {
-        var registry = PluginRegistry.Start([() => plugin], _ => { });
-        return new PluginPages(null, () => registry) { PilotsHost = () => Saved }.Airline(Start)!;
+        var registry = Registries.Start([() => plugin], _ => { }, scenarios: Registries.With(airline: plugin.Manifest.Id));
+        return new PluginPages(null, () => registry) { PilotsHost = _ => Saved }.Airline(Start)!;
     }
 
     private static Task<AirlineLook?> Held(AirlineLook look) => Source(new Reads(_ => Answer.Of(look))).ReadAsync(new(1, Start, "{}"));
@@ -82,7 +82,7 @@ public sealed class AirlinePagesTests
     public void Only_the_saved_address_has_an_airline(string address)
     {
         Assert.NotNull(VamsysPages.At(Site));
-        Assert.Null(new PluginPages(null, () => VamsysPages.Plugins) { PilotsHost = () => Saved }.Airline(new(address)));
+        Assert.Null(new PluginPages(null, () => VamsysPages.Plugins) { PilotsHost = _ => Saved }.Airline(new(address)));
     }
 
     [Theory]
@@ -107,7 +107,7 @@ public sealed class AirlinePagesTests
     public void A_changed_address_ends_the_old_one_and_the_rules_keep_a_redirect_out()
     {
         var saved = Saved;
-        var pages = new PluginPages(null, () => VamsysPages.Plugins) { PilotsHost = () => saved };
+        var pages = new PluginPages(null, () => VamsysPages.Plugins) { PilotsHost = _ => saved };
         var place = pages.Airline(Site.Start)!.Place!;
         foreach (var address in new[] { place.Flights, place.Events, place.Choice!, place.Booking! })
             Assert.Equal((Saved, PageVerdict.Load), (address.Host, place.Rules.Page(address, clicked: false)));
@@ -308,8 +308,8 @@ public sealed class AirlinePagesTests
 
         public Run(IPlugin plugin)
         {
-            Registry = PluginRegistry.Start([() => plugin], Log.Enqueue);
-            var pages = new PluginPages(null, () => Registry) { PilotsHost = () => Saved };
+            Registry = Registries.Start([() => plugin], Log.Enqueue, scenarios: Registries.With(airline: plugin.Manifest.Id));
+            var pages = new PluginPages(null, () => Registry) { PilotsHost = _ => Saved };
             Lists = new(Pages, Clock, at => pages.Airline(at.Start), Log.Enqueue, session: Sessions.Enqueue);
         }
 
@@ -404,8 +404,8 @@ public sealed class AirlinePagesTests
             new Reads(_ => Answer.Of(Look())) { Manifest = Declared with { Version = "none" } },
         })
         {
-            var registry = PluginRegistry.Start(plugin is null ? [] : [() => plugin], _ => { });
-            var own = new PluginPages(null, () => registry) { PilotsHost = () => Saved };
+            var registry = Registries.Start(plugin is null ? [] : [() => plugin], _ => { }, scenarios: Registries.With(airline: "reads"));
+            var own = new PluginPages(null, () => registry) { PilotsHost = _ => Saved };
             var pages = new AirlineListStepsTests.Pages();
             var lists = new AirlineListWindow(pages, new ManualClock(), at => own.Airline(at.Start));
             lists.Read(Site, again: true);

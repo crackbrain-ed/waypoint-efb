@@ -45,4 +45,10 @@ public sealed record AirlineEventsView(EventsAt At, DateTimeOffset? ReadAt, IRea
     /// <summary>How long that still is.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? LimitSeconds { get; init; }
+    /// <summary>With <see cref="EventsAt.NotInUse"/>: the airline's plugin does not work, and why.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Off { get; init; }
+
+    /// <summary>What was read stays, with its time.</summary>
+    public AirlineEventsView With(string? off) => off is null ? this : this with { At = EventsAt.NotInUse, Limit = null, LimitSeconds = null, Off = off };
 }

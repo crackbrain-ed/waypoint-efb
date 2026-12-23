@@ -111,24 +111,26 @@ internal static class Program
             var worker = new SessionWorker(session, source, hub, log.Write,
                 new WorkerPlans(reader, services.Loopback, services.Watch, services.Opener, setup)
                 {
-                    Networks = services.Networks, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>(), Connector = services.Connector, NetworkStarted = services.NetworkStarted,
+                    Networks = services.Networks, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>, RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Tracking = services.Tracking, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
-                    Client = new(services.Client, TimeProvider.System) { Folder = services.PluginFolder, Name = services.Plugins.Pairs.FirstOrDefault()?.Client.Plugin.Name ?? "the client" },
+                    Client = new(services.Client, TimeProvider.System) { Of = services.Plugins.Pairs.FirstOrDefault(p => p.Client.Plugin.Manifest?.Pipe is not null)?.Client.Plugin.Id, Folder = services.PluginFolder, Name = services.Plugins.Pairs.FirstOrDefault()?.Client.Plugin.Name ?? "the client" },
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.Plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.TrackerWindow, TimeProvider.System),
                     Apps = apps, Front = services.Front,
                 });
             // The network the pilot's saved id is on.
-            var network = WayPoint.Core.NetworkClient.FlightNetwork.Flown(services.Plugins, WayPoint.Core.Setup.Tools.SimBriefVatsim);
+            var network = WayPoint.Core.NetworkClient.FlightNetwork.Flown(services.Plugins, services.Plugins.Scenarios.Pilots.Network ?? "");
             var history = new HistoryService(services.History, network, worker, setup, TimeProvider.System, log.Write);
             var events = services.NetworkEvents is { } eventsSource
-                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, "vatsim-events.json"), log.Write, network.Name),
-                    services.Networks(network.Id), services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside, network.Name)
+                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, network.Id + "-events.json"), log.Write, network.Name),
+                    services.Networks(network.Id), services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside, network.Name, services.Plugins.EventsSiteOf(network.Id))
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);
-            var realKey = new SecretSlots(options.DataFolder, SavedSettings.SecretFiles, new DpapiProtector(), log.Write).For(WayPoint.Plugins.BuiltIn.KeyedFlights)!;
+            var keys = new SecretSlots(options.DataFolder, new DpapiProtector(), log.Write);
+            var realKey = keys.For(WayPoint.Plugins.BuiltIn.KeyedFlights)!;
+            setup.Keys = keys.For;
             var realCalls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, realKey, realStore,
                 () => setup.Loaded ? setup.CreditCeiling : null, TimeProvider.System, log.Write);
             var realWorld = new RealWorldService(realCalls, new TwinFinder(realCalls, realStore, TimeProvider.System), realStore, worker, setup,

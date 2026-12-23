@@ -105,6 +105,8 @@ public static class WebServer
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(listen);
         builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(2));
+        // For the names a refusal says. A listener that is only tried has none.
+        if (parts.Worker is { } worker) builder.Services.AddSingleton(worker);
         var app = builder.Build();
         Configure(app, where, parts);
         return app;
@@ -283,7 +285,7 @@ public static class WebServer
                 ? Answer(await worker.StartFlightAsync(typed))
                 : Refusal(CommandResult.BadCode)).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/done", async (string id, HttpRequest request) =>
-            Told(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true), parts.Plugins?.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()?.Plugin.Called));
+            Told(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true), parts.Plugins?.Find(worker.TrackedBy ?? "")?.Called));
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
@@ -310,7 +312,7 @@ public static class WebServer
         // The body says only whether it was pressed: the airline is the one in the settings.
         app.MapPost("/api/airline/events/read", async (ReadListsBody? body) => await worker.ReadEventsAsync(body?.Again == true) switch
         {
-            (ListsResult.Ok, _) => Results.Json(worker.EventsView, Snapshot.Json, statusCode: 202),
+            (ListsResult.Ok or ListsResult.NotInUse, _) => Results.Json(worker.EventsView, Snapshot.Json, statusCode: 202),
             var (refused, held) => ReadAnswer(refused, held, worker),
         });
         app.MapGet("/api/airline/lists", () => worker.ListsView is { } view ? Results.Json(view, Snapshot.Json) : Results.NoContent());
@@ -389,15 +391,16 @@ public static class WebServer
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
-        if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
+        if (parts.Report is { } report) ReportRoutes.Map(app, report, hub, setup?.Programs ?? WayPoint.Core.Setup.ProgramList.SimOnly);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
         if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
         if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events, parts.Plugins);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
         if (parts.Plugins is not { } plugins) return;
-        PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions, plugins), parts.Own);
+        var routes = SetupAnswers.Routes(parts);
+        PluginRoutes.Map(app, plugins, setup is null ? null : new PluginFacts(setup, () => hub.Latest.Sessions, plugins, routes), parts.Own, parts, routes);
         // Last: a path wayPoint has itself is never a plugin's.
-        PluginRoutes.MapDeclared(app, plugins, SetupAnswers.Routes(parts), parts.Log);
+        PluginRoutes.MapDeclared(app, plugins, routes, parts.Log);
     }
 
     private sealed record ResetBody(string? Kind, string? Word, bool? Copy);
@@ -455,7 +458,7 @@ public static class WebServer
     private sealed record ScenariosBody(string[]? Scenarios, string? Version);
     private sealed record ToolsBody(string[]? Ticked, string? Version);
     internal sealed record SkipBody(string? Version);
-    private sealed record ValueBody(string? Value, string? Version);
+    internal sealed record ValueBody(string? Value, string? Version);
     private sealed record DoneBody(bool? Later, string? Version);
     private sealed record ClosingBody(bool? On, string? Version);
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
@@ -541,7 +544,7 @@ public static class WebServer
 
     private static void SetupRoutes(WebApplication app, WebParts parts, SetupService setup)
     {
-        var (apps, plugins) = (parts.Apps, parts.Plugins);
+        var apps = parts.Apps;
         if (apps is not null)
         {
             PcOnlyRoute(app.MapPost("/api/setup/apps/scan", async () =>
@@ -558,7 +561,7 @@ public static class WebServer
             PcOnlyRoute(app.MapPost("/api/setup/flows/move", async (HttpRequest request) =>
             {
                 if (await Body<MoveBody>(request) is not { Scenario: { } scenario, Id: { } id, Up: { } up } body) return BadRequest();
-                if (!WayPoint.Core.Setup.Tools.Scenarios.Contains(scenario)) return Refusal(CommandResult.UnknownScenario);
+                if (!setup.Programs.Scenarios.Has(scenario)) return Refusal(CommandResult.UnknownScenario);
                 var result = await apps.MoveAsync(scenario, id, up, body.Version);
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));
@@ -587,15 +590,6 @@ public static class WebServer
         app.MapPost("/api/setup/tools", async (HttpRequest request) =>
             await Body<ToolsBody>(request) is { Ticked: { } ticked } body
                 ? await Applied(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
-        app.MapPost("/api/setup/airline", async (HttpRequest request) =>
-            await Body<ValueBody>(request) is { Value: { } value } body
-                ? await Applied(await setup.AirlineAsync(SetupAnswers.Checked(plugins, SavedSettings.Airline, value), body.Version)) : Told(SetupResult.BadAirlineSite));
-        app.MapPost("/api/setup/airline/skip", async (HttpRequest request) =>
-            await Applied(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
-        app.MapPost("/api/setup/airline/window", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body
-                ? await Applied(await setup.BookForMeAsync(on, body.Version))
-                : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/done", async (HttpRequest request) =>
             await Body<DoneBody>(request) is { Later: { } later } body
                 ? Told(await setup.DoneAsync(later, body.Version)) : BadRequest());
@@ -711,8 +705,10 @@ public static class WebServer
         answer.Result == CommandResult.Ok ? Results.Json(answer.Snapshot, Snapshot.Json) : Refusal(answer.Result);
 
     /// <summary>A service that may not be asked now: nothing was opened. Whose limit it is, and how long.</summary>
-    internal static IResult TooEarly(WayPoint.Core.Outside.OutsideHold held) =>
-        Results.Json(new { error = new { code = "too-early", message = held.Words }, waitSeconds = (int)Math.Ceiling(held.In.TotalSeconds) }, statusCode: 409);
+    /// <remarks>Of a service whose plugin is not in use no time can be told: the page keeps its press, and it works once the plugin is back.</remarks>
+    internal static IResult TooEarly(WayPoint.Core.Outside.OutsideHold held) => held.Why == WayPoint.Core.Outside.OutsideWhy.NotDeclared
+        ? Failure(409, "not-in-use", held.Words)
+        : Results.Json(new { error = new { code = "too-early", message = held.Words }, waitSeconds = (int)Math.Ceiling(held.In.TotalSeconds) }, statusCode: 409);
 
     internal static IResult Failure(int status, string code, string message) =>
         Results.Json(new { error = new { code, message } }, statusCode: status);

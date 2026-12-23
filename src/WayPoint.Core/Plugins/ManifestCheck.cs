@@ -155,6 +155,13 @@ public static partial class ManifestCheck
     private static bool IsChoice(SettingChoice? choice) => choice is { Value: { } value } && KeyShape().IsMatch(value) && IsLine(choice.Label, LongestLabel);
 
     /// <summary>A setting has what its kind needs, and nothing that belongs to another kind.</summary>
+    private static bool IsSwitched(PluginSetting s, PluginManifest manifest)
+    {
+        static bool Switches(PluginSetting s) => s is { Kind: SettingKind.Switch or SettingKind.Info, Saved: not null };
+        return (s.Use is not { } use || (Enum.IsDefined(use) && Switches(s)))
+            && (s.Under is not { } under || (Switches(s) && manifest.Settings.Any(a => a.Key == under && a != s && a.Under is null && Switches(a))));
+    }
+
     private static bool IsSetting(PluginSetting? s, PluginManifest manifest)
     {
         if (s is not { Key: { } key, Choices: { } choices, Shapes: { } shapes } || !KeyShape().IsMatch(key) || !IsLine(s.Label, LongestLabel)
@@ -365,6 +372,7 @@ public static partial class ManifestCheck
         if (manifest.Airline is { } airline && !IsAirline(airline, manifest)) return "it declares an airline's pages that are not valid";
         if (manifest.Routes is not { Count: <= MostRoutes } routes || !routes.All(IsRoute)) return "it declares a route that is not valid";
         if (Twice(routes.Select(r => r.Key)) || Twice(routes.Select(r => KeyOf(new(ClaimKind.Route, r.Path)).Name))) return "it declares a route twice";
+        if (!settings.All(s => IsSwitched(s, manifest)) || settings.Where(s => s.Use is not null).GroupBy(s => s.Use).Any(g => g.Count() > 1)) return "it declares a switch that is not valid";
         if (manifest.Keeps is { } keeps && !IsKept(keeps)) return "it declares how long its answers are kept in a way that is not valid";
         return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }

@@ -57,7 +57,7 @@ public sealed class ExampleNetTests
         }
     }
 
-    private static PluginRegistry Both(HttpMessageHandler outside, Action<string>? log = null, params Func<IPlugin>[] plugins) => PluginRegistry.Start(
+    private static PluginRegistry Both(HttpMessageHandler outside, Action<string>? log = null, params Func<IPlugin>[] plugins) => Registries.Start(
         plugins, log ?? (_ => { }), Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
             PluginOutside.Through(new HttpClient(outside), new(plugins.Select(p => p().Manifest)), "1.2"), PluginPages.Nothing));
 
@@ -78,7 +78,7 @@ public sealed class ExampleNetTests
         Assert.Equal([("Tower XEXA", StationKind.Tower, "XEXA"), ("Area XEXX", StationKind.Centre, null)], feed.Atc.Select(s => (s.Callsign, s.Kind, s.Airport)));
 
         var plan = Plans.Read("matching.json").Plan;
-        var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery));
+        var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery), "Example Planner");
         flow.Apply(new(await network.ReadFeedAsync(Id, default), await network.ReadAtisAsync(default), await network.ReadFilingsAsync(Id, default)), Id, plan, At(50));
         Assert.Equal("matches", flow.CallsignCheck(plan, false)!.State);
         Assert.Equal("matches", flow.FilingCheck(plan, false)!.State);
@@ -102,7 +102,7 @@ public sealed class ExampleNetTests
             var network = PluginNetwork.Of(Both(new Outside(clock), null, () => new ExampleNet(filings: told)), clock)("examplenet")!;
             // A pilot who is not online.
             var id = MemberId.Parse("EF9012")!;
-            var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery));
+            var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery), "Example Planner");
             flow.Apply(new(await network.ReadFeedAsync(id, default), null, await network.ReadFilingsAsync(id, default)), id, plan, At(50));
             Assert.Null(flow.NetworkCallsign);
             var check = flow.FilingCheck(plan, false)!;
@@ -198,7 +198,7 @@ public sealed class ExampleNetTests
         Assert.Equal((came, "XAMPLE1", null), (At(kept), Got(kept).Pilots[0].Callsign, Got(kept).UpdatedAt));
         Assert.Single(outside.Asked);
         // Without a stamp only that time says how old it is.
-        var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery));
+        var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery), "Example Planner");
         flow.Apply(new() { Feed = kept }, Id, null, clock.GetUtcNow());
         Assert.Equal((true, false), (flow.Fresh(came + flow.FreshFor), flow.Fresh(came + flow.FreshFor + TimeSpan.FromSeconds(1))));
 
@@ -263,7 +263,8 @@ public sealed class ExampleNetTests
         Assert.Empty(log);
         // The settings know whose an id is.
         var saved = Plans.Setup with { Vatsim = new(NetFacts.Cid) };
-        Assert.Equal((new MemberId(NetFacts.Cid), null, null), (saved.MemberOn("vatsim"), saved.MemberOn("examplenet"), saved.MemberOn(null)));
+        MemberId? On(string? network) => saved.Of(plugins.Programs.Declared(network)).Member;
+        Assert.Equal((new MemberId(NetFacts.Cid), null, null), (On("vatsim"), On("examplenet"), On(null)));
     }
 
     [Fact]
@@ -414,7 +415,7 @@ public sealed class ExampleNetTests
     {
         var gone = FlightNetwork.Flown(null, Tools.SimBriefVatsim);
         Assert.Equal("Your network's data can't be read.", AtcAheadView.Unread(gone.Name).Why);
-        var flow = new NetworkFlow("flight", gone);
+        var flow = new NetworkFlow("flight", gone, "Example Planner");
         flow.Apply(new() { Feed = new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Unreachable) }, Id, null, At(0));
         Assert.Contains("Your network can't be reached.", System.Text.Json.JsonSerializer.Serialize(flow.View(Plans.Read("matching.json").Plan, new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0)), "open", false, false, new(null, null), At(0)), Snapshot.Json).Replace("\\u0027", "'"));
         Assert.Equal("eXample", ClientNames.First("eXample"));

@@ -25,8 +25,6 @@ public static class ReportFacts
 
     private static readonly string[] Asks = [.. Enum.GetNames<AskId>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
     private static readonly string[] Windows = ["working", "waiting", "stopped", "booked", "limited"];
-    private static readonly string[] Programs =
-        [ProgramList.Sim, Tools.Gsx, Tools.Any2Gsx, Tools.ActiveSky, Tools.SimBrief, Tools.VPilot, Tools.Pegasus];
     private static readonly string[] ToolStates =
         ["running", "notRunning", "cantTell", "starting", "waiting", "wasRunning", "didntStart", "withSim", "planRead", "noPlan"];
     private static readonly string[] StartStates = ["waiting", "starting", "running", "wasRunning", "withSim", "didntStart", "cantTell", "left"];
@@ -41,8 +39,10 @@ public static class ReportFacts
 
     /// <param name="fromPc">The pilot reports from the PC, not from a phone or tablet.</param>
     /// <param name="entries">The log of the run the report is about.</param>
-    public static IReadOnlyList<ReportFact> From(Snapshot snapshot, string version, bool installed, Version windows, bool fromPc, IReadOnlyList<LogEntry> entries)
+    /// <param name="programs">Only the ids of what wayPoint was built with are told, never one the snapshot has beside them.</param>
+    public static IReadOnlyList<ReportFact> From(Snapshot snapshot, string version, bool installed, Version windows, bool fromPc, IReadOnlyList<LogEntry> entries, ProgramList programs)
     {
+        string[] told = [.. programs.All, .. programs.Scenarios.Ids.Select(s => programs.Scenarios.Of(s).Planner).OfType<string>()];
         var ask = snapshot.Flight?.Asks.FirstOrDefault(a => a.State == "current");
         List<ReportFact> facts = [Version(version, installed)];
         void Add(string id, string name, string? text)
@@ -50,14 +50,14 @@ public static class ReportFacts
             if (!string.IsNullOrEmpty(text)) facts.Add(new(id, name, text));
         }
         Add("windows", "Windows", $"{windows.Major}.{windows.Minor}.{windows.Build}");
-        Add("flight", "Flight", Flight(snapshot));
+        Add("flight", "Flight", Flight(snapshot, programs.Scenarios));
         Add("step", "Step", ask is null ? null : Step(ask));
         // "Start the rest" names the pilot's own apps; the step and the starting say what matters of it.
         Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(ReportWords.Clean($"{ask.Title} | {ask.Line}", numbers: false)));
         var sim = snapshot.Sim;
         Add("sim", "Sim", $"{Word(sim.State)}, flight loaded {YesNo(sim.FlightLoaded)}, main menu {YesNo(sim.MainMenu)}, loading {YesNo(sim.Loading)}");
-        Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => Programs.Contains(t.Id) && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
-        Add("starting", "Starting", snapshot.Flight?.Starting is { } starting ? Starting(starting) : null);
+        Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => told.Contains(t.Id) && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
+        Add("starting", "Starting", snapshot.Flight?.Starting is { } starting ? Starting(starting, told) : null);
         Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, [.. s.Select(x => (x.Key, x.Value))]) : null);
         Add("recording", "Recording", Word(snapshot.Recorder.State));
         Add("seenFrom", "Seen from", fromPc ? "PC" : "phone or tablet");
@@ -81,14 +81,14 @@ public static class ReportFacts
         return null;
     }
 
-    private static string Flight(Snapshot snapshot)
+    private static string Flight(Snapshot snapshot, ScenarioTable scenarios)
     {
         var source = Word(snapshot.Source);
         if (snapshot.Flight is not { } flight) return $"none open, {source}";
         var scenario = flight.Start?.Scenario;
         return string.Join(", ", new[]
         {
-            scenario is not null && Tools.Scenarios.Contains(scenario) ? scenario : null,
+            scenarios.Has(scenario) ? scenario : null,
             snapshot.Stage.Id is { } stage ? Word(stage) : null,
             source,
         }.OfType<string>());
@@ -108,16 +108,15 @@ public static class ReportFacts
     }.OfType<string>());
 
     /// <summary>The tools by id; the pilot's own apps only as numbers.</summary>
-    private static string Starting(StartingView starting)
+    private static string Starting(StartingView starting, string[] told)
     {
+        bool IsTool(StartingToolView started) => started.Name is null && told.Contains(started.Id);
         var known = starting.Tools.Where(t => StartStates.Contains(t.State)).ToList();
         var own = known.Where(t => !IsTool(t)).GroupBy(t => t.State).Select(g => $"{g.Count()} {g.Key}").ToList();
         return string.Join(", ", new[] { starting.Sim is { } sim && StartSims.Contains(sim) ? $"sim {sim}" : null }.OfType<string>()
             .Concat(known.Where(IsTool).Select(t => $"{t.Id} {t.State}{(t.Why is { } why && StartReasons.Contains(why) ? $" ({why})" : "")}"))
             .Concat(own.Count == 0 ? [] : [$"own apps {string.Join(" and ", own)}"]));
     }
-
-    private static bool IsTool(StartingToolView started) => started.Name is null && Programs.Contains(started.Id);
 
     private static string Listed(string[] words, params (string Id, string? State)[] states) =>
         string.Join(", ", states.Where(s => words.Contains(s.State)).Select(s => $"{s.Id} {s.State}"));

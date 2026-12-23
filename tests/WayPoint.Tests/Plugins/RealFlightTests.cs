@@ -105,7 +105,7 @@ public sealed class RealFlightTests : IDisposable
 
     // Risk 1, X14: a secret and its slot.
 
-    private SecretSlots Slots(Dictionary<string, string> files) => new(_folder.Path, files, new FakeProtector(), _log.Add);
+    private SecretSlots Slots => new(_folder.Path, new FakeProtector(), _log.Add);
 
     private static PluginManifest WithSecret(string id, string saved) => Manifested(id, PluginKind.Network, Capability.Secret) with
     {
@@ -115,17 +115,20 @@ public sealed class RealFlightTests : IDisposable
     [Fact]
     public void A_plugin_has_its_own_slot_and_no_other()
     {
-        var slots = Slots(new() { ["one"] = "one.dat", ["two"] = "two.dat" });
-        var (a, b) = (slots.For(WithSecret("a", "one"))!, slots.For(WithSecret("b", "two"))!);
+        var slots = Slots;
+        var (a, b) = (slots.For(WithSecret("one", "oneKey"))!, slots.For(WithSecret("two", "twoKey"))!);
         Assert.True(b.Save(Key));
         Assert.Null(a.Load());
         Assert.True(a.Remove());
         Assert.Equal(Key, b.Load());
-        Assert.Equal(["two.dat"], Directory.GetFiles(_folder.Path).Select(Path.GetFileName));
-        // A name that is on no list, whatever it looks like, and a plugin that may not have one.
-        Assert.All(new[] { "three", "two.dat", @"..\two", "" }, saved => Assert.Null(slots.For(WithSecret("c", saved))));
-        Assert.Null(slots.For(WithSecret("b", "two") with { Capabilities = [] }));
-        Assert.Null(slots.For(Manifested("d", PluginKind.Network, Capability.Secret)));
+        // Beside wayPoint's own files, and whatever a plugin is called over none of them.
+        Assert.Equal([@"keys\two.dat"], Directory.GetFiles(_folder.Path, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(_folder.Path, f)));
+        Assert.True(slots.For(WithSecret("pin", "pinKey"))!.Save(Key));
+        Assert.False(File.Exists(Path.Combine(_folder.Path, "pin.dat")));
+        // A name that is not the plugin's own, whatever it looks like, and a plugin that may not have one.
+        Assert.All(new[] { "twoKey", "two.dat", @"..\two", "" }, saved => Assert.Null(slots.For(WithSecret("three", saved))));
+        Assert.Null(slots.For(WithSecret("two", "twoKey") with { Capabilities = [] }));
+        Assert.Null(slots.For(Manifested("four", PluginKind.Network, Capability.Secret)));
         Assert.Empty(_log);
     }
 
@@ -135,7 +138,6 @@ public sealed class RealFlightTests : IDisposable
         // As 1.0.12 wrote it: this file, the key's own bytes, protected.
         File.WriteAllBytes(Path.Combine(_folder.Path, "fr24.dat"), new FakeProtector().Protect(Encoding.UTF8.GetBytes(Token)));
         Assert.Equal(Key, RealSources.Slot(_folder.Path, new FakeProtector(), _log.Add).Load());
-        Assert.Equal(["fr24.dat"], SavedSettings.SecretFiles.Values);
         Assert.Empty(_log);
     }
 
@@ -233,7 +235,7 @@ public sealed class RealFlightTests : IDisposable
     [InlineData(false)]
     public async Task The_key_can_be_removed_and_a_free_flight_compared_while_the_other_plugin_is_out(bool refused)
     {
-        var registry = PluginRegistry.Start(BuiltIn.All.Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: "fr24" } p
+        var registry = Registries.Start(BuiltIn.All.Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: "fr24" } p
             ? refused ? Whatever.Make(p.Manifest with { Version = "" }, _ => null) : p : make())), _log.Add);
         if (!refused) registry.Find("fr24")!.Fail("an example");
         var slot = RealSources.Slot(_folder.Path, new FakeProtector(), _log.Add);

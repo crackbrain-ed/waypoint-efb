@@ -1,4 +1,6 @@
 using WayPoint.Core.Apps;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Starting;
 
 namespace WayPoint.Core.Setup;
@@ -12,7 +14,12 @@ public sealed record FlowControl(string Kind, bool On, bool Enabled = true);
 /// <param name="Group">The group of the pilot's app, for its icon.</param>
 /// <param name="Place">Where it stands in the start order: before, sim or after; null for a line that is not part of it.</param>
 public sealed record FlowLine(string Id, string Name, string Does, bool ByWayPoint, string State, FlowControl? Control, string? Group = null,
-    string? Place = null);
+    string? Place = null)
+{
+    /// <summary>The plugin it is of is missing, was refused or failed: nothing the plugin does can be switched. A program that is only not found is not that.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PluginOut { get; init; }
+}
 
 /// <summary>What the lines need to know of the pilot's apps and of the weather programs on this PC.</summary>
 /// <param name="Missing">The ids of the pilot's apps whose file is not there.</param>
@@ -22,17 +29,29 @@ public sealed record AppsFacts(IReadOnlyList<PilotApp> Apps, IReadOnlySet<string
     public static AppsFacts None { get; } = new([], new HashSet<string>(), new HashSet<string>());
 }
 
-/// <summary>A flow is what wayPoint does, in the order it does it: booking, plan and filing first, then the programs.</summary>
+/// <summary>
+/// A flow is what wayPoint does, in the order it does it: booking, plan and filing first, then the programs. Which lines there are the
+/// scenario's roles say, and each line is its own plugin's: its name, its account and its switch. A plugin that is not in use keeps its
+/// line, which says so.
+/// </summary>
 public static class FlowLines
 {
+    /// <param name="byHand">The buttons of the scenario's tracker that stay the pilot's.</param>
+    /// <param name="keyed">The key for the real flights is saved.</param>
     public static IReadOnlyList<FlowLine> For(ProgramList programs, string scenario, SetupSettings s, IReadOnlyDictionary<string, bool> found, AppsFacts apps,
-        IReadOnlyList<string> pegasusAsks, bool fr24Key = false)
+        IReadOnlyList<string> byHand, bool keyed = false)
     {
-        var (airline, online) = (Tools.Airline(scenario), Tools.Online(scenario));
-        var flow = Tools.Flow(scenario, s);
+        var on = programs.Scenarios.Of(scenario);
+        var flow = on.Flow(s, programs);
         var lines = new List<FlowLine>();
         var known = KnownApps.Shipped;
         string GroupOf(string id) => known.Find(id)?.Group ?? "own";
+        PluginEntry? Entry(string id) => programs.Plugins.FirstOrDefault(p => p.Id == id);
+        string Name(string? id) => id is null ? "" : Entry(id)?.Name ?? id;
+        PluginValues Its(string? id) => s.Of(programs.Declared(id));
+        // The switch of what a program's plugin does itself: with the plugin not in use that is the pilot's, whatever is saved.
+        bool Works(string id) => Entry(id) is { Failed: null };
+        bool Does(string id, SettingUse use) => Works(id) && Its(id).On(use);
 
         void App(PilotApp a, string does, string? place = null) =>
             lines.Add(new(a.Id, a.Name, does, true, apps.Missing.Contains(a.Id) ? "missing" : "found",
@@ -43,68 +62,93 @@ public static class FlowLines
 
         void Program(string tool, string does, string place, FlowControl? other = null)
         {
-            var (there, on) = (found.GetValueOrDefault(tool), On(tool));
-            var control = !there ? null : other ?? new FlowControl("switch", on);
-            lines.Add(new(tool, programs.Name(tool), on ? does : "You start it", on && there, there ? "found" : "missing", control, Place: place));
+            var (there, starts) = (found.GetValueOrDefault(tool), On(tool));
+            var control = !there ? null : other ?? new FlowControl("switch", starts);
+            lines.Add(new(tool, programs.Name(tool), starts ? does : "You start it", starts && there, there ? "found" : "missing", control, Place: place));
         }
 
+        // The service with this id, by what is saved of it. One that is not in use does nothing, and there is nothing to switch.
+        void Service(string id, string does, bool byWayPoint, FlowControl? control) =>
+            lines.Add(Works(id) ? new(id, Name(id), does, byWayPoint, Its(id).Lacks ? "notSetUp" : "account", control)
+                : new(id, Name(id), Entry(id)?.Trouble ?? "Its plugin is missing", false, "missing", null) { PluginOut = true });
+
+        FlowControl? Switch(string kind, string id, SettingUse use, bool enabled = true) =>
+            programs.Declared(id)?.Settings.Any(x => x.Use == use) == true ? new(kind, Its(id).On(use), enabled) : null;
+
         foreach (var app in apps.Apps.Where(a => a.On && a.Moment == AppMoment.WithWayPoint)) App(app, "wayPoint starts it with itself");
-        if (airline)
-            lines.Add(new("vamsys", "vAMSYS", s.BookForMe ? "wayPoint books the flight" : "You book in vAMSYS, in wayPoint's window", s.BookForMe,
-                s.Airline is null ? "notSetUp" : "account", new("account", s.BookForMe)));
-        if (Tools.HasPlan(scenario))
-            lines.Add(new("simbrief", "SimBrief",
-                airline ? "vAMSYS makes the plan, wayPoint reads it" : s.SimBriefInBrowser ? "You generate it in SimBrief, in your browser"
-                    : s.MakePlan ? "wayPoint makes the plan" : "You press Generate in wayPoint's window",
-                airline || s is { MakePlan: true, SimBriefInBrowser: false }, s.SimBrief is null ? "notSetUp" : "account", new("account", s.MakePlan)));
-        if (online) lines.Add(Vatsim(s));
+        if (on.Airline is { } airline)
+        {
+            var books = Its(airline).On(SettingUse.Book);
+            var control = Switch("account", airline, SettingUse.Book);
+            Service(airline, books ? "wayPoint books the flight" : control is null ? $"You book at {Name(airline)}" : $"You book in {Name(airline)}, in wayPoint's window", books, control);
+        }
+        if (on.Planner is { } planner)
+        {
+            var (its, control) = (Its(planner), Switch("account", planner, SettingUse.MakePlan));
+            // A booked flight's plan is never made by wayPoint: it comes with the booking, or the airline said that the pilot makes it.
+            bool? sent = on.Airline is { } from && programs.PlansOfBookings.TryGetValue(from, out var comes) ? comes : null;
+            var (makes, browser) = (its.On(SettingUse.MakePlan), its.On(SettingUse.InBrowser));
+            Service(planner,
+                sent == true ? $"{Name(on.Airline)} makes the plan, wayPoint reads it" : sent is null && on.Booked ? "wayPoint reads your plan" : sent == false || control is null ? $"You make the plan in {Name(planner)}, wayPoint reads it"
+                    : browser ? $"You generate it in {Name(planner)}, in your browser" : makes ? "wayPoint makes the plan" : "You press Generate in wayPoint's window",
+                on.Booked ? sent != false : makes && !browser, control);
+        }
+        if (on.Network is { } network)
+        {
+            var files = programs.Fills<IFilesPlans>(network);
+            Service(network, !files ? "You file your plan; wayPoint checks it" : Its(network).On(SettingUse.File) ? "wayPoint files the plan once every value matches" : "wayPoint checks your filing; you press Submit",
+                true, new("account", true));
+        }
         var own = apps.Apps.ToDictionary(a => a.Id);
         foreach (var entry in programs.Order.Shown(s with { Apps = apps.Apps }, scenario))
         {
             var place = entry.AfterSim ? "after" : "before";
-            if (entry.Tool is { } weather && weather == programs.Weather?.Id)
+            if (entry.Tool is not { } tool)
+                App(own[entry.Id], !entry.AfterSim && StartOrder.SuggestedAfter(entry.Id)
+                    ? "Needs MSFS running. Move it below MSFS." : "wayPoint starts it", place);
+            else if (tool == on.Weather)
             {
                 // One weather program at a time: with another one here, the line offers the swap.
-                var swap = apps.OtherWeather.Count > 0 && found.GetValueOrDefault(weather);
-                Program(weather, "wayPoint starts it", place, swap ? new("swap", On(weather)) : null);
-                continue;
+                var swap = apps.OtherWeather.Count > 0 && found.GetValueOrDefault(tool);
+                Program(tool, "wayPoint starts it", place, swap ? new("swap", On(tool)) : null);
             }
-            switch (entry.Tool)
+            else if (tool == ProgramList.Sim)
             {
-                case ProgramList.Sim:
-                    Program(ProgramList.Sim, "wayPoint starts it and waits until it is ready", "sim");
-                    foreach (var tool in new[] { Tools.Gsx, Tools.Any2Gsx }.Where(flow.Contains))
-                        lines.Add(new(tool, programs.Name(tool), "Starts with the sim; wayPoint follows boarding", false,
-                            found.GetValueOrDefault(tool) ? "found" : "missing", null));
-                    break;
-                case Tools.VPilot:
-                    lines.Add(Client(programs, entry.Tool, found.GetValueOrDefault(Tools.VPilot), On(Tools.VPilot), s.ConnectForMe) with { Place = place });
-                    break;
-                case Tools.Pegasus:
-                    var handles = !s.HandlePegasus ? "You handle it"
-                        : pegasusAsks.Contains("refresh") || pegasusAsks.Contains("start") ? "wayPoint completes the flight; you press Refresh and Start"
-                        : "wayPoint handles it";
-                    lines.Add(new(entry.Id, entry.Name, handles, s.HandlePegasus, found.GetValueOrDefault(Tools.Pegasus) ? "found" : "missing",
-                        new("switch", s.HandlePegasus), Place: place));
-                    break;
-                default:
-                    App(own[entry.Id], !entry.AfterSim && StartOrder.SuggestedAfter(entry.Id)
-                        ? "Needs MSFS running. Move it below MSFS." : "wayPoint starts it", place);
-                    break;
+                Program(tool, "wayPoint starts it and waits until it is ready", "sim");
+                foreach (var with in new[] { on.Handling, on.Loading }.OfType<string>().Where(id => flow.Contains(id) && programs.Declared(id) is not null))
+                    lines.Add(new(with, programs.Name(with), "Starts with the sim; wayPoint follows boarding", false,
+                        found.GetValueOrDefault(with) ? "found" : "missing", null));
             }
+            else if (tool == on.Client)
+            {
+                var client = Client(programs, tool, found.GetValueOrDefault(tool), On(tool), Does(tool, SettingUse.Connect));
+                lines.Add(client with { Place = place, Control = Works(tool) ? client.Control : null, PluginOut = !Works(tool) });
+            }
+            else if (tool == on.Tracker)
+            {
+                var handles = Does(tool, SettingUse.Handle);
+                lines.Add(new(entry.Id, entry.Name, !handles ? "You handle it"
+                        : byHand.Contains("refresh") || byHand.Contains("start") ? "wayPoint completes the flight; you press Refresh and Start"
+                        : "wayPoint handles it",
+                    handles, found.GetValueOrDefault(tool) ? "found" : "missing", Works(tool) ? new("switch", handles) : null, Place: place) { PluginOut = !Works(tool) });
+            }
+            else Program(tool, "wayPoint starts it", place);
         }
-        if (airline)
-            lines.Add(new("report", "Flight report", s.SubmitsReport ? $"wayPoint submits it in {programs.Name(Tools.Pegasus)}" : "You press Submit", s.SubmitsReport,
-                found.GetValueOrDefault(Tools.Pegasus) ? "found" : "missing", new("switch", s.SubmitsReport, s.HandlePegasus)));
-        lines.Add(new("fr24", "Flightradar24", "Finds the real flight on your route for the debrief; without a key a free source is used", true,
-            fr24Key ? "account" : "notSetUp", new("account", fr24Key)));
+        // A program whose plugin is not here at all is in no list of programs, and still the flight's.
+        // With a weather app of the pilot's own on, none is missing.
+        var weather = apps.Apps.Any(a => a.On && GroupOf(a.Id) == "weather") ? null : on.Weather;
+        foreach (var lost in new[] { weather, on.Handling, on.Loading, on.Client, on.Tracker }.OfType<string>().Where(id => programs.Declared(id) is null)) Service(lost, "", false, null);
+        if (on.Tracker is { } tracker)
+        {
+            var submits = Does(tracker, SettingUse.Submit);
+            lines.Add(new("report", "Flight report", submits ? $"wayPoint submits it in {programs.Name(tracker)}" : "You press Submit", submits,
+                found.GetValueOrDefault(tracker) ? "found" : "missing", Works(tracker) ? new("switch", submits, Does(tracker, SettingUse.Handle)) : null) { PluginOut = !Works(tracker) });
+        }
+        if (programs.Scenarios.RealFlights is { } realFlights)
+            lines.Add(new(realFlights, Name(realFlights), "Finds the real flight on your route for the debrief; without a key a free source is used", true,
+                keyed ? "account" : "notSetUp", new("account", keyed)));
         return lines;
     }
-
-    /// <summary>The VATSIM line, on its own: filing for the pilot changes here alone.</summary>
-    private static FlowLine Vatsim(SetupSettings s) =>
-        new("vatsim", "VATSIM", s.FileForMe ? "wayPoint files the plan once every value matches" : "wayPoint checks your filing; you press Submit",
-            true, s.Vatsim is null ? "notSetUp" : "account", new("account", true));
 
     /// <summary>The line of the flying network's client, on its own: connecting for the pilot changes here alone.</summary>
     private static FlowLine Client(ProgramList programs, string id, bool there, bool on, bool connect) =>

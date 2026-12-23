@@ -113,7 +113,7 @@ public sealed class PluginSettingsTests
     [Fact]
     public void The_declared_checks_are_today_s()
     {
-        var registry = PluginRegistry.Start(BuiltIn.All, _ => { });
+        var registry = Registries.Start(BuiltIn.All, _ => { });
         string[] texts =
         [
             "", " ", "1", " 900001 ", "1234567890", "12345678901", "example-pilot", "example pilot", "ex\u00e4mple", "a\tb", "a\0b", "x.y", "\u00a0x\u00a0", "a\u2003b",
@@ -124,15 +124,15 @@ public sealed class PluginSettingsTests
         ];
         foreach (var (saved, today) in new (string, Func<string, bool>)[]
         {
-            (SavedSettings.SimBrief, t => PlannerId.Parse(t) is not null), (SavedSettings.Vatsim, t => System.Text.RegularExpressions.Regex.IsMatch(t.Trim(), @"^[0-9]{1,10}\z")),
-            (SavedSettings.Airline, t => AirlineSite.Parse(t) is not null), (SavedSettings.RealFlightKey, t => SecretKey.Parse(t) is not null),
+            ("simBrief", t => PlannerId.Parse(t) is not null), ("vatsim", t => System.Text.RegularExpressions.Regex.IsMatch(t.Trim(), @"^[0-9]{1,10}\z")),
+            ("airline", t => AirlineSite.Parse(t) is not null), ("fr24Key", t => SecretKey.Parse(t) is not null),
         })
         {
             var (manifest, setting) = registry.Declared(saved)!.Value;
             foreach (var t in texts) Assert.True(today(t) == SettingCheck.Fits(manifest, setting, t), $"{saved}: {JsonSerializer.Serialize(t)}");
             Assert.Contains(texts, t => today(t));
         }
-        var ceiling = registry.Declared(SavedSettings.CreditCeiling)!.Value.Setting;
+        var ceiling = registry.Declared("fr24Ceiling")!.Value.Setting;
         Assert.Equal((0, SetupSettings.MaxFr24Ceiling), (ceiling.Min, ceiling.Max));
     }
 
@@ -144,7 +144,7 @@ public sealed class PluginSettingsTests
         public ProgramFacts? Program(string id) => Found;
         public string? Session(string site) => SignedIn;
         public SettingRoute? SignIn(string site) => new("/api/{site}/x");
-        public SavedSetting? Saved(string name) => Values.TryGetValue(name, out var v) ? new(v, new("/api/" + name, "value")) { Ending = "9999", Remove = new("/api/gone") } : null;
+        public SavedSetting? Saved(PluginManifest plugin, PluginSetting setting) => setting.Saved is { } name && Values.TryGetValue(name, out var v) ? new(v, new("/api/" + name, "value")) { Ending = "9999", Remove = new("/api/gone") } : null;
     }
 
     /// <summary>Risk 7: each state from its one cause, and the worse one wins.</summary>
@@ -206,7 +206,7 @@ public sealed class PluginSettingsTests
     public void The_twelve_are_shown_as_the_page_shows_them_today()
     {
         var log = new List<string>();
-        var registry = PluginRegistry.Start(BuiltIn.All, log.Add);
+        var registry = Registries.Start(BuiltIn.All, log.Add);
         Assert.Empty(log);
         Assert.All(registry.All, p => Assert.Null(p.Trouble));
         Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus", .. Support.Aircraft.All.Select(p => p.Id)], PluginCatalogue.Of(registry).Plugins.Select(p => p.Id));
@@ -227,7 +227,7 @@ public sealed class PluginSettingsTests
     [Fact]
     public void The_twelve_declare_these_settings()
     {
-        var registry = PluginRegistry.Start(BuiltIn.All, _ => { });
+        var registry = Registries.Start(BuiltIn.All, _ => { });
         // The aircraft have none but the words of what is read (AircraftProfileTests).
         var all = registry.All.Select(p => p.Manifest!).Where(m => m.Kind != PluginKind.Aircraft).ToList();
         Assert.Equal(
@@ -243,8 +243,8 @@ public sealed class PluginSettingsTests
         Assert.Equal(Support.Programs.Startable.Intersect(Support.Programs.Closable).Order(), all.Where(m => m.Settings.Any(s => s.Key == "startClose")).Select(m => m.Id).Order());
         // X25: the ending of one secret alone is shown, the one the page has always shown.
         Assert.Equal(["fr24.key"], all.SelectMany(m => m.Settings.Where(s => s.ShowsEnding).Select(s => $"{m.Id}.{s.Key}")));
-        // The adapter knows every one of them, and nothing beside them.
-        Assert.Equal(SavedSettings.Names.Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
+        // The settings file has a place of its own for every one of them but the key, and for nothing beside them.
+        Assert.Equal(PluginNames.FromBefore.Append("fr24Key").Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
         Assert.All(all.SelectMany(m => m.Settings).Select(s => s.Link).OfType<string>().Where(l => l != "flows"),
             l => Assert.NotNull(registry.Find(l["plugins/".Length..])));
         // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4) what finds each program and its logs (K6.1, K6.2), the sites each asks or opens (K7.1), who judges their own sign-in page (K8.1), what Active Sky is read, watched, started and closed with (K12.3), what starts, closes, reads and presses Pegasus (K16, K17), what files on VATSIM (K19), and what presses on the airline's pages (K23). GSX and Any2GSX are closed only. Flightradar24 has a secret (K13.3).

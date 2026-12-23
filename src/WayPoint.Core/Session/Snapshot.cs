@@ -225,6 +225,8 @@ public sealed record FlightView(
     /// <summary>In cruise: the nearest stretch of the route a warning covers.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WarningAheadView? Warning { get; init; }
+    /// <summary>What the program that follows the flight is called, for the notifications.</summary>
+    [JsonIgnore] public string? TrackedIn { get; init; }
     /// <summary>The tools of this flight's flow, in flow order.</summary>
     public IReadOnlyList<string> Flow { get; init; } = [];
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>

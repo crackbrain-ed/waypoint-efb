@@ -34,6 +34,15 @@ public sealed class PluginEntry
     /// <summary>What went wrong in the plain words of the Plugins section; null while nothing is off.</summary>
     public string? Trouble => _failed is { } why ? $"{Name} is not used: {why}." : _guards.Values.Any(g => g.Count.Off) ? StoppedWords : null;
 
+    /// <summary>The same for what these contracts give alone: a plugin whose other parts stopped still does this one.</summary>
+    public string? TroubleOf(params ReadOnlySpan<Type> contracts)
+    {
+        if (_failed is not null) return Trouble;
+        foreach (var contract in contracts)
+            if (_guards.TryGetValue(contract.Name, out var guard) && guard.Count.Off) return StoppedWords;
+        return null;
+    }
+
     /// <summary>By contract, for those that were asked.</summary>
     public IReadOnlyDictionary<string, GuardCount> Counts => _guards.ToDictionary(g => g.Key, g => g.Value.Count);
 
@@ -93,6 +102,9 @@ public sealed class PluginRegistry
 
     private PluginRegistry() { }
 
+    /// <summary>The ways to fly, and which plugin each has for every role.</summary>
+    public Setup.ScenarioTable Scenarios { get; private init; } = Setup.ScenarioTable.None;
+
     /// <summary>In the order of the list, with those that were left out.</summary>
     public IReadOnlyList<PluginEntry> All => _all;
 
@@ -103,6 +115,10 @@ public sealed class PluginRegistry
 
     /// <summary>What a flying network said of itself at the start; null when it said nothing, or is not in use.</summary>
     public FlyingNetworkFacts? FactsOf(PluginEntry network) => network.Failed is null ? _networks.GetValueOrDefault(network) : null;
+
+    /// <summary>Where a flying network's events are counted: a site of its own, or none.</summary>
+    public string? EventsSiteOf(string network) =>
+        Find(network) is { } entry && FactsOf(entry)?.EventsSite is { } site && entry.Manifest!.Sites.Any(s => s.Key == site) ? site : null;
 
     private readonly Dictionary<PluginEntry, PlanSourceFacts> _planners = [];
 
@@ -120,9 +136,9 @@ public sealed class PluginRegistry
     /// <param name="builtIn">Makes each plugin. One that throws is left out.</param>
     /// <param name="services">The host service of this type, for this plugin alone; null when wayPoint has none.</param>
     public static PluginRegistry Start(IEnumerable<Func<IPlugin>> builtIn, Action<string> log, Func<PluginManifest, Type, IHostService?>? services = null,
-        PluginLimits? limits = null, TimeProvider? clock = null)
+        PluginLimits? limits = null, TimeProvider? clock = null, Setup.ScenarioTable? scenarios = null)
     {
-        var registry = new PluginRegistry();
+        var registry = new PluginRegistry { Scenarios = scenarios ?? Setup.ScenarioTable.None };
         var (held, bounds) = (new HashSet<(ClaimKind, string)>(), limits ?? new());
         PluginEntry Entry(string id, string name, PluginManifest? manifest = null, IPlugin? plugin = null) =>
             new(id, name, manifest, bounds, clock ?? TimeProvider.System, log) { Plugin = plugin };
@@ -245,9 +261,10 @@ public sealed class PluginRegistry
     {
         var (manifest, program) = (p.Manifest!, p.Manifest!.Program!);
         return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close,
-            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient,
+            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient, Tracks = p.Plugin is IFlightTracker,
+            WithSim = program.Start is null && p.Plugin is (IGroundHandling or ILoadingStatus),
             ByHand = [.. (manifest.Window?.Controls ?? []).Where(c => c.For.Count == 0).Select(c => c.Key)] };
-    }));
+    })) { Plugins = _all, Scenarios = Scenarios, PlansOfBookings = _airlines.ToDictionary(a => a.Key.Id, a => a.Value.PlanOfBooking is not null) };
 
     /// <summary>The profiles of the aircraft in use.</summary>
     public AircraftProfiles Profiles => new(_all.Where(p => p.Failed is null).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());
@@ -262,15 +279,15 @@ public sealed class PluginRegistry
     public (PluginManifest Manifest, PluginSetting Setting)? Declared(string saved) => _all.Select(p => p.Manifest).OfType<PluginManifest>()
         .SelectMany(m => m.Settings.Where(s => s.Saved == saved && s.Kind != SettingKind.Info).Select(s => ((PluginManifest, PluginSetting)?)(m, s))).FirstOrDefault();
 
+    /// <summary>What is saved under this name is what its plugin declares; also when no plugin that wayPoint took declares it.</summary>
+    public bool Fits(string saved, object value) => Declared(saved) is not { } declared || SettingCheck.Fits(declared.Manifest, declared.Setting, value);
+
     /// <summary>Those that fill a contract or a role, in the order of the list. One that has failed is still among them, and says so when asked.</summary>
     public IReadOnlyList<Filled<T>> Filling<T>() where T : class, IContract =>
         _all.Where(p => p.Manifest is not null).Select(p => (p, Part: p.Plugin as T)).Where(p => p.Part is not null).Select(p => new Filled<T>(p.p, p.Part!)).ToList();
 
-    /// <summary>The one that fills a role where these programs are in use; null when none of them does.</summary>
-    public Filled<T>? Filler<T>(IEnumerable<string> programs) where T : class, IRole => Filling<T>().FirstOrDefault(p => programs.Contains(p.Plugin.Id));
-
-    /// <summary>The first that fills a role no choice of programs decides; null when none does.</summary>
-    public Filled<T>? Filler<T>() where T : class, IRole => Filling<T>().FirstOrDefault();
+    /// <summary>The plugin of this id in this role; null when it is not here, was refused, or is no such one. No other is given for it.</summary>
+    public Filled<T>? Filler<T>(string? id) where T : class, IRole => id is null ? null : Filling<T>().FirstOrDefault(p => p.Plugin.Id == id);
 
     private sealed class Host(PluginEntry plugin, Func<PluginManifest, Type, IHostService?>? services) : IPluginHost
     {

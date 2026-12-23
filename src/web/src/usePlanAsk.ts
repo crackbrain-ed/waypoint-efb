@@ -82,6 +82,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   const ask = inWindow && lost ? { ...item.ask!, line: SILENT }
     : planReads && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
   const airline = isAirline(start?.scenario);
+  const filesOnBooking = airline && network?.filing.onBooking !== false;
   const reads: AskAction[] = planPresses(snapshot, busy, post);
   // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
   const skips = ask.id === 'submitFiling' ? 'Skip filing' : ask.id !== 'makePlan' ? 'Not this time' : airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan';
@@ -141,7 +142,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       close: 'wayPoint will see it',
       actions: works ? [skip] : [
         skip,
-        ...(airline && network?.filing.canOpen && !ask.mayBeFiled && ask.open !== myselfWords ? [site] : []),
+        ...(filesOnBooking && network?.filing.canOpen && !ask.mayBeFiled && ask.open !== myselfWords ? [site] : []),
         // Where wayPoint does not go on by itself after its limit, its window opens again only after the time in the line.
         ...(ask.canRetry ? [{ words: 'Look at the form', icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }] : []),
         ask.open === myselfWords ? { ...site, primary: true }
@@ -192,7 +193,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       ]),
     };
   }
-  if (ask.id === 'submitFiling' && airline) {
+  if (ask.id === 'submitFiling' && filesOnBooking) {
     const canOpen = !!network?.filing.canOpen;
     return {
       ...shared,

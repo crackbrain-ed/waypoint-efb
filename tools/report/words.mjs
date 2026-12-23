@@ -28,7 +28,7 @@ const DROP = [
   // The names of the plugins' tints: colours, some of them first names, surnames or an airline.
   'azure', 'copper', 'cyan', 'indigo', 'olive', 'plum', 'rose', 'sand', 'slate', 'teal',
   // In the plugins' manifests these are parts of folders and names of settings and variables, and no sentence has them.
-  'bin', 'boarded', 'cargo', 'identity', 'pro',
+  'bin', 'boarded', 'cargo', 'dat', 'identity', 'keys', 'pro',
 ];
 
 /** Stands where a value goes into a sentence: a word it touches is no word. */

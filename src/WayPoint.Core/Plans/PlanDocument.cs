@@ -15,8 +15,8 @@ public sealed record PlanSummary(
     /// <summary>The airline's ICAO code and the flight number, as the plan states them.</summary>
     public string? Airline { get; init; }
     public string? FlightNumber { get; init; }
-    /// <summary>The planner's prefilled filing address for the network of the flight: untrusted, see <see cref="Network.FilingLink"/>.</summary>
-    public string? FilingLink { get; init; }
+    /// <summary>The planner's prefilled filing addresses, by the key a network declares for its own: untrusted, see <see cref="Network.FilingLink"/>.</summary>
+    public System.Collections.Immutable.ImmutableDictionary<string, string> FilingLinks { get; init; } = System.Collections.Immutable.ImmutableDictionary<string, string>.Empty;
     /// <summary>The whole plan to read; null unless it is on one of the planner's own hosts.</summary>
     public string? Ofp { get; init; }
 }

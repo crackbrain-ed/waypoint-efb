@@ -15,6 +15,8 @@ public sealed record FlyingNetworkFacts
     public string? FilingLinkKey { get; init; }
     /// <summary>Leaving and rejoining in a flight is allowed there. False also when it is not known to be.</summary>
     public bool StepAway { get; init; }
+    /// <summary>The key of the declared site its events are read at, for the time of the next reading; null when it says none.</summary>
+    public string? EventsSite { get; init; }
     /// <summary>The plugin ids of the client programs it is flown with. The client names the network too, or they are no pair.</summary>
     public ImmutableList<string> Clients { get; init; } = [];
 }

@@ -22,7 +22,8 @@ public interface IReportKeeper
     bool Away { get; }
     ReportKept? Load();
     /// <summary>Null: there is no report to remember. False when nothing was changed.</summary>
-    bool Save(ReportKept? kept);
+    /// <param name="tracker">Whose report it is: only its own file takes it.</param>
+    bool Save(ReportKept? kept, string? tracker = null);
 }
 
 /// <summary>A small file in the data folder, replaced whole. The flight file knows nothing of it.</summary>
@@ -30,19 +31,22 @@ public interface IReportKeeper
 public sealed class ReportKeeperFile(string folder, string tracker, string name, Action<string> log) : IReportKeeper
 {
     /// <summary>
-    /// For the tracker there is; away when it failed at its start and left something. Without a tracker that has such a file, as when
-    /// its plugin was refused, the one file of the shape every such file has; null when there is none, or more than one.
+    /// For the trackers there are, each with its own file; one is away when it failed at its start and left something. Without a tracker
+    /// that has such a file, as when its plugin was refused, the one file of the shape every such file has; null when there is none, or
+    /// more than one.
     /// </summary>
-    public static ReportKeeperFile? For(PluginRegistry plugins, string folder, Action<string> log)
+    public static IReportKeeper? For(PluginRegistry plugins, string folder, Action<string> log)
     {
-        if (plugins.Filler<IFlightTracker>()?.Plugin is { Id: var tracker, Manifest.ReportFile: { } name } its)
-            return new(folder, tracker, name, log) { Away = its.Failed is not null && File.Exists(Path.Combine(folder, name)) };
+        List<ReportKeeperFile> files = [.. plugins.Filling<IFlightTracker>().Select(t => t.Plugin).Where(p => p.Manifest?.ReportFile is not null).Select(p =>
+            new ReportKeeperFile(folder, p.Id, p.Manifest!.ReportFile!, log) { Away = p.Failed is not null && File.Exists(Path.Combine(folder, p.Manifest.ReportFile!)) })];
+        if (files is [var only]) return only;
+        if (files.Count > 1) return new ReportKeepers(files);
         try
         {
             if (!Directory.Exists(folder)
                 || Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>().Where(ManifestCheck.IsReportFile).ToList() is not [var left]) return null;
             log("A report reminder is kept for a tracker that is not in use.");
-            return new(folder, "", left, log) { Away = true };
+            return new ReportKeeperFile(folder, "", left, log) { Away = true };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -79,8 +83,9 @@ public sealed class ReportKeeperFile(string folder, string tracker, string name,
         return null;
     }
 
-    public bool Save(ReportKept? kept)
+    public bool Save(ReportKept? kept, string? of = null)
     {
+        if (kept is not null && of is not null && of != tracker) return false;
         try
         {
             if (kept is null)
@@ -103,5 +108,38 @@ public sealed class ReportKeeperFile(string folder, string tracker, string name,
             _logged = true;
             return false;
         }
+    }
+}
+
+/// <summary>One reminder at a time, in the file of its own tracker.</summary>
+internal sealed class ReportKeepers(IReadOnlyList<ReportKeeperFile> files) : IReportKeeper
+{
+    /// <summary>The one that holds the reminder; the first while none does.</summary>
+    private ReportKeeperFile _of = files[0];
+
+    public string Tracker => _of.Tracker;
+    public bool Away => _of.Away;
+
+    public ReportKept? Load()
+    {
+        foreach (var file in files)
+            if (file.Load() is { } kept)
+            {
+                _of = file;
+                return kept;
+            }
+        // One that was left and can't be read now may still be a reminder.
+        _of = files.FirstOrDefault(f => f.Away) ?? files[0];
+        return null;
+    }
+
+    public bool Save(ReportKept? kept, string? tracker = null)
+    {
+        if (kept is null) return _of.Save(null);
+        if (files.FirstOrDefault(f => f.Tracker == tracker) is not { } file || !file.Save(kept, tracker)) return false;
+        // The next report takes the place of the last one.
+        if (file != _of) _of.Save(null);
+        _of = file;
+        return true;
     }
 }

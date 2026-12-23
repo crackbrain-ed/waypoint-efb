@@ -381,7 +381,7 @@ public sealed class PlanningPluginTests
     }
 
     /// <summary>The program's plugins with this planner in SimBrief's place.</summary>
-    private static PluginRegistry InPlaceOfSimBrief(Func<IPlugin> planner) => PluginRegistry.Start([planner, .. WayPoint.Plugins.BuiltIn.All.Where(p => p() is not SimBriefPlugin)], _ => { },
+    private static PluginRegistry InPlaceOfSimBrief(Func<IPlugin> planner) => Registries.Start([planner, .. WayPoint.Plugins.BuiltIn.All.Where(p => p() is not SimBriefPlugin)], _ => { },
         Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing));
 
     [Fact]

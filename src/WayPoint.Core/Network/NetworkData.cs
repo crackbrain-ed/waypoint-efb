@@ -40,7 +40,7 @@ public sealed record AtisList(IReadOnlyList<NetworkAtis> Stations);
 public sealed record FilingList(IReadOnlyList<Filing> Filings);
 
 /// <summary>Why there is no answer. The last two are the plugin's: it failed, or does not have the part.</summary>
-public enum NoAnswerReason { Timeout, Refused, BadAnswer, Unreachable, Failed, NotGiven }
+public enum NoAnswerReason { Timeout, Refused, BadAnswer, Unreachable, Failed, NotGiven, NoKey, BadKey }
 
 public abstract record NetworkRead<T>
 {

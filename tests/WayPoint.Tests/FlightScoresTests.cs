@@ -46,8 +46,8 @@ internal static class Made
 
 public class FlightScoresTests
 {
-    private static readonly ScoreContext Offline = new(3, Tools.VamsysOffline, true);
-    private static readonly ScoreContext Online = new(3, Tools.SimBriefVatsim, true);
+    private static readonly ScoreContext Offline = new(3, Roles.Of(Tools.VamsysOffline), true);
+    private static readonly ScoreContext Online = new(3, Roles.Of(Tools.SimBriefVatsim), true);
 
     private static (ScoreView Landing, ScoreView Flight) Scores(List<Metric> metrics, ScoreContext? context = null) =>
         FlightScores.From(metrics, context ?? Online, ScoreDraft.Current);
@@ -176,7 +176,7 @@ public class FlightScoresTests
         {
             (Tools.VamsysVatsim, "online"), (Tools.SimBriefVatsim, "online"), (Tools.SimBriefOffline, "noSchedule"), (Tools.JustFly, "noSchedule"),
         })
-            Assert.Equal(reason, Part(Scores(Made.Metrics(), Offline with { Scenario = scenario }).Flight, "onTime").Reason);
+            Assert.Equal(reason, Part(Scores(Made.Metrics(), Offline with { On = Roles.Of(scenario) }).Flight, "onTime").Reason);
         (_, flight) = Scores(Made.Metrics(("flight.offBlocksLate", null)), Offline);
         Assert.Equal(["offBlocks"], Part(flight, "onTime").Missing);
     }
@@ -186,7 +186,7 @@ public class FlightScoresTests
     {
         var bare = Made.Metrics(("flight.airTimeExpected", null), ("flight.topOfClimbPlan", null), ("flight.topOfDescentPlan", null),
             ("flight.levelPlan", null));
-        var (landing, flight) = Scores(bare, new(9, Tools.JustFly, false));
+        var (landing, flight) = Scores(bare, new(9, Roles.Of(Tools.JustFly), false));
         Assert.Equal(("none", null, 0, 4), (flight.State, flight.Number, flight.Counted, flight.Of));
         Assert.Equal("scored", landing.State);
     }

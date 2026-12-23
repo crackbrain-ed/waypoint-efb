@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Network;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -7,8 +8,8 @@ namespace WayPoint.App;
 /// <summary>Wires the filing window's job and its answers to the session's channel.</summary>
 public sealed partial class SessionWorker
 {
-    /// <summary>The flight being filed in the window and the VATSIM ID it was started under.</summary>
-    private (string FlightId, MemberId Id)? _filingJob;
+    /// <summary>The flight being filed in the window, its network, and the pilot's id there it was started under.</summary>
+    private (string FlightId, string Network, MemberId Id)? _filingJob;
     /// <summary>The job whose press was allowed. Until it goes to the page it is taken back once a fact it was allowed on is gone.</summary>
     private FilingTold? _filingYes;
     /// <summary>How often a job was stopped here: what a stopped one still says is dropped.</summary>
@@ -21,7 +22,7 @@ public sealed partial class SessionWorker
     private void EndFiling()
     {
         if (_plans is not { Filing: { } window } plans || _filingJob is not { } job) return;
-        if (_session.FilingHeld(job.FlightId) && plans.Setup.Settings.Vatsim == job.Id)
+        if (_session.FilingHeld(job.FlightId) && plans.Setup.Of(job.Network).Member == job.Id)
         {
             if (_filingYes is not { } yes || yes.Still(_session, _source.Clock.GetUtcNow())) return;
             _filingYes = null;
@@ -48,13 +49,13 @@ public sealed partial class SessionWorker
     /// <summary>On the session's channel.</summary>
     private void File(IFilingHandOver window, FilingTold told, FilingJob job)
     {
-        if (_plans is not { Setup.Settings.Vatsim: { } vatsim }) return;
+        if (_plans?.Setup.Of(job.On.Plugin).Member is not { } member) return;
         (told.PlanId, told.Network, told.Name) = (job.PlanId, job.On.Plugin, job.On.Name);
-        _filingJob = (job.FlightId, vatsim);
+        _filingJob = (job.FlightId, job.On.Plugin, member);
         // A yes belongs to its own job. A job that only looks can leave the window as it is, with the press still under way.
         if (!job.LookOnly) _filingYes = null;
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
-        _plans.Sessions?.Stop(SignInSites.Network);
+        StopSignIn(job.On.Plugin);
         window.File(job);
     }
 
@@ -96,10 +97,10 @@ public sealed partial class SessionWorker
             if (!Stopped) s.FilingStepped(id, step);
         });
 
-        public bool SwitchedOn => worker._plans?.Setup.Settings.FileForMe == true;
+        public bool SwitchedOn => worker._plans?.Setup.Of(Network).On(SettingUse.File) == true;
 
         /// <summary>The ID can change before the job is stopped: no press under another one.</summary>
-        private bool Current => !Stopped && worker._filingJob is { } job && worker._plans?.Setup.Settings.Vatsim == job.Id;
+        private bool Current => !Stopped && worker._filingJob is { } job && worker._plans?.Setup.Of(job.Network).Member == job.Id;
 
         /// <summary>On the session's channel.</summary>
         public bool Still(FlightSession session, DateTimeOffset now) => Current && session.StillFiles(id, PlanId, Network, now);

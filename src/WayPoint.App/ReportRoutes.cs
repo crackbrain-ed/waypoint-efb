@@ -16,12 +16,12 @@ public sealed record ReportSource(string Version, bool Installed, LastRun Before
 /// </summary>
 internal static class ReportRoutes
 {
-    public static void Map(WebApplication app, ReportSource source, SnapshotHub hub)
+    public static void Map(WebApplication app, ReportSource source, SnapshotHub hub, WayPoint.Core.Setup.ProgramList programs)
     {
         app.MapGet("/api/report/facts", (HttpContext context, string? kind, string? last) => kind switch
         {
             "problem" => Results.Json(ReportFacts.From(hub.Latest, source.Version, source.Installed, Environment.OSVersion.Version,
-                WebServer.FromThisPc(context), (last == "1" ? source.Before : LastRun.Parse(source.Log())).Entries), Snapshot.Json),
+                WebServer.FromThisPc(context), (last == "1" ? source.Before : LastRun.Parse(source.Log())).Entries, programs), Snapshot.Json),
             "idea" => Results.Json(new[] { ReportFacts.Version(source.Version, source.Installed) }, Snapshot.Json),
             _ => WebServer.Refused(400, "unknown-kind", "wayPoint didn't understand that."),
         });

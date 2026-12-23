@@ -68,11 +68,11 @@ public class FlightValuesTests
     [Fact]
     public void The_network_follows_the_scenario()
     {
-        Assert.Equal("vatsim", FlightValues.Resolve(Typed, null, null).Network.Value);
-        Assert.Equal("offline", FlightValues.Resolve(Typed with { Scenario = Tools.SimBriefOffline }, null, null).Network.Value);
-        Assert.Equal("vatsim", FlightValues.Resolve(Typed with { Scenario = Tools.VamsysVatsim }, null, null).Network.Value);
-        Assert.Equal("offline", FlightValues.Resolve(Typed with { Scenario = Tools.VamsysOffline }, null, null).Network.Value);
-        Assert.Equal("notChosen", FlightValues.Resolve(Typed with { Scenario = Tools.JustFly, To = null }, null, null).Network.Reason);
+        Assert.Equal("vatsim", FlightValues.Resolve(Typed, null, null, null, Roles.Of(Typed.Scenario)).Network.Value);
+        Assert.Equal("offline", FlightValues.Resolve(Typed with { Scenario = Tools.SimBriefOffline }, null, null, null, Roles.Of(Tools.SimBriefOffline)).Network.Value);
+        Assert.Equal("vatsim", FlightValues.Resolve(Typed with { Scenario = Tools.VamsysVatsim }, null, null, null, Roles.Of(Tools.VamsysVatsim)).Network.Value);
+        Assert.Equal("offline", FlightValues.Resolve(Typed with { Scenario = Tools.VamsysOffline }, null, null, null, Roles.Of(Tools.VamsysOffline)).Network.Value);
+        Assert.Equal("notChosen", FlightValues.Resolve(Typed with { Scenario = Tools.JustFly, To = null }, null, null, null, Roles.Of(Tools.JustFly)).Network.Reason);
         Assert.Equal(("notTyped", "notChosen"), (FlightValues.Resolve(null, null, null).Departure.Reason, FlightValues.Resolve(null, null, null).Network.Reason));
     }
 

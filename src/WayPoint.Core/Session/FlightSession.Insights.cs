@@ -31,7 +31,7 @@ public sealed partial class FlightSession
             }
             // One in the book without its plan is read again once the planner may be asked.
             var missing = ids.Where(id => !_unreadableFlights.Contains(id) && id != OpenToChange
-                && (!_book.TryGetValue(id, out var had) || (had.PlanUnread && !_keptPlans.Resting))).ToList();
+                && (!_book.TryGetValue(id, out var had) || (had.PlanUnread && !_keptPlans.RestingFor(ReaderOf(had.On))))).ToList();
             bool? waits = false;
             foreach (var id in missing.Take(max))
                 if (ReadForBook(id, ref waits) is { } flight)
@@ -61,13 +61,13 @@ public sealed partial class FlightSession
         {
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return null;
-            var plan = PlanOf(id, store.LoadPlan(id));
-            if (plan.Unread && waits is not null && !_keptPlans.Resting)
+            var plan = PlanOf(flight, store.LoadPlan(id));
+            if (plan.Unread && waits is not null && !_keptPlans.RestingFor(ReaderOf(Scenarios.Of(flight.Start))))
             {
                 waits = true;
                 return null;
             }
-            return LogbookFlight.From(flight, plan.Plan, store.LoadEnds(id), MetricsOf(flight, kept: plan), store.LoadEvents(id), store.LoadNetwork(id)) with { PlanUnread = plan.Unread };
+            return LogbookFlight.From(flight, plan.Plan, store.LoadEnds(id), MetricsOf(flight, kept: plan), store.LoadEvents(id), store.LoadNetwork(id), Scenarios.Of(flight.Start)) with { PlanUnread = plan.Unread };
         }
         catch (StoreException e) when (e.Code == "store-unreadable")
         {

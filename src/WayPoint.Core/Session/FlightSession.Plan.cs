@@ -9,6 +9,9 @@ namespace WayPoint.Core.Session;
 /// <summary>A read the session asks for, with what decides whether it may be made and whose it is.</summary>
 public sealed record ReadTicket(string FlightId, int Generation, ReadReason Reason, ReadContext Context, PlannerId Identity, string? StaticId = null)
 {
+    /// <summary>The flight's planner: the only one that is asked.</summary>
+    public string? Planner { get; init; }
+
     public string Owner => $"{FlightId} {Generation}";
 }
 
@@ -40,7 +43,7 @@ public sealed partial class FlightSession
             (p.Making, p.OpensWindow) = (MakingOf(p.FlightId), WindowWanted(p.FlightId));
             (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
             var booking = _flight!.State.Booking;
-            (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), Settings.BookForMe && Site.Books is not null && ValuesToBook() is not null);
+            (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), BooksForMe && Site.Books is not null && ValuesToBook() is not null);
             (p.BookPressed, p.BookedAlready) = (booking?.PressedAt is not null, booking?.Number is not null);
             p.PressedBefore = booking is { Again: true } or { PressedAt: not null, RetryAt: not null };
             p.Handling = TrackerSaid(p.FlightId);
@@ -52,10 +55,8 @@ public sealed partial class FlightSession
 
     private SetupSettings Settings => _setup?.Invoke() ?? SetupSettings.Empty;
 
-    private IReadOnlyList<string> Flow(string scenario) => Tools.Flow(scenario, Settings);
-
     private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
-        new(flight.Id, start, Flow(start.Scenario), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) };
+        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) };
 
     /// <summary>Goes up whenever an answer still under way stops being wanted.</summary>
     public int Generation => _generation;
@@ -65,14 +66,14 @@ public sealed partial class FlightSession
     private void RestorePlan(StoredFlight flight)
     {
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
-        if (flight.Start is not { } start || !Tools.HasPlan(start.Scenario)) return;
+        if (flight.Start is not { } start || Scenarios.Of(start) is not { HasPlan: true } on) return;
         // A blank flow until the rows are read; it reads nothing meanwhile.
         _plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival);
-        if (Tools.Online(start.Scenario))
+        if (on.Network is { } network)
         {
-            _network = new NetworkFlow(flight.Id, FlightNetwork.Flown(_plugins, start.Scenario));
+            _network = new NetworkFlow(flight.Id, FlightNetwork.Flown(_plugins, network), NameOf(on.Planner));
             // Before the read-back: a later change of the ID is then seen as one, even when the read-back failed.
-            _network.Bind(Settings.MemberOn(Tools.NetworkOf(start.Scenario)), false);
+            _network.Bind(Its(network).Member, false);
         }
         // What the file holds is unknown when this fails: nothing is deleted from it for being absent from memory.
         if (!ReadBack(flight)) _rowsUnread = true;
@@ -96,7 +97,7 @@ public sealed partial class FlightSession
         IReadOnlyList<CancelledFlight> cancelled;
         try
         {
-            cancelled = Tools.HasPlan(start.Scenario) ? _recorder.Store.LoadCancelled() : [];
+            cancelled = Scenarios.Of(start).HasPlan ? _recorder.Store.LoadCancelled() : [];
             record = _recorder.Store.LoadPlan(flight.Id);
             events = _recorder.Store.LoadEvents(flight.Id);
             rows = _recorder.Store.LoadNetwork(flight.Id);
@@ -107,10 +108,10 @@ public sealed partial class FlightSession
             _readBackLogged = true;
             return false;
         }
-        var held = PlanOf(flight.Id, record);
+        var held = PlanOf(flight, record);
         if (held.Unread)
         {
-            if (!_readBackLogged) _log?.Invoke($"The plan can't be read back: no answer from {_planner.Planner}");
+            if (!_readBackLogged) _log?.Invoke($"The plan can't be read back: no answer from {Planner.Planner}");
             _readBackLogged = true;
             return false;
         }
@@ -121,7 +122,7 @@ public sealed partial class FlightSession
         // settings of now, which may know less of the loading tools: a flow that never raised it must not raise it later.
         var filingClosed = rows.Asks.Any(a => a.Id == "submitFiling" && a.ClosedAt is not null);
         var connectRaised = rows.Asks.Any(a => a.Id == "connect");
-        plan.Restore(record, held.Plan, events, kept.Any(r => r.Kind == "vatsimConnected") || (filingClosed && !connectRaised));
+        plan.Restore(record, held.Plan, events, kept.Any(NetworkFlow.IsConnection) || (filingClosed && !connectRaised));
         (flight.Plan, flight.External, flight.Checks, flight.Asks) = (record, rows.External, rows.Checks, rows.Asks);
         if (Network is { } network)
         {
@@ -230,9 +231,10 @@ public sealed partial class FlightSession
     /// <summary>The read that was to come will not be made.</summary>
     public void PlanIdle() => Plan?.Idle();
 
+    // A planner that is not here is read all the same, for nobody: the answer then says that nothing came from it.
     private ReadTicket? Ticket(ReadReason reason) =>
-        _flight is { Status: FlightStatus.Open } flight && Plan is { } plan && Settings.SimBrief is { } identity
-            ? new(flight.Id, _generation, reason, plan.ReadContext, identity, plan.ReadId)
+        _flight is { Status: FlightStatus.Open } flight && Plan is { } plan && (Lacks(On.Planner) ? null : Its(On.Planner).Pilot ?? Setup.PlannerId.None) is { } identity
+            ? new(flight.Id, _generation, reason, plan.ReadContext, identity, plan.ReadId) { Planner = On.Planner }
             : null;
 
     /// <summary>A read the pilot asked for. The gate has the last word on the ticket.</summary>
@@ -257,7 +259,7 @@ public sealed partial class FlightSession
     {
         if (!Current(ticket))
         {
-            _log?.Invoke($"An answer of {_planner.Planner} for an earlier state of the flight was dropped ({ticket.Reason}).");
+            _log?.Invoke($"An answer of {Planner.Planner} for an earlier state of the flight was dropped ({ticket.Reason}).");
             if (ticket.FlightId == _flight?.Id && ticket.Generation == _generation) Plan?.Idle();
             return;
         }
@@ -277,11 +279,11 @@ public sealed partial class FlightSession
     public (CommandResult Result, Uri? Address) OpenPlanPage(string id)
     {
         if (_flight?.Id != id || Plan is not { } plan) return (CommandResult.NotPlanFlight, null);
-        if (Tools.Airline(plan.Start.Scenario))
-            return Settings.Airline is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
+        if (On.Booked)
+            return AirlineAt is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
         if (plan.Start.To is null) return (CommandResult.NotPlanFlight, null);
         // The planner takes no flight: there is no page to fill in.
-        if (_planner.Making is not { } making) return (CommandResult.NotPlanFlight, null);
+        if (Planner.Making is not { } making) return (CommandResult.NotPlanFlight, null);
         plan.PageOpened();
         return (CommandResult.Ok, making.AddressOf(making.Sent(ValuesOf(_flight), plan.StaticId, _flight.State.Pick?.Airframe)));
     }
@@ -304,11 +306,11 @@ public sealed partial class FlightSession
     }
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
-    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask) is { } tool
-        ? AnswerStart(id, tool, done: false, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
+    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
+        ? AnswerStart(id, AskedFor(ask), done: false, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
 
-    public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask) is { } tool
-        ? AnswerStart(id, tool, done: true, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
+    public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask)
+        ? AnswerStart(id, AskedFor(ask), done: true, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
 
     private CommandResult Answer(string id, AskId ask, Func<PlanFlow, (CommandResult, PlanEffects)> answer, DateTimeOffset now)
     {
@@ -349,7 +351,7 @@ public sealed partial class FlightSession
     private SetupBrief SetupBriefOf()
     {
         var s = Settings;
-        var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Tools.JustFly;
+        var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Scenarios.Plain;
         return new(s.Stored, s.Scenarios, featured, s.LastScenario is null ? null : s.LastScenarioAt,
             s.SimBrief is not null ? "saved" : s.SimBriefSkipped ? "skipped" : "none",
             _programs.All.Select(t => new SetupTool(t, _found.GetValueOrDefault(t), s.Tools.GetValueOrDefault(t))).ToList())
@@ -367,8 +369,8 @@ public sealed partial class FlightSession
         List<ToolStateView> states = _programs.All.Where(t => s.Tools.GetValueOrDefault(t))
             .Select(t => new ToolStateView(t, ToolWord(t)))
             .ToList();
-        if (s.SimBrief is not null)
-            states.Add(new("simbrief", Plan is not { } plan ? "noPlan"
+        if (PlannerId is { } planner && !Lacks(planner))
+            states.Add(new(planner, _programs.Declared(planner) is null ? "cantTell" : Plan is not { } plan ? "noPlan"
                 : plan.Plan is not null ? "planRead" : plan.ReadView.State == "failed" ? "cantTell" : "noPlan"));
         return states;
     }
@@ -390,6 +392,7 @@ public sealed partial class FlightSession
             PlanRead = flight is { Status: FlightStatus.Open, Active: false } ? read : read with { Status = null },
             Place = place, Asks = asks, Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
             Network = NetworkViewOf(flight, plan, now),
+            TrackedIn = TrackerName,
             OfPlugins = flight.Status == FlightStatus.Open ? plan.OfTracker(asks) : null,
         };
     }

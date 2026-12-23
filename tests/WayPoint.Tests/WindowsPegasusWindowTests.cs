@@ -133,7 +133,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
             var its = new PegasusPlugin().Manifest;
             Manifest = its with { Program = its.Program! with { Process = Name }, Window = names.Window };
             var windows = new OwnWindows(SimSourceKind.Real, _presses, _ => _exe, calls);
-            var registry = PluginRegistry.Start([() => this], _ => { }, windows.For);
+            var registry = Registries.Start([() => this], _ => { }, windows.For);
             Assert.Null(registry.Find("pegasus")!.Failed);
             (_core, _roles) = (new(_presses) { Allowed = _ => true }, new(registry));
             Assert.Equal(RoleChoice.Chosen, _roles.Choose<IFlightTracker>("pegasus"));

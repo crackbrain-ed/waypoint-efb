@@ -40,7 +40,7 @@ internal sealed class ExampleAir : IPlugin, IAirline
 
     private async Task<Answer<T>> Ask<T>(string what, Func<List<string[]>, T> read, CancellationToken ct) where T : notnull
     {
-        var answer = await _host.Get<IOutsideClient>().GetAsync($"https://{Host}/{what}", ct);
+        var answer = await _host.Get<IOutsideClient>().GetWithKeyAsync($"https://{Host}/{what}", ct);
         if (!answer.Is(out var text)) return answer.As<T>();
         try { return Answer.Of(read(text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(l => l.Split('|')).ToList())); }
         catch (Exception e) when (e is FormatException or IndexOutOfRangeException or InvalidOperationException) { return Answer.Unreadable<T>(); }

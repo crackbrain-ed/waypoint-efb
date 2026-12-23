@@ -27,9 +27,10 @@ public readonly record struct KeptPlan(KeptState State, PlanSummary? Plan = null
 
 /// <summary>
 /// The plans kept with flights, read once and held by flight and document. "Not now" is never held: it is asked for again at a
-/// later look. One is read at a time, and after a failure none for a while. Used from any thread.
+/// later look. One is read at a time, and after a failure none of that planner for a while. Used from any thread. Each is read by the planner of its
+/// flight, and by no other.
 /// </summary>
-public sealed class KeptPlans(PluginPlans planner, TimeProvider clock)
+public sealed class KeptPlans(PluginPlans planners, TimeProvider clock)
 {
     /// <summary>The latest ones looked at. Placeholder values, this and the next.</summary>
     internal const int Most = 16;
@@ -42,19 +43,17 @@ public sealed class KeptPlans(PluginPlans planner, TimeProvider clock)
     private readonly List<(Key Key, KeptPlan Plan)> _held = [];
     private readonly HashSet<Key> _asked = [];
     private Task _reading = Task.CompletedTask;
-    private long? _failedAt;
+    /// <summary>When each planner failed last: one that failed holds no other's plans back.</summary>
+    private readonly Dictionary<PluginPlans, long> _failedAt = [];
     private Action? _answered;
 
     /// <summary>From now on no look waits for the planner. A look at a plan that is still to be read gives "not now", and this is called once the reading is over.</summary>
     public void Behind(Action answered) { lock (_gate) _answered = answered; }
 
-    /// <summary>The planner failed just now, or reads nothing more until wayPoint restarts, so it is not asked.</summary>
-    public bool Resting
-    {
-        get { lock (_gate) return Rests; }
-    }
+    /// <summary>This planner failed just now, so it is not asked, or it reads nothing more until wayPoint restarts.</summary>
+    public bool RestingFor(string? planner) => Off(planners.By(planner));
 
-    private bool Rests => planner.KeptOff || _failedAt is { } at && clock.GetElapsedTime(at) < Rest;
+    private bool Failing(PluginPlans its) => _failedAt.TryGetValue(its, out var at) && clock.GetElapsedTime(at) < Rest;
 
     /// <summary>The reading under way; null when there is none.</summary>
     public Task? Reading
@@ -84,15 +83,17 @@ public sealed class KeptPlans(PluginPlans planner, TimeProvider clock)
         lock (_gate) Hold(KeyOf(flight, document), KeptPlan.Of(plan));
     }
 
-    public KeptPlan Look(string flight, string document)
+    /// <param name="by">The flight's planner.</param>
+    public KeptPlan Look(string flight, string document, string? by)
     {
+        var its = planners.By(by);
         var key = KeyOf(flight, document);
         Task reading;
         lock (_gate)
         {
             if (Held(key) is { } held) return held;
-            if (Rests) return KeptPlan.NotNow;
-            if (_asked.Add(key)) _reading = ReadAsync(_reading, key, document);
+            if (its.KeptOff || Failing(its)) return KeptPlan.NotNow;
+            if (_asked.Add(key)) _reading = ReadAsync(_reading, key, document, its);
             if (_answered is not null)
             {
                 _missed = _reading;
@@ -104,25 +105,31 @@ public sealed class KeptPlans(PluginPlans planner, TimeProvider clock)
         lock (_gate) return Held(key) ?? KeptPlan.NotNow;
     }
 
-    private async Task ReadAsync(Task before, Key key, string document)
+    private async Task ReadAsync(Task before, Key key, string document, PluginPlans its)
     {
         await Task.Yield();
         // Whatever became of the one before, this one has its turn.
         await before.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         KeptPlan read;
-        try { read = Resting ? KeptPlan.NotNow : await planner.KeptAsync(document).ConfigureAwait(false); }
+        try { read = Off(its) ? KeptPlan.NotNow : await its.KeptAsync(document).ConfigureAwait(false); }
         // What the plugin gave can throw while it is held to the limits.
         catch (Exception) { read = KeptPlan.NotNow; }
         Action? answered = null;
         lock (_gate)
         {
             _asked.Remove(key);
-            if (!read.Unread) (_failedAt, _) = (null, Hold(key, read));
-            else if (!Rests) _failedAt = clock.GetTimestamp();
+            if (!read.Unread)
+            {
+                _failedAt.Remove(its);
+                Hold(key, read);
+            }
+            else if (!Failing(its) && !its.KeptOff) _failedAt[its] = clock.GetTimestamp();
             if (_asked.Count == 0) answered = _answered;
         }
         answered?.Invoke();
     }
+
+    private bool Off(PluginPlans its) { lock (_gate) return its.KeptOff || Failing(its); }
 
     private KeptPlan? Held(Key key)
     {

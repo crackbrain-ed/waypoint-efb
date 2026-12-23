@@ -14,7 +14,11 @@ namespace WayPoint.Tests.Plugins;
 /// <summary>A flying network made up for a test.</summary>
 internal sealed class MadeNetwork(string id, bool stepAway, params string[] clients) : IPlugin, IFlyingNetwork
 {
-    public PluginManifest Manifest { get; } = Manifested(id, PluginKind.Network);
+    // In VATSIM's place it knows the pilot by the same account.
+    public PluginManifest Manifest { get; } = Manifested(id, PluginKind.Network) with
+    {
+        Settings = id == "vatsim" ? [.. new WayPoint.Plugins.Vatsim.VatsimPlugin().Manifest.Settings.Where(s => s.Kind == SettingKind.Account)] : [],
+    };
     public void Start(IPluginHost host) { }
     public FlyingNetworkFacts Facts { get; } = new() { Names = [id], StepAway = stepAway, Clients = [.. clients] };
     public Answer<NetworkStationKind> KindOf(string station) => Answer.Of(NetworkStationKind.Tower);
@@ -63,9 +67,9 @@ public sealed class NetworkClientTests : IDisposable
         Assert.Equal(("vatsim", "vpilot"), (pair.Network.Plugin.Id, pair.Client.Plugin.Id));
         using var me = WindowsIdentity.GetCurrent();
         Assert.Equal(VPilotProtocol.PipeName(me.User!.Value), ClientPipe.NameOf(pair.Client.Plugin.Manifest!.Pipe!));
-        Assert.Equal(Support.Client, FlightNetwork.Of(plugins, "simbriefVatsim").Names);
-        Assert.True(FlightNetwork.Of(plugins, "vamsysVatsim").MayStepAway);
-        Assert.Same(FlightNetwork.None, FlightNetwork.Of(plugins, "simbriefOffline"));
+        Assert.Equal(Support.Client, FlightNetwork.Of(plugins, Roles.Of("simbriefVatsim")).Names);
+        Assert.True(FlightNetwork.Of(plugins, Roles.Of("vamsysVatsim")).MayStepAway);
+        Assert.Same(FlightNetwork.None, FlightNetwork.Of(plugins, Roles.Of("simbriefOffline")));
     }
 
     [Theory]
@@ -123,7 +127,7 @@ public sealed class NetworkClientTests : IDisposable
         var plugins = Support.BuiltIns();
         Assert.True(plugins.Pairs[0].Network.Ask(n => n.KindOf(station)).Is(out var known));
         Assert.Equal(kind, known);
-        Assert.Equal(calls, FlightNetwork.Of(plugins, "simbriefVatsim").Calls(station));
+        Assert.Equal(calls, FlightNetwork.Of(plugins, Roles.Of("simbriefVatsim")).Calls(station));
     }
 
     [Fact]
@@ -220,7 +224,7 @@ public sealed class NetworkClientTests : IDisposable
     {
         MadeClient other = new("vpilot", "another"), mine = new("mine", "vatsim");
         var (plugins, _) = Started([other, mine, new MadeNetwork("another", false, "vpilot"), new MadeNetwork("vatsim", false, "mine")]);
-        var flown = FlightNetwork.Of(plugins, "simbriefVatsim");
+        var flown = FlightNetwork.Of(plugins, Roles.Of("simbriefVatsim") with { Client = "mine" });
         Assert.Equal("mine", flown.Roles!.Of<INetworkClient>()!.Plugin.Id);
         Assert.Equal(new ClientNames("Example mine", "Example vatsim"), flown.Names);
     }

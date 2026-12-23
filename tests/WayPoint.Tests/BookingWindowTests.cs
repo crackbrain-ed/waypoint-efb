@@ -352,7 +352,7 @@ public sealed class BookingWindowTests
     public async Task What_a_look_says_about_the_session_is_told_once_per_change_and_before_the_step()
     {
         List<string> said = [];
-        var window = new BookingWindow(_pages, _clock, VamsysPages.At, session: s => said.Add($"{s} after {_told.Steps.Count}"));
+        var window = new BookingWindow(_pages, _clock, VamsysPages.At, session: (_, s) => said.Add($"{s} after {_told.Steps.Count}"));
         window.Book(Job());
         var steps = _told.Steps.Count;
         SignedOut();

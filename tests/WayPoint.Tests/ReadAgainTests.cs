@@ -46,7 +46,7 @@ public sealed class ReadAgainTests
         /// <summary>The services take until then to answer.</summary>
         public Task Slow = Task.CompletedTask;
 
-        public Services() => Calls = new(null, Clock, _ => { }, OutsideLimits.Sites);
+        public Services(OutsideSites? sites = null) => Calls = new(null, Clock, _ => { }, sites ?? OutsideLimits.Sites);
 
         private async Task<bool> Ask(string what, string site)
         {
@@ -152,6 +152,22 @@ public sealed class ReadAgainTests
         Assert.InRange(view.GetProperty("readAt").GetDateTimeOffset(), DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddMinutes(1));
         Assert.NotEmpty(view.GetProperty("listed").EnumerateArray());
         Assert.Equal("bad-type", (await host.Post(Profiles, new { type = "https://evil.example/" })).Item2.Code());
+    }
+
+    /// <summary>Nobody knows when a plugin that is not in use is back: the sentence, and no time that would hold the press.</summary>
+    [Fact]
+    public async Task The_profiles_of_a_planner_that_is_not_in_use_carry_the_reason_and_no_time()
+    {
+        var services = new Services(WayPoint.Core.Plugins.PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All.Where(p => p().Manifest.Id != "simbrief")));
+        await using var host = await services.Host();
+        const string Words = "wayPoint did not ask this service: its plugin is not in use.";
+        var none = await host.Http.GetFromJsonAsync<JsonElement>("/api/simbrief/profiles?type=XTWN&registration=X-EXMP");
+        Assert.Equal(("cantRead", Words, JsonValueKind.Null),
+            (none.GetProperty("state").GetString(), none.GetProperty("limit").GetString(), none.GetProperty("limitSeconds").ValueKind));
+        var (status, body) = await host.Post(Profiles, Body(Profiles));
+        Assert.Equal((HttpStatusCode.Conflict, "not-in-use", Words, false),
+            (status, body.Code(), body.GetProperty("error").GetProperty("message").GetString(), body.TryGetProperty("waitSeconds", out _)));
+        Assert.Equal(0, services.Asked[Profiles]);
     }
 
     [Fact]

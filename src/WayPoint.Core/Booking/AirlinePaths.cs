@@ -52,5 +52,8 @@ public sealed partial record AirlinePaths(string Routes, string? Choice = null, 
 /// <summary>The airline's site as the pilot saved it. Which of its pages are opened, and all they may show, is what its plugin declared for it.</summary>
 public sealed record BookingSite(Uri Start)
 {
-    public static BookingSite For(AirlineSite site) => new(new Uri($"https://{site.Host}"));
+    /// <summary>The plugin whose site it is; null: the pilot's airline.</summary>
+    public string? Airline { get; init; }
+
+    public static BookingSite For(AirlineSite site, string? airline = null) => new(new Uri($"https://{site.Host}")) { Airline = airline };
 }

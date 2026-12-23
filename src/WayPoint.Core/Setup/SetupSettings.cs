@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace WayPoint.Core.Setup;
 
 /// <summary>The latest plan seen there when the identifier was saved.</summary>
@@ -8,36 +10,33 @@ public sealed record OwnProfileOn(string File, string Sha256);
 
 public sealed record SetupSettings(
     bool Stored, bool FinishedLater, IReadOnlyList<string> Scenarios, IReadOnlyDictionary<string, bool> Tools,
-    PlannerId? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
-    MemberId? Vatsim = null, bool VatsimSkipped = false, AirlineSite? Airline = null, bool AirlineSkipped = false,
-    bool CloseTools = false, IReadOnlyList<string>? KeepOpen = null, bool MakePlan = false, bool BookForMe = false,
+    [property: OfPlugin] PlannerId? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
+    [property: OfPlugin] MemberId? Vatsim = null, bool VatsimSkipped = false, [property: OfPlugin] AirlineSite? Airline = null, bool AirlineSkipped = false,
+    bool CloseTools = false, IReadOnlyList<string>? KeepOpen = null, [property: OfPlugin] bool MakePlan = false, [property: OfPlugin] bool BookForMe = false,
     bool StartTools = true, IReadOnlyList<string>? DontStart = null,
-    bool HandlePegasus = false, bool SubmitReport = false, bool KeepOnTop = false,
+    [property: OfPlugin] bool HandlePegasus = false, [property: OfPlugin] bool SubmitReport = false, bool KeepOnTop = false,
     IReadOnlyList<WayPoint.Core.Apps.PilotApp>? Apps = null,
     WallpaperSettings? Wallpaper = null,
-    bool FileForMe = true, bool ConnectForMe = true, int Defaults = 0,
-    bool PhoneAccess = false, string? PhoneAddress = null, int Fr24Ceiling = 2000,
+    [property: OfPlugin] bool FileForMe = true, [property: OfPlugin] bool ConnectForMe = true, int Defaults = 0,
+    bool PhoneAccess = false, string? PhoneAddress = null, [property: OfPlugin] int Fr24Ceiling = 2000,
     NotificationSettings? Notifications = null,
     IReadOnlyList<string>? StartOrder = null,
-    bool SimBriefInBrowser = false,
+    [property: OfPlugin] bool SimBriefInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
     bool BackUp = true,
     bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null)
 {
-    /// <summary>The pilot's id on this flying network; null when none is saved, or the network is another one.</summary>
-    public MemberId? MemberOn(string? network) => network == Setup.Tools.Vatsim ? Vatsim : null;
+    // The values marked are a plugin's: their names are the file's from before there were plugins, and they are read and written
+    // through PluginValues. What a later plugin saves is in OfPlugins, by its own name.
 
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
     // SimTabletPc: the PC both belong to, not its name. On another PC neither counts: read them through SetupService.
 
-    /// <summary>SimBrief's page opens in wayPoint's own window, unless the pilot chose their browser.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public bool SimBriefInWindow => !SimBriefInBrowser;
-
     /// <summary>Goes up with each change <see cref="WithDefaults"/> makes once.</summary>
-    private const int DefaultsNow = 4;
+    internal const int DefaultsNow = 4;
 
     /// <summary>The most credits a month wayPoint may spend at Flightradar24 (0 to 100,000).</summary>
     public const int MaxFr24Ceiling = 100_000;
@@ -45,10 +44,6 @@ public sealed record SetupSettings(
     /// <summary>The one reading of the second switch: it does nothing without the first, however the file says it.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool SubmitsReport => HandlePegasus && SubmitReport;
-
-    /// <summary>wayPoint presses in the tracker's window, under the name this setting is saved with.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public bool HandlesTracker => HandlePegasus;
 
     /// <summary>A first start: everything wayPoint can do is on.</summary>
     public static SetupSettings Empty { get; } =

@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Setup;
 using WayPoint.Plugins;
 using WayPoint.Core.RealWorld;
 
@@ -201,14 +202,14 @@ public sealed class PluginSettingsHostTests
         // In place of what the program's own plugins declare for these values. Their paths stay theirs.
         PluginSetting[] narrow =
         [
-            new("name", SettingKind.Account, "Name") { Saved = SavedSettings.SimBrief, Shapes = [new(ShapeKind.Digits, 7, 7)] },
-            new("id", SettingKind.Account, "ID") { Saved = SavedSettings.Vatsim, Shapes = [new(ShapeKind.Digits, 7, 7)] },
-            new("site", SettingKind.Account, "Site") { Saved = SavedSettings.Airline, Shapes = [new(ShapeKind.Address, 1, 20)] },
-            new("key", SettingKind.Secret, "Key") { Saved = SavedSettings.RealFlightKey, Shapes = [new(ShapeKind.Token, 100, 100)] },
-            new("limit", SettingKind.Number, "Limit") { Saved = SavedSettings.CreditCeiling, Min = 0, Max = 10 },
+            new("name", SettingKind.Account, "Name") { Saved = "simBrief", SavedBy = "identity", Shapes = [new(ShapeKind.Digits, 7, 7)] },
+            new("id", SettingKind.Account, "ID") { Saved = "vatsim", SavedBy = "id", Shapes = [new(ShapeKind.Digits, 7, 7)] },
+            new("site", SettingKind.Account, "Site") { Saved = "airline", SavedBy = "site", Shapes = [new(ShapeKind.Address, 1, 20)] },
+            new("key", SettingKind.Secret, "Key") { Saved = "fr24Key", SavedBy = "key", Shapes = [new(ShapeKind.Token, 100, 100)] },
+            new("limit", SettingKind.Number, "Limit") { Saved = "fr24Ceiling", SavedBy = "ceiling", Min = 0, Max = 10 },
         ];
         var plugins = BuiltIn.All.Select(make => make().Manifest)
-            .Select(m => new TestPlugin(m with { Settings = [.. m.Settings.Select(s => narrow.FirstOrDefault(n => n.Saved == s.Saved) ?? s)] }));
+            .Select(m => Whatever.Make(m with { Settings = [.. m.Settings.Select(s => narrow.FirstOrDefault(n => n.Saved == s.Saved) ?? s)] }, _ => null));
         await using var host = await Host.Start(new QuietSource(), plugins: TestPlugin.Started(plugins).Registry);
         async Task<string?> Code(string path, object body)
         {
@@ -241,9 +242,10 @@ public sealed class PluginSettingsHostTests
             .Select(n => n!.GetValue<string>().Split(':')[0].Split('.', '[')[0]).Distinct().ToList();
         Assert.Contains("backUp", file);
         await using var host = await Host.Start(new QuietSource());
-        var facts = new SavedSettings(host.Setup, () => null, Support.BuiltIns());
-        Assert.All(own.Concat(file.Except(SavedSettings.Names)).Append(""), name => Assert.Null(facts.Saved(name)));
-        Assert.All(SavedSettings.Names, name => Assert.NotNull(facts.Saved(name)));
+        var facts = new PluginFacts(host.Setup, () => null, Support.BuiltIns(), []);
+        SavedSetting? Had(string name) => facts.Saved(TestPlugin.Manifested("example"), new("mine", SettingKind.Switch, "Mine") { Saved = name });
+        Assert.All(own.Concat(file.Except(PluginNames.FromBefore)).Append(""), name => Assert.Null(Had(name)));
+        Assert.All(PluginNames.FromBefore.Append("exampleOwn"), name => Assert.NotNull(Had(name)));
 
         // One that declares it all the same gets no field, no value and no route for it.
         var (registry, _) = TestPlugin.Started([new TestPlugin(TestPlugin.Manifested("example") with
@@ -262,7 +264,7 @@ public sealed class PluginSettingsHostTests
         IReadOnlyList<string> Pressed(Func<PluginSignIn, PluginSignIn> change)
         {
             var (registry, _) = TestPlugin.Started(BuiltIn.All.Select(make => make().Manifest).Select(m => new TestPlugin(m.SignIn is { } s ? m with { SignIn = change(s) } : m)));
-            var facts = new SavedSettings(host.Setup, () => null, registry);
+            var facts = new PluginFacts(host.Setup, () => null, registry, []);
             return [.. new[] { "simbrief", "vamsys", "vatsim", "example" }.Where(s => facts.SignIn(s)?.Route == "/api/sessions/{site}/sign-in")];
         }
         Assert.Equal(["vamsys", "vatsim"], Pressed(s => s));

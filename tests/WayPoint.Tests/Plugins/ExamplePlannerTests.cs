@@ -30,9 +30,9 @@ public sealed class ExamplePlannerTests
         }
     }
 
-    private static PluginRegistry Registry(HttpMessageHandler outside, params Func<IPlugin>[] plugins) => PluginRegistry.Start(plugins, _ => { },
+    private static PluginRegistry Registry(HttpMessageHandler outside, params Func<IPlugin>[] plugins) => Registries.Start(plugins, _ => { },
         Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
-            PluginOutside.Through(new HttpClient(outside), new(plugins.Select(p => p().Manifest)), "1.2"), PluginPages.Nothing));
+            PluginOutside.Through(new HttpClient(outside), new(plugins.Select(p => p().Manifest)), "1.2"), PluginPages.Nothing), scenarios: Registries.With(planner: "exampleplanner"));
 
     private static string Good(string id = "a", int made = 60, int off = 3600) => ExamplePlanner.Line(id, At(made), off: At(off));
 

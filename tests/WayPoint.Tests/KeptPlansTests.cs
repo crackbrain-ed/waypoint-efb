@@ -302,17 +302,17 @@ public sealed class KeptPlansTests : IDisposable
         Assert.Equal(3, _planner.Looked);
         // However long it is: nobody looks again.
         _clock.Advance(10 * KeptPlans.Rest);
-        Assert.True(session.KeptPlans.Resting);
+        Assert.True(session.KeptPlans.RestingFor("simbrief"));
         Later(5);
         Assert.Equal(3, _planner.Looked);
         Assert.DoesNotContain(session.Snapshot(At(3100)).Flight!.Asks, a => a.Id == "jumpseat");
     }
 
-    /// <summary>The planner's own way to compare, which throws in the core's hands.</summary>
+    /// <summary>The planner's own way to compare: the same key twice, which throws in the core's hands.</summary>
     private sealed class Throws : IEqualityComparer<string>
     {
-        public bool Equals(string? x, string? y) => x == y;
-        public int GetHashCode(string key) => key == Tools.FiledOn ? throw new InvalidOperationException() : 1;
+        public bool Equals(string? x, string? y) => false;
+        public int GetHashCode(string key) => 1;
     }
 
     [Theory]
@@ -324,10 +324,10 @@ public sealed class KeptPlansTests : IDisposable
         var over = new System.Collections.Concurrent.ConcurrentQueue<int>();
         if (behind) kept.Behind(() => over.Enqueue(1));
         void Done(int times) => Assert.True(!behind || SpinWait.SpinUntil(() => over.Count == times && kept.Reading is null, TimeSpan.FromSeconds(10)));
-        _planner.Gives = p => p with { FilingLinks = System.Collections.Immutable.ImmutableDictionary.Create<string, string>(new Throws()).Add("x", "y") };
+        _planner.Gives = p => p with { FilingLinks = System.Collections.Immutable.ImmutableDictionary.Create<string, string>(new Throws()).Add("x", "y").Add("x", "z") };
         Assert.Equal(KeptPlan.NotNow, kept.Look("a", plan));
         Done(1);
-        Assert.True(kept.Resting);
+        Assert.True(kept.RestingFor("simbrief"));
         _planner.Gives = p => p;
         _clock.Advance(KeptPlans.Rest);
         kept.Look("a", plan);
@@ -335,6 +335,34 @@ public sealed class KeptPlansTests : IDisposable
         kept.Look("b", plan);
         Done(3);
         Assert.Equal((KeptState.Read, KeptState.Read), (kept.Look("a", plan).State, kept.Look("b", plan).State));
+    }
+
+    /// <summary>One planner's failure is its own: another's plan is read at once, and its answer ends nobody else's rest.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_planner_that_failed_holds_no_other_planners_plans_back(bool behind)
+    {
+        var other = new KeepingPlanner("other");
+        var kept = new KeptPlans(PluginPlans.Of(TestPlugin.Started([_planner, other]).Registry), _clock);
+        if (behind) kept.Behind(() => { });
+        var plan = Plans.Text("matching.json");
+        KeptPlan Look(string flight, string by)
+        {
+            var said = kept.Look(flight, plan, by);
+            if (!behind) return said;
+            Assert.True(SpinWait.SpinUntil(() => kept.Reading is null, TimeSpan.FromSeconds(10)));
+            return kept.Look(flight, plan, by);
+        }
+        _planner.Down = true;
+        Assert.Equal(KeptPlan.NotNow, Look("a", "simbrief"));
+        Assert.Equal((true, false), (kept.RestingFor("simbrief"), kept.RestingFor("other")));
+        Assert.Equal(KeptState.Read, Look("b", "other").State);
+        // Its own rest goes on.
+        _planner.Down = false;
+        Assert.Equal((true, KeptPlan.NotNow, 1), (kept.RestingFor("simbrief"), Look("a", "simbrief"), _planner.Looked));
+        _clock.Advance(KeptPlans.Rest);
+        Assert.Equal(KeptState.Read, Look("a", "simbrief").State);
     }
 
     private KeptPlans Memory(out string document)

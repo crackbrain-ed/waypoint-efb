@@ -43,14 +43,41 @@ public sealed record ValueShape(ShapeKind Kind, int From, int To);
 
 public sealed record SettingChoice(string Value, string Label);
 
+/// <summary>What wayPoint may do, or how, while a switch is on. The core asks for the switch of the use, never for one by its name.</summary>
+public enum SettingUse
+{
+    /// <summary>Make the plan at the planner.</summary>
+    MakePlan,
+    /// <summary>Leave the planner's page to the pilot's own browser.</summary>
+    InBrowser,
+    /// <summary>Book the flight at the airline.</summary>
+    Book,
+    /// <summary>File the plan on the flying network.</summary>
+    File,
+    /// <summary>Connect the network's client, and disconnect it.</summary>
+    Connect,
+    /// <summary>Press in the tracker's window.</summary>
+    Handle,
+    /// <summary>Send the tracker's report.</summary>
+    Submit,
+}
+
 /// <summary>One field of a plugin's row, as data. The core keeps the value, checks it and shows it.</summary>
 /// <param name="Key">The setting's name within the plugin.</param>
 /// <param name="Label">What the page writes beside it.</param>
 public sealed record PluginSetting(string Key, SettingKind Kind, string Label)
 {
     public string? Help { get; init; }
-    /// <summary>The saved value it is. Only one plugin can have it.</summary>
+    /// <summary>The saved value it is, under a name that begins with the plugin's id. Only one plugin can have it.</summary>
     public string? Saved { get; init; }
+    /// <summary>For a switch, also one an <see cref="SettingKind.Info"/> only shows: what wayPoint does while it is on.</summary>
+    public SettingUse? Use { get; init; }
+    /// <summary>The key of the switch without which this one does nothing.</summary>
+    public string? Under { get; init; }
+    /// <summary>The key of the plugin's own route that saves it, where it has one; else it is saved as every plugin's settings are.</summary>
+    public string? SavedBy { get; init; }
+    /// <summary>For a <see cref="SettingKind.Secret"/>: the key of the route that takes it away.</summary>
+    public string? RemovedBy { get; init; }
     public int? Min { get; init; }
     public int? Max { get; init; }
     public ImmutableList<SettingChoice> Choices { get; init; } = [];

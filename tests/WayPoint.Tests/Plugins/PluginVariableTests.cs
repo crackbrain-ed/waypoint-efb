@@ -126,7 +126,7 @@ public sealed class PluginVariableTests
     [Fact]
     public void The_program_s_own_are_the_same_before_and_after_the_start()
     {
-        var registry = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { });
+        var registry = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { });
         Assert.Equal(registry.Variables, PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All));
         // The core's own list names none of them.
         Assert.DoesNotContain(SimVariables.All, v => v.Name.Contains("L:"));

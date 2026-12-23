@@ -72,8 +72,8 @@ public sealed partial class PlanFlow
     /// <summary>The press was made, and whether it filed is not known: nothing invites a second filing.</summary>
     private bool MayBeFiled => Filing is { Works: false } step && step.At != FilingAt.NotRecorded && (FilingPressed || step.At == FilingAt.CantTell);
 
-    /// <summary>How the pilot files it. A network without a filing page wayPoint knows is only named.</summary>
-    private string FileYourself => _airline ? $"Press {FileItMyselfWords}: your airline's site opens, and Send to {_names.Network} on your booking files the plan."
+    /// <summary>How the pilot files it: on the booking only at an airline that said it has the button for it. A network without a filing page wayPoint knows is only named.</summary>
+    private string FileYourself => _site.SendsPlans ? $"Press {FileItMyselfWords}: your airline's site opens, and Send to {_names.Network} on your booking files the plan."
         : _filesOn is not null ? $"Press {FileItMyselfWords}: {FilingSite} opens, filled in from your plan, and Submit there files it."
         : $"File your plan on {_names.Network} yourself.";
 

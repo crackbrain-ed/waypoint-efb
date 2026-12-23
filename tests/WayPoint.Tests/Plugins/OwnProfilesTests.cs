@@ -18,7 +18,7 @@ public sealed class OwnProfilesTests : IDisposable
     internal static readonly string Example = FromReadme();
 
     private readonly TempFolder _data = new();
-    private readonly PluginRegistry _builtIn = PluginRegistry.Start(BuiltIn.All, _ => { });
+    private readonly PluginRegistry _builtIn = Registries.Start(BuiltIn.All, _ => { });
     private readonly OwnProfiles _own;
 
     public OwnProfilesTests()
@@ -442,6 +442,6 @@ public sealed class OwnProfilesTests : IDisposable
         Assert.DoesNotContain("ownProfiles", Written(SetupSettings.Empty), StringComparison.OrdinalIgnoreCase);
         var on = JsonDocument.Parse(Written(SetupSettings.Empty with { OwnProfiles = [new("example.json", new string('A', 64))] })).RootElement.GetProperty("ownProfiles")[0];
         Assert.Equal(["file", "sha256"], on.EnumerateObject().Select(p => p.Name));
-        Assert.DoesNotContain("ownProfiles", WayPoint.App.SavedSettings.Names);
+        Assert.DoesNotContain("ownProfiles", WayPoint.Core.Setup.PluginNames.FromBefore);
     }
 }

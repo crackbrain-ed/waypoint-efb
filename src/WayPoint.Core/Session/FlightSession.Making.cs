@@ -20,7 +20,8 @@ public sealed partial class FlightSession
     /// </summary>
     public bool WindowWanted(string id) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && !_rowsUnread && _plan is { } plan && plan.FlightId == id
-        && plan.StateOf(AskId.MakePlan) == "open" && !Tools.Airline(plan.Start.Scenario) && _planner.Making is { InWindow: true } && Settings.SimBriefInWindow && Settings.SimBrief is not null;
+        && plan.StateOf(AskId.MakePlan) == "open" && !On.Booked && Planner.Making is { InWindow: true }
+        && Its(On.Planner) is var its && !its.On(Plugins.Contracts.SettingUse.InBrowser) && its.Pilot is not null;
 
     /// <summary>
     /// An open flight whose plan is still to come from the pilot's browser: generated at the planner, or made by the airline with
@@ -28,21 +29,24 @@ public sealed partial class FlightSession
     /// </summary>
     public bool PlanInBrowser(string id) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && _plan is { } plan && plan.FlightId == id
-        && plan.StateOf(AskId.MakePlan) == "open" && !(Tools.Airline(plan.Start.Scenario) && Settings.BookForMe) && Settings.SimBrief is not null;
+        && plan.StateOf(AskId.MakePlan) == "open" && !BooksForMe && Its(On.Planner).Pilot is not null;
+
+    /// <summary>wayPoint makes the plan at the flight's planner.</summary>
+    private bool MakesPlan => Its(On.Planner).On(Plugins.Contracts.SettingUse.MakePlan);
 
     /// <summary>The job for the window; null when the pilot chose their browser, the plan is the airline's or none is wanted.</summary>
     public PlanJob? PlanJobFor(string id, IPlanJobTold told)
     {
-        if (!WindowWanted(id) || _plan is not { } plan || _flight is not { } flight || _planner.Making is not { } making) return null;
+        if (!WindowWanted(id) || _plan is not { } plan || _flight is not { } flight || Planner.Making is not { } making) return null;
         plan.PageOpened();
         var sent = making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe);
         var givenBack = _pressGivenBack == id;
-        return new(id, making.AddressOf(sent), sent, plan.Pressed && !givenBack, told, Settings.MakePlan && !givenBack) { On = making };
+        return new(id, making.AddressOf(sent), sent, plan.Pressed && !givenBack, told, MakesPlan && !givenBack) { On = making };
     }
 
     /// <summary>The window's form still holds this flight: what it was filled in with, judged again.</summary>
     public bool StillPlans(PlanJob job) =>
-        WindowWanted(job.FlightId) && _plan is { } plan && _flight is { } flight && _planner.Making is { } making && making.Plugin == job.On.Plugin
+        WindowWanted(job.FlightId) && _plan is { } plan && _flight is { } flight && Planner.Making is { } making && making.Plugin == job.On.Plugin
         && PlanMaking.StillHolds(job.Fields, making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe));
 
     /// <summary>The one press is in the file: made, or allowed and still to go to the page.</summary>
@@ -65,7 +69,7 @@ public sealed partial class FlightSession
     {
         if (!WindowWanted(id) || _plan is not { Pressed: false } plan) return false;
         // Switched off since the window opened: the press is the pilot's.
-        if (!Settings.MakePlan)
+        if (!MakesPlan)
         {
             Making(id, new(MakingAt.Yours));
             return false;

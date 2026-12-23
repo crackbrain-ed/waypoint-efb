@@ -30,10 +30,10 @@ public sealed partial class FlightSession
     /// <summary>The flight and its flow while their filing ask is open.</summary>
     private (StoredFlight Flight, PlanFlow Plan)? FilingAsk(string id, PlanFlow? held = null) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && (held ?? Plan) is { } plan && plan.FlightId == id
-        && Tools.Online(plan.Start.Scenario) && plan.StateOf(AskId.SubmitFiling) == "open" ? (flight, plan) : null;
+        && On.Online && plan.StateOf(AskId.SubmitFiling) == "open" ? (flight, plan) : null;
 
     /// <summary>The switch is on, the pilot's id is there, and the flight's network has a form wayPoint can file on.</summary>
-    private bool FilesForMe => Settings.FileForMe && Member is not null && OnNetwork.Filing is { InWindow: true };
+    private bool FilesForMe => Its(On.Network).On(Plugins.Contracts.SettingUse.File) && Member is not null && OnNetwork.Filing is { InWindow: true };
 
     /// <summary>Whether this flight's filing is still wayPoint's to make or to prove: the window may stay.</summary>
     public bool FilingHeld(string id) => !_rowsUnread && FilesForMe && (AwayOf(_flight) is null ? FilingAsk(id) is not null : AwayFiling(id) is not null);

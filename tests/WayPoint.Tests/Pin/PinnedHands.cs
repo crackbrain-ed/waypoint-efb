@@ -34,7 +34,7 @@ internal sealed class PinnedHands(string script, long? freeBytes = null)
             clock);
         var windows = new OutsidePages(Pages, calls, clock);
         var pages = new Core.Plugins.PluginPages(windows, () => plugins);
-        _filing = new(windows, new ByHand(clock), job => pages.Filing(job.On, job.Address), log, s => sessions.Seen(SessionSite.Vatsim, s));
+        _filing = new(windows, new ByHand(clock), job => pages.Filing(job.On, job.Address), log, (_, s) => sessions.Seen(SessionSite.Vatsim, s));
     }
 
     public Task LookAsync() => _filing.LookAsync();

@@ -33,18 +33,18 @@ public sealed partial class SimBriefPlugin : IPlugin
             new("identity", SettingKind.Account, "SimBrief Pilot ID or username")
             {
                 Help = "The Pilot ID on SimBrief's Account Settings page, or your username. wayPoint never asks for your password.",
-                Saved = "simBrief", Shapes = [new(ShapeKind.Text, 1, 64)],
+                Saved = "simBrief", SavedBy = "identity", Shapes = [new(ShapeKind.Text, 1, 64)],
             },
             new("signIn", SettingKind.SignIn, "SimBrief sign-in") { Site = "simbrief" },
             new("browser", SettingKind.Switch, "Use my browser instead")
             {
                 Help = "For a sign-in with Google, Apple, Microsoft or Facebook. SimBrief opens in your browser, and you press Generate there.",
-                Saved = "simBriefInBrowser",
+                Saved = "simBriefInBrowser", SavedBy = "browser", Use = SettingUse.InBrowser,
             },
             new("makePlan", SettingKind.Info, "Generate the plan for me")
             {
                 Help = "wayPoint opens SimBrief in a window you can see, checks the values it filled in and presses Generate Flight once. Off, you press it there.",
-                Saved = "makePlan", Link = "flows",
+                Saved = "makePlan", SavedBy = "makePlan", Use = SettingUse.MakePlan, Link = "flows",
             },
         ],
     };

@@ -468,6 +468,7 @@ public sealed class FlightStore : IFlightStore
             while (row.Read())
             {
                 DateTimeOffset? Time(string c) => row[c] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+                var state = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!;
                 flights.Add(new StoredFlight
                 {
                     Id = (string)row["id"],
@@ -481,9 +482,9 @@ public sealed class FlightStore : IFlightStore
                     InterruptedAt = Time("interrupted_at"),
                     InterruptionCause = row["interruption_cause"] is string c ? Enum.Parse<InterruptionCause>(c, true) : null,
                     ResumeRequestedAt = Time("resume_requested_at"),
-                    State = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!,
+                    State = state,
                     Start = row["start_pressed_at"] is DBNull ? null : new(
-                        (string)row["scenario"], (string)row["from_icao"], row["to_icao"] as string, Time("start_pressed_at")!.Value),
+                        (string)row["scenario"], (string)row["from_icao"], row["to_icao"] as string, Time("start_pressed_at")!.Value) { Plugins = state.Plugins },
                 });
             }
         }
@@ -545,21 +546,20 @@ public sealed class FlightStore : IFlightStore
 
     private void WriteNetwork(string id, NetworkRows rows, SqliteTransaction tx)
     {
-        // A pilot seen again is connected: the disconnect written before no longer holds.
-        if (rows.External.Any(r => r.Kind == "vatsimConnected") && rows.External.All(r => r.Kind != "vatsimDisconnected"))
-            Run("DELETE FROM external_records WHERE flight_id=$id AND kind='vatsimDisconnected'", tx, ("$id", id));
-        // The rows mirror memory: what is no longer held is deleted, not left to come back on a restart.
-        foreach (var kind in ExternalKinds.Where(k => rows.External.All(r => r.Kind != k)))
-            Run("DELETE FROM external_records WHERE flight_id=$id AND kind=$kind", tx, ("$id", id), ("$kind", kind));
+        // The rows mirror memory: what is no longer held is deleted, not left to come back on a restart. So goes the
+        // disconnect of a pilot seen again.
+        for (var place = 0; place < Network.NetworkFlow.RowEnds.Count; place++)
+            if (rows.External.All(r => Network.NetworkFlow.PlaceOf(r.Kind) != place))
+                Run("DELETE FROM external_records WHERE flight_id=$id AND seq=$seq", tx, ("$id", id), ("$seq", place));
         var held = rows.Asks.Select(a => a.Id).ToHashSet();
         foreach (var ask in ReadIds(id, tx).Where(a => !held.Contains(a)))
             Run("DELETE FROM asks WHERE flight_id=$id AND id=$ask", tx, ("$id", id), ("$ask", ask));
         // One row a kind: the kind is the key.
-        foreach (var r in rows.External)
+        foreach (var r in rows.External.Where(r => Network.NetworkFlow.PlaceOf(r.Kind) >= 0))
             Run("""
                 INSERT INTO external_records VALUES ($id,$seq,$kind,$at,$source,$fetched,$imported,$detail)
-                ON CONFLICT(flight_id, seq) DO UPDATE SET at=$at, source=$source, fetched_at=$fetched, imported=$imported, detail=$detail
-                """, tx, ("$id", id), ("$seq", Array.IndexOf(ExternalKinds, r.Kind)), ("$kind", r.Kind), ("$at", Ms(r.At)),
+                ON CONFLICT(flight_id, seq) DO UPDATE SET kind=$kind, at=$at, source=$source, fetched_at=$fetched, imported=$imported, detail=$detail
+                """, tx, ("$id", id), ("$seq", Network.NetworkFlow.PlaceOf(r.Kind)), ("$kind", r.Kind), ("$at", Ms(r.At)),
                 ("$source", r.Source), ("$fetched", Ms(r.FetchedAt)), ("$imported", r.Imported), ("$detail", r.Detail));
         foreach (var r in rows.Checks)
             Run("""
@@ -583,8 +583,6 @@ public sealed class FlightStore : IFlightStore
         while (row.Read()) ids.Add((string)row["id"]);
         return ids;
     }
-
-    private static readonly string[] ExternalKinds = ["vatsimFiling", "vatsimConnected", "vatsimDisconnected"];
 
     public NetworkRows LoadNetwork(string flightId) => Flights(() =>
     {
@@ -1002,7 +1000,7 @@ public sealed class FlightStore : IFlightStore
         ("$id", f.Id), ("$status", Text(f.Status)), ("$source", f.Source), ("$aircraft", f.AircraftTitle),
         ("$started", Ms(f.StartedAt)), ("$ended", Ms(f.EndedAt)), ("$saved", Ms(f.LastSavedAt)), ("$active", f.Active),
         ("$interrupted", Ms(f.InterruptedAt)), ("$cause", Text(f.InterruptionCause)), ("$resume", Ms(f.ResumeRequestedAt)),
-        ("$state", JsonSerializer.Serialize(f.State)),
+        ("$state", JsonSerializer.Serialize(f.State with { Plugins = f.Start?.Plugins })),
         ("$scenario", f.Start?.Scenario), ("$from", f.Start?.From), ("$to", f.Start?.To), ("$pressed", Ms(f.Start?.At)));
 
     private static long? Ms(DateTimeOffset? time) => time?.ToUnixTimeMilliseconds();

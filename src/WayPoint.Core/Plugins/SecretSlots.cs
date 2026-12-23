@@ -16,16 +16,28 @@ public interface ISecretSlot
 }
 
 /// <summary>
-/// The secrets of the plugins, each in a file of the data folder. Which file a saved value has is the core's own list; a
-/// declaration only picks its own entry. No plugin is handed a slot, and nothing lists them.
+/// The secrets of the plugins, each in a file of the data folder. The file goes by the plugin's id, which no two have; nothing a plugin
+/// declares names it. No plugin is handed a slot, and nothing lists them.
 /// </summary>
-/// <param name="files">By the name of the saved value.</param>
-public sealed class SecretSlots(string folder, IReadOnlyDictionary<string, string> files, IProtector protector, Action<string> log)
+public sealed class SecretSlots(string folder, IProtector protector, Action<string> log)
 {
-    /// <summary>The slot of the secret this plugin declares; null when it declares none, may not have one or it is on no list.</summary>
-    public ISecretSlot? For(PluginManifest plugin) =>
-        plugin.Capabilities.Contains(Capability.Secret) && plugin.Settings.FirstOrDefault(s => s.Kind == SettingKind.Secret)?.Saved is { } saved
-            && files.TryGetValue(saved, out var file) ? new FileSecretSlot(Path.Combine(folder, file), plugin.Name, protector, log) : null;
+    /// <summary>The folder of the data folder with one file for each. A reset takes it away whole.</summary>
+    public const string Folder = "keys";
+
+    /// <summary>
+    /// The key the questions of this plugin may carry: an airline's alone. The real flights are asked by a client of their own, which counts
+    /// what each question costs, and no other kind of plugin has a key put on what it asks.
+    /// </summary>
+    public SecretKey? OfAirline(PluginRegistry? plugins, PluginManifest plugin) => plugins?.Programs.Fills<IAirline>(plugin.Id) == true ? For(plugin)?.Load() : null;
+
+    /// <summary>The slot of the secret this plugin declares; null when it declares none, may not have one or its name is not its own.</summary>
+    public ISecretSlot? For(PluginManifest plugin)
+    {
+        if (!plugin.Capabilities.Contains(Capability.Secret) || !ManifestCheck.IsId(plugin.Id)
+            || plugin.Settings.FirstOrDefault(s => s.Kind == SettingKind.Secret) is not { Saved: { } saved } secret || !Setup.PluginNames.May(plugin, saved)) return null;
+        // The one key from before there were plugins stays where it is: it is the one whose ending is shown.
+        return new FileSecretSlot(Path.Combine(secret.ShowsEnding ? folder : Path.Combine(folder, Folder), plugin.Id + ".dat"), plugin.Name, protector, log);
+    }
 }
 
 /// <summary>One file: the secret, protected, replaced whole.</summary>

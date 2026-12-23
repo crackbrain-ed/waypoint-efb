@@ -458,10 +458,12 @@ export interface FlowLine {
   group: string | null;
   /** Its side of MSFS in the start order; `sim` is MSFS itself, null a line that is not in the order. */
   place?: 'before' | 'sim' | 'after' | null;
+  /** Its plugin is missing, was refused or failed. A program that is only not found is not that. */
+  pluginOut?: boolean;
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
-export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited';
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse';
 export interface FlightRow {
   to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
   departs: string | null; arrives: string | null; duration: string | null; days: string | null;
@@ -492,6 +494,8 @@ export interface AirlineLists {
   airline?: AirlineIdentity;
   /** With `limited`: what to say, with the time vAMSYS may be read again. */
   limit?: string | null;
+  /** With notInUse: the airline's plugin does not work, and why. */
+  off?: string | null;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
   /** A booking is open in vAMSYS: its route when known, and where the flights listed now leave from. The name is vAMSYS's text. */
   open?: { from: string | null; to: string | null; listName: string | null; listCode: string | null };
@@ -690,6 +694,8 @@ export interface Network {
     same: boolean;
     /** The values to file by hand, while wayPoint's own filing has stopped. */
     copy?: { name: string; value: string }[];
+    /** False on an airline flight whose booking has no button that files the plan. */
+    onBooking?: false;
   };
   connect: { callsign: string | null; type: string | null };
   squawk: { assigned: string | null; sent: string | null } | null;

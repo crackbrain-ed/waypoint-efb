@@ -45,7 +45,7 @@ public sealed partial class FlightSession
     /// <summary>What the flight's run starts, in the pilot's order, by the settings of now.</summary>
     private IReadOnlyList<StartEntry> StartEntries(StartInfo start)
     {
-        var flow = Flow(start.Scenario);
+        var flow = Flow(start);
         return _programs.Order.For(Settings, tool => _programs.Startable.Contains(tool) && flow.Contains(tool));
     }
 
@@ -71,11 +71,11 @@ public sealed partial class FlightSession
     /// </summary>
     private (string? For, bool Skipped) StartGate()
     {
-        if (_flight?.Start is not { } start || !Tools.HasPlan(start.Scenario)) return (null, false);
+        if (_flight?.Start is null || !On.HasPlan) return (null, false);
         var plan = Plan;
         if (plan?.StateOf(AskId.MakePlan) is var made && made != "seen")
-            return (Tools.Airline(start.Scenario) && _flight.State.Booking?.Number is null ? "booking" : "plan", made == "skipped");
-        if (Tools.Online(start.Scenario) && plan?.StateOf(AskId.SubmitFiling) is var filed && filed != "seen")
+            return (On.Booked && _flight.State.Booking?.Number is null ? "booking" : "plan", made == "skipped");
+        if (On.Online && plan?.StateOf(AskId.SubmitFiling) is var filed && filed != "seen")
             return ("filing", filed == "skipped");
         return (null, false);
     }
@@ -289,7 +289,7 @@ public sealed partial class FlightSession
         Func<string, string?>? refusal = StartsKnown ? Refusal : null;
         var said = run.View(refusal);
         // While wayPoint is at it nothing is asked: what failed is asked for with the rest, at the end.
-        List<AskView> starts = run.Asks(refusal).Where(a => a.Closed is not null || !run.Live).Select(a => new AskView(AskWord(a.Tool),
+        List<AskView> starts = run.Asks(refusal).Where(a => (a.Closed is not null || !run.Live) && AskWord(a.Tool) is not null).Select(a => new AskView(AskWord(a.Tool)!,
             a.Closed ?? "waiting", "seen", a.Title, a.Line, a.RaisedAt, a.ClosedAt, a.Fact) { CanDone = true }).ToList();
         if (refusal is not null && run.RestAsk(refusal) is { } rest)
         {
@@ -314,7 +314,10 @@ public sealed partial class FlightSession
         };
     }
 
-    private static string AskWord(string tool) => Word(AskIds.Start(tool));
+    private string? AskWord(string tool) => AskIds.Start(_programs.Find(tool)) is { } id ? Word(id) : null;
+
+    /// <summary>The program this ask is for: one of the flight's own.</summary>
+    private string AskedFor(AskId ask) => Run?.Asks(StartsKnown ? Refusal : null).Select(a => a.Tool).FirstOrDefault(t => AskIds.Start(_programs.Find(t)) == ask) ?? "";
 
     private static string Word(AskId id) => JsonNamingPolicy.CamelCase.ConvertName(id.ToString());
 
@@ -323,7 +326,7 @@ public sealed partial class FlightSession
     {
         var known = Known(tool);
         var open = _flight is { Status: FlightStatus.Open } ? Run : null;
-        if (open is not null && tool is Tools.Gsx or Tools.Any2Gsx && known == false && _flight!.Start is not null && !_flight.Active)
+        if (open is not null && _programs.Find(tool) is { WithSim: true } && known == false && _flight!.Start is not null && !_flight.Active)
             return "withSim";
         var state = open?.StateOf(tool);
         if (known != true && state is "waiting" or "starting" or "didntStart") return state;
@@ -340,17 +343,17 @@ public sealed partial class FlightSession
     {
         Plan?.TicksTaken(tools);
         if (_flight is not { Start: not null, Status: not FlightStatus.Incomplete } flight || flight.Id == _doneId) return;
-        var taken = tools.Where(t => Trackers.Contains(t) || Clients.Contains(t)).Except(flight.State.TakenOff ?? []).ToList();
+        var taken = tools.Where(t => _programs.Trackers.Contains(t) || _programs.Clients.Contains(t)).Except(flight.State.TakenOff ?? []).ToList();
         if (taken.Count == 0) return;
         flight.State.TakenOff = [.. flight.State.TakenOff ?? [], .. taken];
         var plan = Plan?.FlightId == flight.Id ? Plan : null;
-        if (tools.Any(Clients.Contains) && _client is { } client && client.FlightId == flight.Id && client.GiveUp() is { } connect)
+        if (ClientId is { } its && tools.Contains(its) && _client is { } client && client.FlightId == flight.Id && client.GiveUp() is { } connect)
         {
             MarkClientUsed(flight, connect, now);
             plan?.RaiseClient(connect, now);
         }
         if (plan is not null) plan.Client = ClientSaid(flight.Id);
-        if (tools.Any(Trackers.Contains) && _handling is { } handling && handling.FlightId == flight.Id) handling.GiveUp();
+        if (On.Tracker is { } tracker && tools.Contains(tracker) && _handling is { } handling && handling.FlightId == flight.Id) handling.GiveUp();
         // As for the pilot's Stop: a save that fails is no reason to forget it. It stays marked, and is saved when it can be.
         _recorder.Touch();
         _recorder.Flush(now);

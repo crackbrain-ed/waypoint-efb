@@ -19,7 +19,7 @@ public sealed class VatsimRadarTests
 
     private static readonly PluginRegistry Plugins = BuiltIns();
 
-    private static Uri For(MemberId id) => Core.NetworkClient.FlightNetwork.Of(Plugins, Tools.SimBriefVatsim).MapLink(id)!;
+    private static Uri For(MemberId id) => Core.NetworkClient.FlightNetwork.Of(Plugins, Roles.Of(Tools.SimBriefVatsim)).MapLink(id)!;
 
     private static Task<NetworkView> View(TableRig rig) => rig.Do((s, now) => (NetworkView)s.Snapshot(now).Flight!.Network!);
 

@@ -8,7 +8,7 @@ namespace WayPoint.Tests.Plugins;
 /// An invented network that is like VATSIM in nothing but its role: ids of two letters and four digits, a feed of lines made once
 /// a minute and perhaps without a time, stations named the other way round, and no outlines, history, events or map.
 /// </summary>
-internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginRoute>? routes = null, bool filings = true) : IPlugin, IFlyingNetwork
+internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginRoute>? routes = null, bool filings = true, string? eventsSite = null) : IPlugin, IFlyingNetwork
 {
     public const string Host = "data.example-net.example";
     private IPluginHost _host = null!;
@@ -24,10 +24,15 @@ internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginR
             new("ExamplePilot", "Example Net", TimeSpan.FromSeconds(1), 70, 1000, "read Example Net", "read") { Hosts = [Host], PathPart = "plans" },
         ],
         Routes = routes ?? [],
-        Settings = [new("id", SettingKind.Account, "Example Net ID") { Saved = id, Shapes = [new(ShapeKind.Word, 6, 6)] }],
+        Settings =
+        [
+            new("id", SettingKind.Account, "Example Net ID") { Saved = id, Shapes = [new(ShapeKind.Word, 6, 6)] },
+            // With VATSIM's place it has its switch too, though it takes no plan.
+            .. id == "vatsim" ? new PluginSetting[] { new("fileForMe", SettingKind.Info, "File") { Saved = "fileForMe", Use = SettingUse.File, Link = "flows" } } : [],
+        ],
     };
 
-    public FlyingNetworkFacts Facts { get; } = new() { Names = ["Example Net"] };
+    public FlyingNetworkFacts Facts { get; } = new() { Names = ["Example Net"], EventsSite = eventsSite };
 
     public void Start(IPluginHost host) => _host = host;
 

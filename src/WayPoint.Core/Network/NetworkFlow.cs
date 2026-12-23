@@ -22,7 +22,8 @@ public sealed record FlownNetwork(string Id, string Name, TimeSpan ReadEvery);
 /// the airports' ATIS say. Pure: no IO, no clock. The asks are <see cref="PlanFlow"/>'s.
 /// </summary>
 /// <param name="on">The network it is flown on.</param>
-public sealed class NetworkFlow(string flightId, FlownNetwork on)
+/// <param name="planner">What the record calls the plan's own values.</param>
+public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner)
 {
     /// <summary>A feed or ATIS list older than four rounds says nothing. Placeholder value.</summary>
     public TimeSpan FreshFor { get; } = 4 * on.ReadEvery;
@@ -276,7 +277,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
     public string? ComparedFor(string check, PlanSummary plan, DateTimeOffset planReadAt)
     {
         Compared Pair(string field, string? a, string? b, DateTimeOffset? readAtA) =>
-            new(field, a, on.Name, readAtA, b, "SimBrief", planReadAt);
+            new(field, a, on.Name, readAtA, b, planner, planReadAt);
         var filed = FiledFor(plan);
         Compared[]? pairs = check switch
         {
@@ -288,11 +289,20 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
                 Pair("aircraft", filed?.Aircraft, plan.AircraftIcao, _seenAt), Pair("route", filed?.Route, plan.Route, _seenAt),
             ],
             "callsign" => [new("callsign", _connectedAs, on.Name, _feedAt, Expected(plan),
-                filed?.Callsign is null ? "SimBrief" : $"{on.Name} filing", filed?.Callsign is null ? planReadAt : _seenAt)],
+                filed?.Callsign is null ? planner : $"{on.Name} filing", filed?.Callsign is null ? planReadAt : _seenAt)],
             _ => null,
         };
         return pairs is null ? null : JsonSerializer.Serialize(pairs, Json);
     }
+
+    /// <summary>What the kinds of the rows end with, after the network's id, in the order they are kept in.</summary>
+    internal static IReadOnlyList<string> RowEnds { get; } = [FilingRow, ConnectedRow, DisconnectedRow];
+
+    /// <summary>The place of a row by what its kind ends with; -1 for a kind there is not.</summary>
+    internal static int PlaceOf(string kind) => RowEnds.ToList().FindIndex(end => kind.EndsWith(end, StringComparison.Ordinal));
+
+    /// <summary>The row says that the flight was connected, on whatever network it was flown.</summary>
+    public static bool IsConnection(ExternalRecord row) => PlaceOf(row.Kind) == 1;
 
     /// <summary>What the kind of a row ends with, after the network's id.</summary>
     private const string FilingRow = "Filing", ConnectedRow = "Connected", DisconnectedRow = "Disconnected";

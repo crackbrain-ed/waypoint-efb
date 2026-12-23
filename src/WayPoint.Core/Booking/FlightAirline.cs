@@ -29,22 +29,24 @@ public sealed record FlightAirline
     /// <summary>What the tag of such a plan begins with; null when it is not known by one.</summary>
     public string? PlanTag { get; private init; }
 
+    /// <summary>A booking on its site has the button that sends the plan to the network. False too when nothing is known of the airline.</summary>
+    public bool SendsPlans { get; private init; }
+
     /// <summary>How it books on its pages; null when it does not.</summary>
     public PluginBooks? Books { get; private init; }
 
     /// <summary>The site with the limit of its jumpseat; null when it moves nobody.</summary>
     public string? JumpseatSite { get; private init; }
 
-    // The first that works, until a flight chooses its own (K24). With none, the one that failed: what it declared still holds, and it does nothing.
-    public static FlightAirline Of(PluginRegistry? plugins)
+    /// <param name="airline">The flight's airline. No other is looked at for it. One that failed still has what it declared, and does nothing.</param>
+    public static FlightAirline Of(PluginRegistry? plugins, string? airline)
     {
-        var airlines = plugins?.Filling<IAirline>() ?? [];
-        if ((airlines.FirstOrDefault(a => a.Plugin.Failed is null) ?? airlines.FirstOrDefault())?.Plugin is not { Manifest: { } manifest } entry) return None;
+        if (plugins?.Filler<IAirline>(airline)?.Plugin is not { Manifest: { } manifest } entry) return None;
         var plugin = entry.Failed is null ? entry.Plugin : null;
-        var facts = plugins!.AirlineFactsOf(entry);
+        var facts = plugins.AirlineFactsOf(entry);
         return new()
         {
-            Name = manifest.Sites.FirstOrDefault(s => s.Use == SiteUse.PilotsPages)?.Name ?? manifest.Name, SaysOfPlans = facts is not null, PlanOfBooking = facts?.PlanOfBooking, PlanTag = facts?.PlanTag,
+            Name = manifest.Sites.FirstOrDefault(s => s.Use == SiteUse.PilotsPages)?.Name ?? manifest.Name, SaysOfPlans = facts is not null, PlanOfBooking = facts?.PlanOfBooking, PlanTag = facts?.PlanTag, SendsPlans = facts?.SendsPlans == true,
             Books = plugin is IBooksFlights and IBookingPage ? manifest.Airline?.Books : null,
             JumpseatSite = plugin is IJumpseats and IJumpseatPage ? manifest.Airline?.Jumpseats?.Site : null,
         };

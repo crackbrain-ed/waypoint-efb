@@ -6,7 +6,9 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using WayPoint.Core.Stages;
 using PlanMatch = WayPoint.Core.Plugins.Contracts.PlanMatch;
 
 namespace WayPoint.Tests.Plugins;
@@ -18,8 +20,8 @@ public sealed class AirlinePartsTests
     private static readonly StartInfo Start = new(Tools.VamsysOffline, "XEXA", "XEXB", Support.At(0));
     private static readonly Core.Aircraft.FlightPick Pick = new("X-EXMP", "XTWN", null, Support.At(3600));
 
-    private static PluginRegistry Example => PluginRegistry.Start([() => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), () => new ExampleAir()], _ => { },
-        WayPoint.App.Services.HostParts(new Core.Plugins.FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing));
+    private static PluginRegistry Example => Registries.Start([() => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), () => new ExampleAir()], _ => { },
+        WayPoint.App.Services.HostParts(new Core.Plugins.FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing), scenarios: Registries.With(airline: "exampleair"));
 
     [Fact]
     public void Its_flight_asks_to_book_there_and_takes_the_pilot_s_own_plan()
@@ -70,7 +72,7 @@ public sealed class AirlinePartsTests
         flow.Read(AirlinePlanTestsPlan("vamsys-900001"), Support.At(41));
         Assert.NotNull(flow.Plan);
         // It says what it is called, and does nothing.
-        var air = FlightAirline.Of(With(how));
+        var air = FlightAirline.Of(With(how), "vamsys");
         Assert.Equal(("vAMSYS", null, null), (air.Name, air.Books, air.JumpseatSite));
     }
 
@@ -150,10 +152,10 @@ public sealed class AirlinePartsTests
     {
         var plugins = Example;
         var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
-        var air = FlightAirline.Of(plugins);
+        var air = FlightAirline.Of(plugins, "exampleair");
         Assert.Equal(("Example Air", null, null, null, null), (air.Name, air.Books, air.JumpseatSite, air.PlanOfBooking, air.PlanTag));
         var pages = new ScriptedPages();
-        var own = new PluginPages(pages, () => plugins) { PilotsHost = () => "airline.example" };
+        var own = new PluginPages(pages, () => plugins) { PilotsHost = _ => "airline.example" };
         var told = new Told();
         var booking = new BookingWindow(pages, new ManualClock(), at => own.Airline(at.Start));
         booking.Book(new("f1", site, new("XEXA", "XEXB", "X-EXMP", null, Support.At(3600), "none"), false, told));
@@ -162,14 +164,40 @@ public sealed class AirlinePartsTests
         Assert.Equal((1, JumpseatAt.NoWindow, false, false), (told.NoParts, told.Over!.At, told.Over.Pressed, booking.Busy || jumpseat.Busy));
         Assert.Empty(pages.Windows);
         // And so it is with no airline's plugin at all.
-        Assert.Equal((null, null, "your airline"), (FlightAirline.Of(null).Books, FlightAirline.Of(null).JumpseatSite, FlightAirline.Of(null).Name));
+        Assert.Equal((null, null, "your airline"), (FlightAirline.Of(null, null).Books, FlightAirline.Of(null, null).JumpseatSite, FlightAirline.Of(null, null).Name));
+    }
+
+    /// <summary>"Send to" the network is said of an airline whose booking has that button, and of no other: there the pilot files as without an airline.</summary>
+    [Theory]
+    [InlineData("vamsys", "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.", "https://airline.example/", null)]
+    [InlineData("exampleair", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
+    [InlineData("gone", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
+    public void How_the_pilot_files_goes_by_what_the_airline_said_of_its_bookings(string airline, string line, string opens, bool? onBooking)
+    {
+        var plugins = Registries.Start([() => new ExampleAir(), .. WayPoint.Plugins.BuiltIn.All], _ => { }, scenarios: Registries.With(airline));
+        Assert.Equal(airline == "vamsys", FlightAirline.Of(plugins, airline).SendsPlans);
+        var setup = WayPoint.Tests.Plans.Setup with { Airline = AirlineSite.Parse("airline.example"), Vatsim = MemberId.Parse("9000001"), FileForMe = false };
+        using var folder = new TempFolder();
+        using var store = FlightStore.Open(folder.Db);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), setup: () => setup, plugins: plugins);
+        Assert.Equal(CommandResult.Ok, session.Start(WayPoint.Tests.Plans.Start(Tools.VamsysVatsim), Support.At(10)));
+        var id = session.FlightId!;
+        var raw = WayPoint.Tests.Plans.Text("vamsys.json");
+        session.PlanArrived(session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), Support.At(40));
+        if (session.Snapshot(Support.At(40)).Flight!.Plan is null)
+            Assert.Equal(CommandResult.Ok, session.UseOffered(id, SimBriefPlugged.Plan(raw).RequestId, Support.At(41)));
+        session.Tick(Support.At(42));
+        var flight = session.Snapshot(Support.At(42)).Flight!;
+        Assert.Equal(line, flight.Asks.Single(a => a.Id == "submitFiling").Line);
+        Assert.Equal((true, onBooking), (flight.Network!.Filing.CanOpen, flight.Network.Filing.OnBooking));
+        Assert.StartsWith(opens, session.OpenFiling(id).Address!.AbsoluteUri);
     }
 
     /// <summary>The built-in one has all of them, by what it declares.</summary>
     [Fact]
     public void The_built_in_airline_has_every_part()
     {
-        var air = FlightAirline.Of(Support.BuiltIns());
+        var air = FlightAirline.Of(Support.BuiltIns(), "vamsys");
         Assert.Equal(("vAMSYS", "Create Booking", "VamsysBooking", "VamsysJumpseat", PlanMatch.Tag, "vamsys-", "Offline", "VATSIM"),
             (air.Name, air.Books!.Button, air.Books.Site, air.JumpseatSite, air.PlanOfBooking, air.PlanTag, air.NetworkWord(null), air.NetworkWord("VATSIM")));
     }

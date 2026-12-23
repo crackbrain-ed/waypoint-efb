@@ -21,17 +21,18 @@ public static class AskIds
 
     public static bool OnStand(string id) => id is "completePegasus" or "disconnect";
 
-    /// <summary>The program a start ask is for; null for every other ask.</summary>
-    public static string? Starts(AskId id) => id switch
+    /// <summary>The ask to start one program of a flight.</summary>
+    public static bool Starts(AskId id) => id is AskId.StartActiveSky or AskId.StartMsfs or AskId.StartVpilot or AskId.StartPegasusApp;
+
+    /// <summary>Which of them is this program's, by what it is on a flight. Null for one that is none of it: it is asked for with the rest alone.</summary>
+    public static AskId? Start(KnownProgram? program) => program switch
     {
-        AskId.StartActiveSky => Tools.ActiveSky,
-        AskId.StartMsfs => ProgramList.Sim,
-        AskId.StartVpilot => Tools.VPilot,
-        AskId.StartPegasusApp => Tools.Pegasus,
+        { Id: ProgramList.Sim } => AskId.StartMsfs,
+        { IsClient: true } => AskId.StartVpilot,
+        { Tracks: true } => AskId.StartPegasusApp,
+        { GivesWeather: true } => AskId.StartActiveSky,
         _ => null,
     };
-
-    public static AskId Start(string tool) => Enum.GetValues<AskId>().First(id => Starts(id) == tool);
 
     /// <summary>The ask a step in the tracker's window answers; null for every other ask and every step on the way.</summary>
     public static TrackerStep? TrackerAsk(AskId id) => id switch
@@ -85,7 +86,6 @@ public sealed partial class PlanFlow
 
     private readonly List<PlanEvent> _recorded = [];
     private readonly Dictionary<AskId, Ask> _asks = [];
-    private readonly IReadOnlyList<string> _tools;
     private readonly string _staticId;
     private readonly PluginPlans _planner;
     private readonly FlightPick? _pick;
@@ -110,6 +110,7 @@ public sealed partial class PlanFlow
     /// <summary>Pegasus signs that came before their ask was raised.</summary>
     private bool _tracking, _sending, _onStand;
     private StartInfo _start;
+    private readonly FlightPlugins? _keeps;
     private PlanSummary? _picked;
     private PlanSummary? _latest;
     /// <summary>The last answer of this run, with its text: "Use this plan" takes it without asking the planner again.</summary>
@@ -167,19 +168,26 @@ public sealed partial class PlanFlow
     public PlanFlow(string flightId, StartInfo start, IReadOnlyList<string> tools, FlightPick? pick = null,
         string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null, PluginRegistry? plugins = null)
     {
-        _ground = plugins?.Filler<IGroundHandling>(tools);
-        _loader = plugins?.Filler<ILoadingStatus>(tools);
-        _planner = PluginPlans.Of(plugins);
-        _charts = plugins?.Filler<ICharts>();
-        _tracker = plugins?.Filler<IFlightTracker>(tools)?.Plugin;
-        var network = NetworkClient.FlightNetwork.Of(plugins, start.Scenario);
+        var on = plugins?.Scenarios.Of(start) ?? start.Plugins ?? FlightPlugins.None;
+        // The flight's plan is judged by what kind of flight it is. What the flight itself keeps of that is not changed by it.
+        _keeps = start.Plugins;
+        start = start with { Plugins = on };
+        string? InFlow(string? program) => program is not null && tools.Contains(program) ? program : null;
+        _ground = plugins?.Filler<IGroundHandling>(InFlow(on.Handling));
+        _loader = plugins?.Filler<ILoadingStatus>(InFlow(on.Loading));
+        _planner = PluginPlans.Of(plugins, on.Planner);
+        _charts = plugins?.Filler<ICharts>(on.Charts);
+        WithTracker = InFlow(on.Tracker) is not null;
+        // It keeps its name while it does not work.
+        _tracker = InFlow(on.Tracker) is { } tracker ? plugins?.Find(tracker) : null;
+        var network = NetworkClient.FlightNetwork.Of(plugins, on);
         (_names, _filesOn) = (network.Names, network.Filing);
         _cancelled = cancelled ?? [];
-        (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
+        (FlightId, _start, _pick) = (flightId, start, pick);
         _staticId = PlanTag.Of(flightId);
-        _online = Tools.Online(start.Scenario);
-        _airline = Tools.Airline(start.Scenario);
-        _site = _airline ? WayPoint.Core.Booking.FlightAirline.Of(plugins) : WayPoint.Core.Booking.FlightAirline.None;
+        _online = on.Online;
+        _airline = on.Booked;
+        _site = _airline ? WayPoint.Core.Booking.FlightAirline.Of(plugins, on.Airline) : WayPoint.Core.Booking.FlightAirline.None;
         _byValues = !_planner.Tags || _site.PlanByValues;
         _planTag = _byValues ? null : _site.PlanTag;
         _unsure = _airline && !_byValues && !_site.SaysOfPlans;
@@ -199,10 +207,11 @@ public sealed partial class PlanFlow
     /// <summary>Whether a program of the flow is in use now: its tick may go during the flight, and then nothing is asked of it.</summary>
     public Func<string, bool> InUse { get; init; } = _ => true;
 
-    private bool WithTracker => _airline && _tools.Contains(Tools.Pegasus);
+    private bool WithTracker { get; }
 
     public string FlightId { get; }
-    public StartInfo Start => _start;
+    /// <summary>As it is saved with the flight: with its plugins only where the flight keeps them itself.</summary>
+    public StartInfo Start => _start with { Plugins = _keeps };
     public PlanRecord? Record { get; private set; }
     public PlanSummary? Picked => _picked;
     public string StaticId => _staticId;
