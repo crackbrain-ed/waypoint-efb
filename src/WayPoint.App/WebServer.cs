@@ -704,8 +704,10 @@ public static class WebServer
         answer.Result == CommandResult.Ok ? Results.Json(answer.Snapshot, Snapshot.Json) : Refusal(answer.Result);
 
     /// <summary>A service that may not be asked now: nothing was opened. Whose limit it is, and how long.</summary>
-    internal static IResult TooEarly(WayPoint.Core.Outside.OutsideHold held) =>
-        Results.Json(new { error = new { code = "too-early", message = held.Words }, waitSeconds = (int)Math.Ceiling(held.In.TotalSeconds) }, statusCode: 409);
+    /// <remarks>Of a service whose plugin is not in use no time can be told: the page keeps its press, and it works once the plugin is back.</remarks>
+    internal static IResult TooEarly(WayPoint.Core.Outside.OutsideHold held) => held.Why == WayPoint.Core.Outside.OutsideWhy.NotDeclared
+        ? Failure(409, "not-in-use", held.Words)
+        : Results.Json(new { error = new { code = "too-early", message = held.Words }, waitSeconds = (int)Math.Ceiling(held.In.TotalSeconds) }, statusCode: 409);
 
     internal static IResult Failure(int status, string code, string message) =>
         Results.Json(new { error = new { code, message } }, statusCode: status);

@@ -56,7 +56,13 @@ public sealed class RoleMissingTests
                 run.Outside.Made = true;
                 Task Read() => run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
                 if (role != "planner") await Read();
-                else Assert.Contains("its plugin is not in use", (await Assert.ThrowsAnyAsync<Exception>(Read)).Message);
+                else
+                {
+                    // No time is told that nobody knows: the page keeps its press.
+                    var said = (await Assert.ThrowsAnyAsync<Exception>(Read)).Message;
+                    Assert.Contains("\"code\":\"not-in-use\",\"message\":\"wayPoint did not ask this service: its plugin is not in use.\"", said);
+                    Assert.DoesNotContain("waitSeconds", said);
+                }
             }
             if ((await run.State())["flight"] is not { } flight) return;
             asks.UnionWith(flight["asks"]!.AsArray().Where(a => a!["state"]!.GetValue<string>() == "current").Select(a => $"{a!["id"]} {a["title"]}"));
