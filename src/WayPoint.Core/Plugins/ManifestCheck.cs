@@ -207,7 +207,11 @@ public static partial class ManifestCheck
     /// of a report is no setup, and wayPoint's own files of such a name are nobody's.
     /// </summary>
     internal static bool IsSetupFile(string id, string? file) => IsId(id) && file is not null && file.StartsWith(id, StringComparison.Ordinal)
-        && SetupFileShape().IsMatch(file[id.Length..]) && !file.EndsWith("-report.json", StringComparison.Ordinal) && !Reset.FolderReset.IsKept(file);
+        && SetupFileShape().IsMatch(file[id.Length..]) && !file.EndsWith("-report.json", StringComparison.OrdinalIgnoreCase) && !Reset.FolderReset.IsKept(file);
+
+    /// <summary>A name that a plugin's own file could have, whoever's it is: nothing else of the data folder is told by name.</summary>
+    internal static bool MayBeAPluginsFile(string name) => name.EndsWith(SecretSlots.FileEnd, StringComparison.Ordinal) ? IsId(name[..^SecretSlots.FileEnd.Length])
+        : name.LastIndexOf('-') is > 0 and var dash && IsSetupFile(name[..dash], name);
 
     /// <summary>The name of a file for a tracker's report, whoever's it is.</summary>
     internal static bool IsReportFile(string name) => ReportShape().IsMatch(name);

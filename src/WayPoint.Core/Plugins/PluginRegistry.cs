@@ -236,11 +236,24 @@ public sealed class PluginRegistry
     public static Outside.OutsideSites SitesDeclaredBy(IEnumerable<Func<IPlugin>> builtIn) => new(InOrder(builtIn));
 
     /// <summary>
-    /// What such a list declares, those that are refused at the start among them: whoever takes something of it looks at that itself. One
-    /// whose declaration can't be read at all is left out.
+    /// What such a list declares, those that are refused at the start among them: whoever takes something of it looks at that itself.
+    /// Beside it those whose declaration can't be read, or not whose files it speaks of: by name, or by their place in the list.
     /// </summary>
-    public static IReadOnlyList<PluginManifest> DeclarationsOf(IEnumerable<Func<IPlugin>> builtIn) =>
-        builtIn.Select(make => Read(make, new PluginLimits().Elsewhere).Manifest).OfType<PluginManifest>().ToList();
+    public static (IReadOnlyList<PluginManifest> Read, IReadOnlyList<string> Unread) DeclarationsOf(IEnumerable<Func<IPlugin>> builtIn)
+    {
+        List<PluginManifest> read = [];
+        List<string> unread = [];
+        var at = 0;
+        foreach (var make in builtIn)
+        {
+            at++;
+            PluginManifest? manifest = null;
+            var failed = InTime(() => manifest = make().Manifest, new PluginLimits().Elsewhere);
+            if (failed is null && manifest is { SetupFiles: not null, Settings: not null } && ManifestCheck.IsId(manifest.Id)) read.Add(manifest);
+            else unread.Add(failed is null && ManifestCheck.IsName(manifest?.Name) ? manifest!.Name : $"plugin {at}");
+        }
+        return (read, unread);
+    }
 
     private static List<PluginManifest> InOrder(IEnumerable<Func<IPlugin>> builtIn)
     {

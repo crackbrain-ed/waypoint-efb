@@ -11,7 +11,14 @@ public enum ResetKind { Settings, Everything }
 public sealed record ResetOutline(ResetKind Kind, IReadOnlyList<string> Goes, IReadOnlyList<string> Stays, IReadOnlyList<string> Untouched);
 
 /// <summary>What was taken away; a part that could not be removed is named, and the rest still goes.</summary>
-public sealed record ResetDone(ResetKind Kind, IReadOnlyList<string> Removed, IReadOnlyList<string> Failed);
+public sealed record ResetDone(ResetKind Kind, IReadOnlyList<string> Removed, IReadOnlyList<string> Failed)
+{
+    /// <summary>The plugins whose declaration can't be read, by name where it is known: their files stayed.</summary>
+    public IReadOnlyList<string> Unread { get; init; } = [];
+
+    /// <summary>Files that stayed and may be a key or a setting of one of those.</summary>
+    public IReadOnlyList<string> Left { get; init; } = [];
+}
 
 /// <summary>
 /// wayPoint's reset of its own data folder. Nothing outside it is touched: not the sim, the tools, their files, the client's
@@ -44,15 +51,16 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         Booking.JumpseatPressFile.FileName,
     ];
 
-    private IReadOnlyList<PluginManifest>? _declared;
-    private IReadOnlyList<PluginManifest> Declared => _declared ??= PluginRegistry.DeclarationsOf(builtIn);
+    private (IReadOnlyList<PluginManifest> Read, IReadOnlyList<string> Unread)? _declared;
+    private IReadOnlyList<PluginManifest> Declared => (_declared ??= PluginRegistry.DeclarationsOf(builtIn)).Read;
+    private IReadOnlyList<string> Unread => (_declared ??= PluginRegistry.DeclarationsOf(builtIn)).Unread;
 
     /// <summary>All of the setup: wayPoint's own, and the files that each plugin declares or has its secret in.</summary>
     public IReadOnlyList<string> SettingsParts =>
-        [.. Own.Concat(Declared.SelectMany(m => (m.SetupFiles ?? []).Where(f => ManifestCheck.IsSetupFile(m.Id, f)).Append(SecretSlots.FileBeside(m)).OfType<string>())).Distinct()];
+        [.. Own.Concat(Declared.SelectMany(m => (m.SetupFiles ?? []).Where(f => ManifestCheck.IsSetupFile(m.Id, f)).Append(SecretSlots.FileBeside(m)).OfType<string>())).Distinct(StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>wayPoint's own files that are called as a plugin's might be. They stay with the logbook, so no plugin may declare one.</summary>
-    internal static bool IsKept(string file) => file == Outside.OutsideCalls.FileName || file.EndsWith(EventsEnd, StringComparison.Ordinal);
+    /// <summary>wayPoint's own files that are called as a plugin's might be. They stay with the logbook, so no plugin may declare one. Windows tells no letter case apart.</summary>
+    internal static bool IsKept(string file) => file.Equals(Outside.OutsideCalls.FileName, StringComparison.OrdinalIgnoreCase) || file.EndsWith(EventsEnd, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>What a network's public events are kept in, behind its id.</summary>
     public const string EventsEnd = "-events.json";
@@ -104,7 +112,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
             .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings, plans and filings on {at}: nothing is cancelled"),
         ];
         return kind == ResetKind.Settings
-            ? new(kind, settings, book, untouched)
+            ? new(kind, settings, [.. book, .. Line(LeftOfUnread(), files => $"Files of a plugin that can't be read now, perhaps a saved key: {files}")], untouched)
             : new(kind, [.. settings, .. book, "The aircraft profiles you added"], [], untouched);
     }
 
@@ -136,12 +144,18 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         return done;
     }
 
+    private IEnumerable<string> Ending(params string[] ends) => !Directory.Exists(folder) ? [] :
+        Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>().Where(n => ends.Any(end => n.EndsWith(end, StringComparison.Ordinal))).ToList();
+
+    /// <summary>What a planner's list and page left here is the setup's, whichever planner it is.</summary>
+    private IEnumerable<string> OfPlanners() => Ending(Aircraft.ProfileShelf.FileEnd, Aircraft.SavedAirframesFile.FileEnd);
+
     /// <summary>
-    /// A secret, and what an airline's or a planner's pages left here, is the setup's, whichever plugin's it is and also when nobody
-    /// declares it any more.
+    /// While a declaration can't be read nobody knows what is its plugin's: a file that is called as a plugin's may be, and that nobody
+    /// else declares, stays and is told.
     /// </summary>
-    private List<string> LeftByPlugins() => Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>()
-        .Where(n => new[] { Aircraft.ProfileShelf.FileEnd, Aircraft.SavedAirframesFile.FileEnd, Booking.AirlineAirportFile.FileEnd, SecretSlots.FileEnd }.Any(end => n.EndsWith(end, StringComparison.Ordinal))).ToList();
+    private IReadOnlyList<string> LeftOfUnread() => Unread.Count == 0 ? []
+        : [.. Ending(Booking.AirlineAirportFile.FileEnd, SecretSlots.FileEnd).Where(ManifestCheck.MayBeAPluginsFile).Except(SettingsParts, StringComparer.OrdinalIgnoreCase)];
 
     public ResetDone Run(ResetKind kind)
     {
@@ -149,7 +163,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         var failed = new List<string>();
         if (!Directory.Exists(folder)) return new(kind, removed, failed);
         IEnumerable<string> parts = kind == ResetKind.Settings
-            ? [.. SettingsParts, .. LeftByPlugins().Except(SettingsParts, StringComparer.OrdinalIgnoreCase)]
+            ? [.. SettingsParts, .. OfPlanners().Except(SettingsParts, StringComparer.OrdinalIgnoreCase)]
             : Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).OfType<string>()
                 .Where(n => !n.Equals(ReplayFolder, StringComparison.OrdinalIgnoreCase) && n != Marker).ToList();
         foreach (var name in parts)
@@ -171,7 +185,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
             try { if (new Aircraft.AircraftMemoryFile(folder, _ => { }).ForgetProfiles()) removed.Add("aircraft.json (profiles)"); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { failed.Add("aircraft.json"); }
         }
-        return new(kind, removed, failed);
+        return kind == ResetKind.Settings ? new(kind, removed, failed) { Unread = Unread, Left = LeftOfUnread() } : new(kind, removed, failed);
     }
 
     /// <summary>

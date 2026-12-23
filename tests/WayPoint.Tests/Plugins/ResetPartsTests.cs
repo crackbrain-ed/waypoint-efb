@@ -48,26 +48,54 @@ public sealed class ResetPartsTests : IDisposable
     public void The_parts_are_those_of_1_0_12_name_by_name() =>
         Assert.Equal(Of1012, new WayPoint.Core.Reset.FolderReset(_data.Path, BuiltIn.All).SettingsParts.Order(StringComparer.Ordinal));
 
-    /// <summary>No secret, no sign-in and no file of the setup stays, and nothing else goes.</summary>
+    /// <summary>No secret, no sign-in and no file of the setup stays, and nothing else goes: not even what only looks like one.</summary>
     [Theory]
     [InlineData("in order")]
     [InlineData("refused")]
-    [InlineData("throws")]
-    [InlineData("missing")]
     public void The_same_goes_and_stays_whatever_has_become_of_the_plugins(string how)
     {
         IReadOnlyList<Func<IPlugin>> plugins = how switch
         {
             "refused" => [.. BuiltIn.All.Select(make => (Func<IPlugin>)(() => new As(make().Manifest with { Icon = "nobody knows it" })))],
-            "throws" => [.. BuiltIn.All.Select(_ => (Func<IPlugin>)(() => throw new InvalidOperationException()))],
-            "missing" => [],
             _ => BuiltIn.All,
         };
         if (how == "refused") Assert.All(Registries.Start(plugins, _ => { }).All, p => Assert.NotNull(p.Failed));
         Fill();
+        string[] strays = ["x.dat", "other.dat", "y-airport.json", "vamsys-airport.json.txt"];
+        foreach (var stray in strays) File.WriteAllText(At(stray), "{}");
         var done = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins).Run(ResetKind.Settings);
         Assert.Empty(done.Failed);
-        Assert.Equal(Kept.Order(StringComparer.Ordinal), Left());
+        Assert.Equal(Of1012, done.Removed.Order(StringComparer.Ordinal));
+        Assert.Equal(Kept.Concat(strays).Order(StringComparer.Ordinal), Left());
+        Assert.Empty(done.Unread);
+        Assert.Empty(done.Left);
+    }
+
+    /// <summary>What a plugin declares can't be read: its files stay, and the reset says so, a key among them by its file. The rest goes.</summary>
+    [Fact]
+    public void The_files_of_a_plugin_that_can_not_be_read_stay_and_the_reset_says_so()
+    {
+        IPlugin Instead(IPlugin p) => p.Manifest.Id switch
+        {
+            "fr24" => throw new InvalidOperationException("an example"),
+            "vamsys" => new As(p.Manifest with { SetupFiles = null! }),
+            _ => p,
+        };
+        var place = BuiltIn.All.Select(make => make().Manifest.Id).ToList().IndexOf("fr24") + 1;
+        Func<IPlugin>[] plugins = [.. BuiltIn.All.Select(make => (Func<IPlugin>)(() => Instead(make())))];
+        Fill();
+        File.WriteAllText(At("Private note.dat"), "{}");
+        string[] left = ["fr24.dat", "vamsys-airport.json"];
+        var reset = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins);
+        // The sheet tells it before the press, and only where they stay.
+        Assert.Contains("Files of a plugin that can't be read now, perhaps a saved key: fr24.dat and vamsys-airport.json", reset.Outline(ResetKind.Settings).Stays);
+        Assert.Empty(reset.Outline(ResetKind.Everything).Stays);
+        var done = reset.Run(ResetKind.Settings);
+        Assert.Equal(Kept.Concat(left).Append("Private note.dat").Order(StringComparer.Ordinal), Left());
+        Assert.Equal(new[] { "vAMSYS", $"plugin {place}" }.Order(), done.Unread.Order());
+        Assert.Equal(left, done.Left.Order());
+        Assert.Empty(new WayPoint.Core.Reset.FolderReset(_data.Path, plugins).Run(ResetKind.Everything).Left);
+        Assert.Equal(["replay"], Left());
     }
 
     /// <summary>The slots as wayPoint itself saves them: beside the settings, and in their folder.</summary>
@@ -83,7 +111,7 @@ public sealed class ResetPartsTests : IDisposable
             var slots = new SecretSlots(_data.Path, new FakeProtector(), _ => { });
             foreach (var plugin in new[] { BuiltIn.KeyedFlights, other }) Assert.True(slots.For(plugin)!.Save(SecretKey.Parse("tok-abcdefghijklmnop-WXYZ")!));
             Assert.Equal(["fr24.dat", "keys"], Left());
-            new WayPoint.Core.Reset.FolderReset(_data.Path, []).Run(kind);
+            new WayPoint.Core.Reset.FolderReset(_data.Path, [() => new As(BuiltIn.KeyedFlights), () => new As(other)]).Run(kind);
             Assert.Empty(Left());
         }
     }
@@ -112,6 +140,9 @@ public sealed class ResetPartsTests : IDisposable
     [InlineData("example-report.json")]
     [InlineData("example-events.json")]
     [InlineData("outside-calls.json", "outside")]
+    // Windows tells no letter case apart.
+    [InlineData("oUtside-calls.json", "oUtside")]
+    [InlineData("exAmple-one.json")]
     [InlineData("")]
     [InlineData(null)]
     public void A_file_that_is_not_the_plugins_own_is_refused_at_the_start_and_no_reset_takes_it(string? file, string id = "example")
@@ -123,6 +154,18 @@ public sealed class ResetPartsTests : IDisposable
         Assert.Equal(new WayPoint.Core.Reset.FolderReset(_data.Path, []).SettingsParts, new WayPoint.Core.Reset.FolderReset(_data.Path, all).SettingsParts);
         Assert.Null(ManifestCheck.Refuse(plugin with { SetupFiles = [id + "-one.json"] }));
         Assert.NotNull(ManifestCheck.Refuse(plugin with { SetupFiles = [id + "-one.json", id + "-one.json"] }));
+    }
+
+    /// <summary>On Windows one-Two and one-two are one file, so no two plugins may have them.</summary>
+    [Fact]
+    public void Two_plugins_can_not_declare_one_file_in_two_spellings()
+    {
+        PluginManifest Of(string id) => Manifested(id) with { SetupFiles = [id + "-one.json"] };
+        Func<IPlugin>[] both = [() => new As(Of("example")), () => new As(Of("exAmple"))];
+        var all = Registries.Start(both, _ => { }).All;
+        Assert.Null(all[0].Failed);
+        Assert.Equal("another one has its id", all[1].Failed);
+        Assert.Single(new WayPoint.Core.Reset.FolderReset(_data.Path, both).SettingsParts, f => f.EndsWith("-one.json", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>What the core writes for a plugin's setup is what the plugin says of it, or the list would be short of it.</summary>

@@ -224,6 +224,60 @@ public sealed class RealFlightTests : IDisposable
         Assert.DoesNotContain("MARKER", read.ToString());
     }
 
+    /// <summary>
+    /// K26 risk 3: that a key is saved while its plugin is out is told to who is told it by the setup, as in 1.0.12, and to nobody else:
+    /// not to a locked page or a stranger. A phone never takes it away.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_kept_key_is_told_to_nobody_the_setup_does_not_tell_it(bool saved)
+    {
+        var registry = Registries.Start(BuiltIn.All.Where(make => make().Manifest.Id != "fr24"), _log.Add);
+        var slot = RealSources.Slot(_folder.Path, new FakeProtector(), _log.Add);
+        if (saved) Assert.True(slot.Save(Key));
+        RealWorldService real = null!;
+        await using var host = await Host.Start(new QuietSource(), pin: FramingHeaderTests.Pin, plugins: registry, parted: parts =>
+        {
+            var answers = new SavedAnswers(Path.Combine(AppContext.BaseDirectory, "fixtures"));
+            var store = new WorkerRealStore(parts.Worker, TimeProvider.System);
+            var calls = new RealWorldCalls(RealSources.Keyed(answers, _log.Add, registry), RealSources.Free(answers, _log.Add, registry), slot, store, () => 2000, TimeProvider.System, _log.Add);
+            real = new(calls, new TwinFinder(calls, store, TimeProvider.System), store, parts.Worker, parts.Setup!, slot, TimeProvider.System, _log.Add);
+            parts.Setup!.RealWorld = real.View;
+            return parts with { RealWorld = real };
+        });
+        await using var _ = real;
+        const string catalogue = "/api/plugins?with=page", remove = "/api/setup/fr24/remove";
+        async Task Shut(HttpClient http)
+        {
+            foreach (var path in new[] { catalogue, "/api/setup" })
+            {
+                using var answer = await http.GetAsync(path);
+                Assert.Equal(HttpStatusCode.Unauthorized, answer.StatusCode);
+                var text = await answer.Content.ReadAsStringAsync();
+                Assert.All(new[] { "fr24", "Flightradar24", "kept", "hasKey" }, word => Assert.DoesNotContain(word, text));
+            }
+            using var press = await http.PostAsJsonAsync(remove, new { version = host.Setup.View().Version });
+            Assert.False(press.IsSuccessStatusCode);
+        }
+        await Shut(host.Http);
+        using var phone = await FramingHeaderTests.Phone(host);
+        await Shut(phone);
+        await FramingHeaderTests.Unlock(phone);
+
+        // Paired and unlocked: the setup says that there is a key, and its ending. The catalogue says no more than that there is one.
+        var account = (await phone.GetFromJsonAsync<JsonElement>("/api/setup")).GetProperty("realWorld");
+        Assert.Equal(saved, account.GetProperty("hasKey").GetBoolean());
+        var said = await phone.GetStringAsync(catalogue);
+        Assert.DoesNotContain(Token[^4..], said);
+        var page = JsonDocument.Parse(said).RootElement.GetProperty("page");
+        Assert.Equal(saved, page.TryGetProperty("kept", out var kept));
+        if (saved) Assert.False(Assert.Single(kept.EnumerateArray()).GetProperty("canChange").GetBoolean());
+        using (var press = await phone.PostAsJsonAsync(remove, new { version = host.Setup.View().Version }))
+            Assert.Equal(HttpStatusCode.Forbidden, press.StatusCode);
+        Assert.Equal(saved ? Key : null, slot.Load());
+    }
+
     private sealed class Throws : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => throw new HttpRequestException(request.Headers.ToString(), new InvalidOperationException(Token));
