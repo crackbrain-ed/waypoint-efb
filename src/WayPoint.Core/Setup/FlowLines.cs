@@ -14,7 +14,12 @@ public sealed record FlowControl(string Kind, bool On, bool Enabled = true);
 /// <param name="Group">The group of the pilot's app, for its icon.</param>
 /// <param name="Place">Where it stands in the start order: before, sim or after; null for a line that is not part of it.</param>
 public sealed record FlowLine(string Id, string Name, string Does, bool ByWayPoint, string State, FlowControl? Control, string? Group = null,
-    string? Place = null);
+    string? Place = null)
+{
+    /// <summary>The plugin it is of is missing, was refused or failed: nothing the plugin does can be switched. A program that is only not found is not that.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PluginOut { get; init; }
+}
 
 /// <summary>What the lines need to know of the pilot's apps and of the weather programs on this PC.</summary>
 /// <param name="Missing">The ids of the pilot's apps whose file is not there.</param>
@@ -65,7 +70,7 @@ public static class FlowLines
         // The service with this id, by what is saved of it. One that is not in use does nothing, and there is nothing to switch.
         void Service(string id, string does, bool byWayPoint, FlowControl? control) =>
             lines.Add(Works(id) ? new(id, Name(id), does, byWayPoint, Its(id).Lacks ? "notSetUp" : "account", control)
-                : new(id, Name(id), Entry(id)?.Trouble ?? "Its plugin is missing", false, "missing", null));
+                : new(id, Name(id), Entry(id)?.Trouble ?? "Its plugin is missing", false, "missing", null) { PluginOut = true });
 
         FlowControl? Switch(string kind, string id, SettingUse use, bool enabled = true) =>
             programs.Declared(id)?.Settings.Any(x => x.Use == use) == true ? new(kind, Its(id).On(use), enabled) : null;
@@ -117,7 +122,7 @@ public static class FlowLines
             else if (tool == on.Client)
             {
                 var client = Client(programs, tool, found.GetValueOrDefault(tool), On(tool), Does(tool, SettingUse.Connect));
-                lines.Add(client with { Place = place, Control = Works(tool) ? client.Control : null });
+                lines.Add(client with { Place = place, Control = Works(tool) ? client.Control : null, PluginOut = !Works(tool) });
             }
             else if (tool == on.Tracker)
             {
@@ -125,7 +130,7 @@ public static class FlowLines
                 lines.Add(new(entry.Id, entry.Name, !handles ? "You handle it"
                         : byHand.Contains("refresh") || byHand.Contains("start") ? "wayPoint completes the flight; you press Refresh and Start"
                         : "wayPoint handles it",
-                    handles, found.GetValueOrDefault(tool) ? "found" : "missing", Works(tool) ? new("switch", handles) : null, Place: place));
+                    handles, found.GetValueOrDefault(tool) ? "found" : "missing", Works(tool) ? new("switch", handles) : null, Place: place) { PluginOut = !Works(tool) });
             }
             else Program(tool, "wayPoint starts it", place);
         }
@@ -137,7 +142,7 @@ public static class FlowLines
         {
             var submits = Does(tracker, SettingUse.Submit);
             lines.Add(new("report", "Flight report", submits ? $"wayPoint submits it in {programs.Name(tracker)}" : "You press Submit", submits,
-                found.GetValueOrDefault(tracker) ? "found" : "missing", Works(tracker) ? new("switch", submits, Does(tracker, SettingUse.Handle)) : null));
+                found.GetValueOrDefault(tracker) ? "found" : "missing", Works(tracker) ? new("switch", submits, Does(tracker, SettingUse.Handle)) : null) { PluginOut = !Works(tracker) });
         }
         if (programs.Scenarios.RealFlights is { } realFlights)
             lines.Add(new(realFlights, Name(realFlights), "Finds the real flight on your route for the debrief; without a key a free source is used", true,

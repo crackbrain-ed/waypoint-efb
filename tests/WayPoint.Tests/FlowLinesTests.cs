@@ -125,10 +125,14 @@ public sealed class FlowLinesTests
         FlowLine Line(string id) => FlowLines.For(plugins.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []).Single(l => l.Id == id);
         Assert.Equal(("wayPoint starts it and connects it after a countdown", "wayPoint handles it", "wayPoint submits it in Pegasus"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
         string[] three = ["vpilot", "pegasus", "report"];
-        Assert.All(three, id => Assert.Equal(new("switch", true), Line(id).Control));
+        Assert.All(three, id => Assert.Equal((new("switch", true), false), (Line(id).Control, Line(id).PluginOut)));
         foreach (var id in new[] { "vpilot", "pegasus" }) plugins.Find(id)!.Fail("example");
         // Nothing to switch, as on a service's line.
-        Assert.All(three, id => Assert.Null(Line(id).Control));
+        Assert.All(three, id => Assert.Equal((null, true), (Line(id).Control, Line(id).PluginOut)));
+        // A program that is only not here is another thing.
+        var gone = FlowLines.For(Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Programs, Tools.VamsysVatsim, On, new Dictionary<string, bool>(), AppsFacts.None, []);
+        Assert.All(three, id => Assert.Equal(("missing", false), (gone.Single(l => l.Id == id).State, gone.Single(l => l.Id == id).PluginOut)));
+        Assert.DoesNotContain("pluginOut", System.Text.Json.JsonSerializer.Serialize(gone, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
         Assert.Equal(("wayPoint starts it; you press Connect", "You handle it", "You press Submit"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
     }
 
@@ -169,7 +173,7 @@ public sealed class FlowLinesTests
             var programs = Registries.Start(gone ? rest : [.. rest, () => refused], _ => { }).Programs;
             var lines = FlowLines.For(programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []);
             var line = lines.Single(l => l.Id == id);
-            Assert.Equal(("missing", null, false), (line.State, line.Control, line.ByWayPoint));
+            Assert.Equal(("missing", null, false, true), (line.State, line.Control, line.ByWayPoint, line.PluginOut));
             Assert.Equal(gone ? "Its plugin is missing" : programs.Plugins.Single(p => p.Id == id).Trouble, line.Does);
             Assert.Equal(Ids(Lines(Tools.VamsysVatsim)), Ids(lines));
         }
