@@ -24,6 +24,12 @@ public sealed class PinnedFlightTests
     public async Task The_example_flight_says_what_it_said(string scenario)
     {
         await using var run = await PinnedRun.Start(PinnedRun.Everything);
+        await Pinned(run, scenario);
+    }
+
+    /// <summary>The whole flight against its pin.</summary>
+    internal static async Task Pinned(PinnedRun run, string scenario)
+    {
         run.Programs.Stays = ProgramId.ActiveSky;
         foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         var flown = await Fly(run, scenario, Support.Example());
