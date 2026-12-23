@@ -54,7 +54,7 @@ internal sealed class ExamplePlanner : IPlugin, IPlanSource
         return new(id, null, at, new(from, -35, -25) { Name = Of("fromName") }, new(to, -35, -20.965) { Name = Of("toName") }, line)
         {
             Callsign = Of("callsign"), Airline = Of("airline"), FlightNumber = Of("number"), Alternate = Of("alternate"), Route = Of("route"),
-            DepartureRunway = Of("out"), ArrivalRunway = Of("in"), Briefing = Of("briefing"),
+            DepartureRunway = Of("out"), ArrivalRunway = Of("in"), Briefing = Of("briefing"), InitialAltitudeFt = double.TryParse(Of("level"), CultureInfo.InvariantCulture, out var level) ? level : null,
             AircraftType = Said(type), Registration = Said(registration), Times = PlanTimesRaw.None with { EstOut = Time(off) },
             Fixes = [new(Of("fix") ?? "XAAAB", -35, -24, 25000, 600, null), new("XAAAC", -35, -22, 25000, 1200, null)],
         };

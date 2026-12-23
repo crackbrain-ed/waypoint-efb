@@ -59,11 +59,12 @@ internal sealed class ExampleRun : IAsyncDisposable
         if ((_sorry || _markup && _second is >= Quiet and < Quiet + 360 && request.RequestUri!.AbsolutePath == "/online") && request.RequestUri!.Host.Contains("example-")) return ExampleAir.Sorry + Reason;
         var (now, start) = (Run.Now, Support.Example().StartUtc);
         var route = T("XAAAB DCT XAAAC", $"XAAAB {Img} XAAAC");
-        var plan = $"XEXA>XEXB>{T("XEXC", Filed(Bold))}>FL250>XTWN>{Filed(route)}";
+        // As the plan has it, without an alternate: nothing but the missing client keeps wayPoint from connecting.
+        var plan = $"XEXA>XEXB>{T("", Filed(Bold))}>FL250>XTWN>{Filed(route)}";
         return (request.RequestUri!.Host, Uri.UnescapeDataString(request.RequestUri.AbsolutePath)) switch
         {
             (ExamplePlanner.Host, _) => !_made ? "" : ExamplePlanner.Line(T("P1", Img), now, off: start.AddMinutes(5),
-                more: ["callsign=WPT101", $"route={route}", .. _markup ? new[] { "alternate", "fromName", "toName", "out", "in", "airline", "number", "briefing", "fix" }.Select(name => $"{name}={Img}") : []]),
+                more: ["callsign=WPT101", $"route={route}", "level=25000", .. _markup ? new[] { "alternate", "fromName", "toName", "out", "in", "airline", "number", "briefing", "fix" }.Select(name => $"{name}={Img}") : []]),
             (ExampleAir.Host, "/place") => "XEXA",
             (ExampleAir.Host, "/flights/XEXA") => $"{T("WPT101", Img)}|XEXA|XEXB|XTWN+{T("XJET", Img)}|{start.AddMinutes(5):O}\nWPT102|XEXA|XEXC|XTWN|",
             (ExampleAir.Host, "/events") => string.Create(CultureInfo.InvariantCulture, $"7|{T("Invented evening", Img)}|{start:O}|{start.AddHours(2):O}|XEXA+XEXB|{T("example net", Img)}|https://{ExampleAir.Links}/e/7"),
@@ -107,7 +108,7 @@ internal sealed class ExampleRun : IAsyncDisposable
             {
                 (_made, _sorry) = (second == Made, _sorry && second == Read);
                 await Run.Post($"/api/flights/{Run.FlightId}/plan/read", new { reason = "made" });
-                await Run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() != "reading", "the answer of the planner");
+                await Run.Until(s => second == Made ? s["flight"]!["plan"] is not null : !_markup || s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "failed", "the answer of the planner");
             }
             var state = await Run.State();
             if (state["flight"] is not { } flight) return;

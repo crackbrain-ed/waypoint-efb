@@ -28,31 +28,35 @@ const moments = {
   state3590: [],
 };
 for (const [name, texts] of Object.entries(moments)) {
-  test(`the flight at ${name} shows a service's markup as it was typed`, async () => {
+  test(`the flight at ${name} shows a service's markup as it was typed`, async (t) => {
     const page = render(read()[name]);
+    // Also after a failure: a page left standing keeps the run from ending.
+    t.after(() => page.unmount());
     await tick();
     holds(shown(), ...texts);
-    page.unmount();
   });
 }
 
-test('the debrief is drawn without it', async () => {
+test('the debrief is drawn without it', async (t) => {
   const { state3590, debrief } = read();
   const page = render(state3590, { debrief: async () => debrief });
+  // Also after a failure: a page left standing keeps the run from ending.
+  t.after(() => page.unmount());
   await tick();
   page.click(page.button('Open the debrief'));
   await tick();
   holds(shown(), 'WPT101');
-  page.unmount();
 });
 
-test("the airline's flights and aircraft and both lists of events show it as it was typed", async () => {
+test("the airline's flights and aircraft and both lists of events show it as it was typed", async (t) => {
   const { start, lists, events } = read();
   // The airline's card, until the page draws a way to fly that it does not know.
   start.setup.featured = 'vamsysVatsim';
   start.offer.from = { icao: 'XEXA', source: 'sim' };
   const answered = async () => lists;
   const page = render(start, { lists: { read: answered, view: answered, show: answered, choose: answered, aircraft: answered, events: async () => events, readEvents: answered, readNetworkEvents: answered } });
+  // Also after a failure: a page left standing keeps the run from ending.
+  t.after(() => page.unmount());
   await tick();
   await tick();
   page.click(page.all('.fx-row[role=radio]')[0]);
@@ -65,5 +69,4 @@ test("the airline's flights and aircraft and both lists of events show it as it 
   await tick();
   shown();
   assert.deepEqual(page.all('.wp-event-item__name').map((a) => a.textContent), [IMG, IMG]);
-  page.unmount();
 });
