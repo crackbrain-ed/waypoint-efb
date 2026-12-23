@@ -85,9 +85,11 @@ export interface NetworkActions {
 }
 
 /** The network as a state with what can be done about it, and one word while wayPoint is at it. */
-export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBack, away, early }: NetworkActions & {
+export function NetworkMenu({ name, status, icon, words, word, onTrack, onLeave, onBack, away, early }: NetworkActions & {
   /** The flight has not reached cruise yet. */
   early: boolean;
+  /** The network's name. */
+  name: string;
   status: string; icon: string; words: ReactNode; word: string | null; away: boolean;
 }) {
   const popups = usePopup();
@@ -109,7 +111,7 @@ export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBac
         {onBack && <button type="button" className="wp-menu__item" role="menuitem" onClick={act(onBack)}><Icon name="globe" />Reconnect</button>}
         {!away && (
           <button type="button" className="wp-menu__item" role="menuitem" disabled={!onLeave} onClick={onLeave ? act(onLeave) : undefined}>
-            <Icon name="headset" /><span>Step away from VATSIM{!onLeave && early && <small>Available in cruise</small>}</span>
+            <Icon name="headset" /><span>Step away from {name}{!onLeave && early && <small>Available in cruise</small>}</span>
           </button>
         )}
       </div>

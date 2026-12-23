@@ -1,7 +1,7 @@
 // What the plan says against the flight as it was typed and against the filing, and its waypoints as rows.
 import type { AheadItem, Section } from './flightScreen.ts';
 import type { Network, RoutePlace, Snapshot } from './state.ts';
-import { altitudeText, formatNumber, formatTime, hasPlan, isAirline } from './viewModel.ts';
+import { altitudeText, formatNumber, formatTime, hasPlan, isAirline, networkOf } from './viewModel.ts';
 
 const side = (label: string, icon: string, code: string) => ({ label, icon, code });
 
@@ -39,7 +39,7 @@ function differ(s: Snapshot): Section | null {
 }
 
 /** A differing filing: what was filed beside what the plan says, one sentence for each difference. */
-function filingDiffer(network: Network, madeAt: string) {
+function filingDiffer(network: Network, madeAt: string, net: string) {
   const { filing } = network;
   const [first] = filing.differences;
   const title = filing.differences.map((d) => `Filed ${d.filed}. The plan says ${d.planned}.`).join(' · ');
@@ -47,7 +47,7 @@ function filingDiffer(network: Network, madeAt: string) {
   return {
     title,
     sides: [
-      { label: `Filed on VATSIM${at}${filing.callsign ? ` as ${filing.callsign}` : ''}`, icon: 'radio-tower', code: first.filed, plain: true },
+      { label: `Filed on ${net}${at}${filing.callsign ? ` as ${filing.callsign}` : ''}`, icon: 'radio-tower', code: first.filed, plain: true },
       { label: `The plan in SimBrief, made ${formatTime(madeAt)}`, icon: 'route', code: first.planned, plain: true },
     ],
     line: filing.same ? 'Airports, alternate, aircraft and route are the same.' : '',
@@ -60,7 +60,7 @@ function filingSection(s: Snapshot): Section | null {
   // read is no longer made.
   if (active || !plan || !network?.filing.differences.length || !checks.some((c) => c.id === 'filing' && c.state === 'differs')) return null;
   return {
-    ...filingDiffer(network, plan.madeAt),
+    ...filingDiffer(network, plan.madeAt, networkOf(s.flight?.start?.scenario)),
     actions: [{ what: 'filingRead', words: 'Check again', disabled: network.filing.reading }],
   };
 }

@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Channels;
+using Microsoft.AspNetCore.Http;
+using WayPoint.App;
 using WayPoint.Core.Network;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Sim;
@@ -244,6 +246,16 @@ public sealed class HistoryHostTests : IDisposable
             Refusal(await Post(host, "/api/history/read")));
         Assert.Equal((HttpStatusCode.BadRequest, "bad-request", "wayPoint didn't understand that. Nothing was changed."),
             Refusal(await Post(host, "/api/setup/vatsim", new { value = "9000002", version = await Version(host), history = "x" })));
+    }
+
+    /// <summary>A refusal that names a network names the one that was asked.</summary>
+    [Fact]
+    public void A_refusal_names_the_network_that_was_asked()
+    {
+        static string Of(HistoryResult result, string network) => JsonSerializer.Serialize(((IValueHttpResult)HistoryRoutes.Refusal(result, network)).Value);
+        var named = Enum.GetValues<HistoryResult>().Where(r => r != HistoryResult.Ok).Where(r => Of(r, "Example Net").Contains("Example Net")).ToList();
+        Assert.Equal([HistoryResult.NoId, HistoryResult.Running, HistoryResult.Wait, HistoryResult.Question, HistoryResult.NotRemoved], named.Order());
+        Assert.All(Enum.GetValues<HistoryResult>(), r => Assert.Equal(Of(r, "VATSIM"), Of(r, "Example Net").Replace("Example Net", "VATSIM")));
     }
 
     [Fact]

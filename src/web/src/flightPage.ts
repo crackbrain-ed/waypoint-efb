@@ -6,7 +6,7 @@ import { flownType } from './wallpaperAircraft.ts';
 import { openLeg, runwayOf, type OpenLeg } from './openLeg.ts';
 import { airlineName } from './flyModel.ts';
 import type { AirportWeather, Snapshot } from './state.ts';
-import { formatTime, hasPlan, isAirline, isOnline, scenarioName } from './viewModel.ts';
+import { formatTime, hasPlan, isAirline, isOnline, networkOf, scenarioName } from './viewModel.ts';
 import { sectorCard, type SectorCardView } from './sectorWeather.ts';
 import { weatherCard, type Told, type WeatherCardView } from './weatherWords.ts';
 
@@ -110,7 +110,7 @@ export function headerMeta(s: Snapshot): string {
   const airline = isAirline(scenario) ? s.lists?.airline : null;
   return [
     source === 'replay' ? 'Example flight' : null,
-    airline?.name ? `${airlineName(airline)}${isOnline(scenario) ? ' on VATSIM' : ', offline'}` : scenario ? scenarioName(scenario) : byItself ? 'Tracking by itself' : null,
+    airline?.name ? `${airlineName(airline)}${isOnline(scenario) ? ` on ${networkOf(scenario)}` : ', offline'}` : scenario ? scenarioName(scenario) : byItself ? 'Tracking by itself' : null,
     aircraftOf(s),
   ].filter(Boolean).join(' · ');
 }

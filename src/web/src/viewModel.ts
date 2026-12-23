@@ -1,6 +1,6 @@
 // All formatting and wording, as pure functions.
 import type { LeftOpen, Snapshot, StageId } from './state.ts';
-import { toolOf } from './tools.ts';
+import { flownWith, knownTool, toolOf, withRole } from './tools.ts';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -404,7 +404,7 @@ export function ask(s: Snapshot): Ask | null {
   };
 }
 
-/** The one table of scenarios: what a scenario has is asked here, never by its id. */
+/** The scenarios wayPoint brings: what a scenario has is asked here, never by its id. Any other is what the core's catalogue says of it. */
 export const scenarioTable = [
   { id: 'vamsysVatsim', name: 'vAMSYS online on VATSIM', hasPlan: true, online: true, airline: true },
   { id: 'vamsysOffline', name: 'vAMSYS offline', hasPlan: true, online: false, airline: true },
@@ -413,8 +413,23 @@ export const scenarioTable = [
   { id: 'justFly', name: 'Free flight', hasPlan: false, online: false, airline: false },
 ] as const;
 export type ScenarioId = (typeof scenarioTable)[number]['id'];
-const scenarioOf = (id: string | null | undefined) => scenarioTable.find((s) => s.id === id);
+interface Scenario { name: string; hasPlan: boolean; online: boolean; airline: boolean }
+function scenarioOf(id: string | null | undefined): Scenario | undefined {
+  const own = scenarioTable.find((s) => s.id === id);
+  const way = own ? undefined : flownWith(id);
+  if (!way) return own;
+  const { airline, planner, network } = way;
+  const who = airline ?? planner;
+  const name = !who ? 'Free flight' : !network ? `${toolOf(who).name} offline` : `${toolOf(who).name} ${airline ? 'online on' : 'and'} ${toolOf(network).name}`;
+  return { name, hasPlan: !!planner, online: !!network, airline: !!airline };
+}
 export const scenarioName = (id: string) => scenarioOf(id)?.name ?? 'A scenario this page does not know';
+/** The network of a scenario's flights, by name. One of wayPoint's own, or none, has the name before the catalogue is there too. */
+export function networkOf(id: string | null | undefined): string {
+  const network = flownWith(id)?.network;
+  if (network) return toolOf(network).name;
+  return !id || scenarioTable.some((s) => s.id === id) ? knownTool(withRole('network'))?.name ?? 'VATSIM' : 'the network';
+}
 export const hasPlan = (id: string | null | undefined) => scenarioOf(id)?.hasPlan ?? false;
 export const isAirline = (id: string | null | undefined) => scenarioOf(id)?.airline ?? false;
 export const isOnline = (id: string | null | undefined) => scenarioOf(id)?.online ?? false;
@@ -424,6 +439,11 @@ export type FlightKind = 'airline' | 'simbrief' | 'free';
 
 /** The first choice's words. The pass says the same ones, before and after Dispatch. */
 export const kindNames: Record<FlightKind, string> = { airline: 'vAMSYS', simbrief: 'SimBrief', free: 'Free flight' };
+export function kindNameOf(id: string): string {
+  const way = scenarioTable.some((s) => s.id === id) ? undefined : flownWith(id);
+  const who = way?.airline ?? way?.planner;
+  return who ? toolOf(who).name : kindNames[switchesOf(id).kind];
+}
 export const kindIcons: Record<FlightKind, string> = { airline: 'ticket', simbrief: 'file', free: 'plane' };
 
 export function scenarioFor(kind: FlightKind, online: boolean): ScenarioId {
@@ -431,7 +451,7 @@ export function scenarioFor(kind: FlightKind, online: boolean): ScenarioId {
 }
 
 export function switchesOf(id: string | null | undefined): { kind: FlightKind; online: boolean } {
-  const s = scenarioTable.find((one) => one.id === id);
+  const s = scenarioOf(id);
   return { kind: s?.airline ? 'airline' : s?.hasPlan ? 'simbrief' : 'free', online: s?.online ?? false };
 }
 

@@ -25,9 +25,11 @@ public sealed record CatalogueAbout(string Id,
 public sealed record CatalogueTile(string Id, string Name, string Icon, string Tint);
 
 /// <param name="Tools">What it uses, in the order of its steps.</param>
-/// <param name="Network">The network it is flown on; left out for one that is flown on none.</param>
+/// <param name="Airline">Who it is flown for; it, the planner and the network are left out where there is none.</param>
 /// <param name="Asks">The tool each ask is at, by the ask's id.</param>
 public sealed record CatalogueScenario(string Id, IReadOnlyList<string> Tools,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Airline,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Planner,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Network, IReadOnlyDictionary<string, string> Asks);
 
 /// <summary>A key that is saved while its plugin can't be used: only that there is one, and the press that takes it away.</summary>
@@ -52,7 +54,7 @@ public sealed record CataloguePage(IReadOnlyList<CatalogueAbout> About, IReadOnl
         return new([.. registry.All.Select(p => Beside(p, roles.GetValueOrDefault(p.Id))).OfType<CatalogueAbout>()],
             [.. registry.All.Select(p => p.Manifest).OfType<PluginManifest>().Where(m => m.Filing?.Tile is { } t && !registry.All.Any(p => p.Id == t.Id))
                 .Select(m => new CatalogueTile(m.Filing!.Tile!.Id, m.Filing.Tile.Name, m.Filing.Tile.Icon, m.Tint))],
-            [.. all.Ids.Select(id => new CatalogueScenario(id, ToolsOf(registry, all.Of(id)), all.Of(id).Network, AsksOf(registry, all.Of(id))))],
+            [.. all.Ids.Select(id => (Id: id, On: all.Of(id))).Select(s => new CatalogueScenario(s.Id, ToolsOf(registry, s.On), s.On.Airline, s.On.Planner, s.On.Network, AsksOf(registry, s.On)))],
             AsksOf(registry, FlightPlugins.None), kept is { Count: > 0 } ? kept : null);
     }
 

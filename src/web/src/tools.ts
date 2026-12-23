@@ -19,7 +19,7 @@ interface Known {
   called: Map<string, string>;
   roles: Map<string, string>;
   helps: Map<string, CatalogueHelp>;
-  scenarios: Map<string, { tools: string[]; network?: string; asks: Record<string, string> }>;
+  scenarios: Map<string, { tools: string[]; airline?: string; planner?: string; network?: string; asks: Record<string, string> }>;
   asks: Record<string, string>;
 }
 const nothing = (): Known => ({ tools: new Map(own.map((t) => [t.id, t])), called: new Map(), roles: new Map(), helps: new Map(), scenarios: new Map(), asks: {} });
@@ -88,10 +88,7 @@ export const toolOfAsk = (ask: string, scenario: string | null | undefined): str
   return Object.hasOwn(asks, ask) ? asks[ask] : STARTING;
 };
 
-/** The network of a scenario's flights, by name. */
-export const networkOf = (scenario: string | null | undefined): string => {
-  const id = known.scenarios.get(scenario ?? '')?.network;
-  return id ? toolOf(id).name : 'the network';
-};
+/** Who a scenario is flown for, who makes its plan and on which network; undefined for one the core does not name. */
+export const flownWith = (scenario: string | null | undefined): { airline?: string; planner?: string; network?: string } | undefined => known.scenarios.get(scenario ?? '');
 
 export const helpOf = (plugin: string): CatalogueHelp | null => known.helps.get(plugin) ?? null;

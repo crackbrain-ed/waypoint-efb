@@ -131,6 +131,8 @@
         "vpilot",
         "pegasus"
       ],
+      "airline": "vamsys",
+      "planner": "simbrief",
       "network": "vatsim",
       "asks": {
         "completePegasus": "pegasus",
@@ -159,6 +161,8 @@
         "any2gsx",
         "pegasus"
       ],
+      "airline": "vamsys",
+      "planner": "simbrief",
       "asks": {
         "completePegasus": "pegasus",
         "connect": "vpilot",
@@ -186,6 +190,7 @@
         "any2gsx",
         "vpilot"
       ],
+      "planner": "simbrief",
       "network": "vatsim",
       "asks": {
         "completePegasus": "pegasus",
@@ -212,6 +217,7 @@
         "msfs2024",
         "any2gsx"
       ],
+      "planner": "simbrief",
       "asks": {
         "completePegasus": "pegasus",
         "connect": "vpilot",

@@ -7,9 +7,9 @@ import { SILENT } from './lost.ts';
 import { readingWords } from './reading.ts';
 import { clock } from './startFields.ts';
 import type { FlightValues, Snapshot } from './state.ts';
-import { networkOf, withRole } from './tools.ts';
+import { withRole } from './tools.ts';
 import { ClosingContext } from './useClosing.ts';
-import { formatTime, isAirline, isOnline, shortDate } from './viewModel.ts';
+import { formatTime, isAirline, isOnline, networkOf, shortDate } from './viewModel.ts';
 
 /** The values the ask lists, in the frame's order; only those with a value. Undefined when none has one. */
 function facts(values?: FlightValues, profile?: string): [string, string][] | undefined {

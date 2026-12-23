@@ -416,7 +416,7 @@ export interface CatalogueHelp { steps: string[]; cant: string; link?: string; w
 export interface CataloguePage {
   about: { id: string; role?: string; called?: string; help?: CatalogueHelp }[];
   tiles: { id: string; name: string; icon: string; tint: string }[];
-  scenarios: { id: string; tools: string[]; network?: string; asks: Record<string, string> }[];
+  scenarios: { id: string; tools: string[]; airline?: string; planner?: string; network?: string; asks: Record<string, string> }[];
   asks: Record<string, string>;
   /** Keys that are saved while their plugin can't be used, each with the press that takes it away. */
   kept?: { id: string; name: string; label: string; remove: PluginRoute; canChange: boolean }[];

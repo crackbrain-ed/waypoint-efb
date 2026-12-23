@@ -46,6 +46,22 @@ public sealed class CataloguePageTests
         Assert.Equal(["activeSky", "msfs2024"], ToolsOf("justFly"));
     }
 
+    /// <summary>K26.2: the page names and draws a way it does not bring by who flies it, who makes its plan and on which network.</summary>
+    [Fact]
+    public void A_way_of_other_plugins_comes_with_who_flies_it_and_on_what()
+    {
+        var ways = new WayPoint.Core.Setup.ScenarioTable([.. Registries.Ways.Ids.Select(id => new Scenario(id, Registries.Ways.Of(id), Lasting: true)),
+            new("example", new() { Airline = "exampleair", Planner = "exampleplanner", Network = "examplenet" })]);
+        var page = CataloguePage.Of(Support.BuiltIns(guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => new ExampleNet()], ways, _ => null)));
+        var way = page.Scenarios.Single(s => s.Id == "example");
+        Assert.Equal(("exampleair", "exampleplanner", "examplenet"), (way.Airline, way.Planner, way.Network));
+        Assert.Equal(["exampleair", "exampleplanner", "examplenet", "msfs2024"], way.Tools);
+        Assert.Equal("exampleair", way.Asks["makePlan"]);
+        // The shipped ones as the page's own table has them.
+        Assert.Equal(["vamsysVatsim vamsys simbrief vatsim", "vamsysOffline vamsys simbrief ", "simbriefVatsim  simbrief vatsim", "simbriefOffline  simbrief ", "justFly   "],
+            page.Scenarios.Where(s => s.Id != "example").Select(s => $"{s.Id} {s.Airline} {s.Planner} {s.Network}"));
+    }
+
     /// <summary>The table 1.0.12's page had, for a flight with an airline and for every other.</summary>
     [Fact]
     public void Each_ask_is_at_the_tool_it_always_was()

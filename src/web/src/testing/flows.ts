@@ -45,11 +45,11 @@ export const rowOf = (page: Page, name: string) => {
 };
 
 /** Flows with the airline flight on VATSIM picked: the one flow that has all three accounts. */
-export async function openFlows(page: Page, kind: 'vAMSYS' | 'SimBrief' | 'Free flight' = 'vAMSYS') {
+export async function openFlows(page: Page, kind: 'vAMSYS' | 'SimBrief' | 'Free flight' = 'vAMSYS', network = 'VATSIM') {
   page.click(link(page, 'Flows'));
   await tick();
   page.click(page.button(kind));
-  if (kind !== 'Free flight') page.click(page.button('VATSIM'));
+  if (kind !== 'Free flight') page.click(page.button(network));
   await tick();
 }
 

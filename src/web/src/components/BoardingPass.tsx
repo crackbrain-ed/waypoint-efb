@@ -9,7 +9,7 @@ import { ticketView, type TicketStepView } from '../ticket.ts';
 import { twinLine } from '../twin.ts';
 import { useEvents } from '../useEvents.ts';
 import { usePopup } from '../usePopups.ts';
-import { durationText, isAirline, isOnline, kindIcons, kindNames, switchesOf } from '../viewModel.ts';
+import { durationText, isAirline, isOnline, kindIcons, kindNameOf, switchesOf } from '../viewModel.ts';
 import { TicketAircraft } from './AircraftShape.tsx';
 import { ChartsButton } from './ChartsButton.tsx';
 import { flownType } from '../wallpaperAircraft.ts';
@@ -35,10 +35,10 @@ function Head({ snapshot, children }: { snapshot: Snapshot; children?: ReactNode
     pax == null ? null : `${pax} ${pax === 1 ? 'passenger' : 'passengers'}`].filter(Boolean).join(' · ');
   return (
     <div className="fx-pass__head">
-      <p className="fx-pass__flight"><b>{kind === 'free' ? 'Free flight' : callsignOf(snapshot) ?? (airline && !flight.plan ? 'vAMSYS flight' : 'No callsign yet')}</b>{airline ? snapshot.lists?.airline?.name ?? null : kind === 'free' ? 'no plan' : null}</p>
+      <p className="fx-pass__flight"><b>{kind === 'free' ? 'Free flight' : callsignOf(snapshot) ?? (airline && !flight.plan ? `${kindNameOf(scenario!)} flight` : 'No callsign yet')}</b>{airline ? snapshot.lists?.airline?.name ?? null : kind === 'free' ? 'no plan' : null}</p>
       <span className="ol-tk__facts">{facts}</span>
       {children}
-      <span className="fx-tag"><Icon name={kindIcons[kind]} />{kindNames[kind]}</span>
+      <span className="fx-tag"><Icon name={kindIcons[kind]} />{kindNameOf(scenario ?? 'justFly')}</span>
     </div>
   );
 }

@@ -8,6 +8,8 @@ import { act, close, createElement, createRoot, document, pageTools, render, sou
 import { openFlows, openPlugins } from './testing/flows.ts';
 import { catalogue, catalogueFor, cataloguePage, wholeCatalogue } from './testing/plugins.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
+import * as tools from './tools.ts';
+import { hasPlan, isAirline, isOnline, networkOf, scenarioName, scenarioTable } from './viewModel.ts';
 
 const { useCatalogue } = await source('/src/useCatalogue.ts') as typeof import('./useCatalogue.ts');
 after(close);
@@ -34,7 +36,7 @@ test('risk 1: what a plugin says of itself is text on every page that draws it',
   Object.assign(view.flows!.vamsysVatsim.find((l) => l.id === 'pegasus')!, { state: 'missing' });
   for (const line of view.flows!.vamsysVatsim) Object.assign(line, { name: `${TAG} ${line.name}`, does: `${TAG} does` });
   let page = render(load('start-empty'), { setup: view, plugins: async () => tagged() });
-  await openFlows(page);
+  await openFlows(page, 'vAMSYS', `${TAG} VATSIM`);
   const help = page.find('.wp-find-help[data-help="pegasus"]').textContent!;
   assert.ok(help.includes(`${TAG} step`) && help.includes(`${TAG} cant`), help);
   assert.ok(page.app.textContent!.includes(`${TAG} does`));
@@ -182,6 +184,66 @@ test('the airline\'s filing names the network the flight is on', () => {
   const page: Page = render(snapshot);
   assert.match(page.text(), /Press Send to Example Net on your booking at your airline's site\./);
   page.unmount();
+});
+
+/** A way of another wayPoint: each of the shipped ones with a network, flown on Example Net. */
+function invented(): PluginCatalogue {
+  const said = wholeCatalogue();
+  said.plugins.push({ ...said.plugins.find((p) => p.id === 'vatsim')!, id: 'example-net', name: 'Example Net' });
+  said.page!.about.push({ id: 'example-net', role: 'network' });
+  const ways = said.page!.scenarios.filter((s) => s.network).map((s) => ({ ...s, id: `${s.id}-example`, network: 'example-net' }));
+  said.page!.scenarios.push(...ways);
+  return said;
+}
+
+test('a flight of a way the page does not bring is drawn as any other, by its own network\'s name', async () => {
+  const names = readdirSync(new URL('../../../tests/fixtures/snapshots/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
+    .filter((n) => ['vamsysVatsim', 'simbriefVatsim'].includes(load(n).flight?.start?.scenario ?? ''));
+  assert.ok(names.length > 20, String(names.length));
+  const left = new Set<string>();
+  let told = 0;
+  for (const name of names) {
+    pageTools.learn(invented());
+    const snapshot = load(name);
+    const words = async (scenario: string) => {
+      const page = render({ ...snapshot, flight: { ...snapshot.flight!, start: { ...snapshot.flight!.start!, scenario } } });
+      await tick();
+      const text = page.app.textContent!;
+      page.unmount();
+      return text;
+    };
+    const own = snapshot.flight!.start!.scenario;
+    const [before, now] = [await words(own), await words(`${own}-example`)];
+    assert.equal(now.replaceAll('Example Net', 'VATSIM'), before, name);
+    assert.ok(!before.includes('Example Net'), name);
+    told += now.split('Example Net').length - 1;
+    // What the core has said into the example, the product sentences of a screen, and the choice on Fly, keep its name.
+    for (const [m] of now.matchAll(/.{0,16}VATSIM( Radar)?/g)) if (!/Connect to VATSIM|Disconnect from VATSIM|answer from VATSIM|myVATSIM|[Nn]etwork VATSIM|Send to VATSIM|VATSIM Radar|Filed on VATSIM|XAMPLE2 on VATSIM|Your own routeVATSIM/.test(m)) left.add(m);
+  }
+  assert.ok(told > names.length, String(told));
+  assert.deepEqual([...left], []);
+});
+
+test('a way is named by who flies it and on what', () => {
+  tools.learn(invented());
+  const said = invented();
+  said.page!.scenarios.push(
+    { id: 'planner-offline', tools: [], planner: 'simbrief', asks: {} }, { id: 'airline-offline', tools: [], airline: 'example-net', asks: {} }, { id: 'nothing', tools: [], asks: {} });
+  tools.learn(said);
+  assert.deepEqual(['vamsysVatsim-example', 'simbriefVatsim-example', 'planner-offline', 'airline-offline', 'nothing', 'gone'].map(scenarioName),
+    ['vAMSYS online on Example Net', 'SimBrief and Example Net', 'SimBrief offline', 'Example Net offline', 'Free flight', 'A scenario this page does not know']);
+  assert.deepEqual([isOnline('nothing'), hasPlan('nothing'), isAirline('airline-offline'), hasPlan('airline-offline')], [false, false, true, false]);
+  // The five the page brings have the names they always had, and the same come out of the catalogue.
+  for (const s of scenarioTable) {
+    said.page!.scenarios.push({ ...said.page!.scenarios.find((w) => w.id === s.id)!, id: `as-${s.id}` });
+    tools.learn(said);
+    assert.deepEqual([scenarioName(`as-${s.id}`), isOnline(`as-${s.id}`), hasPlan(`as-${s.id}`), isAirline(`as-${s.id}`)], [s.name, s.online, s.hasPlan, s.airline]);
+  }
+  assert.deepEqual([networkOf('vamsysVatsim-example'), networkOf('vamsysVatsim'), networkOf('gone'), networkOf(null)], ['Example Net', 'VATSIM', 'the network', 'VATSIM']);
+  // Before the catalogue is there, wayPoint's own flights are told as ever: nothing flickers.
+  tools.learn(null);
+  assert.deepEqual([networkOf('simbriefVatsim'), networkOf(undefined), networkOf('vamsysVatsim-example')], ['VATSIM', 'VATSIM', 'the network']);
+  tools.learn(wholeCatalogue());
 });
 
 test('no table of the page names a plugin any more', () => {
