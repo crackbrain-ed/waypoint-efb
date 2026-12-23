@@ -202,9 +202,10 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         foreach (var (mark, _) in Marks)
         {
             Assert.All(run.Run.Log, l => Assert.DoesNotContain(mark, l));
-            Assert.All(run.Said.Where(s => s.Key is not ("setup" or "plugins")), s => Assert.DoesNotContain(mark, Text(s.Value)));
+            Assert.All(run.Said.Where(s => s.Key is not ("setup" or "plugins" or "catalogue")), s => Assert.DoesNotContain(mark, Text(s.Value)));
+            Assert.DoesNotContain(mark, Text(run.Said["catalogue"]["page"]!));
         }
-        foreach (var plugin in run.Said["plugins"]["plugins"]!.AsArray())
+        foreach (var plugin in new[] { "plugins", "catalogue" }.SelectMany(said => run.Said[said]["plugins"]!.AsArray()))
             foreach (var (mark, owner) in Marks)
                 Assert.True((string?)plugin!["id"] == owner || !Text(plugin).Contains(mark), $"{plugin!["id"]} shows what is {owner}'s");
     }
