@@ -16,10 +16,10 @@ public sealed class OfPluginAttribute : Attribute;
 public static class PluginNames
 {
     private static readonly IReadOnlyDictionary<string, PropertyInfo> Places = typeof(SetupSettings).GetProperties()
-        .Where(p => p.GetCustomAttribute<OfPluginAttribute>() is not null).ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name), StringComparer.Ordinal);
+        .Where(p => p.GetCustomAttribute<OfPluginAttribute>() is not null).ToDictionary(OldNames.Of, StringComparer.Ordinal);
 
     /// <summary>wayPoint's own names, whatever a plugin is called.</summary>
-    private static readonly HashSet<string> Own = typeof(SetupSettings).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> Own = typeof(SetupSettings).GetProperties().Select(OldNames.Of).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The names from before there were plugins.</summary>
     public static IReadOnlyCollection<string> FromBefore => [.. Places.Keys];

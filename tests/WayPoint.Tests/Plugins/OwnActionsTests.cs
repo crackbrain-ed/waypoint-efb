@@ -41,7 +41,7 @@ public sealed class OwnActionsTests
         var shipped = Registries.Ways.Ids.Select(id => new Scenario(id, Registries.Ways.Of(id), Lasting: true)).ToList();
         // Whoever stands first is the pilot's while no flight says it.
         var ways = new ScenarioTable(first ? [.. own, .. shipped] : [.. shipped, .. own]) { RealFlights = Registries.Ways.RealFlights };
-        var settings = PinnedRun.Everything with { Scenarios = [.. ways.Ids], FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true };
+        var settings = PinnedRun.Everything with { Scenarios = [.. ways.Ids], FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true };
         foreach (var plugin in two.Select(id => Filler(id, asked, done)))
             foreach (var setting in plugin.Manifest.Settings) settings = settings.Of(plugin.Manifest).With(setting, true)!;
         Assert.All(two, id => Assert.All(Uses, u => Assert.True(settings.Of(Filler(id, asked, done).Manifest).On(u))));
@@ -83,7 +83,7 @@ public sealed class OwnActionsTests
     [Fact]
     public async Task Each_lines_press_changes_its_own_plugins_switch_alone()
     {
-        var everything = PinnedRun.Everything with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true };
+        var everything = PinnedRun.Everything with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true };
         await using var run = await PinnedRun.Start(everything);
         var plugins = Support.BuiltIns();
         foreach (var (line, setting, step, values) in new[]

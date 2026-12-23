@@ -10,7 +10,7 @@ using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
-/// <summary>"Check SimBrief for a plan" on Fly: one press is one read. Nothing looks by itself.</summary>
+/// <summary>Looking for a plan at the planner, from Fly: one press is one read. Nothing looks by itself.</summary>
 public sealed partial class SessionWorker
 {
     private PlannerId? _lookedFor;
@@ -31,10 +31,10 @@ public sealed partial class SessionWorker
 
     public Task<CommandResult> AtWorkAsync() => Command<CommandResult>((s, _) => AtWork(s));
 
-    /// <summary>Why SimBrief can't be asked for the flight's plan now. A short gap is waited out.</summary>
+    /// <summary>Why the planner can't be asked for the flight's plan now. A short gap is waited out.</summary>
     public OutsideHold? PlanHeld => _plans is { } plans ? plans.Outside?.Until(plans.Reader.SiteOf(_session.PlannerId)) : null;
 
-    /// <returns>Held: why SimBrief can't be asked now and from when it can. Nothing was read, and what was read stays.</returns>
+    /// <returns>Held: why the planner can't be asked now and from when it can. Nothing was read, and what was read stays.</returns>
     public async Task<(CommandResult Result, Snapshot Snapshot, OutsideHold? Held)> CheckPlanAsync()
     {
         OutsideHold? held = null;
@@ -93,7 +93,7 @@ internal static class PlannerRoutes
             FlightPick.ParseType(type) is { } known
                 ? Results.Json(await worker.ProfilesAsync(known, FlightPick.ParseRegistration(registration)), Snapshot.Json)
                 : Refusal(CommandResult.BadType));
-        // The same, read again in SimBrief because the pilot pressed.
+        // The same, read again at the planner because the pilot pressed.
         yield return new(id, "readProfiles", RouteMethod.Post, async (ProfilesBody? body) =>
             FlightPick.ParseType(body?.Type) is not { } known ? Refusal(CommandResult.BadType)
                 : await worker.ReadProfilesAsync(known, FlightPick.ParseRegistration(body!.Registration)) switch

@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, OffVatsim, Away, AtcAhead, AtcOnline }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, Away, AtcAhead, AtcOnline }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -65,7 +65,7 @@ public abstract record ToastPress
 
 /// <summary>
 /// Which notifications the snapshots call for (content-guide §29): an ask only the pilot can answer, a countdown before
-/// wayPoint acts by itself, the report sent through Pegasus, and the flight's own alerts. Each is told once; it shows only with its switch on
+/// wayPoint acts by itself, the report sent through the tracker, and the flight's own alerts. Each is told once; it shows only with its switch on
 /// and the wayPoint window not in front, and goes again once it no longer holds. The flight's own alerts are a toast on
 /// every page of a window in front; on the lock screen they are not, so there the notification tells them. What is already there at the first
 /// look is never told: a restart says nothing old.
@@ -119,7 +119,7 @@ public sealed class ToastRules
         ToastKind.AtcAhead => on.AtcAhead,
         ToastKind.AtcOnline => on.AtcOnline,
         ToastKind.AtcMessage => on.AtcMessages,
-        ToastKind.OffVatsim => on.OffVatsim,
+        ToastKind.OffNetwork => on.OffNetwork,
         ToastKind.Away => on.Away,
         _ => on.FlightDone,
     };
@@ -153,7 +153,7 @@ public sealed class ToastRules
                     NeedsBody(ask), [new("Open wayPoint", ToastPress.OpenAction)]);
             }
         }
-        if (flight.Asks.Any(a => a.Id == "completePegasus" && a.State == "seen"))
+        if (flight.Asks.Any(a => a.Id == OldNames.TrackerComplete && a.State == "seen"))
         {
             yield return new($"done-{flight.Id}", ToastKind.FlightDone, Clip(callsign is null ? "Flight done" : $"Flight done · {callsign}", TitleLength),
                 Clip($"Report sent through {flight.TrackedIn ?? "your tracker"}. Landing {Landing(flight)}, flight time {FlightTime(flight)}.", BodyLength),

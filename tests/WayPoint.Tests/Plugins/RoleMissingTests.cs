@@ -43,7 +43,7 @@ public sealed class RoleMissingTests
             "fails" => [() => Whatever.Make(bad, _ => throw new InvalidOperationException("example"))],
             _ => [],
         };
-        var settings = PinnedRun.Everything with { Scenarios = [.. ways.Ids], FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true };
+        var settings = PinnedRun.Everything with { Scenarios = [.. ways.Ids], FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true };
         // Ticked while its plugin was still here.
         settings = settings with { Tools = settings.Tools.Append(new(Gone, true)).ToDictionary() };
         await using var run = await PinnedRun.Start(settings, guests: new(more, ways, _ => null));

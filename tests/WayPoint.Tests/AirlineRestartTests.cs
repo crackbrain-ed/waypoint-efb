@@ -17,7 +17,7 @@ public sealed class AirlineRestartTests : IDisposable
     private FlightSession _session;
     private readonly SetupSettings _setup = Plans.Setup with
     {
-        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = MemberId.Parse("9000001"),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
     };
 
     public AirlineRestartTests()
@@ -242,7 +242,7 @@ public sealed class AirlineRestartTests : IDisposable
         var older = AirlinePlanTests.Older(real: true);
         Read(id, older, 3612);
         Assert.Equal(CommandResult.Ok, _session.UseOffered(id, older.Plan.RequestId, At(3612)));
-        Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.RefreshPegasus, At(3613)));
+        Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.TrackerRefresh, At(3613)));
         Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, At(3614)));
         Assert.Equal("tonights", Flight().PlanRead!.Latest!.Verdict);
         Assert.Contains(Asked(), a => a is ("makePlan", "seen", not null));

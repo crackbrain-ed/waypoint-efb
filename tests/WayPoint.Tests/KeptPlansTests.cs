@@ -89,7 +89,7 @@ public sealed class KeptPlansTests : IDisposable
         var id = Fly(session, picked: () =>
         {
             var live = PluginPlans.Of(_plugins);
-            for (var i = 0; i < 3; i++) live.ReadLatestAsync(_setup.SimBrief!, default).GetAwaiter().GetResult();
+            for (var i = 0; i < 3; i++) live.ReadLatestAsync(_setup.Planner!, default).GetAwaiter().GetResult();
         });
         var counts = _plugins.All[0].Counts;
         Assert.True(counts["IPlanSource"].Off);
@@ -99,7 +99,7 @@ public sealed class KeptPlansTests : IDisposable
         Assert.NotNull(Debrief(session, id).Plan);
 
         // After a restart it is read back by the same planner: that is judged apart.
-        Assert.IsType<PlanAnswer.NoAnswer>(await PluginPlans.Of(_plugins).ReadLatestAsync(_setup.SimBrief!, default));
+        Assert.IsType<PlanAnswer.NoAnswer>(await PluginPlans.Of(_plugins).ReadLatestAsync(_setup.Planner!, default));
         Assert.NotNull(Debrief(Reopen(), id).Plan);
         Assert.False(_plugins.All[0].Counts["IReadsKeptPlans"].Off);
     }

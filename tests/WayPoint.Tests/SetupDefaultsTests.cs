@@ -23,11 +23,11 @@ public sealed class SetupDefaultsTests : IDisposable
     {
         var setup = Service();
         setup.PluginSpeaks = () => speaks;
-        Assert.Equal(older, setup.View().VPilot.Older);
+        Assert.Equal(older, setup.View().Client.Older);
     }
 
     private static (bool, bool, bool, bool, bool) Switches(SetupSettings s) =>
-        (s.MakePlan, s.BookForMe, s.StartTools, s.HandlePegasus, s.SubmitReport);
+        (s.MakePlan, s.BookForMe, s.StartTools, s.HandleTracker, s.SubmitReport);
 
     private static readonly (bool, bool, bool, bool, bool) AllOn = (true, true, true, true, true);
 
@@ -133,7 +133,7 @@ public sealed class SetupDefaultsTests : IDisposable
         File.WriteAllText(File_, Old);
         using var held = new FileStream(File_, FileMode.Open, FileAccess.Read, FileShare.None);
         var s = Service().Settings;
-        Assert.Equal((false, false, false, false, false), (s.MakePlan, s.BookForMe, s.HandlePegasus, s.SubmitReport, s.CloseTools));
+        Assert.Equal((false, false, false, false, false), (s.MakePlan, s.BookForMe, s.HandleTracker, s.SubmitReport, s.CloseTools));
     }
 
     [Fact]

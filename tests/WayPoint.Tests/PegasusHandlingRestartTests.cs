@@ -30,7 +30,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     private int _turns;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), HandlePegasus = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), HandleTracker = true,
     };
 
     public PegasusHandlingRestartTests()
@@ -143,9 +143,9 @@ public sealed class PegasusHandlingRestartTests : IDisposable
                 Parked(31);
                 break;
             case "switched":
-                _setup = _setup with { HandlePegasus = false };
+                _setup = _setup with { HandleTracker = false };
                 Assert.Null(Turn());
-                _setup = _setup with { HandlePegasus = true };
+                _setup = _setup with { HandleTracker = true };
                 break;
             case "restarted":
             case "restartedTwice":
@@ -233,7 +233,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.NotNull(flight);
         Assert.True(flight.Complete);
         Assert.Equal(("XAMPLE1", "XEXA", "XEXB"), (flight.Callsign, flight.From, flight.To));
-        _setup = _setup with { HandlePegasus = false };
+        _setup = _setup with { HandleTracker = false };
         Assert.Null(_session.TrackedFlight());
     }
 
@@ -250,11 +250,11 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     }
 
     [Theory]
-    [InlineData(AskId.RefreshPegasus)]
-    [InlineData(AskId.StartPegasus)]
+    [InlineData(AskId.TrackerRefresh)]
+    [InlineData(AskId.TrackerStart)]
     public void Answering_an_ask_ends_the_steps_it_owns(AskId ask)
     {
         // Continue belongs to the refresh ask and Next to the start ask: answering takes their out press back.
-        Assert.False(OutAfterAnswering(ask, ask == AskId.RefreshPegasus ? Looks.Notice : Looks.Pilot()));
+        Assert.False(OutAfterAnswering(ask, ask == AskId.TrackerRefresh ? Looks.Notice : Looks.Pilot()));
     }
 }

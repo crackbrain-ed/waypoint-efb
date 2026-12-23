@@ -260,7 +260,7 @@ public sealed class PinnedListsTests
         using var folder = new TempFolder();
         var all = PinnedRun.Everything with
         {
-            FinishedLater = true, SimBriefSkipped = true, Proof = new("XEXA", "XEXB", Support.T0), LastScenario = Tools.JustFly, LastScenarioAt = Support.T0,
+            FinishedLater = true, PlannerSkipped = true, Proof = new("XEXA", "XEXB", Support.T0), LastScenario = Tools.JustFly, LastScenarioAt = Support.T0,
             KeepOpen = ["vpilot"], DontStart = ["vpilot"], StartOrder = ["activeSky", "msfs2024"], PhoneAddress = "192.168.0.20",
             Apps = [new("example", "Example Tool", @"C:\ExampleApps\Example Tool\ExampleTool.exe", "AB12", true, AppMoment.BeforeSim, true, "--example")],
             Wallpaper = new("example"), Notifications = new(), SimTablet = true, CommunityFolder = @"C:\ExampleApps\Community", SimTabletPc = "example-pc",

@@ -63,7 +63,7 @@ public sealed class PluginSettingsHostTests
             Assert.Equal(JsonSerializer.Serialize(value), (await Setting(host, plugin, key))["value"]!.ToJsonString());
         }
         var view = host.Setup.View();
-        Assert.Equal(("example-pilot", "9000001", "https://airline.example", 0), (view.Identifier, view.VatsimId, view.AirlineSite, host.Setup.Settings.Fr24Ceiling));
+        Assert.Equal(("example-pilot", "9000001", "https://airline.example", 0), (view.Identifier, view.Member, view.AirlineSite, host.Setup.Settings.CreditCeiling));
         Assert.Equal("on", await State(host, "simbrief"));
 
         await host.Setup("tools", new { ticked = new[] { "msfs2024", "gsx" } });

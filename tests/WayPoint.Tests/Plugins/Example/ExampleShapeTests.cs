@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using WayPoint.App;
 using WayPoint.Core.Notifications;
@@ -65,20 +64,7 @@ public sealed class ExampleShapeTests
 
     // ---- Risk 6, X2 and K24b.4 ----
 
-    /// <summary>"Example Air" is no such name: the example flight that ships with the program flies for it.</summary>
-    private static readonly Regex Invented = new("Example Net|Example Planner|exampleair|exampleplanner|examplenet", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    [Fact]
-    public void No_source_of_the_product_names_an_invented_service()
-    {
-        // The page's own tests lie beside it and are no part of it: they may use the names.
-        var source = Path.Combine(PluginScanTests.Root(), "src");
-        var files = Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
-            .Where(f => !Regex.IsMatch(Path.GetRelativePath(source, f), @"(^|[\\/])(bin|obj|node_modules|dist)[\\/]|\.test\.tsx?$")).ToList();
-        Assert.Contains(files, f => f.EndsWith("Scenarios.cs"));
-        Assert.Contains(files, f => f.EndsWith("App.tsx"));
-        Assert.Empty(files.Where(f => Invented.IsMatch(Path.GetFileName(f)) || Holds(f)).Select(f => Path.GetRelativePath(source, f)));
-    }
+    // The sources are looked through by ProductWordTests, with the same names.
 
     [Fact]
     public void No_built_file_of_the_program_holds_an_invented_service()
@@ -86,17 +72,17 @@ public sealed class ExampleShapeTests
         var folder = BuildOutputTests.AppFolder();
         var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).ToList();
         foreach (var name in new[] { "WayPoint.Core.dll", "WayPoint.Plugins.dll", "WayPoint.App.dll" }) Assert.Contains(files, f => Path.GetFileName(f) == name);
-        Assert.Empty(files.Where(f => Invented.IsMatch(Path.GetFileName(f)) || Holds(f)).Select(f => Path.GetRelativePath(folder, f)));
+        Assert.Empty(files.Where(f => ProductWordTests.Invented.IsMatch(Path.GetFileName(f)) || Holds(f)).Select(f => Path.GetRelativePath(folder, f)));
         // The same look finds them where they are.
         Assert.True(Holds(typeof(ExampleNet).Assembly.Location));
     }
 
     /// <summary>As a name in the code and as a text of it: the one is kept in bytes, the other in two for a letter, from an even place or an odd one.</summary>
-    private static bool Holds(string file)
+    internal static bool Holds(string file)
     {
         var bytes = File.ReadAllBytes(file);
-        return Invented.IsMatch(Encoding.Latin1.GetString(bytes)) || Invented.IsMatch(Encoding.Unicode.GetString(bytes))
-            || bytes.Length > 1 && Invented.IsMatch(Encoding.Unicode.GetString(bytes, 1, bytes.Length - 1));
+        return ProductWordTests.Invented.IsMatch(Encoding.Latin1.GetString(bytes)) || ProductWordTests.Invented.IsMatch(Encoding.Unicode.GetString(bytes))
+            || bytes.Length > 1 && ProductWordTests.Invented.IsMatch(Encoding.Unicode.GetString(bytes, 1, bytes.Length - 1));
     }
 
     // ---- Risk 7 ----

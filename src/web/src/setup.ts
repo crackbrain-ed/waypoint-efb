@@ -1,16 +1,17 @@
 // The words and rows of the first run and Connections, from the setup the core sends.
 import type { SetupView } from './state.ts';
+import { SCENARIO, SITE } from './oldNames.ts';
 import { roleOf, toolNames, toolOf, withRole, type Role } from './tools.ts';
-import { formatTime, hasPlan, isAirline, isOnline, scenarioName, shortDate } from './viewModel.ts';
+import { formatTime, hasPlan, isAirline, isOnline, nameOf, scenarioName, shortDate } from './viewModel.ts';
 
 export type StepId = 'scenarios' | 'found' | 'identifiers' | 'pin';
 
 /** What a scenario is for and what it needs. The tools it uses are the core's to say (toolsOf). */
 export const scenarios = [
-  { id: 'vamsysVatsim', icon: 'ticket', who: 'You fly for a virtual airline, on the network.', needs: 'Needs your airline site, SimBrief name and VATSIM ID' },
-  { id: 'vamsysOffline', icon: 'ticket', who: 'You fly for a virtual airline, alone.', needs: 'Needs your airline site and SimBrief name' },
-  { id: 'simbriefVatsim', icon: 'radio-tower', who: 'You fly on the network, without an airline.', needs: 'Needs your SimBrief name and VATSIM ID' },
-  { id: 'simbriefOffline', icon: 'route', who: 'You fly alone and want a real plan.', needs: 'Needs your SimBrief name' },
+  { id: SCENARIO.airlineOnline, icon: 'ticket', who: 'You fly for a virtual airline, on the network.', needs: 'Needs your airline site, SimBrief name and VATSIM ID' },
+  { id: SCENARIO.airlineOffline, icon: 'ticket', who: 'You fly for a virtual airline, alone.', needs: 'Needs your airline site and SimBrief name' },
+  { id: SCENARIO.plannedOnline, icon: 'radio-tower', who: 'You fly on the network, without an airline.', needs: 'Needs your SimBrief name and VATSIM ID' },
+  { id: SCENARIO.plannedOffline, icon: 'route', who: 'You fly alone and want a real plan.', needs: 'Needs your SimBrief name' },
   { id: 'justFly', icon: 'plane', who: 'Nothing planned. wayPoint tracks the flight.', needs: 'Needs nothing' },
 ];
 
@@ -31,7 +32,7 @@ export function stepCount(picked: string[], current: StepId): { count: string; n
 
 export const madeText = (at: string) => `${shortDate(at)} ${formatTime(at)}`;
 
-/** What SimBrief last answered for the saved identifier: the proof that it is the right one. */
+/** What the planner last answered for the saved identifier: the proof that it is the right one. */
 export function proofLine(view: SetupView): { ok: boolean; text: string } | null {
   if (view.proofProblem) return { ok: false, text: view.proofProblem };
   const p = view.proof;
@@ -72,7 +73,7 @@ export function doneRows(view: SetupView): DoneRow[] {
     const proof = proofLine(view);
     const saved = view.simbrief === 'saved';
     rows.push({
-      key: 'simbrief', ...accountTile('planner'), change: 'identifiers', skipped: !saved,
+      key: SITE.planner, ...accountTile('planner'), change: 'identifiers', skipped: !saved,
       meta: saved ? `Saved${proof ? ` · ${proof.ok ? proof.text.replace(/^L/, 'l').replace(/\.$/, '') : proof.text}` : ''}`
         : `· ${waiting} ${view.scenarios.filter(hasPlan).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Settings, Plugins`,
     });
@@ -81,7 +82,7 @@ export function doneRows(view: SetupView): DoneRow[] {
     const saved = view.vatsim === 'saved';
     const online = view.scenarios.filter(isOnline).map(scenarioName).join(' and ');
     rows.push({
-      key: 'vatsim', ...accountTile('network'), change: 'identifiers', skipped: !saved,
+      key: SITE.network, ...accountTile('network'), change: 'identifiers', skipped: !saved,
       mono: saved ? view.vatsimId ?? undefined : undefined,
       meta: saved ? 'Saved · ID ' : `· ${online} ${view.scenarios.filter(isOnline).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Settings, Plugins`,
     });
@@ -90,7 +91,7 @@ export function doneRows(view: SetupView): DoneRow[] {
     const saved = view.airline === 'saved';
     const airline = view.scenarios.filter(isAirline).map(scenarioName).join(' and ');
     rows.push({
-      key: 'airline', ...accountTile('airline'), title: 'vAMSYS airline site', change: 'identifiers', skipped: !saved,
+      key: 'airline', ...accountTile('airline'), title: `${nameOf('airline')} airline site`, change: 'identifiers', skipped: !saved,
       mono: saved ? siteHost(view.airlineSite) : undefined,
       meta: saved ? 'Saved · ' : `· ${airline} ${view.scenarios.filter(isAirline).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Settings, Plugins`,
     });

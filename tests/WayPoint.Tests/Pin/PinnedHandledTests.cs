@@ -63,7 +63,7 @@ public sealed class PinnedHandledTests
 
     private static SetupSettings ByItself => PinnedRun.Everything with
     {
-        HandlePegasus = true, SubmitReport = true, FileForMe = true, ConnectForMe = true, BackUp = true,
+        HandleTracker = true, SubmitReport = true, FileForMe = true, ConnectForMe = true, BackUp = true,
     };
 
     /// <summary>The whole flight: what the page was told of the asks, the report and the backup, each time it changed, and what was asked of whom.</summary>

@@ -252,7 +252,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
     [Fact]
     public async Task On_the_program_s_own_services_the_same_run_sees_the_steps_taken()
     {
-        await using var run = await PinnedRun.Start(PinnedRun.Everything with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true });
+        await using var run = await PinnedRun.Start(PinnedRun.Everything with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true });
         foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         await PinnedFlightTests.Fly(run, Tools.VamsysVatsim, Support.Example(), until: 150);
         Assert.Contains(run.Plugins.SelectMany(r => r.All), p => p.Id == "vatsim" && p.Counts.GetValueOrDefault(nameof(IFilesPlans))?.Calls == 1);

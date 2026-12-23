@@ -1,8 +1,6 @@
-import { kindNames, networkOf, switchesOf, scenarioFor, type FlightKind, type ScenarioId } from '../viewModel.ts';
+import { flightKinds, kindName, networkOf, switchesOf, scenarioFor, type ScenarioId } from '../viewModel.ts';
 
-const kinds = Object.entries(kindNames) as [FlightKind, string][];
-
-/** The scenario as two choices: what kind of flight, and whether it is flown on VATSIM. Fly and Flows share it. */
+/** The scenario as two choices: what kind of flight, and whether it is flown on the network. Fly and Flows share it. */
 export function ScenarioSwitches({ scenario, online, pick }: {
   scenario: ScenarioId;
   /** The second choice as last made, which a free flight hides. */
@@ -14,9 +12,9 @@ export function ScenarioSwitches({ scenario, online, pick }: {
   return (
     <div className="wp-switches">
       <div className="wp-segmented" role="radiogroup" aria-label="Kind of flight">
-        {kinds.map(([kind, words]) => (
+        {flightKinds.map((kind) => (
           <button type="button" className="wp-segmented__item" role="radio" aria-checked={now.kind === kind} key={kind}
-            onClick={() => pick(scenarioFor(kind, net), net)}>{words}</button>
+            onClick={() => pick(scenarioFor(kind, net), net)}>{kindName(kind)}</button>
         ))}
       </div>
       {now.kind !== 'free' && (

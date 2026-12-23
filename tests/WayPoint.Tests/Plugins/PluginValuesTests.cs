@@ -135,7 +135,7 @@ public sealed class PluginValuesTests : IDisposable
             Put(file);
             var read = Store().Load()!.WithDefaults(BuiltIns.Programs);
             Assert.Equal((name, broken is null && name is ("fileForMe" or "connectForMe")), (name, On(read, name)));
-            Assert.Equal((true, "example-pilot", 7), (read.Stored, read.SimBrief?.Value, read.Fr24Ceiling));
+            Assert.Equal((true, "example-pilot", 7), (read.Stored, read.Planner?.Value, read.CreditCeiling));
             Assert.All(Switches.Where(s => s != name && !(name == "handlePegasus" && s == "submitReport")), s => Assert.True(On(read, s), $"{name} took {s}"));
         }
         Assert.Empty(_log);
@@ -174,7 +174,7 @@ public sealed class PluginValuesTests : IDisposable
         var file = Of1012(true);
         file["fr24Ceiling"] = JsonNode.Parse(broken);
         Put(file);
-        Assert.Equal((0, true), (Store().Load()!.Fr24Ceiling, Store().Load()!.Stored));
+        Assert.Equal((0, true), (Store().Load()!.CreditCeiling, Store().Load()!.Stored));
     }
 
     /// <summary>Refused, failed or not there: nothing of it is on, its values stay in the file, and they are as they were when it is back.</summary>

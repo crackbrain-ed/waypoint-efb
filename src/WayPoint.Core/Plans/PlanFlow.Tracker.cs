@@ -41,7 +41,7 @@ public sealed partial class PlanFlow
     {
         List<PlanEvent> events = [];
         _trackerPresses.Add(step);
-        Add(events, now, SavedAs.TrackerPressed, new { step = JsonNamingPolicy.CamelCase.ConvertName(step.ToString()), at = now });
+        Add(events, now, EventKind.TrackerPressed, new { step = JsonNamingPolicy.CamelCase.ConvertName(step.ToString()), at = now });
         return new(events);
     }
 

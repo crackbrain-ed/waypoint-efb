@@ -164,7 +164,7 @@ public sealed class PluginPlansTests
         var tells = await Over(new(pilot => Task.FromResult(Answer.CantTell<PlanFound>(pilot)))).Plans.ReadLatestAsync(Id, default);
         Assert.DoesNotContain(Marker, tells.ToString());
         Assert.Equal(KeptPlan.NotNow, await plans.KeptAsync(Marker));
-        Assert.DoesNotContain(Marker, string.Join('\n', [.. lines, .. log, Id.ToString()!, $"{SetupSettings.Empty with { SimBrief = Id }}"]));
+        Assert.DoesNotContain(Marker, string.Join('\n', [.. lines, .. log, Id.ToString()!, $"{SetupSettings.Empty with { Planner = Id }}"]));
     }
 
     [Fact]

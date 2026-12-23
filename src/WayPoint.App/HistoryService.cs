@@ -228,7 +228,7 @@ public sealed class HistoryService(
             Held? held;
             lock (_gate) held = _preview;
             if (held is null || held.Stamp != preview) return (HistoryResult.Changed, null);
-            var (result, added) = await worker.Command((s, now) => s.BringIn(held.Read.Sessions, now));
+            var (result, added) = await worker.Command((s, now) => s.BringIn(network.Name, held.Read.Sessions, now));
             if (result != CommandResult.Ok) return (HistoryResult.StoreUnavailable, null);
             lock (_gate) if (_preview == held) _preview = null;
             log($"{network.Name} history: {added} sessions brought in.");

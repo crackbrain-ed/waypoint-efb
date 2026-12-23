@@ -44,7 +44,8 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Network.INetworkHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.INetworkEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<IPlanReads, IPlanReads>? simBrief,
-        Func<TempFolder, StoreBackup>? backup, WayPoint.Core.Plugins.PluginRegistry? plugins, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds, WayPoint.Core.NetworkClient.IClientLink? client)
+        Func<TempFolder, StoreBackup>? backup, WayPoint.Core.Plugins.PluginRegistry? plugins, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds, WayPoint.Core.NetworkClient.IClientLink? client,
+        WayPoint.Core.Network.FlownNetwork? pastOn)
     {
         void Note(string line)
         {
@@ -104,11 +105,11 @@ internal sealed class Host : IAsyncDisposable
         _worker.ScreenSeen = () => (hub.Watched && Lock.AnyUnlocked) || hub.DeviceWatched;
         var realStore = new WorkerRealStore(_worker, TimeProvider.System);
         Keys = new MemoryKeys(null);
-        var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.Fr24Ceiling : null, TimeProvider.System, Note);
+        var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.CreditCeiling : null, TimeProvider.System, Note);
         RealWorld = new RealWorldService(calls, new TwinFinder(calls, realStore, TimeProvider.System), realStore, _worker, setup, Keys, TimeProvider.System, Note);
         _worker.RealWorld = RealWorld;
         setup.RealWorld = RealWorld.View;
-        _past = new HistoryService(past ?? services.History, Support.OnVatsim, _worker, setup, TimeProvider.System, Note,
+        _past = new HistoryService(past ?? services.History, pastOn ?? Support.OnVatsim, _worker, setup, TimeProvider.System, Note,
             limits ?? new() { Pause = TimeSpan.Zero });
         // The phone listener is built through the real code and bound to loopback port 0: any address the pilot picks maps there.
         if (backup is not null) _worker.Backups = Backups = new BackupService(backup(_folder), _worker, hub, setup, FoldersOpened.Enqueue, Note);
@@ -305,9 +306,9 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Events.INetworkEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<IPlanReads, IPlanReads>? simBrief = null,
         Func<TempFolder, StoreBackup>? backup = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
-        TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null)
+        TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null, WayPoint.Core.Network.FlownNetwork? pastOn = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, plugins, parted, windows, rounds, client);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, plugins, parted, windows, rounds, client, pastOn);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
@@ -556,7 +557,7 @@ public class WebServerTests
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-        public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+        public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);
         public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
         public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);

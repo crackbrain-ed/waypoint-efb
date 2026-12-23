@@ -56,8 +56,8 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
                         .Select(a => a.Options is null ? a with { Options = "" } : a).ToList(),
                 };
             if (read is { Scenarios: not null, Tools: not null }
-                && (read.SimBrief is null || !string.IsNullOrEmpty(read.SimBrief.Value))
-                && (read.Vatsim is null || MemberId.Parse(read.Vatsim.Value) == read.Vatsim && fits?.Invoke(JsonNamingPolicy.CamelCase.ConvertName(nameof(read.Vatsim)), read.Vatsim.Value) != false)) return read;
+                && (read.Planner is null || !string.IsNullOrEmpty(read.Planner.Value))
+                && (read.Member is null || MemberId.Parse(read.Member.Value) == read.Member && fits?.Invoke(OldNames.Network, read.Member.Value) != false)) return read;
             SetAside("it is incomplete");
         }
         catch (JsonException e) { SetAside(e.GetType().Name); }
@@ -81,11 +81,11 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         Dictionary<string, (string Name, JsonElement Value)> all = new(StringComparer.OrdinalIgnoreCase);
         foreach (var p in file.RootElement.EnumerateObject()) all[p.Name] = (p.Name, p.Value);
         JsonElement? Of(string name) => all.TryGetValue(name, out var p) ? p.Value : null;
-        static string Named(string property) => JsonNamingPolicy.CamelCase.ConvertName(property);
+        static string Named(string property) => OldNames.Of(typeof(SetupSettings).GetProperty(property)!);
 
         // The two came with the count of defaults: a file that has one of the three had them all.
         string[] together = [Named(nameof(SetupSettings.FileForMe)), Named(nameof(SetupSettings.ConnectForMe))];
-        var (count, ceiling) = (Named(nameof(SetupSettings.Defaults)), Named(nameof(SetupSettings.Fr24Ceiling)));
+        var (count, ceiling) = (Named(nameof(SetupSettings.Defaults)), Named(nameof(SetupSettings.CreditCeiling)));
         var counted = Of(count) is { ValueKind: JsonValueKind.Number } n && n.TryGetInt32(out var defaults) ? defaults : (int?)null;
         var keepsCount = counted is not null || (Of(count) is null && !together.Any(all.ContainsKey));
         var switches = PluginNames.Switches.ToHashSet(StringComparer.OrdinalIgnoreCase);

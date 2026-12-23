@@ -114,7 +114,7 @@ public sealed class ExampleWithoutTests
         var ways = new ScenarioTable([new(ExampleRun.Way, new() { Airline = "exampleair", Planner = "exampleplanner", Network = "examplenet" }, Lasting: true),
             .. shipped.Ids.Select(id => new Scenario(id, shipped.Of(id), Lasting: true))]) { RealFlights = shipped.RealFlights };
         var manifest = new ExampleNet().Manifest;
-        var settings = (PinnedRun.Everything with { Scenarios = [.. ways.Ids], FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true })
+        var settings = (PinnedRun.Everything with { Scenarios = [.. ways.Ids], FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true })
             .Of(manifest).With(manifest.Settings[0], ExampleRun.Member)!;
         flown.Run = await PinnedRun.Start(settings, guests: new([() => air, () => planner, () => net], ways, Answers) { Keys = m => m.Id == "exampleair" ? SecretKey.Parse(AirlineKeyTests.Token) : null });
         var run = flown.Run;

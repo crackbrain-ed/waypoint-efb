@@ -472,6 +472,8 @@ export interface FlowLine {
   place?: 'before' | 'sim' | 'after' | null;
   /** Its plugin is missing, was refused or failed. A program that is only not found is not that. */
   pluginOut?: boolean;
+  /** What went wrong in its plugin, in the words of the Plugins section. */
+  trouble?: string;
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */

@@ -20,7 +20,7 @@ public sealed class BookingRestartTests : IDisposable
     private SetupSettings _setup = Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
-        Vatsim = MemberId.Parse("9000001"), BookForMe = true,
+        Member = MemberId.Parse("9000001"), BookForMe = true,
     };
 
     public BookingRestartTests()
@@ -73,7 +73,7 @@ public sealed class BookingRestartTests : IDisposable
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-        public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+        public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);
         public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
         public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);

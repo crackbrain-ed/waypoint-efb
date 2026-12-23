@@ -24,19 +24,19 @@ import { SwapSheet } from './SwapSheet.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { Tip } from './Tip.tsx';
 import { tips } from '../tips.ts';
-import { roleOf, SIM, withRole, type Role } from '../tools.ts';
+import { roleOf, SIM, toolOf, withRole, type Role } from '../tools.ts';
 
 /** The line of what the tracker's app is let to send. */
 const REPORT = 'report';
 
 /** The take-over lines, whose switch hands a job to wayPoint. */
-const lineTips: Partial<Record<Role, { about: string; words: string }>> = {
-  network: { about: 'filing on VATSIM', words: tips.vatsim }, client: { about: 'connecting vPilot', words: tips.vpilot },
-  tracker: { about: 'Pegasus', words: tips.pegasus }, planner: { about: 'making the plan in SimBrief', words: tips.simbrief },
+const lineTips: Partial<Record<Role, { about: (name: string) => string; words: string }>> = {
+  network: { about: (name) => `filing on ${name}`, words: tips.network }, client: { about: (name) => `connecting ${name}`, words: tips.client },
+  tracker: { about: (name) => name, words: tips.tracker }, planner: { about: (name) => `making the plan in ${name}`, words: tips.planner },
 };
 function lineTip(id: string) {
   const which = lineTips[roleOf(id)!];
-  return which && <Tip id={`tip-flow-${id}`} about={which.about}>{which.words}</Tip>;
+  return which && <Tip id={`tip-flow-${id}`} about={which.about(toolOf(id).name)}>{which.words}</Tip>;
 }
 
 const sessionWords: Record<SessionState, string> = { checking: readingWords('session'), signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: 'Sign-in not checked' };
@@ -279,6 +279,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                         )}
                       </span>
                       <span className="wp-flow-step__note">{line.does}{(roleOf(line.id) !== 'planner' || mine) && lineTip(line.id)}</span>
+                      {line.trouble && <span className="wp-flow-step__left">{line.trouble}</span>}
                       {left.has(line.id) && <span className="wp-flow-step__left">Still open: {left.get(line.id)}</span>}
                       {roleOf(line.id) === 'tracker' && line.state === 'missing' && <FindHelp id={line.id} />}
                     </span>

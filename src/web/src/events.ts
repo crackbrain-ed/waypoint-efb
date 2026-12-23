@@ -132,7 +132,7 @@ export function firstMatching<T>(rows: T[], badges: (row: T) => RowBadge[], filt
 }
 
 /** `page`: what the tablet asks the program to open instead of the link. */
-export interface PassLine { kind: 'airline' | 'restriction' | 'vatsim' | 'atc'; words: string; link: string | null; page?: PcPage }
+export interface PassLine { kind: 'airline' | 'restriction' | 'network' | 'atc'; words: string; link: string | null; page?: PcPage }
 
 /**
  * What the pass says of events: the airline's event with its points, restriction and period; a VATSIM event at the
@@ -157,7 +157,7 @@ export function passLines(from: string, to: string, departure: string, view: Eve
   if (online) {
     for (const e of networkFor(view, served, true)) {
       const where = [from, to].find((a) => e.airports.includes(a));
-      if (where) lines.push({ kind: 'vatsim', words: `Event at ${where} · ${e.name} · ${periodWords(e)}`, link: e.link });
+      if (where) lines.push({ kind: 'network', words: `Event at ${where} · ${e.name} · ${periodWords(e)}`, link: e.link });
       if (__TABLET__ && where) lines[lines.length - 1].page = ['vatsim-event', `${e.id}`];
     }
     lines.push({ kind: 'atc', words: atcWords([from, to].filter((a) => a.length === 4), view.atc), link: null });

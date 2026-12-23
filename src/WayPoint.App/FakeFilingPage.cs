@@ -12,7 +12,7 @@ using WayPoint.Core.Network;
 namespace WayPoint.App;
 
 /// <summary>
-/// A myVATSIM filing page with the names, labels and units of the real one (seen 19 Dec 2026), for the fake source, on a listener of its own on 127.0.0.1. It is not a route of
+/// The filing page of a network with the names, labels and units of the real one (seen 19 Dec 2026), for the fake source, on a listener of its own on 127.0.0.1. It is not a route of
 /// wayPoint's server, so it carries no PIN token. It starts with the first use and records every button pressed.
 /// </summary>
 public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffset> now) : IAsyncDisposable
@@ -25,7 +25,7 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
         ("offBlock", "off_block_time", "* Off Block UTC (HHMM)", "2359"),
         // The real route field has no label.
         ("route", "route", "", "XAAAF"),
-        // The further fields, filled from the link as myVATSIM fills them.
+        // The further fields, filled from the link as the real page fills them.
         ("equipment", "equipment", "* Equipment (ICAO/FAA)", "Y"), ("transponder", "transponder", "Transponder (Skip if FAA Equip)", "C"),
         ("speed", "speed", "* Airspeed (knots)", "100"), ("eet", "enroute_time", "* Enroute Time (HHMM)", "2359"),
         ("endurance", "fuel_time", "* Fuel Endurance (HHMM)", "0001"),

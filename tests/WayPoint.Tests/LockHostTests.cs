@@ -302,7 +302,7 @@ public class LockHostTests
     {
         using var folder = new TempFolder();
         using (var store = QuickStore.Open(folder.Db))
-            store.SaveImported("replay", [new("s1", "XKHIS77", At(0), At(3600), "XKHA", "XKHB")], At(4000));
+            store.SaveImported("replay", "VATSIM", [new("s1", "XKHIS77", At(0), At(3600), "XKHA", "XKHB")], At(4000));
         await using var host = await Host.Start(new QuietSource(), store: _ => QuickStore.Open(folder.Db));
         await host.Setup("vatsim", new { value = NetFacts.Cid });
         Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);

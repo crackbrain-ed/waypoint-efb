@@ -67,7 +67,7 @@ public sealed class AirlineSiteTests : IDisposable
         Assert.True(Tools.Online(Tools.VamsysVatsim));
         Assert.False(Tools.Online(Tools.VamsysOffline));
         Assert.False(Tools.Airline(Tools.SimBriefVatsim));
-        var all = SetupSettings.Empty with { SimBrief = new(PlannerIdKind.Username, "x"), Tools = Support.Programs.All.ToDictionary(t => t, _ => true) };
+        var all = SetupSettings.Empty with { Planner = new(PlannerIdKind.Username, "x"), Tools = Support.Programs.All.ToDictionary(t => t, _ => true) };
         Assert.Equal(ProgramId.Pegasus, Tools.Flow(Tools.VamsysOffline, all).Last());
         Assert.DoesNotContain(ProgramId.VPilot, Tools.Flow(Tools.VamsysOffline, all));
     }

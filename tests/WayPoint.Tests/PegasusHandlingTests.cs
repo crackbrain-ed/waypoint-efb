@@ -1584,7 +1584,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     private readonly FlightSession _session;
     private readonly SetupSettings _setup = Plans.Setup with
     {
-        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), HandlePegasus = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), HandleTracker = true,
     };
 
     public PegasusHandlingFactsTests()
@@ -1678,7 +1678,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         if (what == "paused") _session.Handle(new SimPaused(_now, 1));
         if (what == "done") Assert.Equal(CommandResult.Ok, _session.Done(_session.FlightId!, _now, without: true));
         Assert.Equal(what == "good", Turns(15));
-        if (what != "good") Assert.Null(_session.Snapshot(_now).Pegasus);
+        if (what != "good") Assert.Null(_session.Snapshot(_now).Tracker);
         if (why is not null) Assert.Equal(why, _why);
     }
 
@@ -1713,7 +1713,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Feed(last, s => s);
         Assert.False(Turns(3));
         Assert.Equal(CommandResult.TrackerOver, _session.LeaveTracker("another", 1));
-        Assert.NotNull(_session.Snapshot(_now).Pegasus);
+        Assert.NotNull(_session.Snapshot(_now).Tracker);
         Assert.Equal(CommandResult.Ok, _session.LeaveTracker(_session.FlightId!, 1));
     }
 }

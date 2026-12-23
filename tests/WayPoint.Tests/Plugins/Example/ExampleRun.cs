@@ -46,7 +46,7 @@ internal sealed class ExampleRun : IAsyncDisposable
             .. shipped.Ids.Select(id => new Scenario(id, shipped.Of(id), Lasting: true))]) { RealFlights = shipped.RealFlights };
         var net = new ExampleNet().Manifest;
         var settings = (PinnedRun.Everything with { Scenarios = [.. ways.Ids] }).Of(net).With(net.Settings[0], Member)!;
-        settings = settings with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true };
+        settings = settings with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true };
         made.Run = await PinnedRun.Start(settings, guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => markup ? new MarkedNet() : new ExampleNet(keeps: false)], ways, made.Answers)
             { Keys = m => m.Id == "exampleair" ? Core.Plugins.SecretKey.Parse(AirlineKeyTests.Token) : null });
         foreach (var tool in Support.Programs.All) made.Run.Programs.Runs(tool, true);

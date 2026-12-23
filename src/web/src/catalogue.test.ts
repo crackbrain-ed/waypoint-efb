@@ -37,7 +37,7 @@ test('risk 1: what a plugin says of itself is text on every page that draws it',
   Object.assign(view.flows!.vamsysVatsim.find((l) => l.id === 'pegasus')!, { state: 'missing' });
   for (const line of view.flows!.vamsysVatsim) Object.assign(line, { name: `${TAG} ${line.name}`, does: `${TAG} does` });
   let page = render(load('start-empty'), { setup: view, plugins: async () => tagged() });
-  await openFlows(page, 'vAMSYS', `${TAG} VATSIM`);
+  await openFlows(page, `${TAG} vAMSYS`, `${TAG} VATSIM`);
   const help = page.find('.wp-find-help[data-help="pegasus"]').textContent!;
   assert.ok(help.includes(`${TAG} step`) && help.includes(`${TAG} cant`), help);
   assert.ok(page.app.textContent!.includes(`${TAG} does`));
@@ -267,11 +267,12 @@ test('a way is named by who flies it and on what', () => {
   for (const s of scenarioTable) {
     said.page!.scenarios.push({ ...said.page!.scenarios.find((w) => w.id === s.id)!, id: `as-${s.id}` });
     tools.learn(said);
-    assert.deepEqual([scenarioName(`as-${s.id}`), isOnline(`as-${s.id}`), hasPlan(`as-${s.id}`), isAirline(`as-${s.id}`)], [s.name, s.online, s.hasPlan, s.airline]);
+    assert.deepEqual([scenarioName(`as-${s.id}`), isOnline(`as-${s.id}`), hasPlan(`as-${s.id}`), isAirline(`as-${s.id}`)], [scenarioName(s.id), s.online, s.hasPlan, s.airline]);
   }
   assert.deepEqual([networkOf('vamsysVatsim-example'), networkOf('vamsysVatsim'), networkOf('gone'), networkOf(null)], ['Example Net', 'VATSIM', 'the network', 'VATSIM']);
   // Before the catalogue is there, wayPoint's own flights are told as ever: nothing flickers.
   tools.learn(null);
+  assert.deepEqual(scenarioTable.map((s) => scenarioName(s.id)), ['vAMSYS online on VATSIM', 'vAMSYS offline', 'SimBrief and VATSIM', 'SimBrief offline', 'Free flight']);
   assert.deepEqual([networkOf('simbriefVatsim'), networkOf(undefined), networkOf('vamsysVatsim-example')], ['VATSIM', 'VATSIM', 'the network']);
   tools.learn(wholeCatalogue());
 });

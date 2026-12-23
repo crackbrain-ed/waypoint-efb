@@ -21,7 +21,7 @@ public sealed class AirlineSessionTests : IDisposable
     private readonly FlightSession _session;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = MemberId.Parse("9000001"),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
     };
 
     public AirlineSessionTests()
@@ -99,7 +99,7 @@ public sealed class AirlineSessionTests : IDisposable
     {
         Assert.Equal(CommandResult.Ok, _session.Start(Airline(Tools.VamsysVatsim), At(1)));
         var id = Flight().Id;
-        _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!),
+        _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.Planner!),
             Plans.Read("vamsys.json"), At(2));
         Assert.Equal(("https://airline.example/", CommandResult.Ok), (_session.OpenFiling(id).Address!.AbsoluteUri, _session.OpenFiling(id).Result));
         Assert.Equal(CommandResult.NoFlight, _session.OpenFiling("other").Result);
@@ -115,7 +115,7 @@ public sealed class AirlineSessionTests : IDisposable
     {
         Assert.Equal(CommandResult.Ok, _session.Start(Airline(), At(1)));
         var id = Flight().Id;
-        _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!),
+        _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.Planner!),
             Plans.Read("vamsys.json"), At(2));
         _setup = _setup with { Tools = new Dictionary<string, bool>(_setup.Tools) { ["pegasus"] = true } };
         Assert.Equal(id, _session.TrackerWatch());
@@ -240,7 +240,7 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Start(Airline(), At(1)));
         var id = Flight().Id;
         Assert.Equal(id, _session.TrackerWatch());
-        _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!),
+        _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.Planner!),
             Plans.Read("vamsys.json"), At(2));
         _session.SkipAsk(id, AskId.LoadAtOrigin, At(3));
         // The aircraft is loaded between the read and its arrival: the generation moves on, the sign still counts.
@@ -393,7 +393,7 @@ public sealed class AirlineSessionTests : IDisposable
             _session.BeginStarts(sampled.At, TimeSpan.FromSeconds(2));
             id = _session.FlightId!;
             _session.PlanArrived(Press(id), Plans.Read("vamsys.json"), sampled.At);
-            Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.RefreshPegasus, sampled.At));
+            Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.TrackerRefresh, sampled.At));
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
         }
         _session.TrackerArrived(id!, new TrackerRead(true, []), At(300));
@@ -449,9 +449,9 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.Equal(FlightStatus.Completed, Flight(5000).Status);
         Assert.Equal("current", AskState("completePegasus"));
         Assert.Equal(id, _session.TrackerWatch());
-        Assert.Equal(CommandResult.AskClosed, _session.DoneAsk(id, AskId.RefreshPegasus, At(5001)));
+        Assert.Equal(CommandResult.AskClosed, _session.DoneAsk(id, AskId.TrackerRefresh, At(5001)));
         if (flightDone) Assert.Equal(CommandResult.Ok, _session.Done(id, At(5002), without: true));
-        Assert.Equal(flightDone ? CommandResult.AskClosed : CommandResult.Ok, _session.DoneAsk(id, AskId.CompletePegasus, At(5003)));
+        Assert.Equal(flightDone ? CommandResult.AskClosed : CommandResult.Ok, _session.DoneAsk(id, AskId.TrackerComplete, At(5003)));
         if (flightDone) Assert.Null(_session.TrackerWatch());
     }
 

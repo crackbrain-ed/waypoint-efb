@@ -30,14 +30,14 @@ public sealed record StartRequest(string? Scenario, string? From, string? To)
     public StartRow? Row { get; init; }
     /// <summary>The departure as an instant; it wins over <see cref="DepartureTime"/>.</summary>
     public string? DepartureAt { get; init; }
-    /// <summary>The id of a SimBrief profile, public or the pilot's own.</summary>
+    /// <summary>The id of one of the planner's profiles, public or the pilot's own.</summary>
     public string? Airframe { get; init; }
     /// <summary>The profiles were there to choose from: what was sent, the default too, is remembered for the aircraft.</summary>
     public bool KeepProfile { get; init; }
     /// <summary>The core's own name for the profile: never the page's.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string? ProfileName { get; init; }
-    /// <summary>The request id of the SimBrief plan already made that is to be used; only a SimBrief flight takes it.</summary>
+    /// <summary>The request id of the plan already made that is to be used; only a flight without an airline takes it.</summary>
     public string? PlanId { get; init; }
 }
 
@@ -163,7 +163,7 @@ public sealed partial class FlightSession
 
     private IReadOnlyList<Plans.RawAirframe> _airframes = [];
 
-    /// <summary>What SimBrief's page listed as the pilot's saved airframes.</summary>
+    /// <summary>What the planner's page listed as the pilot's saved airframes.</summary>
     public void AirframesSeen(IReadOnlyList<Plans.RawAirframe> airframes) => _airframes = airframes;
 
     /// <summary>The pilot's saved airframes, as far as they are known.</summary>
@@ -1436,7 +1436,7 @@ public sealed partial class FlightSession
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
-            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
+            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, StillConnected = _stillConnected,
         };
@@ -1536,7 +1536,7 @@ public sealed partial class FlightSession
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
             Twin = TwinOf(flight.Id),
-            SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
+            AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
         view = view with { Weather = WeatherOf(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);

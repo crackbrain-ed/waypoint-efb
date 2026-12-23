@@ -114,19 +114,11 @@ test('X29: a help link is drawn only over https to an official page', () => {
   assert.equal(findLink({ steps: [], cant: '', link: 'https://my.vatsim.net', words: 'x' }), null);
 });
 
-// The words that are a plugin's id too and may stand there, each with how often and why.
-const allowed: Record<string, Record<string, [times: number, why: string]>> = {
-  'pluginNotes.ts': {
-    simbrief: [1, 'the setup step /api/setup/simbrief, whose field has a placeholder and the proof line'],
-    vatsim: [1, 'the setup step /api/setup/vatsim, whose field has a placeholder and a check'],
-    fr24: [3, 'the setup steps fr24, fr24-ceiling and fr24/usage: the refused key, the credits and the question asked on opening'],
-  },
-};
 test('no plugin is named in the components of the section', () => {
   for (const f of ['components/PluginsPage.tsx', 'components/PluginRow.tsx', 'components/PluginField.tsx', 'components/AirlineLines.tsx', 'components/Settings.tsx', 'pluginNotes.ts', 'usePlugins.ts']) {
     const code = readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     for (const { id } of catalogue().plugins) {
-      assert.equal(code.match(new RegExp(`(?<![\\w.])${id}(?!\\w)`, 'g'))?.length ?? 0, allowed[f]?.[id]?.[0] ?? 0, `${f}: ${id}`);
+      assert.equal(code.match(new RegExp(`(?<![\\w.])${id}(?!\\w)`, 'g'))?.length ?? 0, 0, `${f}: ${id}`);
     }
   }
 });

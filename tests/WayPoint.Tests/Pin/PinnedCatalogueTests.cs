@@ -14,7 +14,7 @@ public sealed class PinnedCatalogueTests
     [Fact]
     public async Task Everything_on_with_a_key() => await Check("catalogue-on", PinnedRun.Everything with
     {
-        MakePlan = true, BookForMe = true, FileForMe = true, ConnectForMe = true, HandlePegasus = true, SubmitReport = true, Fr24Ceiling = 1234,
+        MakePlan = true, BookForMe = true, FileForMe = true, ConnectForMe = true, HandleTracker = true, SubmitReport = true, CreditCeiling = 1234,
     });
 
     private static async Task Check(string name, SetupSettings? settings)

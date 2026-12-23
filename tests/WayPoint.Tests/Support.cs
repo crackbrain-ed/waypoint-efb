@@ -615,14 +615,14 @@ internal static class Plans
     /// <summary>Settings of today's shape with every switch off, so a test turns on what it is about.</summary>
     public static WayPoint.Core.Setup.SetupSettings Off => WayPoint.Core.Setup.SetupSettings.Empty with
     {
-        MakePlan = false, BookForMe = false, StartTools = false, CloseTools = false, HandlePegasus = false, SubmitReport = false,
+        MakePlan = false, BookForMe = false, StartTools = false, CloseTools = false, HandleTracker = false, SubmitReport = false,
     };
 
     public static WayPoint.Core.Setup.SetupSettings Setup => Off with
     {
         Stored = true, StartTools = true,
         Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["gsx"] = true, ["any2gsx"] = true, ["activeSky"] = true },
-        SimBrief = WayPoint.Core.Setup.PlannerId.Parse("example-pilot"),
+        Planner = WayPoint.Core.Setup.PlannerId.Parse("example-pilot"),
         FileForMe = false, ConnectForMe = false,
     };
 }
@@ -668,7 +668,7 @@ internal sealed class FailsOnce(IFlightStore inner) : IFlightStore
     public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
     public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
     public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
-    public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+    public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
     public int RemoveImported(string origin) => inner.RemoveImported(origin);
     public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
     public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);

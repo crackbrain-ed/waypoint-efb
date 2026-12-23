@@ -8,10 +8,11 @@ import { barFor } from './barModel.ts';
 import { PlacesContext } from './components/NavRail.tsx';
 import { firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
 import { airportSays, callsignAirline, flownMatching, isOf, simAirport, simTells } from './flyModel.ts';
+import { SITE } from './oldNames.ts';
 import type { FlightRow, FlownRoute, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
   callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, normaliseDeparture,
-  registrationOk, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type SimBriefDraft, type StartDraft, type Typed, type TypedEnd,
+  registrationOk, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
 } from './startFields.ts';
 import { useEvents } from './useEvents.ts';
 import { useLists } from './useLists.ts';
@@ -49,7 +50,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const identity = lists.view?.airline ?? snapshot.lists?.airline ?? null;
   // The pilot's choice on this page, else the last flight's scenario, else the first the setup has.
   const scenario: ScenarioId = draft.scenario ?? setup.featured as ScenarioId | null
-    ?? scenarioFor(airlineSaved ? 'airline' : simBriefSaved ? 'simbrief' : 'free', setup.vatsim === 'saved');
+    ?? scenarioFor(airlineSaved ? 'airline' : simBriefSaved ? 'planned' : 'free', setup.vatsim === 'saved');
   const { kind } = switchesOf(scenario);
   const airline = kind === 'airline';
   const online = isOnline(scenario);
@@ -80,11 +81,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
 
   // Each scenario's own part of the draft: nothing here writes into another's.
   const setAirline = (patch: Partial<AirlineDraft>) => change((now) => ({ ...now, airline: { ...now.airline, ...patch } }));
-  const setSimBrief = (patch: Partial<SimBriefDraft>) => change((now) => ({ ...now, simbrief: { ...now.simbrief, ...patch } }));
+  const setSimBrief = (patch: Partial<PlannedDraft>) => change((now) => ({ ...now, planned: { ...now.planned, ...patch } }));
   const setTyped = (patch: Partial<Typed>) =>
-    change((now) => ({ ...now, simbrief: { ...now.simbrief, typed: { ...now.simbrief.typed, ...patch } } }));
+    change((now) => ({ ...now, planned: { ...now.planned, typed: { ...now.planned.typed, ...patch } } }));
   const setRoute = (patch: Partial<RouteDraft>) =>
-    change((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, simbrief: { ...now.simbrief, planId: null, ...patch } }));
+    change((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, planned: { ...now.planned, planId: null, ...patch } }));
   // What is being typed into From and To on the pass; null while the field shows its value.
   const [typing, setTyping] = useState<{ from: TypedEnd | null; to: TypedEnd | null }>({ from: null, to: null });
   const writeFrom = (next: TypedEnd | null) => setTyping((now) => ({ ...now, from: next }));
@@ -105,14 +106,14 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const fleetEntry = fleet?.aircraft.find((a) => a.registration === (draft.airline.fleet ?? lastFlown) && !a.bookedByAnother) ?? null;
 
   // SimBrief's flight: the plan already made when it is used, else the sim's aircraft or a SimBrief airframe.
-  const madePlan = kind === 'simbrief' && simBriefSaved ? offer?.plan ?? null : null;
-  const { planId, planFor } = draft.simbrief;
+  const madePlan = kind === 'planned' && simBriefSaved ? offer?.plan ?? null : null;
+  const { planId, planFor } = draft.planned;
   // Read again: SimBrief's newer plan takes the place of the one in use when it is the same flight. Another flight is said, and
   // nothing starts before the pilot has chosen.
   const plan = madePlan && planId && (madePlan.id === planId || (madePlan.from === planFor?.from && madePlan.to === planFor.to)) ? madePlan : null;
   const otherFlight = !!madePlan && !!planId && !plan;
-  const airframe = offer?.airframes?.find((a) => a.id === draft.simbrief.airframe) ?? null;
-  const own = draft.simbrief.typed;
+  const airframe = offer?.airframes?.find((a) => a.id === draft.planned.airframe) ?? null;
+  const own = draft.planned.typed;
   const untouched = !own.pick && own.registration === null && !own.another;
   const lastEntry = offer?.aircraft.find((a) => a.registration === lastFlown) ?? null;
   // The airline the callsign names. The last aircraft is not chosen for the pilot when it is known to be another airline's.
@@ -122,13 +123,13 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     : airframe?.registration ? { ...own, another: true, registration: airframe.registration }
       : lastEntry && !misfit(lastEntry) ? { ...own, pick: lastEntry } : own;
   const fields = fieldsOf(offer, typed, lastEntry && misfit(lastEntry) ? lastEntry.registration : null);
-  const typedType = airframe ? airframe.aircraftType ?? '' : draft.simbrief.simType ?? fields.type;
+  const typedType = airframe ? airframe.aircraftType ?? '' : draft.planned.simType ?? fields.type;
   // The plan names its aircraft. One it names only half is the pilot's to pick.
   const planRegistration = plan?.registration ? cleanRegistration(plan.registration) : '';
   const planType = plan?.aircraftIcao ?? (planRegistration ? offer?.rememberedTypes[planRegistration] : null) ?? '';
   const byPlan = registrationOk(planRegistration) && typeOk(planType);
 
-  const route: RouteDraft = kind === 'free' ? draft.free : draft.simbrief;
+  const route: RouteDraft = kind === 'free' ? draft.free : draft.planned;
   // The last landing is never offered while the sim says where the aircraft is.
   const offered = offer?.from?.source === 'lastFlight' && simTells(snapshot) ? null : offer?.from ?? null;
   const listFrom = lists.view?.from ?? null;
@@ -143,7 +144,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const registration = airline ? fleetEntry?.registration ?? '' : kind === 'free' ? '' : byPlan ? planRegistration : fields.registration;
   const type = byPlan ? planType : typedType;
   // Said quietly, and nothing is held back: the pilot's pick stands.
-  const picked = kind === 'simbrief' && !plan ? offer?.aircraft.find((a) => a.registration === registration) : undefined;
+  const picked = kind === 'planned' && !plan ? offer?.aircraft.find((a) => a.registration === registration) : undefined;
   const otherAirline = picked && misfit(picked) ? `This livery is ${picked.airlineCode}’s. Your callsign is ${callsignOf}’s.` : null;
   const callsign = airline ? row?.callsign ?? '' : kind === 'free' ? '' : plan ? cleanCallsign(plan.callsign ?? '') : fields.callsign;
   const departureAt = departureFor(row?.scheduledAt ?? null, snapshot.now);
@@ -161,13 +162,13 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const chosen = airline ? !listed || !!row : kind === 'free' ? from.length === 4 : !!plan || to.length === 4;
 
   // What this scenario lacks in the setup: its one row is then all the list shows.
-  const lacks: 'vamsys' | 'simbrief' | 'vatsim' | null = airline && !airlineSaved ? 'vamsys' : planned && !simBriefSaved ? 'simbrief'
-    : online && setup.vatsim !== 'saved' ? 'vatsim' : null;
+  const lacks: 'airline' | 'planner' | 'network' | null = airline && !airlineSaved ? 'airline' : planned && !simBriefSaved ? 'planner'
+    : online && setup.vatsim !== 'saved' ? 'network' : null;
 
   // What SimBrief is given as the type: its default, one of its profiles, or an airframe the pilot saved there.
   const aircraftKey = `${type} ${registration}`;
-  const profiles = useProfiles(listCalls, kind === 'simbrief' && simBriefSaved && !plan && !otherFlight && typeOk(type) && registrationOk(registration), type, registration);
-  const pickedProfile = draft.simbrief.profile?.of === aircraftKey ? draft.simbrief.profile.id : null;
+  const profiles = useProfiles(listCalls, kind === 'planned' && simBriefSaved && !plan && !otherFlight && typeOk(type) && registrationOk(registration), type, registration);
+  const pickedProfile = draft.planned.profile?.of === aircraftKey ? draft.planned.profile.id : null;
   const pickedFrame = airframe && !byPlan ? airframe.id : null;
   const profileId = profileOf(profiles.view, pickedProfile, pickedFrame);
   const profileName = profileId === DEFAULT_PROFILE ? 'Default'
@@ -191,12 +192,12 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     aircraft: !airline && registrationOk(registration) ? 'the SimBrief type' : 'the aircraft',
     departure: 'the departure time', by: 'a callsign of 2 to 7 letters or digits',
   };
-  const same = kind === 'simbrief' && from !== '' && from === to ? 'From and To are the same airport. SimBrief needs two.' : null;
+  const same = kind === 'planned' && from !== '' && from === to ? 'From and To are the same airport. SimBrief needs two.' : null;
   const waitingFrom = airline && row && from.length < 4 ? "Waiting for the flight's departure airport." : null;
-  const needs = lacks && { vamsys: "Add your airline's site in Settings, Plugins.", simbrief: 'Add your SimBrief name in Settings, Plugins.', vatsim: 'Add your VATSIM ID in Settings, Plugins.' }[lacks];
+  const needs = lacks && { airline: "Add your airline's site in Settings, Plugins.", planner: 'Add your SimBrief name in Settings, Plugins.', network: 'Add your VATSIM ID in Settings, Plugins.' }[lacks];
   const sites: (SessionSite | false | undefined)[] = [
-    airline ? listed && 'vamsys' : planned && setup.makePlan && 'simbrief',
-    online && setup.fileForMe && 'vatsim',
+    airline ? listed && SITE.airline : planned && setup.makePlan && SITE.planner,
+    online && setup.fileForMe && SITE.network,
   ];
   const signedOut = sites.find((s): s is SessionSite => !!s && snapshot.sessions?.[s] === 'signedOut') ?? null;
   const bar = barFor({
@@ -392,7 +393,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const pickEventAirport = airline ? (listed && !lacks && !vamsysOut ? setEventAirport : null)
     : lacks ? null : (code: string | null) => {
       if (!code) return;
-      if (kind === 'simbrief') flyToEvent(code);
+      if (kind === 'planned') flyToEvent(code);
       else {
         setRoute({ to: code, toBy: 'event' });
         typedAway();

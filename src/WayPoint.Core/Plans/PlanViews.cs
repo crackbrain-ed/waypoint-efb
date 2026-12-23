@@ -13,7 +13,7 @@ public sealed record PlanView(
     /// <summary>Where the Charts button leads; null without both airports.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Charts { get; init; }
-    /// <summary>SimBrief's PDF of this plan; null without one.</summary>
+    /// <summary>The planner's PDF of this plan; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Ofp { get; init; }
 
@@ -30,7 +30,7 @@ public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, str
 public sealed record PlanStatusView(string State, string Line)
 {
     /// <summary>The program that loads the aircraft holds another plan. The page knows the state by this name.</summary>
-    public const string OtherInLoader = "any2GsxOther";
+    public const string OtherInLoader = OldNames.OtherInLoader;
 }
 
 /// <param name="State">idle, checking or failed.</param>
@@ -41,15 +41,15 @@ public sealed record PlanReadView(string State, string? Message, DateTimeOffset?
     public PlanStatusView? Status { get; init; }
 }
 
-/// <param name="Id">jumpseat, makePlan, submitFiling, refreshPegasus, loadAtOrigin, startPegasus, connect, completePegasus or disconnect.</param>
+/// <param name="Id">What <see cref="AskIds.Shown"/> gives for the ask.</param>
 /// <param name="State">current, waiting, seen, done or skipped.</param>
 /// <param name="Kind">seen: wayPoint closes it. done: the pilot does.</param>
 public sealed record AskView(
     string Id, string State, string Kind, string Title, string Line, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt, string? Fact)
 {
-    /// <summary>The pilot may press Done: every ask of kind done, and every Pegasus ask.</summary>
+    /// <summary>The pilot may press Done: every ask of kind done, and every ask of the tracker.</summary>
     public bool CanDone { get; init; }
-    /// <summary>Off blocks and Pegasus still has to be started: the ask takes the bar with a warning.</summary>
+    /// <summary>Off blocks and the tracker still has to be started: the ask takes the bar with a warning.</summary>
     public bool Amber { get; init; }
     /// <summary>On the make-plan ask, while wayPoint's own browser has something to say: working, stopped or booked.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -124,5 +124,5 @@ public sealed record LoaderView(bool Answering, string? Phase);
 /// <param name="FuelPlanKg">The plan's block fuel: the target. More than planned is shown as it is.</param>
 /// <param name="CargoPercent">The cargo, 1 to 100, while boarding runs; 100 once boarding is done; else null (can't tell).</param>
 public sealed record LoadingView(
-    LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, [property: System.Text.Json.Serialization.JsonPropertyName("any2Gsx")] LoaderView? Loader,
+    LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.Loader)] LoaderView? Loader,
     double? FuelNowKg = null, int? CargoPercent = null);

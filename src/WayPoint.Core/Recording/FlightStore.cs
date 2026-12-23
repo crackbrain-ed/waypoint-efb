@@ -66,7 +66,8 @@ public interface IFlightStore : IDisposable
     /// <summary>
     /// All or nothing; returns how many were new. One already there keeps its row, and only gains a route where it had none.
     /// </summary>
-    int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at);
+    /// <param name="source">The network they were read from, by its name.</param>
+    int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at);
     /// <summary>Returns how many went.</summary>
     int RemoveImported(string origin);
     /// <summary>Replaces the flight's row of the kind; it is purged once the source's days (<see cref="RealAnswerRules"/>) after <paramref name="receivedAt"/> are over.</summary>
@@ -632,7 +633,7 @@ public sealed class FlightStore : IFlightStore
         using var row = command.ExecuteReader();
         while (row.Read())
             rows.Add(new((long)row["seq"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
-                Enum.Parse<EventKind>((string)row["kind"], true), row["detail"] as string, (int)(long)row["segment"]));
+                OldNames.Read<EventKind>((string)row["kind"]) ?? throw new ArgumentException("An event of no known kind."), row["detail"] as string, (int)(long)row["segment"]));
         return rows;
     });
 
@@ -741,7 +742,7 @@ public sealed class FlightStore : IFlightStore
         return rows;
     });
 
-    public int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) => Guard(() =>
+    public int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) => Guard(() =>
     {
         var added = 0;
         InTransaction(tx =>
@@ -750,9 +751,9 @@ public sealed class FlightStore : IFlightStore
             {
                 // Not OR IGNORE, which would also pass over a row that breaks a rule of the table.
                 using var insert = Command("""
-                    INSERT INTO imported_sessions VALUES ($origin,$key,'VATSIM',$at,$callsign,$start,$end,$from,$to)
+                    INSERT INTO imported_sessions VALUES ($origin,$key,$source,$at,$callsign,$start,$end,$from,$to)
                     ON CONFLICT(origin, key) DO NOTHING
-                    """, tx, ("$origin", origin), ("$key", s.Key), ("$at", Ms(at)), ("$callsign", s.Callsign),
+                    """, tx, ("$origin", origin), ("$key", s.Key), ("$source", source), ("$at", Ms(at)), ("$callsign", s.Callsign),
                     ("$start", Ms(s.Start)), ("$end", Ms(s.End)), ("$from", s.From), ("$to", s.To));
                 if (insert.ExecuteNonQuery() > 0) added++;
                 else Run("""
@@ -1008,7 +1009,7 @@ public sealed class FlightStore : IFlightStore
     private static string? Text<T>(T? value) where T : struct, Enum =>
         value is { } v ? JsonNamingPolicy.CamelCase.ConvertName(v.ToString()) : null;
 
-    private static string Text<T>(T value) where T : struct, Enum => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
+    private static string Text<T>(T value) where T : struct, Enum => OldNames.Of(value);
 
     private void Insert(SqliteTransaction tx, string table, params object?[] values)
     {

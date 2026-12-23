@@ -60,7 +60,7 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>The filing ask's button: wayPoint's window, or what it always did.</summary>
-    /// <param name="site">The airline's site, or myVATSIM in the pilot's browser, whatever wayPoint does itself.</param>
+    /// <param name="site">The airline's site, or the network's filing page in the pilot's browser, whatever wayPoint does itself.</param>
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenFilingAsync(string id, bool site = false) => Command((s, _) =>
     {
         var window = _plans?.Filing;

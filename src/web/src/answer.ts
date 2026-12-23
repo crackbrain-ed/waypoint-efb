@@ -4,6 +4,7 @@ import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
 import type { ReportFact } from './report.ts';
 import { mayOpen, NOT_NOW, opensWindow } from './onThePc.ts';
+import { PROFILES } from './oldNames.ts';
 
 /** The core refused or didn't answer. `code` is the core's own (`locked`, `wrong-pin` ...), empty without an answer. */
 export class CoreError extends Error {
@@ -117,8 +118,8 @@ export const listCalls: ListCalls = {
   events: () => request<EventsView>('/api/events'),
   readEvents: (again) => post<unknown>('/api/airline/events/read', { again }),
   readNetworkEvents: () => post<unknown>('/api/events/read'),
-  profiles: (type, registration) => request<ProfilesView>(`/api/simbrief/profiles?type=${encodeURIComponent(type)}&registration=${encodeURIComponent(registration)}`),
-  readProfiles: (type, registration) => post<ProfilesView>('/api/simbrief/profiles/read', { type, registration }),
+  profiles: (type, registration) => request<ProfilesView>(`${PROFILES}?type=${encodeURIComponent(type)}&registration=${encodeURIComponent(registration)}`),
+  readProfiles: (type, registration) => post<ProfilesView>(`${PROFILES}/read`, { type, registration }),
 };
 
 export const postStart = (typed: StartRequest) => post<Snapshot>('/api/flights', typed);
@@ -247,7 +248,7 @@ export type PlanPost =
   // "Step away" and each press in its bar.
   | { type: 'away'; press: 'leave' | 'now' | 'stay' | 'back' | 'connect' | 'file' | 'keep' | 'cancel' | 'end' }
   // Brings Pegasus's window forward, or starts it; nothing is written into it.
-  | { type: 'pegasusOpen' }
+  | { type: 'trackerOpen' }
   // The report of a finished flight: "Send it", where wayPoint presses it, and "It's sent", which ends Fly's reminder.
   | { type: 'reportSend' }
   | { type: 'reportSent' }
@@ -264,7 +265,7 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'retry') return post<Snapshot>(`${flight}/booking/retry`);
   if (what.type === 'filingOpen') return post<Snapshot>(`${flight}/filing/open`, what.site ? { site: true } : undefined);
   if (what.type === 'filingRead') return post<Snapshot>(`${flight}/filing/read`);
-  if (what.type === 'pegasusOpen') return post<Snapshot>(`${flight}/pegasus/open`);
+  if (what.type === 'trackerOpen') return post<Snapshot>(`${flight}/pegasus/open`);
   if (what.type === 'reportSend') return post<Snapshot>(`${flight}/report/send`);
   if (what.type === 'reportSent') return post<Snapshot>(`${flight}/report/sent`);
   if (what.type === 'startAnyway') return post<Snapshot>(`${flight}/starting/anyway`);

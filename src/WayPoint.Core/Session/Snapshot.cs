@@ -76,9 +76,9 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
 
-    /// <summary>wayPoint's countdown before it presses in Pegasus; null while there is none.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Tracking.TrackerCountdownView? Pegasus { get; init; }
+    /// <summary>wayPoint's countdown before it presses in the tracker; null while there is none.</summary>
+    [JsonPropertyName(OldNames.Tracker), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Tracking.TrackerCountdownView? Tracker { get; init; }
 
     /// <summary>Whether the pilot is signed in to the sites; null while nothing is known.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -116,32 +116,34 @@ public sealed record AppNoticeView(string Key, string Id, string Name, string Ki
 
 /// <summary>What the pages need of the setup. It carries no identifier.</summary>
 /// <param name="Featured">The scenario the Start page leads with.</param>
-/// <param name="Simbrief">saved, skipped or none.</param>
+/// <param name="Planner">saved, skipped or none.</param>
 public record SetupBrief(
-    bool Stored, IReadOnlyList<string> Scenarios, string? Featured, DateTimeOffset? FeaturedAt, string Simbrief,
+    bool Stored, IReadOnlyList<string> Scenarios, string? Featured, DateTimeOffset? FeaturedAt, [property: JsonPropertyName(OldNames.PlannerSaved)] string Planner,
     IReadOnlyList<SetupTool> Tools)
 {
     public static SetupBrief None { get; } = new(false, [], null, null, "none", []);
 
     /// <summary>saved, skipped or none.</summary>
-    public string Vatsim { get; init; } = "none";
+    [JsonPropertyName(OldNames.Network)]
+    public string Network { get; init; } = "none";
 
     /// <summary>saved, skipped or none. The address itself is never in a snapshot.</summary>
     public string Airline { get; init; } = "none";
 
-    /// <summary>wayPoint makes the SimBrief plan in its own window. Left out when off.</summary>
+    /// <summary>wayPoint makes the plan at the planner in its own window. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool MakePlan { get; init; }
 
-    /// <summary>SimBrief opens in the pilot's browser, not in wayPoint's window. Left out when off.</summary>
+    /// <summary>The planner opens in the pilot's browser, not in wayPoint's window. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public bool SimBriefInBrowser { get; init; }
+    [JsonPropertyName(OldNames.PlanInBrowser)]
+    public bool PlanInBrowser { get; init; }
 
     /// <summary>wayPoint books on the airline's site in its own window. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool BookForMe { get; init; }
 
-    /// <summary>wayPoint files the plan on VATSIM in its own window. Left out when off.</summary>
+    /// <summary>wayPoint files the plan on the network in its own window. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool FileForMe { get; init; }
 
@@ -149,9 +151,10 @@ public record SetupBrief(
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ConnectForMe { get; init; }
 
-    /// <summary>wayPoint presses in Pegasus. Left out when off.</summary>
+    /// <summary>wayPoint presses in the tracker. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public bool HandlePegasus { get; init; }
+    [JsonPropertyName(OldNames.HandleTracker)]
+    public bool HandleTracker { get; init; }
 
     /// <summary>wayPoint starts the pilot's apps after Dispatch. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -166,7 +169,7 @@ public record SetupBrief(
 }
 
 /// <param name="State">running, notRunning, cantTell, or while wayPoint starts the tools starting, waiting,
-/// wasRunning, didntStart or withSim; for SimBrief planRead, noPlan or cantTell.</param>
+/// wasRunning, didntStart or withSim; for the planner planRead, noPlan or cantTell.</param>
 public sealed record ToolStateView(string Id, string State);
 
 public sealed record SimView(SimState State, string? Name, DateTimeOffset Since, DateTimeOffset? LastSampleAt, bool FlightLoaded, bool MainMenu, string? LastName)
@@ -190,13 +193,13 @@ public sealed record FlightView(
     bool Active, StartView? Start, bool Closed)
 {
     public string? StaticId { get; init; }
-    /// <summary>"Fly on from here" also disconnects this flight's callsign from VATSIM. Left out when not.</summary>
+    /// <summary>"Fly on from here" also disconnects this flight's callsign from the network. Left out when not.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool DisconnectsOnNext { get; init; }
-    /// <summary>The Pegasus report of a finished flight, while it was not seen as sent; null otherwise.</summary>
+    /// <summary>The tracker's report of a finished flight, while it was not seen as sent; null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ReportView? Report { get; init; }
-    /// <summary>What Open SimBrief passes on, slot by slot.</summary>
+    /// <summary>What opening the planner passes on, slot by slot.</summary>
     public FlightValues Values { get; init; } = null!;
     public PlanView? Plan { get; init; }
     public PlanReadView? PlanRead { get; init; }
@@ -244,21 +247,22 @@ public sealed record FlightView(
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<NetworkClient.AtcMessageView>? Messages { get; init; }
-    /// <summary>When the connection to VATSIM ended in flight without wayPoint's doing, while it lasts.</summary>
+    /// <summary>When the connection to the network ended in flight without wayPoint's doing, while it lasts.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? OffSince { get; init; }
-    /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on VATSIM.</summary>
+    /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on a network.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Network.AtcAheadView? Atc { get; init; }
     /// <summary>In cruise and connected under this flight's callsign: the pilot may step away.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CanStepAway { get; init; }
-    /// <summary>A time away from VATSIM, from the press to two minutes after the return; null without one.</summary>
+    /// <summary>A time away from the network, from the press to two minutes after the return; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AwayView? Away { get; init; }
-    /// <summary>The SimBrief profile chosen on Fly, by SimBrief's name for it; null is its default for the type.</summary>
+    /// <summary>The planner's profile chosen on Fly, by the planner's name for it; null is its default for the type.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? SimBriefProfile { get; init; }
+    [JsonPropertyName(OldNames.AircraftProfile)]
+    public string? AircraftProfile { get; init; }
     /// <summary>The real flight of the booked route; null until one was looked for.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public TwinView? Twin { get; init; }

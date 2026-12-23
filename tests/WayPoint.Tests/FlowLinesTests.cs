@@ -1,6 +1,7 @@
 using WayPoint.Core.Apps;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
@@ -15,7 +16,7 @@ public sealed class FlowLinesTests
     private static SetupSettings On => SetupSettings.Empty with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
-        SimBrief = PlannerId.Parse("example-pilot"), Vatsim = MemberId.Parse("9000001"),
+        Planner = PlannerId.Parse("example-pilot"), Member = MemberId.Parse("9000001"),
         Airline = AirlineSite.Parse("airline.example"),
     };
 
@@ -69,14 +70,14 @@ public sealed class FlowLinesTests
     [Fact]
     public void Switched_off_says_who_does_it_and_the_report_waits_for_Pegasus()
     {
-        var lines = Lines(Tools.VamsysOffline, On with { BookForMe = false, StartTools = false, HandlePegasus = false });
+        var lines = Lines(Tools.VamsysOffline, On with { BookForMe = false, StartTools = false, HandleTracker = false });
         Assert.Equal("You book in vAMSYS, in wayPoint's window", lines[0].Does);
         Assert.Equal("You start it", lines.Single(l => l.Id == "msfs2024").Does);
         Assert.Equal("You handle it", lines.Single(l => l.Id == "pegasus").Does);
         var report = lines.Single(l => l.Id == "report");
         Assert.Equal(("You press Submit", false, false), (report.Does, report.Control!.On, report.Control.Enabled));
         Assert.Equal("You press Generate in wayPoint's window", Lines(Tools.SimBriefOffline, On with { MakePlan = false })[0].Does);
-        Assert.Equal("You generate it in SimBrief, in your browser", Lines(Tools.SimBriefOffline, On with { SimBriefInBrowser = true })[0].Does);
+        Assert.Equal("You generate it in SimBrief, in your browser", Lines(Tools.SimBriefOffline, On with { PlanInBrowser = true })[0].Does);
     }
 
     /// <summary>Of an airline that keeps no switch and no plans, a planner that takes no flight and a network that takes no plan, each line says what the pilot does.</summary>
@@ -134,6 +135,35 @@ public sealed class FlowLinesTests
         Assert.All(three, id => Assert.Equal(("missing", false), (gone.Single(l => l.Id == id).State, gone.Single(l => l.Id == id).PluginOut)));
         Assert.DoesNotContain("pluginOut", System.Text.Json.JsonSerializer.Serialize(gone, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
         Assert.Equal(("wayPoint starts it; you press Connect", "You handle it", "You press Submit"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
+    }
+
+    /// <summary>K27.3: whichever plugin failed, its Flows line gives the reason of the Plugins section, word for word, and no other line does.</summary>
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("simbrief")]
+    [InlineData("vatsim")]
+    [InlineData("activeSky")]
+    [InlineData("gsx")]
+    [InlineData("any2gsx")]
+    [InlineData("vpilot")]
+    [InlineData("pegasus")]
+    [InlineData("fr24")]
+    public void A_failed_plugin_gives_its_reason_on_its_line_in_the_words_of_the_section(string id)
+    {
+        foreach (var stopped in new[] { false, true })
+        {
+            var plugins = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { });
+            string? Said(FlowLine line) => line.Trouble ?? (line.Does.Contains("is not used") ? line.Does : null);
+            IReadOnlyList<FlowLine> Now() => FlowLines.For(plugins.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []);
+            Assert.All(Now(), l => Assert.Null(Said(l)));
+            var plugin = plugins.Find(id)!;
+            // Refused or failed as a whole, or one of its parts stopped answering three times.
+            if (stopped) for (var i = 0; i < 3; i++) PluginGuard.AskEach<string>([(plugin.Guard(typeof(ILoadingStatus)), () => throw new InvalidOperationException())]);
+            else plugin.Fail("it did not start in time");
+            var section = PluginCatalogue.Of(plugins).Plugins.Single(p => p.Id == id);
+            Assert.Equal((PluginState.Failed, stopped ? $"{plugin.Name} stopped answering. It is off until wayPoint restarts." : $"{plugin.Name} is not used: it did not start in time."), (section.State, section.Reason));
+            Assert.Equal([(id, section.Reason)], Now().Where(l => Said(l) is not null).Select(l => (l.Id, Said(l))));
+        }
     }
 
     /// <summary>Risk 2, X5: the switch of a line is its own plugin's alone, whatever another one of its role has saved.</summary>

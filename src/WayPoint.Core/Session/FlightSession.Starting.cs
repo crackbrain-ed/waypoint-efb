@@ -319,7 +319,7 @@ public sealed partial class FlightSession
     /// <summary>The program this ask is for: one of the flight's own.</summary>
     private string AskedFor(AskId ask) => Run?.Asks(StartsKnown ? Refusal : null).Select(a => a.Tool).FirstOrDefault(t => AskIds.Start(_programs.Find(t)) == ask) ?? "";
 
-    private static string Word(AskId id) => JsonNamingPolicy.CamelCase.ConvertName(id.ToString());
+    private static string Word(AskId id) => AskIds.Shown(id);
 
     /// <summary>What a tool's row says: the run's word while it is the better one, else the newest look.</summary>
     private string ToolWord(string tool)

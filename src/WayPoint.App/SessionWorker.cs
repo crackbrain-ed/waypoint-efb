@@ -41,7 +41,7 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public WayPoint.Core.Pages.SiteSessions? Sessions { get; init; }
     /// <summary>The windows of the plugins, which ask here for the airline's address.</summary>
     public WayPoint.Core.Plugins.PluginPages? OwnPages { get; init; }
-    /// <summary>How long after the booking page the plan is read: vAMSYS made it within about 15 s, seen once.</summary>
+    /// <summary>How long after the booking page the plan is read: the airline made it within about 15 s, seen once.</summary>
     public TimeSpan BookedWait { get; init; } = TimeSpan.FromSeconds(20);
     public AircraftMemoryFile? Aircraft { get; init; }
     /// <summary>The planner's public airframe list; without it only its default is offered.</summary>
@@ -52,7 +52,7 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public WayPoint.Core.Booking.AirlineAirportFile? AirlineAirport { get; init; }
     /// <summary>The limits of every call outside; null where none is made.</summary>
     public WayPoint.Core.Outside.OutsideCalls? Outside { get; init; }
-    /// <summary>Real time for SimBrief's page after Dispatch and for the worker's own rounds: never the sim's or a replay's, which can stand still.</summary>
+    /// <summary>Real time for the planner's page after Dispatch and for the worker's own rounds: never the sim's or a replay's, which can stand still.</summary>
     public TimeProvider Clock { get; init; } = TimeProvider.System;
     /// <summary>The longest the scan of the installed aircraft may take before it says "can't tell".</summary>
     public TimeSpan ScanCap { get; init; } = TimeSpan.FromSeconds(10);
@@ -62,7 +62,7 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public StartingParts? Starting { get; init; }
     /// <summary>Pressing in the tracker's window. Without it nothing is ever pressed.</summary>
     public HandlingParts? Handling { get; init; }
-    /// <summary>Bringing a tool's window forward. Without it Open Pegasus finds nothing.</summary>
+    /// <summary>Bringing a tool's window forward. Without it opening the tracker finds nothing.</summary>
     public WayPoint.Core.Starting.IAppFront? Front { get; init; }
     /// <summary>Connecting the client through wayPoint's plugin. Without it nothing is ever sent.</summary>
     public ClientParts? Client { get; init; }
@@ -72,9 +72,9 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
 
 public sealed record ProfileChoice(string Id, string Name);
 
-/// <param name="State">ready, or cantRead: SimBrief's list is not there, and only its default is sure.</param>
+/// <param name="State">ready, or cantRead: the planner's list is not there, and only its default is sure.</param>
 /// <param name="Remembered">What was sent last for this aircraft, "default" among it; null when nothing was, or it is no longer offered.</param>
-/// <param name="ReadAt">When SimBrief gave its list.</param>
+/// <param name="ReadAt">When the planner gave its list.</param>
 /// <param name="Limit">With cantRead: why wayPoint may not ask now, and from when it may.</param>
 /// <param name="LimitSeconds">How long that still is; null where no time can be told, as of a plugin that is not in use.</param>
 public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Listed, IReadOnlyList<ProfileChoice> Saved, string? Remembered,
@@ -382,7 +382,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     /// <summary>
     /// The local sources, every 5 s; the loading program also at once when it has not been asked for this flight yet.
-    /// SimBrief is not one of them.
+    /// The planner is not one of them.
     /// </summary>
     private async Task Poll()
     {
@@ -734,8 +734,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             {
                 if (!Book(s, id, address, now)) _plans?.Opener.Open(address);
             }
-            // SimBrief's filled planning page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
-            // plan chosen on Fly there is none to make: it is read, and SimBrief opens only on a press.
+            // The planner's filled page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
+            // plan chosen on Fly there is none to make: it is read, and the planner opens only on a press.
             else if (result == CommandResult.Ok && string.IsNullOrEmpty(request.PlanId) && s.FlightId is { } started && !MakePlan(s, started, asked: false)
                 && s.PlanInBrowser(started) && s.OpenPlanPage(started) is { Address: { } page })
                 _plans?.Opener.Open(page);
@@ -754,7 +754,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private string? ProfileName(FlightSession s, string? id) => string.IsNullOrEmpty(id) ? null
         : _plans?.Profiles?.NameOf(id) ?? s.SavedAirframes.FirstOrDefault(a => a.Id == id)?.Name;
 
-    /// <summary>What can be sent to SimBrief as the type of this aircraft. The public list is fetched only here, and at most once a day.</summary>
+    /// <summary>What can be sent to the planner as the type of this aircraft. The public list is fetched only here, and at most once a day.</summary>
     public async Task<ProfilesView> ProfilesAsync(string type, string? registration) =>
         await ProfilesAsync(_plans?.Profiles is { } shelf ? await shelf.ReadAsync(_stop.Token) : new(null, []), type, registration);
 
@@ -774,7 +774,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         var listed = AirframeProfile.For(kept.All, type).Select(p => new ProfileChoice(p.Id, p.Name)).ToList();
         return await Command((s, _) =>
         {
-            // SimBrief's page lists the public ones too: only what they don't hold is the pilot's own.
+            // The planner's page lists the public ones too: only what they don't hold is the pilot's own.
             var saved = s.SavedAirframes.Where(a => (a.AircraftType ?? type) == type && kept.All.All(p => p.Id != a.Id)).Select(a => new ProfileChoice(a.Id, a.Name)).ToList();
             var chosen = s.ProfileFor(registration, type);
             return new ProfilesView(kept.ReadAt is null ? "cantRead" : "ready", listed, saved,

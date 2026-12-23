@@ -24,8 +24,8 @@ public sealed class PinnedSetupTests
     [Fact]
     public async Task Everything_on_with_a_key_and_an_app_of_the_pilots() => await Check("setup-on", PinnedRun.Everything with
     {
-        MakePlan = true, BookForMe = true, FileForMe = true, ConnectForMe = true, HandlePegasus = true, SubmitReport = true, BackUp = true,
-        KeepOnTop = true, Fr24Ceiling = 1234, BriefFigures = true,
+        MakePlan = true, BookForMe = true, FileForMe = true, ConnectForMe = true, HandleTracker = true, SubmitReport = true, BackUp = true,
+        KeepOnTop = true, CreditCeiling = 1234, BriefFigures = true,
     }, run => run.AddApps());
 
     private static async Task Check(string name, SetupSettings? settings, Func<PinnedRun, Task> before)

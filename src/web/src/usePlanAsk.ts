@@ -4,6 +4,7 @@ import { asksAgain } from './askPlace.ts';
 import type { AskAction, AskProps, Fact } from './askProps.ts';
 import type { AskItem } from './asks.ts';
 import { SILENT } from './lost.ts';
+import { ASK } from './oldNames.ts';
 import { readingWords } from './reading.ts';
 import { clock } from './startFields.ts';
 import type { FlightValues, Snapshot } from './state.ts';
@@ -233,9 +234,9 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       actions: [skip, ...(ask.canRetry ? [{ words: 'Try again', primary: true, disabled: busy, go: () => post({ type: 'connectAgain' }) }] : [])],
     };
   }
-  if (ask.id === 'startPegasus' && ask.amber) {
+  if (ask.id === ASK.start && ask.amber) {
     // The line names Done, so it is there from the start; once Pegasus has been opened, it is the thing to do.
-    const pegasus: AskAction = { words: 'Open Pegasus', primary: !opened, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
+    const tracker: AskAction = { words: 'Open Pegasus', primary: !opened, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'trackerOpen' }); } };
     return {
       ...shared,
       tone: 'warning',
@@ -243,18 +244,18 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       line: ask.line,
       closeIcon: ask.kind === 'seen' ? 'eye' : 'eye-off',
       close: ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
-      actions: filledLast([skip, pegasus, { ...done, icon: 'check', primary: opened }]),
+      actions: filledLast([skip, tracker, { ...done, icon: 'check', primary: opened }]),
     };
   }
   const canDone = ask.canDone || ask.kind === 'done';
   // Pegasus runs with its window hidden: only the pilot opens it, from here or from the tray.
   const hidden = ask.open === 'Open Pegasus' && /Pegasus$/.test(ask.id);
-  const openPegasus: AskAction = { words: 'Open Pegasus', primary: true, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
+  const openTracker: AskAction = { words: 'Open Pegasus', primary: true, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'trackerOpen' }); } };
   return {
     ...shared,
     line: ask.line,
     close: ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
     closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
-    actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(hidden ? [openPegasus] : []), ...(canDone ? [done] : [])],
+    actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(hidden ? [openTracker] : []), ...(canDone ? [done] : [])],
   };
 }

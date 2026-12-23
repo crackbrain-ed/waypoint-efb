@@ -10,7 +10,7 @@ public sealed record AirlineEvent(string Id, string Name, AirlineEventKind? Kind
     IReadOnlyList<string> Airports, IReadOnlyList<string> Connected, IReadOnlyList<string> Networks, string? FlightTime, string? Link)
 {
     /// <summary>It counts on the pilot's network alone: an offline flight earns nothing. Its name in the answer is the one every page knows.</summary>
-    [System.Text.Json.Serialization.JsonPropertyName("vatsimRequired")]
+    [System.Text.Json.Serialization.JsonPropertyName(OldNames.NetworkRequired)]
     public bool NetworkRequired { get; init; }
 
     /// <param name="names">The names the pilot's network declares that others know it by.</param>

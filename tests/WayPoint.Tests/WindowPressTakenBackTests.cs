@@ -323,7 +323,7 @@ public sealed class WindowPressTakenBackTests
         try
         {
             saved = run.Host.Setup("vatsim", new { value = "9000002", history = "keep" });
-            Assert.True(SpinWait.SpinUntil(() => Plans(run.Host).Setup.Settings.Vatsim?.Value == "9000002", Limit));
+            Assert.True(SpinWait.SpinUntil(() => Plans(run.Host).Setup.Settings.Member?.Value == "9000002", Limit));
         }
         finally { go.Set(); }
         await busy;

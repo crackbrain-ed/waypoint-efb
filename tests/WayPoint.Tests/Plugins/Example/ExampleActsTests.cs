@@ -121,7 +121,7 @@ public sealed class ExampleActsTests
         var settings = (PinnedRun.Everything with { Scenarios = [.. ways.Ids] }).Of(net).With(net.Settings[0], ExampleRun.Member)!;
         settings = settings with
         {
-            FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true,
+            FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true,
             OfPlugins = (settings.OfPlugins ?? new Dictionary<string, JsonElement>()).Append(new(FilingNet.Switch, JsonSerializer.SerializeToElement(true))).ToDictionary(),
         };
         flown.Run = await PinnedRun.Start(settings, hands: flown.Hands, guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => flown.Net], ways, Answers));
@@ -201,7 +201,7 @@ public sealed class ExampleActsTests
         var ways = new ScenarioTable([.. shipped.Ids.Select(id => new Scenario(id, shipped.Of(id), Lasting: true)),
             new(ExampleRun.Way, new() { Airline = "exampleair", Planner = "exampleplanner", Network = "examplenet" })]) { RealFlights = shipped.RealFlights };
         var net = new ExampleNet().Manifest;
-        var settings = (PinnedRun.Everything with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandlePegasus = true, SubmitReport = true })
+        var settings = (PinnedRun.Everything with { FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true, HandleTracker = true, SubmitReport = true })
             .Of(net).With(net.Settings[0], ExampleRun.Member)!;
         await using var run = await PinnedRun.Start(settings, hands: hands, guests: new([() => new ExampleAir(), () => new ExamplePlanner(), () => new ExampleNet()], ways, request =>
         {

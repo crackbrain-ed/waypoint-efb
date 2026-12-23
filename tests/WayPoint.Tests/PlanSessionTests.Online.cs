@@ -18,7 +18,7 @@ public sealed partial class PlanSessionTests
 
     private void WithVatsim() => _setup = Plans.Setup with
     {
-        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = MemberId.Parse(Cid),
+        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Member = MemberId.Parse(Cid),
     };
 
     private string Online()
@@ -89,12 +89,12 @@ public sealed partial class PlanSessionTests
         OnTheProgramsFile();
         var id = Online();
         var other = MemberId.Parse("9000002")!;
-        _setup = _setup with { Vatsim = other };
+        _setup = _setup with { Member = other };
         Filings(Filed with { Callsign = "XOTHER9" });
         Feed(new(other.Value, "XOTHER9", "2000", "4021", Filed with { Callsign = "XOTHER9", FiledAt = null }));
         Assert.Contains(_store.LoadNetwork(id).External, r => r.Kind == "vatsimConnected");
 
-        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
+        _setup = _setup with { Member = MemberId.Parse(Cid) };
         Go(1, _ => Ground());
         Feed(null);
         var rows = _store.LoadNetwork(id);
@@ -113,9 +113,9 @@ public sealed partial class PlanSessionTests
     {
         Connect(0);
         WithVatsim();
-        _setup = _setup with { Vatsim = null };
+        _setup = _setup with { Member = null };
         Assert.Equal(CommandResult.SetupNeeded, _session.Start(OnVatsim, At(0)));
-        _setup = _setup with { Vatsim = MemberId.Parse(Cid), SimBrief = null };
+        _setup = _setup with { Member = MemberId.Parse(Cid), Planner = null };
         Assert.Equal(CommandResult.SetupNeeded, _session.Start(OnVatsim, At(0)));
         Assert.Null(At_(0).Flight);
         Assert.Null(_session.NetworkRequest());
@@ -353,10 +353,10 @@ public sealed partial class PlanSessionTests
     {
         var id = Online();
         var late = _session.NetworkRequest()!;
-        _setup = _setup with { Vatsim = MemberId.Parse("9000002") };
+        _setup = _setup with { Member = MemberId.Parse("9000002") };
         _session.ApplyNetwork(late, new(Filings: new NetworkRead<FilingList>.Got(new([Filed]), At(_t))), At(_t));
         Assert.Equal("current", AskState("submitFiling"));
-        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
+        _setup = _setup with { Member = MemberId.Parse(Cid) };
 
         Feed(Pilot());
         Taxi();
@@ -426,7 +426,7 @@ public sealed partial class PlanSessionTests
         OnTheProgramsFile();
         var id = Online();
         var other = MemberId.Parse("9000002")!;
-        _setup = _setup with { Vatsim = other };
+        _setup = _setup with { Member = other };
         Filings(Filed with { Callsign = "XOTHER9" });
         Feed(new(other.Value, "XOTHER9", "2000", "4021", Filed with { Callsign = "XOTHER9", FiledAt = null }));
         Taxi();
@@ -434,7 +434,7 @@ public sealed partial class PlanSessionTests
         _session.Shutdown(At(_t));
 
         Reopen();
-        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
+        _setup = _setup with { Member = MemberId.Parse(Cid) };
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t + 1)));
         Connect(_t + 2);
         _t += 3;
@@ -450,14 +450,14 @@ public sealed partial class PlanSessionTests
         OnTheProgramsFile();
         var id = Online();
         var other = MemberId.Parse("9000002")!;
-        _setup = _setup with { Vatsim = other };
+        _setup = _setup with { Member = other };
         Filings(Filed with { Callsign = "XOTHER9" });
         Feed(new(other.Value, "XOTHER9", "2000", "4021", Filed with { Callsign = "XOTHER9", FiledAt = null }));
         Taxi();
         _session.Handle(new SimClosed(At(_t)));
         Assert.Contains(_store.LoadNetwork(id).External, r => r.Detail.Contains("XOTHER9"));
 
-        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
+        _setup = _setup with { Member = MemberId.Parse(Cid) };
         _session.BindNetwork(At(_t + 1));
         Assert.DoesNotContain(_store.LoadNetwork(id).External, r => r.Detail.Contains("XOTHER9"));
 

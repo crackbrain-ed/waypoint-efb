@@ -438,7 +438,7 @@ public sealed class StageSnapshotTests
 
     private static SetupSettings VatsimSetup => Plans.Setup with
     {
-        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = MemberId.Parse("9000001"),
+        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Member = MemberId.Parse("9000001"),
     };
 
     private static SetupSettings AirlineSetup => VatsimSetup with
@@ -451,14 +451,14 @@ public sealed class StageSnapshotTests
     private static Drive VamsysBooked(bool online = false) => Vamsys(online).Read("vamsys.json");
 
     /// <summary>Offline, booked, refreshed and loaded: Pegasus is to be started.</summary>
-    private static Drive VamsysLoaded() => VamsysBooked().DoneAsk(AskId.RefreshPegasus).Any2Gsx(0).Play(30).Pegasus();
+    private static Drive VamsysLoaded() => VamsysBooked().DoneAsk(AskId.TrackerRefresh).Any2Gsx(0).Play(30).Pegasus();
 
     /// <summary>A booked flight whose Pegasus wayPoint handles.</summary>
     private static Drive Handled(bool submit = true) =>
-        new Drive(() => AirlineSetup with { HandlePegasus = true, SubmitReport = submit }).StartAirline(false).Read("vamsys.json");
+        new Drive(() => AirlineSetup with { HandleTracker = true, SubmitReport = submit }).StartAirline(false).Read("vamsys.json");
 
     /// <summary>The same flight on the stand, with the report still to be completed in Pegasus.</summary>
-    private static Drive HandledStand(bool submit = true) => Handled(submit).DoneAsk(AskId.RefreshPegasus).Any2Gsx(0).Play(30)
+    private static Drive HandledStand(bool submit = true) => Handled(submit).DoneAsk(AskId.TrackerRefresh).Any2Gsx(0).Play(30)
         .Pegasus().Pegasus(TrackerSign.TrackingStarted).On(2860).Pegasus(TrackerSign.Completed);
 
     /// <summary>The booking picked up, MSFS up, vPilot and Pegasus on their way.</summary>
@@ -898,7 +898,7 @@ public sealed class StageBriefTests
             var source = new WayPoint.Core.Network.FixtureNetwork(Path.Combine(fixtures, "vatsim"), TimeProvider.System);
             var read = await new WayPoint.Core.Network.HistoryReader(source.PastOf(Plugins.VatsimPlugged.Over(WayPoint.Core.Plugins.PluginOutside.Nothing.With("vatsim", source))), TimeProvider.System, new() { Pause = TimeSpan.Zero })
                 .ReadAsync(new("9000001"), new HashSet<string>(), (_, _) => { }, CancellationToken.None);
-            session.BringIn(read.Sessions, new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero));
+            session.BringIn("VATSIM", read.Sessions, new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero));
         }
 
         var (result, view) = session.Insights(new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc);

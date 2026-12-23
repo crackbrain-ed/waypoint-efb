@@ -91,12 +91,12 @@ export interface AirlineDraft {
   departure: string | null;
 }
 
-/** What was typed for a SimBrief flight. A plan that is used is only named here: none of its values is copied. */
-export interface SimBriefDraft extends RouteDraft {
+/** What was typed for a flight with a plan and no airline. A plan that is used is only named here: none of its values is copied. */
+export interface PlannedDraft extends RouteDraft {
   typed: Typed;
-  /** The pilot's saved SimBrief airframe. */
+  /** The pilot's saved airframe at the planner. */
   airframe: string | null;
-  /** The SimBrief profile picked here, and the aircraft it was picked for. */
+  /** The planner's profile picked here, and the aircraft it was picked for. */
   profile?: { of: string; id: string } | null;
   /** The type picked under "Aircraft type". */
   simType: string | null;
@@ -118,15 +118,15 @@ export interface StartDraft {
   /** Flows' second switch, held while a free flight hides it. */
   online?: boolean;
   /** Fly: the network of each kind of flight that was chosen here. */
-  nets?: { airline?: boolean; simbrief?: boolean };
+  nets?: { airline?: boolean; planned?: boolean };
   airline: AirlineDraft;
-  simbrief: SimBriefDraft;
+  planned: PlannedDraft;
   free: RouteDraft;
 }
 export const emptyDraft: StartDraft = {
   scenario: null, picked: null,
   airline: { row: null, fleet: null, departure: null },
-  simbrief: { from: null, to: '', typed: nothingTyped, airframe: null, simType: null, planId: null },
+  planned: { from: null, to: '', typed: nothingTyped, airframe: null, simType: null, planId: null },
   free: { from: null, to: '' },
 };
 
@@ -140,7 +140,7 @@ export function draftOf(offer?: StartOffer): StartDraft {
   // The airline's list gives the rest of the flight again: its departure is the list's, not a typed one.
   if (kind === 'airline') return { ...base, airline: { row: kept.row ?? null, fleet: kept.row ? kept.registration : null, departure: null } };
   // The plan's own values are read from the plan again, never typed in.
-  if (kept.planId) return { ...base, simbrief: { ...emptyDraft.simbrief, planId: kept.planId, planFor: kept.to ? { from: kept.from, to: kept.to } : null } };
+  if (kept.planId) return { ...base, planned: { ...emptyDraft.planned, planId: kept.planId, planFor: kept.to ? { from: kept.from, to: kept.to } : null } };
   const departure = kept.departureTime;
   let typed: Typed = { ...nothingTyped, departure };
   if (kept.registration !== null) {
@@ -154,7 +154,7 @@ export function draftOf(offer?: StartOffer): StartDraft {
       callsign: kept.callsign ?? '',
     };
   }
-  return { ...base, simbrief: { from: kept.from, to: kept.to ?? '', fromBy: 'kept', toBy: 'kept', typed, airframe: kept.airframe ?? null, simType: null, planId: null } };
+  return { ...base, planned: { from: kept.from, to: kept.to ?? '', fromBy: 'kept', toBy: 'kept', typed, airframe: kept.airframe ?? null, simType: null, planId: null } };
 }
 
 /** What is on screen: typed text, else what the offer says. */

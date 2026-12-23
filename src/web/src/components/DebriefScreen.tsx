@@ -373,7 +373,7 @@ export function DebriefScreen({ id, snapshot, lost, load, done, plan, onClose, f
               <>
                 <button type="button" className="wp-button wp-button--ghost wp-button--lg" onClick={() => void finish(false, true)}>Finish without it</button>
                 <button type="button" className="wp-button wp-button--primary wp-button--lg"
-                  onClick={() => void inPegasus({ type: report.canSend ? 'reportSend' : 'pegasusOpen' })}>{report.canSend ? 'Send it' : 'Open Pegasus'}</button>
+                  onClick={() => void inPegasus({ type: report.canSend ? 'reportSend' : 'trackerOpen' })}>{report.canSend ? 'Send it' : 'Open Pegasus'}</button>
               </>
             )}
             {!asking && next && <button type="button" className="wp-button wp-button--ghost wp-button--lg" onClick={() => void finish(true)}>Fly on from here</button>}

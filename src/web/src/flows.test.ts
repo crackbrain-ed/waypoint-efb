@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { FlowLine, SetupView } from './state.ts';
 import { act, close, render, type Page } from './testing/dom.ts';
-import { field, input, link, openAccount, openFlows, type } from './testing/flows.ts';
+import { field, input, link, openAccount, openFlows, openPlugin, rowOf, type } from './testing/flows.ts';
+import { catalogue } from './testing/plugins.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -76,6 +77,26 @@ test('a line whose plugin is not in use has no switch, whatever is saved', async
   assert.equal(names.length, 3);
   for (const name of names) assert.equal(page.all(`.wp-switch[aria-label="${name}"]`).length, 0, name);
   page.unmount();
+});
+
+test('the line of a failed plugin says what the Plugins section says of it', async () => {
+  const reason = 'vPilot stopped answering. It is off until wayPoint restarts.';
+  const view = loadSetup('connections');
+  const said = catalogue();
+  Object.assign(said.plugins.find((p) => p.id === 'vpilot')!, { state: 'failed', reason });
+  const page = render(load('start-empty'), { setup: view, plugins: async () => said });
+  await openPlugin(page, 'vPilot');
+  assert.ok(rowOf(page, 'vPilot').textContent!.includes(reason));
+  page.unmount();
+  const line = view.flows!.vamsysVatsim.find((l) => l.id === 'vpilot')!;
+  for (const trouble of [undefined, reason]) {
+    Object.assign(line, { trouble });
+    const flows = render(load('start-empty'), { setup: view });
+    await openFlows(flows, 'vAMSYS');
+    assert.deepEqual(flows.all('.wp-flow-step__left').map((e) => e.textContent), trouble ? [reason] : []);
+    assert.ok(flows.app.textContent!.includes(line.does));
+    flows.unmount();
+  }
 });
 
 test('the opened line of a plugin that is out has no switch of the plugin, only the ticks of the program itself', async () => {

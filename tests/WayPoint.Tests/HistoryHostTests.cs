@@ -27,9 +27,9 @@ public sealed class HistoryHostTests : IDisposable
     }
 
     private async Task<Host> Start(INetworkHistorySource? past = null, Func<IFlightStore, IFlightStore>? wrap = null,
-        string fixture = "normal", bool id = true)
+        string fixture = "normal", bool id = true, FlownNetwork? on = null)
     {
-        var host = await Host.Start(new StillSource(_clock), "none", folder: _folder, past: past, vatsimHistory: fixture,
+        var host = await Host.Start(new StillSource(_clock), "none", folder: _folder, past: past, vatsimHistory: fixture, pastOn: on,
             store: f => wrap?.Invoke(FlightStore.Open(f.Db)) ?? FlightStore.Open(f.Db));
         if (id && (await Get(host, "/api/setup")).Body.GetProperty("vatsimId").ValueKind == JsonValueKind.Null)
             await host.Setup("vatsim", new { value = NetFacts.Cid });
@@ -46,6 +46,18 @@ public sealed class HistoryHostTests : IDisposable
     {
         using var response = await host.Http.PostAsJsonAsync(path, body ?? new { });
         return (response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>());
+    }
+
+    /// <summary>What is brought in says which network it is from. VATSIM's is "VATSIM", as 1.0.12 stored it for every one.</summary>
+    [Theory]
+    [InlineData(null, "VATSIM")]
+    [InlineData("Example Net", "Example Net")]
+    public async Task What_is_brought_in_is_kept_with_the_network_it_came_from(string? network, string stored)
+    {
+        await using var host = await Start(on: network is null ? null : new(OnVatsim.Id, network, TimeSpan.FromSeconds(15)));
+        await BringIn(host);
+        Assert.Equal([stored], Stored().Select(s => s.Source).Distinct());
+        Assert.Equal(4, Stored().Count);
     }
 
     private static (HttpStatusCode, string?, string?) Refusal((HttpStatusCode Status, JsonElement Body) answer)
@@ -341,8 +353,8 @@ public sealed class HistoryHostTests : IDisposable
         public bool Reads, Writes;
         private static StoreException No() => new("store-unavailable", "no");
         public override IReadOnlyList<ImportedSession> LoadImported(string origin) => Reads ? throw No() : base.LoadImported(origin);
-        public override int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) =>
-            Writes ? throw No() : base.SaveImported(origin, sessions, at);
+        public override int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) =>
+            Writes ? throw No() : base.SaveImported(origin, source, sessions, at);
         public override int RemoveImported(string origin) => Writes ? throw No() : base.RemoveImported(origin);
     }
 

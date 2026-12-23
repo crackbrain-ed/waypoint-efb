@@ -40,6 +40,7 @@
     <None Include="..\fixtures\closing\*.jsonl" Link="fixtures\closing\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\starting\*.jsonl" Link="fixtures\starting\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\any2gsx\*.jsonl" Link="fixtures\any2gsx\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\exampletool\*.jsonl" Link="fixtures\exampletool\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\snapshots\*.json" Link="fixtures\snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\logbook\*.json*" Link="fixtures\logbook\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\insights\*.json" Link="fixtures\insights\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

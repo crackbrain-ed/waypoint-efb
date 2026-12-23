@@ -11,7 +11,7 @@ const checked = (page: Page) => page.all('.wp-segmented [role="radio"][aria-chec
 const cards = (page: Page) => [page.find('.fx-card__pick[aria-checked="true"]').getAttribute('aria-label'), page.text('.fx-card[data-chosen] .wp-segmented [aria-checked="true"]')];
 
 test('the two switches name every scenario and no other', () => {
-  const all = (['airline', 'simbrief', 'free'] as FlightKind[]).flatMap((kind) => [true, false].map((online) => scenarioFor(kind, online)));
+  const all = (['airline', 'planned', 'free'] as FlightKind[]).flatMap((kind) => [true, false].map((online) => scenarioFor(kind, online)));
   assert.deepEqual([...new Set(all)], ['vamsysVatsim', 'vamsysOffline', 'simbriefVatsim', 'simbriefOffline', 'justFly']);
   for (const id of all) assert.equal(scenarioFor(switchesOf(id).kind, switchesOf(id).online), id);
 });
