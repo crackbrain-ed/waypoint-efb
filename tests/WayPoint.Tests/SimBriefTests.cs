@@ -192,7 +192,9 @@ public sealed class SimBriefTests
         string? Alternate(string json) => Changed(n => n["alternate"] = JsonNode.Parse(json)).Alternate;
         Assert.Equal("XEXC", Alternate("""[{"icao_code":"XEXC"},{"icao_code":"XEXD"}]"""));
         Assert.Equal("XEXC", Alternate("""{"icao_code":"XEXC"}"""));
-        Assert.Null(Alternate("[]"));
+        foreach (var none in new[] { "[]", "{}", "null", "\"\"", """{"icao_code":""}""", """{"icao_code":{}}""", """[{"icao_code":null}]""" }) Assert.Equal("", Alternate(none));
+        // As in 1.0.12, also without the field: else wayPoint would stop filing such a plan by itself.
+        Assert.Equal("", Changed(n => n.AsObject().Remove("alternate")).Alternate);
     }
 
     [Theory]

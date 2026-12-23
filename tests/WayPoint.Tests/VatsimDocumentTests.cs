@@ -71,6 +71,22 @@ public sealed class VatsimDocumentTests
         Assert.Empty(feed.Prefiles);
     }
 
+    /// <summary>A plan filed without an alternate has none, also without the field, as in 1.0.12.</summary>
+    [Theory]
+    [InlineData("\"NAME\":\"XEXC\",", "XEXC")]
+    [InlineData("\"NAME\":\"\",", "")]
+    [InlineData("\"NAME\":null,", "")]
+    [InlineData("", "")]
+    public void A_filed_plan_without_an_alternate_says_so(string field, string alternate)
+    {
+        var filed = VatsimDocument.Filings($$"""[{"callsign":"XAMPLE1",{{field.Replace("NAME", "alt")}}"dep":"XEXA"}]""")!;
+        Assert.Equal(alternate, Assert.Single(filed).Alternate);
+        var feed = VatsimDocument.Feed($$"""
+            {"general":{},"pilots":[{"cid":9000001,"callsign":"XAMPLE1","flight_plan":{ {{field.Replace("NAME", "alternate")}}"departure":"XEXA"} }],"controllers":[],"prefiles":[]}
+            """)!;
+        Assert.Equal(alternate, Assert.Single(feed.Pilots).Connection.Plan!.Alternate);
+    }
+
     [Fact]
     public void An_atis_list_may_be_wrapped_and_its_lines_are_joined()
     {

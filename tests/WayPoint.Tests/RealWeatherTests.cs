@@ -220,6 +220,12 @@ public sealed class RealWeatherTests
         Assert.Equal("Forecast for XEXB not read.", Lines(missing)[0]);
         Assert.Equal("Plan 10:00Z", missing.Foot);
         Assert.Equal(["unread", "fuel", "alternate"], missing.Rows.Select(r => r.Id));
+        foreach (var none in new[] { "", null })
+        {
+            var without = FlightBrief.Arriving(Plan with { Alternate = none }, Now, Now.AddMinutes(43), null, null, null);
+            Assert.Equal(["unread", "fuel"], without.Rows.Select(r => r.Id));
+            Assert.All(Lines(without), l => Assert.DoesNotContain("Alternate", l));
+        }
     }
 
     [Theory]

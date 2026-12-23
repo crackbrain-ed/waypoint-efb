@@ -96,7 +96,7 @@ public static class FlightBrief
         }
         if (Fuel(plan, "Planned landing fuel") is { } fuel) lines.Add(fuel);
         if (plan.Fuel.LandingKg is { } kg) rows.Add(new("fuel", "Landing fuel", $"{Kg(kg)} kg", true));
-        if (plan.Alternate is { } alternate) rows.Add(new("alternate", "Alternate", alternate));
+        if (plan.Alternate is { Length: > 0 } alternate) rows.Add(new("alternate", "Alternate", alternate));
 
         var source = weather?.Report is null ? null : weather.Source switch
         {
@@ -218,7 +218,7 @@ public static class FlightBrief
     {
         var words = string.Join(" ", new[]
         {
-            plan.Fuel.LandingKg is { } kg ? $"{name} {Kg(kg)} kg." : null, plan.Alternate is { } alternate ? $"Alternate {alternate}." : null,
+            plan.Fuel.LandingKg is { } kg ? $"{name} {Kg(kg)} kg." : null, plan.Alternate is { Length: > 0 } alternate ? $"Alternate {alternate}." : null,
         }.OfType<string>());
         return words.Length == 0 ? null : new("fuel", words);
     }

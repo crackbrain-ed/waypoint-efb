@@ -56,6 +56,7 @@ public sealed record PlanFix(string Ident, double Lat, double Lon, double? Altit
 /// <param name="Document">The plan as the source gave it. It is kept with the flight and handed to <see cref="IReadsKeptPlans.KeptAsync"/> later.</param>
 public sealed record SourcePlan(string Id, string? Tag, DateTimeOffset MadeAt, PlanAirport From, PlanAirport To, string Document)
 {
+    /// <summary>Empty when the plan says that it has none; null when it says nothing of one.</summary>
     public string? Alternate { get; init; }
     /// <summary>What air traffic control calls the flight.</summary>
     public string? Callsign { get; init; }
