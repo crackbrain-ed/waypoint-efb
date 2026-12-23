@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
@@ -221,9 +222,13 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         var taken = after[first] with
         {
             Callsign = after.Skip(first).Select(f => f.Callsign).LastOrDefault(c => c is not null) ?? held?.Callsign,
+            // One place may tell that there is none where another says nothing of it.
+            Alternate = after.Skip(first).Select(f => f.Alternate).LastOrDefault(a => a is not null)
+                ?? (held is not null && Content(held) == Content(newest) ? held.Alternate : null),
         };
         // An older one read again never replaces what was taken.
-        if (held is not null && (taken.FiledAt < held.FiledAt || Content(held) == Content(taken) && taken.Callsign == held.Callsign && taken.FiledAt == held.FiledAt)) return;
+        if (held is not null && (taken.FiledAt < held.FiledAt || Content(held) == Content(taken) && taken.Callsign == held.Callsign && taken.FiledAt == held.FiledAt
+            && taken.Alternate == held.Alternate)) return;
         if (held is null || Content(held) != Content(taken)) _seenAt = now;
         else taken = taken with { FiledAt = held.FiledAt };
         Filed = taken;
@@ -311,7 +316,12 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     public static bool Ended(IReadOnlyList<ExternalRecord> records) => records.Any(r => r.Kind.EndsWith(DisconnectedRow, StringComparison.Ordinal));
 
     private sealed record FilingDetail(
-        string? Callsign, string? Departure, string? Arrival, string? Alternate, string? Level, string? Aircraft, string? Route);
+        string? Callsign, string? Departure, string? Arrival, string? Alternate, string? Level, string? Aircraft, string? Route)
+    {
+        /// <summary>The network did not tell it. A null without this, as wayPoint 1.0.12 and before wrote it, says that there is none.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool AlternateUntold { get; init; }
+    }
     private sealed record CallsignDetail(string? Callsign, bool PlanAttached);
 
     /// <summary>The callsign a flight's records say it was connected with, or null.</summary>
@@ -332,7 +342,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         List<ExternalRecord> records = [];
         if (Filed is { FiledAt: { } filed } f)
             records.Add(new(on.Id + FilingRow, filed, on.Name, _seenAt ?? filed, false, JsonSerializer.Serialize(
-                new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route), Json)));
+                new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route) { AlternateUntold = f.Alternate is null }, Json)));
         var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached), Json);
         if (_connectedAt is { } connected) records.Add(new(on.Id + ConnectedRow, connected, on.Name, connected, false, callsign));
         if (_disconnectedAt is { } gone) records.Add(new(on.Id + DisconnectedRow, gone, on.Name, gone, false, callsign));
@@ -353,7 +363,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                     case FilingRow when JsonSerializer.Deserialize<FilingDetail>(record.Detail, Json) is { } f:
                         // This run may have read since (a read-back tried again): the file fills only what is missing.
                         if (Filed is not null) break;
-                        Filed = new(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Level, f.Aircraft, f.Route, record.At);
+                        Filed = new(f.Callsign, f.Departure, f.Arrival, f.Alternate ?? (f.AlternateUntold ? null : ""), f.Level, f.Aircraft, f.Route, record.At);
                         _seenAt = record.FetchedAt;
                         break;
                     case ConnectedRow when JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json) is { } c:

@@ -253,6 +253,46 @@ public sealed class NetworkFlowTests
         Assert.Equal("matches", again.CallsignCheck(Plan, false)!.State);
     }
 
+    /// <summary>An alternate that is empty was filed as none; one that is null was not told. Both come back as they were.</summary>
+    [Theory]
+    [InlineData("", "differs", "alternate filed no alternate, plan XEXC")]
+    [InlineData(null, "cantTell", "Can't tell: the alternate can't be compared")]
+    public void A_filing_without_an_alternate_and_one_that_does_not_tell_it_are_two_things(string? alternate, string state, string note)
+    {
+        Filings(50, Attached with { Alternate = alternate });
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+        again.Restore(_flow.Records());
+        foreach (var flow in new[] { _flow, again })
+        {
+            var check = flow.FilingCheck(Plan, false)!;
+            Assert.Equal((state, note, alternate), (check.State, check.Note, flow.Filed!.Alternate));
+        }
+        Assert.Equal(_flow.Records(), again.Records());
+        Assert.False(View(50).Filing.Same);
+    }
+
+    [Fact]
+    public void A_stored_filing_of_1_0_12_without_an_alternate_still_says_that_it_has_none()
+    {
+        const string stored = """{"callsign":"XAMPLE1","departure":"XEXA","arrival":"XEXB","alternate":null,"level":"25000","aircraft":"XTWN","route":"XAAAB XAAAC XAAAD XAAAE"}""";
+        _flow.Restore([new("vatsimFiling", At(40), "VATSIM", At(40), false, stored)]);
+        Assert.Equal("alternate filed no alternate, plan XEXC", _flow.FilingCheck(Plan, false)!.Note);
+        Assert.Equal("matches", _flow.FilingCheck(Plan with { Alternate = "" }, false)!.State);
+    }
+
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("", null)]
+    public void Where_one_place_tells_that_there_is_no_alternate_the_others_silence_counts_for_nothing(string? first, string? then)
+    {
+        Filings(50, Attached with { Alternate = first });
+        Filings(60, Attached with { Alternate = first }, Attached with { Alternate = then, FiledAt = At(55) });
+        Assert.Equal(("", At(40)), (_flow.Filed!.Alternate, _flow.Filed.FiledAt));
+        // Read again without it, what was told stays.
+        Filings(70, Attached with { Alternate = null, FiledAt = At(65) });
+        Assert.Equal(("", At(40)), (_flow.Filed!.Alternate, _flow.Filed.FiledAt));
+    }
+
     [Fact]
     public void A_connection_seen_this_run_is_not_undone_by_the_files_disconnect_time()
     {

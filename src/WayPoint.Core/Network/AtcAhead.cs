@@ -75,7 +75,7 @@ public sealed class AtcAhead
     {
         if (station.Airport is { } airport && _plan is { } plan)
         {
-            bool Is(string? icao) => airport.Equals(icao, StringComparison.OrdinalIgnoreCase);
+            bool Is(string? icao) => icao is { Length: > 0 } && airport.Equals(icao, StringComparison.OrdinalIgnoreCase);
             var role = _beforeTakeOff && Is(plan.Origin.Icao) ? "departure" : Is(plan.Destination.Icao) ? "arrival"
                 : Is(plan.Alternate) ? "alternate" : null;
             if (role is not null) return ($"at {airport}, your {role}", null);

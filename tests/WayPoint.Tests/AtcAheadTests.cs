@@ -31,6 +31,17 @@ public sealed class AtcAheadTests
         Assert.Equal(view.Next[0].DistanceNm!.Value / 6, view.Next[0].Minutes!.Value, 6);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Without_an_alternate_no_station_is_at_it(string? none)
+    {
+        // The network's own text: an airport that it names with nothing.
+        var nowhere = new Station("XEQQ_TWR", "134.350", StationKind.Tower, null, "", [], null, []);
+        var ahead = new AtcAhead([nowhere], Plan with { Alternate = none }, 0.5, 0.5, 360, false);
+        Assert.Null(ahead.Concerns(nowhere));
+    }
+
     [Fact]
     public void What_is_behind_is_not_ahead_and_slow_has_no_minutes()
     {

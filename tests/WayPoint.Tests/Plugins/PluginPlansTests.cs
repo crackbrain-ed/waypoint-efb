@@ -79,6 +79,13 @@ public sealed class PluginPlansTests
         Assert.Equal(new PlanFix("XAAAB", 0, 0, null, null, null) { WindSpeedKt = 20 }, Assert.Single(held.Fixes));
     }
 
+    [Fact]
+    public async Task No_alternate_and_one_that_is_not_told_stay_two_things()
+    {
+        foreach (var (given, held) in new[] { ("XEXC", "XEXC"), ("", ""), (" ", ""), (null, null), (new string('X', PlanLimits.LongestCode + 1), null) })
+            Assert.Equal(held, (await Held(Plan with { Alternate = given }))!.Alternate);
+    }
+
     [Theory]
     [InlineData("https://plans.example/a.pdf", true)]
     [InlineData("http://plans.example/a.pdf", false)]

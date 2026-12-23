@@ -127,6 +127,16 @@ public sealed class FilingTextTests
     }
 
     [Fact]
+    public void A_text_without_an_alternate_tells_that_there_is_none()
+    {
+        Assert.Null(FilingText.AgainstPlan(Good with { Alternate = null }, Plan() with { Alternate = "" }));
+        Assert.Equal(new("alternate", "XEXC", "no alternate"), FilingText.AgainstPlan(Good, Plan() with { Alternate = "" }));
+        // The plan that says nothing of one is not said to differ.
+        Assert.Equal(new("alternate", "XEXC", "nothing", CantCompare: true), FilingText.AgainstPlan(Good, Plan() with { Alternate = null }));
+        Assert.Equal(new("alternate", "no alternate", "nothing", CantCompare: true), FilingText.AgainstPlan(Good with { Alternate = null }, Plan() with { Alternate = null }));
+    }
+
+    [Fact]
     public void A_route_that_cannot_be_compared_stops_without_saying_differs()
     {
         var difference = FilingText.AgainstPlan(Good with { Route = "DCT" }, Plan() with { Route = null })!;

@@ -192,7 +192,9 @@ public sealed class SimBriefTests
         string? Alternate(string json) => Changed(n => n["alternate"] = JsonNode.Parse(json)).Alternate;
         Assert.Equal("XEXC", Alternate("""[{"icao_code":"XEXC"},{"icao_code":"XEXD"}]"""));
         Assert.Equal("XEXC", Alternate("""{"icao_code":"XEXC"}"""));
-        Assert.Null(Alternate("[]"));
+        foreach (var none in new[] { "[]", "{}", "null", "\"\"", """{"icao_code":""}""", """{"icao_code":{}}""", """[{"icao_code":null}]""" }) Assert.Equal("", Alternate(none));
+        // Only a document without the field says nothing of one.
+        Assert.Null(Changed(n => n.AsObject().Remove("alternate")).Alternate);
     }
 
     [Theory]

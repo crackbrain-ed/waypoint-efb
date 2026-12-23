@@ -46,7 +46,7 @@ public static partial class SimBriefDocument
             var (aircraft, general) = (Get(root, "aircraft"), Get(root, "general"));
             return new(requestId, Text(parameters, "static_id"), madeAt.Value, origin, destination, json)
             {
-                InPounds = units.Equals("lbs", StringComparison.OrdinalIgnoreCase), Alternate = Text(First(Get(root, "alternate")), "icao_code"),
+                InPounds = units.Equals("lbs", StringComparison.OrdinalIgnoreCase), Alternate = Get(root, "alternate") is { } alternate ? Text(First(alternate), "icao_code") ?? "" : null,
                 Callsign = Text(Get(root, "atc"), "callsign"), AircraftType = Text(aircraft, "icaocode"), Registration = Text(aircraft, "reg"),
                 InitialAltitudeFt = Altitude(Number(general, "initial_altitude")),
                 Times = new(Time(times, "est_out"), Time(times, "est_off"), Time(times, "est_on"), Time(times, "est_in"),

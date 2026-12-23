@@ -22,6 +22,7 @@ public sealed record FlyingNetworkFacts
 }
 
 /// <summary>A flight plan as the network holds it. What it does not give, or could not be read, is null.</summary>
+/// <param name="Alternate">Empty when it was filed without one.</param>
 /// <param name="Level">As it is written there.</param>
 /// <param name="FiledAt">On a connection: when the network last heard of it, where it says no other time.</param>
 public sealed record FiledPlan(string? Callsign, string? From, string? To, string? Alternate, string? Level, string? AircraftType, string? Route,
