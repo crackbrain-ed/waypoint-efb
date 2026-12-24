@@ -67,6 +67,10 @@ A sign's file holds plain shapes only. `tools/icons.mjs` refuses a script, an ev
 
 Taken over as they are, where they are: the aircraft (`../wallpapers/aircraft`), the wallpapers and what puts them together (`../wallpapers`), the cities and the airfield (`../skylines.js`), the app icons (`../app-icons`) and the brand marks (`../brand`). A new drawing in `../skylines.js` needs its point in `landmarks.json`.
 
+## The start picture
+
+What shows while wayPoint starts is not a component of Line: it must be on screen before any style or script of the page. Its markup stands in `src/web/index.html` between two comments, its style in `src/web/public/start.css`, the choice before the first paint in `public/start.js` and its end in `src/web/src/startPicture.ts`. It uses no class and no token of this folder. Its few colours are written out, and `startPicture.test.ts` holds them against `tokens.css` and its grounds against the program's window. The gallery takes the markup from `index.html`, never a copy. The tablet's version has none. `npm run test:start` looks at it in a browser.
+
 ## Not here yet
 
 - Behaviour. Focus, keys, placing and the live line belong to the React components, which follow. This folder holds only the looks.

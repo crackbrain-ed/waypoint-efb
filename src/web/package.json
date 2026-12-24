@@ -10,6 +10,7 @@
     "test:tablet-finger": "node scripts/tabletFinger.mjs",
     "test:plates": "node scripts/plates.mjs",
     "test:skylines": "node scripts/skylines.mjs",
+    "test:start": "node scripts/startPicture.mjs",
     "test:ontop": "node scripts/onTop.mjs",
     "test:tablet": "node scripts/tabletOld.mjs",
     "test:tablet-look": "node scripts/tabletLook.mjs",
