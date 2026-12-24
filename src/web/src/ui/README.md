@@ -42,6 +42,13 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 - In the scene, `check()` starts with `apart()` of `gallery/apart.ts`: no word outside, no two on each other.
 
 `ProfileChart` and `ApproachChart` came before this. They share the measuring and the room for words, and draw in percent until their own turn. No new chart does.
+## What lies over the page
+
+- Facts or a short list beside the button that opens them: `<Popover anchor={button} open={open} onClose={close} title="Fuel" close="Close">...</Popover>`. At phone width it is a `BottomSheet` by itself. A list to choose from is a `SelectBox`, a question a `Dialog`, things to do a `Menu` in a narrow `Popover`.
+- `overlay/useOverlay.ts` does the rest for all of them: the top layer, the focus, Escape for the uppermost only, the wheel. `overlay/layer.ts` is the one file that puts something into the top layer.
+- A caution on the page stays readable: panels and sheets go round a `Sentence` with the tone caution or failed.
+- In a test look for it in `document`: it is drawn at the end of the page (`src/testing/over.ts`).
+- A scene that opens something begins with a view where it is closed: the list of all scenes draws the first one.
 
 ## Scenes
 

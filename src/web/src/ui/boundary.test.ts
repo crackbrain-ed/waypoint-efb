@@ -10,6 +10,9 @@ const ui = new URL('./', import.meta.url);
 /** The gallery's own page is no component: it reads which scene is asked for, finds the scenes by their files, and draws. */
 const PAGE = 'ui/gallery/main.tsx', PAGE_MAY = ['location', 'import.meta', 'react-dom/client'];
 
+/** The one file that puts something into the browser's top layer: what is open there keeps its order, and one Escape closes one thing. */
+const LAYER = 'ui/overlay/layer.ts', TOP = ['showPopover', 'hidePopover', 'togglePopover', 'showModal', 'popover', 'popoverTarget', 'requestFullscreen'];
+
 const PACKAGES = ['react', 'react-dom'];
 /** The one package beside React, for the one file that makes a code of an address. It asks nothing and draws nothing. */
 const CODE = { path: 'ui/lib/qr.ts', from: 'qrcode-generator' };
@@ -90,7 +93,7 @@ function wrong(path: string, text: string): string[] {
     }
     if (n.type === 'MetaProperty' && n.meta.name === 'import') say(n, 'import.meta');
     const name = /^(JSX)?Identifier$/.test(n.type) ? n.name : n.type === 'Literal' ? n.value : n.type === 'TemplateElement' ? n.value.cooked : undefined;
-    if (NAMES.includes(name)) say(n, name);
+    if (NAMES.includes(name) || (path !== LAYER && TOP.includes(name))) say(n, name);
     for (const child of Object.values(n).flat() as any[]) if (typeof child?.type === 'string') look(child);
   };
   look(program);
@@ -174,6 +177,12 @@ test('risk 3: each way out of the library is found, with its file and line', () 
     ["place.setHTMLUnsafe(words);", 'setHTMLUnsafe'],
     ["document.createRange().createContextualFragment(words);", 'createContextualFragment'],
     ["const x = <iframe srcDoc={words} />;", 'srcDoc'],
+    ["box.showPopover();", 'showPopover'],
+    ["box['showPopover']();", 'showPopover'],
+    ["const x = <div popover=\"manual\" />;", 'popover'],
+    ["const x = <button popoverTarget=\"a\" />;", 'popoverTarget'],
+    ["box.setAttribute('popover', 'manual');", 'popover'],
+    ["dialog.showModal();", 'showModal'],
   ]) assert.deepEqual(wrong('ui/base/Sample.tsx', `// A sample.\n${bad}\n`), [`ui/base/Sample.tsx:2 ${what}`], bad);
 });
 
@@ -190,5 +199,6 @@ test('what a component needs is allowed, and a comment is no use', () => {
     "interface P { open: boolean; onOpen(open: boolean): void; self?: string }", "const x = { open: true, window: 1, self: 2 }; const y = x.self;", "class Self { open = false; write() { return this.open; } }",
   ]) assert.deepEqual(wrong('ui/base/Sample.tsx', good), [], good);
   assert.deepEqual(wrong(PAGE, "import { createRoot } from 'react-dom/client';\nconst x = import.meta.glob('./scenes/*.tsx'), y = location.search;"), []);
+  assert.deepEqual(wrong(LAYER, "box.setAttribute('popover', 'manual'); box.showPopover();"), []);
   assert.equal(wrong(PAGE, "void fetch('/x');\nimport '../../answer.ts';").length, 2);
 });

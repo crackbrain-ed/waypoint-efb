@@ -6,31 +6,30 @@ export interface TodayRow {
   wires: readonly string[];
   /** On the screen, on the line, or only in a list one press away. */
   at: 'screen' | 'line' | 'list';
-  /** The task that shows it, while it can't be seen yet: a list can't be opened before that. */
+  /** The task that shows it, while it can't be seen yet. */
   until?: string;
   /** Left out while the reading is old: what it compares is of now. */
   freshOnly?: true;
 }
-const LISTS = 'B4';
 
 /** By where it stands today: a value, the line under it, a row beside the band, the weather box, the drawing, a gate. */
 export const cruiseToday: Record<string, TodayRow> = {
   'value toGo': { wires: ['air.togo'], at: 'screen' },
-  'under toGo': { wires: ['more.togo.in'], at: 'list', until: LISTS },
+  'under toGo': { wires: ['more.togo.in'], at: 'list' },
   'value altitude': { wires: ['air.level'], at: 'screen' },
   'under altitude': { wires: ['air.level.plan'], at: 'screen' },
   'value fuelHere': { wires: ['air.fuel'], at: 'screen' },
-  'under fuelHere': { wires: ['more.fuel.landing'], at: 'list', until: LISTS },
+  'under fuelHere': { wires: ['more.fuel.landing'], at: 'list' },
   'value groundSpeed': { wires: ['air.gs'], at: 'screen' },
   'value wind': { wires: ['air.wind'], at: 'screen' },
-  'under wind': { wires: ['more.wind.nose'], at: 'list', until: LISTS, freshOnly: true },
-  'value autopilot': { wires: ['air.autopilot'], at: 'list', until: LISTS },
+  'under wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true },
+  'value autopilot': { wires: ['air.autopilot'], at: 'list' },
   'row groundSpeed': { wires: ['air.gs'], at: 'screen' },
-  'row air': { wires: ['more.air'], at: 'list', until: LISTS },
-  'row flown': { wires: ['more.flown'], at: 'list', until: LISTS },
-  'row track': { wires: ['more.track'], at: 'list', until: LISTS },
+  'row air': { wires: ['more.air'], at: 'list' },
+  'row flown': { wires: ['more.flown'], at: 'list' },
+  'row track': { wires: ['more.track'], at: 'list' },
   'here windHere': { wires: ['air.wind'], at: 'screen' },
-  'here airHere': { wires: ['more.oat'], at: 'list', until: LISTS },
+  'here airHere': { wires: ['more.oat'], at: 'list' },
   'drawing ias': { wires: ['air.ias'], at: 'screen' },
   'drawing mach': { wires: ['air.ias'], at: 'screen' },
   'say warning': { wires: ['say.text'], at: 'screen' },
