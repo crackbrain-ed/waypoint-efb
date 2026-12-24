@@ -58,10 +58,13 @@ test('risk 4: a member that is gone from its record is found, whatever else stil
         public string Made => Gone();
         public string Method(string Gone) { var Gone = "Gone {"; return Gone; }
         private int Hidden { get; set; }
+        public sealed record Nested { }
+        public static int Fixed => 3;
+        public static int Kept { get; } = 3;
         public sealed record Inner(int Gone) { public int Deep { get; init; } }
     }
     public sealed class Other { public int Gone { get; init; } }`;
-  const names = ['First', 'Pairs', 'Last', 'Held', 'Made', 'Gone', 'Method', 'Hidden', 'Deep', 'At', 'Inner'];
+  const names = ['First', 'Pairs', 'Last', 'Held', 'Made', 'Gone', 'Method', 'Hidden', 'Nested', 'Fixed', 'Kept', 'Deep', 'At', 'Inner'];
   assert.deepEqual(names.filter((n) => declares(planted, `Example.${n}`)), ['First', 'Pairs', 'Last', 'Held', 'Made']);
   assert.equal(declares(planted, 'Inner.Deep'), true);
   assert.equal(declares('// pinSet = 1', { text: 'pinSet = 1' }), false, 'a comment writes nothing');

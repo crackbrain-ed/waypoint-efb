@@ -308,6 +308,21 @@ test('a slider that comes back to the value on its way still ends there, and wai
   assert.equal((await slider).end, 'done');
 });
 
+test('a waiting slider takes the version of a setup write only, not that of another answer', async () => {
+  const { actions } = await open();
+  const first = actions.press('set.bg.show', { version: 'v1', strength: 40 }), last = actions.press('set.bg.show', { version: 'v1', strength: 60 });
+  const check = actions.press('update.press', { press: 'check' });
+  await tick();
+  await sent[1].answer({ version: '1.0.99' });
+  assert.equal((await check).end, 'done');
+  assert.equal(sent.length, 2, 'the slider still waits for its own write');
+  await sent[0].answer(refusal("wayPoint can't save your setup.", 'settings-unavailable'), 503);
+  assert.equal((await first).end, 'refused');
+  assert.deepEqual(sent[2].body, { version: 'v1', strength: 60 });
+  await sent[2].answer({ version: 'v2' });
+  assert.equal((await last).end, 'done');
+});
+
 test('a press without an answer does not hold its control after a lock, and its late answer changes nothing', async () => {
   lockSays = { here: 'pc', pinSet: true };
   const { session, comes, actions } = await open();

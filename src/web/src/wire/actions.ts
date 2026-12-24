@@ -34,7 +34,7 @@ export type Outcome<Answer> =
 /** A press on its way, for its control and the sentence to show it. */
 export interface Running { id: PressId; args: unknown; works: ActivityId }
 
-/** The version of the setup in an answer that holds it. */
+/** The version of the setup in the answer of a write to it. Other answers have a version too, of something else. */
 const versionIn = (answer: unknown) => (answer as { version?: unknown } | null | undefined)?.version;
 
 /** The page of a site outside, opened by the PC. The first of the routes that open a window. */
@@ -58,8 +58,8 @@ export function createActions(session: Session) {
     return rowOf(id).lastWaits ? same && !waiting.has(id) : same || busy(id);
   };
   /** The write has ended: the next value that waits goes out, with the version it left. */
-  const next = (answer: unknown) => {
-    const version = versionIn(answer);
+  const next = (ended: PressId, answer: unknown) => {
+    const version = rowOf(ended).with === 'setup' ? versionIn(answer) : undefined;
     if (typeof version === 'string') for (const w of waiting.values()) w.args = { ...(w.args as object), version };
     for (const [id, w] of [...waiting]) {
       if (busy(id)) continue;
@@ -146,7 +146,7 @@ export function createActions(session: Session) {
     } finally {
       if (!tooLate()) {
         running = running.filter((r) => r !== mine);
-        next(left);
+        next(id, left);
         tell();
       }
     }

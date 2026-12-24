@@ -192,7 +192,7 @@ const flat = (text: string): string => {
 };
 /**
  * Whether a C# file declares this type with this member: "Snapshot.Backup". Only the parameters of the record and its public properties
- * count: not a comment, a method, a type or a value that has the name. A value written without a member is given as the text that writes it.
+ * count: not a comment, a method, a type, a static or a value that has the name. A value written without a member is given as the text that writes it.
  */
 export function declares(source: string, member: string | { text: string }): boolean {
   if (typeof member !== 'string') return withoutComments(source).includes(member.text);
@@ -207,7 +207,7 @@ export function declares(source: string, member: string | { text: string }): boo
       i += parameters.length + 2;
     }
     const opens = code.slice(i).search(/[{;]/) + i;
-    return code[opens] === '{' && new RegExp(`\\bpublic [^;{}=()]*\\s${name}\\s*(?:\\{|=>)`).test(flat(between(code, opens)));
+    return code[opens] === '{' && new RegExp(`\\bpublic (?![^;{}=()]*\\b(?:static|record|class|struct|enum|interface|event)\\b)[^;{}=()]*\\s${name}\\s*(?:\\{|=>)`).test(flat(between(code, opens)));
   });
 }
 
