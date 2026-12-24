@@ -48,7 +48,23 @@ public sealed record RealWeatherRead(IReadOnlyList<Forecast>? Forecasts, IReadOn
             spell.GustKt is { } gust && In(gust, 0, MostGustKt) ? gust : null)
         {
             Settled = spell.Settled is { } settled && settled > spell.From && settled < spell.To ? settled : null,
+            Clouds = Clouds(spell.Clouds),
         };
+    }
+
+    /// <summary>Null as soon as one layer can't be read: the lowest could be that one. The rest of the part stands.</summary>
+    private static List<CloudLayer>? Clouds(ImmutableList<ForecastCloud>? told)
+    {
+        if (told is null || told.Count > MostClouds) return null;
+        List<CloudLayer> layers = [];
+        foreach (var layer in told)
+            switch (layer)
+            {
+                case { Cover: "CLR" or "SKC" or "NSC" or "CAVOK" }: layers.Add(new(CloudCover.None, null, null)); break;
+                case { Cover: "FEW" or "SCT" or "BKN" or "OVC" or "VV", BaseFt: { } feet } when In(feet, 0, HighestFt): layers.Add(new(layer.Cover, feet, null)); break;
+                default: return null;
+            }
+        return layers;
     }
 
     /// <param name="whole">None had to be left out.</param>

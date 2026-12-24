@@ -69,6 +69,12 @@ public sealed record SourcePlan(string Id, string? Tag, DateTimeOffset MadeAt, P
     public string? DepartureRunway { get; init; }
     public string? ArrivalRunway { get; init; }
     public double? InitialAltitudeFt { get; init; }
+    /// <summary>
+    /// How far the local time at each airport is ahead of UTC on the day of the flight, summer time counted, in minutes; behind is
+    /// below 0. A source that can't be sure of it leaves it out.
+    /// </summary>
+    public int? FromZone { get; init; }
+    public int? ToZone { get; init; }
     public PlanTimesRaw Times { get; init; } = PlanTimesRaw.None;
     public PlanFuel Fuel { get; init; } = PlanFuel.None;
     /// <summary>The plan is written in pounds. The figures here are in kilograms all the same.</summary>

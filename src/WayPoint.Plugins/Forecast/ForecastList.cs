@@ -32,6 +32,23 @@ internal static class ForecastList
         catch (Exception e) when (e is JsonException or InvalidOperationException) { return null; }
     }
 
+    /// <summary>Null as soon as one layer can't be read: the lowest could be that one.</summary>
+    private static ImmutableList<ForecastCloud>? Clouds(JsonElement part)
+    {
+        if (!part.TryGetProperty("clouds", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() > MostClouds) return null;
+        var layers = ImmutableList.CreateBuilder<ForecastCloud>();
+        foreach (var layer in list.EnumerateArray())
+        {
+            if (OutsideJson.Text(layer, "cover", 5) is not { } cover) return null;
+            var above = OutsideJson.Number(layer, "base", 0, HighestFt);
+            // The service's own word for a sky that can't be seen; how far one sees up stands beside the layers.
+            if (cover == "OVX") (cover, above) = ("VV", above ?? OutsideJson.Number(part, "vertVis", 0, HighestFt));
+            if (above is null && cover is not ("CLR" or "SKC" or "NSC" or "CAVOK")) return null;
+            layers.Add(new(cover, (int?)above));
+        }
+        return layers.ToImmutable();
+    }
+
     private static ForecastSpell? Part(JsonElement part, DateTimeOffset now)
     {
         if (part.ValueKind != JsonValueKind.Object || OutsideJson.Unix(part, "timeFrom", now, ForecastNear) is not { } from
@@ -44,6 +61,7 @@ internal static class ForecastList
         return new(kind, from, to, codes, OutsideJson.Number(part, "wgst", 0, MostGustKt) is { } gust ? (int)Math.Round(gust) : null)
         {
             Settled = change == "BECMG" && OutsideJson.Unix(part, "timeBec", now, ForecastNear) is { } bec && bec > from && bec < to ? bec : null,
+            Clouds = Clouds(part),
         };
     }
 }

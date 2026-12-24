@@ -115,8 +115,11 @@ public sealed partial class FlightSession
         catch (StoreException e) { state.NotKept = now; _log?.Invoke($"What the briefing said could not be kept: {e.Code}"); }
     }
 
-    private DateTimeOffset LandingAbout(PlanSummary plan, DateTimeOffset now) =>
-        PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn ?? now;
+    private DateTimeOffset LandingAbout(PlanSummary plan, DateTimeOffset now) => LandingTime(plan, now) ?? now;
+
+    /// <summary>The estimate, else the plan's time; null without both.</summary>
+    private DateTimeOffset? LandingTime(PlanSummary plan, DateTimeOffset now) =>
+        PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
 
     /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
@@ -138,7 +141,7 @@ public sealed partial class FlightSession
                 if (state.Arrival is { } held && (read is not null || state.Reading.Tries >= MostTries)
                     && (_sample?.HeightAboveGroundFt is { } height ? _detector.Stage == FlightStage.Approach && height < StillBelowFt
                         : _detector.Stage == FlightStage.Approach || LandingAbout(plan, now) - now < NearLanding)) return (held, null);
-                var runway = RunwayOf(view.Network?.Arrival, plan);
+                var runway = RunwayOf(view.Network?.Arrival, plan.DestinationRunway, landing: true);
                 // A report that fails leaves the last line standing, with its time in the foot.
                 if (view.Weather?.Arrival is { Report: not null, Given: true } weather) state.Wind = (weather, runway);
                 return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, LandingAbout(plan, now), state.Wind?.Weather, state.Wind?.Runway ?? runway, read), null);
@@ -151,10 +154,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The runway the ATIS names, the plan's where it names several; else the plan's.</summary>
-    private static BriefRunway? RunwayOf(AirportNetworkView? airport, PlanSummary plan)
+    private static BriefRunway? RunwayOf(AirportNetworkView? airport, string? ofPlan, bool landing)
     {
-        var planned = airport?.PlannedRunway ?? plan.DestinationRunway;
-        if (airport?.Atis is { State: "online", Landing: { Count: > 0 } told }) return new(planned is not null && told.Contains(planned) ? planned : told[0], true);
+        var planned = airport?.PlannedRunway ?? ofPlan;
+        if (airport?.Atis is { State: "online" } atis && (landing ? atis.Landing : atis.Departure) is { Count: > 0 } told) return new(planned is not null && told.Contains(planned) ? planned : told[0], true);
         return planned is null ? null : new(planned, false);
     }
 

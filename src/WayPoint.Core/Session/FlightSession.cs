@@ -1544,6 +1544,7 @@ public sealed partial class FlightSession
         };
         view = view with { Weather = WeatherOf(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
+        view = view with { Weather = Fuller(view, flight, now) };
         var (brief, warning) = BriefView(view, flight, Plan, now);
         return WithStarts(view with { Brief = brief, Warning = warning, Sector = SectorOf(flight, now) }, flight);
     }

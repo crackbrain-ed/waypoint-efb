@@ -25,6 +25,32 @@ public sealed record AirportWeatherView(
     /// <summary>It is a report that was given, not the sim's own values.</summary>
     [JsonIgnore]
     public bool Given => Source is not (null or "sim");
+
+    /// <summary>The wind's part across the runway, as the arrival's brief says it; left out where the brief would have none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? AcrossKt { get; init; }
+    /// <summary>The same of the gusts, where the report gives some.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? AcrossGustKt { get; init; }
+    /// <summary>left or right: where it comes from. Left out when nothing comes across.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AcrossSide { get; init; }
+
+    /// <summary>Only at the arrival, until the landing.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LandingForecast? AtLanding { get; init; }
+
+    public AirportWeatherView On(string? runway) => Given && Report is { } report && RunwayWind.Of(report, runway) is { } wind
+        ? this with { AcrossKt = wind.AcrossKt, AcrossGustKt = wind.AcrossGustKt, AcrossSide = wind.Side } : this;
+}
+
+/// <summary>What the forecast has for the landing. See <see cref="ForecastAt"/>.</summary>
+/// <param name="For">The landing time it was asked for.</param>
+public sealed record LandingForecast(DateTimeOffset For, string Storms, string? Rain, int? GustKt, string? CloudCover, int? CloudBaseFt)
+{
+    /// <summary>Null where the forecast does not reach.</summary>
+    public static LandingForecast? Of(Forecast forecast, DateTimeOffset landing) => ForecastDocument.At(forecast, landing) is { } told
+        ? new(landing, told.Storms, told.Rain, told.GustKt, told.CloudCover, told.CloudBaseFt) : null;
 }
 
 /// <param name="Arrival">Null while the destination is not known.</param>

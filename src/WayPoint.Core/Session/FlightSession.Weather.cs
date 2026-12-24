@@ -72,6 +72,24 @@ public sealed partial class FlightSession
         return new(stretch.Gate, stretch.Winds, stretch.More, warnings, here.Count > 0 && warnings.Count == 0 ? "over" : told.AllWarnings ? "whole" : "part", told.At);
     }
 
+    /// <summary>The weather with the wind on each airport's runway, and what the forecast has for the landing while that is to come.</summary>
+    private WeatherView? Fuller(FlightView view, StoredFlight flight, DateTimeOffset now)
+    {
+        if (view.Weather is not { } weather) return null;
+        var plan = Plan?.Picked;
+        return new(weather.Departure.On(RunwayOf(view.Network?.Departure, plan?.OriginRunway, landing: false)?.Runway),
+            weather.Arrival is not { } arrival ? null
+                : arrival.On(RunwayOf(view.Network?.Arrival, plan?.DestinationRunway, landing: true)?.Runway) with { AtLanding = AtLanding(flight, plan, now) });
+    }
+
+    private LandingForecast? AtLanding(StoredFlight flight, PlanSummary? plan, DateTimeOffset now)
+    {
+        if (plan is null || flight.Status != FlightStatus.Open || HasLanded(flight)) return null;
+        var state = BriefOf(flight);
+        return state.RequestId == plan.RequestId && state.Read?.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast
+            && LandingTime(plan, now) is { } landing ? LandingForecast.Of(forecast, landing) : null;
+    }
+
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)
     {
         if (!HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to)) return null;
