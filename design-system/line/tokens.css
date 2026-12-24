@@ -53,7 +53,7 @@
     --wl-size-fade: 64px; --wl-size-axis: 199px; --wl-size-plane: 128px; --wl-size-landing: 210px;
     /* sizes that follow the window or the letters */
     --wl-size-view: 100vh; --wl-size-view-wide: 100vw; --wl-size-sheet: 80vh;
-    --wl-size-digit: 1ch; --wl-size-digit-high: 1.2em; --wl-size-code: 5.2ch; --wl-size-pin: 8ch; --wl-size-percent: 5ch; --wl-size-gate: 9ch;
+    --wl-size-digit: 1ch; --wl-size-code: 5.2ch; --wl-size-pin: 8ch; --wl-size-percent: 5ch; --wl-size-gate: 9ch;
 
     /* radius: round is for marks only */
     --wl-radius-s: 4px; --wl-radius-m: 8px; --wl-radius-round: 50%;

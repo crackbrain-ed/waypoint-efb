@@ -3,9 +3,13 @@
    States: rolling, still.
    Where: Fly. */
 @layer wl-components {
-  .wl-digits { display: inline-flex; }
-  .wl-digits__cell { position: relative; display: inline-block; width: var(--wl-size-digit); height: var(--wl-size-digit-high); line-height: var(--wl-size-digit-high); clip-path: inset(0); }
+  .wl-digits { position: relative; display: inline-flex; align-items: baseline; }
+  /* A figure is as high as its line, so a reel always stops on a whole pixel. */
+  .wl-digits__cell { position: relative; display: inline-block; width: var(--wl-size-digit); overflow: hidden; }
   .wl-digits__cell::before { content: "0"; visibility: hidden; }
   .wl-digits__reel { position: absolute; inset: 0 0 auto; text-align: center; transition: transform var(--wl-motion-long) var(--wl-motion-ease); }
-  .wl-digits__figure { display: block; height: var(--wl-size-digit-high); }
+  .wl-digits__figure { display: block; }
+  /* In a narrow window three values with their units stand side by side; the word before a number gives way first. */
+  @media (max-width: 1160px) { .wl-digits__word { font: var(--wl-type-label); } }
+  @media (max-width: 700px) { .wl-digits__word { font: var(--wl-type-small); } }
 }
