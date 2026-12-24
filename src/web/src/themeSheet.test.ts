@@ -33,7 +33,7 @@ test('a sheet is no second copy of the parts: it shows them by their own classes
     assert.deepEqual(strays(used), [], theme);
   }
   assert.deepEqual(strays(['wl-value', 'wl-tag', 'card']), ['wl-value', 'card']);
-  const { rules } = parse(read('theme-sheet.css')) as { rules: { sel: string; decls: [string, string][] }[] };
+  const { rules } = parse(readFileSync(new URL('../scripts/themeSheet.css', import.meta.url), 'utf8')) as { rules: { sel: string; decls: [string, string][] }[] };
   assert.ok(rules.length > 40);
   for (const { sel, decls } of rules) {
     for (const [, name] of sel.matchAll(/\.([\w-]+)/g)) assert.match(name, /^wl-theme-sheet(__|--|$)/);
@@ -44,10 +44,10 @@ test('a sheet is no second copy of the parts: it shows them by their own classes
   }
 });
 
-test('a sheet has no script and brings in only its two styles', () => {
+test('a sheet has no script and loads only the entry of Line', () => {
   for (const { document } of pages) {
-    assert.equal(document.querySelectorAll('script, img, iframe, object, style').length, 0);
-    assert.deepEqual([...document.querySelectorAll('[src], [href]')].map((e) => e.getAttribute('href')), ['line.css', 'theme-sheet.css']);
+    assert.equal(document.querySelectorAll('script, img, iframe, object').length, 0);
+    assert.deepEqual([...document.querySelectorAll('[src], [href]')].map((e) => e.getAttribute('href')), ['line.css']);
     assert.ok([...document.querySelectorAll('*')].every((e) => [...e.attributes].every((a) => !a.name.startsWith('on'))));
   }
 });

@@ -167,14 +167,16 @@ const weather = (theme) => [[-30, 'At night'], [0, 'The sun on the horizon'], [4
 
 const part = (title, says, inside, kind) => `<section class="wl-theme-sheet__part"><h2 class="wl-theme-sheet__title">${title}</h2><p class="wl-theme-sheet__muted">${says}</p>\n<div class="wl-theme-sheet__${kind}">\n${inside}\n</div></section>`;
 
-/** The whole page of a theme. It has no script and asks for nothing but its own two styles. */
+/** The whole page of a theme. It has no script and loads line.css and nothing else; its layout stands in it. */
 export function sheet(theme) {
   const name = theme === 'light' ? 'Light' : 'Dark';
   return `<!DOCTYPE html>
 <!-- Written by src/web/scripts/themeSheet.mjs from tokens.css and sky.json. Not part of the program. -->
 <html lang="en" data-wl-theme="${theme}" data-wl-motion="still">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name}: the theme sheet</title>
-<link rel="stylesheet" href="line.css"><link rel="stylesheet" href="theme-sheet.css"></head>
+<link rel="stylesheet" href="line.css">
+<style>
+${readFileSync(new URL('themeSheet.css', import.meta.url), 'utf8').replaceAll('\r\n', '\n')}</style></head>
 <body class="wl-root"><main class="wl-theme-sheet">
 <h1 class="wl-theme-sheet__head">${name}</h1>
 ${part('The sky by the sun\'s height', 'From 30° under the horizon to 60° above it. The six figures are the stops; between them the colour is mixed evenly.', strip(theme), 'sky')}

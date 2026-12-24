@@ -1,4 +1,4 @@
-/* The layout of the theme sheets, and nothing else: the looks come from the tokens and from the parts themselves. No page of the program loads it. */
+/* The layout of the theme sheets, and nothing else: the looks come from the tokens and from the parts themselves. themeSheet.mjs writes it into both sheets. */
 @layer wl-pages {
   .wl-theme-sheet { display: grid; gap: var(--wl-space-16); padding-top: var(--wl-space-12); }
   .wl-theme-sheet__head { padding: 0 var(--wl-space-page); font: var(--wl-type-call); }
