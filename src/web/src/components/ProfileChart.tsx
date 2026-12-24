@@ -1,7 +1,7 @@
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { stageSlug } from '../flightScreen.ts';
-import { fieldAltitude, GROUND, levelLines, paths, probeAt, scale, timeAt, xOf, yOf, type Scale } from '../profile.ts';
-import { eventTime, planDrawing } from '../planProfile.ts';
+import { fieldAltitude, GROUND, paths, probeAt, scale, timeAt, xOf, yOf, type Scale } from '../ui/lib/profile.ts';
+import { eventTime, levelLines, planDrawing } from '../planProfile.ts';
 import type { Figures, PlanFix, PlanTimes, Profile, ProfilePoint, Start } from '../state.ts';
 import { PlanMarks, PlanSummaryText } from './PlanMarks.tsx';
 import { altitudeText, formatTime } from '../viewModel.ts';

@@ -2,12 +2,17 @@
 // from the plan's fixes, the stage names under their parts and the events, planned, actual and estimated. Heights
 // are for drawing only; the words come from recorded times and the plan's.
 import { delayText } from './plan.ts';
-import { xOf, yOf, type Scale } from './profile.ts';
+import { placeLabels, type Label, type LabelPlace } from './ui/lib/labels.ts';
+import { levels, xOf, yOf, type Scale } from './ui/lib/profile.ts';
 import type { PlanFix, PlanTimes, StageId } from './state.ts';
-import { formatTime } from './viewModel.ts';
+import { formatNumber, formatTime } from './viewModel.ts';
 
 const MINUTE = 60000;
 const APPROACH = 10 * MINUTE;
+/** The level lines with their names: a flight level from FL100 up. */
+export const levelLines = (field: number | null): { name: string; y: number }[] =>
+  levels(field).map(({ feet, y }) => ({ name: feet < 10000 ? `${formatNumber(feet)} ft` : `FL${feet / 100}`, y }));
+
 /** The share of the strip, in percent, that two labels pointing at each other need: a tablet's width. */
 const ROOM_FOR_TWO = 28;
 
@@ -16,47 +21,14 @@ export function levelAnchors(toc: number, tod: number): { toc: 'start' | 'end'; 
   return tod - toc < ROOM_FOR_TWO ? { toc: 'end', tod: 'start' } : { toc: 'start', tod: 'end' };
 }
 
-export interface LabelMark {
-  key: 'to' | 'toc' | 'tod' | 'ld';
-  /** Where its point is, in percent of the chart. */
-  x: number;
-  anchor: 'start' | 'end';
-  text: string;
-  words: string;
-}
-export interface LabelPlace { row: 1 | 2; anchor: 'start' | 'end' }
+export type LabelMark = Label<'to' | 'toc' | 'tod' | 'ld'>;
 
 const CHARACTER = 6.5;
 const PLACING: LabelMark['key'][] = ['to', 'ld', 'toc', 'tod'];
 
-/**
- * A place for each mark's label in a chart of `width` pixels: the first row or the second, so that no two labels
- * touch. A second row's label must not be crossed by the leader of a mark whose label is on the first.
- */
+/** A place for each mark's label in a chart of `width` pixels: the take-off and the landing choose first. */
 export function labelPlaces(marks: LabelMark[], width: number): Partial<Record<LabelMark['key'], LabelPlace>> {
-  const places: Partial<Record<LabelMark['key'], LabelPlace>> = {};
-  const taken: { row: number; from: number; to: number }[] = [];
-  for (const mark of [...marks].sort((a, b) => PLACING.indexOf(a.key) - PLACING.indexOf(b.key))) {
-    const other = mark.anchor === 'end' ? 'start' : 'end';
-    const tries: LabelPlace[] = [{ row: 1, anchor: mark.anchor }, { row: 1, anchor: other }, { row: 2, anchor: mark.anchor }, { row: 2, anchor: other }];
-    const span = ({ anchor }: LabelPlace) => {
-      const w = Math.max(mark.text.length, mark.words.length) * CHARACTER;
-      const at = ((mark.x + (anchor === 'end' ? -0.5 : 0.5)) / 100) * width;
-      return anchor === 'end' ? { from: at - w, to: at } : { from: at, to: at + w };
-    };
-    const free = (place: LabelPlace) => {
-      const { from, to } = span(place);
-      if (from < 0 || to > width || taken.some((t) => t.row === place.row && from <= t.to && t.from <= to)) return false;
-      return place.row === 1 || marks.every((m) => {
-        const x = (m.x / 100) * width;
-        return m.key === mark.key || places[m.key]?.row === 2 || x < from || x > to;
-      });
-    };
-    const place = tries.find(free) ?? tries[tries.length - 1];
-    places[mark.key] = place;
-    taken.push({ row: place.row, ...span(place) });
-  }
-  return places;
+  return placeLabels([...marks].sort((a, b) => PLACING.indexOf(a.key) - PLACING.indexOf(b.key)), width, CHARACTER);
 }
 
 export interface Actuals { off: string | null; to: string | null; toc: string | null; tod: string | null; ld: string | null; on: string | null }

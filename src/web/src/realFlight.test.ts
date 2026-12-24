@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { path, totalOf, xOf } from './distanceProfile.ts';
 import { compareButton, summaryFacts } from './realFlight.ts';
 import type { Debrief, DistancePoint, RealDebrief } from './state.ts';
 import { act, close, render } from './testing/dom.ts';
@@ -33,17 +32,6 @@ test('a summary fact that was not given is said to be missing, and none is shown
   const facts = Object.fromEntries(summaryFacts(real().summary).map((f) => [f.name, f.value]));
   assert.equal(summaryFacts({ ...real().summary!, distanceNm: null })[3].value, null);
   assert.deepEqual(facts, { 'Took off': '10:12Z', Landed: '10:50Z', Runways: "16, landing runway not in the real flight's data", Distance: '65 nm', 'In the air': '38 min' });
-});
-
-test('the distance axis ends where the longest line ends, and an altitude that is not known splits the path', () => {
-  assert.equal(xOf(0, 100), 3);
-  assert.equal(xOf(100, 100), 97);
-  assert.equal(totalOf(line([0, 0], [80, 100]), line([0, 0], [120, 100])), 120);
-  const whole = path(line([0, 0], [50, 10000], [100, 0]), 100);
-  assert.equal(whole.match(/M/g)!.length, 1);
-  const broken = path(line([0, 0], [50, null], [100, 0]), 100);
-  assert.equal(broken.match(/M/g)!.length, 2);
-  assert.ok(!broken.includes('L'));
 });
 
 async function opened(debrief: Debrief, compare?: () => Promise<unknown>) {
