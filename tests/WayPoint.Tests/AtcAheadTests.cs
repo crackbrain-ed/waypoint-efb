@@ -174,6 +174,16 @@ public sealed class AtcAheadTests
         Assert.Equal("noneSeen 0-60 here, XEEE_CTR 60-180", Told(new AtcAhead([station], across, 0, 179, 360, false, [west, east])));
     }
 
+    /// <summary>The page draws it as text; the core changes nothing of it and reads nothing into it.</summary>
+    [Fact]
+    public void A_callsign_holding_markup_goes_through_as_it_is()
+    {
+        const string name = "<img src=x onerror=alert(1)>_CTR";
+        var span = new AtcAhead([SectorsTests.On("XEXX_CTR") with { Callsign = name, Name = "<b>Example</b>" }], Plan, 0.5, 0.5, 360, false).View.Spans[0];
+        var said = System.Text.Json.JsonSerializer.SerializeToNode(span, Snapshot.Json)!;
+        Assert.Equal((name, "<b>Example</b>"), ((string?)said["callsign"], (string?)said["name"]));
+    }
+
     /// <summary>The work is counted, not timed: a busy PC changes nothing of it.</summary>
     [Fact]
     public void Four_hundred_controllers_on_a_long_route_ask_few_outlines()
