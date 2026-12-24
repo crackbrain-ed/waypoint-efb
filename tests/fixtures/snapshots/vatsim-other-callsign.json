@@ -709,7 +709,18 @@
       "hereKnown": true,
       "here": [],
       "next": [],
-      "nearUnplaced": []
+      "nearUnplaced": [],
+      "spans": [
+        {
+          "kind": "unknown",
+          "fromNm": 0,
+          "toNm": 198.45012117442653,
+          "here": true,
+          "callsign": null,
+          "name": null,
+          "frequency": null
+        }
+      ]
     }
   },
   "values": {

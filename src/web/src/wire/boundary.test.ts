@@ -22,7 +22,7 @@ function wrong(files: Files): string[] {
     const say = (rule: number, what: string) => `${path}: rule ${rule}, ${what}`;
     const react = (to: string) => /^react(-dom)?(\/|$)/.test(to);
     return [
-      ...(folder === 'ui' ? brought.filter(({ to }) => !to.startsWith('ui/') && !react(to)).map(({ to }) => say(1, to)) : []),
+      ...(folder === 'ui' ? brought.filter(({ to }) => !/^(ui|design-system\/line)\//.test(to) && !react(to)).map(({ to }) => say(1, to)) : []),
       ...(folder === 'stage' ? [
         ...brought.filter(({ to, type }) => react(to) || /^(answer|session|airports)\.ts$|^(ui|pages|components)\//.test(to) || (to.startsWith('wire/') && !/^wire\/(select|format|names|rows|zone)[\w.]*\.ts$/.test(to))
           || (to === 'state.ts' && !type) || /\.tsx$|^use[A-Z]/.test(to)).map(({ to }) => say(2, to)),
@@ -51,7 +51,7 @@ test('the layers hold', () => {
 test('each rule finds what breaks it', () => {
   const broken = (path: string, text: string) => wrong([[path, text]]).length;
   const breaks: [string, string][] = [
-    ['ui/Button.tsx', "import type { Snapshot } from '../state.ts';"], ['ui/Button.tsx', "import { say } from '../wire/names.ts';"], ['ui/a/Button.tsx', "import { x } from '../../tips.ts';"], ['ui/Button.tsx', "import { x } from 'jsdom';"],
+    ['ui/Button.tsx', "import type { Snapshot } from '../state.ts';"], ['ui/Button.tsx', "import { say } from '../wire/names.ts';"], ['ui/a/Button.tsx', "import { x } from '../../tips.ts';"], ['ui/Button.tsx', "import { x } from 'jsdom';"], ['ui/a/Button.tsx', "import '../../../../../design-system/tokens.css';"],
     ['stage/cruise.ts', "import { useState } from 'react';"], ['stage/cruise.ts', "import { getLock } from '../answer.ts';"], ['stage/cruise.ts', "import { createActions } from '../wire/actions.ts';"],
     ['stage/cruise.ts', 'export const x = () => document.title;'], ['stage/cruise.ts', 'export const x = () => window.innerWidth;'], ['stage/cruise.ts', 'export const x = () => Date.now();'], ['stage/cruise.ts', 'export const x = (s: S) => s.flight;'],
     ['pages/Fly.tsx', "import { live } from '../wire/select.ts';"], ['pages/Fly.tsx', "import type { Snapshot } from '../state.ts';"], ['pages/Fly.tsx', 'export const x = ({ snapshot }: P) => snapshot?.flight;'],
@@ -61,7 +61,7 @@ test('each rule finds what breaks it', () => {
   for (const [path, text] of breaks) assert.ok(broken(path, text) > 0, `${path}: ${text}`);
   assert.ok(broken('pages/Fly.tsx', "import { postStart } from '../answer.ts';") > 0);
   const fine: [string, string][] = [
-    ['ui/Button.tsx', "import { useId } from 'react';\nimport { Icon } from './Icon.tsx';"], ['stage/cruise.ts', "import type { Snapshot } from '../state.ts';\nimport { live } from '../wire/select.ts';\nimport { formatTime } from '../wire/format.ts';\n// document.title, as told"],
+    ['ui/Button.tsx', "import { useId } from 'react';\nimport { Icon } from './Icon.tsx';"], ['ui/shell/Sky.tsx', "import sky from '../../../../../design-system/line/sky.json';"], ['stage/cruise.ts', "import type { Snapshot } from '../state.ts';\nimport { live } from '../wire/select.ts';\nimport { formatTime } from '../wire/format.ts';\n// document.title, as told"],
     ['pages/Fly.tsx', "import type { Actions } from '../wire/actions.ts';\nimport { Button } from '../ui/Button.tsx';"], ['wire/place.ts', "import type { LockState } from '../answer.ts';"],
   ];
   for (const [path, text] of fine) assert.deepEqual(wrong([[path, text]]), [], path);

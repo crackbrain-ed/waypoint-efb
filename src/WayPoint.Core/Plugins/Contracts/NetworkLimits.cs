@@ -13,7 +13,7 @@ public static class NetworkLimits
     public const int LongestEventName = 120, LongestEventText = 400, LongestLink = 2_000;
     /// <summary>Far above any real event. One with more is left out: cut, it would say too little.</summary>
     public const int MostPlacesOfAnEvent = 5_000;
-    public const int MostOutlines = 200, FewestCorners = 3, MostCorners = 100_000;
+    public const int MostOutlines = 200, MostAreas = 5_000, FewestCorners = 3, MostCorners = 100_000;
     public const double MostHours = 1_000_000;
 
     /// <summary>False for what is no number too.</summary>

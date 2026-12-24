@@ -87,8 +87,8 @@ export function encode(picture) {
   return Buffer.concat([SIGNATURE, chunk('IHDR', head), ...table, chunk('IDAT', deflateSync(lines, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
-/** A colour may be this far off, of 255: what another version of Edge draws at the edge of a letter. */
-export const STEP = 24;
+/** A colour may be this far off, of 255: the rounding of a kept picture, and no more. */
+export const STEP = 4;
 /** So many pixels may be further off than that. A sign of 18 px that is gone is more. */
 export const PIXELS = 12;
 
@@ -107,6 +107,12 @@ export function difference(kept, now) {
   return { pixels, picture: { width: now.width, height: now.height, data } };
 }
 export const differs = (kept, now) => (difference(kept, now)?.pixels ?? 0) > PIXELS;
+
+/** What --update writes for this picture, or null where the kept file is that already. A change too small for the run is renewed too. */
+export function renewed(keptFile, now) {
+  const file = encode(now);
+  return keptFile?.equals(file) ? null : file;
+}
 
 /** The path of a file in a folder; an error for a name that leads out of it. */
 export function inside(folder, ...names) {

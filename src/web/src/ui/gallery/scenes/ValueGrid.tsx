@@ -16,7 +16,7 @@ const station = <Value wire="x.here" call label="Example Control, likely" icon="
 const turbulence = <Sentence tone="caution" icon="turbulence">Severe turbulence near XAAAC in about 5 min.</Sentence>;
 const away = <Button kind="quiet" icon="coffee" {...press}>Step away</Button>, dispatch = <Button icon="play" {...press}>Dispatch</Button>;
 const before = [
-  <Value key="off" wire="x.off" label="Off blocks" figure="10:03" unit="Z" />, <Value key="type" wire="x.type" label="Aircraft" figure="XTWN" />, <Value key="net" wire="x.net" label="Network" figure="VATSIM" />,
+  <Value key="off" wire="x.off" label="Off blocks" figure="10:03" unit="Z" />, <Value key="type" wire="x.type" label="Aircraft" figure="XTWN" />, <Value key="net" wire="x.net" label="Network" figure="Online" />,
 ];
 
 /** Each as the top of its stage. */

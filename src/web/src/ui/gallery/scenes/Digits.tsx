@@ -6,9 +6,9 @@ const Big = ({ text, still }: { text: string; still?: boolean }) => <span classN
 export default function Scene() {
   return (
     <div className="g-states">
-      <State name="a number, a level, a time"><div className="g-row"><Big text="0123456789" /><Big text="5,900" /><Big text="FL250" /><Big text="10:39" /></div></State>
+      <State name="a number, a level, a time"><div className="g-row"><Big text="01,234" /><Big text="56,789" /><Big text="FL250" /><Big text="10:39" /></div></State>
       <State name="with a word before it"><Big text="about 10:39" /></State>
-      <State name="an old reading: no reel"><div className="g-row"><Big text="0123456789" still /><Big text="5,900" still /></div></State>
+      <State name="an old reading: no reel"><div className="g-row"><Big text="01,234" still /><Big text="56,789" still /></div></State>
       <State name="in a line of text"><p>Block fuel <Digits text="5,900" /> kg</p></State>
     </div>
   );

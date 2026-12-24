@@ -334,6 +334,7 @@
       ]
     },
     "flownLevelFt": 25000,
+    "aways": [],
     "method": "draft 1",
     "metrics": {
       "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},
