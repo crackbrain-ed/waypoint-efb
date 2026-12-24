@@ -221,6 +221,7 @@ public sealed class PilotNameTests : IDisposable
     [InlineData("Cap\u2029tain")]
     [InlineData("Cap\u202Etain")]
     [InlineData("Cap\uFEFFtain")]
+    [InlineData("\u200C\u200D")]
     [InlineData("CaptainCaptainCaptain")]
     public async Task What_can_not_be_a_name_is_refused_with_words_and_nothing_is_changed(string typed)
     {

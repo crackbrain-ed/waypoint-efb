@@ -18,10 +18,13 @@ public static class PilotName
     public static string? Parse(string typed)
     {
         var name = typed.Trim();
-        var signs = 0;
+        int signs = 0, seen = 0;
         foreach (var sign in name.EnumerateRunes())
+        {
             if (++signs > Longest || !Fits(sign)) return null;
-        return name;
+            if (sign.Value is not (NonJoiner or Joiner)) seen++;
+        }
+        return signs > 0 && seen == 0 ? null : name;
     }
 
     /// <summary>What a settings file says, held to the same rule: a file changed by hand names nobody rather than anything else.</summary>
