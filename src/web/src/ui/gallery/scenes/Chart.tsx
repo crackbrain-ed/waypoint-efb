@@ -20,7 +20,7 @@ function draw({ days, before = [], words }: Data, box: Box) {
       <Line points={before.map(at)} quiet />
       <Line points={spots} />
       {days.map((d, i) => (
-        <Dot x={xAt(i, n, box)} y={spots[i]?.y ?? box.bottom + 8} sign={d.rate === null ? 'none' : d.rate >= GOOD.from && d.rate <= GOOD.to ? 'in' : 'out'} newest={i === n - 1} key={d.id} />
+        <Dot x={xAt(i, n, box)} y={spots[i]?.y ?? box.bottom + 8} kind={d.rate === null ? 'none' : d.rate >= GOOD.from && d.rate <= GOOD.to ? 'in' : 'out'} newest={i === n - 1} key={d.id} />
       ))}
       {/* The newest asks first, so on a phone the older days give way. */}
       <FootWords box={box} words={days.map((d, i) => ({ x: xAt(i, n, box), text: d.name, strong: i === n - 1 })).reverse()} />
@@ -30,7 +30,7 @@ function draw({ days, before = [], words }: Data, box: Box) {
 const RATES = [180, 210, 160, 270, 140, 120, 240, 110, 190, null, 200, 220, 320, 150, 140, 170];
 const days = (rates: readonly (number | null)[], name = (i: number) => `${i + 1} Nov`): Day[] => rates.map((rate, i) => ({ id: `d${i}`, name: name(i), rate }));
 const SIDE = [0, 200, 400].map((at) => ({ at, text: `${at}` }));
-const SIGNS: { sign: Sign; text: string }[] = [{ sign: 'in', text: 'in your band' }, { sign: 'out', text: 'not in it' }, { sign: 'none', text: 'not recorded' }, { sign: 'newest', text: 'the newest' }, { sign: 'line', text: 'the rate' }, { sign: 'band', text: 'your band' }];
+const SIGNS: { kind: Sign; text: string }[] = [{ kind: 'in', text: 'in your band' }, { kind: 'out', text: 'not in it' }, { kind: 'none', text: 'not recorded' }, { kind: 'newest', text: 'the newest' }, { kind: 'line', text: 'the rate' }, { kind: 'band', text: 'your band' }];
 const frame = { label: 'The rate at touchdown of your last landings', draw, table, edges, short: lately };
 const of = (rates: readonly (number | null)[]): Data => ({ days: days(rates), words: SIDE, none: 'Not recorded' });
 
@@ -47,7 +47,7 @@ export default function Scene({ view = 'full' }: { view?: string }) {
       {view === 'long' && (
         <State name="long words: what has no room is left out, and stands in the table">
           <div style={{ width: '100%' }}><Chart {...frame} data={{ ...of(RATES), days: days(RATES, (i) => `Example Twinjet Long Range ${i + 1}`), words: [{ at: 40, text: 'very gentle' }, { at: 175, text: 'as you like it' }, { at: 340, text: 'more than that' }] }} /></div>
-          <ChartKey signs={[{ sign: 'in', text: 'in the band that you have set for yourself' }, { sign: 'out', text: 'on the other side of what you have set for yourself' }]} />
+          <ChartKey signs={[{ kind: 'in', text: 'in the band that you have set for yourself' }, { kind: 'out', text: 'on the other side of what you have set for yourself' }]} />
         </State>
       )}
     </div>

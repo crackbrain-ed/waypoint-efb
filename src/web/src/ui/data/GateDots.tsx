@@ -38,7 +38,7 @@ export function GateMarks({ box, y, name, values, newest }: { box: Box; y: numbe
   return (
     <>
       <text className="wl-gate-dots__name" x={box.left - 8} y={y + 5} textAnchor="end">{name}</text>
-      {values.map((v, i) => <Dot x={xAt(i, values.length, box)} y={y} sign={SIGN[v]} newest={newest && i === values.length - 1} key={i} />)}
+      {values.map((v, i) => <Dot x={xAt(i, values.length, box)} y={y} kind={SIGN[v]} newest={newest && i === values.length - 1} key={i} />)}
     </>
   );
 }
@@ -52,5 +52,5 @@ const draw = ({ rows, newest }: Data, box: Box) => rows.map((r, i) => <GateMarks
 export function GateDots({ label, empty, flights, rows, newest, head, words }: GateDotsProps) {
   const used = (['yes', 'not', 'none'] as const).filter((gate) => rows.some((r) => r.values.includes(gate)));
   return <Chart label={label} data={{ flights, rows, newest, head, words }} draw={draw} table={table} short={lately} edges={edges} height={() => rows.length * GATE_ROW} empty={flights.length ? undefined : empty}
-    signs={used.map((gate) => ({ sign: SIGN[gate], text: words[gate] }))} />;
+    signs={used.map((gate) => ({ kind: SIGN[gate], text: words[gate] }))} />;
 }

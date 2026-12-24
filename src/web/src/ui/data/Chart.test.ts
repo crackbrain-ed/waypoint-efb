@@ -47,7 +47,7 @@ test('risk 1: the chosen point moves by keys and is said', () => {
 });
 
 test('risk 4: a name with markup in it shows as typed, in the drawing and in the table', () => {
-  const bad = '<script>x()</script><img src=x onerror=y()>', data = { days: [{ id: 'a', name: bad, rate: 1 }] }, { place, find } = draw(h(Chart, frame({ data, label: bad, signs: [{ sign: 'in', text: bad }] })));
+  const bad = '<script>x()</script><img src=x onerror=y()>', data = { days: [{ id: 'a', name: bad, rate: 1 }] }, { place, find } = draw(h(Chart, frame({ data, label: bad, signs: [{ kind: 'in', text: bad }] })));
   assert.equal(place.querySelector('script, img'), null);
   assert.deepEqual([find('svg.wl-chart text'), find('tbody th'), find('.wl-chart__sign'), find('caption')].map((e) => e.textContent), [bad, bad, bad, bad]);
 });

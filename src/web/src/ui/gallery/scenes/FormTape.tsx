@@ -21,7 +21,7 @@ export default function Scene({ view = 'full' }: { view?: string }) {
     <div style={{ maxWidth: 560, padding: 24 }}>
       <State name={view === 'full' ? 'the first ten, the last ten and the aim' : 'no first ten; away from the aim; not recorded; long words at the ends of the tape'}>
         <div style={{ display: 'grid', gap: 14, width: '100%' }}>
-          <ChartKey signs={[{ sign: 'before', text: 'first 10 flights' }, { sign: 'newest', text: 'last 10' }, { sign: 'band', text: 'your aim' }]} />
+          <ChartKey signs={[{ kind: 'before', text: 'first 10 flights' }, { kind: 'newest', text: 'last 10' }, { kind: 'band', text: 'your aim' }]} />
           {(view === 'full' ? FULL : OTHERS).map((t) => <FormTape {...t} key={t.name} />)}
         </div>
       </State>

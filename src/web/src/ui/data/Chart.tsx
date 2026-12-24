@@ -34,7 +34,7 @@ export interface ChartProps<D> {
   height?: (width: number) => number;
   /** Stands in place of the drawing where there is nothing to draw. */
   empty?: string;
-  signs?: readonly { sign: Sign; text: string }[];
+  signs?: readonly { kind: Sign; text: string }[];
   pick?: Picking<D>;
 }
 
@@ -90,15 +90,16 @@ export function Chart<D>({ label, data: given, draw, table, short, edges, height
   );
 }
 
+const NEWEST = { kind: 'in', newest: true } as const;
 /** What each sign of a chart means. A chart shows it by `signs`; alone it stands over several tapes. */
-export function ChartKey({ signs }: { signs: readonly { sign: Sign; text: string }[] }) {
+export function ChartKey({ signs }: { signs: readonly { kind: Sign; text: string }[] }) {
   return (
     <ul className="wl-chart__key">
-      {signs.map(({ sign, text }) => (
+      {signs.map(({ kind, text }) => (
         <li className="wl-chart__sign" key={text}>
           <svg className="wl-chart__swatch" viewBox="0 0 24 16" aria-hidden="true">
-            {sign === 'line' ? <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} /> : sign === 'band' ? <rect className="wl-chart__band" x="1" y="2" width="22" height="12" />
-              : <Dot x={12} y={8} sign={sign === 'newest' ? 'in' : sign} newest={sign === 'newest'} />}
+            {kind === 'line' ? <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} /> : kind === 'band' ? <rect className="wl-chart__band" x="1" y="2" width="22" height="12" />
+              : <Dot x={12} y={8} {...(kind === 'newest' ? NEWEST : { kind })} />}
           </svg>{text}
         </li>
       ))}
@@ -147,6 +148,6 @@ export function Line({ points, straight, quiet }: { points: readonly (Point | nu
 }
 
 /** One flight: filled in the band, hollow outside of it, small and muted where it was not recorded: that one stands under the plot, never where a value of 0 would. The newest one is white. */
-export function Dot({ x, y, sign, newest, chosen, size = 4 }: Point & { sign: PointSign; newest?: boolean; chosen?: boolean; size?: number }) {
-  return <circle className="wl-chart__dot" data-sign={sign} data-newest={newest || chosen || undefined} data-chosen={chosen || undefined} cx={x} cy={y} r={sign === 'none' ? 2 : chosen ? size * 2 : size} />;
+export function Dot({ x, y, kind, newest, chosen, size = 4 }: Point & { kind: PointSign; newest?: boolean; chosen?: boolean; size?: number }) {
+  return <circle className="wl-chart__dot" data-sign={kind} data-newest={newest || chosen || undefined} data-chosen={chosen || undefined} cx={x} cy={y} r={kind === 'none' ? 2 : chosen ? size * 2 : size} />;
 }
