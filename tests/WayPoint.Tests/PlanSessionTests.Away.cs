@@ -153,7 +153,7 @@ public sealed partial class PlanSessionTests
 
     /// <summary>An approach without an outline counts by how far its airport is, not by the country in its code.</summary>
     [Theory]
-    [InlineData(-34, -28, "askLeave")]
+    [InlineData(-34, -25, "askLeave")]
     [InlineData(-35, -40, "leaving")]
     public void An_approach_without_an_outline_is_asked_about_only_near_its_airport(double lat, double lon, string step)
     {

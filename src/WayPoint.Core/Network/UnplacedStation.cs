@@ -7,10 +7,10 @@ namespace WayPoint.Core.Network;
 internal sealed record UnplacedStation(Station Station, (double Lat, double Lon)? Airport)
 {
     /// <summary>
-    /// Round its airport, generous on purpose. Of the approaches with an outline half reach no farther than 53 nm from their airport
-    /// and 99 in 100 no farther than 211 nm; the farthest reaches 379 nm.
+    /// Round its airport. Of the approaches with an outline half reach no farther than 53 nm from their airport and 99 in 100 no
+    /// farther than 211 nm. One in a hundred reaches farther: one of that kind without an outline can be missed beyond this.
     /// </summary>
-    public const double AirportNm = 400;
+    public const double AirportNm = 220;
 
     /// <summary>Those of them that cover an area at all: a tower has its airport.</summary>
     /// <param name="airportAt">Where an airport lies, by its ICAO code.</param>
