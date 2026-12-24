@@ -15,7 +15,7 @@ export const pages = {
     shape: ['Settings.Settings'], missing: { says: 'a masked value stays masked' }, pace: 'press', until: 'F3',
   },
   'set.theme': { shows: 'Theme', reads: [], page: 'the kept choice', shape: ['wire/keep.ts'], missing: { says: 'As Windows; Dark where the browser cannot say' }, pace: 'press', until: 'F6' },
-  'set.name': { shows: 'What wayPoint calls the pilot', reads: [], shape: ['text'], missing: { says: 'nothing; the row is not shown on a device' }, pace: 'press', newInCore: [{ source: 'SetupView.callMe', task: 'C6' }], until: 'F6' },
+  'set.name': { shows: 'What wayPoint calls the pilot', reads: ['setup.callMe'], shape: ['text'], missing: { says: 'nothing; the row is not shown on a device' }, pace: 'press', until: 'F6' },
   'set.bg.picture': { shows: 'Behind the page: the sky, the pictures, own pictures', reads: ['setup.picture', 'setup.ownPictures'], shape: ['stage/behind.ts'], missing: { says: 'the sky is chosen' }, pace: 'press', until: 'F6' },
   'set.bg.show': { shows: 'How much of the picture shows through', reads: ['setup.strength'], shape: ['stage/behind.ts'], missing: NO_PICTURE, pace: 'press', until: 'F6' },
   'set.bg.limit': { shows: "The slider's highest value", reads: ['setup.picture'], page: "the picture's thumbnail, measured", shape: ['stage/behind.ts', 'wire/pictureLight.ts'], missing: { says: 'the lowest limit until it is measured' }, pace: 'once', until: 'F6' },

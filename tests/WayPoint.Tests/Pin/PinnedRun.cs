@@ -70,6 +70,8 @@ internal sealed class PinnedRun : IAsyncDisposable
     /// <summary>The flight started last.</summary>
     public string? FlightId { get; set; }
     public string DataFolder { get; }
+    /// <summary>With the data folder and all that is beside it.</summary>
+    public string Folder => _folder.Path;
     /// <summary>What the program wrote in its log, for a test that fails.</summary>
     public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
 
@@ -153,7 +155,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
             Events = new(new(guests is null ? services.NetworkEvents! : (WayPoint.Core.Events.INetworkEventsSource)network, Clock, null), network, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls, on.Name),
-            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
+            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Plugins = plugins, Log = Note,
+            Report = new("0.0.0", true, new([], false), () => string.Join('\n', Log.Select(line => $"2026-01-10T10:00:00Z {line}"))),
             Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
             Tablet = _tablet, Opening = new(services.Opener, Note, Clock),
@@ -172,6 +175,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             await run._web.StartAsync();
             run.StartWorker();
             run._http = new() { BaseAddress = new(run._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()) };
+            // As wayPoint's own window asks.
+            run._http.DefaultRequestHeaders.Add("User-Agent", DesktopWindow.UserAgent);
             // One scan of the installed aircraft, made at the start.
             await run._worker.Command((_, _) => true);
             return run;

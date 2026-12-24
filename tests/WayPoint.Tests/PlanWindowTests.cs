@@ -79,6 +79,8 @@ internal sealed class ScriptedWindow : IPageWindow
     public List<string> Commands { get; } = [];
     /// <summary>Every press as it was sent.</summary>
     public List<string> Pressed { get; } = [];
+    /// <summary>Everything that was sent into the page.</summary>
+    public List<string> Sent { get; } = [];
     public bool Closed;
     /// <summary>Run when a press arrives, before it is judged: the page changing under it.</summary>
     public Action? BeforePress;
@@ -118,6 +120,7 @@ internal sealed class ScriptedWindow : IPageWindow
         lock (Commands)
         {
             Commands.Add(root.GetProperty("do").GetString() + (acts ? "!" : ""));
+            Sent.Add(command);
             if (press) Pressed.Add(command);
         }
         if (Check) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, null) { Check = true });
