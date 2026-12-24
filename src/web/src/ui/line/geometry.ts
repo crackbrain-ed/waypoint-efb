@@ -1,0 +1,346 @@
+// Where everything of the line stands, in pixels, for a picture it is given and the room it has. Pure: nothing here knows the time,
+// asks for a frame or reads the page. The picture is the page's; what is not in it is not drawn.
+
+export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms';
+export interface LineStretch { from: number; to: number; kind: StretchKind; label?: string | null }
+export type NodeState = 'ahead' | 'at' | 'done' | 'working' | 'turn' | 'failed' | 'skipped';
+export interface LineStop {
+  id: string; at: number; icon: string; label: string; state: NodeState;
+  /** Its time as words, "10:39Z". */
+  time?: string | null;
+  /** Its last line where there is no time: a program, where a taxi leads, "filed". */
+  note?: string | null;
+  /** Its words stand above the line. */
+  above?: boolean;
+  press?: { id: string; run: () => void };
+}
+/** The looks that share their shape with another, or warn: they always have a word. */
+export type ToldStretch = 'flownOffline' | 'aheadNoAtc' | 'turbulence' | 'storms';
+/** The words of the looks. The line has none of its own. */
+export interface LineWords {
+  /** Read out for every stop; drawn as the last line of one that failed, waits for the pilot or was skipped and has no other. */
+  states: Record<NodeState, string>;
+  stretches: Record<ToldStretch, string>;
+  likely: string;
+}
+export type StationKind = 'delivery' | 'ground' | 'tower' | 'approach' | 'control';
+/** The line draws where a sector begins. The wind and the light are the weather's to draw, through `children`. */
+export interface LineMark {
+  at: number; kind: 'sector' | 'wind' | 'light'; label: string;
+  frequency?: string | null; station?: StationKind; likely?: boolean;
+}
+export interface LinePicture {
+  words: LineWords;
+  nodes: readonly LineStop[];
+  start: number;
+  /** Place and height, 0 on the ground and 1 at the highest. Empty: a flat line. */
+  heights: readonly (readonly [number, number])[];
+  stretches: readonly LineStretch[];
+  marks: readonly LineMark[];
+  aircraft: { at: number; placed: boolean; pitch: number; gear: boolean; dim: boolean };
+  camera: { from: number; to: number; rise: number };
+  /** Where the pilot has to be back, while away. */
+  away?: { at: number; label: string; soon?: boolean } | null;
+}
+
+export interface Size { width: number; height: number }
+export interface Box { left: number; right: number; top: number; bottom: number }
+
+/** Under this width the line is drawn for a phone. */
+const SMALL = 600;
+const MARK = 15, DOT = 5, TEXT = 7.1, PITCH_DOWN = -5, PITCH_UP = 12;
+/** The aircraft's length on the line. Longer and shorter types differ from it by the root of their length, as on the wallpapers. */
+const PLANE = 128, PLANE_SMALL = 78, USUAL = 376;
+/** Above the highest point and under the lowest there is room for a stop's name and time. */
+const OVER = 56, UNDER = 66;
+
+const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
+/** How far `at` is on the way from one place to another, 0 to 1. */
+const share = (from: number, to: number, at: number) => clamp((at - from) / (to - from), 0, 1);
+/** Wide enough for the words in the small style; a little too wide rather than too narrow. */
+export const wide = (text: string) => text.length * TEXT;
+export const meet = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** Never outside of what an airliner does on this line, whatever is given. */
+export const heldPitch = (degrees: number) => (Number.isFinite(degrees) ? clamp(degrees, PITCH_DOWN, PITCH_UP) : 0);
+
+/** A long straight slope with soft ends, never an S. */
+function soft(x: number): number {
+  const r = 0.3, k = 1 / (1 - r);
+  return x < r ? ((x * x) / (2 * r)) * k : x > 1 - r ? 1 - (((1 - x) * (1 - x)) / (2 * r)) * k : (x - r / 2) * k;
+}
+
+/** The height at each place: straight between the points, and each climb and descent as a whole with soft ends. */
+export function heightOf(points: LinePicture['heights']): (at: number) => number {
+  if (!points.length) return () => 0;
+  const straight = (at: number) => {
+    const i = points.findIndex(([x]) => x >= at);
+    if (i < 0) return points[points.length - 1][1];
+    if (i === 0 || points[i][0] === at) return points[i][1];
+    const [x0, y0] = points[i - 1], [x1, y1] = points[i];
+    return y0 + (y1 - y0) * share(x0, x1, at);
+  };
+  const slopes: { from: number; to: number; way: number }[] = [];
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1], [x1, y1] = points[i], way = Math.sign(y1 - y0), last = slopes[slopes.length - 1];
+    if (!way || x1 <= x0) continue;
+    if (last?.way === way && last.to === x0) last.to = x1; else slopes.push({ from: x0, to: x1, way });
+  }
+  return (at) => {
+    const s = slopes.find(({ from, to }) => at > from && at < to);
+    return straight(s ? s.from + (s.to - s.from) * soft((at - s.from) / (s.to - s.from)) : at);
+  };
+}
+
+/** What moves from one reading to the next: the aircraft, its pitch, and the part of the line in the picture. */
+export interface Drawn { at: number; pitch: number; from: number; to: number; rise: number }
+export const drawnOf = ({ aircraft, camera }: LinePicture): Drawn => ({ at: aircraft.at, pitch: heldPitch(aircraft.pitch), ...camera });
+
+/** On the way from one reading to the next, 0 to 1. It ends on the newest and never goes past it. */
+export function between(was: Drawn, now: Drawn, way: number): Drawn {
+  const k = 1 - (1 - clamp(way, 0, 1)) ** 3, mix = (a: number, b: number) => (k >= 1 ? b : a + (b - a) * k);
+  return { at: mix(was.at, now.at), pitch: mix(was.pitch, now.pitch), from: mix(was.from, now.from), to: mix(was.to, now.to), rise: mix(was.rise, now.rise) };
+}
+
+/**
+ * Whether the aircraft glides to a new reading. Not back: on the way it would be ahead of the newest reading. Not where it can't be
+ * placed: it stands where it is held. And not for less than a pixel, which nobody sees.
+ */
+export function glides(was: Drawn, now: Drawn, placed: boolean, width: number): boolean {
+  if (!placed || now.at < was.at || width <= 0) return false;
+  const px = width / (now.to - now.from);
+  return (now.at - was.at) * px >= 1 || Math.abs(now.from - was.from) * px >= 1 || Math.abs(now.to - was.to) * px >= 1 || Math.abs(now.pitch - was.pitch) >= 0.5 || now.rise !== was.rise;
+}
+
+/** The small steps hang under a stop, by its id, or under the aircraft. */
+export interface Hanging { under: string; height: number; width: number }
+
+export interface View extends Size {
+  small: boolean;
+  x: (at: number) => number;
+  y: (at: number) => number;
+  /** The part that is not faded: no stop, no word and no list stands outside of it. */
+  inn: number;
+  end: number;
+  /** The line leaves the picture there and fades. */
+  fadesIn: boolean;
+  fadesOut: boolean;
+  ground: number;
+  /** The aircraft: 0 while the flight has not begun, 1 at its full size. */
+  plane: number;
+}
+
+const FADE = 64, FADE_SMALL = 32, EDGE = 6;
+/** How far a stop's words reach to each side. */
+const half = (n: LineStop, words: LineWords) => Math.max(MARK, Math.max(wide(n.label), wide(lastLine(n, words))) / 2);
+export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : n.time ?? n.note ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));
+/** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
+const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
+
+/** The size and the places of the picture, for the room it has. */
+export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hanging: Hanging | null = null): View {
+  const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = Math.max(p.start, ...p.stretches.map((s) => s.to), ...p.nodes.map((n) => n.at));
+  let { from, to } = now;
+  const flying = share(-1.9, -0.7, now.at), plane = share(-1.4, -0.2, now.at);
+  // The aircraft, the stop with the steps, and the outer stops of the picture stand beside the fade: the picture takes in a little more.
+  const seen = p.nodes.filter((n) => n.at >= from && n.at <= to), hung = p.nodes.filter((n) => n.id === hanging?.under);
+  const kept = [...new Set([...hung, ...seen.slice(0, 1), ...seen.slice(-1)])].map((n) => ({ at: n.at, side: half(n, p.words), always: false }));
+  kept.push({ at: now.at, side: plane > 0 ? (small ? PLANE_SMALL : PLANE) * 0.63 : MARK, always: true });
+  for (let pass = 0; pass < 4; pass++) for (const { at, side, always } of kept) {
+    const low = (first < from ? fade : 0) + side + EDGE + 3, high = width - (last > to ? fade : 0) - side - EDGE - 3, x = ((at - from) / (to - from)) * width;
+    if (x < low && at < to && (always || first < from)) from = to - ((to - at) * width) / (width - low);
+    else if (x > high && at > from && (always || last > to)) to = from + ((at - from) * width) / high;
+  }
+  const px = width / (to - from);
+
+  const height01 = heightOf(p.heights), room = Math.max(0, height - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
+  const inFlight = OVER + climb + (room - climb) / 2;
+  let ground = (small ? 44 : 58) * (1 - flying) + inFlight * flying, tall = climb;
+  if (hanging) {
+    const { at, below } = hangsAt(p, now, hanging), over = ground - height01(at) * tall + below + hanging.height + EDGE - height;
+    if (over > 0) {
+      const highest = ground - tall - over;
+      ground = Math.max(MARK + EDGE, ground - over);
+      if (flying > 0 && highest < OVER) tall = Math.max(0, ground - OVER);
+    }
+  }
+  const fadesIn = first < from, fadesOut = last > to;
+  return {
+    width, height, small, ground, plane, fadesIn, fadesOut,
+    x: (at) => (at - from) * px, y: (at) => ground - height01(at) * tall,
+    inn: (fadesIn ? fade : 0) + EDGE, end: width - (fadesOut ? fade : 0) - EDGE,
+  };
+}
+
+/** The line from one place to another, as far as it is in the picture; a warning's as a wave, which ends on the line. */
+export function track(v: View, from: number, to: number, wave = false): string {
+  const back = (x: number) => (x - v.x(0)) / (v.x(1) - v.x(0));
+  const a = Math.max(from, back(-20)), b = Math.min(to, back(v.width + 20));
+  if (!(b > a)) return '';
+  const long = v.x(b) - v.x(a), n = Math.max(2, Math.ceil(long / (wave ? 2 : 6))), waves = Math.max(1, Math.round((v.x(to) - v.x(from)) / 21));
+  let d = '';
+  for (let i = 0; i <= n; i++) {
+    const x = a + ((b - a) * i) / n, whole = share(from, to, x), up = wave ? Math.sin(whole * waves * 2 * Math.PI) * 5 * Math.min(1, Math.sin(whole * Math.PI) * 3) : 0;
+    d += `${i ? 'L' : 'M'}${v.x(x).toFixed(1)} ${(v.y(x) + up).toFixed(1)}`;
+  }
+  return d;
+}
+
+/** A stretch as it is drawn: what ends or begins at the aircraft goes along with it. */
+export function stretchNow(s: LineStretch, reading: number, at: number): LineStretch {
+  const move = (x: number) => (x === reading ? at : x);
+  return { ...s, from: move(s.from), to: move(s.to) };
+}
+
+/** So much of a warning, and of a part flown offline, is seen beside the aircraft, in pixels. */
+const SEEN = 16;
+/**
+ * A stretch the aircraft would hide reaches a little past it: a warning past the nose, time offline past the tail. It ends before the next stop,
+ * and not for a warning that is behind. Its word stays at its real place.
+ */
+export function besideAircraft(s: LineStretch, at: number, v: View, aircraft: Box | null, stops: readonly PlacedStop[]): LineStretch {
+  const warning = isWarning(s.kind);
+  if (!aircraft || (!warning && s.kind !== 'flownOffline') || (warning && s.to <= at) || !(s.to > s.from)) return s;
+  const from = v.x(s.from), to = v.x(s.to), ahead = Math.max(0, to - Math.max(from, aircraft.right)), behind = Math.max(0, Math.min(to, aircraft.left) - from);
+  if (ahead + behind >= SEEN || to < aircraft.left || from > aircraft.right) return s;
+  const place = (x: number) => (x - v.x(0)) / (v.x(1) - v.x(0)), reach = (n: PlacedStop) => (n.look === 'dot' ? DOT : MARK);
+  if (warning) return { ...s, to: place(Math.max(to, aircraft.right + 7, Math.min(aircraft.right + SEEN, ...stops.filter((n) => n.look !== 'words' && n.x > aircraft.right).map((n) => n.x - reach(n) - 3)))) };
+  return { ...s, from: place(Math.min(from, Math.max(aircraft.left - SEEN, ...stops.filter((n) => n.look !== 'words' && n.x < aircraft.left).map((n) => n.x + reach(n))))) };
+}
+
+/** Words that stand somewhere: the middle of them, or where they begin or end. */
+export interface Words { x: number; y: number; text: string; anchor: 'start' | 'middle' | 'end' }
+export interface PlacedStop { stop: LineStop; last: string; x: number; y: number; look: 'full' | 'words' | 'dot'; wordsX: number; wordY: number; timeY: number }
+export interface PlacedSector { mark: LineMark; x: number; y: number; words: Words; sign: { x: number; y: number } | null; frequency: string | null; likely: string | null }
+export interface Layout {
+  aircraft: Box | null;
+  steps: { left: number; top: number; width: number; flip: boolean } | null;
+  stops: PlacedStop[];
+  sectors: PlacedSector[];
+  /** The word of each stretch that has one, by its place in the picture's list. */
+  stretches: Map<number, Words>;
+  away: { x: number; top: number; bottom: number; words: Words } | null;
+}
+
+/** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, and the taxis last. */
+const RANK: Record<string, number> = { ld: 7, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1 };
+const rank = (n: LineStop) => (n.state === 'failed' || n.state === 'turn' ? 11 : n.state === 'working' ? 10 : n.state === 'at' ? 9 : (RANK[n.id] ?? 3) + (n.press ? 0.5 : 0));
+
+const boxOf = ({ x, y, text, anchor }: Words, more = 0): Box => {
+  const w = wide(text) + more, left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+  return { left, right: left + w, top: y - 12, bottom: y + 5 };
+};
+
+export const stretchWord = (s: LineStretch, { stretches }: LineWords) => s.label || (stretches as Partial<Record<StretchKind, string>>)[s.kind] || null;
+export const isWarning = (kind: StretchKind) => kind === 'turbulence' || kind === 'storms';
+
+/** With this much room beside its stop a list stays there, and a long name is cut. */
+const ENOUGH = 260;
+/** Where the list of steps stands: under its stop, to the left of it near the right edge, and pushed in where neither side has room. */
+export function hang(v: View, x: number, top: number, width: number): { left: number; top: number; width: number; flip: boolean } {
+  const left = x - 8, most = v.end - v.inn;
+  const right = v.end - left, before = x + 8 - v.inn;
+  if (left >= v.inn && (width <= right || (right >= ENOUGH && right >= before))) return { left, top, width: right, flip: false };
+  if (width <= before || before >= ENOUGH) return { left: v.inn, top, width: before, flip: true };
+  const from = clamp(left, v.inn, Math.max(v.inn, v.end - Math.min(width, most)));
+  return { left: from, top, width: v.end - from, flip: false };
+}
+
+/** Finds a place for everything, the most important first. What finds none gives way: a stop becomes a point, a sector mark is left out. */
+export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging | null = null, length = USUAL): Layout {
+  const taken: Box[] = [], free = (b: Box) => b.left >= v.inn && b.right <= v.end && b.top >= 0 && b.bottom <= v.height && !taken.some((t) => meet(t, b));
+  const placeOf = (x: number) => (x - v.x(0)) / (v.x(1) - v.x(0));
+  /** Whether the line runs through the box. */
+  const crossed = (b: Box) => { for (let i = 0; i <= 12; i++) { const at = placeOf(b.left + ((b.right - b.left) * i) / 12), y = v.y(at); if (at >= p.start && y > b.top - 2 && y < b.bottom + 2) return true; } return false; };
+  const ax = v.x(now.at), ay = v.y(now.at), long = planeLength(v, length) * v.plane;
+  const aircraft = v.plane > 0 ? { left: ax - long / 2, right: ax + long / 2, top: ay - long * 0.28, bottom: ay + long * 0.16 } : null;
+  /** What no word may touch, with a little air around it. */
+  const solid: Box[] = [], air = (b: Box): Box => ({ left: b.left - 4, right: b.right + 4, top: b.top - 4, bottom: b.bottom + 4 });
+  if (aircraft) { taken.push(aircraft); solid.push(air(aircraft)); }
+
+  let steps: Layout['steps'] = null;
+  if (hanging) {
+    const { at, below } = hangsAt(p, now, hanging);
+    steps = hang(v, v.x(at), v.y(at) + below, hanging.width);
+    const right = steps.flip ? steps.left + steps.width : steps.left + Math.min(steps.width, hanging.width);
+    const list = { left: right - Math.min(steps.width, hanging.width), right, top: steps.top, bottom: steps.top + hanging.height };
+    taken.push(list);
+    solid.push(air(list));
+  }
+
+  const stops: PlacedStop[] = [], busy = p.nodes.find((n) => rank(n) >= 9 || n.id === hanging?.under);
+  const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
+  const place = ({ n, r }: { n: LineStop; r: number }) => {
+    const x = v.x(n.at), y = v.y(n.at);
+    if (x < v.inn + DOT || x > v.end - DOT) return;
+    const under = aircraft && ax - long / 2 - MARK < x && x < ax + long / 2 + MARK && Math.abs(y - ay) < MARK * 2;
+    const k = half(n, p.words), last = lastLine(n, p.words), wordsX = clamp(x, Math.min(x, v.inn + k), Math.max(x, v.end - k)), dot = { stop: n, last, x, y, look: 'dot' as const, wordsX, wordY: 0, timeY: 0 };
+    // On a phone the neighbours of the stop at work give way.
+    const gives = v.small && busy && busy !== n && now.at < -0.7 && Math.abs(x - v.x(busy.at)) < 96;
+    const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
+    for (const above of gives ? [] : r < 4 ? [!!n.above] : [!!n.above, !n.above]) {
+      const wordY = y + (above ? -40 : 38), timeY = y + (above ? -23 : 56), words: Box = { left: wordsX - k - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
+      if (r < 9 && (!free(words) || (!under && !free(mark)))) continue;
+      taken.push(words);
+      if (!under) taken.push(mark);
+      stops.push({ ...dot, look: under ? 'words' : 'full', wordY, timeY });
+      return;
+    }
+    if (!under && !taken.some((t) => meet(t, { left: x - DOT, right: x + DOT, top: y - DOT, bottom: y + DOT }))) stops.push(dot);
+  };
+  byRank.filter(({ r }) => r >= 9).forEach(place);
+
+  const stretches = new Map<number, Words>();
+  /** The words of a stretch: over or under its middle, else beside it. They stand clear of the aircraft and the
+   *  steps. Only a warning's gives way, where the steps leave it no room: the sentence over the line says it, and its wave stands. */
+  const say = (i: number) => {
+    const s = stretchNow(p.stretches[i], p.aircraft.at, now.at), text = stretchWord(p.stretches[i], p.words);
+    const from = Math.max(v.inn, v.x(s.from)), to = Math.min(v.end, v.x(s.to));
+    if (!text || to <= from) return;
+    const k = wide(text) / 2, tries: Words[] = [];
+    for (const dy of isWarning(s.kind) ? [-18, 28, -44, 46, -62, 64] : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) {
+      const x = clamp(from + (to - from) * part, v.inn + k, Math.max(v.inn + k, v.end - k));
+      tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
+    }
+    const clear = tries.filter((t) => !solid.some((b) => meet(b, boxOf(t))));
+    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? (hanging && isWarning(s.kind) ? null : clear[0] ?? tries[0]);
+    if (!at) return;
+    taken.push(boxOf(at));
+    stretches.set(i, at);
+  };
+
+  let away: Layout['away'] = null;
+  if (p.away) {
+    const x = v.x(p.away.at), top = v.y(p.away.at) + MARK + 2, k = wide(p.away.label) / 2, bottom = Math.max(top + 12, Math.min(top + 69, v.height - 24));
+    if (x >= v.inn && x <= v.end) {
+      const words: Words = { x: clamp(x, v.inn + k, Math.max(v.inn + k, v.end - k)), y: bottom + 18, text: p.away.label, anchor: 'middle' };
+      taken.push(boxOf(words), { left: x - 3, right: x + 3, top, bottom });
+      away = { x, top, bottom, words };
+    }
+  }
+  p.stretches.forEach((s, i) => { if (isWarning(s.kind)) say(i); });
+  byRank.filter(({ r }) => r < 9).forEach(place);
+  for (const kind of ['aheadNoAtc', 'aheadAtc', 'aheadUnknown', 'flown', 'flownOffline']) p.stretches.forEach((s, i) => { if (s.kind === kind) say(i); });
+
+  const sectors: PlacedSector[] = [];
+  for (const mark of p.marks.filter((m) => m.kind === 'sector' && m.at > now.at).sort((a, b) => a.at - b.at)) {
+    const x = v.x(mark.at), y = v.y(mark.at), sign = mark.station ? 24 : 0;
+    if (x < v.inn || x > v.end) continue;
+    const full = [mark.label, mark.frequency].filter(Boolean).join(', ');
+    // On a phone the frequency gives way first: the next one stands with the values.
+    for (const [text, frequency] of v.small && mark.frequency ? [[full, mark.frequency], [mark.label, null]] as const : [[full, mark.frequency ?? null]] as const) {
+      const said = text + (mark.likely ? `, ${p.words.likely}` : ''), more = wide(said) - wide(text) + sign;
+      const found = ([['start', -16], ['end', -16], ['start', 26], ['end', 26]] as const).map(([anchor, dy]): Words => ({ x: x + (anchor === 'start' ? 8 : -8), y: y + dy, text, anchor }))
+        .find((w) => free(boxOf(w, more)) && !crossed(boxOf(w, more)));
+      if (!found) continue;
+      const box = boxOf(found, more);
+      taken.push(box);
+      sectors.push({ mark, x, y, words: { ...found, x: box.left + sign, anchor: 'start' }, sign: sign ? { x: box.left, y: found.y - 14 } : null, frequency, likely: mark.likely ? p.words.likely : null });
+      break;
+    }
+  }
+  return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, stretches, away };
+}
+
+/** The aircraft's length in pixels for a drawing so many units long. */
+export const planeLength = (v: { small: boolean }, units: number) => (v.small ? PLANE_SMALL : PLANE) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);
