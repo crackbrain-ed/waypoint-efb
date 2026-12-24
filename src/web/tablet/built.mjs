@@ -25,10 +25,10 @@ assert.doesNotMatch(read(`assets/${helper}`), /\/\*PAGE\*\//, 'the helper knows 
 assert.doesNotMatch(read(`assets/${style}`), /@layer|@container|:(?:has|is|where)\(|[\s;{(,](?:min|max|clamp|env|color-mix|light-dark)\(/, 'the styles are converted');
 
 // The typeface: every file the styles ask for is here, as it is in the repository, with its licence. Beside it the tablet's
-// version and today's may hold Line's typeface: its four files and their licence, and no other. A face draws only its own family.
+// version and today's may hold Line's typeface: its two files and their licence, and no other. A face draws only its own family.
 const FONT = /\.(woff2?|ttf|otf|ttc|eot|txt)$/i, line = new URL('../../../design-system/line/fonts/', import.meta.url);
-const five = ['B612-Bold.ttf', 'B612-Regular.ttf', 'B612Mono-Bold.ttf', 'B612Mono-Regular.ttf', 'OFL.txt'];
-const allOrNone = (found, where) => assert.deepEqual(found.sort(), found.length ? five : [], `Line's typeface in ${where}: all five or none`);
+const three = ['B612-Bold.ttf', 'B612-Regular.ttf', 'OFL.txt'];
+const allOrNone = (found, where) => assert.deepEqual(found.sort(), found.length ? three : [], `Line's typeface in ${where}: all three or none`);
 const faces = (css) => css.split(/@font-face/i).slice(1).map((rest) => rest.slice(0, rest.indexOf('}'))).map((face) => ({
   family: /font-family:\s*["']?([\w ]*)/i.exec(face)?.[1] ?? '', local: /local\(/i.test(face), urls: [...face.matchAll(/url\(\s*["']?([^"')]*)/gi)].map(([, url]) => url),
 }));
@@ -39,7 +39,7 @@ assert.deepEqual(asked.filter((url) => !files.some((f) => url === `/tablet/asset
 const typeface = files.filter((f) => FONT.test(f)), bytes = (f) => readFileSync(new URL(`assets/${f}`, at));
 assert.deepEqual(readdirSync(at, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => FONT.test(f) && !typeface.includes(f.replace('assets/', ''))), [], 'every font file lies beside the styles');
 // The two licences have one name: Line's is the one with the text of Line's folder.
-const lines = typeface.filter((f) => (own(f) === 'OFL.txt' ? bytes(f).equals(readFileSync(new URL('OFL.txt', line))) : five.includes(own(f)))), todays = typeface.filter((f) => !lines.includes(f));
+const lines = typeface.filter((f) => (own(f) === 'OFL.txt' ? bytes(f).equals(readFileSync(new URL('OFL.txt', line))) : three.includes(own(f)))), todays = typeface.filter((f) => !lines.includes(f));
 allOrNone(lines.map(own), 'the tablet\'s version');
 assert.deepEqual(todays.map(own).sort(), readdirSync(fonts).filter((f) => /\.(woff2|ttf|txt)$/.test(f)).sort(), 'the font files and their licence');
 for (const f of typeface) assert.ok(bytes(f).equals(readFileSync(new URL(own(f), lines.includes(f) ? line : fonts))), `${f} as it is in the repository`);

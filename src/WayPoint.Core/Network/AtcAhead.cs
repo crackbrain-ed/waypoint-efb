@@ -63,7 +63,7 @@ public sealed class AtcAhead
                 PlanRoute.OffRoute => "You are more than 50 nm from the plan route.",
                 var why => why,
             },
-            true, here, next, [.. lost.Where(s => s.MayCover(y, x)).Select(s => s.Station.Callsign)], spans?.Spans ?? []);
+            true, here, next, [.. lost.Where(s => s.ToldAt(y, x)).Select(s => s.Station.Callsign)], spans?.Spans ?? []);
     }
 
     public AtcAheadView View { get; }

@@ -99,7 +99,7 @@
     "QrCode": { "what": "wayPoint's address for a phone's camera.", "use": "Use it with the address in words beside it. Always dark on white, in Light and Dark.", "states": "drawn", "where": "Settings" }
   },
   "type": {
-    "about": ["Two typefaces. B612 carries all text: it was made for Airbus cockpit screens, and its letters stay apart at a glance. B612 Mono carries codes, where every sign has the same width.", "Both come in two weights, 400 and 700. A strong style is the same size as its plain twin, so a line keeps its height when a word turns strong. Letter spacing is normal in every style; only the dots of a PIN stand wider.", "Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is {min} px, on a phone too."],
+    "about": ["One typeface, B612, for everything: text, codes, times, figures and the METAR. It was made for Airbus cockpit screens, and its letters stay apart at a glance.", "It comes in two weights, 400 and 700. A strong style is the same size as its plain twin, so a line keeps its height when a word turns strong. Letter spacing is normal in every style; only the dots of a PIN stand wider.", "Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is {min} px, on a phone too."],
     "styles": {
       "figure": { "use": "The one large figure of a stage.", "example": "104" },
       "word": { "use": "The one large word of a stage, when no figure leads.", "example": "Planning" },
@@ -111,14 +111,12 @@
       "control": { "use": "Tabs, quiet choices, rows of a list and what you type.", "example": "Navigraph Charts" },
       "control-strong": { "use": "Buttons, the chosen option, the name in a row.", "example": "Step away" },
       "body": { "use": "All text that has no style of its own.", "example": "The booking in vAMSYS stays." },
-      "body-strong": { "use": "The route and the clock in the header, a name in a list, a figure beside a bar.", "example": "XEXA to XEXB" },
+      "body-strong": { "use": "The callsign, the route and the clock in the header, a name in a list, a figure beside a bar.", "example": "XEXA to XEXB" },
       "label": { "use": "The word above a value, its unit, and a note under a row.", "example": "Ground speed" },
       "label-strong": { "use": "The small step at work, and an airport on the globe.", "example": "Make the plan" },
       "small": { "use": "Words on the line and in charts, the label in a box, the four places.", "example": "Top of descent" },
       "small-strong": { "use": "The place you are in, Your turn, the newest point of a chart.", "example": "Your turn" },
-      "code": { "use": "The METAR as it was sent.", "example": "XEXB 100950Z 29012G22KT 9999" },
-      "code-strong": { "use": "The callsign.", "example": "XAMPLE1" },
-      "code-control": { "use": "A code while you type it.", "example": "XEXC" }
+      "code": { "use": "The METAR as it was sent.", "example": "XEXB 100950Z 29012G22KT 9999" }
     },
     "set": [
       ["Figures", "Every figure has the same width, so a value doesn't shake when it changes. Thousands have a comma.", "3,180 kg"],
@@ -127,14 +125,14 @@
       ["Durations", "Minutes with the word, longer ones as hours and minutes.", "14 min, 0:40 h"],
       ["Levels and height", "FL and three figures. Height in feet, with STD, QNH or QFE beside it.", "FL250, 1,800 ft"],
       ["Frequencies", "Three figures after the point, always.", "126.700"],
-      ["Codes", "The callsign, a METAR and a code you type are in B612 Mono. An airport or a registration inside other text stays in B612, in capitals as it is written.", "XAMPLE1, XEXA to XEXB"],
+      ["Codes", "The callsign, an airport, a registration and a METAR are in B612 like all text, in capitals as they are written.", "XAMPLE1, XEXA to XEXB"],
       ["G and ft/min", "G has two figures after the point and comes first.", "1.24 G, 150 ft/min"]
     ],
     "not": [
       "No size, weight or line height outside the named styles.",
       "No text under {min} px, and no drawing that shrinks its words with it.",
       "No capitals by style, no italics, no underline except on a link.",
-      "No third typeface, and no B612 Mono for plain sentences.",
+      "No second typeface, and no monospace face for codes.",
       "Not two large styles on one stage.",
       "No strong text for a whole sentence, and no colour as the only sign that something matters."
     ]

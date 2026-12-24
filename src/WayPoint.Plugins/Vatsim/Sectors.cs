@@ -79,8 +79,14 @@ public sealed class Sectors
         for (var length = parts.Length - 1; length > 0; length--)
             foreach (var suffix in suffixes)
                 if (from.TryGetValue((string.Join('_', parts.Take(length)), suffix), out var found))
-                    return new(station.Name, found.Name, airport, found.Outlines, found.Outlines.IsEmpty ? Near(centre ? null : airport, parts[0]) : []);
-        return new(station.Name, null, airport, [], Near(centre ? null : airport, parts[0]));
+                    return found.Outlines.IsEmpty ? Unplaced(station.Name, found.Name, airport, parts[0]) : new(station.Name, found.Name, airport, found.Outlines, []);
+        return Unplaced(station.Name, null, airport, parts[0]);
+    }
+
+    private StationPlace Unplaced(string station, string? called, string? airport, string prefix)
+    {
+        var near = Near(airport, prefix);
+        return new(station, called, airport, [], near) { Alike = near.IsEmpty && prefix.Length >= 2 ? _near.GetValueOrDefault(prefix[..2]) ?? [] : [] };
     }
 
     /// <summary>

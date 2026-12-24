@@ -112,7 +112,7 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
     private static bool IsStation(NetworkStation? s) => s is { Frequency.Length: > 0 and <= NetworkLimits.LongestCode } && IsName(s.Name) && Enum.IsDefined(s.Kind)
         && s.Airport is null or { Length: <= NetworkLimits.LongestName };
 
-    private static bool IsPlace(StationPlace? p) => p is { Outlines.Count: <= NetworkLimits.MostOutlines, Near.Count: <= NetworkLimits.MostOutlines, Called: null or { Length: <= NetworkLimits.LongestEventName } }
+    private static bool IsPlace(StationPlace? p) => p is { Outlines.Count: <= NetworkLimits.MostOutlines, Near.Count: <= NetworkLimits.MostOutlines, Alike.Count: <= NetworkLimits.MostOutlines, Called: null or { Length: <= NetworkLimits.LongestEventName } }
         && IsName(p.Station) && p.Airport is null or { Length: <= NetworkLimits.LongestName };
 
     /// <summary>A longer one is no value: cut, it would say something else.</summary>
