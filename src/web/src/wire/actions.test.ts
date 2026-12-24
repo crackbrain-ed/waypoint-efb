@@ -88,7 +88,8 @@ test('risk 2: two presses of any row send one request, and the control can be pr
     assert.equal(second.end, id === 'more.lock' ? 'locked' : 'dropped', id);
     if (id !== 'more.lock' && id !== 'lock.input') {
       assert.deepEqual(actions.running().map((r) => r.id), [id]);
-      await sent[0].answer({ token: null });
+      // A new PIN whose answer has no token locks the page: that press ends with the lock.
+      await sent[0].answer({ token: id === 'set.pin.set' ? 'example' : null });
     }
     assert.equal((await first).end, 'done', id);
     assert.deepEqual(actions.running(), []);
@@ -261,5 +262,82 @@ test('a link is followed by the browser; in the tablet the PC opens it by its na
   assert.deepEqual([sent[0].url, sent[0].body], [WINDOW_ROUTES[0], { name: 'charts', id: 'f1' }]);
   away();
   Object.assign(globalThis, { __TABLET__: false });
+  session.stop();
+});
+
+const versions = () => sent.map((s) => s.body);
+test('the setup is written once at a time: of a dragged slider the last value goes out, with the version the write before it left', async () => {
+  const { actions } = await open();
+  const show = (strength: number) => actions.press('set.bg.show', { version: 'v1', strength });
+  const first = show(10);
+  const between = show(20), boxes = actions.press('set.bg.boxes', { version: 'v1', solid: 70 }), last = show(30);
+  assert.deepEqual(await actions.press('set.bg.tint', { version: 'v1', tint: 'none' as never }), { end: 'dropped' });
+  assert.deepEqual([actions.waits('set.bg.tint', { version: 'v1', tint: 'none' as never }), actions.waits('set.bg.show', { version: 'v1', strength: 40 })], [true, false]);
+  assert.deepEqual(await between, { end: 'overtaken' });
+  await tick();
+  assert.deepEqual(versions(), [{ version: 'v1', strength: 10 }]);
+  await sent[0].answer({ version: 'v2' });
+  assert.deepEqual(await first, { end: 'done', answer: { version: 'v2' } }, 'the page has the setup of each write');
+  assert.deepEqual(versions().slice(1), [{ version: 'v2', panelOpacity: 70 }]);
+  await sent[1].answer({ version: 'v3' });
+  assert.deepEqual(versions().slice(2), [{ version: 'v3', strength: 30 }]);
+  await sent[2].answer({ version: 'v4' });
+  assert.deepEqual([(await boxes).end, (await last).end], ['done', 'done']);
+  assert.deepEqual([sent.length, actions.running()], [3, []]);
+});
+
+test('a slider that comes back to the value on its way still ends there, and waits behind a box and a refusal too', async () => {
+  const { actions } = await open();
+  const show = (strength: number) => actions.press('set.bg.show', { version: 'v1', strength });
+  void show(10);
+  void show(20);
+  void show(10);
+  await tick();
+  await sent[0].answer({ version: 'v2' });
+  assert.deepEqual(versions(), [{ version: 'v1', strength: 10 }, { version: 'v2', strength: 10 }]);
+  await sent[1].answer({ version: 'v3' });
+
+  sent = [];
+  const box = actions.press('set.bg.tint', { version: 'v3', tint: 'none' as never });
+  const slider = actions.press('set.bg.show', { version: 'v3', strength: 50 });
+  await tick();
+  await sent[0].answer(refusal("wayPoint can't save your setup.", 'settings-unavailable'), 503);
+  assert.equal((await box).end, 'refused');
+  assert.deepEqual(versions().slice(1), [{ version: 'v3', strength: 50 }], 'nothing was written: the version stands');
+  await sent[1].answer({ version: 'v4' });
+  assert.equal((await slider).end, 'done');
+});
+
+test('a press without an answer does not hold its control after a lock, and its late answer changes nothing', async () => {
+  lockSays = { here: 'pc', pinSet: true };
+  const { session, comes, actions } = await open();
+  const cruise = load('plan-cruise'), flight = cruise.flight!.id;
+  const stuck = actions.press('deb.done', { flight }), write = actions.press('set.bg.show', { version: 'v1', strength: 1 }), waiting = actions.press('set.bg.show', { version: 'v1', strength: 2 });
+  await tick();
+  const locking = actions.press('more.lock');
+  assert.equal(session.getState().lock.locked, true);
+  assert.equal((await locking).end, 'done');
+  assert.deepEqual(actions.running(), []);
+  assert.equal((await waiting).end, 'locked');
+  await tick();
+  const unlock = actions.press('lock.unlock', { pin: '0000' });
+  assert.deepEqual(actions.running().map((r) => r.id), ['lock.unlock'], 'the press on the lock card stays');
+  await tick();
+  await sent.find((s) => s.url === '/api/lock/unlock')!.answer({ token: 'example' });
+  assert.equal((await unlock).end, 'done');
+  comes(later(cruise, 5));
+  assert.equal(actions.waits('deb.done', { flight }), false);
+
+  sent = sent.filter((s) => s.url !== '/api/lock/now' && s.url !== '/api/lock/unlock');
+  const again = actions.press('deb.done', { flight });
+  await tick();
+  await sent[0].answer(later(cruise, 60));
+  await sent[1].answer(refusal('Your setup has changed.', 'setup-changed'), 409);
+  assert.deepEqual([(await stuck).end, (await write).end], ['locked', 'locked']);
+  assert.equal(session.getState().snapshot!.now, later(cruise, 5).now);
+  assert.equal(actions.refusal('set.bg.show'), null);
+  assert.deepEqual(actions.running().map((r) => r.id), ['deb.done'], 'the new press is still on its way');
+  await sent[2].answer(later(cruise, 9));
+  assert.equal((await again).end, 'done');
   session.stop();
 });
