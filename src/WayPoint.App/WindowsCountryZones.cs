@@ -44,7 +44,7 @@ public sealed class WindowsCountryZones(Action<string>? log = null) : ICountryZo
             while (failed <= 0 && uenum_next(list, out _, ref failed) is var name && name != 0)
             {
                 // One that .NET doesn't know could be the one that disagrees.
-                if (zones.Count == MostZones || Marshal.PtrToStringAnsi(name) is not { } id 
+                if (zones.Count == MostZones || Marshal.PtrToStringAnsi(name) is not { } id
                     || !TimeZoneInfo.TryFindSystemTimeZoneById(id, out var zone) && !(Same.TryGetValue(id, out var same) && TimeZoneInfo.TryFindSystemTimeZoneById(same, out zone))) return [];
                 zones.Add(zone);
             }
