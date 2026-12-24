@@ -12,10 +12,10 @@ const set = (e: HTMLElement) => e.style.getPropertyValue('--wl-sky-ground-middle
 
 test('it sets the three colours and their tone, and is hidden from a screen reader', () => {
   const { find } = draw(h(SkyGround, of([5, 0, -9]))), at = find('.wl-sky-ground');
-  assert.equal(at.style.getPropertyValue('--wl-sky-ground-left'), 'rgb(56 52 49)');
-  assert.equal(set(at), 'rgb(64 49 42)');
-  assert.equal(at.style.getPropertyValue('--wl-sky-ground-right'), 'rgb(22 35 52)');
-  assert.equal(at.style.getPropertyValue('--wl-sky-ground-tone-38'), 'rgb(15 22 31/0.38)');
+  assert.equal(at.style.getPropertyValue('--wl-sky-ground-left'), 'rgb(56, 52, 49)');
+  assert.equal(set(at), 'rgb(64, 49, 42)');
+  assert.equal(at.style.getPropertyValue('--wl-sky-ground-right'), 'rgb(22, 35, 52)');
+  assert.equal(at.style.getPropertyValue('--wl-sky-ground-tone-38'), 'rgba(15, 22, 31, 0.38)');
   assert.equal(at.getAttribute('data-sky'), null);
   assert.equal(at.getAttribute('aria-hidden'), 'true');
 });
@@ -36,7 +36,7 @@ test('risk 7: a hundred readings with the same sky write its style once, another
 
 test('risk 8: only three whole numbers from 0 to 255 are a colour; anything else is the flat ground', () => {
   const good = of([5, 0, -9]), one = [1, 2, 3];
-  for (const bad of [[1, 2], [1, 2, 3, 4], [1, 2, 300], [1, -2, 3], [1, 2.5, 3], [1, NaN, 3], ['1', 2, 3], 'red', 'rgb(1 2 3)', null, undefined, { 0: 1, 1: 2, 2: 3, length: 3 }, ['1); background: url(//example.test', 2, 3]]) {
+  for (const bad of [[1, 2], [1, 2, 3, 4], [1, 2, 300], [1, -2, 3], [1, 2.5, 3], [1, NaN, 3], ['1', 2, 3], 'red', 'rgb(1, 2, 3)', null, undefined, { 0: 1, 1: 2, 2: 3, length: 3 }, ['1); background: url(//example.test', 2, 3]]) {
     for (const props of [{ ...good, colors: [one, bad, one] }, { ...good, ground: bad }, { ...good, colors: bad }]) {
       const at = draw(h(SkyGround, props)).find('.wl-sky-ground');
       assert.equal(at.getAttribute('data-sky'), 'none', JSON.stringify(bad));
@@ -63,10 +63,16 @@ test('a picture lies under the sky; only one of wayPoint\'s own, and one that do
 test('a tint is mixed into the sky over a picture, and never without one', () => {
   const sky = of([40, 40, 40]), plain = set(draw(h(SkyGround, sky)).find('.wl-sky-ground')), tint = [24, 74, 52];
   assert.equal(set(draw(h(SkyGround, { ...sky, tint })).find('.wl-sky-ground')), plain);
-  assert.equal(set(draw(h(SkyGround, { ...sky, tint, picture: '/a' })).find('.wl-sky-ground')), 'rgb(29 59 63)');
+  assert.equal(set(draw(h(SkyGround, { ...sky, tint, picture: '/a' })).find('.wl-sky-ground')), 'rgb(29, 59, 63)');
   assert.equal(set(draw(h(SkyGround, { ...sky, tint: [1, 2], picture: '/a' })).find('.wl-sky-ground')), plain);
 });
 
 test('on a phone the sky has one colour across', () => {
   assert.match(css, /@media \(max-width: 700px\) \{ \.wl-sky-ground__sky \{ background: var\(--wl-sky-ground-middle\); \} \}/);
+});
+
+test('every colour it writes has commas, as a tablet of 2017 needs it', () => {
+  const at = draw(h(SkyGround, { ...of([5, 0, -9]), picture: '/a', tint: [24, 74, 52] })).find('.wl-sky-ground'), written = [...at.style].map((name) => at.style.getPropertyValue(name)).filter((v) => v.startsWith('rgb'));
+  assert.equal(written.length, 7);
+  for (const colour of written) assert.match(colour, /^(rgb\(\d+, \d+, \d+\)|rgba\(\d+, \d+, \d+, (0|0\.\d+)\))$/);
 });

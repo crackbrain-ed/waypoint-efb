@@ -30,14 +30,15 @@ export function SkyGround({ colors, ground, picture, veil = 1, tint }: SkyGround
   const shown = typeof picture === 'string' && own(picture) && picture !== failed ? picture : null;
   const sky = Array.isArray(colors) && colors.length === 3 && colors.every(isColour) && isColour(ground) ? colors as readonly SkyColour[] : null;
   const over = shown && isColour(tint) ? tint : null;
-  const mixed = (c: SkyColour) => (over ? c.map((v, i) => Math.round(v + (over[i] - v) * TINT)) : c).join(' ');
+  const mixed = (c: SkyColour) => (over ? c.map((v, i) => Math.round(v + (over[i] - v) * TINT)) : c);
+  // With commas: a tablet's browser of 2017 reads no other way to write a colour, and no build step changes what a script writes.
   const style: Record<string, string | number> = {};
   if (shown) style['--wl-sky-ground-veil'] = Number.isFinite(veil) ? Math.min(1, Math.max(0, veil)) : 1;
   if (sky) {
-    ['left', 'middle', 'right'].forEach((side, i) => { style[`--wl-sky-ground-${side}`] = `rgb(${mixed(sky[i])})`; });
+    ['left', 'middle', 'right'].forEach((side, i) => { style[`--wl-sky-ground-${side}`] = `rgb(${mixed(sky[i]).join(', ')})`; });
     const tone = mixed(ground!);
-    style['--wl-sky-ground-tone'] = `rgb(${tone})`;
-    for (const share of [82, 38, 0]) style[`--wl-sky-ground-tone-${share}`] = `rgb(${tone}/${share / 100})`;
+    style['--wl-sky-ground-tone'] = `rgb(${tone.join(', ')})`;
+    for (const share of [82, 38, 0]) style[`--wl-sky-ground-tone-${share}`] = `rgba(${[...tone, share / 100].join(', ')})`;
   }
   return (
     <div className="wl-sky-ground" data-sky={sky ? undefined : 'none'} style={style as CSSProperties} aria-hidden="true">
