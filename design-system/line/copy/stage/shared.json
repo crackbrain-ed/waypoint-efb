@@ -1,0 +1,11 @@
+[
+  "wayPoint isn't answering.",
+  "Taking longer than usual.",
+  "Offline",
+  "Connecting",
+  "Away",
+  { "says": "{network}?", "reads": "VATSIM?" },
+  { "says": "On {network}", "reads": "On VATSIM" },
+  { "says": "{network} lost", "reads": "VATSIM lost" },
+  "Not online yet"
+]

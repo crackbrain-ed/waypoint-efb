@@ -110,6 +110,8 @@ export interface Debrief {
   plan?: DebriefPlan | null;
   /** The highest level flown for a while, in feet of pressure altitude. */
   flownLevelFt?: number | null;
+  /** The stretches flown off VATSIM, oldest first. Absent from an older core. */
+  aways?: AwayStretch[];
   /** The draft the scores below were worked out with. */
   method: string;
   metrics: Record<string, Metric>;
@@ -820,6 +822,28 @@ export interface AwayView {
   ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
   /** Back, with the plan wayPoint filed on this return attached. */
   filed?: boolean;
+  /** Null while connected, and when neither the top of descent nor the ATC ahead is known. */
+  backBy?: AwayBackBy | null;
+}
+
+/** By when the pilot is needed again (WayPoint.Core/NetworkClient/AwayBackBy.cs). An estimate, at the speed of now. */
+export interface AwayBackBy {
+  /** Which of the two comes first; the present moment when the pilot is needed already. */
+  about: string; by: 'topOfDescent' | 'atc';
+  /** Along the plan route, from the aircraft. */
+  nm: number;
+  /** Not all before it is known: the pilot can be needed earlier. */
+  mayBeEarlier: boolean;
+}
+
+/** A stretch flown off VATSIM (WayPoint.Core/NetworkClient/AwayStretch.cs). A share is of the plan route, 0 to 1; null when the aircraft could not be placed. */
+export interface AwayStretch {
+  from: string;
+  /** Null when neither the return nor the end of the flight was seen. */
+  to: string | null;
+  fromShare: number | null; toShare: number | null;
+  /** It began before `from`, while wayPoint was closed, or the sim was. */
+  sinceUnknown: boolean;
 }
 
 /** One message of a controller (WayPoint.Core/NetworkClient/AtcMessages.cs). */

@@ -41,6 +41,8 @@ public sealed partial class FlightSession
     }
 
     private AtcAheadView? _atc;
+    /// <summary>When <see cref="_atc"/> was worked out.</summary>
+    private DateTimeOffset? _atcAt;
     private AtcWatch? _atcWatch;
     private DateTimeOffset? _atcLookedAt;
 
@@ -55,7 +57,7 @@ public sealed partial class FlightSession
         var ahead = new AtcAhead(network.Atc, Plan?.Picked,
             sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas, AirportAt);
         // Without places the ATC ahead can't be told: the line says so, or is not there when the network never gives them.
-        _atc = network.Places == PlacesTold.Known ? ahead.View : null;
+        (_atc, _atcAt) = (network.Places == PlacesTold.Known ? ahead.View : null, now);
         if (network.Places == PlacesTold.CantTell) return;
         // Away has its own alerts: a station is not told twice. Nobody went away when the connection ended by itself.
         if (OffNetworkAway && AwayOf(flight) is { Unasked: false }) _atcWatch = null;

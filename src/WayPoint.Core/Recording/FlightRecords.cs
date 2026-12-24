@@ -64,6 +64,9 @@ public sealed record SavedState
     /// <summary>The last time the pilot stepped away from the network. Null in older files and for a flight without one.</summary>
     public NetworkClient.AwayRecord? Away { get; set; }
 
+    /// <summary>Every stretch flown off the network, oldest first. Empty in older files and for a flight without one.</summary>
+    public IReadOnlyList<NetworkClient.AwayStretch> Aways { get; set; } = [];
+
     /// <summary>wayPoint's press of Create Booking, and the booking seen. Null in older files and for a flight without either.</summary>
     public BookingRecord? Booking { get; set; }
 

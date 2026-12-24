@@ -174,6 +174,7 @@ export const live = {
   awayOnline: (s: Snapshot) => s.flight?.away?.online,
   awaySquawk: (s: Snapshot) => s.flight?.away?.squawk,
   awayUnasked: (s: Snapshot) => s.flight?.away?.unasked,
+  awayBackBy: (s: Snapshot) => s.flight?.away?.backBy,
   mayStepAway: (s: Snapshot) => s.flight?.canStepAway,
 
   weatherFrom: (s: Snapshot) => s.flight?.weather?.departure,
@@ -304,6 +305,7 @@ export const debrief = {
   planFuel: (d: Debrief) => d.plan?.fuel,
   planFixes: (d: Debrief) => d.plan?.fixes,
   profile: (d: Debrief) => d.profile.points,
+  aways: (d: Debrief) => d.aways,
   summary: (d: Debrief) => d.summary,
   notes: (d: Debrief) => d.notes,
   landing: (d: Debrief) => d.landing,
