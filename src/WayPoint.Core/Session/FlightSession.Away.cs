@@ -49,6 +49,8 @@ public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, s
     public string? IfGone { get; init; }
     /// <summary>Back, with the plan wayPoint filed on this return attached.</summary>
     public bool Filed { get; init; }
+    /// <summary>By when the pilot is needed again, about. Null while connected, and when it is not known.</summary>
+    public AwayBackBy? BackBy { get; init; }
 }
 
 /// <summary>
@@ -108,6 +110,39 @@ public sealed partial class FlightSession
     {
         flight.State.Away = away;
         _recorder.Touch();
+    }
+
+    /// <summary>
+    /// The stretch flown off the network, noted where it is seen to begin and to end. It follows the record and decides nothing.
+    /// A record keeps its <see cref="AwayRecord.GoneAt"/> across a restart, so no stretch is noted twice;
+    /// one that began while wayPoint was closed is told by the connection, which is gone.
+    /// </summary>
+    private void NoteStretch(ClientState link, DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open or FlightStatus.Completed } flight) return;
+        var (away, all) = (flight.State.Away, flight.State.Aways);
+        var off = away is { Offline: true } && !_away.On;
+        if (all is [.., { To: null } open])
+        {
+            if (off) return;
+            // The record was taken back: on the stand, before the flight's connect was asked for.
+            flight.State.Aways = away is null ? [.. all.SkipLast(1)] : [.. all.SkipLast(1), open with { To = End(open.From), ToShare = Share() }];
+        }
+        else if (off && away!.GoneAt is { } gone && all.All(s => s.From != gone))
+            flight.State.Aways = [.. all, new(gone, null, Share(), null, away.SinceUnknown)];
+        // Connected again since, and off once more after a restart: when it ended was not seen.
+        else if (off && Dropped(link, now)) flight.State.Aways = [.. all, new(now, null, Share(), null, true)];
+        else return;
+        _recorder.Touch();
+
+        // The answer that completes a flight can come long after it ended, with the aircraft somewhere else.
+        DateTimeOffset End(DateTimeOffset from) => flight is { Status: FlightStatus.Completed, EndedAt: { } ended } && ended >= from ? ended : now;
+        double? Share()
+        {
+            var sample = LoadedSample(now);
+            var (lat, lon) = flight.Status == FlightStatus.Completed ? (flight.State.Detector.Latitude, flight.State.Detector.Longitude) : (sample?.Latitude, sample?.Longitude);
+            return Plan?.Picked is { } plan ? PlanRoute.Share(plan, lat, lon) : null;
+        }
     }
 
     private bool FeedShows(string callsign, DateTimeOffset? since, DateTimeOffset now) =>
@@ -591,8 +626,11 @@ public sealed partial class FlightSession
             AwayStep.PlanGone when planned is not null => (away.Seen?.Beside(planned).Mine, (away.Seen ?? planned).Beside(planned).Theirs),
             _ => ((string?)null, (string?)null),
         };
-        return new(Named(step), away.GoneAt ?? away.LeftAt, away.Offline && !_away.On && !Online(away, now), away.Callsign, away.Type)
+        var offline = away.Offline && !_away.On && !Online(away, now);
+        return new(Named(step), away.GoneAt ?? away.LeftAt, offline, away.Callsign, away.Type)
         {
+            BackBy = !offline || BeforeOffBlocks(flight) ? null : AwayBackBy.Of(Plan?.Picked, LoadedSample(now), _detector?.Stage,
+                flight.Stages.Any(s => s.Stage == FlightStage.Cruise), atc, _atcAt, now),
             Here = step is AwayStep.Coordinate or AwayStep.Observer ? _away.StopHere : here, Mine = mine, Theirs = theirs, NotSaved = _away.NotSaved,
             Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? FlightNetwork.IsCallsign(_away.StopAs) ? _away.StopAs : null
                 : step is >= AwayStep.Away and < AwayStep.Connecting && away.Unasked ? OtherCallsign(away, now) : null,

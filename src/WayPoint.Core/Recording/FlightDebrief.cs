@@ -17,6 +17,7 @@ public static class FlightDebrief
             figures.TopOfClimbAt(flight.Stages), figures.TopOfDescentAt(flight.Stages), figures.Profile())
         {
             FlownLevelFt = figures.FlownLevelFt(flight.Stages),
+            Aways = flight.State.Aways,
         };
     }
 }

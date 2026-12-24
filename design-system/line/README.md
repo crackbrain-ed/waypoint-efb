@@ -2,7 +2,7 @@
 
 One line carries the flight. Everything else is type, space and one sky. It will replace `../tokens.css`, `../components.css`, `../flight.css`, `../insights.css` and `../gallery.html` when the new pages are finished. Until then both stand side by side and share no name. No page loads it yet.
 
-**See it:** the gallery is built from the real components and comes with them. Until then `COMPONENTS.md` says in words what each part is for and which states it has.
+**See it:** the gallery is built from the real components: `npm run dev` in `src/web`, then `/gallery.html`. `src/web/src/ui/README.md` says how it grows. For a component that is not built yet, `COMPONENTS.md` says in words what it is for and which states it has.
 
 ## Files
 
@@ -57,7 +57,7 @@ After changing an icon run `node design-system/line/tools/icons.mjs`. After `des
 
 ## Adding a component
 
-Write its words in `descriptions.json` first: what it is, its use, its states, where it stands. Then its file in `components/`, its line in `line.css`, the checks, and a look at it in every state, in Dark, Light, still and at 390 wide.
+Write its words in `descriptions.json` first: what it is, its use, its states, where it stands. Then its file in `components/`, its line in `line.css`, the checks. Then the component itself, its test and its scene, which is pictured in Dark, Light, still and at every check size: `src/web/src/ui/README.md`.
 
 ## Signs and drawings
 
@@ -73,4 +73,4 @@ What shows while wayPoint starts is not a component of Line: it must be on scree
 
 ## Not here yet
 
-- Behaviour. Focus, keys, placing and the live line belong to the React components, which follow. This folder holds only the looks.
+- Behaviour. Focus, keys, placing and the live line belong to the React components in `src/web/src/ui`, which follow one after another. This folder holds only the looks.

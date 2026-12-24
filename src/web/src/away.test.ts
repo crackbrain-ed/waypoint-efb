@@ -4,7 +4,7 @@ import { awayBar } from './away.ts';
 import { CoreError } from './answer.ts';
 import { act, close, render } from './testing/dom.ts';
 import { wholeCatalogue } from './testing/plugins.ts';
-import { load } from './testing/snapshots.ts';
+import { load, loadDebrief } from './testing/snapshots.ts';
 import { learn } from './tools.ts';
 import type { AwayView, Snapshot } from './state.ts';
 
@@ -87,7 +87,7 @@ test('what stops the return promises nothing that does not happen', () => {
 
 test('away says top of descent and the next ATC, each as far as it can be told', () => {
   const next = { callsign: 'LOVV_CTR', name: 'Wien', frequency: '134.350', distanceNm: 180.4, minutes: 25.2, atArrival: false };
-  const atc = { state: 'ok' as const, why: null, hereKnown: true, here: [], next: [next], nearUnplaced: [] };
+  const atc = { state: 'ok' as const, why: null, hereKnown: true, here: [], next: [next], nearUnplaced: [], spans: [] };
   assert.match(line('away', {}, { atc }), /^Top of descent in \d+ min · Next ATC LOVV_CTR, likely in 25 min$/);
   assert.match(line('away', {}, { atc: { ...atc, next: [{ ...next, minutes: null }] } }), /likely in 180 nm$/);
   assert.match(line('away', {}, { atc: { ...atc, state: 'none', next: [] } }), /No ATC seen online ahead$/);
@@ -250,4 +250,18 @@ test('a refusal is told, and an open ask keeps the bar', async () => {
   assert.ok(asks.some((a) => a.state === 'current'));
   page.update({ ...s, flight: { ...s.flight!, asks } });
   assert.equal(page.all('#away').length, 0);
+});
+
+test('the core says by when to be back, and the debrief holds the stretch that was flown offline', () => {
+  const s = load('vatsim-away');
+  const back = s.flight!.away!.backBy!;
+  assert.deepEqual([s.flight!.away!.step, back.by, back.mayBeEarlier], ['away', 'topOfDescent', true]);
+  assert.ok(Date.parse(back.about) > Date.parse(s.now) && back.nm > 0);
+  // The bar of today says nothing of it yet.
+  assert.deepEqual(awayBar(s), awayBar({ ...s, flight: { ...s.flight!, away: { ...s.flight!.away!, backBy: null } } }));
+
+  const [stretch, ...more] = loadDebrief('example-away').aways!;
+  assert.deepEqual([more.length, stretch.sinceUnknown], [0, false]);
+  assert.ok(Date.parse(stretch.to!) > Date.parse(stretch.from) && stretch.toShare! > stretch.fromShare!);
+  assert.deepEqual(loadDebrief('example-vatsim').aways, []);
 });

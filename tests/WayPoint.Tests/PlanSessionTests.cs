@@ -50,8 +50,10 @@ public sealed partial class PlanSessionTests : IDisposable
 
     private static readonly WayPoint.Core.Plugins.PluginRegistry BuiltIn = BuiltIns();
 
+    private WayPoint.Core.Airports.AirportDirectory? _directory;
+
     private FlightSession New(IFlightStore store, Action<string>? log = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log, plugins: plugins ?? BuiltIn);
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log, plugins: plugins ?? BuiltIn) { Directory = _directory };
 
     private void Reopen()
     {
