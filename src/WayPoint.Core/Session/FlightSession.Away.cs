@@ -114,9 +114,10 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// The stretch flown off the network, noted where it is seen to begin and to end. It follows the record and decides nothing.
-    /// A record keeps its <see cref="AwayRecord.GoneAt"/> across a restart, so no stretch is noted twice.
+    /// A record keeps its <see cref="AwayRecord.GoneAt"/> across a restart, so no stretch is noted twice;
+    /// one that began while wayPoint was closed is told by the connection, which is gone.
     /// </summary>
-    private void NoteStretch(DateTimeOffset now)
+    private void NoteStretch(ClientState link, DateTimeOffset now)
     {
         if (_flight is not { Status: FlightStatus.Open or FlightStatus.Completed } flight) return;
         var (away, all) = (flight.State.Away, flight.State.Aways);
@@ -125,14 +126,23 @@ public sealed partial class FlightSession
         {
             if (off) return;
             // The record was taken back: on the stand, before the flight's connect was asked for.
-            flight.State.Aways = away is null ? [.. all.SkipLast(1)] : [.. all.SkipLast(1), open with { To = now, ToShare = Share() }];
+            flight.State.Aways = away is null ? [.. all.SkipLast(1)] : [.. all.SkipLast(1), open with { To = End(open.From), ToShare = Share() }];
         }
         else if (off && away!.GoneAt is { } gone && all.All(s => s.From != gone))
             flight.State.Aways = [.. all, new(gone, null, Share(), null, away.SinceUnknown)];
+        // Connected again since, and off once more after a restart: when it ended was not seen.
+        else if (off && Dropped(link, now)) flight.State.Aways = [.. all, new(now, null, Share(), null, true)];
         else return;
         _recorder.Touch();
 
-        double? Share() => Plan?.Picked is { } plan && LoadedSample(now) is { } sample ? PlanRoute.Share(plan, sample.Latitude, sample.Longitude) : null;
+        // The answer that completes a flight can come long after it ended, with the aircraft somewhere else.
+        DateTimeOffset End(DateTimeOffset from) => flight is { Status: FlightStatus.Completed, EndedAt: { } ended } && ended >= from ? ended : now;
+        double? Share()
+        {
+            var sample = LoadedSample(now);
+            var (lat, lon) = flight.Status == FlightStatus.Completed ? (flight.State.Detector.Latitude, flight.State.Detector.Longitude) : (sample?.Latitude, sample?.Longitude);
+            return Plan?.Picked is { } plan ? PlanRoute.Share(plan, lat, lon) : null;
+        }
     }
 
     private bool FeedShows(string callsign, DateTimeOffset? since, DateTimeOffset now) =>

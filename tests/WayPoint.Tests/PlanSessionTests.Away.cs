@@ -874,7 +874,81 @@ public sealed partial class PlanSessionTests
     public void Offline_before_the_flight_is_moved_there_is_no_time_to_be_back_by()
     {
         OnStand();
-        Drop();
-        if (Flight(_t).Away is { } away) Assert.Null(away.BackBy);
+        // Engines running, not moved, and a controller online: once moved, the time would be now.
+        Seconds(20, _ => Ground(0, true));
+        _plugin = Off;
+        Seconds(1, _ => Ground(0, true));
+        Feed(null, "SUEO_FSS");
+        Seconds(1, _ => Ground(0, true));
+        var away = Flight(_t).Away!;
+        Assert.Equal(("away", true, "SUEO_FSS"), (away.Step, away.Offline, away.Here?.Callsign));
+        Assert.Null(away.BackBy);
+    }
+
+    [Fact]
+    public void Between_two_looks_at_the_ATC_the_time_stands_still_and_does_not_run_away()
+    {
+        Cruise();
+        Leave();
+        var ahead = new Station("XEQQ_CTR", "134.350", StationKind.Centre, null, null, [new("XEQQ", [[[-23, -36, -20, -36, -20, -34, -23, -34]]])], null, []);
+        var ticket = _session.NetworkRequest()!;
+        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(Plugins.VatsimPlugged.Online(At(_t), null) with { Atc = [ahead] }, At(_t))), At(_t));
+        var first = BackBy!;
+        Assert.Equal("atc", first.By);
+        Assert.InRange((first.About - At(_t)).TotalMinutes, 2, 15);
+        Second(10);
+        Assert.InRange((BackBy!.About - first.About).TotalSeconds, -0.01, 0.01);
+        Assert.Equal(first.Nm - 300 / 360d, BackBy.Nm, 3);
+    }
+
+    [Fact]
+    public void A_flight_completed_by_a_late_answer_ends_its_stretch_where_and_when_it_ended()
+    {
+        OnTheProgramsFile();
+        Cruise();
+        Leave();
+        Second(5);
+        _session.Shutdown(At(_t));
+        Reopen();
+        Connect(_t);
+        var from = _t;
+        Seconds(120, t => Air(Math.Max(600, 25000 - (t - from) * 200), t, 100));
+        var lon = -25 + _t * 0.001;
+        Seconds(10, _ => Ground(30, true, lon: lon));
+        Seconds(10, _ => Ground(0, false, lon: lon));
+        var parked = _t;
+        // The pilot answers an hour later.
+        _t += 3600;
+        var id = _session.FlightId!;
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Turn();
+        _session.Shutdown(At(_t));
+        var flight = _store.Load(id)!;
+        Assert.Equal(FlightStatus.Completed, flight.Status);
+        var stretch = Assert.Single(flight.State.Aways);
+        Assert.Equal(flight.EndedAt, stretch.To);
+        Assert.True(stretch.To <= At(parked) && stretch.ToShare > stretch.FromShare, $"{stretch}");
+    }
+
+    [Fact]
+    public void A_connection_that_ends_while_wayPoint_is_closed_on_the_return_is_a_stretch_of_its_own()
+    {
+        OnTheProgramsFile();
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        _plugin = Off;
+        RestartNow();
+        Second();
+        var seen = At(_t);
+        Assert.True(Flight(_t).Away!.Offline);
+        _plugin = Connected;
+        Second(2);
+        _session.Shutdown(At(_t));
+        var all = _store.LoadUnfinished()!.State.Aways;
+        Assert.Equal(2, all.Count);
+        Assert.Equal((false, true), (all[0].SinceUnknown, all[1].SinceUnknown));
+        Assert.True(all[0].To < all[1].From && all[1].From <= seen && all[1].To > all[1].From, string.Join("; ", all));
     }
 }

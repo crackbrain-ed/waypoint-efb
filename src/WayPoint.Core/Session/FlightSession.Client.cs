@@ -110,7 +110,7 @@ public sealed partial class FlightSession
         FollowAtc(link, now);
         if (ClientTakenOff && _away.Send is not null) AwayByHand();
         var command = AwayTurn(link, now);
-        NoteStretch(now);
+        NoteStretch(link, now);
         if (command is { } asked) return (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
