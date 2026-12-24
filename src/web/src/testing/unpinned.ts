@@ -1,5 +1,5 @@
 // The sources of the maps that no pinned answer of the core has a value for, each with the C# record and member that sends it
-// (wire/contract.test.ts). One that a pinned answer holds comes off the list, and one that is neither pinned nor here fails.
+// (wire/contract.test.ts), or the text that writes it where it is written without a member. One that a pinned answer holds comes off the list, and one that is neither pinned nor here fails.
 import type { ReaderId } from '../wire/select.ts';
 
 const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/StartOffer.cs', AWAY = 'WayPoint.Core/Session/FlightSession.Away.cs',
@@ -9,7 +9,7 @@ const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/S
   AIRPORT = 'WayPoint.App/AirportView.cs', LOCK = 'WayPoint.App/LockRoutes.cs', PHONE = 'WayPoint.App/PhoneAccess.cs', RESET = 'WayPoint.App/ResetService.cs',
   BACKUP = 'WayPoint.App/BackupService.cs';
 
-export const unpinned: Partial<Record<ReaderId, [file: string, member: string]>> = {
+export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
   'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'],
   'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'],
   'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
@@ -19,7 +19,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string]>>
   'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],
   'live.askCountdown': ['WayPoint.Core/Plans/PlanViews.cs', 'AskView.Countdown'], 'live.askCountdownRound': ['WayPoint.Core/NetworkClient/ClientHandling.cs', 'ClientCountdown.Round'],
   // No typed member: the tracker's plugin has a key of its own on the flight, made of its id.
-  'live.trackerIdle': ['WayPoint.Core/Plans/PlanFlow.Tracker.cs', 'PlanFlow.TrackerNotStarted'],
+  'live.trackerIdle': ['WayPoint.Core/Plans/PlanFlow.Tracker.cs', { text: '[$"{id}NotStarted"] = line' }],
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
   'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'], 'live.away': [S, 'FlightView.Away'],
   'live.awayStep': [AWAY, 'AwayView.Step'], 'live.awayLine': [AWAY, 'AwayView.Line'], 'live.awaySince': [AWAY, 'AwayView.Since'],
@@ -46,7 +46,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string]>>
   'airports.lat': [AIRPORT, 'AirportView.Lat'], 'airports.lon': [AIRPORT, 'AirportView.Lon'],
   'lock.here': [LOCK, 'LockAnswer.Here'], 'lock.locked': [LOCK, 'LockAnswer.Locked'], 'lock.waitSeconds': [LOCK, 'LockAnswer.WaitSeconds'], 'lock.asksWaiting': [LOCK, 'LockAnswer.AsksWaiting'],
   // Both are written where they are answered, without a record of their own.
-  'pin.set': [LOCK, 'LockRoutes.pinSet'], 'pin.lockAfter': [LOCK, 'LockRoutes.lockAfterMinutes'],
+  'pin.set': [LOCK, { text: 'Settings() => new { pinSet = pin.PinSet, lockAfterMinutes = ' }], 'pin.lockAfter': [LOCK, { text: ', lockAfterMinutes = pin.LockAfterMinutes }' }],
   'phone.on': [PHONE, 'PhoneView.On'], 'phone.address': [PHONE, 'PhoneView.Address'],
   'reset.allowed': [RESET, 'View.Allowed'], 'reset.reason': [RESET, 'View.Reason'],
   'backup.on': [BACKUP, 'BackupView.On'], 'backup.last': [BACKUP, 'BackupView.Last'],

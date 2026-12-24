@@ -63,6 +63,8 @@ export interface PressRow<A = never> {
   each?: (args: A) => string;
   /** Of two that run, only the newer one's answer or refusal is told. */
   newest?: true;
+  /** A control that is dragged: while another write of its group runs it waits, and only the last value goes out, with the version that write left. */
+  lastWaits?: true;
   /** The refusal is over: the countdown or the notice it was about is not the one that shows. */
   over?: (s: Snapshot, args: A) => boolean;
   /** It works on a locked page. */
