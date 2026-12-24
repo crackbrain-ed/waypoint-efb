@@ -13,6 +13,10 @@
   .wl-line-node[data-state="at"] .wl-line-node__sign { color: var(--wl-color-on-inverse); }
   .wl-line-node[data-state="working"] .wl-line-node__mark { stroke: var(--wl-color-accent); }
   .wl-line-node[data-state="working"] .wl-line-node__sign { color: var(--wl-color-accent); }
+  .wl-line-node__ring { fill: none; stroke: var(--wl-color-accent); stroke-width: var(--wl-size-stroke); display: none; }
+  [data-wl-motion="still"] .wl-line-node[data-state="working"] .wl-line-node__ring { display: inline; }
+  [data-wl-motion="still"] .wl-line-node[data-state="working"] .wl-line-node__mark { fill: var(--wl-color-inverse); stroke: var(--wl-color-inverse); }
+  [data-wl-motion="still"] .wl-line-node[data-state="working"] .wl-line-node__sign { color: var(--wl-color-on-inverse); }
   .wl-line-node[data-state="turn"] .wl-line-node__mark { stroke: var(--wl-color-inverse); stroke-width: var(--wl-size-line); }
   .wl-line-node[data-state="turn"] .wl-line-node__sign { color: var(--wl-color-text); }
   .wl-line-node[data-state="failed"] .wl-line-node__mark { stroke: var(--wl-color-danger); stroke-dasharray: 5 3; }

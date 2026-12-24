@@ -4,7 +4,8 @@
    Where: Fly. */
 @layer wl-components {
   .wl-net-state { display: flex; align-items: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); color: var(--wl-color-muted); }
-  .wl-net-state__mark { width: var(--wl-size-dot); height: var(--wl-size-dot); border: var(--wl-size-stroke) solid currentColor; border-radius: var(--wl-radius-round); }
+  .wl-net-state__short { display: none; }
+  .wl-net-state__mark { flex: none; width: var(--wl-size-dot); height: var(--wl-size-dot); border: var(--wl-size-stroke) solid currentColor; border-radius: var(--wl-radius-round); }
   .wl-net-state[data-state="online"] { color: var(--wl-color-ok); }
   .wl-net-state[data-state="online"] .wl-net-state__mark { background: currentColor; }
   .wl-net-state[data-state="connecting"] .wl-net-state__mark { border-color: var(--wl-color-edge); border-top-color: var(--wl-color-accent); }
@@ -15,5 +16,6 @@
   .wl-net-state[data-state="offline"] .wl-net-state__mark { height: 0; border-width: var(--wl-size-hair); border-radius: 0; }
   .wl-net-state[data-state="unknown"] .wl-net-state__mark { border-style: dotted; }
   [data-wl-motion="still"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }
+  @media (max-width: 700px) { .wl-net-state__long { display: none; } .wl-net-state__short { display: inline; } }
   @keyframes wl-net-state { to { transform: rotate(360deg); } }
 }

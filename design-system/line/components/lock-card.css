@@ -1,9 +1,15 @@
-/* LockCard: The lock screen, with the PIN and how many things wait.
+/* LockCard: The lock screen, with the PIN, the time and how many things wait. The places stand there too, and none can be pressed.
    Use it when wayPoint is locked. It shows nothing of the flight.
    States: locked, wrong PIN, wait.
    Where: lock screen. */
 @layer wl-components {
-  .wl-lock-card { position: fixed; inset: 0; z-index: var(--wl-layer-lock); display: grid; place-content: center; justify-items: center; gap: var(--wl-space-6); background: var(--wl-color-ground); text-align: center; }
+  .wl-lock-card { position: fixed; inset: 0; z-index: var(--wl-layer-lock); display: grid; grid-template: auto minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); background: var(--wl-color-ground); }
+  .wl-lock-card__nav { grid-row: 1 / -1; }
+  /* In the middle, and from its top in a window too low for it. */
+  .wl-lock-card__middle { display: grid; justify-items: center; gap: var(--wl-space-6); min-height: 0; max-height: 100%; margin: auto 0; overflow-y: auto; text-align: center; }
+  /* The places show the mark; on a phone they do not, and it stands over the title. */
+  .wl-lock-card__mark { display: none; width: var(--wl-size-icon-l); height: var(--wl-size-icon-l); }
   .wl-lock-card__title { font: var(--wl-type-title); }
   .wl-lock-card__note { color: var(--wl-color-muted); }
+  @media (max-width: 700px) { .wl-lock-card { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); } .wl-lock-card__nav { grid-row: 3; } .wl-lock-card__mark { display: block; } }
 }

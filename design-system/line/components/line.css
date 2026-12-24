@@ -3,6 +3,7 @@
    States: flown, flown offline, ATC online ahead, no ATC seen ahead, not known.
    Where: Fly. */
 @layer wl-components {
+  .wl-line__room { position: relative; width: 100%; height: 100%; }
   .wl-line { display: block; width: 100%; height: 100%; overflow: hidden; font: var(--wl-type-small); mask-image: linear-gradient(90deg, transparent, var(--wl-color-mask) var(--wl-line-in, 0%), var(--wl-color-mask) calc(100% - var(--wl-line-out, var(--wl-size-fade))), transparent); }
   .wl-line__path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .wl-line__path--flown { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-line); }
@@ -12,4 +13,7 @@
   .wl-line__path--unknown { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 8; }
   .wl-line__start { fill: var(--wl-color-ground); stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); }
   .wl-line__start[data-done="true"] { fill: var(--wl-color-accent); stroke: var(--wl-color-accent); }
+  .wl-line__word { fill: var(--wl-color-muted); text-anchor: middle; }
+  .wl-line__press { position: absolute; width: var(--wl-size-hit); height: var(--wl-size-hit); margin: calc(var(--wl-size-hit) / -2) 0 0 calc(var(--wl-size-hit) / -2); }
+  .wl-line__steps { position: absolute; }
 }
