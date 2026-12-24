@@ -864,7 +864,20 @@
             "distanceNm": 198.3332013348706,
             "trackDeg": null,
             "approachLowestFt": 0,
-            "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+            "touchdown": {
+              "at": "2026-01-10T10:44:20+00:00",
+              "rateFpm": 150,
+              "pitchDeg": -3.2,
+              "bankDeg": 1.1,
+              "fuelKg": 3321.276595744681,
+              "windFromDeg": 250,
+              "windSpeedKt": 10,
+              "peakG": null,
+              "g": null,
+              "word": null,
+              "gReason": "notRecorded",
+              "limit": null
+            },
             "fuelUsedKg": 3112.6000000000004
           },
           "profile": {

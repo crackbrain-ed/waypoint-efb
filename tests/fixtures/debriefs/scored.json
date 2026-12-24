@@ -27,7 +27,16 @@
       "fuelKg": 3321.276595744681,
       "windFromDeg": 250,
       "windSpeedKt": 10,
-      "peakG": 1.21
+      "peakG": 1.21,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null,
+      "limit": {
+        "g": 1.75,
+        "source": "The Aeronautical Journal: a typical limit for a large airliner",
+        "quality": "general",
+        "general": true
+      }
     },
     "fuelUsedKg": 3112.6000000000004
   },

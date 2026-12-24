@@ -388,6 +388,18 @@ public sealed record TouchdownView(
 {
     /// <summary>The highest G from the contact to 2 s after it; null for a flight recorded without it.</summary>
     public double? PeakG { get; init; }
+    /// <summary>The G the pages lead with and its word: both null without a reading that can be one, and then <see cref="GReason"/> says why.</summary>
+    public double? G { get; init; }
+    public string? Word { get; init; }
+    public string? GReason { get; init; }
+    /// <summary>The type's, which the word was given by. Null without a G.</summary>
+    public Insights.TouchdownLimit? Limit { get; init; }
+
+    internal TouchdownView Judged(double? reading, string? type, string? reason = null)
+    {
+        var (g, word, why) = Insights.Touchdown.Judge(reading, type, reason: reason);
+        return this with { G = g, Word = word, GReason = why, Limit = g is null ? null : Insights.Touchdown.LimitOf(type) };
+    }
 }
 
 public sealed record ProfileView(IReadOnlyList<ProfilePoint> Points, IReadOnlyList<ProfileGap> Gaps);

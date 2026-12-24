@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -288,8 +289,10 @@ internal sealed class PinnedRun : IAsyncDisposable
             sampled |= signal is SimSampled;
         }
         // The state is made after each piece of work: a sample that is in, is in it.
-        for (var tries = 0; sampled && !(_hub.Latest.Sim.LastSampleAt >= at); await Task.Yield())
-            Assert.True(++tries < 5_000_000, $"The sample of {at:o} never arrived.");
+        // The limit is a time and no number of turns: a busy PC takes five million of them while the worker has had no turn yet.
+        var since = Stopwatch.StartNew();
+        for (; sampled && !(_hub.Latest.Sim.LastSampleAt >= at); await Task.Yield())
+            Assert.True(since.Elapsed < TimeSpan.FromSeconds(60), $"The sample of {at:o} never arrived.");
     }
 
     /// <summary>SimConnect accepts wayPoint, now.</summary>

@@ -15,11 +15,23 @@ test('each font file is the makers\' own, by the checksum in the README', () => 
   assert.deepEqual(Object.fromEntries(files.map((f) => [f, createHash('sha256').update(readFileSync(new URL(f, fonts))).digest('hex')])), sums);
 });
 
-test('each weight the page uses is there, WOFF2 first and then TTF', () => {
-  const faces: Record<string, string>[] = [];
-  postcss.parse(read('src/web/tablet/tablet.css')).walkAtRules('font-face', (rule) => {
-    faces.push(Object.fromEntries(rule.nodes!.map((d) => (d.type === 'decl' ? [d.prop, d.value] : []))));
+const all: Record<string, string>[] = [];
+postcss.parse(read('src/web/tablet/tablet.css')).walkAtRules('font-face', (rule) => {
+  all.push(Object.fromEntries(rule.nodes!.map((d) => (d.type === 'decl' ? [d.prop, d.value] : []))));
+});
+
+test('the typeface of the new pages is there in the weights they use, as in their own styles', () => {
+  const faces = all.filter((f) => f['font-family'] === '"B612"'), own: Record<string, string>[] = [];
+  postcss.parse(read('design-system/line/fonts.css')).walkAtRules('font-face', (rule) => {
+    own.push(Object.fromEntries(rule.nodes!.map((d) => (d.type === 'decl' ? [d.prop, d.value.replace('"fonts/', '"../../../design-system/line/fonts/')] : []))));
   });
+  assert.equal(faces.length, 2);
+  assert.deepEqual(faces, own);
+  assert.deepEqual(faces.map((f) => /\/([\w-]+\.ttf)"/.exec(f.src)![1]).sort(), readdirSync(new URL('design-system/line/fonts/', root)).filter((f) => f.endsWith('.ttf')).sort());
+});
+
+test('each weight the page uses is there, WOFF2 first and then TTF', () => {
+  const faces = all.filter((f) => f['font-family'] !== '"B612"');
   const weights = [...read('design-system/tokens.css').matchAll(/--p-weight-\d+: *(\d+)/g)].map((m) => m[1]);
   assert.deepEqual(faces.map((f) => `${f['font-family']} ${f['font-weight']}`).sort(), ['"Geist Mono"', '"Geist"'].flatMap((family) => weights.map((w) => `${family} ${w}`)).sort());
   const asked = faces.flatMap((f) => {

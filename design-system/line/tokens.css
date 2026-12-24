@@ -34,7 +34,7 @@
     --wl-color-cloud: #323f4c; --wl-color-storm: #10161d; --wl-color-rain: #29405a; --wl-color-snow: #393f47; --wl-color-star: #dfe6f2; --wl-color-qr-ground: var(--wl-raw-paper-0); --wl-color-qr-mark: var(--wl-raw-ink-950); --wl-color-fog: #323f4c;
     /* charts and the globe: never caution or danger */
     --wl-color-chart: var(--wl-color-accent); --wl-color-chart-newest: var(--wl-raw-paper-0);
-    --wl-color-chart-band: rgb(127 217 154 / .13); --wl-color-chart-grid: var(--wl-raw-ink-700);
+    --wl-color-chart-band: rgb(127 217 154 / .21); --wl-color-chart-grid: var(--wl-raw-ink-700);
     --wl-color-sea: #111a24; --wl-color-land: #2b3a4b;
 
     /* space, one 4 px step */
@@ -113,7 +113,7 @@
     --wl-color-city-far: #c3cfdb; --wl-color-city-mass: #b4c2d0; --wl-color-city-landmark: #aebdcb;
     --wl-color-cloud: #aebac6; --wl-color-storm: #a2afbc; --wl-color-rain: #92b2d2; --wl-color-snow: #a0afbd; --wl-color-star: transparent; --wl-color-fog: #aebac6;
     --wl-color-chart-newest: var(--wl-raw-paper-950);
-    --wl-color-chart-band: rgb(18 97 58 / .13); --wl-color-chart-grid: var(--wl-raw-paper-300);
+    --wl-color-chart-band: rgb(18 97 58 / .22); --wl-color-chart-grid: var(--wl-raw-paper-300);
     --wl-color-sea: #dfe7ee; --wl-color-land: #b3c1cd;
   }
 

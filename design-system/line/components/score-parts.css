@@ -3,8 +3,13 @@
    States: scored, left out with the reason.
    Where: Logbook, Fly after landing. */
 @layer wl-components {
-  .wl-score-parts { display: grid; gap: var(--wl-space-2); }
+  .wl-score-parts { display: grid; gap: var(--wl-space-2); padding-top: var(--wl-space-2); }
+  .wl-score-parts__title { font: var(--wl-type-lead-strong); }
+  .wl-score-parts__number { font: var(--wl-type-title); }
   .wl-score-parts__part { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--wl-space-4); }
   .wl-score-parts__of { color: var(--wl-color-muted); }
   .wl-score-parts__why { grid-column: 1 / -1; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-score-parts--beside .wl-score-parts__name { color: var(--wl-color-muted); }
+  .wl-score-parts--beside .wl-score-parts__part { grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; }
+  .wl-score-parts--beside .wl-score-parts__why[data-alone] { grid-column: 2; text-align: right; }
 }

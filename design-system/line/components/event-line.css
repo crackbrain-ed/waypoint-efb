@@ -3,10 +3,10 @@
    States: one event.
    Where: Fly. */
 @layer wl-components {
-  .wl-event-line { display: flex; align-items: center; gap: var(--wl-space-2); min-width: 0; min-height: var(--wl-size-hit); color: var(--wl-color-muted); white-space: nowrap; }
+  .wl-event-line { display: flex; align-items: center; gap: var(--wl-space-2); min-width: 0; max-width: 100%; min-height: var(--wl-size-hit); color: var(--wl-color-muted); white-space: nowrap; }
   .wl-event-line:hover { color: var(--wl-color-text); }
   .wl-event-line__name { overflow: hidden; min-width: 0; color: var(--wl-color-text); font: var(--wl-type-body-strong); text-overflow: ellipsis; }
-  .wl-event-line__when { font: var(--wl-type-label); }
+  .wl-event-line__when { flex: none; font: var(--wl-type-label); }
   @media (max-width: 900px) { .wl-event-line__when { display: none; } }
   @media (max-width: 700px) { .wl-event-line { display: none; } }
 }

@@ -4,7 +4,9 @@
    Where: Logbook. */
 @layer wl-components {
   .wl-bars__row { display: grid; grid-template-columns: var(--wl-size-bar-name) minmax(0, 1fr) var(--wl-size-bar-figure); align-items: center; gap: 0 var(--wl-space-5); min-height: var(--wl-size-hit); }
+  .wl-bars__name { min-width: 0; overflow-wrap: break-word; }
   .wl-bars__bar { height: var(--wl-space-1); background: var(--wl-color-chart-grid); }
   .wl-bars__share { display: block; height: 100%; background: var(--wl-color-accent); }
   .wl-bars__figure { font: var(--wl-type-body-strong); text-align: right; }
+  .wl-bars__figure[data-none] { color: var(--wl-color-muted); font: var(--wl-type-label); }
 }

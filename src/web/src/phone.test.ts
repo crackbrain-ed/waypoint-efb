@@ -4,7 +4,7 @@ import { CoreError, type PhoneView } from './answer.ts';
 import { act, clipboard, close, render, window, type Page } from './testing/dom.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 import { differentPin, newPin } from './testing/pins.ts';
-import { qrModules } from './qr.ts';
+import { qrModules } from './ui/lib/qr.ts';
 import { modulesFromPath } from './testing/qrRead.ts';
 
 const PIN = newPin();

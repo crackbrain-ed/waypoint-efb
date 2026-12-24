@@ -25,6 +25,8 @@ export interface HeaderProps {
 function Way({ out }: { out: Out }) {
   const words = <>{out.text}<Icon name="external" size={18} /></>;
   if ('onPress' in out) return <Button kind="link" press={out.press} onPress={out.onPress}>{words}</Button>;
+  // Nothing in the tablet follows a link: there each way out is a press.
+  if (__TABLET__) return null;
   // Only an address of the web: anything else would run in the page.
   return /^https:\/\//i.test(out.href) ? <a className="wl-button wl-button--link wl-header__out" href={out.href} target="_blank" rel="noreferrer" data-press={out.press}>{words}</a> : null;
 }

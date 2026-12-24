@@ -51,7 +51,7 @@ export const flight = {
   'out.charts': { on: 'Link "Charts" in the head, in the menu and at the Plan stop', does: 'open the route in the charts outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight], until: 'E3' },
   'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }), until: 'E3' },
 
-  'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }), until: 'E5' },
+  'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }) },
   'away.now': { ...ofFlight, on: 'Button that leaves the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }), until: 'E5' },
   'away.stay': { ...ofFlight, on: 'Link "Stay online"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }), until: 'E5' },
   'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }), until: 'E5' },
@@ -99,5 +99,5 @@ export const flight = {
   'report.crashSeen': { on: 'Closing the crash question', does: 'mark it seen', who: 'all', send: () => reportCalls.crashSeen(), until: 'E11a' },
   'update.press': { on: 'Buttons Check, Later, Install', does: 'look for an update, close its line, or put it in', who: 'pc', works: 'act.update', send: ({ press }: { press: UpdatePress }) => postUpdate(press), until: 'E11b' },
   'wx.side': { on: 'Choice "Brief", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice', until: 'E12' },
-  'nav.place': { on: 'The rail or the bottom bar', does: 'change the place', who: 'all', until: 'V1' },
+  'nav.place': { on: 'The rail or the bottom bar', does: 'change the place', who: 'all' },
 } as const satisfies Record<string, PressRow>;

@@ -79,12 +79,14 @@ function lineOf(item: Element): number {
   return at;
 }
 
-/** Values side by side stand on one line, the large one on that of the second row; nothing covers anything. */
+/** Values side by side stand on one line, beside two rows the large one begins with the first; nothing covers anything. */
 export function check(view = 'cruise'): string[] {
   const wrong: string[] = [], grid = document.querySelector('.wl-value-grid')!, items = [...grid.children].filter((c) => !c.matches('.wl-value-grid__under'));
   const lead = grid.querySelector('.wl-value-grid__lead'), small = items.filter((i) => i !== lead).map(lineOf), narrow = innerWidth <= 900;
   const perRow = lead || narrow ? 3 : 4, rows = Array.from({ length: Math.ceil(small.length / perRow) }, (_, i) => small.slice(i * perRow, (i + 1) * perRow));
-  if (lead && !narrow) rows[rows.length > 1 ? 1 : 0]?.push(lineOf(lead));
+  if (lead && !narrow && rows.length < 2) rows[0]?.push(lineOf(lead));
+  const [large, first] = [lead, items.find((i) => i !== lead)].map((i) => i?.querySelector('[class$="__name"]')?.getBoundingClientRect().top);
+  if (!narrow && rows.length > 1 && large !== undefined && first !== undefined && Math.abs(large - first) > 1) wrong.push(`the large value begins ${large - first} px off the first row`);
   for (const row of rows) if (Math.max(...row) - Math.min(...row) > 1) wrong.push(`values side by side stand on ${row.map((y) => y.toFixed(1)).join(', ')}`);
   // With what is drawn past a box of its own; the reel of a figure is hidden outside its cell.
   const boxes = [...document.querySelectorAll('.wl-value-grid__item, .wl-sentence, .wl-button')].map((e) => {

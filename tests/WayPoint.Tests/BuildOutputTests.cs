@@ -57,6 +57,19 @@ public class BuildOutputTests
             Assert.True(made.Contains(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))), Path.GetFileName(file));
     }
 
+    [Theory]
+    [InlineData("assets")]
+    [InlineData("tablet/assets")]
+    public void Both_pages_have_the_typeface_of_the_new_design_and_its_licence(string folder)
+    {
+        var made = new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "wwwroot", folder)).GetFiles();
+        foreach (var name in new[] { "B612-Regular.ttf", "B612-Bold.ttf", "OFL.txt" })
+        {
+            var hash = SHA256.HashData(File.ReadAllBytes(Path.Combine(Root(), "design-system", "line", "fonts", name)));
+            Assert.Single(made, f => f.Extension == Path.GetExtension(name) && SHA256.HashData(File.ReadAllBytes(f.FullName)).SequenceEqual(hash));
+        }
+    }
+
     /// <summary>The files a build does not watch: after a change in one the page would stay as it was.</summary>
     private static string[] NotWatched(IEnumerable<string> files, string watched)
     {

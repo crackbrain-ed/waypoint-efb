@@ -1,7 +1,7 @@
 // The design's charts: a plot, a legend that names every series, and patterns so none is told apart by colour alone.
 import { useId, type ReactNode } from 'react';
 import { monthWord } from '../insights.ts';
-import { axis, linePath, project, xAt, yAt, type Point, type Scale } from '../insightsCharts.ts';
+import { axis, linePath, project, xAt, yAt, type Point, type Scale } from '../ui/lib/chart.ts';
 import type { Band, Insights, ScorePoint, TrendPoint } from '../state.ts';
 
 const pc = (n: number) => `${+n.toFixed(2)}%`;
