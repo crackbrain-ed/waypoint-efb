@@ -580,7 +580,8 @@
       "hereKnown": false,
       "here": [],
       "next": [],
-      "nearUnplaced": []
+      "nearUnplaced": [],
+      "spans": []
     }
   },
   "values": {
