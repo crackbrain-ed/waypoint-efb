@@ -93,6 +93,20 @@ public sealed record AskView(
     /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool InRest { get; init; }
+    /// <summary>While the ask is open and wayPoint does something for it: where that stands. Left out otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AskActivity? Activity { get; init; }
+}
+
+/// <summary>Where an action of wayPoint's stands. A name of the core's own, a time and a number: never what a page or a window showed.</summary>
+/// <param name="At">The core's own state, by its name.</param>
+/// <param name="Since">When that state began. The flow has no clock: the session sets it.</param>
+/// <param name="SlowAfter">In seconds: the core's own limit for the state. Left out where it has none.</param>
+public sealed record AskActivity(
+    string At, DateTimeOffset? Since = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SlowAfter = null)
+{
+    public static AskActivity Of(Enum at, TimeSpan? longest) =>
+        new(System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(at.ToString()), SlowAfter: (int?)longest?.TotalSeconds);
 }
 
 public sealed record OfferedPlan(string RequestId, string From, string To, DateTimeOffset MadeAt);

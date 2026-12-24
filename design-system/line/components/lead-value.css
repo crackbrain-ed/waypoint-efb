@@ -1,6 +1,6 @@
 /* LeadValue: The one large figure or word of a stage.
    Use it for what matters most right now. Never two on a page.
-   States: figure, word, old.
+   States: figure, word, old, no reading, a second line, opens a list.
    Where: Fly. */
 @layer wl-components {
   .wl-lead-value { display: block; min-width: max-content; white-space: nowrap; }
@@ -8,9 +8,23 @@
   .wl-lead-value__label:not(:last-child) { float: left; }
   .wl-lead-value__label { display: flex; align-items: center; gap: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-lead-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-3); font: var(--wl-type-figure); }
+  .wl-lead-value--under { padding-bottom: var(--wl-space-2); }
+  .wl-lead-value--under .wl-lead-value__figure { float: none; }
+  .wl-lead-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-lead-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-lead); }
+  .wl-lead-value__arrow { flex: none; align-self: center; }
+  .wl-lead-value__tag, .wl-lead-value__opens { flex: none; }
+  .wl-lead-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
+  /* On its own row what is longer than the window ends in dots. */
+  .wl-lead-value__name, .wl-lead-value__word, .wl-lead-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .wl-lead-value__unit { color: var(--wl-color-muted); font: var(--wl-type-lead); }
   .wl-lead-value--word .wl-lead-value__figure { font: var(--wl-type-word); }
   .wl-lead-value[data-state="stale"] .wl-lead-value__figure { color: var(--wl-color-muted); }
+  .wl-lead-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }
+  .wl-lead-value--more:hover .wl-lead-value__figure { color: var(--wl-color-accent); }
+  .wl-lead-value--word, .wl-lead-value[data-state="sign"] { min-width: 0; max-width: 100%; }
+  .wl-lead-value--word .wl-lead-value__figure { max-width: 100%; }
+  @media (max-width: 900px) { .wl-lead-value { min-width: 0; max-width: 100%; } .wl-lead-value__label, .wl-lead-value__figure, .wl-lead-value__under { max-width: 100%; } }
   .wl-lead-value__field { width: var(--wl-size-code); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-stroke) solid var(--wl-color-accent); font: inherit; }
   .wl-lead-value__field::placeholder { color: var(--wl-color-muted); opacity: 1; }
 }

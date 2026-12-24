@@ -1,0 +1,891 @@
+{
+  "now": "2026-01-10T10:01:55\u002B00:00",
+  "source": "replay",
+  "sim": {
+    "state": "running",
+    "name": "Example sim",
+    "since": "2026-01-10T10:00:31\u002B00:00",
+    "lastSampleAt": "2026-01-10T10:01:55\u002B00:00",
+    "flightLoaded": true,
+    "mainMenu": false,
+    "lastName": "Example sim"
+  },
+  "stage": {
+    "id": "prepare",
+    "since": null,
+    "reason": null
+  },
+  "flight": {
+    "id": "example",
+    "status": "open",
+    "startedAt": "2026-01-10T10:00:05\u002B00:00",
+    "endedAt": null,
+    "stages": [
+      {
+        "id": "prepare",
+        "at": null,
+        "repeat": false
+      }
+    ],
+    "interruption": null,
+    "figures": {
+      "readable": true,
+      "offBlocksAt": null,
+      "takeOffAt": null,
+      "landedAt": null,
+      "onBlocksAt": null,
+      "distanceNm": 0,
+      "trackDeg": null,
+      "approachLowestFt": null,
+      "touchdown": null,
+      "fuelUsedKg": null
+    },
+    "profile": {
+      "points": [
+        {
+          "at": "2026-01-10T10:00:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:55\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        }
+      ],
+      "gaps": []
+    },
+    "active": false,
+    "start": {
+      "scenario": "simbriefVatsim",
+      "from": "XEXA",
+      "to": "XEXB",
+      "at": "2026-01-10T10:00:00\u002B00:00"
+    },
+    "closed": false,
+    "staticId": "wp-example",
+    "values": {
+      "departure": {
+        "value": "XEXA",
+        "source": "pilot",
+        "reason": null
+      },
+      "destination": {
+        "value": "XEXB",
+        "source": "pilot",
+        "reason": null
+      },
+      "aircraftType": {
+        "value": "XTWN",
+        "source": "pilot",
+        "reason": null
+      },
+      "registration": {
+        "value": "X-EXMP",
+        "source": "pilot",
+        "reason": null
+      },
+      "airline": {
+        "value": "XMP",
+        "source": "pilot",
+        "reason": null
+      },
+      "flightNumber": {
+        "value": "123",
+        "source": "pilot",
+        "reason": null
+      },
+      "callsign": {
+        "value": "XMP123",
+        "source": "pilot",
+        "reason": null
+      },
+      "departureTime": {
+        "value": "2026-01-10T11:00:00Z",
+        "source": "pilot",
+        "reason": null
+      },
+      "network": {
+        "value": "vatsim",
+        "source": "pilot",
+        "reason": null
+      }
+    },
+    "plan": {
+      "requestId": "900000002",
+      "madeAt": "2026-01-10T10:00:30\u002B00:00",
+      "pickedAt": "2026-01-10T10:00:00\u002B00:00",
+      "from": "XEXA",
+      "to": "XEXB",
+      "originPlaced": true,
+      "alternate": "XEXC",
+      "callsign": "XAMPLE1",
+      "aircraftIcao": "XTWN",
+      "registration": "XX-EXA",
+      "initialAltitudeFt": 25000,
+      "blockFuelKg": 6500,
+      "takeoffFuelKg": 6300,
+      "landingFuelKg": 3400,
+      "paxCount": 120,
+      "converted": false,
+      "times": {
+        "offBlocks": "2026-01-10T10:03:00\u002B00:00",
+        "takeOff": "2026-01-10T10:08:00\u002B00:00",
+        "topOfClimb": "2026-01-10T10:20:15\u002B00:00",
+        "topOfDescent": "2026-01-10T10:28:30\u002B00:00",
+        "landing": "2026-01-10T10:43:00\u002B00:00",
+        "onBlocks": "2026-01-10T10:47:00\u002B00:00"
+      },
+      "fixes": [
+        {
+          "ident": "XAAAA",
+          "lat": -35,
+          "lon": -24.97,
+          "altitudeFt": 500,
+          "minutesFromTakeOff": 0
+        },
+        {
+          "ident": "XAAAB",
+          "lat": -35,
+          "lon": -24.4,
+          "altitudeFt": 9000,
+          "minutesFromTakeOff": 5
+        },
+        {
+          "ident": "TOC",
+          "lat": -35,
+          "lon": -23.72,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 12.25
+        },
+        {
+          "ident": "XAAAC",
+          "lat": -35,
+          "lon": -23.1,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 16.833333333333332
+        },
+        {
+          "ident": "XAAAD",
+          "lat": -35,
+          "lon": -22.7,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 19.5
+        },
+        {
+          "ident": "TOD",
+          "lat": -35,
+          "lon": -22.54,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 20.5
+        },
+        {
+          "ident": "XAAAE",
+          "lat": -35,
+          "lon": -21.7,
+          "altitudeFt": 9000,
+          "minutesFromTakeOff": 27.5
+        },
+        {
+          "ident": "XAAAF",
+          "lat": -35,
+          "lon": -21.15,
+          "altitudeFt": 3500,
+          "minutesFromTakeOff": 32.5
+        }
+      ],
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf",
+      "originRunway": "16",
+      "destinationRunway": "34"
+    },
+    "planRead": {
+      "state": "idle",
+      "message": null,
+      "at": "2026-01-10T10:00:00\u002B00:00",
+      "latest": {
+        "requestId": "900000002",
+        "madeAt": "2026-01-10T10:00:30\u002B00:00",
+        "from": "XEXA",
+        "to": "XEXB",
+        "verdict": "tonights"
+      },
+      "status": {
+        "state": "current",
+        "line": "Plan is current"
+      }
+    },
+    "place": {
+      "next": {
+        "ident": "XAAAA",
+        "distanceNm": 1.475467978930423,
+        "minutes": null
+      },
+      "lastIdent": "XEXB",
+      "toGoNm": 198.45012117442653,
+      "toGoMinutes": null,
+      "landingAbout": null,
+      "todNm": 120.98820918284083,
+      "todMinutes": null,
+      "todAbout": null,
+      "tocNm": 62.95319805716636,
+      "tocMinutes": null,
+      "tocAbout": null,
+      "plannedLevelFt": null,
+      "planFuelHereKg": 6300,
+      "upcoming": [
+        {
+          "ident": "XAAAA",
+          "distanceNm": 1.475467978930423,
+          "minutes": null,
+          "altitudeFt": 500
+        },
+        {
+          "ident": "XAAAB",
+          "distanceNm": 29.509321650845813,
+          "minutes": null,
+          "altitudeFt": 9000
+        },
+        {
+          "ident": "TOC",
+          "distanceNm": 62.95319805716636,
+          "minutes": null,
+          "altitudeFt": 25000
+        }
+      ]
+    },
+    "asks": [
+      {
+        "id": "makePlan",
+        "state": "seen",
+        "kind": "seen",
+        "title": "Generate the plan",
+        "line": "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I\u0027ve generated it.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": "2026-01-10T10:00:00\u002B00:00",
+        "fact": "Plan made 10:00Z, XEXA to XEXB.",
+        "canDone": false,
+        "amber": false
+      },
+      {
+        "id": "submitFiling",
+        "state": "seen",
+        "kind": "seen",
+        "title": "Submit the filing",
+        "line": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": "2026-01-10T10:00:00\u002B00:00",
+        "fact": "Filed on VATSIM as XAMPLE1, 10:00Z",
+        "canDone": false,
+        "amber": false
+      },
+      {
+        "id": "loadAtOrigin",
+        "state": "seen",
+        "kind": "seen",
+        "title": "Load the XTWN at XEXA",
+        "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": "2026-01-10T10:00:05\u002B00:00",
+        "fact": "Your aircraft is at XEXA.",
+        "canDone": false,
+        "amber": false
+      },
+      {
+        "id": "connect",
+        "state": "current",
+        "kind": "seen",
+        "title": "Connect to VATSIM in vPilot",
+        "line": "wayPoint asked vPilot to connect.",
+        "raisedAt": "2026-01-10T10:00:05\u002B00:00",
+        "closedAt": null,
+        "fact": null,
+        "canDone": false,
+        "amber": false,
+        "window": "working",
+        "said": true,
+        "activity": {
+          "at": "sent",
+          "since": "2026-01-10T10:01:55\u002B00:00",
+          "slowAfter": 30
+        }
+      }
+    ],
+    "checks": [
+      {
+        "id": "tonights",
+        "state": "matches",
+        "note": "made 10:00Z",
+        "distanceNm": null
+      },
+      {
+        "id": "filing",
+        "state": "matches",
+        "note": "filed 10:00Z",
+        "distanceNm": null
+      },
+      {
+        "id": "atOrigin",
+        "state": "matches",
+        "note": "at XEXA",
+        "distanceNm": null
+      },
+      {
+        "id": "callsign",
+        "state": "waiting",
+        "note": "once connected",
+        "distanceNm": null
+      }
+    ],
+    "loading": {
+      "boarding": {
+        "state": "done",
+        "words": "Boarding done in GSX"
+      },
+      "refuel": {
+        "state": "done",
+        "words": "Refuel done in GSX"
+      },
+      "boarded": 120,
+      "paxPlanned": 120,
+      "fuelPlanKg": 6500,
+      "any2Gsx": {
+        "answering": true,
+        "phase": "Preparation"
+      },
+      "fuelNowKg": 6495,
+      "cargoPercent": 100
+    },
+    "network": {
+      "state": "notConnected",
+      "why": null,
+      "readAt": "2026-01-10T10:01:55\u002B00:00",
+      "callsign": null,
+      "filing": {
+        "state": "seen",
+        "canOpen": true,
+        "reading": false,
+        "filedAt": "2026-01-10T10:00:40\u002B00:00",
+        "seenAt": "2026-01-10T10:01:55\u002B00:00",
+        "callsign": "XAMPLE1",
+        "differences": [],
+        "same": true
+      },
+      "connect": {
+        "callsign": "XAMPLE1",
+        "type": "XTWN"
+      },
+      "squawk": null,
+      "departure": {
+        "icao": "XEXA",
+        "atis": {
+          "state": "online",
+          "letter": "C",
+          "landing": [
+            "16"
+          ],
+          "departure": [
+            "16"
+          ],
+          "readAt": "2026-01-10T10:01:55\u002B00:00"
+        },
+        "online": [
+          {
+            "name": "XEXA Tower",
+            "frequency": "120.500"
+          },
+          {
+            "name": "XEXA Approach",
+            "frequency": "121.300"
+          }
+        ],
+        "plannedRunway": "16",
+        "sameAsPlan": true
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "atis": {
+          "state": "online",
+          "letter": "K",
+          "landing": [
+            "34"
+          ],
+          "departure": [],
+          "readAt": "2026-01-10T10:01:55\u002B00:00"
+        },
+        "online": [
+          {
+            "name": "XEXB Tower",
+            "frequency": "122.100"
+          },
+          {
+            "name": "XEXB Approach",
+            "frequency": "124.200"
+          }
+        ],
+        "plannedRunway": "34",
+        "sameAsPlan": true
+      },
+      "briefing": true
+    },
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": "atis",
+        "letter": "C",
+        "was": null,
+        "at": "2026-01-10T09:50:00\u002B00:00",
+        "readAt": "2026-01-10T10:01:55\u002B00:00",
+        "report": {
+          "windFromDeg": 250,
+          "windVariable": false,
+          "windKt": 8,
+          "gustKt": null,
+          "swingFromDeg": null,
+          "swingToDeg": null,
+          "visibilityM": 10000,
+          "visibilityOrMore": true,
+          "visibilitySide": null,
+          "lowestM": null,
+          "lowestSide": null,
+          "runwayVisibility": [],
+          "weather": [
+            "-RA"
+          ],
+          "noWeather": false,
+          "recent": [],
+          "clouds": [
+            {
+              "cover": "FEW",
+              "baseFt": 1200,
+              "kind": null
+            },
+            {
+              "cover": "BKN",
+              "baseFt": 2500,
+              "kind": null
+            }
+          ],
+          "noClouds": false,
+          "temperatureC": 7,
+          "dewPointC": 4,
+          "qnhHpa": 1012,
+          "qnhInHg": null,
+          "windShear": [],
+          "windShearAll": false,
+          "noChange": false,
+          "trend": [],
+          "automatic": false,
+          "corrected": false,
+          "special": false,
+          "hasRemarks": false,
+          "approaches": [
+            "ILS"
+          ],
+          "transitionLevel": 70,
+          "missing": [],
+          "notGiven": [],
+          "unread": [],
+          "moreUnread": false
+        },
+        "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+        "why": null,
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": "atis",
+        "letter": "K",
+        "was": null,
+        "at": "2026-01-10T09:50:00\u002B00:00",
+        "readAt": "2026-01-10T10:01:55\u002B00:00",
+        "report": {
+          "windFromDeg": 220,
+          "windVariable": false,
+          "windKt": 12,
+          "gustKt": 22,
+          "swingFromDeg": null,
+          "swingToDeg": null,
+          "visibilityM": 10000,
+          "visibilityOrMore": true,
+          "visibilitySide": null,
+          "lowestM": null,
+          "lowestSide": null,
+          "runwayVisibility": [],
+          "weather": [
+            "-SHRA"
+          ],
+          "noWeather": false,
+          "recent": [],
+          "clouds": [
+            {
+              "cover": "SCT",
+              "baseFt": 1800,
+              "kind": "CB"
+            },
+            {
+              "cover": "BKN",
+              "baseFt": 3000,
+              "kind": null
+            }
+          ],
+          "noClouds": false,
+          "temperatureC": 7,
+          "dewPointC": 4,
+          "qnhHpa": 1012,
+          "qnhInHg": null,
+          "windShear": [],
+          "windShearAll": false,
+          "noChange": false,
+          "trend": [],
+          "automatic": false,
+          "corrected": false,
+          "special": false,
+          "hasRemarks": false,
+          "approaches": [
+            "ILS"
+          ],
+          "transitionLevel": null,
+          "missing": [],
+          "notGiven": [],
+          "unread": [],
+          "moreUnread": false
+        },
+        "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+        "why": null,
+        "differs": null
+      }
+    },
+    "brief": {
+      "kind": "flight",
+      "lines": [
+        {
+          "id": "departure",
+          "text": "Departure: light wind, light rain, good visibility.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        },
+        {
+          "id": "cruise",
+          "text": "Cruise: tailwind, 18 kt on average.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        },
+        {
+          "id": "warnings",
+          "text": " near XAAAC, about 10:25Z, up to FL300; thunderstorms near XAAAE, about 10:35Z, up to FL350.",
+          "before": null,
+          "strong": "Severe turbulence",
+          "warn": true
+        },
+        {
+          "id": "arrival",
+          "text": " 10 to 12Z, rain and gusts. Landing 10:43Z.",
+          "before": "XEXB: ",
+          "strong": "thunderstorms at times",
+          "warn": true
+        },
+        {
+          "id": "fuel",
+          "text": "Landing fuel 3,400 kg. Alternate XEXC.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        }
+      ],
+      "rows": [
+        {
+          "id": "turbulence",
+          "name": "Severe turbulence",
+          "value": "XAAAC, 10:25Z",
+          "plan": false,
+          "warn": true
+        },
+        {
+          "id": "storms",
+          "name": "Thunderstorms",
+          "value": "XAAAE, 10:35Z",
+          "plan": false,
+          "warn": true
+        },
+        {
+          "id": "arrival",
+          "name": "Thunderstorms at XEXB",
+          "value": "At times, 10 to 12Z",
+          "plan": false,
+          "warn": true
+        }
+      ],
+      "foot": "Plan 10:00Z \u00B7 real-world forecast 05:00Z, warnings 10:00Z"
+    },
+    "flow": [
+      "simbrief",
+      "activeSky",
+      "msfs2024",
+      "gsx",
+      "any2gsx",
+      "vpilot"
+    ],
+    "canCancel": true,
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
+  },
+  "values": {
+    "aircraft": {
+      "value": "Example Twinjet",
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "pressureAltitude": {
+      "value": 500,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "altitude": {
+      "value": 500,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "heightAboveGround": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "indicatedSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "groundSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "verticalSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "heading": {
+      "value": 90,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "windFrom": {
+      "value": 251.83333333333334,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "windSpeed": {
+      "value": 10.475,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "temperature": {
+      "value": 3.2416666666666667,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "fuel": {
+      "value": 6495,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "enginesRunning": {
+      "value": false,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "mach": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "flaps": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "flapPositions": {
+      "value": 5,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "flapName": {
+      "value": null,
+      "state": "unavailable",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": "noNames"
+    },
+    "autopilot": {
+      "value": null,
+      "state": "unavailable",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": "notDriven"
+    },
+    "pitchDeg": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:01:55\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:01:55\u002B00:00",
+      "reason": null
+    }
+  },
+  "recorder": {
+    "state": "recording",
+    "lastSavedAt": "2026-01-10T10:01:55\u002B00:00",
+    "problem": null
+  },
+  "recent": [],
+  "setup": {
+    "stored": true,
+    "scenarios": [],
+    "featured": "justFly",
+    "featuredAt": null,
+    "simbrief": "saved",
+    "tools": [
+      {
+        "id": "msfs2024",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "any2gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "activeSky",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "vpilot",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "pegasus",
+        "found": true,
+        "ticked": false
+      }
+    ],
+    "vatsim": "saved",
+    "airline": "none",
+    "connectForMe": true,
+    "startTools": true,
+    "chartsButton": true
+  },
+  "tools": [
+    {
+      "id": "msfs2024",
+      "state": "running"
+    },
+    {
+      "id": "gsx",
+      "state": "running"
+    },
+    {
+      "id": "any2gsx",
+      "state": "running"
+    },
+    {
+      "id": "activeSky",
+      "state": "running"
+    },
+    {
+      "id": "vpilot",
+      "state": "running"
+    },
+    {
+      "id": "simbrief",
+      "state": "planRead"
+    }
+  ]
+}
