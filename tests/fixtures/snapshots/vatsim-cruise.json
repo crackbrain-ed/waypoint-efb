@@ -1327,7 +1327,18 @@
         }
       ],
       "next": [],
-      "nearUnplaced": []
+      "nearUnplaced": [],
+      "spans": [
+        {
+          "kind": "station",
+          "fromNm": 0,
+          "toNm": 106.77253863057894,
+          "here": true,
+          "callsign": "SUEO_FSS",
+          "name": "Montevideo",
+          "frequency": "126.700"
+        }
+      ]
     },
     "canStepAway": true
   },

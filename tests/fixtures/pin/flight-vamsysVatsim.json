@@ -577,7 +577,8 @@
             "hereKnown": true,
             "here": [{"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700","distanceNm":null,"minutes":null,"atArrival":false}],
             "next": [],
-            "nearUnplaced": []
+            "nearUnplaced": [],
+            "spans": [{"kind":"station","fromNm":0,"toNm":198.43919178198993,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]
           },
           "brief": "gone",
           "canCancel": "gone"
@@ -643,7 +644,8 @@
           "network": {"readAt":"2026-01-10T10:14:48+00:00","departure":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}}},
           "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00"}},
           "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"},
-          "altimeter": {"hpa":1013.2,"kind":"std"}
+          "altimeter": {"hpa":1013.2,"kind":"std"},
+          "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":162.0118011204704,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]}
         },
         "values": {
           "aircraft": {"at":"2026-01-10T10:15:00+00:00"},
@@ -712,6 +714,7 @@
             "warnings": [{"kind":"turbulence","near":"XAAAC","aheadNm":1.275615513318769,"from":null,"until":"2026-01-10T14:00:00+00:00","topFt":30000,"levelTold":true}]
           },
           "warning": {"kind":"turbulence","near":"XAAAC","fromNm":1.275615513318769,"toNm":11.76857158029361,"text":"Severe turbulence warned around XAAAC"},
+          "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":107.59323533019837,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]},
           "canStepAway": true
         },
         "values": {
@@ -788,6 +791,7 @@
           },
           "quiet": true,
           "altimeter": {"hpa":1012,"kind":"qnh"},
+          "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":6.5630992448474785,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]},
           "sector": "gone",
           "warning": "gone",
           "canStepAway": "gone"

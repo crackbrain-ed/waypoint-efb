@@ -30,6 +30,8 @@ public sealed record NetworkFeed(
     /// <summary>The ATC among them, each with its place.</summary>
     public IReadOnlyList<Station> Atc { get; init; } = [];
     public PlacesTold Places { get; init; } = PlacesTold.Known;
+    /// <summary>Where it can be told that nobody is online: nowhere while a station is online that can't be read, for it may be anywhere.</summary>
+    public IReadOnlyList<Outline> Areas { get; init; } = [];
 }
 
 /// <summary>Whether it is known where the stations are: the network may not give that, or could not tell now.</summary>

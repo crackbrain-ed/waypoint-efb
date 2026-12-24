@@ -65,6 +65,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     /// <summary>The ATC online by the last feed, and whether it is known where they are.</summary>
     public IReadOnlyList<Station> Atc { get; private set; } = [];
     public PlacesTold Places { get; private set; }
+    /// <summary>Where it can be told that nobody is online, by the last feed.</summary>
+    public IReadOnlyList<Outline> Areas { get; private set; } = [];
     /// <summary>The plan on the pilot's connection, by the last feed.</summary>
     public Filing? OwnPlan => _pilot?.Plan;
     /// <summary>The squawk last assigned to the pilot; null for none.</summary>
@@ -144,7 +146,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                 _absent = _pilot is null;
                 _prefile = got.Value.Prefiles.FirstOrDefault(p => p.Cid == id.Value)?.Plan;
                 _others = (plan?.Callsign, got.Value.Pilots.Any(p => p.Cid != id.Value && p.Callsign.Equals(plan?.Callsign, StringComparison.OrdinalIgnoreCase)));
-                (_controllers, Atc, Places) = (got.Value.Controllers, got.Value.Atc, got.Value.Places);
+                (_controllers, Atc, Places, Areas) = (got.Value.Controllers, got.Value.Atc, got.Value.Places, got.Value.Areas);
                 if (_pilot is not null)
                 {
                     (_connectedAt, _disconnectedAt) = (_connectedAt ?? now, null);

@@ -151,6 +151,19 @@ public sealed partial class PlanSessionTests
         Assert.Equal(("askLeave", null), (Step, Flight(_t).Away!.Here));
     }
 
+    /// <summary>An approach without an outline counts by how far its airport is, not by the country in its code.</summary>
+    [Theory]
+    [InlineData(-34, -25, "askLeave")]
+    [InlineData(-35, -40, "leaving")]
+    public void An_approach_without_an_outline_is_asked_about_only_near_its_airport(double lat, double lon, string step)
+    {
+        _directory = AirportDirectoryTests.Read(FormattableString.Invariant($"# example\n# countries\nXA\tExampleland\n# airports\nKQQQ\t\tExample Field\tExampleton\tXA\t{lat}\t{lon}\tS\n"));
+        _session = New(_store);
+        Cruise(true, "KQQQ_APP");
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Leave));
+        Assert.Equal((step, null), (Step, Flight(_t).Away!.Here));
+    }
+
     [Fact]
     public void What_cant_be_saved_is_not_done()
     {
