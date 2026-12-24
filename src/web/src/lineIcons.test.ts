@@ -106,6 +106,10 @@ test('risk 1: a file with a script, an event, an address or a style is refused',
     [svg('</symbol><path d="M1 1"/>'), '</symbol>'],
     [`<script>alert(1)</script>${svg('<path d="M1 1"/>')}`, 'not one plain svg'],
     ['', 'not one plain svg'],
+    // Drawn for another field, or with what only its outer element says: it would look different in the sprite.
+    [svg('<path d="M1 1"/>').replace('0 0 24 24', '0 0 96 96'), 'the field 0 0 96 96'],
+    [svg('<path d="M1 1"/>', ' transform="scale(2)"'), 'svg with transform'],
+    [svg('<path d="M1 1"/>').replace('fill="none"', 'fill="currentColor"'), 'fill currentColor on the outer element'],
   ]) for (const folder of ['line/icons', 'app-icons']) {
     const found = said('planted', text, folder);
     assert.ok(found.includes(`planted.svg: `) && found.includes(words), `${text}\n${found}`);

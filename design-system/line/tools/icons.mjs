@@ -13,7 +13,9 @@ const elements = {
   line: ["x1", "y1", "x2", "y2"], polyline: ["points"], polygon: ["points"], g: [],
 };
 const anywhere = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "transform"];
-const outside = ["xmlns", "width", "height", "viewBox", ...anywhere];
+// The outer element is not taken over, so what is set there would be lost: only what the sprite and the style set anyway.
+const outside = ["xmlns", "width", "height", "viewBox", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"];
+const usual = { fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round" };
 const ATTRIBUTES = String.raw`((?:\s+[\w:-]+="[^"<>]*")*)\s*`;
 
 /** The inside of one drawing; an error for anything that is not a plain shape. */
@@ -24,6 +26,7 @@ function shapes(file, text) {
       if (!known.includes(name)) no(tag + " with " + name);
       if (name === "xmlns" ? value !== "http://www.w3.org/2000/svg" : !/^[\w\s.,()+-]*$/.test(value)) no(name + '="' + value + '"');
       if ((name === "fill" || name === "stroke") && value !== "none" && value !== "currentColor") no("the colour " + value);
+      if (tag === "svg" && usual[name] && value !== usual[name]) no(name + " " + value + " on the outer element");
       if (name === "viewBox" && value !== "0 0 24 24") no("the field " + value);
     }
   };
