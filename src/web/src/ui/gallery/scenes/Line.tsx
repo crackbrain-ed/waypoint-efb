@@ -2,7 +2,7 @@ import { STAGES } from '../flight.ts';
 import { InBand, measure } from '../line.tsx';
 
 /** The line in the stages of the approved drawing, with the room it has in the page. geometry.test.ts measures the other stages of flight.ts too. */
-export const views = ['cruise', 'climb', 'descent', 'ready', 'done', 'book', 'plan', 'file', 'start', 'failed', 'conn', 'back', 'away', 'offline', 'nosim'];
+export const views = ['cruise', 'climb', 'descent', 'ready', 'done', 'plan', 'file', 'back', 'away', 'offline', 'nosim'];
 
 export default function Scene({ view = 'cruise' }: { view?: string }) {
   return <InBand key={view} {...STAGES[view]} />;

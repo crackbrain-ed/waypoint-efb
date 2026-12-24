@@ -12,13 +12,13 @@ export const GENERAL = [
 export const GENERAL_LENGTH = 34, GENERAL_WHEELS = 6.6;
 
 /** The drawings from above lie with the nose to the right: turned, it points up. They have no gear. */
-export const noseUp = (scale: number) => `rotate(-90) scale(${+scale.toFixed(4)})`;
+export const noseUp = (scale: number) => ['rotate(-90)', `scale(${+scale.toFixed(4)})`].join(' ');
 
 /** The inside of a shipped drawing, with its gear or without, and its lowest point in drawing units. Seen a little from
  *  below, the near engine of some hangs under the wheels, by a pixel or two at most. */
 export function shapeOf(drawing: string, gear: boolean): { markup: string; lowest: number } {
   const body = drawing.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-  const markup = gear ? body.replace('<g id="gear" display="none">', '<g>') : body.replace(/<g id="gear"[\s\S]*?<\/g>/, '');
+  const markup = gear ? body.replace(/<g id="gear" display="none">/, '<g>') : body.replace(/<g id="gear"[\s\S]*?<\/g>/, '');
   return { markup, lowest: Math.max(...Array.from(markup.matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g), (m) => Number(m[1]))) };
 }
 
@@ -32,5 +32,5 @@ export function outlinesOf(drawing: string, gear: boolean): { paths: { d: string
 /** Where the shape stands from its place on the line: its wheels on the ground, or its origin on the flown line. */
 export function stand(scale: number, lowest: number, pitch: number, grounded: boolean): string {
   const n = (v: number) => +v.toFixed(4);
-  return `translate(0 ${grounded ? n(-lowest * scale) : 0}) rotate(${-pitch}) scale(${n(scale)})`;
+  return [`translate(${[0, grounded ? n(-lowest * scale) : 0].join(' ')})`, `rotate(${-pitch})`, `scale(${n(scale)})`].join(' ');
 }
