@@ -2,6 +2,7 @@
 // figure; an old reading is the last figure, marked stale. Nothing is worked out in place of a reading.
 import { level as levelText, machText } from '../openLeg.ts';
 import type { AltimeterSetting, Snapshot, Value } from '../state.ts';
+import { hasPlan } from '../viewModel.ts';
 import { altitudeText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 
@@ -94,17 +95,20 @@ export function wind(s: Snapshot, page: Page): StageValue | null {
 }
 
 /** The plan's fuel at the last point passed, and it says so. The sim's own figure is not proven to be the aircraft's (plan.ts), so it is not shown. */
-export function fuel(s: Snapshot, page: Page): StageValue {
+export function fuel(s: Snapshot, page: Page): StageValue | null {
   const kg = live.plannedFuelHere(s);
+  // A free flight has no plan that could tell it: its place closes.
+  if (!live.plan(s) && !hasPlan(live.start(s)?.scenario)) return null;
   return kg == null ? { wire: 'air.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading' }
     : { wire: 'air.fuel', label: 'Fuel, plan', figure: formatNumber(kg), unit: 'kg', state: placedNow(s, page) };
 }
 
+/** An estimate from where the aircraft is, and it says so. */
 export function landing(s: Snapshot, page: Page): StageValue | null {
   const at = live.landingAbout(s);
-  return at == null ? null : { wire: 'air.eta', label: 'Landing', figure: formatTime(at).slice(0, -1), unit: 'Z', state: placedNow(s, page) };
+  return at == null ? null : { wire: 'air.eta', label: 'Landing', figure: `about ${formatTime(at).slice(0, -1)}`, unit: 'Z', state: placedNow(s, page) };
 }
 
-/** Those that are there, in their order. The first is the large one where it is the stage's own lead. */
-export const inOrder = (lead: StageValue | null, ...rest: (StageValue | null)[]): StageValue[] =>
-  [lead && { ...lead, lead: true as const }, ...rest].filter((v) => v !== null);
+/** Those that are there, in their order. The first of them is the large one: without a way to go that is the level. */
+export const inOrder = (...all: (StageValue | null)[]): StageValue[] =>
+  all.filter((v) => v !== null).map((v, i) => (i === 0 ? { ...v, lead: true } : v));

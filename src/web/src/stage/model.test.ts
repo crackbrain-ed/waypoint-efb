@@ -25,7 +25,7 @@ const set = (s: Snapshot, name: string, change: Partial<Value>) => Object.assign
 
 test('cruise on the network is the drawing\'s: its values in their order, its sentence, its button, its line', () => {
   const d = cruise();
-  assert.deepEqual(d.values.map(shown), ['To go 107 nm', 'Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel, plan 5,400 kg', 'Landing 10:39 Z']);
+  assert.deepEqual(d.values.map(shown), ['To go 107 nm', 'Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel, plan 5,400 kg', 'Landing about 10:39 Z']);
   assert.deepEqual(d.values.map((v) => !!v.lead), [true, false, false, false, false, false, false]);
   assert.equal(by(d, 'air.level')!.under?.text, 'plan FL250 here');
   assert.deepEqual(d.sentence, { tone: 'caution', icon: 'turbulence', text: 'Severe turbulence near XAAAC in about 5 min.' });
@@ -47,7 +47,12 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
 test('an offline cruise has no way to step away, and a free flight has nothing of a plan', () => {
   const offline = cruise(undefined, here, 'plan-cruise'), free = cruise(undefined, here, 'cruise');
   assert.deepEqual([offline.buttons.quiet, offline.net.text, offline.values.length], [null, 'Offline', 7]);
-  assert.deepEqual(free.values.map(shown), ['Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel no reading']);
+  assert.deepEqual(free.values.map(shown), ['Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt']);
+  assert.deepEqual([free.values.filter((v) => v.lead).map((v) => v.wire), offline.values.filter((v) => v.lead).map((v) => v.wire)], [['air.level'], ['air.togo']]);
+  const own = cruise((s) => { s.flight!.start = null; }, here, 'cruise');
+  assert.equal(by(own, 'air.fuel'), undefined, 'a flight wayPoint tracks by itself has no plan either');
+  const unread = cruise((s) => { s.flight!.plan = null; s.flight!.place = null; });
+  assert.equal(by(unread, 'air.fuel')!.sign, 'no reading', 'one that should have a plan keeps the sign');
   assert.deepEqual([free.sentence, free.line.heights, free.line.nodes.at(-1)!.label, free.line.stretches.map((s) => s.kind)], [null, [], 'Top of climb', ['flown']]);
 });
 
@@ -80,7 +85,7 @@ test('risk 2: a value the core marks unreadable closes its place, also with a fi
   for (const value of [null, 0.99]) assert.equal(by(cruise((s) => set(s, 'mach', { state: 'unavailable', value })), 'air.ias')!.unit, 'kt', 'the Mach number alone');
   const lostWay = cruise((s) => { s.flight!.place = { cantTell: 'The plan has no route to place the aircraft on.' }; });
   assert.deepEqual(wires(lostWay), ['air.level', 'air.ias', 'air.gs', 'air.wind', 'air.fuel']);
-  assert.deepEqual([lostWay.line.stretches.map((s) => s.kind), lostWay.values.some((v) => v.lead)], [['flown', 'aheadUnknown'], false]);
+  assert.deepEqual([lostWay.line.stretches.map((s) => s.kind), lostWay.values.map((v) => !!v.lead)], [['flown', 'aheadUnknown'], [true, false, false, false, false]]);
 });
 
 test('risk 2: fuel, the altimeter and the network keep their short sign, and it is no figure', () => {
