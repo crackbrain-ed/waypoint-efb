@@ -55,3 +55,9 @@ test('the lists of what a component may do name only components that exist', () 
   for (const list of ['gradient', 'round', 'accentGround', 'frame', 'caution', 'danger', 'shadow', 'repeats']) assert.deepEqual(nobody(rules[list]), [], list);
   assert.deepEqual(nobody(['button', 'card']), ['card']);
 });
+
+test('TH2: the city and the line fade with a mask, and only the sky is painted with a gradient', () => {
+  const painted: string[] = [];
+  for (const [file, css] of Object.entries(files)) for (const [, name] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([\w-]+)\s*:[^;{}]*gradient\(/g)) painted.push(`${file} ${name}`);
+  assert.deepEqual([...new Set(painted)].sort(), ['components/city-backdrop.css mask-image', 'components/line.css mask-image', 'components/sky-ground.css background']);
+});
