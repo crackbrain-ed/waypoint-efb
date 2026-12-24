@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { click, createElement as h, draw, part } from '../../testing/ui.ts';
+import { click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 
 const NavRail = await part('shell/NavRail');
 const places = [{ id: 'fly', name: 'Fly', icon: 'flight' }, { id: 'flows', name: 'Flows', icon: 'flows' }];
@@ -28,8 +28,26 @@ test('risk 5: the place shown is told by aria-current, by its weight and by a st
   assert.equal(css.match(/background|border/g)!.length, 1);
 });
 
-test('the mark needs no sprite', () => {
+/** The drawing without its names, which each mark has of its own. */
+const plain = (svg: Element) => {
+  const names = [...svg.querySelectorAll('[id]')].map((e) => e.id);
+  const of = (e: Element): unknown => [e.tagName, [...e.attributes].filter((a) => e !== svg && a.name !== 'xmlns')
+    .map((a) => [a.name, names.reduce((v, name, i) => (v === name ? `name ${i}` : v.replace(`#${name})`, `#name ${i})`)), /^#[0-9A-F]{6}$/.test(a.value) ? a.value.toLowerCase() : a.value)]).sort(), [...e.children].map(of)];
+  return of(svg);
+};
+
+test('the mark is the one of design-system/brand, line for line, and needs no sprite', () => {
+  const brand = new window.DOMParser().parseFromString(readFileSync(new URL('../../../../../design-system/brand/mark.svg', import.meta.url), 'utf8'), 'image/svg+xml').documentElement;
   const mark = draw(rail({})).find('.wl-nav-rail__mark');
+  assert.equal(mark.getAttribute('viewBox'), brand.getAttribute('viewBox'));
+  assert.deepEqual(plain(mark), plain(brand));
+  assert.equal(mark.getAttribute('role'), 'img');
   assert.equal(mark.getAttribute('aria-label'), 'wayPoint');
   assert.equal(mark.querySelector('use'), null);
+});
+
+test('two marks on one page share no name: a hidden one would take the colours of the other with it', () => {
+  const ids = [...draw(h('div', null, rail({}), rail({}))).place.querySelectorAll('[id]')].map((e) => e.id);
+  assert.equal(ids.length, 10);
+  assert.equal(new Set(ids).size, 10);
 });

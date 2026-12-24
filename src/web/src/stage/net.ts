@@ -36,5 +36,5 @@ export interface StageNet { state: NetState; text: string; short?: string; stale
 export function netOf(s: Snapshot, page: Page, connecting: boolean): StageNet {
   const on = live.flownOn(s)?.value;
   const state = netState({ onNetwork: !!on && on !== 'offline', connecting, away: !!live.away(s), state: live.online(s), dropped: !!live.offSince(s) });
-  return { state, text: say(netWords[state]), short: netShort[state], stale: page.lost };
+  return { state, text: say(netWords[state]), ...(netShort[state] && { short: netShort[state] }), stale: page.lost };
 }
