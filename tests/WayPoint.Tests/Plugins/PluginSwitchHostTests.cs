@@ -248,12 +248,106 @@ public sealed class PluginSwitchHostTests
         }
     }
 
-    /// <summary>Risks 3 and 9: a booking at work and not pressed ends with the airline, and with the planner that its plan is made at.</summary>
+    /// <summary>
+    /// Risk 9: wayPoint pressed Submit, and before the log said anything the airline was switched off or the tracker lost its tick. The log is
+    /// read to its answer; the window is neither looked at nor pressed in, also once all is on again.
+    /// </summary>
     [Theory]
     [InlineData("vamsys")]
-    [InlineData("simbrief")]
-    public async Task A_booking_not_pressed_yet_is_the_pilots_after_the_switch(string id)
+    [InlineData("pegasus")]
+    public async Task A_report_already_submitted_is_read_to_its_answer_after_the_switch(string id)
     {
+        await using var run = await HandledRun.Start();
+        // Nobody reads the log between the press and the switch.
+        var hold = false;
+        run.Window.Pressing = () => hold = run.Window.Attempts.Count == 2;
+        await run.Fly(() => hold);
+        Assert.Equal(2, run.Pressed.Count);
+        Assert.Equal(("current", 0), ((await run.Ask("completePegasus")).GetProperty("state").GetString(), await run.Host.Command((s, _) => s.TrackerLogNow()!.Sent)));
+        await Set(false);
+        var (looks, attempts) = (run.Window.Looks, run.Window.Attempts.Count);
+        Assert.Equal("wayPoint pressed Submit in Pegasus for this flight. Look there before you press anything.", (await run.Ask("completePegasus")).GetProperty("line").GetString());
+        await run.Run(10);
+        var ask = await run.Ask("completePegasus");
+        Assert.Equal(("seen", "Pegasus started sending your report"), (ask.GetProperty("state").GetString(), ask.GetProperty("fact").GetString()));
+        // Read to its answer and no further.
+        Assert.Null(await run.Host.Command((s, _) => s.TrackerWatch()));
+        await Set(true);
+        await run.Run(10);
+        Assert.Equal((looks, attempts), (run.Window.Looks, run.Window.Attempts.Count));
+
+        Task Set(bool on) => id == "pegasus" ? Tick(run.Host, on ? [] : [id]) : Use(run.Host, id, on);
+    }
+
+    /// <summary>Without a Submit of wayPoint's nothing of a tracker that is out is read.</summary>
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("pegasus")]
+    public async Task Without_a_submit_of_wayPoints_the_log_is_not_read_after_the_switch(string id)
+    {
+        await using var run = await HandledRun.Start(submit: false);
+        await run.Fly(() => run.Pressed.Count == 1);
+        await (id == "pegasus" ? Tick(run.Host, id) : Use(run.Host, id, false));
+        run.Log.Gate = new(true);
+        await run.Run(5);
+        Assert.False(run.Log.Reading.IsSet);
+        Assert.Null(await run.Host.Command((s, _) => s.TrackerWatch()));
+    }
+
+    /// <summary>With the network off the flight has no place on its map, also while what was read last is fresh.</summary>
+    [Fact]
+    public async Task With_the_network_off_the_flight_is_not_shown_on_its_map()
+    {
+        await using var run = await PinnedRun.Start(PinnedRun.Everything);
+        foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
+        var tried = false;
+        await PinnedFlightTests.Fly(run, Tools.SimBriefVatsim, Support.Example(), until: 900, each: async _ =>
+        {
+            if (tried || (await run.State())["flight"]?["network"]?["canTrack"]?.GetValue<bool>() != true) return;
+            tried = true;
+            var use = (await run.Get("/api/plugins?with=page"))["plugins"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == "vatsim")!["use"]!;
+            var body = use["with"]!.DeepClone().AsObject();
+            body[use["field"]!.GetValue<string>()] = false;
+            await run.Post(use["route"]!.GetValue<string>(), body);
+            Assert.NotEqual(true, (await run.State())["flight"]!["network"]?["canTrack"]?.GetValue<bool>());
+            Assert.Equal((409, "not-online"), await run.Refused($"/api/flights/{run.FlightId}/network/track"));
+        });
+        Assert.True(tried);
+    }
+
+    /// <summary>With the planner off wayPoint still books, by the one decision in <see cref="ProgramList.BooksWithoutPlanner"/>, and says that it reads no plan.</summary>
+    [Fact]
+    public async Task With_the_planner_off_the_booking_goes_on_and_the_plan_is_the_pilots()
+    {
+        Assert.True(ProgramList.BooksWithoutPlanner);
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
+        await host.SetUp();
+        await host.Setup("airline", new { value = "airline.example" });
+        await host.Setup("airline/window", new { on = true });
+        await Use(host, "simbrief", false);
+        await host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
+        await host.Until(s => pages.Windows.Count == 1 && Plan(s).TryGetProperty("window", out var w) && w.GetString() == "working");
+        await Use(host, "simbrief", true);
+        await Use(host, "simbrief", false);
+        for (var i = 0; i < 5; i++) await host.State();
+        Assert.False(pages.Window.Closed);
+        var id = (await host.State()).GetProperty("flight").GetProperty("id").GetString()!;
+        Assert.True(await host.Command((s, now) => s.Booked(id, "9000001", now)));
+        Assert.Contains("SimBrief is switched off, so wayPoint reads no plan.", Plan(await host.State()).GetProperty("line").GetString());
+        // The pilot's word is taken, nothing is read, and the flight goes on.
+        var asked = ((FixturePlans)host.SimBrief).Requests;
+        await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
+        Assert.Equal(("skipped", asked), (Plan(await host.State()).GetProperty("state").GetString(), ((FixturePlans)host.SimBrief).Requests));
+
+        static JsonElement Plan(JsonElement state) => state.GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
+    }
+
+    /// <summary>Risks 3 and 9: a booking at work and not pressed ends with the airline.</summary>
+    [Fact]
+    public async Task A_booking_not_pressed_yet_is_the_pilots_after_the_switch()
+    {
+        const string id = "vamsys";
         var pages = new ScriptedPages();
         await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
         await host.SetUp();

@@ -32,7 +32,7 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>working or stopped; null while there is no job.</summary>
-    private string? MakingWindowState => Making is not { At: not MakingAt.InBrowser } step ? null : step.Works ? "working" : "stopped";
+    private string? MakingWindowState => MakingOver || Making is not { At: not MakingAt.InBrowser } step ? null : step.Works ? "working" : "stopped";
 
     private string FillWords => $"Fill in {_planner.Planner}";
     private string MakingSignInWords => $"Sign in to {_planner.Planner}";
@@ -46,8 +46,11 @@ public sealed partial class PlanFlow
     /// <summary>The ask is about the pilot's own browser, or nothing is open.</summary>
     private bool NoPlanWindow => Making is null or { At: MakingAt.InBrowser };
 
+    /// <summary>The planner is switched off: of its window only a press already made still counts, until the page has answered it.</summary>
+    private bool MakingOver => PlannerOff && Making is not { At: MakingAt.Pressed };
+
     /// <summary>The one filled button, by what it does; null while wayPoint works, and where reading the plan is the thing to do.</summary>
-    private string? MakingOpenWords => Making is not { } step ? MakingIdle ? FillWords : null
+    private string? MakingOpenWords => MakingOver ? null : Making is not { } step ? MakingIdle ? FillWords : null
         : step.Works ? null
         : step.At switch
         {
@@ -62,7 +65,7 @@ public sealed partial class PlanFlow
         };
 
     /// <summary>The one value that stopped it, both sides.</summary>
-    private AskDifference? MakingDifference => Making is not { At: MakingAt.Differs } step ? null : new(
+    private AskDifference? MakingDifference => MakingOver || Making is not { At: MakingAt.Differs } step ? null : new(
         $"wayPoint did not press {_planner.Making?.Button}: {step.Label} is not the same.", $"Check the form, correct it and press {_planner.Making?.Button} there.",
         new("This flight", step.Sent), new($"The {_planner.Planner} form", step.Shown));
 
@@ -82,6 +85,7 @@ public sealed partial class PlanFlow
 
     private (string Title, string Line) MakingWords(bool open, string title, string line)
     {
+        if (open && MakingOver) return (title, line);
         if (open && PressMade && Making is null or { At: MakingAt.InBrowser or MakingAt.NoRuntime }) return (title, PressedWords(line));
         if (Making is not { } step) return (title, open && MakingIdle ? FillLine : line);
         if (open && step.At is MakingAt.Working or MakingAt.Pressed or MakingAt.Reading) title = "Making your plan";

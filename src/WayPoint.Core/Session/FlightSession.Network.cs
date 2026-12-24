@@ -112,7 +112,7 @@ public sealed partial class FlightSession
     public (CommandResult Result, Uri? Address) Track(string id, DateTimeOffset now)
     {
         if (_flight is not { } flight || flight.Id != id) return (CommandResult.NoFlight, null);
-        return Plan is { } plan && NetworkViewOf(flight, plan, now) is { CanTrack: true } && Member is { } member && OnNetwork.MapLink(member) is { } link
+        return !KeptOut(On.Network) && Plan is { } plan && NetworkViewOf(flight, plan, now) is { CanTrack: true } && Member is { } member && OnNetwork.MapLink(member) is { } link
             ? (CommandResult.Ok, link) : (CommandResult.NotOnline, null);
     }
 
@@ -176,7 +176,7 @@ public sealed partial class FlightSession
             Connector.Offer(plan.Picked), now);
         if (view is null) return null;
         // "Online" alone is not enough: the data stays when the ID is removed, or another is saved after the flight.
-        if (view.State == "online" && Member is { } id && Network!.ConnectionOf(id) && OnNetwork.HasMap) view = view with { CanTrack = true };
+        if (!KeptOut(On.Network) && view.State == "online" && Member is { } id && Network!.ConnectionOf(id) && OnNetwork.HasMap) view = view with { CanTrack = true };
         view = view with { Filing = view.Filing with { CanOpen = OnNetwork.Filing?.AddressOf(plan.Picked) is not null, Copy = FilingCopy(flight.Id, plan) } };
         if (!On.Booked) return view;
         // Where the booking has the button the filing page is the airline's site, so it opens whenever one is saved.

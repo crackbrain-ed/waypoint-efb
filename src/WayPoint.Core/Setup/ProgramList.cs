@@ -38,9 +38,11 @@ public sealed record KnownProgram(string Id, string Name, string Process)
 /// <summary>Whether the pilot lets wayPoint use a plugin.</summary>
 /// <param name="Reason">Why it can't work although its own switch is on, such as "needs Example".</param>
 /// <param name="Line">While it is off: what the pilot goes without.</param>
+/// <param name="Unticked">A program that is off by its tick alone. A network's client can still be connected then, once it runs.</param>
 public sealed record PluginUse(string Id, bool On,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Reason,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Line);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Line,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Unticked = false);
 
 /// <summary>
 /// The programs wayPoint works with. The sim is the core's own; every other is there because its plugin declared it, under the
@@ -115,9 +117,17 @@ public sealed class ProgramList
     public IReadOnlyList<PluginUse> Uses(SetupSettings settings) => [.. Plugins.Where(p => p.Manifest is not null).Select(p =>
     {
         var (off, needs) = (p.Off, p.Needs);
-        var on = off is null && settings.HasOn(p.Manifest!);
-        return new PluginUse(p.Id, on, needs ?? (settings.HasOn(p.Manifest!) ? off : null), on ? null : p.WhenOff);
+        var own = settings.HasOn(p.Manifest!);
+        var on = off is null && own;
+        return new PluginUse(p.Id, on, needs ?? (own ? off : null), on ? null : p.WhenOff, Unticked: !own && needs is null && p.Manifest!.Kind == PluginKind.App);
     })];
+
+    /// <summary>
+    /// Whether wayPoint still books at the airline while the flight's planner is switched off. The airline has its plan made itself, so its
+    /// booking needs nothing of the planner here: only the plan is then the pilot's. This is the one place that says so. With false the
+    /// booking is the pilot's too, and its window, its press and its sentences follow.
+    /// </summary>
+    public static bool BooksWithoutPlanner { get; } = true;
 
     /// <summary>By way to fly, the plugins a flight of it needs and can't have now; null while none is off.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs()

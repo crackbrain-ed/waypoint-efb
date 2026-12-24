@@ -98,7 +98,7 @@ public sealed partial class SessionWorker
     private void BookingJobs()
     {
         if (_bookingJob is not { } job || _plans is not { Booking: { } window } plans) return;
-        // The airline or the planner switched off: a press that went to the page is still read to its answer, and all else of the job ends.
+        // Switched off: a press that went to the page is still read to its answer, and all else of the job ends.
         var off = KeptOut(job.Airline) || (!job.ByHand && _session.BookingOut(job.FlightId));
         var back = off && _bookingYes is not null && window.TakeBack();
         if (off && !back && _session.BookingSent(job.FlightId) && _session.BookingWanted(job.FlightId)
