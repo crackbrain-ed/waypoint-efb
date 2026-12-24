@@ -16,9 +16,17 @@ export function Tabs({ tabs, value, label, press, onPick }: TabsProps) {
     const list = row.current!, tab = list.querySelector<HTMLElement>('[aria-selected="true"]');
     if (!tab) return;
     // Only the row moves, never the page: scrollIntoView would move both.
-    const box = list.getBoundingClientRect(), at = tab.getBoundingClientRect();
-    if (at.left < box.left) list.scrollLeft += at.left - box.left;
-    else if (at.right > box.right) list.scrollLeft += at.right - box.right;
+    const show = () => {
+      const box = list.getBoundingClientRect(), at = tab.getBoundingClientRect();
+      if (at.left < box.left) list.scrollLeft += at.left - box.left;
+      else if (at.right > box.right) list.scrollLeft += at.right - box.right;
+    };
+    show();
+    // Again when the typeface has come or the phone is turned.
+    if (typeof ResizeObserver === 'undefined') return;
+    const sizes = new ResizeObserver(show);
+    [list, tab].forEach((one) => sizes.observe(one));
+    return () => sizes.disconnect();
   }, [value]);
   const entry = tabs.find((t) => t.id === value) ?? tabs[0];
   return (

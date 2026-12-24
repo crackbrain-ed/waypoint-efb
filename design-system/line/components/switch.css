@@ -10,6 +10,8 @@
   .wl-switch[aria-checked="true"] .wl-switch__knob { background: var(--wl-color-on-accent); transform: translateX(var(--wl-size-knob)); }
   .wl-switch:disabled, .wl-switch[aria-busy="true"] { opacity: .55; }
   .wl-switch__with { display: inline-flex; align-items: center; gap: var(--wl-space-3); }
+  /* It stays there without words, so that they are said when they come; it takes no room then. */
+  .wl-switch__note:empty { position: absolute; }
   .wl-switch__note { max-width: var(--wl-size-label); color: var(--wl-color-muted); font: var(--wl-type-label); text-align: right; }
   @media (max-width: 700px) { .wl-switch__note { max-width: var(--wl-size-box); } }
 }

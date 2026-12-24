@@ -38,7 +38,7 @@ test('the arrows move and take, past the end to the start; an option that is off
 });
 
 test('with signs the chosen one has a check, without them none', () => {
-  const { place, again } = draw(h(Choice, { ...words, value: 'on', options: [{ id: 'on', text: 'VATSIM', icon: 'globe' }, { id: 'off', text: 'Offline', icon: 'power' }] }));
+  const { place, again } = draw(h(Choice, { ...words, value: 'on', options: [{ id: 'on', text: 'Online', icon: 'globe' }, { id: 'off', text: 'Offline', icon: 'power' }] }));
   const signs = () => radios(place).map((r) => [...r.querySelectorAll('use')].map((u) => u.getAttribute('href')));
   assert.deepEqual(signs(), [['#wl-i-globe', '#wl-i-check'], ['#wl-i-power']]);
   again(h(Choice, words));
@@ -75,4 +75,10 @@ test('risk 4: a fourth option, a single one and a long one are refused', () => {
     console.error = quiet;
     window.removeEventListener('error', stop as never);
   }
+});
+
+test('on a phone three stand side by side while each has room, else under each other', () => {
+  const stacked = (options: object[], more = {}) => draw(h(Choice, { ...words, options, ...more })).find('.wl-choice').className.includes('wl-choice--stack');
+  const signs = themes.map((t) => ({ ...t, icon: 'globe' })), long = [...themes.slice(0, 2), { id: 'long', text: 'Eleven long' }];
+  assert.deepEqual([stacked(themes), stacked(long), stacked(signs), stacked(long.slice(1)), stacked(long, { small: true })], [false, true, true, false, false]);
 });

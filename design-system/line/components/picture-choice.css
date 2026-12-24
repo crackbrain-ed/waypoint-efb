@@ -1,9 +1,9 @@
 /* PictureChoice: One picture out of several, each with its name.
    Use it for the wallpaper. Not for options that words describe better.
-   States: chosen, not chosen.
+   States: chosen, not chosen, being read, not to be shown, no room for another.
    Where: Settings. */
 @layer wl-components {
-  .wl-picture-choice { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--wl-space-4); }
+  .wl-picture-choice { display: grid; grid-template-columns: repeat(4, 1fr); align-items: start; gap: var(--wl-space-4); }
   .wl-picture-choice__place { min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-picture-choice__option { display: block; width: 100%; min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* 16 by 10: half the height above and half below the middle, as shares of the width, less the border. */

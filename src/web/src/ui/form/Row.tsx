@@ -8,7 +8,7 @@ export interface RowProps {
   note?: string;
   /** What a change brings with it. It always stands there. */
   consequence?: string;
-  /** What became of the last change, or where it ends: said when it comes. */
+  /** Why the last change was refused: said when it comes. */
   says?: string;
   /** The sign of an app or a service, before the label. */
   sign?: ReactNode;
@@ -26,14 +26,14 @@ export function Row({ label, children, note, consequence, says, sign, state, ton
   return (
     <li className={['wl-row', sign && 'wl-row--sign', wide && 'wl-row--stack'].filter(Boolean).join(' ')}>
       {sign}
-      <span>
+      <span className="wl-row__text">
         <span className="wl-row__name" id={id}>{label}</span>
         {state && <span className="wl-row__state" data-tone={tone}>{state}</span>}
         {note && <span className="wl-row__note" id={`${id}note`}>{note}</span>}
         {consequence && <span className="wl-row__note" id={`${id}consequence`}>{consequence}</span>}
         <span className="wl-row__note" id={`${id}says`} role="status" data-tone="caution">{says}</span>
       </span>
-      {version && <span className="wl-row__version">{version}</span>}
+      {(sign || version) && <span className="wl-row__version">{version}</span>}
       <RowName value={{ label: id, notes }}>{children}</RowName>
     </li>
   );

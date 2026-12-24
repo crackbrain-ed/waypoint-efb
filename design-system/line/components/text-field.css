@@ -1,6 +1,6 @@
 /* TextField: A line to type in.
    Use it for a name, a code or a key. Not when wayPoint already knows the possible answers; that is a SelectBox. The page turns a code into capitals as it is typed; the style never does.
-   States: empty, typed, refused with the reason.
+   States: empty, typed, being saved, refused with the reason, a secret.
    Where: Settings, first start. */
 @layer wl-components {
   .wl-text-field { display: grid; gap: var(--wl-space-1); }
@@ -11,5 +11,5 @@
   .wl-text-field[data-state="refused"] .wl-text-field__input { border: var(--wl-size-stroke) solid var(--wl-color-danger); }
   .wl-text-field__error { color: var(--wl-color-danger); }
   .wl-text-field__note { color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-text-field__error:empty, .wl-text-field__note:empty { display: none; }
+  .wl-text-field__error:empty, .wl-text-field__note:empty { position: absolute; }
 }

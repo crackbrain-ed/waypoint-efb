@@ -23,6 +23,9 @@ test('sign, state and version stand in their places; without a note nothing is d
   assert.equal(find('li').className, 'wl-row wl-row--sign');
   assert.deepEqual([...find('li').children].map((c) => c.tagName.toLowerCase()), ['svg', 'span', 'span']);
   assert.deepEqual([find('.wl-row__state').textContent, find('.wl-row__state').dataset.tone, find('.wl-row__version').textContent], ['Not found', 'caution', 'plugin 1.0.0']);
+  // Without a version its column stays, so every switch stands in one line.
+  again(h('ul', null, h(Row, { label: 'Charts', sign: h('svg') }, h(Switch, { on: true, press: 'a', onPress: none }))));
+  assert.deepEqual([find('li').children.length, find('.wl-row__version').textContent], [4, '']);
   again(h('ul', null, h(Row, { label: 'Charts', wide: true }, h(Switch, { on: true, press: 'a', onPress: none }))));
   assert.equal(find('li').className, 'wl-row wl-row--stack');
   assert.equal(find('button').hasAttribute('aria-describedby'), false);
