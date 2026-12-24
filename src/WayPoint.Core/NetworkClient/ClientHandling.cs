@@ -23,6 +23,9 @@ public sealed record ClientFacts(
 /// <summary>A countdown that can be stopped.</summary>
 public sealed record ClientCountdown(bool Connect, int Round, int SecondsLeft, string Callsign);
 
+/// <summary>Where the connect or the disconnect stands: the countdown, the command, what came of it, or what stopped it.</summary>
+public enum ClientAt { Counting, Sent, Connected, Disconnected, Stopped, AlreadyConnected, SimNotReady, Failed, NoAnswer, NoEvent, NoFeed, NotRecorded }
+
 /// <summary>What the two asks say instead of their own lines; null keeps them.</summary>
 public sealed record ClientWords(string? Connect, string? Disconnect)
 {
@@ -79,6 +82,27 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
 
     public ClientCountdown? Counting => _counting is { } c
         ? new(c.Connect, _round, (int)Math.Ceiling((Countdown - c.Counted).TotalSeconds), c.Callsign) : null;
+
+    /// <summary>Where that step stands; null while it is not under way.</summary>
+    public ClientAt? At(bool connect) => _counting is { } c && c.Connect == connect ? ClientAt.Counting
+        : (connect ? _connect : _disconnect).End switch
+        {
+            End.None => !connect && Disconnected ? ClientAt.Disconnected : null,
+            End.Sent => ClientAt.Sent,
+            End.Connected => ClientAt.Connected,
+            End.Stopped => ClientAt.Stopped,
+            End.AlreadyConnected => ClientAt.AlreadyConnected,
+            End.SimNotReady => ClientAt.SimNotReady,
+            End.Failed => ClientAt.Failed,
+            End.NoAnswer => ClientAt.NoAnswer,
+            End.NoEvent => ClientAt.NoEvent,
+            End.NoFeed => ClientAt.NoFeed,
+            End.NotRecorded => ClientAt.NotRecorded,
+            _ => null,
+        };
+
+    /// <summary>The longest a state is waited on; null where nothing is waited for, and for the countdown, which says its seconds itself.</summary>
+    public static TimeSpan? Longest(ClientAt at) => at switch { ClientAt.Sent => EventLimit, ClientAt.Connected => FeedLimit, _ => null };
 
     public bool ConnectUsed => _connect.Used;
     public bool DisconnectUsed => _disconnect.Used;
