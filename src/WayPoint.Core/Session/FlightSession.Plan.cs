@@ -383,7 +383,7 @@ public sealed partial class FlightSession
                 _lastSampleAt ?? flight.StartedAt);
         var read = plan.ReadView;
         plan.Taken = TakenCallsign(flight, plan, now);
-        var asks = plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut));
+        var asks = Timed(flight.Id, plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut)), now);
         return view with
         {
             StaticId = plan.StaticId, Plan = plan.Plan,
