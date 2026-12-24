@@ -10,7 +10,7 @@ One line carries the flight. Everything else is type, space and one sky. It will
 |---|---|
 | `line.css` | The one entry: declares the layers, imports the rest |
 | `tokens.css`, `sky.json` | Every raw value: Dark, Light, sizes, type, movement; the sky by the sun's height |
-| `base.css`, `fonts.css` | The reset under `.wl-root`; the faces of B612 and B612 Mono. No page loads them yet |
+| `base.css`, `fonts.css` | The reset under `.wl-root`; the two faces of B612, regular and bold. No page loads them yet |
 | `fonts/` | The makers' own font files, unchanged, with their licence (`OFL.txt`) and their source, sizes and SHA-256 (`SOURCE.md`) |
 | `components/*.css` | One file per component |
 | `pages/*.css` | Where things stand on a page, nothing else |
@@ -33,7 +33,7 @@ One line carries the flight. Everything else is type, space and one sky. It will
 9. **No control that cycles.** Two or three choices stand side by side (`choice`); more open a list (`select-box`).
 10. **Movement** happens once and ends, or runs only while wayPoint works (`data-work="on"`). The weather's movement needs `data-move="on"`. A change takes its time from `--wl-motion-short`, `mid` or `long`, which are 0 in still mode; a repeating movement has its own still rule. With `data-wl-motion="still"` nothing moves and the picture is complete.
 11. **Touch:** 44 px for every press, 48 px for main buttons on a phone. Nothing appears only by hovering.
-12. **Type:** B612 for text, B612 Mono for codes, only in the named styles of `tokens.css` (`--wl-type-*`), never under 13 px. A strong style is its plain twin at the same size. Figures have equal width. No capitals by style, codes too: the page turns them into capitals. `COMPONENTS.md` shows every style, its use and what not to do.
+12. **Type:** one typeface, B612, regular and bold, for everything: text, codes, times, figures and the METAR. No monospace face, not even as a fallback. Only in the named styles of `tokens.css` (`--wl-type-*`), never under 13 px. A strong style is its plain twin at the same size. Figures have equal width. No capitals by style, codes too: the page turns them into capitals. `COMPONENTS.md` shows every style, its use and what not to do.
 
 ## Checks
 

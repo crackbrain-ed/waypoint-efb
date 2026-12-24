@@ -4,7 +4,7 @@
    Where: all pages. */
 @layer wl-components {
   .wl-header { display: flex; align-items: center; gap: var(--wl-space-6); min-height: var(--wl-size-hit); padding: var(--wl-space-3) var(--wl-space-page) 0; white-space: nowrap; }
-  .wl-header__id { font: var(--wl-type-code-strong); }
+  .wl-header__id { font: var(--wl-type-body-strong); }
   .wl-header__meta { overflow: hidden; min-width: 0; color: var(--wl-color-muted); text-overflow: ellipsis; }
   .wl-header__outs { display: flex; gap: var(--wl-space-5); }
   .wl-header__clock { margin-left: auto; font-weight: var(--wl-weight-strong); }

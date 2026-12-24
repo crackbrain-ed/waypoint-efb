@@ -76,6 +76,7 @@ export function check(files, rules) {
         if (t.startsWith("--wl-raw-") && kind !== "tokens") say("raw palette " + t);
         else if (!known.has(t) && !rules.given.some((g) => (g.endsWith("*") ? t.startsWith(g.slice(0, -1)) : t === g))) say("unknown token " + t);
       }
+      if (/^--wl-face-/.test(p) || /monospace|\bmono\b|consolas|courier/i.test(v)) say("a second typeface " + p + ": " + v);
       if (kind === "tokens" || kind === "fonts") return;
       if (p.startsWith("--") && !p.startsWith("--wl-" + name + "-") && !rules.foreign.names.some((n) => p.startsWith(n))) say("a token of its own " + p);
       for (const m of bare.matchAll(RAW_COLOUR)) say("raw colour " + m[0]);

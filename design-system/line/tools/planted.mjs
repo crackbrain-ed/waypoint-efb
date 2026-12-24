@@ -106,6 +106,10 @@ export const planted = [
   [".wl-button { font-style: italic; }", "italics"],
   [".wl-button { text-decoration: underline; }", "underline"],
   [".wl-button::before { content: 'Hi'; }", "words in a style"],
+  [":root { --wl-face-code: \"B612\", sans-serif; }", "a second typeface", "tokens.css"],
+  [":root { --wl-face: \"B612\", ui-monospace; }", "a second typeface", "tokens.css"],
+  [".wl-button { font: 400 var(--wl-size-hit) Consolas; }", "a second typeface"],
+  ["@font-face { font-family: \"B612 Mono\"; src: url(\"fonts/B612Mono-Regular.ttf\"); }", "a second typeface", "fonts.css"],
   // what is pressed
   [".wl-button { min-height: var(--wl-space-2); }", "px in height"],
   [".wl-tabs__tab { min-width: var(--wl-space-5); }", "px in width", "components/tabs.css"],

@@ -8,11 +8,11 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
-import { airportNames, glyphs, lacking, widths, words } from '../scripts/glyphs.mjs';
+import { airportNames, glyphs, kerned, lacking, widths, words } from '../scripts/glyphs.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url)), line = join(root, 'design-system/line'), fonts = join(line, 'fonts');
 const read = (path: string) => readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n');
-const FILES = ['B612-Bold.ttf', 'B612-Regular.ttf', 'B612Mono-Bold.ttf', 'B612Mono-Regular.ttf'];
+const FILES = ['B612-Bold.ttf', 'B612-Regular.ttf'];
 const temp = mkdtempSync(join(tmpdir(), 'wp-fonts-'));
 after(() => rmSync(temp, { recursive: true, force: true }));
 
@@ -45,6 +45,7 @@ test('the font files and the licence are the makers\' own, by size and checksum'
   assert.deepEqual(planted((f) => rmSync(join(f, 'OFL.txt'))), ['OFL.txt is missing']);
   assert.deepEqual(planted((f) => writeFileSync(join(f, 'OFL.txt'), readFileSync(join(f, 'OFL.txt'), 'utf8').replaceAll('\r\n', '\n'))), ['OFL.txt has another size', 'OFL.txt has another checksum']);
   assert.deepEqual(planted((f) => writeFileSync(join(f, 'B612-Italic.ttf'), '')), ['B612-Italic.ttf is not of the typeface']);
+  assert.deepEqual(planted((f) => { cpSync(join(f, FILES[1]), join(f, 'B612Mono-Regular.ttf')); writeFileSync(join(f, 'SOURCE.md'), text.replace(/^(\| `B612)(-Regular\.ttf` .*)$/m, '$1$2\n$1Mono$2')); }), ['B612Mono-Regular.ttf is not of the typeface']);
   assert.deepEqual(planted((f) => writeFileSync(join(f, 'SOURCE.md'), text.split('\n').filter((l) => !l.includes('`OFL.txt` |')).join('\n'))), ['OFL.txt is not in SOURCE.md']);
   for (const path of ['C:\\fonts\\B612', 'D:/fonts', '/home/pilot/fonts', '\\\\server\\fonts']) assert.deepEqual(planted((f) => writeFileSync(join(f, 'SOURCE.md'), `${text}\nTaken from ${path}\n`)), ['SOURCE.md names a private path'], path);
 });
@@ -52,16 +53,16 @@ test('the font files and the licence are the makers\' own, by size and checksum'
 /** What the notices lack of the typeface: its row, with version and licence, or the licence itself. */
 function unnamed(notices: string) {
   const licence = readFileSync(join(fonts, 'OFL.txt'), 'utf8').replaceAll('\r\n', '\n').trimEnd();
-  const row = /^\| ([^|]*B612[^|]*) \| 1\.008 \|.*\| SIL Open Font License 1\.1 \|/m.exec(notices)?.[1].split(', ') ?? [];
-  return [...['B612', 'B612 Mono'].filter((family) => !row.includes(family)), ...(notices.includes(licence) ? [] : ['the licence'])];
+  const row = [...notices.matchAll(/^\| ([^|]*B612[^|]*) \| 1\.008 \|.*\| SIL Open Font License 1\.1 \|/gm)].flatMap((m) => m[1].split(', '));
+  return [...(row.includes('B612') ? [] : ['B612']), ...row.filter((family) => family !== 'B612').map((family) => `${family} is not in the repository`), ...(notices.includes(licence) ? [] : ['the licence'])];
 }
 
-test('the notices name both families, the version and the licence, with its text', () => {
+test('the notices name the typeface and no sister of it, the version and the licence, with its text', () => {
   const notices = read('THIRD-PARTY-NOTICES.md');
   assert.deepEqual(unnamed(notices), []);
   assert.match(readFileSync(join(fonts, 'OFL.txt'), 'utf8'), /^Copyright 2012 The B612 Project Authors .*[\s\S]*SIL OPEN FONT LICENSE Version 1\.1/);
-  assert.deepEqual(unnamed(notices.replace('| B612, B612 Mono |', '| B612 |')), ['B612 Mono']);
-  assert.deepEqual(unnamed(notices.replace('| B612, B612 Mono | 1.008 |', '| B612, B612 Mono | 1.007 |')), ['B612', 'B612 Mono']);
+  assert.deepEqual(unnamed(notices.replace('| B612 |', '| B612, B612 Mono |')), ['B612 Mono is not in the repository']);
+  assert.deepEqual(unnamed(notices.replace('| B612 | 1.008 |', '| B612 | 1.007 |')), ['B612']);
   assert.deepEqual(unnamed(notices.replace('Copyright 2012 The B612 Project Authors', 'Copyright')), ['the licence']);
 });
 
@@ -72,6 +73,7 @@ function badFaces(css: string) {
     const face = Object.fromEntries(rule.nodes!.flatMap((d) => (d.type === 'decl' ? [[d.prop, d.value]] : [])));
     const file = /^url\("fonts\/([\w-]+\.ttf)"\) format\("truetype"\)$/.exec(face.src)?.[1];
     if (!file) { out.push(`from elsewhere: ${face.src}`); return; }
+    if (!FILES.includes(file)) out.push(`${file} is not of the typeface`);
     asked.push(file);
     if (face['font-display'] !== 'block') out.push(`${file} lets another font show first`);
     if (file !== `${face['font-family'].replace(/[" ]/g, '')}-${{ 400: 'Regular', 700: 'Bold' }[face['font-weight']]}.ttf`) out.push(`${file} under another name or weight`);
@@ -80,11 +82,12 @@ function badFaces(css: string) {
   return [...out, ...FILES.filter((f) => !asked.includes(f)).map((f) => `no face for ${f}`)];
 }
 
-test('the four faces come from the folder, at once, and none from the net', () => {
+test('the two faces come from the folder, at once, and none from the net', () => {
   const css = read('design-system/line/fonts.css');
   assert.deepEqual(badFaces(css), []);
   assert.deepEqual(badFaces(css.replace('url("fonts/B612-Bold.ttf")', 'url("https://fonts.example/B612-Bold.ttf")')), ['from elsewhere: url("https://fonts.example/B612-Bold.ttf") format("truetype")', 'an address of the net', 'no face for B612-Bold.ttf']);
   assert.deepEqual(badFaces(css.replace('font-weight: 400; font-display: block', 'font-weight: 400; font-display: swap')), ['B612-Regular.ttf lets another font show first']);
+  assert.deepEqual(badFaces(`${css}@font-face { font-family: "B612 Mono"; font-weight: 400; font-display: block; src: url("fonts/B612Mono-Regular.ttf") format("truetype"); }`), ['B612Mono-Regular.ttf is not of the typeface']);
   assert.deepEqual(badFaces(css.replace('font-weight: 700', 'font-weight: 600')), ['B612-Bold.ttf under another name or weight']);
 });
 
@@ -94,7 +97,7 @@ function badType(tokens: string) {
   postcss.parse(tokens).walkDecls(/^--wl-(type|weight|face)/, (d) => {
     const weight = /^--wl-weight/.test(d.prop) ? d.value : /^--wl-type/.test(d.prop) ? d.value.split(' ')[0] : '400';
     if (weight !== '400' && weight !== '700') out.push(`${d.prop} ${weight}`);
-    if (/^--wl-face/.test(d.prop) && !/^"B612(?: Mono)?", .+, (?:sans-serif|monospace)$/.test(d.value)) out.push(`${d.prop} ${d.value}`);
+    if (/^--wl-face/.test(d.prop) && (d.prop !== '--wl-face' || !/^"B612", .+, sans-serif$/.test(d.value) || /mono|consolas|courier/i.test(d.value))) out.push(`${d.prop} ${d.value}`);
   });
   return out;
 }
@@ -104,6 +107,7 @@ test('the text styles ask for regular and bold only, with the PC\'s fonts behind
   assert.ok((tokens.match(/--wl-type-/g) ?? []).length > 15, 'the text styles are read');
   assert.deepEqual(badType(tokens), []);
   assert.deepEqual(badType(tokens.replace('--wl-weight-strong: 700', '--wl-weight-strong: 600')), ['--wl-weight-strong 600']);
+  for (const face of ['--wl-face-code: "B612 Mono", Consolas, monospace', '--wl-face-code: "B612", "Segoe UI", sans-serif', '--wl-face: "B612", Consolas, sans-serif', '--wl-face: "B612 Mono", "Segoe UI", sans-serif']) assert.equal(badType(`:root { ${face}; }`).length, 1, face);
   assert.deepEqual(badType(':root { --wl-type-body: 500 15px/22px var(--wl-face); --wl-face: "B612"; }'), ['--wl-type-body 500', '--wl-face "B612"']);
 });
 
@@ -112,6 +116,13 @@ const all = FILES.map((f) => readFileSync(join(fonts, f)));
 test('the ten digits are equally wide in every file', () => {
   for (const [i, font] of all.entries()) assert.equal(new Set(widths(font, '0123456789')).size, 1, FILES[i]);
   assert.ok(new Set(widths(all[1], 'iW')).size > 1, 'widths are read: "i" and "W" of the text face differ');
+});
+
+test('a figure keeps its place beside a colon, a comma, a point, a plus, a minus, a slash and a Z', () => {
+  for (const [i, font] of all.entries()) {
+    assert.deepEqual(kerned(font, '0123456789:,.+-\u2212/°Z ').filter((pair) => /\d/.test(pair)), [], FILES[i]);
+    assert.ok(kerned(font, 'LT').includes('LT'), 'the pairs are read: "LT" stands closer');
+  }
 });
 
 test('every sign of the page\'s own words is in every file', (t) => {

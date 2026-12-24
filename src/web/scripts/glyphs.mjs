@@ -40,6 +40,17 @@ export function widths(b, characters) {
   return [...characters].map((c) => b.readUInt16BE(at.hmtx + 4 * Math.min(has.get(c), last)));
 }
 
+/** The pairs of these characters that the font draws closer or wider than each alone: its kern table, in the one form these files use (0). */
+export function kerned(b, characters) {
+  const at = tables(b).kern, has = glyphs(b), of = new Map([...characters].map((c) => [has.get(c), c])), out = [];
+  if (b.readUInt16BE(at + 2) !== 1 || b.readUInt8(at + 8) !== 0) throw new Error('a kern table of another form is not read here');
+  for (let i = 0, pair = at + 18; i < b.readUInt16BE(at + 10); i++, pair += 6) {
+    const left = of.get(b.readUInt16BE(pair)), right = of.get(b.readUInt16BE(pair + 2));
+    if (left && right) out.push(left + right);
+  }
+  return out;
+}
+
 /** The page's own words: the texts of its scripts and styles, Line's too, and what the program writes for it. */
 export function words() {
   const all = [];
