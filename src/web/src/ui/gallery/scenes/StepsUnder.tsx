@@ -18,7 +18,7 @@ const starting = STAGES.start.model;
 
 /** What has to fit over the weather: long names, six steps, a failed step with its words and its press, twelve apps, a stop at the right edge. */
 const FIT: Record<string, Pick<Parameters<typeof InBand>[0], 'model' | 'steps'>> = {
-  long: { model: STAGES.sent.model, steps: { ...steps('file', ['Open the network page', 'done'], [LONG, 'work'], ['Send', 'toCome'])!, before: '4 done' } },
+  long: { model: STAGES.sent.model, steps: { ...steps('file', ['Open the network page', 'done'], [LONG, 'work'], [`Send ${LONG}`, 'stopped'])!, before: '4 done' } },
   six: { model: STAGES.book.model, steps: STAGES.book.steps },
   failed: { model: STAGES.failed.model, steps: STAGES.failed.steps },
   apps: { model: starting, steps: APPS },
@@ -46,6 +46,7 @@ export function check(view = 'states'): string[] {
     if (!list || list.bottom > innerHeight - 124) wrong.push('the list reaches into the weather');
     if (view === 'edge' && !document.querySelector('.wl-steps-under--left')) wrong.push('the list does not stand to the left of a stop at the right edge');
   }
+  for (const state of document.querySelectorAll('.wl-steps-under__state')) if (state.getBoundingClientRect().right > state.closest('.wl-steps-under')!.getBoundingClientRect().right + 1) wrong.push(`"${state.textContent}" is cut`);
   if (view === 'states') for (const step of document.querySelectorAll<HTMLElement>('.g-state:first-child .wl-steps-under__step')) {
     const tick = step.firstElementChild!, s = getComputedStyle(tick), look = [s.borderRadius, s.backgroundColor, s.borderTopColor === s.borderBottomColor, getComputedStyle(tick, '::after').content, s.transform === 'none' || step.dataset.state === 'work'].join(), same = ticks.get(look);
     if (same) wrong.push(`${step.dataset.state} has the tick of ${same}`);

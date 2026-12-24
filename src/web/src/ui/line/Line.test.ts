@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { act, click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 import { flight, said, STAGES } from '../gallery/flight.ts';
@@ -108,6 +109,24 @@ test('a warning is drawn over every other part of the line and over the sector m
   const { place } = draw(line(STAGES.cruise.model)), all = [...place.querySelectorAll('.wl-line > *')], last = (selector: string) => all.findLastIndex((e) => e.matches(selector));
   const wave = last('.wl-stretch[data-kind="turbulence"]');
   assert.ok(wave > last('.wl-line__path') && wave > last('.wl-sector-mark') && last('.wl-sector-mark') > 0);
+});
+
+test('on a phone the warning and the part flown offline reach past the aircraft that would hide them', () => {
+  room.width = 390;
+  try {
+    const xs = (e: Element) => [...e.getAttribute('d')!.matchAll(/[ML]([\d.-]+)/g)].map((m) => Number(m[1]));
+    for (const name of ['back', 'away', 'cruise']) {
+      const { place, find } = draw(line(STAGES[name].model, { steps: STAGES[name].steps })), at = planeAt(place), plane = 78 / 2;
+      assert.ok(Math.max(...xs(find('.wl-stretch__path'))) >= at + plane + 7, `the wave in ${name}`);
+      if (name !== 'cruise') assert.ok(Math.min(...xs(find('.wl-line__path--away'))) <= at - plane - 7, `offline in ${name}`);
+    }
+  } finally { room.width = 1192; }
+});
+
+test('the route stays when another action is at work, dimmed once it is whole, and goes when it is not given', () => {
+  const route = (name: string) => draw(line(STAGES[name].model, STAGES[name])).place.querySelector('.wl-line-activity__route')?.getAttribute('data-whole');
+  assert.deepEqual(['book', 'plan', 'file', 'sent', 'start', 'failed', 'conn', 'cruise'].map(route), [undefined, 'false', 'true', 'true', 'true', 'true', 'true', undefined]);
+  assert.match(readFileSync(new URL('../../../../../design-system/line/components/line-activity.css', import.meta.url), 'utf8'), /__route\[data-whole="true"\] \{ opacity: \.45; \}/);
 });
 
 test('a stop with a press is a button with its words, the others stand in a list, and the line has one name', () => {

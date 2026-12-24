@@ -54,3 +54,10 @@ test('it says the step it is at, turns its tick only while there is work, and st
   assert.equal(find('ol').getAttribute('data-work'), 'off');
   assert.ok(find('ol').matches('.wl-steps-under--left'));
 });
+
+test('a long name is cut before its state, never the state', () => {
+  const { place } = draw(h(StepsUnder, { words, work: false, steps: [{ name: 'A long name', state: 'failed' }, { name: 'Another', state: 'stopped' }] }));
+  assert.deepEqual([...place.querySelectorAll('.wl-steps-under__cut')].map((e) => e.textContent), ['A long name', 'Another']);
+  assert.deepEqual([...place.querySelectorAll('.wl-steps-under__state')].map((e) => e.textContent), [', failed', ', stopped']);
+  assert.match(readFileSync(new URL('../../../../../design-system/line/components/steps-under.css', import.meta.url), 'utf8'), /__state \{ flex: none; \}/);
+});

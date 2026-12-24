@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
-import { between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size } from './geometry.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
@@ -111,10 +111,46 @@ test('risk 10: the list goes to the left of a stop near the right edge', () => {
   assert.ok(pushed.left >= narrow.inn && pushed.left + pushed.width <= narrow.end);
 });
 
-test('the words of a warning and of time offline always stand', () => {
+test('a warning ahead and a part flown offline are seen beside the aircraft, at every size', () => {
+  const seen = (p: LinePicture, size: Size, h: Hanging | null) => {
+    const { now, v, all } = laid(p, size, h);
+    return p.stretches.filter((s) => s.kind === 'flownOffline' || s.kind === 'turbulence' || s.kind === 'storms').map((s) => {
+      const drawn = besideAircraft(stretchNow(s, p.aircraft.at, now.at), now.at, v, all.aircraft, all.stops), from = v.x(drawn.from), to = v.x(drawn.to), plane = all.aircraft!;
+      // It only ever reaches away from the aircraft: the end that is seen anyway stays.
+      if (s.kind === 'flownOffline') assert.ok(drawn.to === s.to && drawn.from <= s.from); else assert.ok(drawn.from === s.from && drawn.to >= s.to);
+      for (const n of all.stops) if (n.look !== 'words' && drawn.to > s.to && n.x > plane.right) assert.ok(to < n.x - 4, `${s.kind} runs over ${n.stop.id}`);
+      return { kind: s.kind, px: Math.max(0, plane.left - from) + Math.max(0, to - plane.right), reached: drawn.from !== s.from || drawn.to !== s.to };
+    });
+  };
+  for (const size of ROOMS.slice(0, 5)) for (const name of ['cruise', 'begins', 'away', 'soon', 'back', 'offline']) for (const s of seen(STAGES[name].model, size, hanging(STAGES[name].steps))) assert.ok(s.px >= 7, `${s.kind} in ${name} at ${size.width}: ${s.px} px`);
+  // Wherever the aircraft is while the warning is ahead or around it.
+  for (const size of ROOMS.slice(0, 5)) for (let at = 5; at < 7.85; at += 0.05) for (const s of seen({ ...flight(at, [4, 11.9, 0.75]), stretches: [{ from: 7.2, to: 7.9, kind: 'turbulence' }] }, size, null)) assert.ok(s.px >= 6.9, `at ${at}, ${size.width}: ${s.px} px`);
+  // From the first moment offline, and to the last of a warning; one that is behind claims nothing ahead.
+  const at = (from: number, to: number, kind: 'flownOffline' | 'turbulence') => seen({ ...STAGES.cruise.model, stretches: [{ from, to, kind }] }, ROOMS[4], null)[0];
+  assert.ok(at(6.19, 6.2, 'flownOffline').px >= 7);
+  assert.ok(at(6.1, 6.21, 'turbulence').px >= 7);
+  assert.equal(at(5.9, 6.2, 'turbulence').reached, false);
+  assert.equal(at(7.2, 7.9, 'turbulence').reached, false);
+});
+
+test('the word "offline" stands at its own part, and no word of a stretch touches the aircraft or the steps', () => {
+  for (const size of ROOMS.slice(0, 5)) for (const [name, stage] of Object.entries(STAGES)) {
+    const h = hanging(stage.steps), { v, all } = laid(stage.model, size, h), where = `${name} at ${size.width}`;
+    for (const [i, w] of all.stretches) {
+      const box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 }, s = stage.model.stretches[i];
+      if (all.aircraft) assert.ok(!meet(box, { left: all.aircraft.left - 3, right: all.aircraft.right + 3, top: all.aircraft.top - 3, bottom: all.aircraft.bottom + 3 }), `"${w.text}" touches the aircraft, ${where}`);
+      if (all.steps && h) { const width = Math.min(h.width, all.steps.width), left = all.steps.flip ? all.steps.left + all.steps.width - width : all.steps.left; assert.ok(!meet(box, { left: left - 3, right: left + width + 3, top: all.steps.top - 3, bottom: all.steps.top + h.height + 3 }), `"${w.text}" touches the steps, ${where}`); }
+      if (s.kind !== 'flownOffline') continue;
+      assert.ok(w.x > v.x(s.from) - wide(w.text) / 2 && w.x < v.x(s.to) + wide(w.text) / 2, where);
+      assert.ok(Math.abs(w.y - v.y(s.from)) <= 50, `${where}: ${w.y - v.y(s.from)} px from the line`);
+    }
+  }
+});
+
+test('the words of a warning and of time offline stand; only over the steps on a phone a warning may be its wave alone', () => {
   for (const size of ROOMS) for (const name of ['cruise', 'away', 'offline', 'back']) {
     const p = STAGES[name].model, texts = [...laid(p, size, hanging(STAGES[name].steps)).all.stretches.values()].map((w) => w.text);
-    for (const s of p.stretches) if (s.kind === 'turbulence' || s.kind === 'storms') assert.ok(texts.includes(s.kind), `${name} at ${size.width}`);
+    for (const s of p.stretches) if ((s.kind === 'turbulence' || s.kind === 'storms') && !(size.width < 600 && STAGES[name].steps)) assert.ok(texts.includes(s.kind), `${name} at ${size.width}`);
     if (name === 'away') assert.ok(texts.includes('offline'));
   }
 });

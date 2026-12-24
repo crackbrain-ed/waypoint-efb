@@ -26,7 +26,7 @@ export function LineActivity({ kind, from, to, share = 0, lift = 100, work, done
   return (
     <g className="wl-line-activity" data-work={moves ? 'on' : 'off'} style={kind === 'run' ? { '--wl-line-activity-way': `${way}px` } as CSSProperties : undefined} aria-hidden="true">
       {kind === 'route' && drawn > 0 && (
-        <path className="wl-line-activity__route" d={`M${from.x} ${from.y}Q${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - lift} ${to.x} ${to.y}`} pathLength="100" style={{ strokeDasharray: `${drawn} 200` }} />
+        <path className="wl-line-activity__route" data-whole={drawn === 100} d={`M${from.x} ${from.y}Q${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - lift} ${to.x} ${to.y}`} pathLength="100" style={{ strokeDasharray: `${drawn} 200` }} />
       )}
       {moves && kind === 'run' && Array.from({ length: DOTS }, (_, i) => <circle key={i} className="wl-line-activity__dot" cx={from.x + way * i} cy={from.y} r="3" />)}
       {moves && kind === 'ask' && <circle className="wl-line-activity__ring" cx={to.x} cy={to.y} r="20" />}
