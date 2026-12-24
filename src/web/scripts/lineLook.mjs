@@ -61,7 +61,8 @@ try {
       // With the list of the stage open.
       await page.evaluate(`document.querySelector('[data-press="more.value"][data-v="air.togo"]').click()`);
       await hold('cruise-list', `stage-${at}`);
-      await page.evaluate(`document.querySelector('.wl-scrim').click()`);
+      // The focus is back on the value: its ring is not in the kept pictures.
+      await page.evaluate(`document.querySelector('.wl-scrim').click(); new Promise((ok) => setTimeout(ok, 50)).then(() => document.activeElement.blur())`);
     }
   }
 
