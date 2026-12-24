@@ -3,10 +3,15 @@
    States: on, off, not found, first and last.
    Where: Flows, first start. */
 @layer wl-components {
-  .wl-app-rows__app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 0 var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
-  .wl-app-rows__state { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-app-rows__app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-app-rows__name { min-width: 0; padding: var(--wl-space-1) 0; overflow-wrap: break-word; }
+  .wl-app-rows__state { display: inline-flex; align-items: center; gap: var(--wl-space-1); max-width: 100%; margin-left: var(--wl-space-2); vertical-align: top; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-app-rows__state[data-tone="caution"] { color: var(--wl-color-caution); }
+  .wl-app-rows__order { display: flex; }
+  .wl-app-rows__end { grid-column: 4; justify-self: end; }
+  .wl-app-rows__more { grid-column: 2 / -1; padding-bottom: var(--wl-space-2); }
   .wl-app-rows__move { display: grid; place-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); color: var(--wl-color-muted); }
   .wl-app-rows__move:hover { color: var(--wl-color-text); }
   .wl-app-rows__move:disabled { opacity: .35; }
+  @media (max-width: 700px) { .wl-app-rows__name .wl-app-rows__state { display: flex; margin-left: 0; } }
 }

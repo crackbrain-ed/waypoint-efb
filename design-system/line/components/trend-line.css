@@ -3,10 +3,13 @@
    States: in the band, outside it, newest.
    Where: Logbook. */
 @layer wl-components {
+  .wl-trend-line { cursor: crosshair; touch-action: pan-y; }
   .wl-trend-line__band { fill: var(--wl-color-chart-band); }
   .wl-trend-line__path { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); stroke-linejoin: round; }
   .wl-trend-line__point { fill: var(--wl-color-chart); stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
-  .wl-trend-line__point[data-in="false"] { fill: var(--wl-color-ground); }
   .wl-trend-line__point[data-newest="true"] { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); }
-  .wl-trend-line__said { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-trend-line__point--chosen { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); }
+  /* Outside the band is told by the hollow point, the newest and the chosen one too. */
+  .wl-trend-line__point[data-in="false"] { fill: var(--wl-color-ground); }
+  .wl-trend-line__said { min-height: var(--wl-space-5); color: var(--wl-color-muted); font: var(--wl-type-label); }
 }

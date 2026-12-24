@@ -9,6 +9,8 @@
   .wl-step-list__mark { position: relative; z-index: var(--wl-layer-page); display: grid; place-items: center; width: var(--wl-size-node); height: var(--wl-size-node); border: var(--wl-size-stroke) solid var(--wl-color-edge); border-radius: var(--wl-radius-round); background: var(--wl-color-ground); }
   .wl-step-list__step[data-on="true"] > .wl-step-list__mark { border-color: var(--wl-color-accent); background: var(--wl-color-accent); color: var(--wl-color-on-accent); }
   .wl-step-list__name { display: flex; align-items: center; gap: var(--wl-space-4); min-height: var(--wl-size-hit); font: var(--wl-type-lead-strong); }
+  .wl-step-list__word, .wl-step-list__by { min-width: 0; overflow-wrap: break-word; }
+  .wl-step-list__name:hover .wl-step-list__word { color: var(--wl-color-accent); }
   .wl-step-list__by { color: var(--wl-color-muted); font: var(--wl-type-body); }
   .wl-step-list__open { grid-column: 2 / -1; }
   @media (max-width: 700px) { .wl-step-list__step { gap: 0 var(--wl-space-4); } .wl-step-list__name { display: grid; gap: 0; align-content: center; } }

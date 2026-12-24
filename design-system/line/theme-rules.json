@@ -60,7 +60,7 @@
     { "name": "button" }, { "name": "button--link", "wide": true }, { "name": "switch", "wide": true }, { "name": "choice__option" }, { "name": "slider__range" }, { "name": "tabs__tab", "wide": true },
     { "name": "select-box" }, { "name": "select-box__typed" }, { "name": "select-box__option" }, { "name": "text-field__input" }, { "name": "pin-field__input" }, { "name": "lead-value__field" },
     { "name": "menu__item" }, { "name": "nav-rail__place", "wide": true }, { "name": "net-state" }, { "name": "event-line" }, { "name": "how-measured" }, { "name": "app-rows__move", "wide": true },
-    { "name": "globe__button", "wide": true }, { "name": "flight-list__row" }, { "name": "step-list__name" }, { "name": "line__press", "wide": true }, { "name": "steps-under__all" }
+    { "name": "globe__button", "wide": true }, { "name": "flight-list__row" }, { "name": "event-list__open" }, { "name": "event-list__place", "wide": true }, { "name": "step-list__name" }, { "name": "line__press", "wide": true }, { "name": "steps-under__all" }
   ],
   "reach": [{ "name": ".wl-choice--small", "why": "drawn small beside a name; a press area of 44 px lies over it" }]
 }

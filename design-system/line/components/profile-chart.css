@@ -3,6 +3,17 @@
    States: plan, flown.
    Where: Logbook, Fly after landing. */
 @layer wl-components {
+  .wl-profile-chart[role="slider"] { cursor: crosshair; touch-action: pan-y; }
   .wl-profile-chart__plan { fill: none; stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 7; stroke-linecap: round; }
   .wl-profile-chart__flown { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); stroke-linecap: round; stroke-linejoin: round; }
+  .wl-profile-chart__real { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); stroke-dasharray: 9 6; }
+  .wl-profile-chart__ground, .wl-profile-chart__leader { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-profile-chart__read { stroke: var(--wl-color-text); stroke-width: var(--wl-size-hair); }
+  .wl-profile-chart__gap { fill: var(--wl-color-chart-grid); fill-opacity: .5; }
+  .wl-profile-chart__mark { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
+  .wl-profile-chart__mark[data-state="plan"] { fill: var(--wl-color-ground); }
+  .wl-profile-chart__stage { color: var(--wl-color-muted); }
+  .wl-profile-chart__foot { display: flex; justify-content: space-between; gap: var(--wl-space-3); color: var(--wl-color-text); font: var(--wl-type-small); }
+  .wl-profile-chart__key { color: var(--wl-color-muted); text-align: center; }
+  .wl-profile-chart__said { min-height: var(--wl-space-6); color: var(--wl-color-muted); font: var(--wl-type-label); }
 }
