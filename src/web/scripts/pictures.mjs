@@ -67,9 +67,19 @@ function fewColours({ width, height, data }) {
   return null;
 }
 
-/** The PNG that is kept: small, and as the picture was but for the rounding above. */
-export function encode(picture) {
-  const { width, height, data } = picture, few = fewColours(picture), head = Buffer.alloc(13);
+/** A sky has too many colours for a table, and its fine grain makes a large file: a pixel takes the kept colour above or left of it where that is at most 2 of 255 off. */
+function withoutGrain({ width, height, data }) {
+  const out = Buffer.from(data);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const at = (y * width + x) * 4;
+    for (const by of [y ? at - width * 4 : -1, x ? at - 4 : -1]) if (by >= 0 && [0, 1, 2].every((c) => Math.abs(out[by + c] - data[at + c]) <= 2)) { out.copy(out, at, by, by + 3); break; }
+  }
+  return out;
+}
+
+/** The PNG that is kept: small, and as the picture was but for the rounding above. `sky`: also without the grain of a sky. */
+export function encode(picture, sky = false) {
+  const { width, height } = picture, few = fewColours(picture), data = sky && !few ? withoutGrain(picture) : picture.data, head = Buffer.alloc(13);
   head.writeUInt32BE(width);
   head.writeUInt32BE(height, 4);
   head.set([8, few ? 3 : 2, 0, 0, 0], 8);
@@ -109,8 +119,8 @@ export function difference(kept, now) {
 export const differs = (kept, now) => (difference(kept, now)?.pixels ?? 0) > PIXELS;
 
 /** What --update writes for this picture, or null where the kept file is that already. A change too small for the run is renewed too. */
-export function renewed(keptFile, now) {
-  const file = encode(now);
+export function renewed(keptFile, now, sky = false) {
+  const file = encode(now, sky);
   return keptFile?.equals(file) ? null : file;
 }
 
@@ -120,3 +130,24 @@ export function inside(folder, ...names) {
   if (!path.startsWith(resolve(folder) + sep)) throw new Error(`${names.join('/')} is not in ${folder}`);
   return path;
 }
+
+/** The browser mixes two steps of a gradient as a fine grain of 8 by 8 pixels, so that no edge of a step is seen. */
+const GRAIN = 8;
+/** How a sky changes: `grain` is the largest jump of a colour from one pixel to the next, `band` the largest one between the means of two fields of the grain, which is what an eye sees. */
+export function jumps({ width, height, data }) {
+  let grain = 0, band = 0;
+  const wide = Math.floor(width / GRAIN), high = Math.floor(height / GRAIN), means = new Float64Array(wide * high * 3);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) for (let c = 0, at = (y * width + x) * 4; c < 3; c++) {
+    if (x) grain = Math.max(grain, Math.abs(data[at + c] - data[at + c - 4]));
+    if (y) grain = Math.max(grain, Math.abs(data[at + c] - data[at + c - width * 4]));
+    const fx = Math.floor(x / GRAIN), fy = Math.floor(y / GRAIN);
+    if (fx < wide && fy < high) means[(fy * wide + fx) * 3 + c] += data[at + c] / GRAIN ** 2;
+  }
+  for (let i = 0; i < means.length; i++) {
+    if (i % (wide * 3) >= 3) band = Math.max(band, Math.abs(means[i] - means[i - 3]));
+    if (i >= wide * 3) band = Math.max(band, Math.abs(means[i] - means[i - wide * 3]));
+  }
+  return { grain, band };
+}
+/** Whether a sky shows bands: more than one step between two fields, or a grain coarser than the browser's own. */
+export const banded = (picture) => { const { grain, band } = jumps(picture); return band > 1 || grain > 3; };

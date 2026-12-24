@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
-import { decode, difference, differs, encode, inside, PIXELS, renewed } from '../../../scripts/pictures.mjs';
+import { banded, decode, difference, differs, encode, inside, jumps, PIXELS, renewed } from '../../../scripts/pictures.mjs';
 
 const web = fileURLToPath(new URL('../../../', import.meta.url));
 const under = (folder: string, end: string) => (readdirSync(join(web, folder), { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith(end));
@@ -75,6 +75,19 @@ test('a picture is read as it was written; only shades beside the main colours a
   assert.throws(() => decode(Buffer.from('not a picture')), /not a PNG/);
 });
 
+test('a sky is kept without its grain, by 2 at most, and everything on it as it is', () => {
+  const width = 240, height = 200, data = Buffer.alloc(width * height * 4, 255);
+  /** Uneven, and the same each time. */
+  const grain = (x: number, y: number) => Math.imul(x * 73 + y * 179 + 1, 0x9e3779b1) >>> 31;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const at = (y * width + x) * 4; data[at] = 40 + (x >> 1) + grain(x, y); data[at + 1] = 40 + y; data[at + 2] = 60 + grain(y, x); }
+  data.writeUInt32BE(0xf1f4f8ff, 30 * width * 4);
+  const file = encode({ width, height, data }, true), back = decode(file).data;
+  assert.equal(file[25], 2, 'not by a table');
+  assert.ok(back.every((part, i) => Math.abs(part - data[i]) <= 2) && !back.equals(data));
+  assert.equal(back.readUInt32BE(30 * width * 4), 0xf1f4f8ff);
+  assert.ok(file.length < encode({ width, height, data }).length);
+});
+
 test('a change is seen, another edge of a letter is not', () => {
   assert.equal(difference(picture(40), picture(40)), null);
   assert.equal(differs(picture(40), picture(40, 0, 0x0c0e12)), false);
@@ -101,4 +114,18 @@ test('the start picture of the gallery is the markup of index.html, not a copy',
   assert.match(readFileSync(join(web, 'gallery.html'), 'utf8'), /<!-- the start picture -->/);
   assert.ok(!existsSync(join(web, 'src/ui/gallery/start.html')));
   for (const file of ['gallery.html', ...under('src/ui', '.tsx').map((f) => `src/ui/${f}`)]) assert.doesNotMatch(readFileSync(join(web, file), 'utf8'), /Orchestrate|start-point|index\.html['"]/, file);
+});
+
+test('a sky with a band is found; the browser\'s own grain is none', () => {
+  /** Grey by its place, with a grain of one step. */
+  const sky = (shade: (x: number) => number) => {
+    const width = 160, height = 40, data = Buffer.alloc(width * height * 4, 255);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data.fill(shade(x) + ((x + y) % 2), (y * width + x) * 4, (y * width + x) * 4 + 3);
+    return { width, height, data };
+  };
+  assert.equal(banded(sky(() => 40)), false);
+  assert.equal(banded(sky((x) => 40 + Math.floor(x / 20))), false);
+  assert.equal(banded(sky((x) => (x < 80 ? 40 : 43))), true, 'a run of one shade, then a jump');
+  assert.equal(banded(sky((x) => 40 + (x % 2) * 6)), true, 'a coarse grain');
+  assert.ok(jumps(sky((x) => (x < 80 ? 40 : 43))).band >= 3);
 });

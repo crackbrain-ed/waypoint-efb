@@ -8,8 +8,12 @@ export interface Scene {
   views?: string[];
   /** Window sizes beside the check sizes, as [1920, 1080]. */
   sizes?: [width: number, height: number][];
+  /** The sizes whose pictures are kept, for a scene with a sky, whose pictures are large and kept without its grain; every size is measured all the same. Without it, all are kept. */
+  kept?: [width: number, height: number][];
   /** Keys pressed in a view before its picture, as { focus: ['Tab'] }. */
   keys?: Record<string, string[]>;
+  /** The views that are only a sky: no colour may jump by more than one step, so that no band shows. */
+  smooth?: string[];
   /** Measures the drawn scene at every size; gives a sentence for each thing that is wrong. */
   check?: (view?: string) => string[];
 }
