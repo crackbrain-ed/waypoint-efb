@@ -3,7 +3,7 @@ import type { ValueRow } from '../rows.ts';
 
 
 export const before = {
-  'pre.hello': { shows: 'The greeting, with the name on the PC', reads: [], shape: ['stage/before.ts'], missing: { says: 'Hi, where do you want to go today?' }, pace: 'press', newInCore: [{ source: 'SetupView.callMe', task: 'C6' }], until: 'E9a' },
+  'pre.hello': { shows: 'The greeting, with the name on the PC', reads: ['setup.callMe'], shape: ['stage/before.ts'], missing: { says: 'Hi, where do you want to go today?' }, pace: 'press', until: 'E9a' },
   'pre.how': {
     shows: 'Fly with: the airline, an own route, a free flight', reads: ['live.scenarios', 'lists.airline', 'lists.airlines'], shape: ['viewModel.switchesOf', 'flyModel.airlineName'],
     missing: { says: 'a way that is not set up is not listed' }, pace: 'press', until: 'E9a',

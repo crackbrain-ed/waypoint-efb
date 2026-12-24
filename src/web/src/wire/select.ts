@@ -246,6 +246,7 @@ export const setup = {
   apps: (v: SetupView) => v.apps?.groups,
   tools: (v: SetupView) => v.tools,
   detected: (v: SetupView) => v.detected,
+  callMe: (v: SetupView) => v.callMe,
   starting: (v: SetupView) => v.starting,
   closing: (v: SetupView) => v.closing,
   tracker: (v: SetupView) => v.pegasus,

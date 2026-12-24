@@ -48,6 +48,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             // (a value of the wrong type is damage and does).
             if (read?.Airline is { } saved) read = read with { Airline = AirlineSite.Parse(saved.Address) };
             if (read?.Wallpaper is { } wallpaper) read = read with { Wallpaper = Wallpapers.Clean(wallpaper) };
+            if (read?.CallMe is not null) read = read with { CallMe = PilotName.Clean(read.CallMe) };
             // An app without what is needed to start the approved file is dropped; the rest of the file stands.
             if (read?.Apps is { } apps)
                 read = read with
