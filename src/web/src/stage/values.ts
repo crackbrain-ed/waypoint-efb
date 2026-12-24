@@ -1,0 +1,96 @@
+// The values a stage shows, each with its id in the maps (wire/values). What can't be read is not here, or has its short sign and no
+// figure; an old reading is the last figure, marked stale. Nothing is worked out in place of a reading.
+import { machText } from '../openLeg.ts';
+import type { AltimeterSetting, Snapshot, Value } from '../state.ts';
+import { altitudeText, formatNumber, formatTime } from '../wire/format.ts';
+import { live } from '../wire/select.ts';
+
+export interface StageValue {
+  wire: string; label: string;
+  /** Null exactly where a sign stands. */
+  figure: string | null;
+  unit?: string;
+  tag?: { wire: string; text: string; muted: boolean };
+  /** Which way the wind blows, from true north, for its arrow. */
+  toDeg?: number;
+  state: 'ok' | 'stale' | 'sign'; sign?: string;
+  /** The one large value of the stage. */
+  lead?: true;
+}
+
+/** `lost`: the page has no connection to the core. */
+export interface Page { lost: boolean }
+
+/** A reading that may be drawn: a number, now or an old one. Null for one that can't be read. */
+function reading(v: Value | undefined, page: Page): { n: number; state: 'ok' | 'stale' } | null {
+  if (!v || v.state === 'unavailable' || typeof v.value !== 'number' || !Number.isFinite(v.value)) return null;
+  return { n: v.value, state: page.lost || v.state === 'stale' ? 'stale' : 'ok' };
+}
+/** The sim's pitch, only while it is a fresh one. */
+export const freshPitch = (s: Snapshot, page: Page): number | null => {
+  const r = reading(live.pitch(s), page);
+  return r?.state === 'ok' ? r.n : null;
+};
+/** What is worked out from the aircraft's place is as old as the place. */
+const placedNow = (s: Snapshot, page: Page) => (!page.lost && live.sim(s) === 'running' ? 'ok' as const : 'stale' as const);
+
+export function toGo(s: Snapshot, page: Page): StageValue | null {
+  const nm = live.toGo(s);
+  return nm == null ? null : { wire: 'air.togo', label: 'To go', figure: formatNumber(nm), unit: 'nm', state: placedNow(s, page) };
+}
+
+const NOT_READ = 'not read';
+/** "STD", "QNH 1013", "QFE 990". One that fits none of the three has its figure alone. */
+export function altimeterTag(a: AltimeterSetting | undefined, fresh: boolean): { text: string; muted: boolean } {
+  if (!a || !fresh) return { text: NOT_READ, muted: true };
+  const hpa = String(Math.round(a.hpa));
+  return { text: { std: 'STD', qnh: `QNH ${hpa}`, qfe: `QFE ${hpa}`, other: `${hpa} hPa` }[a.kind], muted: false };
+}
+
+export function level(s: Snapshot, page: Page): StageValue | null {
+  const pressure = reading(live.pressureAltitude(s), page), altitude = reading(live.altitude(s), page);
+  const text = altitudeText(pressure?.n ?? null, altitude?.n ?? null);
+  if (!text) return null;
+  const state = (text.text.startsWith('FL') ? pressure : altitude)!.state;
+  return {
+    wire: 'air.level', label: 'Level', figure: text.text, ...(text.unit && { unit: text.unit }), state,
+    tag: { wire: 'air.alt', ...altimeterTag(live.altimeter(s), placedNow(s, page) === 'ok') },
+  };
+}
+
+/** The Mach number stands beside the airspeed from this level up, as on today's page. */
+const MACH_FROM = 25000;
+export function airspeed(s: Snapshot, page: Page): StageValue | null {
+  const ias = reading(live.indicatedSpeed(s), page), pressure = reading(live.pressureAltitude(s), page), mach = reading(live.mach(s), page);
+  if (!ias) return null;
+  const text = pressure && Math.round(pressure.n / 100) * 100 >= MACH_FROM ? machText(mach?.n) : null;
+  return { wire: 'air.ias', label: 'IAS', figure: formatNumber(ias.n), unit: text ? `kt, ${text}` : 'kt', state: text && mach?.state === 'stale' ? 'stale' : ias.state };
+}
+
+export function groundSpeed(s: Snapshot, page: Page): StageValue | null {
+  const gs = reading(live.groundSpeed(s), page);
+  return gs && { wire: 'air.gs', label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', state: gs.state };
+}
+
+/** Its speed and its arrow: one without the other is not shown. */
+export function wind(s: Snapshot, page: Page): StageValue | null {
+  const from = reading(live.windFrom(s), page), kt = reading(live.windSpeed(s), page);
+  if (!from || !kt) return null;
+  return { wire: 'air.wind', label: 'Wind', figure: formatNumber(kt.n), unit: 'kt', toDeg: Math.round(from.n + 180) % 360, state: from.state === 'stale' ? 'stale' : kt.state };
+}
+
+/** The plan's fuel at the last point passed, and it says so. The sim's own figure is not proven to be the aircraft's (plan.ts), so it is not shown. */
+export function fuel(s: Snapshot, page: Page): StageValue {
+  const kg = live.plannedFuelHere(s);
+  return kg == null ? { wire: 'air.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading' }
+    : { wire: 'air.fuel', label: 'Fuel, plan', figure: formatNumber(kg), unit: 'kg', state: placedNow(s, page) };
+}
+
+export function landing(s: Snapshot, page: Page): StageValue | null {
+  const at = live.landingAbout(s);
+  return at == null ? null : { wire: 'air.eta', label: 'Landing', figure: formatTime(at).slice(0, -1), unit: 'Z', state: placedNow(s, page) };
+}
+
+/** Those that are there, in their order. The first is the large one where it is the stage's own lead. */
+export const inOrder = (lead: StageValue | null, ...rest: (StageValue | null)[]): StageValue[] =>
+  [lead && { ...lead, lead: true as const }, ...rest].filter((v) => v !== null);
