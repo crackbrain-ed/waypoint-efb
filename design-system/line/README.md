@@ -18,6 +18,8 @@ One line carries the flight. Everything else is type, space and one sky. It will
 | `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines, wayPoint's own, drawn by hand: the same as in `src/web/src/worldMap.ts` |
 | `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
+| `content-guide.md` | The rules for every sentence of the new pages, and what stands there when a value can't be read |
+| `copy/` | The copy inventory: every sentence of the new pages, one file for each stage and each page. The guide says how to add one |
 | `tools/` | The checks, and what writes the generated files |
 
 ## Rules
