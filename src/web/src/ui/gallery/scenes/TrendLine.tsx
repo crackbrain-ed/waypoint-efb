@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TrendLine } from '../../data/TrendLine.tsx';
 import { LANDINGS, landings } from '../recorded.ts';
+import { apart } from '../apart.ts';
 import { State } from '../State.tsx';
 
 const START: Record<string, string> = { newest: 'f19', firm: 'f14', gap: 'f11', focus: 'f16' };
@@ -21,14 +22,12 @@ export default function Scene({ view = 'newest' }: { view?: string }) {
 }
 
 export function check(view = 'newest'): string[] {
-  const wrong: string[] = [], charts = document.querySelectorAll('svg.wl-chart'), few = view === 'few', phone = innerWidth <= 560;
+  const wrong = apart(), charts = document.querySelectorAll('svg.wl-chart'), few = view === 'few', phone = innerWidth <= 560;
   if (charts.length !== 1) wrong.push(`${charts.length} charts are drawn`);
   // Two runs beside the one gap. Of the last ten the first stands alone before it: a point without a line.
-  if (document.querySelectorAll('.wl-trend-line__path').length !== (few || phone ? 1 : 2)) wrong.push('the line does not break where a landing was not recorded');
-  const points = document.querySelectorAll('.wl-trend-line__point:not(.wl-trend-line__point--chosen)').length;
+  if (document.querySelectorAll('.wl-chart__line').length !== (few || phone ? 1 : 2)) wrong.push('the line does not break where a landing was not recorded');
+  const points = document.querySelectorAll('.wl-chart__dot:not([data-chosen])').length;
   if (points !== (few ? 2 : phone ? 9 : 19)) wrong.push(`${points} points`);
-  const box = charts[0].getBoundingClientRect();
-  for (const text of charts[0].querySelectorAll('text')) { const at = text.getBoundingClientRect(); if (at.left < box.left - 1 || at.right > box.right + 1 || at.bottom > box.bottom + 1) wrong.push(`"${text.textContent}" stands outside`); }
-  if (view === 'focus' && !document.activeElement?.matches('.wl-trend-line')) wrong.push('the keys do not reach the line');
+  if (view === 'focus' && !document.activeElement?.matches('.wl-chart__place')) wrong.push('the keys do not reach the line');
   return wrong;
 }

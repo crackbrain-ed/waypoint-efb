@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
+import { useRoom } from '../weather/room.ts';
 import { isStill } from './lineClock.ts';
 
 export interface Point { x: number; y: number }
@@ -32,5 +33,18 @@ export function LineActivity({ kind, from, to, share = 0, lift = 100, work, done
       {moves && kind === 'ask' && <circle className="wl-line-activity__ring" cx={to.x} cy={to.y} r="20" />}
       {!still && doneAt && <circle className="wl-line-activity__done" cx={doneAt.x} cy={doneAt.y} r="20" />}
     </g>
+  );
+}
+
+/** Its ends stand so far over the foot of the page: just over the words of both airports, on a phone also over the distance. */
+const FOOT = 156, FOOT_ONE = 186;
+
+/** The route between the two airports of the foot, as far as it is planned: from one axis to the other, over the cities. In a window with one airport it leaves to the right. */
+export function RouteArc({ share }: { share: number }) {
+  const at = useRef<SVGSVGElement>(null), { width, height, axis, rail } = useRoom(at), one = window.innerWidth <= 700, y = height - (one ? FOOT_ONE : FOOT), to = rail + width - (one ? 0 : axis);
+  return (
+    <svg ref={at} className="wl-line-activity__room" aria-hidden="true">
+      {width > 0 && y > 60 && <LineActivity kind="route" share={share} work={false} still from={{ x: rail + axis, y }} to={{ x: to, y }} lift={Math.min(120, (y - 8) * 2)} />}
+    </svg>
   );
 }

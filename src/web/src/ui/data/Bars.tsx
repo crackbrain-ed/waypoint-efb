@@ -1,3 +1,5 @@
+import { shareOf } from '../lib/chart.ts';
+
 export interface BarRow {
   id: string;
   label: string;
@@ -14,7 +16,7 @@ export function Bars({ label, head, rows }: { label: string; head: readonly [str
       {rows.map((r) => (
         <div className="wl-bars__row" role="row" key={r.id}>
           <span className="wl-bars__name" role="rowheader">{r.label}</span>
-          <span className="wl-bars__bar" aria-hidden="true">{r.share !== null && <span className="wl-bars__share" style={{ width: `${Math.min(1, Math.max(0, r.share || 0)) * 100}%` }} />}</span>
+          <span className="wl-bars__bar" aria-hidden="true">{r.share !== null && <span className="wl-bars__share" style={{ width: `${shareOf(r.share) * 100}%` }} />}</span>
           <span className="wl-bars__figure" role="cell" data-none={r.share === null || undefined}>{r.figure}</span>
         </div>
       ))}
