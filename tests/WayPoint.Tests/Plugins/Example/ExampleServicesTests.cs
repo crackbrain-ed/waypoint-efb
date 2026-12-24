@@ -387,6 +387,12 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         }
         foreach (var at in new[] { "start", "lists" }) (at == "start" ? drawn[at]!["lists"]! : drawn[at]!)["version"] = "a version";
         drawn["history"]!["preview"]!["stamp"] = "a stamp";
+        // The clock goes on by a second at each look at the history, so how far it is by then follows the speed of the PC.
+        const string Then = "2026-01-10T10:59:55+00:00";
+        drawn["history"]!["preview"]!["readAt"] = Then;
+        drawn["brought"]!["kept"]!["at"] = Then;
+        drawn["insights"]!["now"] = Then;
+        drawn["insights"]!["imported"]!["broughtInAt"] = Then;
         // Of the program's own plugins the page draws no more here than it does of any.
         var plugins = drawn["catalogue"]!["plugins"]!.AsArray();
         foreach (var other in plugins.Where(p => !Three.Contains((string?)p!["id"])).ToList()) plugins.Remove(other);
