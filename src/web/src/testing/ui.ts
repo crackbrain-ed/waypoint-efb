@@ -29,8 +29,8 @@ after(async () => {
 });
 
 /** A component by its file: `await part('base/Button')`. */
-export async function part<P = any>(path: string): Promise<ComponentType<P>> {
-  return (await server.ssrLoadModule(`/src/ui/${path}.tsx`))[path.slice(path.lastIndexOf('/') + 1)];
+export async function part<P = any>(path: string, name = path.slice(path.lastIndexOf('/') + 1)): Promise<ComponentType<P>> {
+  return (await server.ssrLoadModule(`/src/ui/${path}.tsx`))[name];
 }
 
 /** Draws into a place of its own. `again` draws the same place with something else. */

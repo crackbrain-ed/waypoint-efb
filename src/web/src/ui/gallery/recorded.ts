@@ -15,7 +15,7 @@ export const landings: TrendPoint[] = G.map((g, i) => ({
   id: `f${i}`, value: g, inBand: g !== null && g <= 1.5, name: DAYS[i], figure: g === null ? 'Not recorded' : `${g.toFixed(2)} G`,
   said: g === null ? `${DAYS[i]}: the landing was not recorded.` : `${DAYS[i]}: ${g.toFixed(2)} G, ${wordOf(g)}, ${Math.round(g * 120)} ft/min.`,
 }));
-export const LANDINGS = { label: 'G at touchdown of your last 20 landings', band: { from: 1.2, to: 1.5, text: 'good, 1.2 to 1.5 G' }, scale: { from: 1.05, to: 1.65 }, head: ['Day', 'G at touchdown'] as const, press: 'example' };
+export const LANDINGS = { label: (shown: number) => `G at touchdown of your last ${shown} landings`, band: { from: 1.2, to: 1.5, text: 'good, 1.2 to 1.5 G' }, scale: { from: 1.05, to: 1.65 }, head: ['Day', 'G at touchdown'] as const, press: 'example' };
 
 // ---- The whole flight, in minutes
 

@@ -21,6 +21,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // No typed member: the tracker's plugin has a key of its own on the flight, made of its id.
   'live.trackerIdle': ['WayPoint.Core/Plans/PlanFlow.Tracker.cs', { text: '[$"{id}NotStarted"] = line' }],
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
+  // The example is flown without a G, so its answers hold the reason alone.
+  'live.touchdownG': [S, 'TouchdownView.G'], 'live.touchdownWord': [S, 'TouchdownView.Word'],
   'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],

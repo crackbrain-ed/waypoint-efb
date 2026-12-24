@@ -44,6 +44,10 @@ test('the lists in the program are the ones made of its sentences today', () => 
   for (const part of ['core', 'plugins']) assert.deepEqual(kept(FILES[part]), today[part], 'run node tools/report/words.mjs and read what is new');
 });
 
+test('a word that can be a person\'s name is not made to pass, though a sentence has it', () => {
+  assert.deepEqual(list(['a("Fear of August, the fear, august");']), ['of', 'the']);
+});
+
 test('the names of products go to the plugins, in any case, and no word is lost or in both', () => {
   assert.deepEqual(parted(['GSX', "SimBrief's", 'flight', 'gsx', 'the']), { core: ['flight', 'the'], plugins: ['GSX', "SimBrief's", 'gsx'] });
 });

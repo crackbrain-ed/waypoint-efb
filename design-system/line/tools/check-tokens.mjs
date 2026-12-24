@@ -89,6 +89,12 @@ for (const [theme, set] of Object.entries(themes)) {
     check(low >= rules.contrast.drawn, `${theme}: ${f} on the drawn ${part} at ${share}, ${at} degrees ${low.toFixed(2)}`);
   }
   { let low = 99; for (let sun = -30; sun <= 60; sun++) low = Math.min(low, contrast(c("snow"), skyAt(theme, sun).sky)); check(low >= rules.contrast.snow[theme], `${theme}: snow on the sky ${low.toFixed(2)}`); }
+  /* and each is seen: soft shapes at the strength they reach together, against the sky they lie on */
+  for (const [part, share] of [["cloud", 0.8], ["storm", 0.8], ["fog", 0.8], ["bolt", 1], ["rain", 1], ["snow", 1]]) {
+    let low = 9, at = 0;
+    for (let sun = -30; sun <= 60; sun++) { const s = skyAt(theme, sun).sky, d = apart(over(c(part), s, share), s); if (d < low) { low = d; at = sun; } }
+    check(low >= rules.contrast.seen, `${theme}: ${part} is lost in the sky at ${at} degrees ${low.toFixed(3)}`);
+  }
   const spread = []; for (let a = -30; a <= 60; a++) for (let b = a; b <= Math.min(60, a + 25); b++) spread.push(Math.abs(oklch(skyAt(theme, a).sky).l - oklch(skyAt(theme, b).sky).l));
   check(Math.max(...spread) <= sky.maxLightnessSpan, `${theme}: the sky spans ${Math.max(...spread).toFixed(3)} of lightness`);
 }

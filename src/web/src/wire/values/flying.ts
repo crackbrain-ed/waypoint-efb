@@ -53,7 +53,7 @@ export const flying = {
   'more.fuel.landing': { shows: "The plan's landing fuel", reads: ['live.planLandingFuel'], shape: ['stage/more.ts'], missing: 'hide', pace: 'once' },
 
   'txi.onb': { shows: 'On blocks in so many minutes', reads: ['live.planOnBlocks', 'live.now'], shape: ['stage/minutes.ts'], missing: 'hide', pace: 'snap', until: 'E1' },
-  'txi.land': { shows: 'Touchdown: G with its word, the landing rate beside it', reads: ['live.touchdownRate'], shape: ['score.touchdownSay'], missing: 'hide', pace: 'once', newInCore: [{ source: 'Touchdown.word', task: 'C9' }], until: 'E1' },
+  'txi.land': { shows: 'Touchdown: G with its word, the landing rate beside it', reads: ['live.touchdownG', 'live.touchdownWord', 'live.touchdownRate'], shape: ['score.touchdownSay'], missing: 'hide', pace: 'once', until: 'E1' },
   'txi.fuel': { shows: 'Fuel left', reads: ['live.fuel'], shape: ['wire/format.ts'], missing: FUEL, stale: 'mute', pace: 'snap', until: 'E1' },
   'txi.freq': { shows: "The tower's or the ground's frequency", reads: ['live.stationsFrom', 'live.stationsTo', 'live.atcHere'], shape: ['openLeg.atcBox'], missing: { sign: "Can't see ATC" }, stale: { sign: "Can't see ATC" }, pace: '15 s', until: 'E3' },
 } as const satisfies Record<string, ValueRow>;
