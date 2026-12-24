@@ -1,0 +1,55 @@
+/* The start picture of index.html, on screen before the page's own styles. It uses no class and no token of the design
+   systems: its colours are written here, and startPicture.test.ts holds them against the window's and the tokens.
+   data-start on the root: none (the drawing), mark (the still mark), off (nothing), late (the page never came). */
+#start {
+  --start-ground: #0A0B0D; --start-line: #8ccbff; --start-point: #f1f4f8; --start-word: #d5dbe3;
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  background: var(--start-ground); color: var(--start-word); font: 400 16px/1.4 "B612", "Segoe UI", sans-serif; text-align: center;
+}
+@media (prefers-color-scheme: light) {
+  #start { --start-ground: #E8EAEE; --start-line: #0a579c; --start-point: #11161c; --start-word: #38414b; }
+}
+[data-start="off"] #start, [data-start="late"] .start-now, [data-start="mark"] .start-drawing, .start-still, .start-late { display: none; }
+[data-start="mark"][data-start-waits] .start-still, [data-start="late"] .start-late { display: block; }
+.start-symbols { position: absolute; }
+.start-still p { margin: 16px 0 0; }
+.start-late { margin: 0; padding: 0 24px; }
+
+.start-drawing { display: block; width: min(860px, 92vw); overflow: visible; }
+.start-drawing text { font-size: 16px; fill: var(--start-word); text-anchor: middle; }
+.start-drawing .start-name { font-size: 34px; font-weight: 700; fill: var(--start-point); }
+.start-line { fill: none; stroke: var(--start-line); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; }
+.start-point path { fill: var(--start-ground); stroke: var(--start-point); stroke-width: 2; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; }
+.start-end circle { fill: var(--start-ground); }
+@media (max-width: 700px) {
+  .start-drawing text { font-size: 27px; }
+  .start-drawing .start-name { font-size: 40px; }
+  .start-low { transform: translateY(8px); }
+}
+
+/* Every part runs once. The last one ends at 1.28 s; the picture stands until 1.75 s. */
+@media (prefers-reduced-motion: no-preference) {
+  .start-line { animation: start-draw 900ms linear 140ms both; }
+  .start-point { animation: start-come 260ms cubic-bezier(.22, .9, .24, 1) both; --start-from: .3; }
+  .start-point path { animation: start-blink 420ms both; }
+  .start-point-1 { transform-origin: 60px 78px; animation-delay: 60ms; }
+  .start-point-2 { transform-origin: 220px 176px; animation-delay: 250ms; }
+  .start-point-3 { transform-origin: 380px 78px; animation-delay: 440ms; }
+  .start-point-4 { transform-origin: 540px 176px; animation-delay: 630ms; }
+  .start-point-1 path { animation-delay: 140ms; }
+  .start-point-2 path { animation-delay: 372ms; }
+  .start-point-3 path { animation-delay: 604ms; }
+  .start-point-4 path { animation-delay: 836ms; }
+  .start-end { transform-origin: 700px 130px; animation: start-come 340ms cubic-bezier(.22, .9, .24, 1) 880ms both; --start-from: .4; }
+  .start-name { animation: start-show 260ms linear 1020ms both; }
+  #start.start-leaves { animation: start-leave 260ms linear both; }
+}
+@keyframes start-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes start-come { from { opacity: 0; transform: scale(var(--start-from)); } to { opacity: 1; transform: none; } }
+@keyframes start-blink {
+  from { fill: var(--start-ground); transform: none; animation-timing-function: cubic-bezier(0, 0, .394, .44); }
+  19.4% { fill: var(--start-line); transform: scale(1.45); animation-timing-function: cubic-bezier(.256, .42, .668, 1); }
+  to { fill: var(--start-ground); transform: none; }
+}
+@keyframes start-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes start-leave { from { opacity: 1; } to { opacity: 0; } }

@@ -389,6 +389,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   );
 }
 
-export function App() {
-  return <AppView {...useLiveState()} />;
+/** `onDrawn` is called once, when the page has drawn what the core told first: a snapshot, or that it is locked. */
+export function App({ onDrawn }: { onDrawn?: () => void }) {
+  const live = useLiveState();
+  const drawn = live.snapshot !== null || live.lock.locked;
+  useEffect(() => { if (drawn) onDrawn?.(); }, [drawn, onDrawn]);
+  return <AppView {...live} />;
 }
