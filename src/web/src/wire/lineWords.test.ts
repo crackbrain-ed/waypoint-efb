@@ -24,7 +24,7 @@ const guide = file('design-system/line/content-guide.md');
 test('the new pages keep the rules, and their sentences are those of the copy inventory', () => {
   const sources = newSources();
   assert.ok(sources.length > 9, `${sources.length} files`);
-  assert.ok(sources.flatMap(([path, text]) => saidIn(path, text)).length > 40);
+  assert.ok(sources.filter(([path]) => !path.endsWith('.css')).flatMap(([path, text]) => saidIn(path, text)).length > 40);
   assert.deepEqual(wrongWords(sources, inventory()), []);
 });
 

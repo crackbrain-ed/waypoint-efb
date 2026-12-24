@@ -36,6 +36,12 @@ test('risk 2: lost is amber and bold, with a mark of its own shape and with its 
   assert.match(readFileSync(new URL('../../../../../design-system/line/tools/check-tokens.mjs', import.meta.url), 'utf8'), /caution/);
 });
 
+test('while the page has lost wayPoint no state looks as if it were of now: muted, an empty mark, and nothing turns', () => {
+  const { find } = draw(h(NetState, { state: 'connecting', text: 'Connecting', work: true, old: true })), mark = find('.wl-net-state').dataset;
+  assert.deepEqual([mark.old, mark.work], ['true', 'off']);
+  assert.match(css, /\.wl-net-state\[data-old\] \{ color: var\(--wl-color-muted\);/);
+});
+
 test('it opens its menu, or is only told', () => {
   let told = 0;
   const { find } = draw(h(NetState, { state: 'online', text: 'Online', open: true, onPress: () => { told++; } }));

@@ -21,7 +21,7 @@ export function MoreList({ title, rows, actions }: { title: string; rows: MoreRo
       <p className="wl-more-list__title" id={id}>{title}</p>
       <dl>
         {rows.map((row, i) => (
-          <div className="wl-more-list__row" key={row.wire ?? i}>
+          <div className="wl-more-list__row" key={i}>
             <dt className="wl-more-list__name">{row.label}</dt>
             <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag>{row.tag}</Tag></>}</dd>
           </div>

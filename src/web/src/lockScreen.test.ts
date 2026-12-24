@@ -10,6 +10,7 @@ const PIN = newPin();
 const OTHER = differentPin(PIN);
 
 after(close);
+const { openLine, shown } = await import('./testing/line.ts');
 const tick = () => act(async () => {});
 
 const lock = (over: Partial<LockState> = {}): LockState => ({ locked: true, pinSet: true, waitSeconds: 0, asksWaiting: 0, ...over });
@@ -26,6 +27,20 @@ test('the lock card draws the card and none of the flight', () => {
   assert.equal(page.text('.wp-field__help'), '2 asks are waiting');
   assert.equal(page.all('.wp-clock__utc').length, 1);
   page.unmount();
+});
+
+test('a locked device with the new look sees the lock card and nothing else, and gets the page after it', async () => {
+  const { page, sent, end } = await openLine(load('vatsim-cruise'), { lock: lock({ here: 'device' }) });
+  assert.equal(page.text('h1'), 'Unlock wayPoint');
+  assert.equal(page.all('[class*="wl-"], .wp-flight-header__callsign, .wp-panel').length, 0);
+  assert.doesNotMatch(page.app.textContent!, /XEXA|XEXB|XAMPLE/);
+  assert.deepEqual(sent, []);
+  page.update(load('vatsim-cruise'), false, open);
+  await shown(page);
+  assert.equal(page.all('.wl-app-shell').length, 1);
+  page.update(load('vatsim-cruise'), false, lock());
+  assert.equal(page.all('[class*="wl-"]').length, 0);
+  end();
 });
 
 test('one ask is said in the singular and none is not said', () => {

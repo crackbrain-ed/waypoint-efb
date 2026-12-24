@@ -19,7 +19,9 @@ import { Toast } from './components/Toast.tsx';
 import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
 import { titleAt } from './finger.ts';
 import { withoutReads } from './lost.ts';
+import type { Look } from './lookSwitch.ts';
 import { pageFor } from './page.ts';
+import { LineApp } from './pages/LineApp.tsx';
 import type { ReportKind } from './report.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
 import type { Debrief, PluginCatalogue, SessionSite, Snapshot } from './state.ts';
@@ -32,7 +34,9 @@ import { ToastContext, useToast } from './useToast.ts';
 import { aircraftFor } from './wallpaperAircraft.ts';
 import { useLiveState } from './useLiveState.ts';
 import { applyRoot, lookOf, rootAttributes } from './look.ts';
+import type { LastPlace } from './stage/values.ts';
 import { listenToWindow } from './windowMessages.ts';
+import type { Actions } from './wire/actions.ts';
 
 export interface Core extends InsightsCalls, AppCalls, HistoryCalls {
   /** The answer to the notice about one of the pilot's apps. */
@@ -85,9 +89,12 @@ const noInput = () => {};
 const HOP = 'waypoint-plugin';
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, plugins, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
-  Core & LockCalls & { snapshot: Snapshot | null; lost: boolean }) {
+export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, plugins, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls, line: wanted = null, actions }:
+  Core & LockCalls & { snapshot: Snapshot | null; lost: boolean; line?: Look | null; actions?: Actions }) {
   useTools();
+  // The new pages, where the address asks for them. The lock comes first there too, as it is today.
+  const line = wanted && actions && !lock.locked ? { ...wanted, actions } : null;
+  const lastPlace = useRef<LastPlace | null>(null);
   const snapshot = useMemo(() => (last && lost ? withoutReads(last) : last), [last, lost]);
   const [opened, setOpened] = useState<string | null>(null);
   const [view, setView] = useState<OwnPage | null>(null);
@@ -131,7 +138,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     if (!snapshot) return;
     if (shown.current && shown.current !== page) {
       const to = flownOn.current && page === 'start' ? document.getElementById('fly-to') : null;
-      (to ?? document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1'))?.focus();
+      (to ?? document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1, .wl-app-shell h1'))?.focus();
       flownOn.current = false;
     }
     shown.current = page;
@@ -168,7 +175,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
 
   // Show tips, Reduce movement and panel solidity apply to the whole document; panels are solid without a picture.
   const look = lookOf(snapshot);
-  const wallpaperDrawn = Boolean(snapshot?.wallpaper);
+  const wallpaperDrawn = Boolean(snapshot?.wallpaper) && !line;
   useEffect(() => {
     applyRoot(document.documentElement, rootAttributes(look, wallpaperDrawn));
   }, [look.panelOpacity, look.showTips, look.reduceMotion, wallpaperDrawn]);
@@ -361,6 +368,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
+  const drawnPage = () => (line ? (
+    <LineApp told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp>
+  ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
     <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: __TABLET__ ? 'device' : lock.here ?? 'pc' }}>
@@ -369,10 +379,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
             <ToastContext.Provider value={showToast}>
               <ReportContext.Provider value={reports}>
-                <WallpaperContext.Provider value={{ preview, setPreview }}>{shownPage()}</WallpaperContext.Provider>
+                <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
               </ReportContext.Provider>
               {/* After the page: the styles find it as the page's next sibling. */}
-              <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
+              {!line && <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />}
               {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
               {__TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
                 <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = { ...now, last: reporting.last }; }} load={report.facts}
@@ -389,10 +399,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   );
 }
 
-/** `onDrawn` is called once, when the page has drawn what the core told first: a snapshot, or that it is locked. */
-export function App({ onDrawn }: { onDrawn?: () => void }) {
+/** `onDrawn` is called once, when the page has drawn what the core told first: a snapshot, or that it is locked. `line`: the new pages. */
+export function App({ onDrawn, line }: { onDrawn?: () => void; line?: Look | null }) {
   const live = useLiveState();
   const drawn = live.snapshot !== null || live.lock.locked;
   useEffect(() => { if (drawn) onDrawn?.(); }, [drawn, onDrawn]);
-  return <AppView {...live} />;
+  return <AppView {...live} line={line} />;
 }

@@ -22,7 +22,7 @@ function wrong(files: Files): string[] {
     const say = (rule: number, what: string) => `${path}: rule ${rule}, ${what}`;
     const react = (to: string) => /^react(-dom)?(\/|$)/.test(to);
     return [
-      ...(folder === 'ui' ? brought.filter(({ to }) => !/^(ui|design-system\/line)\//.test(to) && !react(to)).map(({ to }) => say(1, to)) : []),
+      ...(folder === 'ui' ? brought.filter(({ to }) => !/^(ui|design-system\/line)\//.test(to) && !react(to) && !(path === 'ui/lib/qr.ts' && to === 'qrcode-generator')).map(({ to }) => say(1, to)) : []),
       ...(folder === 'stage' ? [
         ...brought.filter(({ to, type }) => react(to) || /^(answer|session|airports)\.ts$|^(ui|pages|components)\//.test(to) || (to.startsWith('wire/') && !/^wire\/(select|format|names|rows|zone)[\w.]*\.ts$/.test(to))
           || (to === 'state.ts' && !type) || /\.tsx$|^use[A-Z]/.test(to)).map(({ to }) => say(2, to)),
@@ -51,7 +51,7 @@ test('the layers hold', () => {
 test('each rule finds what breaks it', () => {
   const broken = (path: string, text: string) => wrong([[path, text]]).length;
   const breaks: [string, string][] = [
-    ['ui/Button.tsx', "import type { Snapshot } from '../state.ts';"], ['ui/Button.tsx', "import { say } from '../wire/names.ts';"], ['ui/a/Button.tsx', "import { x } from '../../tips.ts';"], ['ui/Button.tsx', "import { x } from 'jsdom';"], ['ui/a/Button.tsx', "import '../../../../../design-system/tokens.css';"],
+    ['ui/Button.tsx', "import type { Snapshot } from '../state.ts';"], ['ui/Button.tsx', "import { say } from '../wire/names.ts';"], ['ui/a/Button.tsx', "import { x } from '../../tips.ts';"], ['ui/data/QrCode.tsx', "import qrcode from 'qrcode-generator';"], ['ui/Button.tsx', "import { x } from 'jsdom';"], ['ui/a/Button.tsx', "import '../../../../../design-system/tokens.css';"],
     ['stage/cruise.ts', "import { useState } from 'react';"], ['stage/cruise.ts', "import { getLock } from '../answer.ts';"], ['stage/cruise.ts', "import { createActions } from '../wire/actions.ts';"],
     ['stage/cruise.ts', 'export const x = () => document.title;'], ['stage/cruise.ts', 'export const x = () => window.innerWidth;'], ['stage/cruise.ts', 'export const x = () => Date.now();'], ['stage/cruise.ts', 'export const x = (s: S) => s.flight;'],
     ['pages/Fly.tsx', "import { live } from '../wire/select.ts';"], ['pages/Fly.tsx', "import type { Snapshot } from '../state.ts';"], ['pages/Fly.tsx', 'export const x = ({ snapshot }: P) => snapshot?.flight;'],
@@ -67,15 +67,23 @@ test('each rule finds what breaks it', () => {
   for (const [path, text] of fine) assert.deepEqual(wrong([[path, text]]), [], path);
 });
 
-test('nothing of the new layers is in the page of today', () => {
+test('of the pages of today only the one that chooses between the two looks knows the new layers', () => {
   const reached = new Set<string>(), files = new Map(under('src/web/src/', /\.(tsx?|css)$/).map((f) => f.slice('src/web/src/'.length)).map((f) => [f, f]));
+  const into: string[] = [], isNew = (p: string) => /^(ui|wire|stage|pages)\//.test(p);
   const go = (path: string) => {
     if (reached.has(path) || !files.has(path)) return;
     reached.add(path);
-    if (/\.tsx?$/.test(path)) for (const { from } of imports(file(`src/web/src/${path}`))) go(leads(path, from));
+    if (/\.tsx?$/.test(path)) for (const { from } of imports(file(`src/web/src/${path}`))) {
+      const to = leads(path, from);
+      if (!isNew(path) && isNew(to)) into.push(`${path} to ${to}`);
+      go(to);
+    }
   };
   go('main.tsx');
   assert.ok(reached.has('App.tsx') && reached.size > 60, `${reached.size} files`);
-  // Pure helpers that both pages use: there is no second copy.
-  assert.deepEqual([...reached].filter((p) => /^(ui|wire|stage|pages)\//.test(p) && !['ui/lib/plane.ts', 'ui/lib/skyline.ts'].includes(p)), [], 'until the switch between the pages is there (V1)');
+  // Pure helpers that both pages use, each by its name: there is no second copy.
+  const shared = ['approach', 'distanceProfile', 'insightsCharts', 'labels', 'plane', 'profile', 'qr', 'skyline'].map((name) => `ui/lib/${name}.ts`);
+  assert.deepEqual(into.filter((way) => !shared.includes(way.split(' to ')[1])).sort(), [
+    'App.tsx to pages/LineApp.tsx', 'App.tsx to stage/values.ts', 'App.tsx to wire/actions.ts', 'main.tsx to ui/base/theme.ts', 'main.tsx to wire/keep.ts', 'useLiveState.ts to wire/actions.ts',
+  ]);
 });

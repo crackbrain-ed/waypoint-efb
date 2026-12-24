@@ -130,7 +130,7 @@ test('on a phone the warning and the part flown offline reach past the aircraft 
   try {
     const xs = (e: Element) => [...e.getAttribute('d')!.matchAll(/[ML]([\d.-]+)/g)].map((m) => Number(m[1]));
     for (const name of ['back', 'away', 'cruise']) {
-      const { place, find } = draw(line(STAGES[name].model, { steps: STAGES[name].steps })), at = planeAt(place), plane = 78 / 2;
+      const { place, find } = draw(line(STAGES[name].model, { steps: STAGES[name].steps })), at = planeAt(place), plane = 46 / 2;
       assert.ok(Math.max(...xs(find('.wl-stretch__path'))) >= at + plane + 7, `the wave in ${name}`);
       if (name !== 'cruise') assert.ok(Math.min(...xs(find('.wl-line__path--away'))) <= at - plane - 7, `offline in ${name}`);
     }

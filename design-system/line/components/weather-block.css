@@ -10,8 +10,7 @@
   .wl-weather-block__title { min-width: 0; font: var(--wl-type-control-strong); }
   .wl-weather-block__name[data-long="true"] { display: block; overflow-wrap: break-word; }
   /* The whole height a finger needs, without moving the lines under it. */
-  .wl-weather-block__open { position: relative; display: flex; align-items: center; gap: var(--wl-space-1); padding: 0; color: inherit; font: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
-  .wl-weather-block__open::after { content: ""; position: absolute; inset: calc(var(--wl-space-3) * -1) 0; }
+  .wl-weather-block__open { display: flex; align-items: center; gap: var(--wl-space-1); margin: calc(var(--wl-space-3) * -1) 0; padding: var(--wl-space-3) 0; color: inherit; font: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
   .wl-weather-block__open:hover { color: var(--wl-color-accent); }
   .wl-weather-block__age { flex: none; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-weather-block__clocks { display: flex; align-items: baseline; gap: var(--wl-space-2); white-space: nowrap; }

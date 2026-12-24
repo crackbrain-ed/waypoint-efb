@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { qrModules, qrPath } from '../qr.ts';
+import { qrModules, qrPath } from '../ui/lib/qr.ts';
 
 const QUIET = 4;
 

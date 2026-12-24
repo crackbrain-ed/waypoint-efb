@@ -9,7 +9,17 @@
   .wl-step-list__mark { position: relative; z-index: var(--wl-layer-page); display: grid; place-items: center; width: var(--wl-size-node); height: var(--wl-size-node); border: var(--wl-size-stroke) solid var(--wl-color-edge); border-radius: var(--wl-radius-round); background: var(--wl-color-ground); }
   .wl-step-list__step[data-on="true"] > .wl-step-list__mark { border-color: var(--wl-color-accent); background: var(--wl-color-accent); color: var(--wl-color-on-accent); }
   .wl-step-list__name { display: flex; align-items: center; gap: var(--wl-space-4); min-height: var(--wl-size-hit); font: var(--wl-type-lead-strong); }
+  .wl-step-list__word, .wl-step-list__by { min-width: 0; overflow-wrap: break-word; }
+  .wl-step-list__name:hover .wl-step-list__word { color: var(--wl-color-accent); }
   .wl-step-list__by { color: var(--wl-color-muted); font: var(--wl-type-body); }
+  /* Who does the step. It looks like the switch of a setting for now; its look is these rules. */
+  .wl-step-list__does { display: inline-flex; align-items: center; gap: var(--wl-space-3); }
+  .wl-step-list__control { display: grid; align-items: center; flex: none; width: var(--wl-size-switch); height: var(--wl-size-hit); }
+  .wl-step-list__track { position: relative; height: var(--wl-size-switch-h); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-size-switch-h); background: var(--wl-color-picked); transition: background var(--wl-motion-mid); }
+  .wl-step-list__knob { position: absolute; left: var(--wl-size-stroke); top: var(--wl-size-stroke); width: var(--wl-size-knob); height: var(--wl-size-knob); border-radius: var(--wl-radius-round); background: var(--wl-color-text); transition: transform var(--wl-motion-mid) var(--wl-motion-ease); }
+  .wl-step-list__control[aria-checked="true"] .wl-step-list__track { border-color: var(--wl-color-accent); background: var(--wl-color-accent); }
+  .wl-step-list__control[aria-checked="true"] .wl-step-list__knob { background: var(--wl-color-on-accent); transform: translateX(var(--wl-size-knob)); }
+  .wl-step-list__control[aria-busy="true"] { opacity: .55; }
   .wl-step-list__open { grid-column: 2 / -1; }
   @media (max-width: 700px) { .wl-step-list__step { gap: 0 var(--wl-space-4); } .wl-step-list__name { display: grid; gap: 0; align-content: center; } }
 }

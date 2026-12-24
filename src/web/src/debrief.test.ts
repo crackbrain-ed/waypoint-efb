@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { debriefText } from './debrief.ts';
 import { answers } from './insightsHome.ts';
-import { levelLines } from './profile.ts';
+import { levelLines } from './planProfile.ts';
 import { act, close, render } from './testing/dom.ts';
 import { load, loadDebrief } from './testing/snapshots.ts';
 

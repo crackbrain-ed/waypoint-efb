@@ -49,8 +49,12 @@ export interface Box { left: number; right: number; top: number; bottom: number 
 /** Under this width the line is drawn for a phone. */
 const SMALL = 600;
 const MARK = 15, DOT = 5, TEXT = 7.1, PITCH_DOWN = -5, PITCH_UP = 12;
-/** The aircraft's length on the line. Longer and shorter types differ from it by the root of their length, as on the wallpapers. */
-const PLANE = 128, PLANE_SMALL = 78, USUAL = 376;
+/**
+ * The aircraft's length on the line: the same share of every width, so that the line beside it is seen on a phone too, and never too
+ * small to be told. Longer and shorter types differ from it by the root of their length, as on the wallpapers.
+ */
+const PLANE = 128, PLANE_LEAST = 46, SHARE = 0.092, USUAL = 376;
+const usual = (width: number) => clamp(width * SHARE, PLANE_LEAST, PLANE);
 /** Above the highest point and under the lowest there is room for a stop's name and time. */
 const OVER = 56, UNDER = 66;
 
@@ -70,7 +74,7 @@ function soft(x: number): number {
   return x < r ? ((x * x) / (2 * r)) * k : x > 1 - r ? 1 - (((1 - x) * (1 - x)) / (2 * r)) * k : (x - r / 2) * k;
 }
 
-/** The height at each place: straight between the points, and each climb and descent as a whole with soft ends. */
+/** The height at each place: straight between the points, round where two slopes of one climb or descent meet, and each of them as a whole with soft ends. */
 export function heightOf(points: LinePicture['heights']): (at: number) => number {
   if (!points.length) return () => 0;
   const straight = (at: number) => {
@@ -80,6 +84,16 @@ export function heightOf(points: LinePicture['heights']): (at: number) => number
     const [x0, y0] = points[i - 1], [x1, y1] = points[i];
     return y0 + (y1 - y0) * share(x0, x1, at);
   };
+  /** So far to each side of a joint the two slopes go over into each other, as a share of the shorter one. */
+  const ROUND = 0.5;
+  const round = (at: number) => {
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x0, y0] = points[i - 1], [x, y] = points[i], [x1, y1] = points[i + 1];
+      const r = Math.min(x - x0, x1 - x) * ROUND, before = (y - y0) / (x - x0), after = (y1 - y) / (x1 - x);
+      if (r > 0 && before * after > 0 && Math.abs(at - x) < r) return y + before * (at - x) + ((after - before) * (at - x + r) ** 2) / (4 * r);
+    }
+    return straight(at);
+  };
   const slopes: { from: number; to: number; way: number }[] = [];
   for (let i = 1; i < points.length; i++) {
     const [x0, y0] = points[i - 1], [x1, y1] = points[i], way = Math.sign(y1 - y0), last = slopes[slopes.length - 1];
@@ -88,7 +102,7 @@ export function heightOf(points: LinePicture['heights']): (at: number) => number
   }
   return (at) => {
     const s = slopes.find(({ from, to }) => at > from && at < to);
-    return straight(s ? s.from + (s.to - s.from) * soft((at - s.from) / (s.to - s.from)) : at);
+    return round(s ? s.from + (s.to - s.from) * soft((at - s.from) / (s.to - s.from)) : at);
   };
 }
 
@@ -145,7 +159,7 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hang
   // The aircraft, the stop with the steps, and the outer stops of the picture stand beside the fade: the picture takes in a little more.
   const seen = p.nodes.filter((n) => n.at >= from && n.at <= to), hung = p.nodes.filter((n) => n.id === hanging?.under);
   const kept = [...new Set([...hung, ...seen.slice(0, 1), ...seen.slice(-1)])].map((n) => ({ at: n.at, side: half(n, p.words), always: false }));
-  kept.push({ at: now.at, side: plane > 0 ? (small ? PLANE_SMALL : PLANE) * 0.63 : MARK, always: true });
+  kept.push({ at: now.at, side: plane > 0 ? usual(width) * 0.63 : MARK, always: true });
   for (let pass = 0; pass < 4; pass++) for (const { at, side, always } of kept) {
     const low = (first < from ? fade : 0) + side + EDGE + 3, high = width - (last > to ? fade : 0) - side - EDGE - 3, x = ((at - from) / (to - from)) * width;
     if (x < low && at < to && (always || first < from)) from = to - ((to - at) * width) / (width - low);
@@ -234,6 +248,9 @@ const boxOf = ({ x, y, text, anchor }: Words, more = 0): Box => {
 export const stretchWord = (s: LineStretch, { stretches }: LineWords) => s.label || (stretches as Partial<Record<StretchKind, string>>)[s.kind] || null;
 export const isWarning = (kind: StretchKind) => kind === 'turbulence' || kind === 'storms';
 
+/** A warning's word stands over its wave, as near as there is room, a little further each time. Under it only then: there the stop beside it has its name. */
+const NEAREST = [-18, -22, -26, -30, -34, -38, -42, -46, -50, 28, 32, 36, 40, 44, 48, -54, 52, -58, 56, -62, 60, 64];
+
 /** With this much room beside its stop a list stays there, and a long name is cut. */
 const ENOUGH = 260;
 /** Where the list of steps stands: under its stop, to the left of it near the right edge, and pushed in where neither side has room. */
@@ -298,7 +315,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const from = Math.max(v.inn, v.x(s.from)), to = Math.min(v.end, v.x(s.to));
     if (!text || to <= from) return;
     const k = wide(text) / 2, tries: Words[] = [];
-    for (const dy of isWarning(s.kind) ? [-18, 28, -44, 46, -62, 64] : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) {
+    for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) {
       const x = clamp(from + (to - from) * part, v.inn + k, Math.max(v.inn + k, v.end - k));
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
@@ -343,4 +360,4 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
 }
 
 /** The aircraft's length in pixels for a drawing so many units long. */
-export const planeLength = (v: { small: boolean }, units: number) => (v.small ? PLANE_SMALL : PLANE) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);
+export const planeLength = (v: { width: number }, units: number) => usual(v.width) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);

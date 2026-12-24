@@ -2,7 +2,9 @@
 // what is at work, then a plain line.
 import { warningSay } from '../brief.ts';
 import type { Snapshot } from '../state.ts';
+import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
+import { oldText } from './old.ts';
 import type { Page } from './values.ts';
 
 const order = ['failed', 'turn', 'caution', 'working', 'plain'] as const;
@@ -15,8 +17,22 @@ export function mostUrgent(...said: (StageSentence | null)[]): StageSentence | n
   return order.flatMap((tone) => there.filter((x) => x.tone === tone))[0] ?? null;
 }
 
-/** Nothing on the page is new any more, so nothing else is said. */
-export const notAnswering: StageSentence = { tone: 'caution', icon: null, text: "wayPoint isn't answering." };
+/** Every reading is as old as the last one of the sim: its time, or null where nobody can say when. Undefined while the readings go on. */
+export const allOldSince = (s: Snapshot, page: Page): string | null | undefined => (page.lost || live.sim(s) === 'paused' ? live.simReadAt(s) : undefined);
+
+/** Nothing on the page is new any more, so nothing else is said. The time stands, and an age would stand with it: so the time of the values is said. */
+export function notAnswering(s: Snapshot, page: Page): StageSentence {
+  const at = allOldSince(s, page);
+  return { tone: 'caution', icon: null, text: at ? `wayPoint isn't answering. The values were read at ${formatTime(at)}.` : "wayPoint isn't answering." };
+}
+
+/** The sim is paused. Something more urgent keeps its place, and this stands under it. */
+export function withPause(s: Snapshot, page: Page, said: StageSentence | null): StageSentence | null {
+  if (page.lost || live.sim(s) !== 'paused') return said;
+  const at = allOldSince(s, page), text = at ? `Sim paused. The values are ${oldText(at, live.now(s), false)}.` : 'Sim paused.';
+  if (!said || said.tone === 'plain') return { tone: 'plain', icon: 'paused', text };
+  return { ...said, second: said.second ? `${said.second} ${text}` : text };
+}
 
 const icons = { turbulence: 'turbulence', storms: 'weather-storm' } as const;
 /** The warning ahead on the route. Without a ground speed that is read now it has no minutes. */

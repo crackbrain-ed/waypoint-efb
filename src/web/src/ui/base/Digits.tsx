@@ -12,7 +12,7 @@ export function Digits({ text, still = false }: { text: string; still?: boolean 
       <span className="wl-said">{text}</span>
       {parts.map((part, i) => {
         const place = parts.length - i;
-        if (!/\d/.test(part)) return <span className={/\p{L}{3}/u.test(part) ? 'wl-digits__word' : undefined} key={place} aria-hidden="true">{part.replaceAll(' ', '\u00a0')}</span>;
+        if (!/\d/.test(part)) return <span className={/[a-z]{3}/i.test(part) ? 'wl-digits__word' : undefined} key={place} aria-hidden="true">{part.replaceAll(' ', '\u00a0')}</span>;
         // A key of its own: a reading that is fresh again does not roll through from the first figure.
         return (
           <span className="wl-digits__cell" key={place} aria-hidden="true">

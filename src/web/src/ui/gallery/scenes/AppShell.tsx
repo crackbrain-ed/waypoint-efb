@@ -178,15 +178,15 @@ export function check(view = 'ready'): string[] {
   if (line!.left !== (rail ? 88 : 0) || line!.right !== innerWidth) wrong.push(`the line goes from ${line!.left} to ${line!.right}`);
   if (form && line!.top - order.at(-2)!.bottom > 0.5) wrong.push('the line does not stand right under the form');
   if (pictures && (pictures.left !== 0 || pictures.right !== innerWidth || Math.abs(pictures.bottom - foot!.bottom) > 0.5)) wrong.push('the drawings do not go to the edge');
-  if (airports!.height && Math.abs(airports!.left - (rail ? 88 : 0) - pad) > 0.5) wrong.push('the weather does not stand at the edge of the page');
-  if (airports!.height && way && innerWidth <= 900 && (way.bottom > airports!.top - 20 || way.top < line!.bottom)) wrong.push('the distance has no room between the line and the weather');
+  if (airports?.height && Math.abs(airports.left - (rail ? 88 : 0) - pad) > 0.5) wrong.push('the weather does not stand at the edge of the page');
+  if (airports?.height && way && innerWidth <= 900 && (way.bottom > airports.top - 20 || way.top < line!.bottom)) wrong.push('the distance has no room between the line and the weather');
   const [call, next] = ['.wl-app-shell__call > .wl-value--call', '.wl-app-shell__call .wl-value__next'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (call && next && innerWidth > 900 && innerWidth <= 1160 && next.left < call.right) wrong.push('the next frequency does not stand beside the call');
   // All of it is there without scrolling, but for the first screen with its list open.
   if (view !== 'box' && main.scrollHeight > main.clientHeight) wrong.push(`${main.scrollHeight - main.clientHeight} px are cut off`);
   const steps = document.querySelector('.wl-steps-under')?.getBoundingClientRect();
-  if (steps && steps.bottom > airports!.top) wrong.push(`${stepRows(innerWidth, innerHeight)} steps end at ${steps.bottom}, the weather begins at ${airports!.top}`);
+  if (steps && airports && steps.bottom > airports.top) wrong.push(`${stepRows(innerWidth, innerHeight)} steps end at ${steps.bottom}, the weather begins at ${airports.top}`);
   // More would fit there upright, but no action has so many.
-  if (steps && (innerWidth !== 800) && airports!.top - steps.bottom >= 2 * 28) wrong.push(`${airports!.top - steps.bottom} px are free under the steps`);
+  if (steps && airports && (innerWidth !== 800) && airports.top - steps.bottom >= 2 * 28) wrong.push(`${airports.top - steps.bottom} px are free under the steps`);
   return wrong;
 }
