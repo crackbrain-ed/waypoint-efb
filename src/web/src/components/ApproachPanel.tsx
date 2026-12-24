@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { approachChart } from '../approach.ts';
+import { approachChart } from '../approachWords.ts';
 import type { Measure } from '../flightScreen.ts';
 import { verdicts } from '../score.ts';
 import type { Debrief } from '../state.ts';

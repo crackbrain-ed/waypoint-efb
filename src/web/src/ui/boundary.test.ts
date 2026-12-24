@@ -11,6 +11,8 @@ const ui = new URL('./', import.meta.url);
 const PAGE = 'ui/gallery/main.tsx', PAGE_MAY = ['location', 'import.meta', 'react-dom/client'];
 
 const PACKAGES = ['react', 'react-dom'];
+/** The one package beside React, for the one file that makes a code of an address. It asks nothing and draws nothing. */
+const CODE = { path: 'ui/lib/qr.ts', from: 'qrcode-generator' };
 /** Names no file may use, in whatever way: called, read from the window, or in quotes. */
 const NAMES = ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebTransport', 'RTCPeerConnection', 'EventSource', 'sendBeacon', 'Image', 'Worker', 'SharedWorker', 'serviceWorker', 'importScripts',
   'BroadcastChannel', 'MessageChannel', 'postMessage', 'localStorage', 'sessionStorage', 'indexedDB', 'caches', 'cookie', 'location', 'pushState', 'replaceState',
@@ -25,7 +27,7 @@ const bareOf = (n: any): any => (/^(TS(As|NonNull|Satisfies)Expression|TSTypeAss
 
 /** Where an import leads, from src/: "ui/base/Icon.tsx", "../../../design-system/line/sky.json". A package stays as it is. */
 const leads = (path: string, from: string) => (from.startsWith('.') ? posix.join(posix.dirname(path), from) : from);
-const allowed = (path: string, to: string) => PACKAGES.includes(to) || to.startsWith('../../../design-system/line/')
+const allowed = (path: string, to: string) => PACKAGES.includes(to) || (path === CODE.path && to === CODE.from) || to.startsWith('../../../design-system/line/')
   // A component does not draw with a part of the gallery.
   || (to.startsWith('ui/') && (path.startsWith('ui/gallery/') || !to.startsWith('ui/gallery/')));
 

@@ -1,5 +1,5 @@
 // Altitude over distance: the flown line, the plan and the real flight, each along its own path.
-import { path, totalOf } from '../distanceProfile.ts';
+import { path, totalOf } from '../ui/lib/distanceProfile.ts';
 import type { RealDebrief } from '../state.ts';
 import { Figure, lineKey } from './Chart.tsx';
 
