@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { learn } from '../tools.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
+import { netWords } from '../stage/net.ts';
 import { calledFor, say } from './names.ts';
 import { values } from './values/index.ts';
 
@@ -12,6 +13,8 @@ import { values } from './values/index.ts';
 const moved: [now: string, today: string][] = [
   // The sign beside the callsign while the network can't be read. It is new with this release: the drawing has it so.
   ['{network}?', 'VATSIM?'],
+  // The other words of the online state (stage/net.ts), as the drawing has them.
+  ['On {network}', 'On VATSIM'], ['{network} lost', 'VATSIM lost'],
 ];
 
 test('risk 13: every moved sentence reads as today under the shipped catalogue', () => {
@@ -29,7 +32,7 @@ const open = (value: unknown): string[] => (typeof value === 'string' ? (/\{\w+\
   : value && typeof value === 'object' ? Object.values(value).flatMap(open) : []);
 
 test('every sentence of the maps with a name in it is on the list', () => {
-  const said = [...new Set(open(values))];
+  const said = [...new Set([...open(values), ...open(netWords)])];
   assert.ok(said.length > 0);
   assert.deepEqual(said.filter((s) => !moved.some(([now]) => now === s)), []);
 });
