@@ -538,7 +538,8 @@
         "why": null,
         "differs": null,
         "acrossKt": 8,
-        "acrossSide": "right"
+        "acrossSide": "right",
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -604,7 +605,8 @@
         "differs": null,
         "acrossKt": 10,
         "acrossGustKt": 19,
-        "acrossSide": "left"
+        "acrossSide": "left",
+        "zone": -120
       }
     },
     "brief": {

@@ -326,7 +326,18 @@
               "acrossKt": 10,
               "acrossGustKt": 19,
               "acrossSide": "left",
-              "atLanding": {"for":"2026-01-10T10:43:00+00:00","storms":"atTimes","rain":"moderate","gustKt":28,"cloudCover":"BKN","cloudBaseFt":1400}
+              "atLanding": {
+                "for": "2026-01-10T10:43:00+00:00",
+                "issuedAt": "2026-01-10T05:00:00+00:00",
+                "readAt": "2026-01-10T10:00:15+00:00",
+                "storms": "atTimes",
+                "rain": "moderate",
+                "rainHow": "atTimes",
+                "gustKt": 28,
+                "gustHow": "atTimes",
+                "cloudCover": "BKN",
+                "cloudBaseFt": 1400
+              }
             }
           },
           "brief": {
@@ -597,7 +608,7 @@
             ]
           },
           "network": {"readAt":"2026-01-10T10:14:48+00:00","departure":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}}},
-          "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00","atLanding":{"for":"2026-01-10T10:41:51.1858991+00:00"}}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00","atLanding":{"for":"2026-01-10T10:42:00+00:00"}}},
           "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"},
           "altimeter": {"hpa":1013.2,"kind":"std"},
           "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":162.0118011204704,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]}
@@ -662,7 +673,7 @@
             ]
           },
           "network": {"readAt":"2026-01-10T10:24:03+00:00","departure":{"atis":{"readAt":"2026-01-10T10:24:03+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:24:03+00:00"}}},
-          "weather": {"departure":{"readAt":"2026-01-10T10:24:03+00:00"},"arrival":{"readAt":"2026-01-10T10:24:03+00:00","atLanding":{"for":"2026-01-10T10:39:25.1931882+00:00"}}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:24:03+00:00"},"arrival":{"readAt":"2026-01-10T10:24:03+00:00"}},
           "sector": {
             "gate": "topOfDescent",
             "winds": [{"ident":"XAAAC","fromDeg":270,"kt":18},{"ident":"XAAAD","fromDeg":270,"kt":18},{"ident":"TOD","fromDeg":270,"kt":18}],
@@ -727,7 +738,7 @@
             "upcoming": [{"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.028839924801305,"altitudeFt":null}]
           },
           "network": {"readAt":"2026-01-10T10:42:18+00:00","departure":{"atis":{"readAt":"2026-01-10T10:42:18+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:42:18+00:00"}}},
-          "weather": {"departure":{"readAt":"2026-01-10T10:42:18+00:00"},"arrival":{"readAt":"2026-01-10T10:42:18+00:00","atLanding":{"for":"2026-01-10T10:44:21.7303954+00:00"}}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:42:18+00:00"},"arrival":{"readAt":"2026-01-10T10:42:18+00:00","atLanding":{"readAt":"2026-01-10T10:30:15+00:00"}}},
           "brief": {
             "kind": "arrival",
             "lines": [

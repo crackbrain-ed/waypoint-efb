@@ -545,7 +545,8 @@
         "why": null,
         "differs": null,
         "acrossKt": 8,
-        "acrossSide": "right"
+        "acrossSide": "right",
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -612,11 +613,16 @@
         "acrossKt": 10,
         "acrossGustKt": 19,
         "acrossSide": "left",
+        "zone": -120,
         "atLanding": {
           "for": "2026-01-10T10:43:00\u002B00:00",
+          "issuedAt": "2026-01-10T05:00:00\u002B00:00",
+          "readAt": "2026-01-10T10:00:00\u002B00:00",
           "storms": "atTimes",
           "rain": "moderate",
+          "rainHow": "atTimes",
           "gustKt": 28,
+          "gustHow": "atTimes",
           "cloudCover": "BKN",
           "cloudBaseFt": 1400
         }

@@ -291,7 +291,8 @@
         "report": null,
         "text": null,
         "why": "Active Sky\u0027s file is not read yet.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -304,11 +305,16 @@
         "text": null,
         "why": "Active Sky\u0027s file is not read yet.",
         "differs": null,
+        "zone": -120,
         "atLanding": {
           "for": "2026-01-10T10:43:00\u002B00:00",
+          "issuedAt": "2026-01-10T05:00:00\u002B00:00",
+          "readAt": "2026-01-10T10:00:00\u002B00:00",
           "storms": "atTimes",
           "rain": "moderate",
+          "rainHow": "atTimes",
           "gustKt": 28,
+          "gustHow": "atTimes",
           "cloudCover": "BKN",
           "cloudBaseFt": 1400
         }
