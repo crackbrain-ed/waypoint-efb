@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { click, createElement as h, draw, part } from '../../testing/ui.ts';
 import type { WeatherCell } from './WeatherBlock.tsx';
 
 const WeatherBlock = await part('weather/WeatherBlock');
+const css = readFileSync(new URL('../../../../../design-system/line/components/weather-block.css', import.meta.url), 'utf8');
 const cell = (key: string, text: string | null, more = {}): WeatherCell => ({ key, icon: 'eye', text, ...more });
 const CELLS = [cell('arr.wind', '290° 12 kt, gusts 22, 9 across', { label: 'Wind' }), cell('arr.visibility', 'over 10 km'), cell('arr.cloud', '1,800 ft', { muted: 'then 1,400' }), cell('arr.runway', '34, ILS'), cell('arr.qnh', 'QNH 1012, TL 70'), cell('arr.atis', 'ATIS L', { mark: 'new' })];
 const TIMES = { local: { time: '12:39', word: 'local' }, zulu: '10:39Z', note: 'landing, dark', said: 'local 12:39, 10:39 Zulu, landing, dark' };
@@ -82,11 +84,40 @@ test('no report says so, and an old one its age', () => {
   assert.ok(old.place.textContent!.includes('2 h old') && old.place.textContent!.includes('Report of the sim'));
 });
 
-test('risk 9: a long name has a line of its own and is there whole on it; a code is never cut', () => {
+test('risk 9: a long name stands there whole, in lines of its own over the weather', () => {
   const name = 'XEXB Example City International', { find } = block({ name });
   assert.equal(find('.wl-weather-block__name').getAttribute('data-long'), 'true');
   assert.equal(find('h3').textContent, `${name} light rain`);
   assert.equal(block().find('.wl-weather-block__name').getAttribute('data-long'), null);
+  assert.doesNotMatch(css, /ellipsis|line-clamp/);
+});
+
+test('an ATIS without a weather report can be read by the same switch, and stands behind a report', () => {
+  const ATIS = 'EXAMPLE INFORMATION K, RUNWAY 34 IN USE', none = { none: 'No report', metar: null, atis: ATIS, cells: CELLS.slice(3) };
+  const brief = block(none);
+  assert.equal(brief.place.querySelectorAll('[role="radio"]').length, 2);
+  assert.equal(brief.find('.wl-weather-block__none').textContent, 'No report');
+  assert.deepEqual(shown(brief.place), ['arr.runway', 'arr.qnh', 'arr.atis']);
+  const raw = block({ ...none, mode: 'metar' });
+  assert.equal(raw.find('.wl-weather-block__metar').textContent, ATIS);
+  assert.ok(raw.find('.wl-weather-block__none'));
+  assert.equal(block({ atis: ATIS, mode: 'metar' }).find('.wl-weather-block__metar').textContent, METAR);
+});
+
+test('an old report is muted as it was sent too', () => {
+  const rule = css.split('\n').find((l) => l.includes('[data-old="true"]'))!;
+  assert.match(rule, /__cell, .*\[data-old="true"\] \.wl-weather-block__metar \{ color: var\(--wl-color-muted\)/);
+  assert.equal(block({ age: '2 h old', mode: 'metar' }).find('section').getAttribute('data-old'), 'true');
+});
+
+test('with a list the name is its button, without one there is none; the sim that differs has its line', () => {
+  let pressed = 0;
+  const { find } = block({ more: { press: 'more.foot', open: false, onPress: () => { pressed++; } }, differs: 'The sim differs: QNH 1009' }), open = find('.wl-weather-block__open');
+  click(open);
+  assert.equal(pressed, 1);
+  assert.deepEqual([open.textContent, open.getAttribute('data-press'), open.getAttribute('aria-expanded')], ['XEXB, light rain', 'more.foot', 'false']);
+  assert.equal(find('.wl-weather-block__differs').textContent, 'The sim differs: QNH 1009');
+  assert.equal(block().place.querySelector('.wl-weather-block__open, .wl-weather-block__differs'), null);
 });
 
 test('one or two columns, an event over the name', () => {

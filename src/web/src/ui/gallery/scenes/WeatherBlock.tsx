@@ -2,7 +2,7 @@ import { Block, DRY, other, RAIN } from '../weather.tsx';
 import { State } from '../State.tsx';
 
 const FOG = other(DRY, {}, 'fog', 'weather-fog', '600 m', 'overcast, 200 ft'), LONG = 'XAMPLE1 XEXA 100950Z AUTO 29012G22KT 250V320 6000 1200SW R34/P2000N -SHRA BR FEW008 SCT012CB BKN018 OVC040 07/05 Q1012 TEMPO 3000 TSRA BKN010CB';
-export const views = ['brief', 'states', 'flight'];
+export const views = ['brief', 'states', 'more', 'flight'];
 
 export default function Scene({ view = 'brief' }: { view?: string }) {
   if (view === 'flight') return (
@@ -10,6 +10,14 @@ export default function Scene({ view = 'brief' }: { view?: string }) {
       <State name="Two columns in flight"><Block of={RAIN} columns={2} /></State>
       <State name="What the top of the page says is left out, a new ATIS"><Block of={RAIN} columns={2} cells={RAIN.block.cells.filter((c) => !/runway/.test(c.key)).map((c) => (/atis/.test(c.key) ? { ...c, text: 'ATIS L', mark: 'new' } : c))} /></State>
       <State name="As it was sent"><Block of={RAIN} columns={2} mode="metar" /></State>
+    </div>
+  );
+  if (view === 'more') return (
+    <div className="g-states">
+      <State name="Opens a list, and the sim differs"><Block of={RAIN} more={{ press: 'example', open: false, onPress: () => {} }} differs="The sim differs: 230° 6 kt, QNH 1009" /></State>
+      <State name="A long name that opens a list"><Block of={RAIN} name="XEXB Example City International" more={{ press: 'example', open: false, onPress: () => {} }} /></State>
+      <State name="Only an ATIS"><Block of={DRY} word={null} icon={undefined} metar={null} none="No report" atis="EXAMPLE CITY INFORMATION C, RUNWAY 07 IN USE" mode="metar" /></State>
+      <State name="An old report as it was sent"><Block of={RAIN} mode="metar" age="2 h old" /></State>
     </div>
   );
   if (view === 'brief') return (

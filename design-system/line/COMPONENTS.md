@@ -367,7 +367,7 @@ States: normal, under 3 minutes. Where: Fly.
 
 One airport's weather, time, runway and ATIS. Use one per airport, at the foot of the page. Not for a value already shown at the top.
 
-States: brief, METAR, no report, old, one or two columns. Where: Fly.
+States: brief, METAR, no report, old, the sim differs, opens a list, one or two columns. Where: Fly.
 
 ### Conditions
 
