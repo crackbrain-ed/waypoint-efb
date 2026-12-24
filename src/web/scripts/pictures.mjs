@@ -67,7 +67,7 @@ function fewColours({ width, height, data }) {
   return null;
 }
 
-/** A sky has too many colours for a table, and its fine grain makes a large file: a pixel takes the kept colour above or left of it where that is at most 2 of 255 off. */
+/** A sky has too many colours for a table, which would round them further than its grain allows, and that grain makes a large file: a pixel takes the kept colour above or left of it where that is at most 2 of 255 off. */
 function withoutGrain({ width, height, data }) {
   const out = Buffer.from(data);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -79,7 +79,7 @@ function withoutGrain({ width, height, data }) {
 
 /** The PNG that is kept: small, and as the picture was but for the rounding above. `sky`: also without the grain of a sky. */
 export function encode(picture, sky = false) {
-  const { width, height } = picture, few = fewColours(picture), data = sky && !few ? withoutGrain(picture) : picture.data, head = Buffer.alloc(13);
+  const { width, height } = picture, few = sky ? null : fewColours(picture), data = sky ? withoutGrain(picture) : picture.data, head = Buffer.alloc(13);
   head.writeUInt32BE(width);
   head.writeUInt32BE(height, 4);
   head.set([8, few ? 3 : 2, 0, 0, 0], 8);
