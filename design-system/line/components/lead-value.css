@@ -1,6 +1,6 @@
 /* LeadValue: The one large figure or word of a stage.
    Use it for what matters most right now. Never two on a page.
-   States: figure, word, old.
+   States: figure, word, old, no reading, a second line, opens a list.
    Where: Fly. */
 @layer wl-components {
   .wl-lead-value { display: block; min-width: max-content; white-space: nowrap; }
@@ -8,9 +8,16 @@
   .wl-lead-value__label:not(:last-child) { float: left; }
   .wl-lead-value__label { display: flex; align-items: center; gap: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-lead-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-3); font: var(--wl-type-figure); }
+  .wl-lead-value--under { padding-bottom: var(--wl-space-2); }
+  .wl-lead-value--under .wl-lead-value__figure { float: none; }
+  .wl-lead-value__under { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-lead-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-lead); }
+  .wl-lead-value__arrow { align-self: center; }
   .wl-lead-value__unit { color: var(--wl-color-muted); font: var(--wl-type-lead); }
   .wl-lead-value--word .wl-lead-value__figure { font: var(--wl-type-word); }
   .wl-lead-value[data-state="stale"] .wl-lead-value__figure { color: var(--wl-color-muted); }
+  .wl-lead-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }
+  .wl-lead-value--more:hover .wl-lead-value__figure { color: var(--wl-color-accent); }
   .wl-lead-value__field { width: var(--wl-size-code); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-stroke) solid var(--wl-color-accent); font: inherit; }
   .wl-lead-value__field::placeholder { color: var(--wl-color-muted); opacity: 1; }
 }

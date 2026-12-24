@@ -3,21 +3,31 @@
    States: two rows, one row, three columns on a phone.
    Where: Fly. */
 @layer wl-components {
-  .wl-value-grid { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: start; align-items: end; gap: var(--wl-space-3) var(--wl-space-8); }
-  .wl-value-grid__lead { grid-row: 1 / 3; margin-right: var(--wl-space-2); }
-  .wl-value-grid--row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; align-items: baseline; }
-  .wl-value-grid--row .wl-value-grid__lead { grid-row: auto; }
-  .wl-value-grid__under { grid-column: 1 / -1; }
+  .wl-value-grid { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: start; align-items: baseline; gap: var(--wl-space-3) var(--wl-space-8); }
+  .wl-value-grid__item { min-width: 0; }
+  .wl-value-grid__item:empty { display: none; }
+  /* The large value stands on the line of the second row and reaches up beside the first, whose first place stays free for it. */
+  .wl-value-grid::before { content: ""; grid-column: 1; grid-row: 1; }
+  .wl-value-grid__lead { grid-column: 1; grid-row: 2; margin: calc(var(--wl-space-16) * -1) var(--wl-space-2) calc(var(--wl-space-3) * -1) 0; min-width: auto; }
+  /* The seventh small value begins a row under the small ones, not under the large one. */
+  .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(8):not(.wl-value-grid__under) { grid-column: 2; }
+  .wl-value-grid--row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
+  .wl-value-grid--row::before, .wl-value-grid--plain::before { display: none; }
+  .wl-value-grid--row .wl-value-grid__lead { grid-column: auto; grid-row: auto; margin-top: 0; margin-bottom: 0; }
+  .wl-value-grid .wl-value-grid__under { grid-column: 1 / -1; }
+  .wl-value-grid--row .wl-value-grid__under { grid-column: 1 / span 4; grid-row: 2; }
   @media (max-width: 1160px) {
     .wl-value-grid { gap: var(--wl-space-3) var(--wl-space-4); }
     .wl-value-grid__lead { margin-right: 0; }
   }
   @media (max-width: 900px) {
     .wl-value-grid, .wl-value-grid--row { grid-template-columns: repeat(3, auto); grid-auto-flow: row; }
-    .wl-value-grid .wl-value-grid__lead { grid-column: 1 / -1; grid-row: auto; }
+    .wl-value-grid::before { display: none; }
+    .wl-value-grid .wl-value-grid__lead { grid-column: 1 / -1; grid-row: auto; margin-top: 0; margin-bottom: 0; }
+    .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(8):not(.wl-value-grid__under) { grid-column: auto; }
+    .wl-value-grid--row .wl-value-grid__under { grid-column: 1 / -1; grid-row: auto; }
   }
   @media (max-width: 700px) {
-    .wl-value-grid, .wl-value-grid--row { grid-template-columns: repeat(3, auto); grid-auto-flow: row; justify-content: space-between; gap: var(--wl-space-2) var(--wl-space-4); }
-    .wl-value-grid__lead, .wl-value-grid--row .wl-value-grid__lead { grid-column: 1 / -1; grid-row: auto; }
+    .wl-value-grid, .wl-value-grid--row { justify-content: space-between; gap: var(--wl-space-2); }
   }
 }

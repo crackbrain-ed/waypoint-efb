@@ -6,6 +6,7 @@ export default function Scene() {
     <div className="g-states">
       <State name="your turn"><Tag tone="turn">Your turn</Tag></State>
       <State name="plain"><div className="g-row"><Tag>plan</Tag><Tag>likely</Tag><Tag>STD</Tag></div></State>
+      <State name="muted: not read"><Tag tone="muted">not read</Tag></State>
       <State name="caution"><Tag tone="caution">QNH 1013</Tag></State>
     </div>
   );
