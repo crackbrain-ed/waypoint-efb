@@ -28,7 +28,7 @@ const Say = ({ tone, icon, children }: { tone?: string; icon?: string; children:
   <p className="wl-sentence" role="status" data-tone={tone}>{icon && <Icon name={icon} />}<span className="wl-sentence__words">{children}</span></p>
 );
 const Box = ({ label, value, second, icon, need, open }: { label: string; value: string; second?: string; icon?: string; need?: boolean; open?: boolean }) => (
-  <button type="button" className={`wl-select-box${icon ? ' wl-select-box--sign' : ''}`} data-need={need} aria-expanded={open ?? false}>
+  <button aria-haspopup="listbox" type="button" className={`wl-select-box${icon ? ' wl-select-box--sign' : ''}`} data-need={need} aria-expanded={open ?? false}>
     {icon && <Icon name={icon} size={18} />}
     <span><span className="wl-select-box__label">{label}</span><span className="wl-select-box__value">{value}{second && <span className="wl-select-box__second">{second}</span>}</span></span>
     <span className="wl-select-box__arrow"><Icon name="chevron-down" size={18} /></span>
