@@ -8,23 +8,35 @@ import { banned } from './testing/banned.ts';
 const src = fileURLToPath(new URL('../../', import.meta.url));
 const skipped = /(^|[\\/])(node_modules|dist|bin|obj|testing)([\\/]|$)|\.test\.ts$/;
 
+/** The text of a file without what may stand in that file alone. */
+function checked(file: string, text: string): string {
+  // The list of known apps names the products there are, among them one whose name is also in the design's example.
+  // The city table names the airports of the drawn cities: its keys, in that file only.
+  return /(^|[\\/])web[\\/]src[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
+    // An aircraft's profile names its types and its maker, and nothing else of the list.
+    : /(^|[\\/])WayPoint\.Plugins[\\/]Aircraft[\\/][\w-]+\.json$/.test(file) ? text.replace(/\bA\d{2}[0-9A-Z]\b|\bFenix\b/g, '')
+    // The limits of a landing go by the type's code: this one is on the list, and passes in quotes in that file only.
+    : /(^|[\\/])WayPoint\.Core[\\/]Insights[\\/]Touchdown\.cs$/.test(file) ? text.replaceAll('"A320"', '')
+    : /(^|[\\/])known-apps\.json$/.test(file) ? text.replaceAll('Fenix', '') : text;
+}
+
 test('no file of the program holds the example data of the design', () => {
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
     .filter((file) => !skipped.test(file) && /\.(cs|tsx?|css|html|json|md|csproj)$/.test(file) && !/package-lock\.json$/.test(file));
   assert.ok(files.length > 40, 'the scan reaches the sources');
   const found = files.flatMap((file) => {
     const text = readFileSync(`${src}/${file}`, 'utf8');
-    // The list of known apps names the products there are, among them one whose name is also in the design's example.
-    // The city table names the airports of the drawn cities: its keys, in that file only.
-    const match = (/(^|[\\/])web[\\/]src[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
-      // An aircraft's profile names its types and its maker, and nothing else of the list.
-      : /(^|[\\/])WayPoint\.Plugins[\\/]Aircraft[\\/][\w-]+\.json$/.test(file) ? text.replace(/\bA\d{2}[0-9A-Z]\b|\bFenix\b/g, '')
-      // The limits of a landing go by the type's code: the codes in quotes, in that file only.
-      : /(^|[\\/])WayPoint\.Core[\\/]Insights[\\/]Touchdown\.cs$/.test(file) ? text.replace(/"A[23]\d[0-9A-Z]"/g, '')
-      : /(^|[\\/])known-apps\.json$/.test(file) ? text.replaceAll('Fenix', '') : text).match(banned);
+    const match = checked(file, text).match(banned);
     return match ? [`${file}: ${match[0]}`] : [];
   });
   assert.deepEqual(found, []);
+});
+
+test('the table of the landing limits may hold the one code it needs, and no other', () => {
+  const at = 'WayPoint.Core/Insights/Touchdown.cs';
+  assert.equal(checked(at, '["A319", "A320", "A321", "A333"]'), '["A319", , "A321", "A333"]');
+  assert.equal(checked(at, 'an A320'), 'an A320');
+  assert.equal(checked('WayPoint.Core/Insights/Other.cs', '"A320"'), '"A320"');
 });
 
 test('the SimBrief, Any2GSX and VATSIM fixtures are invented', () => {

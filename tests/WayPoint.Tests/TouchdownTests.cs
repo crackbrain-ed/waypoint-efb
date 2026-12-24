@@ -202,14 +202,16 @@ public sealed class TouchdownTests : IDisposable
     }
 
     /// <summary>The example flown to its end, with this G; what the snapshot says of the touchdown then.</summary>
-    private static TouchdownView Live(Rig rig, double? g, bool typeTold = true)
+    private static TouchdownView Live(Rig rig, double? g, bool typeTold = true, Func<SimSampled, SimSampled?>? change = null)
     {
         foreach (var signal in Flown.Fixture("example-flight-approach.jsonl").Signals())
         {
-            rig.Session.Handle(signal is not SimSampled s ? signal : s with
+            var sent = signal is not SimSampled s ? signal : s with
             {
                 Sample = s.Sample with { PeakG = g, AtcModel = typeTold ? s.Sample.AtcModel : "", AtcType = typeTold ? s.Sample.AtcType : "" },
-            });
+            };
+            if (sent is SimSampled sample && change is not null) sent = change(sample);
+            if (sent is not null) rig.Session.Handle(sent);
             var flight = rig.Session.Snapshot(signal.At).Flight;
             if (flight is { Status: FlightStatus.Completed }) return flight.Figures.Touchdown!;
         }
@@ -235,6 +237,30 @@ public sealed class TouchdownTests : IDisposable
         var touchdown = Live(rig, g);
         Assert.Equal((null, null, Reasons.NotRecorded, null), (touchdown.G, touchdown.Word, touchdown.GReason, touchdown.Limit));
         Assert.NotNull(touchdown.RateFpm);
+    }
+
+    /// <summary>The wheels touch at 2600 s.</summary>
+    [Theory]
+    [InlineData(Reasons.SimRate, 2560, 2580)]
+    [InlineData(Reasons.Slew, 2560, 2580)]
+    [InlineData(Reasons.Gap, 2570, 2585)]
+    // Only after the contact, inside its 2 s.
+    [InlineData(Reasons.Slew, 2601, 2601)]
+    public void A_landing_that_cant_be_judged_has_no_word_live_either_and_none_in_the_debrief_and_the_logbook(string reason, int from, int to)
+    {
+        using var rig = new Rig(_folder, quick: true);
+        var live = Live(rig, 1.9, change: s => s.At < At(from) || s.At > At(to) ? s : reason switch
+        {
+            Reasons.SimRate => s with { Sample = s.Sample with { SimRate = 4 } },
+            Reasons.Slew => s with { Sample = s.Sample with { Slew = true } },
+            _ => null,
+        });
+        Assert.Equal((null, null, reason, null, 1.9), (live.G, live.Word, live.GReason, live.Limit, live.PeakG));
+        Assert.NotNull(live.RateFpm);
+        var debrief = Debriefed(rig.Session, rig.Session.Snapshot(At(3000)).Flight!.Id);
+        Assert.Equal((live.G, live.Word, live.GReason, live.RateFpm), (debrief.G, debrief.Word, debrief.GReason, debrief.RateFpm));
+        var row = rig.Session.Insights(At(3000), TimeZoneInfo.Utc).View!.Logbook.Single();
+        Assert.Equal((live.G, live.Word, live.GReason), (row.G, row.Word, row.GReason));
     }
 
     [Fact]

@@ -1527,7 +1527,34 @@ public sealed partial class FlightSession
                 catch (StoreException) { _typeOfTitle = (flight.Id, null); }
             type = _typeOfTitle?.Type;
         }
-        return figures with { Touchdown = touchdown.Judged(touchdown.PeakG, type) };
+        var (g, why) = LandingG(flight, touchdown);
+        return figures with { Touchdown = touchdown.Judged(g, type, why) };
+    }
+
+    private ((string Flight, DateTimeOffset At, double? PeakG, long? Rows) Of, double? G, string? Reason)? _landingG;
+
+    /// <summary>
+    /// The G by the rule of the debrief and the logbook: not told after a gap, a raised sim rate or slew on the approach. It reads the
+    /// whole track, so it is worked out once per landing.
+    /// </summary>
+    private (double? G, string? Reason) LandingG(StoredFlight flight, TouchdownView touchdown)
+    {
+        // What spoils a landing can still come until a sample is later than the 2 s after the contact.
+        var over = _figures?.Profile().Points is [.., var newest] && newest.At > touchdown.At.AddSeconds(2);
+        var of = (flight.Id, touchdown.At, touchdown.PeakG, over ? (long?)null : flight.NextSampleSeq);
+        if (_landingG is { } held && held.Of == of) return (held.G, held.Reason);
+        try
+        {
+            var store = _recorder.Store;
+            var g = FlightMetrics.From(flight, [.. store.LoadTrack(flight.Id), .. _recorder.Unsaved],
+                [.. store.LoadEvents(flight.Id), .. _recorder.UnsavedEvents], null).First(m => m.Key == "landing.g");
+            _landingG = (of, g.Value, g.Reason);
+            return (g.Value, g.Reason);
+        }
+        catch (StoreException)
+        {
+            return (null, Reasons.Unreadable);
+        }
     }
 
     private FlightView View(StoredFlight flight, DateTimeOffset now)

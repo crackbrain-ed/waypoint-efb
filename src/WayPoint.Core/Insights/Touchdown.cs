@@ -21,7 +21,7 @@ public static class Touchdown
     /// <summary>The Dash 8-300 has a lower limit above this landing weight.</summary>
     public const double Dash8HeavyLb = 42000;
 
-    private const string Digest = "Flight Safety Digest, August 2004", Forum = "Maintenance manual, as quoted on a forum",
+    private const string Digest = "Flight Safety Digest 2004-08", Forum = "Maintenance manual, as quoted on a forum",
         Dash8 = "TSB report A22C0093";
 
     private static readonly TouchdownLimit AnyType =
@@ -34,7 +34,7 @@ public static class Touchdown
         (["B741", "B742", "B743", "B744", "B748"], new(1.8, Digest, "good", false)),
         (["B762", "B763", "B764"], new(1.9, Forum, "weak", false)),
         (["B772", "B773", "B77L", "B77W"], new(1.9, Forum, "weak", false)),
-        (["A318", "A319", "A320", "A321", "A20N", "A21N"], new(2.6, Forum + "; Fear of Landing", "medium", false)),
+        (["A318", "A319", "A320", "A321", "A20N", "A21N"], new(2.6, Forum + "; fearoflanding.com", "medium", false)),
         (["A343"], new(1.75, Digest, "good", false)),
         (["DH8C"], new(2.2, Dash8, "official", false)),
     }.SelectMany(row => row.Codes.Select(code => (code, row.Limit))).ToDictionary(t => t.code, t => t.Limit, StringComparer.OrdinalIgnoreCase);

@@ -2,7 +2,6 @@ ATC
 ATIS
 Aeronautical
 Airplanes
-August
 Bearer
 Bringing
 Bypassed
@@ -22,7 +21,6 @@ Disconnecting
 Enter
 Exception
 Explorer
-Fear
 Fill
 Forgot
 GitHub
