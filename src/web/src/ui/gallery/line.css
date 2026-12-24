@@ -1,0 +1,7 @@
+/* The room the line has in the page: right of the places, under the values, over the airports. Not shipped. */
+.g-band { height: calc(100vh - 124px); padding: 292px 0 0 88px; }
+@media (max-width: 700px) { .g-band { height: 660px; padding: 240px 0 0; } }
+/* Many small drawings: more of them beside each other. */
+.g-small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .g-small { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .g-small { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 18px; } .g-small h3 { margin: 0; } .g-narrow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; } }

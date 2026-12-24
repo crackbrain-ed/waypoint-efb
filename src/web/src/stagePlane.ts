@@ -18,27 +18,3 @@ export function stagePlane(code: string | null, types: Types, place: PlanePlace)
   const length = place === 'stand' ? Math.min(STAND_MOST, damped) : damped;
   return { file: (place === 'above' ? aircraft.plan : aircraft.side).file, length, scale: length / (aircraft.length * 10) };
 }
-
-/** The drawings from above lie with the nose to the right: turned, it points up. They have no gear. */
-export const noseUp = (scale: number) => `rotate(-90) scale(${+scale.toFixed(4)})`;
-
-/** The inside of a shipped drawing, with its gear or without, and its lowest point in drawing units. Seen a little from
- *  below, the near engine of some hangs under the wheels, by a pixel or two at most. */
-export function shapeOf(drawing: string, gear: boolean): { markup: string; lowest: number } {
-  const body = drawing.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-  const markup = gear ? body.replace('<g id="gear" display="none">', '<g>') : body.replace(/<g id="gear"[\s\S]*?<\/g>/, '');
-  return { markup, lowest: Math.max(...Array.from(markup.matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g), (m) => Number(m[1]))) };
-}
-
-/** The outlines of a shipped drawing, to be drawn one by one: nothing of the file becomes markup. */
-export function outlinesOf(drawing: string, gear: boolean): { paths: { d: string; opacity?: string }[]; lowest: number } {
-  const { markup, lowest } = shapeOf(drawing, gear);
-  const of = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
-  return { lowest, paths: Array.from(markup.matchAll(/<path\b[^>]*>/g), ([tag]) => ({ d: of(tag, 'd') ?? '', opacity: of(tag, 'opacity') })) };
-}
-
-/** Where the shape stands from its place on the line: its wheels on the ground, or its origin on the flown line. */
-export function stand(scale: number, lowest: number, pitch: number, grounded: boolean): string {
-  const n = (v: number) => +v.toFixed(4);
-  return `translate(0 ${grounded ? n(-lowest * scale) : 0}) rotate(${-pitch}) scale(${n(scale)})`;
-}

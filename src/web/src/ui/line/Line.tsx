@@ -1,0 +1,119 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Aircraft, unitsOf } from './Aircraft.tsx';
+import { AwayMark } from './AwayMark.tsx';
+import { besideAircraft, between, drawnOf, glides, isWarning, lastLine, layoutOf, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
+import { isStill, lineClock, type LineClock } from './lineClock.ts';
+import { LineNode } from './LineNode.tsx';
+import { SectorMark } from './SectorMark.tsx';
+import { StepsUnder, stepsSize, type StepsUnderProps } from './StepsUnder.tsx';
+import { Stretch } from './Stretch.tsx';
+
+export interface LineProps {
+  /** What stands on the line, by places along it. */
+  model: LinePicture;
+  /** The whole line in one sentence. */
+  label: string;
+  /** The stretches and the sectors as sentences, in the order of the flight, for who can't see the line. */
+  list: readonly string[];
+  /** The text of the booked type's shipped drawing; null for a type nobody knows. */
+  drawing?: string | null;
+  /** The small steps, under the stop with this id or under the aircraft. */
+  steps?: (Omit<StepsUnderProps, 'left'> & { under: string }) | null;
+  /** What is at work, by places along the line. */
+  activity?: ({ kind: Exclude<LineActivityProps['kind'], 'route'>; work: boolean } & { from: number; to: number; doneAt?: number | null }) | null;
+  /** How much of the route between the two airports of the foot is there, 0 to 1. It stays, dimmed, once it is whole, for as long as it is given. */
+  route?: number | null;
+  still?: boolean;
+  clock?: LineClock;
+  /** What else stands on the line, drawn under it: the wind, the light. */
+  children?: (view: View) => ReactNode;
+}
+
+const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
+
+const same = (a: Drawn, b: Drawn) => a.at === b.at && a.pitch === b.pitch && a.from === b.from && a.to === b.to && a.rise === b.rise;
+
+/** The way from the last drawn reading to the newest. One that is drawn at once is drawn once. */
+function useGlide(now: Drawn, placed: boolean, width: number, still: boolean, clock: LineClock): Drawn {
+  const [, again] = useState(0), glide = useRef({ to: now, drawn: now, moves: false }).current;
+  if (!same(glide.to, now)) {
+    glide.to = now;
+    glide.moves = glides(glide.drawn, now, placed, width);
+  }
+  if (still || !placed || !clock.moves()) glide.moves = false;
+  if (!glide.moves) glide.drawn = now;
+  useLayoutEffect(() => {
+    if (!glide.moves) return;
+    const was = glide.drawn, to = glide.to;
+    return clock.run((way) => {
+      glide.drawn = between(was, to, way);
+      if (way === 1) glide.moves = false;
+      again((n) => n + 1);
+    });
+  }, [now.at, now.pitch, now.from, now.to, now.rise, placed, still, clock, glide]);
+  return glide.drawn;
+}
+
+/** The whole flight as one line, from Book to On blocks, with the aircraft, ATC, warnings and the steps of what is at work. */
+export function Line(props: LineProps) {
+  const { model, list, steps, still = isStill() } = props;
+  const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0 });
+  const measure = () => {
+    const { clientWidth: width, clientHeight: height } = place.current!, axis = parseFloat(window.getComputedStyle(place.current!).getPropertyValue('--wl-size-axis')) || 199;
+    setSize((was) => (was.width === width && was.height === height && was.axis === axis ? was : { width, height, axis }));
+  };
+  // The room changes with the window and with what stands over the line, which comes with a new model.
+  useLayoutEffect(measure, [model, steps]);
+  useEffect(() => { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }, []);
+  return (
+    <div className="wl-line__room" ref={place} data-wl-motion={still ? 'still' : undefined}>
+      {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}
+      <div className="wl-said">
+        <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
+        <ul>{model.nodes.filter((n) => !n.press).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
+      </div>
+    </div>
+  );
+}
+
+/** A stop as words: its name, its last line, where it stands. */
+const nodeWords = (n: LinePicture['nodes'][number], words: LinePicture['words']) => [...new Set([n.label, lastLine(n, words), words.states[n.state]])].filter(Boolean).join(', ');
+
+function Picture({ model, label, drawing = null, steps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
+  const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
+  const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, units = unitsOf(drawing) || undefined;
+  const view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units), { x, y } = view;
+  const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, all.aircraft, all.stops), words: all.stretches.get(i), i }));
+  const on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = model.heights.length ? Math.max(0, 1 - (view.ground - y(now.at)) / 24) : Number(aircraft.gear);
+  const wide = view.small ? view.width * 0.1 : size.axis, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
+  // The route stands under the steps, or is not drawn.
+  const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 8) * 2);
+  return (
+    <>
+      <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
+        {children?.(view)}
+        {lines.map(({ kind, from, to, i }) => { const d = LOOKS[kind] && track(view, from, to); return d ? <path key={i} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} d={d} /> : null; })}
+        {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
+        {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: wide, y: foot }} to={{ x: view.width - wide, y: foot }} />}
+        {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
+        {all.stops.map((s) => <LineNode key={s.stop.id} {...s} />)}
+        {lines.map(({ kind, words, i }) => words && LOOKS[kind] && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
+        {all.sectors.map((s) => <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} />)}
+        {all.away && <AwayMark {...all.away} soon={model.away?.soon} />}
+        {lines.map(({ kind, from, to, words, i }) => isWarning(kind) && <Stretch key={i} kind={kind as 'turbulence' | 'storms'} path={track(view, from, to, true)} words={words} />)}
+        {view.plane > 0 && (
+          <Aircraft drawing={drawing} length={planeLength(view, units ?? 376) * view.plane} x={x(now.at)} y={y(now.at)} pitch={now.pitch} gear={aircraft.gear} grounded={grounded} dim={aircraft.dim || !aircraft.placed} />
+        )}
+      </svg>
+      {all.stops.map(({ stop, x: left, y: top }) => stop.press && (
+        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press.id} aria-label={nodeWords(stop, model.words)} style={{ left, top }} onClick={() => stop.press!.run()} />
+      ))}
+      {steps && all.steps && (
+        <div className="wl-line__steps" style={{ top: all.steps.top, maxWidth: all.steps.width, ...(all.steps.flip ? { right: view.width - all.steps.left - all.steps.width } : { left: all.steps.left }) }}>
+          <StepsUnder {...steps} left={all.steps.flip} />
+        </div>
+      )}
+    </>
+  );
+}
