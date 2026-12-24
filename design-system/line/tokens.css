@@ -31,7 +31,7 @@
     --wl-color-shadow: rgb(0 0 0 / .5);
     /* drawings behind the page: words lie on them, so each stays quiet enough for the muted text (check-tokens.mjs) */
     --wl-color-city-far: #22314a; --wl-color-city-mass: #1c2736; --wl-color-city-landmark: #314157;
-    --wl-color-cloud: #2e4055; --wl-color-storm: #2e4055; --wl-color-bolt: #393f47; --wl-color-rain: #29405a; --wl-color-snow: #393f47; --wl-color-star: #dfe6f2; --wl-color-qr-ground: var(--wl-raw-paper-0); --wl-color-qr-mark: var(--wl-raw-ink-950); --wl-color-fog: #2e4055;
+    --wl-color-cloud: #2e4055; --wl-color-storm: #2e4055; --wl-color-bolt: #323e4a; --wl-color-rain: #29405a; --wl-color-snow: #393f47; --wl-color-star: #dfe6f2; --wl-color-qr-ground: var(--wl-raw-paper-0); --wl-color-qr-mark: var(--wl-raw-ink-950); --wl-color-fog: #2e4055;
     /* charts and the globe: never caution or danger */
     --wl-color-chart: var(--wl-color-accent); --wl-color-chart-newest: var(--wl-raw-paper-0);
     --wl-color-chart-band: rgb(127 217 154 / .13); --wl-color-chart-grid: var(--wl-raw-ink-700);
@@ -111,7 +111,7 @@
     --wl-color-dim: rgb(17 22 28 / .45);
     --wl-color-shadow: rgb(17 22 28 / .22);
     --wl-color-city-far: #c3cfdb; --wl-color-city-mass: #b4c2d0; --wl-color-city-landmark: #aebdcb;
-    --wl-color-cloud: #aebac6; --wl-color-storm: #a2afbc; --wl-color-bolt: #a0afbd; --wl-color-rain: #92b2d2; --wl-color-snow: #a0afbd; --wl-color-star: transparent; --wl-color-fog: #f7f9fb;
+    --wl-color-cloud: #aebac6; --wl-color-storm: #a2afbc; --wl-color-bolt: #a8b5c2; --wl-color-rain: #92b2d2; --wl-color-snow: #a0afbd; --wl-color-star: transparent; --wl-color-fog: #f7f9fb;
     --wl-color-chart-newest: var(--wl-raw-paper-950);
     --wl-color-chart-band: rgb(18 97 58 / .13); --wl-color-chart-grid: var(--wl-raw-paper-300);
     --wl-color-sea: #dfe7ee; --wl-color-land: #b3c1cd;

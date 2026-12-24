@@ -12,7 +12,7 @@
   .wl-conditions__storm { fill: var(--wl-color-storm); }
   .wl-conditions__bolt { fill: var(--wl-color-bolt); }
   .wl-conditions__fog { fill: var(--wl-color-fog); }
-  .wl-conditions__rain { stroke: var(--wl-color-rain); stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; }
+  .wl-conditions__rain { stroke: var(--wl-color-rain); stroke-width: var(--wl-size-stroke); stroke-linecap: round; }
   .wl-conditions__snow { fill: var(--wl-color-snow); }
   /* At most four things move in one picture: the clouds, the fog and two halves of what falls. */
   .wl-conditions[data-move="on"] .wl-conditions__drift { animation: wl-conditions-drift var(--wl-motion-drift) ease-in-out infinite alternate; }
@@ -27,5 +27,5 @@
   @keyframes wl-conditions-in { from { opacity: 0; } }
   @keyframes wl-conditions-drift { to { transform: translateX(3%); } }
   @keyframes wl-conditions-back { to { transform: translateX(-3%); } }
-  @keyframes wl-conditions-fall { 0% { opacity: 0; transform: translateY(-5%); } 30% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(5%); } }
+  @keyframes wl-conditions-fall { 0% { opacity: 0; transform: translateY(-5%); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(5%); } }
 }

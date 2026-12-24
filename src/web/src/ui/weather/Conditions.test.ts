@@ -36,6 +36,11 @@ test('more cloud is more and denser, a lower base is lower, and one without a he
   assert.equal(heightOf(NaN), heightOf(null));
 });
 
+test('a hidden sky is drawn as overcast, and a cover nobody knows not at all', () => {
+  assert.deepEqual(shapesOf({ clouds: [{ cover: 'VV', baseFt: 200 }] }), shapesOf({ clouds: [{ cover: 'overcast', baseFt: 200 }] }));
+  assert.deepEqual(shapesOf({ clouds: [{ cover: 'NSC' as Cover, baseFt: null }] }), []);
+});
+
 test('more falls when it is heavier', () => {
   for (const kind of ['rain', 'snow'] as const) {
     const n = (['light', 'plain', 'heavy'] as const).map((strength) => count({ precip: { kind, strength } }, kind));
