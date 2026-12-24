@@ -120,7 +120,7 @@ test('an old reading is the last figure, muted, and the pitch is the table\'s', 
 
 test('without the core the page says so, warns of nothing and has nothing to press', () => {
   const d = cruise(undefined, gone);
-  assert.deepEqual(d.sentence, { tone: 'caution', icon: null, text: "wayPoint isn't answering." });
+  assert.deepEqual(d.sentence, { tone: 'caution', icon: null, text: "wayPoint isn't answering. The values were read at 10:24Z." });
   assert.deepEqual([d.buttons.quiet!.disabled, d.net.stale, d.line.stretches.map((s) => s.kind)], [true, true, ['flown', 'aheadUnknown']]);
 });
 

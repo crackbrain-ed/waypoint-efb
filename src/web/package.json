@@ -9,6 +9,7 @@
     "test:responsive": "node scripts/responsive.mjs",
     "test:tablet-finger": "node scripts/tabletFinger.mjs",
     "test:gallery": "node scripts/gallery.mjs",
+    "test:line": "node scripts/lineLook.mjs",
     "test:plates": "node scripts/plates.mjs",
     "test:skylines": "node scripts/skylines.mjs",
     "test:start": "node scripts/startPicture.mjs",

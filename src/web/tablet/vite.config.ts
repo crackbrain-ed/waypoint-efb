@@ -7,13 +7,15 @@ import { defineConfig, type Plugin } from 'vite';
 import { convert } from './convert.mjs';
 import { withoutStartPicture } from './startPicture.mjs';
 
-const FONTS = new URL('../../../design-system/fonts/', import.meta.url);
+/** The typeface of today's pages, and that of the new ones. */
+const FONTS = new URL('../../../design-system/fonts/', import.meta.url), LINE_FONTS = new URL('../../../design-system/line/fonts/', import.meta.url);
 const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const named = (name: string, type: string, text: string | Buffer) => `assets/${name}-${createHash('sha256').update(text).digest('base64url').slice(0, 8)}.${type}`;
 
 /**
  * The tablet's index.html: plain scripts, the filler first, then the helper; the styles converted; no manifest and no
- * icons, which the tablet has no use for. The fonts go along with their licence.
+ * icons, which the tablet has no use for. The fonts go along with their licences. The faces of the new pages' own styles stay out,
+ * with the files the build took for them: tablet.css has them, as it has the others.
  */
 const tabletPage = (): Plugin => ({
   name: 'tablet-page',
@@ -22,10 +24,11 @@ const tabletPage = (): Plugin => ({
     handler(html, { bundle }) {
       const style = Object.values(bundle!).find((f) => f.type === 'asset' && f.fileName.endsWith('.css'))!;
       const emit = (name: string, type: string, source: string | Buffer) => { const fileName = named(name, type, source); this.emitFile({ type: 'asset', fileName, source }); return fileName; };
-      const font = (file: string) => readFileSync(new URL(file, FONTS));
-      const fonts = (text: string) => text.replace(/\.\.\/\.\.\/\.\.\/design-system\/fonts\/([\w-]+)\.(woff2|ttf)/g, (_, name, type) => `/tablet/${emit(name, type, font(`${name}.${type}`))}`);
-      emit('OFL', 'txt', font('OFL.txt'));
-      const { css, page } = convert(String(style.type === 'asset' && style.source), fonts(read('tablet.css')));
+      for (const f of Object.keys(bundle!)) if (/\.(ttf|woff2?)$/.test(f)) delete bundle![f];
+      const fonts = (text: string) => text.replace(/\.\.\/\.\.\/\.\.\/design-system\/(line\/)?fonts\/([\w-]+)\.(woff2|ttf)/g, (_, line, name, type) => `/tablet/${emit(name, type, readFileSync(new URL(`${name}.${type}`, line ? LINE_FONTS : FONTS)))}`);
+      for (const folder of [FONTS, LINE_FONTS]) emit('OFL', 'txt', readFileSync(new URL('OFL.txt', folder)));
+      const styles = String(style.type === 'asset' && style.source).replace(/@font-face\s*\{[^}]*\}/g, '');
+      const { css, page } = convert(styles, fonts(read('tablet.css')));
       const filler = read('filler.js'), helper = read('helper.js').replace(/\/\*PAGE\*\/.*;/, () => `${JSON.stringify(page)};`);
       const names = { css: emit('index', 'css', css), filler: emit('filler', 'js', filler), helper: emit('helper', 'js', helper) };
       delete bundle![style.fileName];

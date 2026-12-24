@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 import { PLANE } from '../gallery/plane.ts';
-import { GENERAL } from '../lib/plane.ts';
+import { LEVEL } from '../lib/plane.ts';
 
 const Aircraft = await part('line/Aircraft');
 const at = { drawing: PLANE, length: 128, x: 100, y: 50, pitch: 0, gear: false };
@@ -23,8 +23,8 @@ test('risk 3: of a drawing with a script in it only the outlines come into the p
 
 test('a type nobody knows, and a file with nothing in it, is the plain plane', () => {
   for (const drawing of [null, '', '<svg viewBox="0 0 10 10"></svg>', 'not a drawing']) {
-    assert.deepEqual([...svg({ drawing, gear: true }).place.querySelectorAll('path')].map((p) => p.getAttribute('d')), [...GENERAL], String(drawing));
-    assert.equal(svg({ drawing }).place.querySelectorAll('path').length, GENERAL.length - 1);
+    assert.deepEqual([...svg({ drawing, gear: true }).place.querySelectorAll('path')].map((p) => p.getAttribute('d')), [...LEVEL], String(drawing));
+    assert.equal(svg({ drawing }).place.querySelectorAll('path').length, LEVEL.length - 1);
   }
 });
 

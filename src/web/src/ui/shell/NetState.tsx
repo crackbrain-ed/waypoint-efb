@@ -4,6 +4,8 @@ export interface NetStateProps {
   text: string;
   /** Shorter words for a phone, where the head has no room for the others. */
   short?: string;
+  /** The page has lost wayPoint: this was so last, and nobody knows whether it still is. */
+  old?: boolean;
   /** wayPoint is connecting just now: the small ring turns only then. */
   work?: boolean;
   /** Opens the menu; without it the state is only told. */
@@ -14,9 +16,9 @@ export interface NetStateProps {
 }
 
 /** The online state beside the callsign. Each state has its words and its own mark, so none is told by colour alone. */
-export function NetState({ state, text, short, work = false, onPress, press, open = false }: NetStateProps) {
+export function NetState({ state, text, short, old = false, work = false, onPress, press, open = false }: NetStateProps) {
   const said = {
-    className: 'wl-net-state', 'data-v': 'head.net', 'data-state': state, 'data-work': state === 'connecting' && work ? 'on' : 'off',
+    className: 'wl-net-state', 'data-v': 'head.net', 'data-state': state, 'data-old': old || undefined, 'data-work': state === 'connecting' && work && !old ? 'on' : 'off',
     children: <>
       <span className="wl-net-state__mark" />
       {short ? <><span className="wl-net-state__long">{text}</span><span className="wl-net-state__short">{short}</span></> : text}

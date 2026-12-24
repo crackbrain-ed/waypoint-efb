@@ -4,9 +4,12 @@ import { live } from '../wire/select.ts';
 import { stepAway } from './buttons.ts';
 import { cruisePlace, gateAt, heightsOf, nodesOf, warningStretch, type LineModel, type LineStretch } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
+import { cruiseList } from './more.ts';
 import { netOf } from './net.ts';
+import { headOf } from './head.ts';
+import { pictureOf } from './picture.ts';
 import { pitchAt } from './pitch.ts';
-import { mostUrgent, notAnswering, warningSentence } from './sentence.ts';
+import { mostUrgent, notAnswering, warningSentence, withPause } from './sentence.ts';
 import { airspeed, freshPitch, fuel, groundSpeed, inOrder, landing, level, toGo, wind, type Page } from './values.ts';
 
 function line(s: Snapshot, page: Page): LineModel {
@@ -21,9 +24,12 @@ function line(s: Snapshot, page: Page): LineModel {
   };
 }
 
-export const cruise = (s: Snapshot, page: Page): StageDrawing => ({
-  sentence: page.lost ? notAnswering : mostUrgent(warningSentence(s, page)),
-  values: inOrder(toGo(s, page), level(s, page), airspeed(s, page), groundSpeed(s, page), wind(s, page), fuel(s, page), landing(s, page)),
-  buttons: { filled: null, quiet: stepAway(s, page), link: null },
-  line: line(s, page), net: netOf(s, page, false), activity: null,
-});
+export function cruise(s: Snapshot, page: Page): StageDrawing {
+  const list = cruiseList(s, page), drawn = line(s, page);
+  return {
+    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, mostUrgent(warningSentence(s, page))),
+    values: inOrder(s, page, list, toGo(s, page), level(s, page), airspeed(s, page), groundSpeed(s, page), wind(s, page), fuel(s, page), landing(s, page)),
+    buttons: { filled: null, quiet: stepAway(s, page), link: null },
+    list, line: drawn, picture: pictureOf(drawn, headOf(s), live.toGo(s) ?? null), net: netOf(s, page, false), activity: null,
+  };
+}
