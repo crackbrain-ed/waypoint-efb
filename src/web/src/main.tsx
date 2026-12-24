@@ -2,7 +2,6 @@ import { createRoot } from 'react-dom/client';
 import '../../../design-system/tokens.css';
 import '../../../design-system/components.css';
 import '../../../design-system/icons.js';
-import '../../../design-system/line/icons.js';
 import '../../../design-system/skylines.js';
 import './app.css';
 import './layout.css';
