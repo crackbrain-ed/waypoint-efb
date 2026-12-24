@@ -21,8 +21,8 @@ export const always = {
   },
   'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap', until: 'E7' },
   'line.position': {
-    shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.stages'], shape: ['stage/linePlace.ts'],
-    missing: { says: 'the node of the stage, no glide' }, stale: { says: 'it stands at the last reading' }, pace: 'snap', until: 'V1',
+    shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.topOfDescentMinutes', 'live.stages'], shape: ['stage/linePlace.ts'],
+    missing: { says: 'where it was last placed, else the node the stage began with, dim' }, stale: { says: 'it stands at the last reading' }, pace: 'snap', until: 'V1',
   },
   'line.profile': { shows: 'Height of the line', reads: ['live.planFixes', 'live.profile'], shape: ['planProfile.outline', 'planProfile.heightAt'], missing: { says: 'a flat line, nothing ahead' }, pace: 'snap', until: 'V1' },
   'line.times': {

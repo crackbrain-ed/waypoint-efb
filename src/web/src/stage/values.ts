@@ -1,6 +1,6 @@
 // The values a stage shows, each with its id in the maps (wire/values). What can't be read is not here, or has its short sign and no
 // figure; an old reading is the last figure, marked stale. Nothing is worked out in place of a reading.
-import { machText } from '../openLeg.ts';
+import { level as levelText, machText } from '../openLeg.ts';
 import type { AltimeterSetting, Snapshot, Value } from '../state.ts';
 import { altitudeText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
@@ -11,15 +11,19 @@ export interface StageValue {
   figure: string | null;
   unit?: string;
   tag?: { wire: string; text: string; muted: boolean };
-  /** Which way the wind blows, from true north, for its arrow. */
+  /** A line under it: what the plan has. */
+  under?: { wire: string; text: string };
+  /** Which way the wind blows, for its arrow, against the track flown: 0 is ahead and points up. Left out while the track is not known. */
   toDeg?: number;
   state: 'ok' | 'stale' | 'sign'; sign?: string;
   /** The one large value of the stage. */
   lead?: true;
 }
 
-/** `lost`: the page has no connection to the core. */
-export interface Page { lost: boolean }
+/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). */
+export interface LastPlace { flight: string; at: number }
+/** What the page knows beside the snapshot. `lost`: it has no connection to the core. */
+export interface Page { lost: boolean; last?: LastPlace | null }
 
 /** A reading that may be drawn: a number, now or an old one. Null for one that can't be read. */
 function reading(v: Value | undefined, page: Page): { n: number; state: 'ok' | 'stale' } | null {
@@ -47,14 +51,23 @@ export function altimeterTag(a: AltimeterSetting | undefined, fresh: boolean): {
   return { text: { std: 'STD', qnh: `QNH ${hpa}`, qfe: `QFE ${hpa}`, other: `${hpa} hPa` }[a.kind], muted: false };
 }
 
+/** The plan's level where the aircraft is, else its first cruise level, which is not said to be the one here. */
+function planLevel(s: Snapshot): StageValue['under'] {
+  const here = levelText(live.plannedLevel(s)), first = levelText(live.plan(s)?.initialAltitudeFt);
+  const text = here ? `plan ${here} here` : first && `plan ${first}`;
+  return text ? { wire: 'air.level.plan', text } : undefined;
+}
+
 export function level(s: Snapshot, page: Page): StageValue | null {
   const pressure = reading(live.pressureAltitude(s), page), altitude = reading(live.altitude(s), page);
   const text = altitudeText(pressure?.n ?? null, altitude?.n ?? null);
   if (!text) return null;
+  const under = planLevel(s);
   const state = (text.text.startsWith('FL') ? pressure : altitude)!.state;
   return {
     wire: 'air.level', label: 'Level', figure: text.text, ...(text.unit && { unit: text.unit }), state,
     tag: { wire: 'air.alt', ...altimeterTag(live.altimeter(s), placedNow(s, page) === 'ok') },
+    ...(under && { under }),
   };
 }
 
@@ -72,11 +85,12 @@ export function groundSpeed(s: Snapshot, page: Page): StageValue | null {
   return gs && { wire: 'air.gs', label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', state: gs.state };
 }
 
-/** Its speed and its arrow: one without the other is not shown. */
+/** Its speed, and its arrow against the track, as the line is drawn: a wind from behind points ahead. Both the wind and the track are true. */
 export function wind(s: Snapshot, page: Page): StageValue | null {
   const from = reading(live.windFrom(s), page), kt = reading(live.windSpeed(s), page);
   if (!from || !kt) return null;
-  return { wire: 'air.wind', label: 'Wind', figure: formatNumber(kt.n), unit: 'kt', toDeg: Math.round(from.n + 180) % 360, state: from.state === 'stale' ? 'stale' : kt.state };
+  const track = live.figures(s)?.trackDeg ?? null;
+  return { wire: 'air.wind', label: 'Wind', figure: formatNumber(kt.n), unit: 'kt', ...(track !== null && { toDeg: Math.round((((from.n + 180 - track) % 360) + 360) % 360) % 360 }), state: from.state === 'stale' ? 'stale' : kt.state };
 }
 
 /** The plan's fuel at the last point passed, and it says so. The sim's own figure is not proven to be the aircraft's (plan.ts), so it is not shown. */

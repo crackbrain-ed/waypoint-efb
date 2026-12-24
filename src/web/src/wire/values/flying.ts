@@ -18,11 +18,11 @@ export const flying = {
   'txo.toff': { shows: 'Take-off in so many minutes', reads: ['live.planTakeOff', 'live.now'], shape: ['stage/minutes.ts'], missing: 'hide', pace: 'snap', until: 'E1' },
 
   'air.level': { shows: 'Level', reads: ['live.pressureAltitude', 'live.altitude', 'live.plannedLevel'], shape: ['openLeg.level', 'wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap', until: 'V1' },
-  'air.level.plan': { shows: 'The level the plan has here', reads: ['live.plannedLevel'], shape: ['openLeg.level'], missing: 'hide', pace: 'snap', until: 'V1' },
+  'air.level.plan': { shows: 'Under the level: the level the plan has here, else its cruise level', reads: ['live.plannedLevel', 'live.plan'], shape: ['openLeg.level'], missing: 'hide', pace: 'snap', until: 'V1' },
   'air.alt': { shows: 'The altimeter setting beside the level', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { sign: 'not read' }, stale: { sign: 'not read' }, pace: 'snap', until: 'E4' },
   'air.ias': { shows: 'Indicated speed and Mach', reads: ['live.indicatedSpeed', 'live.mach'], shape: ['openLeg.machText'], missing: 'hide', stale: 'mute', pace: 'snap', until: 'V1' },
   'air.gs': { shows: 'Ground speed', reads: ['live.groundSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap', until: 'V1' },
-  'air.wind': { shows: 'Wind, with its arrow', reads: ['live.windFrom', 'live.windSpeed'], shape: ['wire/format.ts', 'stage/wind.ts'], missing: 'hide', stale: 'mute', pace: 'snap', until: 'V1' },
+  'air.wind': { shows: 'Wind, with its arrow against the track', reads: ['live.windFrom', 'live.windSpeed', 'live.figures'], shape: ['wire/format.ts', 'stage/values.ts'], missing: 'hide', stale: 'mute', pace: 'snap', until: 'V1' },
   'air.vs': { shows: 'Climbing or descending, ft/min', reads: ['live.verticalSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap', until: 'E1' },
   // The sim's figure is not proven to be the aircraft's own (plan.ts), so the plan's stands there and says so.
   'air.fuel': { shows: "The plan's fuel here, marked as the plan's", reads: ['live.plannedFuelHere'], shape: ['stage/values.ts'], missing: FUEL, stale: 'mute', pace: 'snap', until: 'V1' },

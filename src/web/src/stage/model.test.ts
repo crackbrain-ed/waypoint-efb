@@ -6,12 +6,12 @@ import { answers, file, pageFiles } from '../testing/wire.ts';
 import type { AltimeterSetting, Snapshot, Value } from '../state.ts';
 import { presses } from '../wire/presses/index.ts';
 import { values } from '../wire/values/index.ts';
-import { stageModel, type StageDrawing } from './model.ts';
+import { remember, stageModel, type StageDrawing } from './model.ts';
 import { mostUrgent, type StageSentence, type Tone } from './sentence.ts';
-import { altimeterTag, type StageValue } from './values.ts';
+import { altimeterTag, type Page, type StageValue } from './values.ts';
 
 const here = { lost: false }, gone = { lost: true };
-const cruise = (change: (s: Snapshot) => void = () => {}, page = here, name: 'vatsim-cruise' | 'plan-cruise' | 'cruise' = 'vatsim-cruise'): StageDrawing => {
+const cruise = (change: (s: Snapshot) => void = () => {}, page: Page = here, name: 'vatsim-cruise' | 'plan-cruise' | 'cruise' = 'vatsim-cruise'): StageDrawing => {
   const s = load(name);
   change(s);
   const m = stageModel(s, page);
@@ -27,7 +27,7 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   const d = cruise();
   assert.deepEqual(d.values.map(shown), ['To go 107 nm', 'Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel, plan 5,400 kg', 'Landing 10:39 Z']);
   assert.deepEqual(d.values.map((v) => !!v.lead), [true, false, false, false, false, false, false]);
-  assert.equal(by(d, 'air.wind')!.toDeg, 86, 'from the west, so the arrow points east');
+  assert.equal(by(d, 'air.level')!.under?.text, 'plan FL250 here');
   assert.deepEqual(d.sentence, { tone: 'caution', icon: 'turbulence', text: 'Severe turbulence near XAAAC in about 5 min.' });
   assert.deepEqual(d.buttons, { filled: null, quiet: { press: 'away.leave', label: 'Step away', icon: 'coffee', args: { flight: 'example' }, disabled: false }, link: null });
   assert.deepEqual([d.net, d.activity], [{ state: 'online', text: 'On VATSIM', stale: false }, null]);
@@ -60,7 +60,7 @@ test('risk 1: every pinned answer gives at most one filled button, and only ids 
     const { filled, quiet, link } = m.buttons;
     assert.ok([filled, quiet, link].every((b) => b === null || !Array.isArray(b)), name);
     for (const b of [filled, quiet, link]) if (b) assert.ok(b.press in presses, `${name}: ${b.press}`);
-    for (const wire of m.values.flatMap((v) => [v.wire, ...(v.tag ? [v.tag.wire] : [])])) assert.ok(wire in values, `${name}: ${wire}`);
+    for (const wire of m.values.flatMap((v) => [v.wire, ...(v.tag ? [v.tag.wire] : []), ...(v.under ? [v.under.wire] : [])])) assert.ok(wire in values, `${name}: ${wire}`);
     assert.equal(new Set(wires(m)).size, m.values.length, name);
   }
   assert.ok(built >= 6, `${built}`);
@@ -130,8 +130,47 @@ test('the warning: no minutes without a ground speed of now, and storms have the
 
 test('past the top of descent the aircraft stands there, and nothing of the line turns back', () => {
   const d = cruise((s) => { Object.assign(s.flight!.place!, { todNm: null, todMinutes: null, todAbout: null, toGoNm: 60 }); });
-  assert.equal(d.line.aircraft.at, 8.2);
+  assert.deepEqual([d.line.aircraft.at, d.line.aircraft.placed], [8.2, true]);
+  const node = d.line.nodes.find((n) => n.id === 'tod')!;
+  assert.deepEqual([node.state, node.time, node.note], ['done', null, 'passed']);
   for (const all of [d, cruise()]) assert.ok(all.line.heights.every(([x], i, list) => i === 0 || x >= list[i - 1][0]));
+});
+
+test('the wind arrow is drawn against the track: from behind it points up, and without a track there is none', () => {
+  const arrow = (from: number, track: number | null) => {
+    const v = by(cruise((s) => { set(s, 'windFrom', { value: from }); s.flight!.figures.trackDeg = track; }), 'air.wind')!;
+    return [v.figure, v.unit, v.toDeg];
+  };
+  assert.deepEqual([arrow(270, 90), arrow(90, 90), arrow(180, 90), arrow(0, 90), arrow(10, 350)].map((a) => a[2]), [0, 180, 270, 90, 200]);
+  assert.deepEqual(arrow(270, null), ['30', 'kt', undefined]);
+});
+
+test('the plan\'s level stands under the level: the one here, else the first, and none without a plan', () => {
+  const under = (d: StageDrawing) => by(d, 'air.level')!.under?.text;
+  assert.equal(under(cruise((s) => { Object.assign(s.flight!.place!, { plannedLevelFt: 18000 }); })), 'plan FL180 here');
+  assert.equal(under(cruise((s) => { s.flight!.place = null; s.flight!.plan!.initialAltitudeFt = 25000; })), 'plan FL250');
+  assert.equal(under(cruise(undefined, here, 'cruise')), undefined);
+});
+
+test('an aircraft that can\'t be placed is held, dim, and never moves by the plan\'s times', () => {
+  const s = load('vatsim-cruise'), last = remember(s, stageModel(s, here), null)!, at = cruise().line.aircraft.at;
+  assert.deepEqual(last, { flight: 'example', at });
+  const lose: ((s: Snapshot) => void)[] = [
+    (x) => { x.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' }; }, (x) => { x.flight!.place = null; },
+    // On the route, and too slow for a time: the band would go by the plan's.
+    (x) => { Object.assign(x.flight!.place!, { todMinutes: null, todAbout: null, toGoMinutes: null, landingAbout: null }); },
+  ];
+  for (const gone of lose) for (const later of [0, 5, 30]) {
+    const off = (x: Snapshot) => { gone(x); x.now = new Date(Date.parse(x.now) + later * 60000).toISOString(); };
+    const held = (page: Parameters<typeof cruise>[1]) => { const { aircraft: a, stretches } = cruise(off, page).line; return [a.at, a.placed, a.dim, stretches[0].to]; };
+    assert.deepEqual(held({ lost: false, last }), [at, false, true, at], 'where it was');
+    assert.deepEqual(held(here), [4.4, false, true, 4.4], 'never placed');
+    assert.deepEqual(held({ lost: false, last: { flight: 'another', at: 7 } }), [4.4, false, true, 4.4], 'the place of another flight is not its');
+  }
+  const lost = load('vatsim-cruise');
+  lose[0](lost);
+  assert.equal(remember(lost, stageModel(lost, { lost: false, last }), last), last);
+  assert.equal(remember(lost, stageModel(lost, here), { flight: 'another', at: 7 }), null);
 });
 
 test('the most urgent is said', () => {
@@ -144,7 +183,13 @@ test('the most urgent is said', () => {
 });
 
 test('what has no place in the drawing yet goes to the page of today', () => {
+  const run = (name: 'starting-tools' | 'starting-stopped-halfway', change = {}) => (s: Snapshot) => { s.flight!.starting = { ...load(name).flight!.starting!, ...change }; };
   const cases: [string, (s: Snapshot) => void][] = [
+    ['a wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setStandard'; }], ['another wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setQnh'; }],
+    ["an app's notice", (s) => { s.appNotices = [{ key: 'n1', id: 'x', name: 'Example app', kind: 'failed', why: 'refused' }]; }],
+    ['a countdown to a press', (s) => { s.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 }; }],
+    ['the apps closing', (s) => { s.closing = { state: 'countdown', round: 1, secondsLeft: 9, tools: [] } as never; }],
+    ['a run that is not through', run('starting-tools', { live: true })], ['a run that lacks one', run('starting-tools', { live: false, held: false, up: 1, of: 2 })],
     ['an open ask', (s) => { s.flight!.asks![0].state = 'current'; }], ['one that waits', (s) => { s.flight!.asks![0].state = 'waiting'; }],
     ['the time away', (s) => { s.flight!.away = { step: 'askLeave' } as never; }], ['a lost network', (s) => { s.flight!.offSince = s.now; }],
     ['a message', (s) => { s.flight!.messages = [{ n: 1, kind: 'private', from: 'XEXA_CTR', at: s.now }]; }],

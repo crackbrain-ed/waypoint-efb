@@ -1,6 +1,7 @@
 // What the flight's page shows, from the snapshot alone: one sentence, the values in their order, the buttons, the line, the online state
 // and what is at work. Pure: the same snapshot gives the same drawing, and the only time is the snapshot's own.
 import { screenStage, type ScreenStage } from '../flightScreen.ts';
+import { runShort, runShown } from '../startRun.ts';
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import type { Activity } from './activity.ts';
@@ -9,7 +10,7 @@ import { cruise } from './cruise.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageNet } from './net.ts';
 import type { StageSentence } from './sentence.ts';
-import type { Page, StageValue } from './values.ts';
+import type { LastPlace, Page, StageValue } from './values.ts';
 
 export interface StageDrawing {
   sentence: StageSentence | null;
@@ -25,14 +26,29 @@ export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; 
 const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { cruise };
 
 /**
- * Something the drawing has no place for yet: an open ask, the time away, a lost connection to the network, a controller's message, a sim
- * that sends nothing, a recorder that failed. Today's page shows it, with its presses, so nothing is lost meanwhile.
+ * What needs the pilot in cruise and has no place in the drawing yet. Today's page shows it, with its presses, so nothing is lost
+ * meanwhile. The task that draws one takes its line away.
  */
-const elsewhere = (s: Snapshot): boolean => live.status(s) !== 'open' || !!live.interruption(s) || !!live.away(s) || !!live.offSince(s)
-  || !!live.asks(s)?.some((a) => a.state === 'current' || a.state === 'waiting') || !!live.messages(s)?.length
-  || !['running', 'paused'].includes(live.sim(s)) || live.recorder(s) === 'failed';
+const elsewhere = (s: Snapshot): boolean => [
+  live.status(s) !== 'open' || !!live.interruption(s),
+  !!live.asks(s)?.some((a) => a.state === 'current' || a.state === 'waiting'),
+  // Off the network, by choice or not, and a controller's message.
+  !!live.away(s) || !!live.offSince(s) || !!live.messages(s)?.length,
+  !!live.altimeter(s)?.wrong,
+  // The programs: a run that is not through, one that is missing, the notice of one, and the countdowns to a press or to closing them.
+  runShown(live.starting(s)) || runShort(live.starting(s)), !!live.appNotices(s)?.length, !!live.trackerCountdown(s), !!live.closing(s),
+  !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
+].some(Boolean);
 
 export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
   return draw && !elsewhere(s) ? { built: true, stage, ...draw(s, page) } : { built: false, stage };
+}
+
+/** What the page hands back with the next snapshot, so that an aircraft that can't be placed is held where it was: the last place of this flight. */
+export function remember(s: Snapshot, m: StageModel, before: LastPlace | null): LastPlace | null {
+  const flight = live.flightId(s);
+  if (!flight) return null;
+  if (m.built && m.line.aircraft.placed) return { flight, at: m.line.aircraft.at };
+  return before?.flight === flight ? before : null;
 }

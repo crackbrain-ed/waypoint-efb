@@ -10,13 +10,13 @@ import { mostUrgent, notAnswering, warningSentence } from './sentence.ts';
 import { airspeed, freshPitch, fuel, groundSpeed, inOrder, landing, level, toGo, wind, type Page } from './values.ts';
 
 function line(s: Snapshot, page: Page): LineModel {
-  const at = cruisePlace(s, page.lost), nodes = nodesOf(s, page.lost);
+  const { at, placed } = cruisePlace(s, page), nodes = nodesOf(s, page.lost);
   // Who is online on the rest of it is not told yet, so it claims nothing. Without a plan nothing is ahead.
   const ahead: LineStretch[] = live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : [];
   return {
     nodes, start: nodes[0]?.at ?? gateAt.off, heights: heightsOf(s), marks: [],
     stretches: [{ from: gateAt.off, to: at, kind: 'flown', label: null }, ...ahead, ...(page.lost ? [] : warningStretch(s, at))],
-    aircraft: { at, pitch: pitchAt(at, freshPitch(s, page)), type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: false, dim: false },
+    aircraft: { at, placed, pitch: pitchAt(at, freshPitch(s, page)), type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: false, dim: !placed },
     camera: { from: 4, to: 11.9, rise: 0.75 },
   };
 }

@@ -4,6 +4,7 @@ import { flightBand, type GateId } from '../flightBand.ts';
 import { outline } from '../planProfile.ts';
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
+import type { Page } from './values.ts';
 
 type Points = readonly (readonly [number, number])[];
 /** Straight between the points of a list that rises; null outside of it. */
@@ -22,7 +23,7 @@ const TAXI_OUT = 0.5, TAXI_IN = 12.05;
 
 export interface LineNode {
   id: GateId | 'taxiOut' | 'taxiIn'; at: number; icon: string; label: string;
-  /** Under the label where it is no time. */
+  /** Under the label where there is no time: where a taxi leads, or that the gate was passed or not seen. */
   note: string | null;
   /** When, and whether that was seen, is an estimate or is the plan's. */
   time: { at: string; kind: 'seen' | 'estimate' | 'plan' } | null;
@@ -43,7 +44,8 @@ export interface LineModel {
   heights: [number, number][];
   stretches: LineStretch[];
   marks: LineMark[];
-  aircraft: { at: number; pitch: number; type: string | null; gear: boolean; dim: boolean };
+  /** `placed`: a reading of where it is put it there. Otherwise it is held, and dim: it is not said to be there now. */
+  aircraft: { at: number; placed: boolean; pitch: number; type: string | null; gear: boolean; dim: boolean };
   /** The part of the line in the picture, and how much of the height the line takes. */
   camera: { from: number; to: number; rise: number };
 }
@@ -57,10 +59,14 @@ const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {
 /** The gates and the two taxis. Without a plan nothing is ahead: only what is behind stands there. */
 export function nodesOf(s: Snapshot, lost: boolean): LineNode[] {
   const { gates } = flightBand(s, lost), planned = !!live.plan(s);
-  const nodes = gates.map((g): LineNode => ({
-    id: g.id, at: gateAt[g.id], ...drawn[g.id], note: null, time: g.at && g.kind ? { at: g.at, kind: g.kind } : null,
-    state: g.state === 'done' || g.state === 'missed' ? 'done' : 'ahead',
-  }));
+  const nodes = gates.map((g): LineNode => {
+    // Past the top of descent in cruise the gate is still the next one of the band, and behind the aircraft.
+    const behind = g.state === 'done' || g.state === 'missed' || g.note === 'passed';
+    return {
+      id: g.id, at: gateAt[g.id], ...drawn[g.id], note: behind && !g.at ? g.note : null, time: g.at && g.kind ? { at: g.at, kind: g.kind } : null,
+      state: behind ? 'done' : 'ahead',
+    };
+  });
   const of = (id: GateId) => nodes.find((n) => n.id === id)!, runway = live.planRunwayFrom(s);
   nodes.push(
     { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: runway ? `to runway ${runway}` : null, time: null, state: of('to').state },
@@ -69,13 +75,17 @@ export function nodesOf(s: Snapshot, lost: boolean): LineNode[] {
   return nodes.filter((n) => planned || n.state === 'done').sort((a, b) => a.at - b.at);
 }
 
-/** Where the aircraft is in cruise: by the time flown since the top of climb and the time left to the top of descent. */
-export function cruisePlace(s: Snapshot, lost: boolean): number {
+/**
+ * Where the aircraft is in cruise: by the time flown since the top of climb and the time left to the top of descent, from where it is on
+ * the route. Never by the plan's times: without its place it is held where it was last placed, or at the gate the stage began with.
+ */
+export function cruisePlace(s: Snapshot, page: Page): { at: number; placed: boolean } {
   // The top of descent is behind, and the descent has not begun.
-  if (live.toGo(s) != null && live.toTopOfDescent(s) == null && live.plan(s)?.times.topOfDescent) return gateAt.tod;
-  // Not known how far: it stands at the gate the stage began with.
-  const share = flightBand(s, lost).share;
-  return gateAt.toc + (share ?? 0) * (gateAt.tod - gateAt.toc);
+  if (live.toGo(s) != null && live.toTopOfDescent(s) == null && live.plan(s)?.times.topOfDescent) return { at: gateAt.tod, placed: true };
+  const share = live.topOfDescentMinutes(s) == null ? null : flightBand(s, page.lost).share;
+  if (share !== null) return { at: gateAt.toc + share * (gateAt.tod - gateAt.toc), placed: true };
+  const last = page.last?.flight === live.flightId(s) ? page.last : null;
+  return { at: last ? Math.min(gateAt.tod, Math.max(gateAt.toc, last.at)) : gateAt.toc, placed: false };
 }
 
 /** The place on the line so many miles ahead of the aircraft; null where the route is not known. */
