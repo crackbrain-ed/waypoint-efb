@@ -337,7 +337,7 @@ function unfit(value: unknown, places: 'no places' | 'places too' = 'no places',
   // An aircraft type and the maker of an add-on aircraft are the core's own words.
   const word = value.replace(/\bA\d{2}[0-9A-Z]\b|\bFenix\b/g, '').match(banned)?.[0];
   return [
-    ...(places === 'no places' && /(^|[^A-Za-z])[A-Za-z]:[\\/]|\/Users\/|\\\\/.test(value) ? [`${at}: the place of a file`] : []),
+    ...(places === 'no places' && /(^|[^A-Za-z])[A-Za-z]:[\\/]|\/(Users|home)\/|\\\\/.test(value) ? [`${at}: the place of a file`] : []),
     ...(/\?\S*(token|key|code|sid)\w*=/i.test(value) ? [`${at}: an address that carries a secret`] : []),
     ...(word ? [`${at}: ${word}`] : []),
   ];
@@ -352,7 +352,7 @@ test('risk 9: no pinned answer holds the place of a file, a secret, or a word of
 test('risk 9: a planted one of each kind is found', () => {
   const found = (planted: unknown) => unfit({ flight: { note: 'Example Air', planted } }).length;
   for (const planted of [
-    'C:\\Example\\flight.json', 'in /Users/example/x', 'D:/Example/flight.json', 'at x:/Example', '\\\\example\\share', 'https://example.test/a?token=abc', 'https://example.test/a?x=1&sid=4',
+    'C:\\Example\\flight.json', 'in /home/example/x', 'D:/Example/flight.json', 'at x:/Example', '\\\\example\\share', 'https://example.test/a?token=abc', 'https://example.test/a?x=1&sid=4',
     'https://example.test/a?key=4', 'https://example.test/a?code=4', { token: 'abc' }, { apiKey: 'abc' }, { password: 'abc' }, { pin: '2468' }, { key: 'abcd1' }, { key: 'abcdefgh', id: 'example' }, { key: 'a1b2c3d4', name: 'Example' }, { key: 'abcdefgh', label: 'Example' }, { key: 'abc' }, { code: '123456' }, 'Danube 42',
   ]) assert.equal(found(planted), 1, JSON.stringify(planted));
   for (const fine of ['https://example.test/a?page=2', { token: null }, { pinSet: true }, { key: 'signIn', label: 'Example' }, 'http://example.test/a', { code: 'XEXA' }, 'XEXA to XEXB']) assert.equal(found(fine), 0, JSON.stringify(fine));
