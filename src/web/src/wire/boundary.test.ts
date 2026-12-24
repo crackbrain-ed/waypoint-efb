@@ -76,5 +76,6 @@ test('nothing of the new layers is in the page of today', () => {
   };
   go('main.tsx');
   assert.ok(reached.has('App.tsx') && reached.size > 60, `${reached.size} files`);
-  assert.deepEqual([...reached].filter((p) => /^(ui|wire|stage|pages)\//.test(p)), [], 'until the switch between the pages is there (V1)');
+  // ui/lib holds the pure helpers that both pages use: there is no second copy of one.
+  assert.deepEqual([...reached].filter((p) => /^(ui|wire|stage|pages)\//.test(p) && !/^ui\/lib\/\w+\.ts$/.test(p)), [], 'until the switch between the pages is there (V1)');
 });
