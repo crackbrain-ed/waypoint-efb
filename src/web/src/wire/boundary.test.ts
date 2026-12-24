@@ -82,7 +82,7 @@ test('of the pages of today only the one that chooses between the two looks know
   go('main.tsx');
   assert.ok(reached.has('App.tsx') && reached.size > 60, `${reached.size} files`);
   // Pure helpers that both pages use, each by its name: there is no second copy.
-  const shared = ['approach', 'distanceProfile', 'insightsCharts', 'labels', 'plane', 'profile', 'qr'].map((name) => `ui/lib/${name}.ts`);
+  const shared = ['approach', 'chart', 'distanceProfile', 'labels', 'plane', 'profile', 'qr'].map((name) => `ui/lib/${name}.ts`);
   assert.deepEqual(into.filter((way) => !shared.includes(way.split(' to ')[1])).sort(), [
     'App.tsx to pages/LineApp.tsx', 'App.tsx to stage/values.ts', 'App.tsx to wire/actions.ts', 'main.tsx to ui/base/theme.ts', 'main.tsx to wire/keep.ts', 'useLiveState.ts to wire/actions.ts',
   ]);

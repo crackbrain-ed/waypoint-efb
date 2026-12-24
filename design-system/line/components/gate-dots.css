@@ -3,9 +3,5 @@
    States: stable, not yet, not recorded.
    Where: Logbook. */
 @layer wl-components {
-  .wl-gate-dots__row { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-space-7); }
-  .wl-gate-dots__name { width: var(--wl-size-gate); color: var(--wl-color-muted); }
-  .wl-gate-dots__dot { width: var(--wl-size-dot); height: var(--wl-size-dot); border: var(--wl-size-stroke) solid var(--wl-color-accent); border-radius: var(--wl-radius-round); }
-  .wl-gate-dots__dot[data-value="yes"] { background: var(--wl-color-accent); }
-  .wl-gate-dots__dot[data-value="none"] { border-color: transparent; background: var(--wl-color-edge); transform: scale(.6); }
+  .wl-gate-dots__name { fill: var(--wl-color-muted); font: var(--wl-type-small); }
 }

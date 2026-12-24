@@ -31,10 +31,10 @@ test('risk 2: the arrow keys move the chosen point, Home and End go all the way,
 
 test('risk 3: a landing that was not recorded is no point: the line has a gap, and it is still told', () => {
   const { place, find, chosen } = drawn(landings, 'f12');
-  assert.equal(place.querySelectorAll('.wl-trend-line__path').length, 2);
-  assert.equal(place.querySelectorAll('circle:not(.wl-trend-line__point--chosen)').length, 19);
+  assert.equal(place.querySelectorAll('.wl-chart__line').length, 2);
+  assert.equal(place.querySelectorAll('circle:not([data-chosen])').length, 19);
   key(find('[role="slider"]'), 'ArrowLeft');
-  assert.deepEqual([chosen(), find('[role="status"]').textContent, place.querySelector('.wl-trend-line__point--chosen')], ['f11', '6 Dec: the landing was not recorded.', null]);
+  assert.deepEqual([chosen(), find('[role="status"]').textContent, place.querySelector('[data-chosen]')], ['f11', '6 Dec: the landing was not recorded.', null]);
   assert.equal(place.querySelectorAll('tbody tr')[11].textContent, '6 DecNot recorded');
 });
 
@@ -47,11 +47,11 @@ test('the finger and the mouse choose the nearest point, also at the edges', () 
 
 test('outside of the band a point is hollow, also the chosen one', () => {
   const { place } = drawn(landings, 'f14');
-  assert.deepEqual([...place.querySelectorAll('[data-in="false"]')].length, 3);
+  assert.deepEqual([...place.querySelectorAll('[data-sign="out"]')].length, 3);
 });
 
 test('fewer than two recorded points are no line', () => {
   assert.equal(drawn(landings.slice(11, 13), 'f12').place.innerHTML, '');
   assert.equal(drawn([], '').place.innerHTML, '');
-  assert.equal(drawn(landings.slice(12, 14), 'f12').place.querySelectorAll('.wl-trend-line__path').length, 1);
+  assert.equal(drawn(landings.slice(12, 14), 'f12').place.querySelectorAll('.wl-chart__line').length, 1);
 });
