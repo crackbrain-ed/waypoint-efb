@@ -1,0 +1,40 @@
+// The new pages under jsdom, whole: the page's own session and presses, with a core of the test's. The line has room to be drawn.
+import type { LockState } from '../answer.ts';
+import type { Snapshot } from '../state.ts';
+import { act, render, source, window, type Options, type Page } from './dom.ts';
+
+export const { createSession } = await source('/src/session.ts') as typeof import('../session.ts');
+export const { createActions } = await source('/src/wire/actions.ts') as typeof import('../wire/actions.ts');
+
+for (const [name, size] of [['clientWidth', 1304], ['clientHeight', 424]] as const) Object.defineProperty(window.HTMLElement.prototype, name, { get: () => size, configurable: true });
+
+export const tick = () => act(async () => { await new Promise((ok) => setTimeout(ok, 0)); });
+
+/** The page's code comes when it is first shown. */
+export async function shown(page: Page) {
+  for (let i = 0; i < 200 && !page.all('.wl-app-shell, .wl-page-around__today > *, .wp-app').length; i++) await tick();
+  await tick();
+}
+
+export interface Sent { url: string; body: unknown; answer: (body: unknown, status?: number) => Promise<void> }
+
+/** The page with the new look, on the PC unless `lock` says otherwise. What it sends waits in `sent` for an answer. */
+export async function openLine(first: Snapshot, { lock: more = {}, still = true, ...options }: Omit<Options, 'line' | 'actions' | 'lock'> & { lock?: Partial<LockState>; still?: boolean } = {}) {
+  const sent: Sent[] = [];
+  const lock: LockState = { locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, here: 'pc', ...more };
+  Object.assign(globalThis, { fetch: (url: string, init?: RequestInit) => {
+    if (url === '/api/lock') return Promise.resolve(Response.json(lock));
+    if (init?.method !== 'POST') return new Promise<Response>(() => {});
+    return new Promise<Response>((ok) => {
+      sent.push({ url, body: typeof init.body === 'string' ? JSON.parse(init.body) : null, answer: async (body, status = 200) => { ok(Response.json(body, { status })); await tick(); } });
+    });
+  } });
+  const socket = { onmessage: null as ((e: { data: string }) => void) | null, onclose: null as (() => void) | null, close() {} };
+  const session = createSession({ socket: () => socket, setTimeout: () => 0, clearTimeout: () => {} }, () => 'example.test');
+  session.start();
+  await tick();
+  socket.onmessage?.({ data: JSON.stringify(first) });
+  const actions = createActions(session), page = render(first, { ...options, lock, line: { still }, actions });
+  await shown(page);
+  return { page, sent, session, actions, end: () => { page.unmount(); actions.stop(); session.stop(); } };
+}

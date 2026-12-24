@@ -1,8 +1,6 @@
 // The Logbook and its figures: the flights, the last flight, the approaches, the pilot, the aircraft, the airports, the evenings.
 import type { ValueRow } from '../rows.ts';
 
-const G = [{ source: 'LogRow.g', task: 'C9' }, { source: 'LogRow.word', task: 'C9' }] as const;
-const G_LIMIT = [{ source: 'TypeCard.limit', task: 'C9' }] as const;
 const UNTOLD = { says: "today's words" } as const;
 
 export const logbook = {
@@ -17,10 +15,9 @@ export const logbook = {
   'ins.first': { shows: 'The first page, with no flights', reads: ['insights.flights', 'history.state', 'history.hasId'], shape: ['InsightsPages.FirstHome'], missing: 'never', pace: 'open', until: 'H1' },
   'ins.imported': { shows: 'Imported history and no recorded flight, on every tab', reads: ['insights.flights', 'insights.imported'], shape: ['InsightsPages.InsightsPages', 'InsightsYou.InsightsYou'], missing: 'never', pace: 'open', until: 'H1' },
   'ins.g': {
-    shows: 'G at touchdown with its word, wherever a landing is named', reads: ['insights.logbook'], shape: ['stage/insights/touch.ts'], missing: { says: 'the landing rate leads, with its band and no word' }, pace: 'open',
-    newInCore: [...G, { source: 'TrendPoint.g', task: 'C9' }, { source: 'TrendPoint.word', task: 'C9' }], until: 'H1',
+    shows: 'G at touchdown with its word, wherever a landing is named', reads: ['insights.landingG', 'insights.landingWords', 'insights.trend', 'insights.logbook'], shape: ['stage/insights/touch.ts'], missing: { says: 'the landing rate leads, with its band and no word' }, pace: 'open', until: 'H1',
   },
-  'ins.g.how': { shows: 'How the G is judged', reads: [], shape: ['stage/insights/touch.ts'], missing: { says: 'the general limit, said as such' }, pace: 'open', newInCore: G_LIMIT, until: 'H1' },
+  'ins.g.how': { shows: 'How the G is judged', reads: ['insights.typeLimits'], shape: ['stage/insights/touch.ts'], missing: { says: 'the general limit, said as such' }, pace: 'open', until: 'H1' },
   'ins.last.head': { shows: 'The last flight, its date and route, and its landing rate', reads: ['insights.logbook', 'insights.latest', 'insights.band'], shape: ['insightsHome.kicker', 'insightsHome.answers'], missing: { sign: 'Not recorded' }, pace: 'open', until: 'H1' },
   'ins.last.say': { shows: "The last flight's sentence", reads: ['insights.band'], shape: ['stage/insights/last.ts'], missing: { says: "only the band's word" }, pace: 'open', newInCore: [{ source: 'Insights.home.run', task: 'C8' }], until: 'H1' },
   'ins.last.answers': { shows: 'Stable, in the air, flight score', reads: ['insights.latest'], shape: ['insightsHome.answers'], missing: { sign: 'Not recorded' }, pace: 'open', until: 'H1' },
@@ -55,7 +52,7 @@ export const logbook = {
 
   'ac.rates': { shows: 'The landings of each type', reads: ['insights.types'], shape: ['InsightsAircraft.InsightsAircraft'], missing: { says: 'no landing rate recorded' }, pace: 'open', until: 'H7' },
   'ac.types': { shows: 'The types', reads: ['insights.types'], shape: ['InsightsAircraft.InsightsAircraft'], missing: { sign: 'not recorded' }, pace: 'open', until: 'H7' },
-  'ac.type': { shows: 'One type: its figures, airframes and landings', reads: ['insights.types'], shape: ['InsightsAircraft.InsightsType'], missing: { says: 'the reason, for the fuel' }, pace: 'open', newInCore: G_LIMIT, until: 'H7' },
+  'ac.type': { shows: 'One type: its figures, airframes and landings', reads: ['insights.types', 'insights.typeLimits'], shape: ['InsightsAircraft.InsightsType'], missing: { says: 'the reason, for the fuel' }, pace: 'open', until: 'H7' },
   'ap.map': { shows: 'The globe', reads: ['insights.places', 'insights.routes', 'insights.home'], shape: ['worldMap.project'], missing: { says: 'listed, not drawn' }, pace: 'open', until: 'H8' },
   'ap.list': { shows: 'The airports', reads: ['insights.airports'], shape: ['InsightsAirports.InsightsAirports'], missing: { sign: 'No recorded visit' }, pace: 'open', until: 'H8' },
   'ap.routes': { shows: 'The routes', reads: ['insights.routes'], shape: ['InsightsAirports.InsightsAirports'], missing: UNTOLD, pace: 'open', until: 'H8' },

@@ -8,6 +8,8 @@ export const GENERAL = [
   'M1.5 1.6-6.2 7.2H-3.4L6.4 1.6Z',
   'M-2.2 4.1H1.9A1.25 1.25 0 0 1 1.9 6.6H-2.2Z',
 ];
+/** The same plane as it stands on the line in the air: its back is level, where the one above rises by 4 degrees to the nose. */
+export const LEVEL = ['M-15.5 -2.2H7C11.4 -2.2 14.6 -1.2 16 0.5 14.8 2.2 11.5 2.9 7.5 2.9H-8C-12 2.9-14.8 1-15.5-2.2Z', ...GENERAL.slice(1)];
 /** How long it is, and how far its wheels are under its origin. */
 export const GENERAL_LENGTH = 34, GENERAL_WHEELS = 6.6;
 

@@ -12,6 +12,9 @@
 @font-face { font-family: "Geist Mono"; font-weight: 400; src: url("../../../design-system/fonts/GeistMono-Regular.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Regular.ttf") format("truetype"); }
 @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../design-system/fonts/GeistMono-Medium.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Medium.ttf") format("truetype"); }
 @font-face { font-family: "Geist Mono"; font-weight: 600; src: url("../../../design-system/fonts/GeistMono-SemiBold.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-SemiBold.ttf") format("truetype"); }
+/* The typeface of the new pages. That browser reads TrueType. */
+@font-face { font-family: "B612"; font-weight: 400; font-display: block; src: url("../../../design-system/line/fonts/B612-Regular.ttf") format("truetype"); }
+@font-face { font-family: "B612"; font-weight: 700; font-display: block; src: url("../../../design-system/line/fonts/B612-Bold.ttf") format("truetype"); }
 
 /* Only lists scroll: without this the whole page slides away under the finger. */
 html, body { height: 100%; overflow: hidden; }

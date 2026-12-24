@@ -198,7 +198,12 @@
           "of": 0
         },
         "log": [],
-        "imported": 1
+        "imported": 1,
+        "g": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        }
       },
       {
         "code": "XEXB",
@@ -226,7 +231,12 @@
           "of": 0
         },
         "log": [],
-        "imported": 2
+        "imported": 2,
+        "g": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        }
       },
       {
         "code": "XHAA",
@@ -254,7 +264,12 @@
           "of": 0
         },
         "log": [],
-        "imported": 1
+        "imported": 1,
+        "g": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        }
       },
       {
         "code": "XQAA",
@@ -282,7 +297,12 @@
           "of": 0
         },
         "log": [],
-        "imported": 1
+        "imported": 1,
+        "g": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        }
       },
       {
         "code": "XQAB",
@@ -310,7 +330,12 @@
           "of": 0
         },
         "log": [],
-        "imported": 1
+        "imported": 1,
+        "g": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        }
       }
     ],
     "routes": [],

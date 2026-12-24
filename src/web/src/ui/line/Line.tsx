@@ -69,7 +69,7 @@ export function Line(props: LineProps) {
   return (
     <div className="wl-line__room" ref={place} data-wl-motion={still ? 'still' : undefined}>
       {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}
-      <div className="wl-said">
+      <div className="wl-said wl-line__said">
         <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
         <ul>{model.nodes.filter((n) => !n.press).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
       </div>

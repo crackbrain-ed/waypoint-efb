@@ -62,6 +62,8 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
 
     /// <summary>Samples of the current flight still in memory.</summary>
     public IReadOnlyList<TrackRow> Unsaved => Current?.Samples ?? [];
+    /// <summary>Its events still in memory.</summary>
+    public IReadOnlyList<EventRow> UnsavedEvents => Current?.Events ?? [];
 
     /// <returns>The row buffered, or null when the sample was dropped.</returns>
     public TrackRow? AddSample(DateTimeOffset at, bool paused, int segment, Sim.SimSample sample)

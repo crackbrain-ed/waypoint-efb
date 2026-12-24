@@ -19,13 +19,13 @@ The texts below were copied from the packages themselves or from their official 
 | qrcode-generator | 2.0.4 | the page, `wwwroot\assets` | MIT | 7 |
 | Lucide, with icons from Feather | adapted | the line icons of the page, `wwwroot\assets` and `wwwroot\tablet\assets` | ISC; MIT for the icons from Feather | 7 |
 | Geist, Geist Mono | 1.10.0 | the page in the MSFS tablet, `wwwroot\tablet\assets` | SIL Open Font License 1.1 | 7 |
-| B612 | 1.008 | in the repository, `design-system/line/fonts`; the page and its version for the MSFS tablet do not load them yet | SIL Open Font License 1.1 | 7 |
+| B612 | 1.008 | the page and its version for the MSFS tablet, `wwwroot\assets` and `wwwroot\tablet\assets` | SIL Open Font License 1.1 | 7 |
 | @efb/efb-api | 1.0.3 | wayPoint's app for the MSFS tablet, `tablet-package` | MIT, as its package says; it brings no licence text | 7 |
 | OurAirports data | trimmed copy | inside `WayPoint.Core.dll` | public domain | 8 |
 | VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Plugins.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
 | SimAware TRACON Project | v1.2.16, adapted | inside `WayPoint.Plugins.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
 
-The page uses fonts installed on the PC; only its version for the MSFS tablet brings its own, Geist and Geist Mono. vPilot's own library is not shipped: wayPoint's plugin (`vpilot-plugin\WayPoint.VPilotPlugin.dll`) only refers to the copy that comes with vPilot.
+The page brings B612 for its new design and uses fonts installed on the PC for the rest; its version for the MSFS tablet brings Geist and Geist Mono for that. vPilot's own library is not shipped: wayPoint's plugin (`vpilot-plugin\WayPoint.VPilotPlugin.dll`) only refers to the copy that comes with vPilot.
 
 
 ## 1. .NET 10.0.16

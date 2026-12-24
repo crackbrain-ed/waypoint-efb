@@ -27,6 +27,8 @@ export interface Stage {
 }
 
 export type AppShellProps = {
+  /** The page's name, for who can't see it: its heading, which takes the focus when the page opens. */
+  title?: string;
   /** Where the page is open: on wayPoint's own PC, or on another device or the sim's tablet. */
   place: 'pc' | 'device';
   nav: ReactNode;
@@ -37,11 +39,13 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
-function Bands({ stage: { values, sentence, atc, next, actions, boxes, set, line, before, foot, between, pictures } }: { stage: Stage }) {
+function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, set, line, before, foot, between, pictures } }: { title: ReactNode; stage: Stage }) {
+  const footed = Boolean(foot || between || pictures);
   return (
-    <main className="wl-app-shell__stage" data-before={before || undefined}>
+    <main className="wl-app-shell__stage" data-before={before || undefined} data-foot={footed ? undefined : 'none'}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
+        {title}
         <div className="wl-app-shell__now">
           {sentence && <div className="wl-app-shell__said">{sentence}</div>}
           {values && <div className="wl-app-shell__values">{values}</div>}
@@ -50,23 +54,24 @@ function Bands({ stage: { values, sentence, atc, next, actions, boxes, set, line
         {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`}>{atc && <div className="wl-app-shell__call">{atc}{next}</div>}{actions}</div>}
       </div>
       <div className="wl-app-shell__line">{line}</div>
-      <div className="wl-app-shell__foot">
+      {footed && <div className="wl-app-shell__foot">
         {between && <div className="wl-app-shell__between">{between}</div>}
         <div className="wl-app-shell__airports">{foot}</div>
-      </div>
+      </div>}
     </main>
   );
 }
 
 /** The frame of every page. It fills the window; only the page inside it scrolls. */
-export function AppShell({ place, nav, header, banner, sky, stage, children }: AppShellProps) {
+export function AppShell({ title, place, nav, header, banner, sky, stage, children }: AppShellProps) {
+  const heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
   return (
     <div className="wl-app-shell" data-place={place}>
       {sky ?? <div className="wl-sky-ground" data-sky="none" aria-hidden="true" />}
       <div className="wl-app-shell__nav">{nav}</div>
       <div className="wl-app-shell__main">
         <div className="wl-app-shell__head">{banner}{header}</div>
-        {stage ? <Bands stage={stage} /> : <main className="wl-app-shell__page">{children}</main>}
+        {stage ? <Bands title={heading} stage={stage} /> : <main className="wl-app-shell__page">{heading}{children}</main>}
       </div>
     </div>
   );

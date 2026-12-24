@@ -57,6 +57,10 @@ test('the guard fails on an offence in a real file, on one it no longer catches,
   change(join(blind, 'tools/rules.mjs'), 'say("TR1 subgrid")', '0');
   assert.match(refused(blind, 'check-line.mjs'), /the guard misses: .*subgrid/);
 
+  const forgotten = copy();
+  writeFileSync(join(forgotten, 'pages/planted.css'), '@layer wl-pages {}\n');
+  assert.match(refused(forgotten, 'check-line.mjs'), /line\.css: pages\/planted\.css is not imported/);
+
   const large = copy(), limit = JSON.parse(read('theme-rules.json')).maxStyleKB;
   assert.equal(limit, 160);
   appendFileSync(join(large, 'components/button.css'), `/* ${'x'.repeat(limit * 1024)} */\n`);
