@@ -41,8 +41,16 @@ public sealed partial class FlightSession
             var words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
                 (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
                 times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft);
+            // Under the type the logbook has it, and from the metric: a landing has the same word on both.
+            var completed = store.LoadCompleted(flight.Source);
+            var listed = completed.FirstOrDefault(f => f.Id == id);
+            var g = metrics.FirstOrDefault(m => m.Key == "landing.g");
             return (CommandResult.Ok, debrief with
             {
+                Figures = figures with
+                {
+                    Touchdown = figures.Touchdown?.Judged(g?.Value, listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type), g?.Reason),
+                },
                 Plan = times,
                 Words = words,
                 Summary = FlightWords.Summary(words, times is not null, store.LoadBriefing(id), rows, id => _programs.Find(id)?.Name),

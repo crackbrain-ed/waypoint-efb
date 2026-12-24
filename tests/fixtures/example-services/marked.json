@@ -1439,7 +1439,20 @@
         "distanceNm": 198.3332013348706,
         "trackDeg": null,
         "approachLowestFt": 0,
-        "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+        "touchdown": {
+          "at": "2026-01-10T10:44:20+00:00",
+          "rateFpm": 150,
+          "pitchDeg": -3.2,
+          "bankDeg": 1.1,
+          "fuelKg": 3321.276595744681,
+          "windFromDeg": 250,
+          "windSpeedKt": 10,
+          "peakG": null,
+          "g": null,
+          "word": null,
+          "gReason": "notRecorded",
+          "limit": null
+        },
         "fuelUsedKg": 3112.6000000000004
       },
       "active": true,
@@ -1873,7 +1886,20 @@
       "distanceNm": 198.3332013348706,
       "trackDeg": null,
       "approachLowestFt": 0,
-      "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+      "touchdown": {
+        "at": "2026-01-10T10:44:20+00:00",
+        "rateFpm": 150,
+        "pitchDeg": -3.2,
+        "bankDeg": 1.1,
+        "fuelKg": 3321.276595744681,
+        "windFromDeg": 250,
+        "windSpeedKt": 10,
+        "peakG": null,
+        "g": null,
+        "word": null,
+        "gReason": "notRecorded",
+        "limit": null
+      },
       "fuelUsedKg": 3112.6000000000004
     },
     "topOfClimbAt": "2026-01-10T10:19:56+00:00",
@@ -2352,7 +2378,14 @@
     "through": "2026-01-10",
     "band": {"from":100,"to":300},
     "home": {
-      "week": {"flights":1,"ratesJudged":1,"inBand":1,"approachesJudged":1,"stable":0,"latest":{"date":"2026-01-10","from":"XEXA","to":"XEXB","rate":150,"stable1000":false}},
+      "week": {
+        "flights": 1,
+        "ratesJudged": 1,
+        "inBand": 1,
+        "approachesJudged": 1,
+        "stable": 0,
+        "latest": {"date":"2026-01-10","from":"XEXA","to":"XEXB","rate":150,"stable1000":false,"g":null,"word":null}
+      },
       "scores": [{"id":"{flight}","date":"2026-01-10","landing":null,"flight":null,"median":null}],
       "form": {
         "approach": {"last10":{"value":0,"counted":1,"of":1},"first10":null,"told":1},
@@ -2376,7 +2409,20 @@
           "distanceNm": 198.3332013348706,
           "trackDeg": null,
           "approachLowestFt": 0,
-          "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+          "touchdown": {
+            "at": "2026-01-10T10:44:20+00:00",
+            "rateFpm": 150,
+            "pitchDeg": -3.2,
+            "bankDeg": 1.1,
+            "fuelKg": 3321.276595744681,
+            "windFromDeg": 250,
+            "windSpeedKt": 10,
+            "peakG": null,
+            "g": null,
+            "word": null,
+            "gReason": "notRecorded",
+            "limit": null
+          },
           "fuelUsedKg": 3112.6000000000004
         },
         "topOfClimbAt": "2026-01-10T10:19:56+00:00",
@@ -2818,7 +2864,7 @@
       "rate": {"last10":{"value":150,"counted":1,"of":1},"first10":null,"rangeFrom":null,"rangeTo":null},
       "stable": {"stable":0,"judged":1,"cantTell":0},
       "airports": 2,
-      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false}],"of":1},
+      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
       "squares": [{"date":"2026-01-10","high":false,"low":false,"latest":true}],
       "calendar": {
         "from": "2025-01-11",
@@ -2863,7 +2909,10 @@
             "lastFlown": "2026-01-10"
           }
         ],
-        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false}],"of":1}
+        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
+        "g": {"value":null,"counted":0,"of":1},
+        "landings": [],
+        "limit": {"g":1.75,"source":"The Aeronautical Journal: a typical limit for a large airliner","quality":"general","general":true}
       }
     ],
     "airports": {
@@ -2878,7 +2927,8 @@
           "taxiIn": {"value":null,"counted":0,"of":0},
           "taxiOut": {"value":4.7,"counted":1,"of":1},
           "log": [],
-          "imported": 1
+          "imported": 1,
+          "g": {"value":null,"counted":0,"of":0}
         },
         {
           "code": "XEXB",
@@ -2890,7 +2940,8 @@
           "taxiIn": {"value":2.8333333333333335,"counted":1,"of":1},
           "taxiOut": {"value":null,"counted":0,"of":0},
           "log": [{"date":"2026-01-10","in":2.8333333333333335,"out":null}],
-          "imported": 0
+          "imported": 0,
+          "g": {"value":null,"counted":0,"of":1}
         }
       ],
       "routes": [
@@ -2947,7 +2998,10 @@
         "landing": {"state":"partsOnly","number":null},
         "flight": {"state":"none","number":null},
         "stable1000": false,
-        "stable500": false
+        "stable500": false,
+        "g": null,
+        "word": null,
+        "gReason": "notRecorded"
       }
     ],
     "coaching": {

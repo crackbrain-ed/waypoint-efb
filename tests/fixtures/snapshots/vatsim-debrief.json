@@ -80,7 +80,11 @@
         "fuelKg": 3321.276595744681,
         "windFromDeg": 250,
         "windSpeedKt": 10,
-        "peakG": null
+        "peakG": null,
+        "g": null,
+        "word": null,
+        "gReason": "notRecorded",
+        "limit": null
       },
       "fuelUsedKg": 3112.6000000000004
     },
