@@ -38,6 +38,7 @@
     { "value": "50%", "in": ["base", "app-shell", "dialog", "toast", "form-tape", "switch"], "why": "the middle, or clipped away for screen readers" },
     { "value": "-50%", "in": ["app-shell", "dialog", "toast", "form-tape"], "why": "back by half of itself, to stand in the middle" },
     { "value": "70%", "in": ["city-backdrop"], "why": "where the city begins to fade beside the words" },
+    { "value": "31.25%", "in": ["picture-choice"], "why": "half of 62.5%, the height of a picture of 16 by 10 as a share of its width" },
     { "value": "0%", "in": ["line", "sky-ground"], "why": "the start of a gradient" },
     { "value": "28%", "in": ["sky-ground"], "why": "a step of the one sky gradient" },
     { "value": "62%", "in": ["sky-ground"], "why": "a step of the one sky gradient" },

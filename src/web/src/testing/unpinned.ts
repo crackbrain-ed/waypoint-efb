@@ -1,0 +1,53 @@
+// The sources of the maps that no pinned answer of the core has a value for, each with the C# record and member that sends it
+// (wire/contract.test.ts), or the text that writes it where it is written without a member. One that a pinned answer holds comes off the list, and one that is neither pinned nor here fails.
+import type { ReaderId } from '../wire/select.ts';
+
+const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/StartOffer.cs', AWAY = 'WayPoint.Core/Session/FlightSession.Away.cs',
+  ATC = 'WayPoint.Core/Network/AtcAhead.cs', WX = 'WayPoint.Core/Weather/AirportWeather.cs', REPORT = 'WayPoint.Core/Weather/WeatherReport.cs',
+  SETUP = 'WayPoint.App/SetupService.cs', EVENTS = 'WayPoint.Core/Events/EventsView.cs', AIRLINE = 'WayPoint.Core/Events/AirlineEvents.cs',
+  INSIGHTS = 'WayPoint.Core/Insights/InsightsView.cs', HISTORY = 'WayPoint.App/HistoryService.cs', PROFILES = 'WayPoint.App/SessionWorker.cs',
+  AIRPORT = 'WayPoint.App/AirportView.cs', LOCK = 'WayPoint.App/LockRoutes.cs', PHONE = 'WayPoint.App/PhoneAccess.cs', RESET = 'WayPoint.App/ResetService.cs',
+  BACKUP = 'WayPoint.App/BackupService.cs';
+
+export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
+  'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'],
+  'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'],
+  'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
+  'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],
+  'live.scenarios': [S, 'SetupBrief.Scenarios'],
+  'live.offerFlown': [OFFER, 'StartOffer.Flown'], 'live.offerCallsign': [OFFER, 'StartOffer.Callsign'], 'live.offerPlan': [OFFER, 'StartOffer.Plan'],
+  'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],
+  'live.askCountdown': ['WayPoint.Core/Plans/PlanViews.cs', 'AskView.Countdown'], 'live.askCountdownRound': ['WayPoint.Core/NetworkClient/ClientHandling.cs', 'ClientCountdown.Round'],
+  // No typed member: the tracker's plugin has a key of its own on the flight, made of its id.
+  'live.trackerIdle': ['WayPoint.Core/Plans/PlanFlow.Tracker.cs', { text: '[$"{id}NotStarted"] = line' }],
+  'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
+  'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'], 'live.away': [S, 'FlightView.Away'],
+  'live.awayStep': [AWAY, 'AwayView.Step'], 'live.awayLine': [AWAY, 'AwayView.Line'], 'live.awaySince': [AWAY, 'AwayView.Since'],
+  'live.awaySinceUnknown': [AWAY, 'AwayView.SinceUnknown'], 'live.awayCallsign': [AWAY, 'AwayView.Callsign'], 'live.awayObserver': [AWAY, 'AwayView.Observer'],
+  'live.awayOnline': [AWAY, 'AwayView.Online'], 'live.awaySquawk': [AWAY, 'AwayView.Squawk'], 'live.awayUnasked': [AWAY, 'AwayView.Unasked'],
+  'live.weatherWas': [WX, 'AirportWeatherView.Was'], 'live.weatherDiffers': [WX, 'AirportWeatherView.Differs'], 'live.windGust': [REPORT, 'WeatherReport.GustKt'],
+  'live.visibilityLowest': [REPORT, 'WeatherReport.LowestM'], 'live.cloudKinds': [REPORT, 'CloudLayer.Kind'], 'live.weatherUnread': [REPORT, 'WeatherReport.Unread'],
+  'live.transitionLevel': [REPORT, 'WeatherReport.TransitionLevel'],
+  'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],
+  'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
+  'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
+  'plugins.reasons': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Reason'], 'plugins.keptKeys': ['WayPoint.Core/Plugins/CataloguePage.cs', 'CataloguePage.Kept'],
+  'events.airline': [AIRLINE, 'AirlineEventsView.Events'], 'events.airlineAt': [AIRLINE, 'AirlineEventsView.At'], 'events.airlineReadAt': [AIRLINE, 'AirlineEventsView.ReadAt'],
+  'events.airlineLimit': [AIRLINE, 'AirlineEventsView.Limit'], 'events.network': [EVENTS, 'EventsView.Network'], 'events.networkAt': [EVENTS, 'EventsView.NetworkAt'],
+  'events.networkReadAt': [EVENTS, 'EventsView.NetworkReadAt'], 'events.places': [EVENTS, 'EventsView.Places'],
+  'debrief.real': [S, 'DebriefView.Real'],
+  'insights.latest': [INSIGHTS, 'HomeView.Latest'], 'insights.latestScore': [S, 'DebriefView.Landing'], 'insights.latestNotes': [S, 'DebriefView.Notes'],
+  'insights.latestProfile': [S, 'ProfileView.Points'], 'insights.muted': [INSIGHTS, 'CoachingView.Muted'],
+  'approaches.flown': [INSIGHTS, 'ApproachesView.Approaches'], 'approaches.points': [INSIGHTS, 'FlownApproach.Points'],
+  'history.state': [HISTORY, 'HistoryStateView.State'], 'history.hasId': [HISTORY, 'HistoryStateView.HasId'], 'history.read': [HISTORY, 'HistoryStateView.Read'],
+  'history.total': [HISTORY, 'HistoryStateView.Total'], 'history.problem': [HISTORY, 'HistoryStateView.Problem'], 'history.preview': [HISTORY, 'HistoryStateView.Preview'],
+  'profiles.listed': [PROFILES, 'ProfilesView.Listed'], 'profiles.saved': [PROFILES, 'ProfilesView.Saved'], 'profiles.remembered': [PROFILES, 'ProfilesView.Remembered'],
+  'airports.icao': [AIRPORT, 'AirportView.Icao'], 'airports.name': [AIRPORT, 'AirportView.Name'], 'airports.country': [AIRPORT, 'AirportView.Country'],
+  'airports.lat': [AIRPORT, 'AirportView.Lat'], 'airports.lon': [AIRPORT, 'AirportView.Lon'],
+  'lock.here': [LOCK, 'LockAnswer.Here'], 'lock.locked': [LOCK, 'LockAnswer.Locked'], 'lock.waitSeconds': [LOCK, 'LockAnswer.WaitSeconds'], 'lock.asksWaiting': [LOCK, 'LockAnswer.AsksWaiting'],
+  // Both are written where they are answered, without a record of their own.
+  'pin.set': [LOCK, { text: 'Settings() => new { pinSet = pin.PinSet, lockAfterMinutes = ' }], 'pin.lockAfter': [LOCK, { text: ', lockAfterMinutes = pin.LockAfterMinutes }' }],
+  'phone.on': [PHONE, 'PhoneView.On'], 'phone.address': [PHONE, 'PhoneView.Address'],
+  'reset.allowed': [RESET, 'View.Allowed'], 'reset.reason': [RESET, 'View.Reason'],
+  'backup.on': [BACKUP, 'BackupView.On'], 'backup.last': [BACKUP, 'BackupView.Last'],
+};

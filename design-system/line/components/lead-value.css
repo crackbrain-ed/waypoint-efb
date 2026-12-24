@@ -4,8 +4,10 @@
    Where: Fly. */
 @layer wl-components {
   .wl-lead-value { display: block; min-width: max-content; white-space: nowrap; }
+  /* The label floats over a figure, as in Value. */
+  .wl-lead-value__label:not(:last-child) { float: left; }
   .wl-lead-value__label { display: flex; align-items: center; gap: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-lead-value__figure { display: flex; align-items: baseline; gap: var(--wl-space-3); font: var(--wl-type-figure); }
+  .wl-lead-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-3); font: var(--wl-type-figure); }
   .wl-lead-value__unit { color: var(--wl-color-muted); font: var(--wl-type-lead); }
   .wl-lead-value--word .wl-lead-value__figure { font: var(--wl-type-word); }
   .wl-lead-value[data-state="stale"] .wl-lead-value__figure { color: var(--wl-color-muted); }
