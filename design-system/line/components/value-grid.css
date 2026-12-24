@@ -5,7 +5,7 @@
 @layer wl-components {
   .wl-value-grid { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: start; align-items: end; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-value-grid__lead { grid-row: 1 / 3; margin-right: var(--wl-space-2); }
-  .wl-value-grid--row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; align-items: last baseline; }
+  .wl-value-grid--row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; align-items: baseline; }
   .wl-value-grid--row .wl-value-grid__lead { grid-row: auto; }
   .wl-value-grid__under { grid-column: 1 / -1; }
   @media (max-width: 1160px) {

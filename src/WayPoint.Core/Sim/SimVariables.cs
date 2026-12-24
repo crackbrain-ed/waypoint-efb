@@ -88,10 +88,10 @@ public static class SimVariables
     public static readonly bool WeatherProven;
 
     /// <summary>
-    /// The same for the altimeter setting, the pitch and the sim's time: their names are from the documentation. Each is
-    /// turned on by hand once a probe on a real sim has proven it.
+    /// The altimeter setting, the pitch and the sim's time: their names are from the documentation too, but they are
+    /// read. One that turns out wrong on a real sim is turned off here by itself; its value then goes nowhere.
     /// </summary>
-    public static readonly bool AltimeterProven, PitchProven, TimeProven;
+    public static readonly bool AltimeterRead = true, PitchRead = true, TimeRead = true;
 
     public static SimVariable Get(SimField field) => All[(int)field];
 

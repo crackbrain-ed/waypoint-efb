@@ -123,6 +123,25 @@ public sealed class AtcAheadTests
     }
 
     [Fact]
+    public void An_approach_without_an_outline_makes_a_circle_round_its_airport_unknown()
+    {
+        Outline all = new("XEWW", [[[-20, -10, 20, -10, 20, 10, -20, 10]]]);
+        var along = Plan with { Origin = new("XEXA", 0, -15), Destination = new("XEXB", 0, 15), Fixes = [new("XAAAB", 0, -14.9, null, null, null), new("XAAAC", 0, 14.9, null, null, null)] };
+        AtcAhead At(double lon, double airport, string callsign = "XEQQ_APP") => new([SectorsTests.On(callsign) with { Near = [all] }], along, 0, lon, 360, false, [all],
+            icao => icao == "XEQQ" ? (airport, 0) : null);
+        // 390 nm beside the route only the edge of the circle is on it: 89 nm to each side.
+        var edge = At(-15, 6.5).View;
+        Assert.Equal(["noneSeen", "unknown", "noneSeen"], edge.Spans.Select(s => s.Kind));
+        Assert.InRange(edge.Spans[1].FromNm, 809, 813);
+        Assert.InRange(edge.Spans[1].ToNm, 988, 992);
+        Assert.Empty(edge.NearUnplaced);
+        Assert.Equal(["XEQQ_APP"], At(0, 6.5).View.NearUnplaced);
+        Assert.Equal("noneSeen", Assert.Single(At(-15, 6.8).View.Spans).Kind);
+        // A centre has no airport: its areas count as before.
+        Assert.Equal(("unknown", 1), (Assert.Single(At(-15, 6.5, "XEQQ_CTR").View.Spans).Kind, At(-15, 6.5, "XEQQ_CTR").View.NearUnplaced.Count));
+    }
+
+    [Fact]
     public void A_tower_online_leaves_the_route_at_its_airport_unknown()
     {
         Assert.Equal("noneSeen 0-234 here", Told(Cut(0.1, [])).Split(", ")[0]);
@@ -141,6 +160,18 @@ public sealed class AtcAheadTests
         Assert.Equal("noneSeen 0-150 here, XEZZ_CTR 150-211, XEXC_APP 180-196, unknown 211-240", Told(Cut(0.5, ["XEXC_APP", "XEZZ_CTR"])));
         Assert.Equal("XEYY_CTR 0-31 here, XE-U_CTR 0-91 here, unknown 91-120", Told(Cut(2.5, ["XEYY_CTR", "XE-U_CTR"])));
         Assert.StartsWith("XEZZ_CTR 0-25 here, XEXC_APP 0-10 here, ", Told(Cut(3.6, ["XEXC_APP", "XEZZ_CTR"])));
+    }
+
+    [Fact]
+    public void A_sector_flown_twice_has_two_spans()
+    {
+        var back = Plan with { Destination = new("XEXB", 0.9, 0.3), Fixes = [Plan.Fixes[0], new("XAAAC", 0.5, 1.5, null, null, null)] };
+        var spans = Cut(0.1, ["XEXX_CTR"], plan: back).View.Spans;
+        Assert.Equal(["XEXX_CTR", "noneSeen", "XEXX_CTR"], spans.Select(s => s.Callsign ?? s.Kind));
+        Assert.Equal([true, false, false], spans.Select(s => s.Here));
+        Assert.Equal((spans[0].ToNm, spans[1].ToNm), (spans[1].FromNm, spans[2].FromNm));
+        Assert.InRange(spans[1].FromNm, 54, 56);
+        Assert.InRange(spans[1].ToNm, 112, 118);
     }
 
     [Fact]

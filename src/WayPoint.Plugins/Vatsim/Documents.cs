@@ -16,7 +16,11 @@ public sealed record VatsimPrefile(string Cid, FiledPlan Plan)
     public override string ToString() => $"{Plan}";
 }
 
-public sealed record VatsimFeed(DateTimeOffset? UpdatedAt, List<VatsimPilot> Pilots, ImmutableList<NetworkStation> Controllers, List<VatsimPrefile> Prefiles);
+public sealed record VatsimFeed(DateTimeOffset? UpdatedAt, List<VatsimPilot> Pilots, ImmutableList<NetworkStation> Controllers, List<VatsimPrefile> Prefiles)
+{
+    /// <summary>A position may be online that is not among them: the list was missing, or an entry could not be read.</summary>
+    public bool ControllersMissing { get; init; }
+}
 
 /// <summary>
 /// VATSIM's documents, read tolerantly: an entry that can't be read is dropped, not the document. Null means the
@@ -45,8 +49,15 @@ public static class VatsimDocument
             [.. List(Get(root, "controllers"), c => Text(c, "callsign") is { } callsign && Text(c, "frequency") is { } frequency
                 ? Station(callsign, frequency, int.TryParse(Text(c, "facility"), out var facility) ? facility : null) : null)],
             List(Get(root, "prefiles"), p => Text(p, "cid") is { } cid && Get(p, "flight_plan") is { ValueKind: JsonValueKind.Object } plan
-                ? new VatsimPrefile(cid, FeedPlan(plan, Text(p, "callsign"), Text(p, "last_updated"))) : null));
+                ? new VatsimPrefile(cid, FeedPlan(plan, Text(p, "callsign"), Text(p, "last_updated"))) : null))
+        {
+            ControllersMissing = Get(root, "controllers") is not { ValueKind: JsonValueKind.Array } all || all.EnumerateArray().Any(Unread),
+        };
     });
+
+    /// <summary>Without a callsign or a frequency, and not said to be an observer.</summary>
+    private static bool Unread(JsonElement controller) => (Text(controller, "callsign") is null || Text(controller, "frequency") is null)
+        && Text(controller, "facility") != "0" && Text(controller, "frequency") != NoFrequency;
 
     /// <summary>"XEXA_ATIS", or "XEXA_D_ATIS" and "XEXA_A_ATIS" where the two differ. Any other is no airport's.</summary>
     private static (string Airport, AtisFor For)? AtisOf(string callsign) => callsign.ToUpperInvariant().Split('_') switch

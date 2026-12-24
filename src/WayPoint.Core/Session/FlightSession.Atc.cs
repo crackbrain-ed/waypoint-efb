@@ -55,7 +55,7 @@ public sealed partial class FlightSession
         var sample = LoadedSample(now);
         var times = FlightFigures.Times(flight.Stages);
         var ahead = new AtcAhead(network.Atc, Plan?.Picked,
-            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas);
+            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas, AirportAt);
         // Without places the ATC ahead can't be told: the line says so, or is not there when the network never gives them.
         (_atc, _atcAt) = (network.Places == PlacesTold.Known ? ahead.View : null, now);
         if (network.Places == PlacesTold.CantTell) return;
@@ -63,6 +63,10 @@ public sealed partial class FlightSession
         if (OffNetworkAway && AwayOf(flight) is { Unasked: false }) _atcWatch = null;
         else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now, network.FreshFor);
     }
+
+    /// <summary>By the shipped file. One placed at exactly 0, 0 has a placeholder, not a place.</summary>
+    private (double Lat, double Lon)? AirportAt(string icao) =>
+        Directory?.Find(icao) is { Lat: { } lat, Lon: { } lon } && !(lat == 0 && lon == 0) ? (lat, lon) : null;
 
     /// <summary>On a time away, and not connected again: the plan may still be looked for after that.</summary>
     private bool OffNetworkAway => IsAway && !_away.On;

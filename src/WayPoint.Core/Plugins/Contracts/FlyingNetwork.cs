@@ -50,6 +50,8 @@ public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, Fi
 {
     /// <summary>For an answer from a reading made before: the time that one was asked at. Null when it was read just now.</summary>
     public DateTimeOffset? KeptFrom { get; init; }
+    /// <summary>A station may be online that is not in the list, because it could not be read. Then nobody is said to be missing anywhere.</summary>
+    public bool StationsMissing { get; init; }
 }
 
 /// <summary>Where a station is.</summary>

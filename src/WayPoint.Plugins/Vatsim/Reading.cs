@@ -44,7 +44,7 @@ public sealed partial class VatsimPlugin
     /// <summary>What the core is told of a feed: the pilot's own, and of the others their callsigns alone.</summary>
     private static NetworkLook Seen(VatsimFeed feed, string? id) => new(feed.UpdatedAt,
         id is null ? null : feed.Pilots.Find(p => p.Cid == id)?.Connection, id is null ? null : feed.Prefiles.Find(p => p.Cid == id)?.Plan,
-        [.. feed.Pilots.Where(p => p.Cid != id).Select(p => p.Connection.Callsign)], feed.Controllers);
+        [.. feed.Pilots.Where(p => p.Cid != id).Select(p => p.Connection.Callsign)], feed.Controllers) { StationsMissing = feed.ControllersMissing };
 
     public Task<Answer<ImmutableList<StationPlace>>> PlacesAsync(ImmutableList<NetworkStation> stations, CancellationToken ct)
     {

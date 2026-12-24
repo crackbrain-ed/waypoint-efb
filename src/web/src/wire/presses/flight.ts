@@ -1,0 +1,103 @@
+// The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
+import {
+  postAnswer, postAppNotice, postCancel, postCompare, postDone, postKeepOpen, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  reportCalls, type UpdatePress,
+} from '../../answer.ts';
+import type { ReportKind } from '../../report.ts';
+import type { AskId, Interruption, MuteTopic, Snapshot } from '../../state.ts';
+import type { Session } from '../../session.ts';
+import type { PressRow } from '../rows.ts';
+import { live } from '../select.ts';
+
+interface Flight { flight: string }
+interface Round extends Flight { round: number }
+interface Ask extends Flight { ask: AskId }
+
+const ofRound = ({ flight, round }: Round) => `${flight} ${round}`;
+const another = (s: Snapshot, { flight }: Flight) => live.flightId(s) !== flight;
+/** The countdown shows that a closing is still asked about: only then does a refused "Keep them open" stand. */
+const asked = ['countdown', 'held', 'closing'];
+
+/** A press of the flight that is open: one at a time, and its answer is the next snapshot. */
+const ofFlight = { who: 'all', snapshot: true, with: 'flight' } as const;
+
+export const flight = {
+  'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'open' }), until: 'E7' },
+  'dis.browser': { ...ofFlight, on: 'Link "Use my browser instead"', does: "the planner's page in the pilot's browser", opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'browser' }), until: 'E7' },
+  'dis.read': { ...ofFlight, on: 'Button "I\'ve generated it", "I\'ve booked it", "Read plan again"', does: 'the one read of the plan', works: 'act.read', send: ({ flight }: Flight) => postPlan(flight, { type: 'read' }), until: 'E7' },
+  'dis.usePlan': { ...ofFlight, on: 'Button "Use this plan"', does: 'take the plan found', send: ({ flight, requestId }: Flight & { requestId: string }) => postPlan(flight, { type: 'usePlan', requestId }), until: 'E7' },
+  'dis.useAirports': {
+    ...ofFlight, on: 'Button in "plan differs"', does: "take the plan's airports",
+    send: ({ flight, requestId, from, to }: Flight & { requestId: string; from: string; to: string | null }) => postPlan(flight, { type: 'useAirports', requestId, from, to }), until: 'E7',
+  },
+  'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'book again; the core looks first', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }), until: 'E7' },
+  'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }), until: 'E7' },
+  'dis.filingRead': { ...ofFlight, on: 'Link "Look again"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }), until: 'E7' },
+  'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }), until: 'E7' },
+  'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }), until: 'E7' },
+  'dis.startAnyway': { ...ofFlight, on: 'Link "Go on without" an app; "Start anyway"', does: 'let the run go on', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startAnyway' }), until: 'E8' },
+  // There is no route for one app: this starts all that is missing.
+  'dis.startRest': { ...ofFlight, on: 'Button "Start it again"; "Start the rest"', does: 'start what is missing', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startRest' }), until: 'E8' },
+  'dis.connectAnyway': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is online', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAnyway' }), until: 'E7' },
+  'dis.connectAgain': { ...ofFlight, on: 'Button "Try again" at the connection', does: 'connect once more', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAgain' }), until: 'E7' },
+  // A countdown's own press is free of the others: it can't wait.
+  'dis.stop': {
+    on: 'Link "Stop" in a countdown to connecting or disconnecting', does: 'stop the countdown', who: 'all', snapshot: true, each: ofRound,
+    over: (s: Snapshot, args: Round) => another(s, args) || (live.askCountdown(s) !== undefined && live.askCountdownRound(s) !== args.round),
+    send: ({ flight, round }: Round) => postStopClient(flight, round), until: 'E7',
+  },
+
+  'net.track': { ...ofFlight, on: 'Link "Radar" in the head and in the menu', does: 'open the flight on the radar', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'track' }), until: 'E3' },
+  'out.charts': { on: 'Link "Charts" in the head, in the menu and at the Plan stop', does: 'open the route in the charts outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight], until: 'E3' },
+  'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }), until: 'E3' },
+
+  'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }), until: 'E5' },
+  'away.now': { ...ofFlight, on: 'Button that leaves the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }), until: 'E5' },
+  'away.stay': { ...ofFlight, on: 'Link "Stay online"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }), until: 'E5' },
+  'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }), until: 'E5' },
+  'away.connect': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is taken', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }), until: 'E5' },
+  // The map says that a window may open. The core does not mark the route so, and the tablet does not ask.
+  'away.file': { ...ofFlight, on: 'Button "File it again"', does: 'file on the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'file' }), until: 'E5' },
+  'away.keep': { ...ofFlight, on: 'Link "Stay away", "Keep it"', does: 'keep it as it is', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'keep' }), until: 'E5' },
+  'away.cancel': { ...ofFlight, on: 'Link "Cancel" in a return', does: 'stop the return', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'cancel' }), until: 'E5' },
+  'away.end': { ...ofFlight, on: 'Link "End the away"', does: 'end it', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }), until: 'E5' },
+  'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }), until: 'E3' },
+
+  'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without), until: 'E10' },
+  'deb.flyOn': { ...ofFlight, on: 'Button "Fly on from here"', does: 'close, and start at this airport', send: ({ flight, disconnect }: Flight & { disconnect: boolean }) => postNext(flight, disconnect), until: 'E10' },
+  'deb.reportSend': { ...ofFlight, on: 'Button "Send it"', does: 'wayPoint presses it in the tracker', works: 'act.report', send: ({ flight }: Flight) => postPlan(flight, { type: 'reportSend' }), until: 'E10' },
+  'deb.leave': {
+    on: 'Link "Leave it to me"', does: "stop the tracker's countdown", who: 'all', snapshot: true, each: ofRound, newest: true,
+    // It is refused because its countdown is over, so the refusal outlives it: until another countdown, or another flight.
+    over: (s: Snapshot, args: Round) => another(s, args) || (live.trackerCountdown(s) !== undefined && live.trackerRound(s) !== args.round),
+    send: ({ flight, round }: Round) => postLeave(flight, round), until: 'E10',
+  },
+  'deb.compare': { on: 'Button "Compare with the real flight"', does: 'fetch the real track once', who: 'all', works: 'act.real', send: ({ flight }: Flight) => postCompare(flight), until: 'E10' },
+  'deb.mute': { on: 'Link "Don\'t tell me this"', does: 'mute a note', who: 'all', send: ({ topic, forGood }: { topic: MuteTopic; forGood: boolean }) => postMute(topic, forGood), until: 'E10' },
+
+  'more.cancel': { ...ofFlight, on: '"Cancel this flight", then its dialog', does: 'drop the flight; never a booking', send: ({ flight }: Flight) => postCancel(flight), until: 'E11a' },
+  'more.end': { ...ofFlight, on: '"End this flight", then its dialog', does: 'keep it as incomplete', send: ({ flight }: Flight) => postPlan(flight, { type: 'endNow' }), until: 'E11a' },
+  'more.lock': { on: '"Lock"', does: 'lock now', who: 'all', send: async (_: void, session: Session) => session.lockNow(), until: 'E11a' },
+  'more.charts': { on: '"Charts"', does: "open the plan's charts", who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight], until: 'E11a' },
+  'int.resume': { ...ofFlight, on: 'Button "Resume"', does: 'resume the interrupted flight', send: ({ flight, question }: Flight & { question: Interruption }) => postAnswer(flight, 'resume', question), until: 'E11b' },
+  'int.end': { ...ofFlight, on: 'Button "End", then its dialog', does: 'end the interrupted flight', send: ({ flight, question }: Flight & { question: Interruption }) => postAnswer(flight, 'end', question), until: 'E11b' },
+  'close.keep': {
+    on: 'Link "Keep them open"', does: 'stop closing the apps', who: 'all', snapshot: true, newest: true, each: ({ round }: { round: number }) => String(round),
+    over: (s: Snapshot, { round }: { round: number }) => !asked.includes(live.closingState(s) ?? '') || live.closingRound(s) !== round,
+    send: ({ round }: { round: number }) => postKeepOpen(round), until: 'E11b',
+  },
+  'app.answer': {
+    on: 'Buttons on an app notice', does: 'start it, or not', who: 'pc', snapshot: true, each: ({ key }: { key: string; start: boolean }) => key,
+    over: (s: Snapshot, { key }: { key: string; start: boolean }) => live.firstAppNotice(s) !== key,
+    send: ({ key, start }: { key: string; start: boolean }) => postAppNotice(key, start), until: 'E11b',
+  },
+  // The core moves the time to lock with each; the page paces them. Nothing is said when one fails.
+  'lock.input': { on: 'Any press or key while unlocked', does: 'tell the core that the pilot is there', who: 'all', send: async (_: void, session: Session) => session.input(), until: 'E11b' },
+  'lock.unlock': { on: 'PIN field', does: 'unlock', who: 'all', locked: true, send: ({ pin }: { pin: string }, session: Session) => session.unlock(pin), until: 'E11b' },
+  'report.open': { on: 'Link "Report a problem"', does: 'read what wayPoint adds to a report', who: 'all', send: ({ kind, last }: { kind: ReportKind; last: boolean }) => reportCalls.facts(kind, last), until: 'E11a' },
+  'report.site': { on: 'Button "Open on GitHub" in the report', does: "open the report's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ kind }: { kind: ReportKind }) => [`report-${kind}`], until: 'E11a' },
+  'report.crashSeen': { on: 'Closing the crash question', does: 'mark it seen', who: 'all', send: () => reportCalls.crashSeen(), until: 'E11a' },
+  'update.press': { on: 'Buttons Check, Later, Install', does: 'look for an update, close its line, or put it in', who: 'pc', works: 'act.update', send: ({ press }: { press: UpdatePress }) => postUpdate(press), until: 'E11b' },
+  'wx.side': { on: 'Choice "Brief", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice', until: 'E12' },
+  'nav.place': { on: 'The rail or the bottom bar', does: 'change the place', who: 'all', until: 'V1' },
+} as const satisfies Record<string, PressRow>;

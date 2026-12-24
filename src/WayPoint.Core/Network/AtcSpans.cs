@@ -35,18 +35,18 @@ internal sealed class AtcSpans
     private readonly (double Lat, double Lon) _at;
     private readonly IReadOnlyList<Outline> _areas;
     private readonly List<Outline> _doubtful;
-    private readonly List<(double Lat, double Lon)> _airports = [];
+    private readonly List<(double Lat, double Lon)> _airports = [], _circles;
     /// <summary>A station is online that can't be placed at all: it may be anywhere.</summary>
     private readonly bool _nowhere;
 
     /// <param name="route">The points ahead, <see cref="StepNm"/> apart.</param>
     /// <param name="areas">Where the network has sectors at all, online or not.</param>
-    public AtcSpans(IReadOnlyList<Station> stations, PlanSummary plan, IReadOnlyList<RoutePoint> route, (double Lat, double Lon) at, IReadOnlyList<Outline> areas)
+    public AtcSpans(IReadOnlyList<Station> stations, IReadOnlyList<UnplacedStation> unplaced, PlanSummary plan, IReadOnlyList<RoutePoint> route, (double Lat, double Lon) at, IReadOnlyList<Outline> areas)
     {
         (_at, _areas) = (at, areas);
-        var unplaced = stations.Where(s => s.Kind != StationKind.Tower && s.Outlines.Count == 0).ToList();
-        _nowhere = unplaced.Any(s => s.Near.Count == 0);
-        _doubtful = [.. unplaced.SelectMany(s => s.Near).Distinct()];
+        _nowhere = unplaced.Any(s => s.Nowhere);
+        _circles = [.. unplaced.Select(s => s.Airport).OfType<(double, double)>()];
+        _doubtful = [.. unplaced.Where(s => s.Airport is null).SelectMany(s => s.Station.Near).Distinct()];
         bool Online(string icao) => stations.Any(s => s.Kind == StationKind.Tower && icao.Equals(s.Airport, StringComparison.OrdinalIgnoreCase));
         if (Online(plan.Origin.Icao)) _airports.Add(plan.Origin is { Lat: { } oy, Lon: { } ox } ? (oy, ox) : (plan.Fixes[0].Lat, plan.Fixes[0].Lon));
         if (Online(plan.Destination.Icao)) _airports.Add((route[^1].Lat, route[^1].Lon));
@@ -108,6 +108,7 @@ internal sealed class AtcSpans
     private string KindAt(double lat, double lon, IEnumerable<Station> stations, IEnumerable<Outline> areas, IEnumerable<Outline> doubtful) =>
         stations.Any(s => Holds(s.Outlines, lat, lon)) ? AtcSpan.Station
             : _nowhere || _airports.Any(a => Geo.DistanceNm(a.Lat, a.Lon, lat, lon) <= AtAirportNm)
+                || _circles.Any(a => Geo.DistanceNm(a.Lat, a.Lon, lat, lon) <= UnplacedStation.AirportNm)
                 || !Holds(areas, lat, lon) || Holds(doubtful, lat, lon) ? AtcSpan.Unknown : AtcSpan.NoneSeen;
 
     private bool Holds(IEnumerable<Outline> outlines, double lat, double lon)

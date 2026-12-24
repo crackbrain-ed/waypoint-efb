@@ -36,7 +36,7 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
         var read = await Ask(id, (n, stop) => n.LookAsync(id?.Value, clock.GetUtcNow(), stop), look =>
         {
             keptFrom = look.KeptFrom;
-            unread = look.Stations?.Any(s => s is null || (s.Controls && (s.Kind == NetworkStationKind.Other || !IsStation(s)))) ?? true;
+            unread = look.StationsMissing || (look.Stations?.Any(s => s is null || (s.Controls && (s.Kind == NetworkStationKind.Other || !IsStation(s)))) ?? true);
             return look is { Others: { Count: <= NetworkLimits.MostOnline } others, Stations: { Count: <= NetworkLimits.MostStations } stations }
                 ? new NetworkFeed(look.MadeAt,
                     [.. Own(id, look.Mine), .. others.Where(IsName).Select(c => new NetworkPilot("", c, null, null, null))],
