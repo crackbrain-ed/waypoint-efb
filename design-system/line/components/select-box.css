@@ -1,11 +1,12 @@
 /* SelectBox: A box that shows the choice and opens the full list.
    Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service or a network has a sign. Not to step through values one by one.
-   States: closed, open, choice missing, disabled, option not available.
+   States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused.
    Where: Fly, Settings. */
 @layer wl-components {
   .wl-select-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); min-height: calc(var(--wl-size-hit) + var(--wl-space-5)); padding: var(--wl-space-2) var(--wl-space-3) var(--wl-space-2) var(--wl-space-4); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); transition: background var(--wl-motion-short), border-color var(--wl-motion-short); }
   .wl-select-box--sign { grid-template-columns: auto minmax(0, 1fr) auto; }
   .wl-select-box:hover { border-color: var(--wl-color-edge-strong); background: var(--wl-color-raised); }
+  .wl-select-box__words { min-width: 0; }
   .wl-select-box__label { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__value { display: block; overflow: hidden; font: var(--wl-type-lead-strong); text-overflow: ellipsis; white-space: nowrap; }
   .wl-select-box__second { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-small); }
@@ -17,19 +18,23 @@
   .wl-select-box[data-need="true"] .wl-select-box__value { color: var(--wl-color-accent); }
   .wl-select-box:disabled { background: none; color: var(--wl-color-muted); }
   .wl-select-box--small { min-height: var(--wl-size-hit); }
+  .wl-select-box__panel { display: flex; flex-direction: column; min-height: 0; }
   .wl-select-box__explain { padding: var(--wl-space-2) var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-select-box__search { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); border-bottom: var(--wl-size-hair) solid var(--wl-color-edge); color: var(--wl-color-muted); }
+  .wl-select-box__search { display: flex; flex: none; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); border-bottom: var(--wl-size-hair) solid var(--wl-color-edge); color: var(--wl-color-muted); }
   .wl-select-box__typed { flex: 1; min-width: 0; min-height: var(--wl-size-hit); color: var(--wl-color-text); font: var(--wl-type-control); }
-  .wl-select-box__list { max-height: var(--wl-size-options); overflow-y: auto; }
+  .wl-select-box__error { padding: 0 var(--wl-space-3); color: var(--wl-color-danger); font: var(--wl-type-label); }
+  .wl-select-box__list { flex: 0 1 auto; min-height: 0; max-height: var(--wl-size-options); overflow-y: auto; overscroll-behavior: contain; }
+  .wl-select-box__group { padding: var(--wl-space-3) var(--wl-space-3) var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__option { display: grid; grid-template-columns: var(--wl-size-icon-s) minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); width: 100%; min-height: calc(var(--wl-size-hit) + var(--wl-space-2)); padding: var(--wl-space-1) var(--wl-space-3); border-radius: var(--wl-radius-s); }
+  .wl-select-box__option--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto var(--wl-size-icon-s); }
   .wl-select-box__option:hover, .wl-select-box__option[data-at="true"] { background: var(--wl-color-picked); }
   .wl-select-box__option[aria-selected="true"] { background: var(--wl-color-picked); }
   .wl-select-box__check { visibility: hidden; color: var(--wl-color-accent); }
   .wl-select-box__option[aria-selected="true"] .wl-select-box__check { visibility: visible; }
   .wl-select-box__option[aria-disabled="true"] .wl-select-box__text { color: var(--wl-color-muted); font: var(--wl-type-body); }
-  .wl-select-box__text { display: block; font: var(--wl-type-body-strong); }
+  .wl-select-box__text { display: block; overflow-wrap: break-word; font: var(--wl-type-body-strong); }
   .wl-select-box__more, .wl-select-box__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__state { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); color: var(--wl-color-muted); }
   @media (max-width: 1160px) { .wl-select-box__second { display: none; } }
-  @media (max-width: 700px) { .wl-select-box { gap: 0 var(--wl-space-2); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: var(--wl-space-1) var(--wl-space-2) var(--wl-space-1) var(--wl-space-2); } }
+  @media (max-width: 700px) { .wl-select-box__list { max-height: none; } .wl-select-box { gap: 0 var(--wl-space-2); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: var(--wl-space-1) var(--wl-space-2) var(--wl-space-1) var(--wl-space-2); } }
 }

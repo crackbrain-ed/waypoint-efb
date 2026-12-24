@@ -223,7 +223,7 @@ States: chosen, not chosen, scrolling on a phone. Where: Logbook.
 
 A box that shows the choice and opens the full list. Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service or a network has a sign. Not to step through values one by one.
 
-States: closed, open, choice missing, disabled, option not available. Where: Fly, Settings.
+States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused. Where: Fly, Settings.
 
 ### Scrim
 
@@ -239,21 +239,21 @@ States: wide, narrow. Where: all pages.
 
 ### BottomSheet
 
-The same panel on a phone, from the bottom edge. Use it at phone width in place of a Popover. Not on a PC.
+The same panel on a phone, from the bottom edge, with its title and a close button. Use it at phone width in place of a Popover. Not on a PC.
 
 States: short, scrolling. Where: all pages, on a phone.
 
 ### Dialog
 
-A question that must be answered before going on. Use it before something that can't be undone. Not for news; that is a Toast or a Banner.
+A question that must be answered before going on. Use it before something that can't be undone. The answer that can't be undone is never the filled button. Not for news; that is a Toast or a Banner.
 
-States: open. Where: Fly, Settings.
+States: open, answer on its way, long and scrolling. Where: Fly, Settings.
 
 ### Menu
 
 A short list of things to do. Use it when there is no room for the buttons. Not to choose a value; that is a SelectBox.
 
-States: plain, opens a window outside wayPoint. Where: Fly.
+States: plain, opens a window outside wayPoint, not available with the reason. Where: Fly.
 
 ### Toast
 

@@ -1,4 +1,5 @@
 // Takes everything beside one element out of reach while it lies over the page.
+import { lockOver } from '../overlay/dismiss.ts';
 
 /**
  * Hides all that is not in the card or around it, and what is put into the page later. What is hidden can't take the focus
@@ -8,6 +9,8 @@
  */
 export function coverRest(card: HTMLElement): () => void {
   const root = card.ownerDocument.body, focused = card.ownerDocument.activeElement;
+  // What an open list or dialog has put out of reach may hold the card itself.
+  const unlock = lockOver();
   const covered = new Map<HTMLElement | SVGElement, { visibility: string; inert: boolean }>(), around: Element[] = [];
   for (let at = card.parentElement; at; at = at.parentElement) {
     around.push(at);
@@ -31,6 +34,7 @@ export function coverRest(card: HTMLElement): () => void {
       other.style.visibility = was.visibility;
       if (!was.inert) other.removeAttribute('inert');
     }
+    unlock();
     if (!__TABLET__ && focused instanceof HTMLElement && focused !== root && focused.isConnected) focused.focus();
   };
 }

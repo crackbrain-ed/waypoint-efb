@@ -26,7 +26,7 @@
   "accentGround": ["app-strip", "button", "switch", "step-list", "steps-under", "picture-choice", "progress", "bars", "score-bar", "form-tape", "day-grid", "gate-dots", "evening-line", "slider"],
   "frame": ["button", "lead-value", "tag", "switch", "choice", "slider", "picture-choice", "text-field", "pin-field", "select-box", "tabs", "row", "row-group", "popover", "bottom-sheet", "dialog", "menu", "toast", "banner", "lock-card", "step-list", "app-rows", "flight-list", "event-list", "more-list", "steps-under", "net-state", "between", "globe", "gate-dots", "form-tape", "day-grid", "stamps", "qr-code", "line-node", "working-ring"],
   "caution": ["sentence", "tag", "net-state", "banner", "stretch", "away-mark", "steps-under", "line-node", "row", "app-rows", "header"],
-  "danger": ["sentence", "app-icon", "app-strip", "line-node", "steps-under", "text-field", "pin-field"],
+  "danger": ["sentence", "app-icon", "app-strip", "line-node", "steps-under", "text-field", "pin-field", "select-box"],
   "shadow": ["popover"],
   "repeats": ["working-ring", "steps-under", "line-activity", "net-state", "wind-arrow", "conditions"],
   "bannedNames": ["card", "card-grid", "panel-grid", "tile", "ring-score", "gauge", "dial", "badge", "chip", "pill"],
@@ -35,8 +35,8 @@
   "values": [
     { "value": "1fr", "in": ["*"], "why": "the column that takes what is left; there is no size to name" },
     { "value": "100%", "in": ["*"], "why": "as wide or high as what holds it" },
-    { "value": "50%", "in": ["base", "app-shell", "dialog", "toast", "form-tape", "switch"], "why": "the middle, or clipped away for screen readers" },
-    { "value": "-50%", "in": ["app-shell", "dialog", "toast", "form-tape"], "why": "back by half of itself, to stand in the middle" },
+    { "value": "50%", "in": ["base", "app-shell", "toast", "form-tape", "switch"], "why": "the middle, or clipped away for screen readers" },
+    { "value": "-50%", "in": ["app-shell", "toast", "form-tape"], "why": "back by half of itself, to stand in the middle" },
     { "value": "70%", "in": ["city-backdrop"], "why": "where the city begins to fade beside the words" },
     { "value": "31.25%", "in": ["picture-choice"], "why": "half of 62.5%, the height of a picture of 16 by 10 as a share of its width" },
     { "value": "0%", "in": ["line", "sky-ground"], "why": "the start of a gradient" },
@@ -59,7 +59,7 @@
   "press": [
     { "name": "button" }, { "name": "button--link", "wide": true }, { "name": "switch", "wide": true }, { "name": "choice__option" }, { "name": "slider__range" }, { "name": "tabs__tab", "wide": true },
     { "name": "select-box" }, { "name": "select-box__typed" }, { "name": "select-box__option" }, { "name": "text-field__input" }, { "name": "pin-field__input" }, { "name": "lead-value__field" },
-    { "name": "menu__item" }, { "name": "nav-rail__place", "wide": true }, { "name": "net-state" }, { "name": "event-line" }, { "name": "how-measured" }, { "name": "app-rows__move", "wide": true },
+    { "name": "menu__item" }, { "name": "toast__close", "wide": true }, { "name": "nav-rail__place", "wide": true }, { "name": "net-state" }, { "name": "event-line" }, { "name": "how-measured" }, { "name": "app-rows__move", "wide": true },
     { "name": "globe__button", "wide": true }, { "name": "flight-list__row" }, { "name": "event-list__open" }, { "name": "event-list__place", "wide": true }, { "name": "step-list__name" }, { "name": "step-list__control", "wide": true }, { "name": "line__press", "wide": true }, { "name": "steps-under__all" }
   ],
   "reach": [{ "name": ".wl-choice--small", "why": "drawn small beside a name; a press area of 44 px lies over it" }]
