@@ -29,10 +29,12 @@ export function netState(f: NetFacts): NetState {
 export const netWords: Record<NetState, string> = {
   offline: 'Offline', connecting: 'Connecting', away: 'Away', unknown: '{network}?', online: 'On {network}', lost: '{network} lost', notYet: 'Not online yet',
 };
+/** Shorter for a phone, where a wide callsign and wide airports leave no room for the longest one. */
+export const netShort: Partial<Record<NetState, string>> = { notYet: 'Not online' };
 
-export interface StageNet { state: NetState; text: string; stale: boolean }
+export interface StageNet { state: NetState; text: string; short?: string; stale: boolean }
 export function netOf(s: Snapshot, page: Page, connecting: boolean): StageNet {
   const on = live.flownOn(s)?.value;
   const state = netState({ onNetwork: !!on && on !== 'offline', connecting, away: !!live.away(s), state: live.online(s), dropped: !!live.offSince(s) });
-  return { state, text: say(netWords[state]), stale: page.lost };
+  return { state, text: say(netWords[state]), ...(netShort[state] && { short: netShort[state] }), stale: page.lost };
 }

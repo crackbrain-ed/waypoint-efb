@@ -3,7 +3,9 @@
    States: plain, caution.
    Where: all pages. */
 @layer wl-components {
-  .wl-banner { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-page); border-bottom: var(--wl-size-hair) solid var(--wl-color-rule); background: var(--wl-color-panel); }
+  .wl-banner { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: var(--wl-space-1) var(--wl-space-page); border-bottom: var(--wl-size-hair) solid var(--wl-color-rule); background: var(--wl-color-panel); }
   .wl-banner__text { flex: 1; min-width: 0; }
-  .wl-banner[data-tone="caution"] .wl-banner__text { color: var(--wl-color-caution); }
+  .wl-banner__actions { display: flex; flex: none; gap: var(--wl-space-5); }
+  .wl-banner[data-tone="caution"] { color: var(--wl-color-caution); }
+  @media (max-width: 700px) { .wl-banner { gap: var(--wl-space-2); } .wl-banner__actions { gap: var(--wl-space-3); } }
 }

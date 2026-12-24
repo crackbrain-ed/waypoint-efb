@@ -49,11 +49,11 @@
     --wl-size-dot: 10px; --wl-size-tick: 16px; --wl-size-node: 30px; --wl-size-ring: 36px; --wl-size-rail: 88px;
     --wl-size-switch: 46px; --wl-size-switch-h: 26px; --wl-size-knob: 20px;
     --wl-size-menu: 270px; --wl-size-list: 430px; --wl-size-dialog: 480px; --wl-size-row: 640px; --wl-size-label: 220px; --wl-size-chart: 220px; --wl-size-bar-name: 170px; --wl-size-bar-figure: 110px; --wl-size-range: 260px; --wl-size-options: 320px; --wl-size-box: 150px;
-    --wl-size-weather: 346px; --wl-size-weather-side: 332px; --wl-size-foot: 124px; --wl-size-top: 232px;
+    --wl-size-weather: 346px; --wl-size-weather-side: 332px; --wl-size-foot: 124px; --wl-size-top: 232px; --wl-size-stops: 140px;
     --wl-size-fade: 64px; --wl-size-axis: 199px; --wl-size-plane: 128px; --wl-size-landing: 210px;
     /* sizes that follow the window or the letters */
     --wl-size-view: 100vh; --wl-size-view-wide: 100vw; --wl-size-sheet: 80vh;
-    --wl-size-digit: 1ch; --wl-size-digit-high: 1.2em; --wl-size-code: 5.2ch; --wl-size-pin: 8ch; --wl-size-percent: 5ch; --wl-size-gate: 9ch;
+    --wl-size-digit: 1ch; --wl-size-code: 5.2ch; --wl-size-pin: 8ch; --wl-size-percent: 5ch; --wl-size-gate: 9ch;
 
     /* radius: round is for marks only */
     --wl-radius-s: 4px; --wl-radius-m: 8px; --wl-radius-round: 50%;
@@ -123,7 +123,7 @@
   @media (max-width: 1160px) { :root { --wl-space-page: 28px; --wl-size-axis: 187px; } }
   @media (max-width: 700px) {
     :root {
-      --wl-space-page: 18px; --wl-size-hit-wide: 48px; --wl-size-plane: 78px; --wl-size-fade: 32px; --wl-size-top: 0px; --wl-size-chart: 180px; --wl-size-bar-name: 110px; --wl-size-bar-figure: 84px;
+      --wl-space-page: 18px; --wl-size-hit-wide: 48px; --wl-size-plane: 78px; --wl-size-fade: 32px; --wl-size-top: 0px; --wl-size-stops: 104px; --wl-size-chart: 180px; --wl-size-bar-name: 110px; --wl-size-bar-figure: 84px;
       --wl-type-lead: 400 16px/23px var(--wl-face); --wl-type-lead-strong: 700 16px/23px var(--wl-face);
       --wl-type-value: 700 21px/27px var(--wl-face);
       --wl-type-title: 700 26px/34px var(--wl-face); --wl-type-call: 700 30px/36px var(--wl-face);
