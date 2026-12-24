@@ -167,7 +167,7 @@ export const activities = {
   },
   'act.backup': { does: 'Back up, put a backup in place, bring in the history, reset', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: ['live.backupNotice'], moves: 'the ring on the control', until: 'F3' },
   'act.real': { does: 'Compare with the real flight', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control', until: 'E10' },
-  'act.press': { does: 'Every other press', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control', until: 'V1' },
+  'act.press': { does: 'Every other press', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.history': {
     does: "Read the network's history", under: 'the control', state: 'history', steps: [{ name: 'Read', at: ['reading'] }], done: ['preview'], yours: [], failed: ['failed'], stopped: [], aside: ['idle'],
     reads: ['history.state', 'history.read', 'history.total'], moves: 'the ring on the control', until: 'F2',

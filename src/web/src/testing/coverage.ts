@@ -9,11 +9,22 @@ export interface Scene { name: string; place: 'pc' | 'device'; markup: string }
 const marks = { values: 'data-v', presses: 'data-press', activities: 'data-act' } as const;
 const drawnIn = (markup: string, mark: string) => [...markup.matchAll(new RegExp(`\\b${mark}="([^"]*)"`, 'g'))].map((m) => m[1]);
 
+/** The line is one drawing and writes no ids, and neither does the sentence: what is found in them stands for their rows. */
+const onTheLine: Record<string, RegExp> = {
+  'say.text': /class="wl-sentence"/,
+  'line.position': /class="wl-aircraft"[^>]* transform="translate\(\d/, 'line.pitch': /class="wl-aircraft"[^>]* rotate\(/, 'line.aircraft': /<g class="wl-aircraft"[^>]*><path d="M/,
+  'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
+};
+/** A control whose press is on its way shows it itself. */
+const onThePress = /data-press="[^"]+"[^>]* aria-busy="true"/;
+/** The ids of the values in a drawing. */
+const valuesIn = (markup: string) => [...drawnIn(markup, marks.values), ...Object.keys(onTheLine).filter((id) => onTheLine[id].test(markup))];
+
 /** A row nobody draws, one that is drawn and still waits, a drawing without a row, and a press on a device that is for the PC. */
 export function coverageWrong(maps: Maps, scenes: Scene[]): string[] {
   const found: string[] = [];
   for (const map of Object.keys(marks) as (keyof Maps)[]) {
-    const rows = maps[map] as Record<string, { until?: string }>, drawn = new Set(scenes.flatMap((s) => drawnIn(s.markup, marks[map])));
+    const rows = maps[map] as Record<string, { until?: string }>, drawn = new Set(scenes.flatMap((s) => (map === 'values' ? valuesIn(s.markup) : [...drawnIn(s.markup, marks[map]), ...(map === 'activities' && onThePress.test(s.markup) ? ['act.press'] : [])])).filter((id) => !(id in onTheLine) || Object.hasOwn(rows, id)));
     for (const [id, row] of Object.entries(rows)) {
       if (!drawn.has(id) && !row.until) found.push(`${id}: no scene draws it, and no task is named that will`);
       if (drawn.has(id) && row.until) found.push(`${id}: it is drawn: take until: '${row.until}' off`);

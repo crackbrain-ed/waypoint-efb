@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -14,9 +15,18 @@ const startPictureInGallery = (): Plugin => ({
   },
 });
 
+/** The licence of the typeface goes with its files, which the styles bring by themselves. */
+const typefaceLicence = (): Plugin => ({
+  name: 'typeface-licence',
+  generateBundle() {
+    const source = readFileSync(new URL('../../design-system/line/fonts/OFL.txt', import.meta.url));
+    this.emitFile({ type: 'asset', fileName: `assets/OFL-${createHash('sha256').update(source).digest('base64url').slice(0, 8)}.txt`, source });
+  },
+});
+
 // `npm run build` takes index.html alone. gallery.html is there for `npm run dev` and `npm run test:gallery` only.
 export default defineConfig({
-  plugins: [react(), startPictureInGallery()],
+  plugins: [react(), startPictureInGallery(), typefaceLicence()],
   define: { __TABLET__: 'false' },
   server: { fs: { allow: ['.', '../../design-system'] } },
 });

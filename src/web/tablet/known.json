@@ -159,7 +159,11 @@
       },
       {
         "source": "likely: wayPoint sets it itself",
-        "names": "tabletHelper wpAppIcons wpIcons wpSkylines"
+        "names": "tabletHelper wlAppIcons wlIcons wpAppIcons wpIcons wpSkylines"
+      },
+      {
+        "source": "likely: it came with requestAnimationFrame, which ran there; in the tablet the line stands still and drops no frame",
+        "names": "cancelAnimationFrame"
       }
     ],
     "lacks": [

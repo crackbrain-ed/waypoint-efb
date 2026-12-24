@@ -8,15 +8,21 @@ import type { Activity } from './activity.ts';
 import type { StageButtons } from './buttons.ts';
 import { cruise } from './cruise.ts';
 import type { LineModel } from './linePlace.ts';
+import type { StageList } from './more.ts';
 import type { StageNet } from './net.ts';
+import type { StagePicture } from './picture.ts';
 import type { StageSentence } from './sentence.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
 
 export interface StageDrawing {
   sentence: StageSentence | null;
   values: StageValue[];
+  /** All that has no value of its own on the screen. The large value carries it; where no value is there it is the only way to it. */
+  list: StageList;
   buttons: StageButtons;
   line: LineModel;
+  /** The line in words and times, for the page to draw. */
+  picture: StagePicture;
   net: StageNet;
   activity: Activity | null;
 }
@@ -44,6 +50,9 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
   return draw && !elsewhere(s) ? { built: true, stage, ...draw(s, page) } : { built: false, stage };
 }
+
+/** The snapshot's own time, for the age of what is old. */
+export const nowOf = (s: Snapshot): string => live.now(s);
 
 /** What the page hands back with the next snapshot, so that an aircraft that can't be placed is held where it was: the last place of this flight. */
 export function remember(s: Snapshot, m: StageModel, before: LastPlace | null): LastPlace | null {

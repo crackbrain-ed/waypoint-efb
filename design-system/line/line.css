@@ -76,5 +76,11 @@
 @import "components/globe.css";
 @import "components/evening-line.css";
 @import "components/stamps.css";
+@import "pages/around.css";
+@import "pages/events.css";
+@import "pages/first.css";
 @import "pages/flows.css";
+@import "pages/fly.css";
+@import "pages/insights.css";
 @import "pages/logbook.css";
+@import "pages/settings.css";
