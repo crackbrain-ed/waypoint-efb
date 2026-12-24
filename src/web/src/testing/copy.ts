@@ -1,0 +1,176 @@
+// The words of the new pages, as a test sees them: every text of a source that a pilot may read, the copy inventory
+// (design-system/line/copy) and what is wrong between the two. The rules are those of design-system/line/content-guide.md.
+import { parseSync } from 'vite';
+import { plain } from '../wire/names.ts';
+import { wordFaults } from './banned.ts';
+import { file, pageFiles, under, unionOf, withoutComments } from './wire.ts';
+
+export type Files = [path: string, text: string][];
+/** A text of a source. What is filled in is an empty pair of brackets: "to runway {}". */
+export interface Said { text: string; line: number }
+
+interface Node { type: string; start: number; [key: string]: unknown }
+const isNode = (x: unknown): x is Node => !!x && typeof (x as Node).type === 'string';
+
+/** What stands under these names is read, however short it is: "kt", "passed". */
+const READ = /^(label|text|second|sign|note|unit|tag|title|help|line|says|under|words|question|placeholder|alt|aria-(label|description|valuetext|placeholder|roledescription))$/;
+/** Never read: how a thing looks, where it leads, what it is for the browser. */
+const TECHNICAL = /^(class(Name)?|id|key|d|points|viewBox|transform|style|href|src|rel|target|type|role|name|htmlFor|wire|press|icon|kind|aria-(labelledby|describedby|controls|owns|activedescendant))$/;
+/** Calls that look for a text and show none. */
+const LOOKS_FOR = /^(includes|startsWith|endsWith|indexOf|lastIndexOf|split|match|test|has|get|querySelector(All)?|closest|matches|(add|remove)EventListener|getAttribute|hasAttribute)$/;
+
+/** A text that is no id, class or address: words with a space between, a capital first, or the end of a sentence. */
+export const isWords = (text: string): boolean => /\p{L}{2}/u.test(text)
+  && !text.trim().split(/\s+/).every((part) => /^(-?wl-[\w-]*|\{\})+$/.test(part))
+  && (/\S\s+\S|^\s|\s$/.test(text) || /^\P{L}*\p{Lu}/u.test(text) || /[.?!…:]$/.test(text));
+
+/** Every text of a source that may be read. Types, imports, what is compared and what is looked for are not. */
+export function saidIn(path: string, source: string): Said[] {
+  const json = path.endsWith('.json'), text = json ? `(${source}\n)` : source;
+  const parsed = parseSync(json ? 'said.ts' : path, text);
+  if (parsed.errors.length) throw new Error(`${path}: ${parsed.errors[0].message}`);
+  const found: Said[] = [];
+  const add = (said: string, at: number, read: boolean) => {
+    if (read ? /\p{L}/u.test(said.replaceAll('{}', '')) : isWords(said)) found.push({ text: said.trim().replace(/\s+/g, ' '), line: text.slice(0, at).split('\n').length });
+  };
+  const literal = (n: unknown): n is Node & { value: string } => isNode(n) && n.type === 'Literal' && typeof n.value === 'string';
+  const cooked = (n: Node) => (n.quasis as { value: { cooked: string } }[]).map((q) => q.value.cooked).join('{}');
+
+  /** The parts of a sum of texts, in their order; null where no part is a text. */
+  const sum = (n: Node): Node[] | null => {
+    const parts = (x: Node): Node[] => (x.type === 'BinaryExpression' && x.operator === '+' ? [...parts(x.left as Node), ...parts(x.right as Node)] : [x]);
+    const all = parts(n);
+    return all.some((x) => literal(x) || x.type === 'TemplateLiteral') ? all : null;
+  };
+  const inner = (n: Node, read = false) => { for (const [key, value] of Object.entries(n)) if (key !== 'type') all(value, read); };
+  const all = (x: unknown, read = false): void => { if (Array.isArray(x)) x.forEach((y) => all(y, read)); else if (isNode(x)) go(x, read); };
+  /** A text that is only looked for says nothing, but what stands around it may. */
+  const unlessText = (x: unknown) => { if (!literal(x)) all(x); };
+
+  /** `read`: it stands where the pilot reads it. That goes on through a choice between two, and not into a call. */
+  function go(n: Node, read: boolean): void {
+    // Of a type only what is a value goes on: `x as T`, `x satisfies T`, `x!`.
+    if (n.type.startsWith('TS')) return all(n.expression, read);
+    switch (n.type) {
+      case 'Literal': if (literal(n)) add(n.value, n.start, read); return;
+      case 'TemplateLiteral': add(cooked(n), n.start, read); return all(n.expressions);
+      case 'ImportDeclaration': case 'ExportAllDeclaration': case 'ImportExpression': return;
+      case 'ExportNamedDeclaration': return all(n.declaration);
+      case 'ConditionalExpression': all(n.test); all(n.consequent, read); return all(n.alternate, read);
+      case 'LogicalExpression': all(n.left, read); return all(n.right, read);
+      case 'ParenthesizedExpression': return all(n.expression, read);
+      case 'ArrayExpression': return all(n.elements, read);
+      case 'SwitchCase': unlessText(n.test); return all(n.consequent);
+      case 'BinaryExpression': {
+        const parts = n.operator === '+' ? sum(n) : null;
+        if (!parts) { unlessText(n.left); return unlessText(n.right); }
+        add(parts.map((p) => (literal(p) ? p.value : p.type === 'TemplateLiteral' ? cooked(p) : '{}')).join(''), n.start, read);
+        return parts.forEach((p) => { if (p.type === 'TemplateLiteral') all(p.expressions); else unlessText(p); });
+      }
+      case 'MemberExpression': all(n.object); return n.computed ? unlessText(n.property) : undefined;
+      case 'Property': case 'PropertyDefinition': {
+        const key = n.key as Node, name = String(n.computed ? '' : key.name ?? key.value);
+        if (n.computed) all(key);
+        return TECHNICAL.test(name) ? undefined : all(n.value, READ.test(name));
+      }
+      case 'CallExpression': {
+        const callee = n.callee as Node, name = String((callee.property as Node | undefined)?.name ?? '');
+        if (!LOOKS_FOR.test(name)) { all(callee); return all(n.arguments); }
+        // ['Enter', ' '].includes(key): the list is looked in, nobody reads it.
+        const list = callee.object as Node;
+        if (list.type === 'ArrayExpression') (list.elements as unknown[]).forEach(unlessText); else all(list);
+        return (n.arguments as unknown[]).forEach(unlessText);
+      }
+      case 'JSXAttribute': {
+        const name = n.name as { name: string | { name: string }; namespace?: { name: string } };
+        const whole = name.namespace ? `${name.namespace.name}:${(name.name as { name: string }).name}` : name.name as string;
+        return TECHNICAL.test(whole) ? undefined : all(n.value, READ.test(whole));
+      }
+      case 'JSXExpressionContainer': return all(n.expression, read);
+      case 'JSXElement': case 'JSXFragment': {
+        all((n.openingElement as Node | undefined)?.attributes);
+        // What stands between two elements is one sentence, with its values in it.
+        let run = '', from = n.start;
+        const end = () => { add(run, from, /\p{L}/u.test(run.replaceAll('{}', ''))); run = ''; };
+        for (const child of n.children as Node[]) {
+          const held = child.expression as Node | undefined;
+          if (run === '') from = child.start;
+          if (child.type === 'JSXText') run += (child.value as string).replace(/\s*\n\s*/g, (gap, at: number, whole: string) => (at === 0 || at + gap.length === whole.length ? '' : ' '));
+          else if (child.type === 'JSXExpressionContainer' && literal(held)) run += held.value;
+          else if (child.type === 'JSXExpressionContainer') { if (held!.type !== 'JSXEmptyExpression') { run += '{}'; all(held, true); } } else { end(); go(child, false); }
+        }
+        return end();
+      }
+      default: return inner(n);
+    }
+  }
+  all(parsed.program.body as unknown);
+  return found;
+}
+
+/** What a style sheet does to words: louder by capitals, or words of its own. */
+const styleFaults = (css: string): string[] => [
+  ...(/text-transform\s*:\s*(uppercase|capitalize)|small-caps/.test(css) ? ['capitals as style'] : []),
+  ...[...css.matchAll(/\bcontent\s*:\s*(["'])(.*?)\1/g)].filter((m) => /\p{L}/u.test(m[2])).map((m) => `words in a style: "${m[2]}"`),
+];
+const codeFaults = (code: string): string[] => (/textTransform|fontVariant/.test(code) ? ['capitals as style'] : []);
+
+export interface Entry { says: string; reads?: string; from?: string; why?: string }
+export interface Copy { folder: 'stage' | 'pages'; name: string; entries: Entry[] }
+const COPY = 'design-system/line/copy/';
+export const copyFrom = (path: string, text: string): Copy => {
+  const at = /(?:^|\/)(stage|pages)\/([^/]+)\.json$/.exec(path);
+  if (!at) throw new Error(`${path}: a file of the inventory is stage/<stage>.json or pages/<page>.json`);
+  return { folder: at[1] as Copy['folder'], name: at[2], entries: (JSON.parse(text) as (string | Entry)[]).map((e) => (typeof e === 'string' ? { says: e } : e)) };
+};
+/** The copy inventory, file by file. */
+export const inventory = (): Copy[] => under(COPY, /\.\w+$/).map((path) => copyFrom(path, file(path)));
+
+/** What is filled in has a name in the inventory and none in the source. The jobs keep theirs: a product's name goes there. */
+export const bare = (text: string): string => text.replace(/\{(\w*)\}/g, (whole, name: string) => (Object.hasOwn(plain, name) ? whole : '{}'));
+export const jobIn = (text: string): boolean => bare(text).replaceAll('{}', '').includes('{');
+
+const small = (name: string) => name[0].toLowerCase() + name.slice(1);
+/** The part of the new pages a source belongs to: "stage/cruise.ts" to cruise, "pages/flows/Row.tsx" to flows. */
+const ownerOf = (path: string) => small(path.split('/')[1].replace(/\.\w+$/, ''));
+export const stages = (): string[] => [...unionOf(file('src/web/src/state.ts'), 'StageId')!, ...unionOf(file('src/web/src/flightScreen.ts'), 'ScreenStage')!];
+
+const plainWords = (text: string) => text.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+
+/** What is wrong with the words of these sources, and between them and the inventory. `old` reads a file from outside the new folders. */
+export function wrongWords(files: Files, copies: Copy[], old: (path: string) => string = (path) => file(`src/web/src/${path}`)): string[] {
+  const out: string[] = [], known = stages();
+  const said = files.filter(([path]) => !path.endsWith('.css')).map(([path, text]) => ({ path, folder: path.split('/')[0], owner: ownerOf(path), texts: saidIn(path, text) }));
+  for (const [path, text] of files) out.push(...(path.endsWith('.css') ? styleFaults(text) : codeFaults(text)).map((fault) => `${path}: ${fault}`));
+
+  for (const { path, folder, owner, texts } of said) {
+    // A source with the name of a stage or of a page has its sentences in that file or in the shared one. The parts all stages use have them with the stage that says them.
+    const own = folder === 'pages' || known.includes(owner);
+    const listed = new Set(copies.filter((c) => c.folder === folder && (!own || c.name === owner || c.name === 'shared')).flatMap((c) => c.entries.filter((e) => !e.from).map((e) => bare(e.says))));
+    for (const { text, line } of texts) {
+      out.push(...wordFaults(text).map((fault) => `${path}:${line}: ${fault}: "${text}"`));
+      if (!listed.has(bare(text))) out.push(`${path}:${line}: not in the copy inventory: "${text}"`);
+    }
+  }
+
+  for (const { folder, name, entries } of copies) {
+    const at = `copy/${folder}/${name}.json`, here = said.filter((s) => s.folder === folder);
+    if (name !== 'shared' && !here.some((s) => s.owner === name) && !(folder === 'stage' && known.includes(name))) out.push(`${at}: there is no such ${folder === 'stage' ? 'stage' : 'page'}`);
+    const speakers = folder === 'pages' && name !== 'shared' ? here.filter((s) => s.owner === name) : here;
+    const says = new Set(speakers.flatMap((s) => s.texts.map((t) => bare(t.text))));
+    const twice = entries.map((e) => bare(e.says)).filter((s, i, list) => list.indexOf(s) !== i);
+    out.push(...twice.map((s) => `${at}: twice: "${s}"`));
+    for (const e of entries) {
+      out.push(...wordFaults(e.says).map((fault) => `${at}: ${fault}: "${e.says}"`));
+      if (!/\p{L}/u.test(e.says.replace(/\{\w*\}/g, '')) && !jobIn(e.says)) out.push(`${at}: it has no word of its own: "${e.says}"`);
+      if (jobIn(e.says) !== (e.reads !== undefined)) out.push(`${at}: "reads" stands with a job, and only there: "${e.says}"`);
+      if (!e.from) { if (!says.has(bare(e.says))) out.push(`${at}: nobody says it any more: "${e.says}"`); continue; }
+      if (/^(ui|wire|stage|pages)\//.test(e.from)) { out.push(`${at}: "from" is for a file outside the new folders: ${e.from}`); continue; }
+      const there = new Set(plainWords(withoutComments(old(e.from))));
+      out.push(...plainWords(e.says.replace(/\{\w*\}/g, ' ')).filter((w) => !there.has(w)).map((w) => `${at}: ${e.from} doesn't say "${w}" any more: "${e.says}"`));
+    }
+  }
+  return out;
+}
+
+export const newSources = (): Files => ['stage/', 'pages/'].flatMap(pageFiles);
