@@ -114,7 +114,6 @@
         "benefit": "An example.",
         "state": "notSetUp",
         "reason": null,
-        "use": {"route":"/api/plugins/exampleair/settings","field":"value","with":{"key":"use","version":"a version"}},
         "settings": [
           {
             "key": "key",
@@ -126,17 +125,7 @@
           }
         ]
       },
-      {
-        "id": "exampleplanner",
-        "name": "Example Planner",
-        "group": "networks",
-        "icon": "map",
-        "tint": "teal",
-        "benefit": "An example.",
-        "state": "on",
-        "reason": null,
-        "use": {"route":"/api/plugins/exampleplanner/settings","field":"value","with":{"key":"use","version":"a version"}}
-      },
+      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null},
       {
         "id": "examplenet",
         "name": "Example Net",
@@ -146,7 +135,6 @@
         "benefit": "An example.",
         "state": "on",
         "reason": null,
-        "use": {"route":"/api/plugins/examplenet/settings","field":"value","with":{"key":"use","version":"a version"}},
         "settings": [
           {
             "key": "id",

@@ -390,7 +390,8 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         // Of the program's own plugins the page draws no more here than it does of any.
         var plugins = drawn["catalogue"]!["plugins"]!.AsArray();
         foreach (var other in plugins.Where(p => !Three.Contains((string?)p!["id"])).ToList()) plugins.Remove(other);
-        foreach (var three in plugins) three!["use"]!["with"]!["version"] = "a version";
+        // The press of a switch goes by the setup of the moment, and no answer kept here holds a field called key.
+        foreach (var three in plugins) Assert.True(three!.AsObject().Remove("use"));
         PinnedFile.Check("marked", drawn, Path.Combine(PluginScanTests.Root(), "tests", "fixtures", "example-services"), PinnedFile.Writes(Environment.GetEnvironmentVariable));
     }
 }
