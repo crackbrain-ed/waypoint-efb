@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, click, createElement as h, draw, part, window } from '../../testing/ui.ts';
-import { flight, STAGES } from '../gallery/flight.ts';
+import { flight, said, STAGES } from '../gallery/flight.ts';
 import { PLANE } from '../gallery/plane.ts';
 import type { LinePicture } from './geometry.ts';
 import { makeClock } from './lineClock.ts';
@@ -18,7 +18,7 @@ function clocked({ hidden = false, still = false } = {}) {
   const tick = (ms = 16) => act(() => { now += ms; const f = frame; frame = null; f?.(now); });
   return { clock, tick, asked: () => asked, waits: () => frame !== null, hide: (to: boolean) => act(() => { is.hidden = to; changed(); }) };
 }
-const line = (model: LinePicture, more: object = {}) => h(Line, { model, label: 'XEXA to XEXB as one line', drawing: PLANE, still: false, ...more });
+const line = (model: LinePicture, more: object = {}) => h(Line, { model, list: said(model), label: 'XEXA to XEXB as one line', drawing: PLANE, still: false, ...more });
 const cruise = (at: number, more = {}) => flight(at, [4, 11.9, 0.75], more);
 const planeAt = (place: Element) => Number(/translate\((\S+)/.exec(place.querySelector('.wl-aircraft')!.getAttribute('transform')!)![1]);
 
@@ -92,6 +92,16 @@ test('risk 7: a part with no ATC and one that was flown offline have their words
   assert.match(words('cruise'), /No ATC seen online/);
   assert.match(words('away'), /offline/);
   assert.doesNotMatch(words('offline'), /No ATC/);
+});
+
+test('the line has no words of its own: every text and every label is one it was given', () => {
+  const p = STAGES.back.model, given = (text: string) => `«${text}»`, all = <T extends object>(words: T) => Object.fromEntries(Object.keys(words).map((k) => [k, given(k)])) as T;
+  const model = { ...p, words: { states: all(p.words.states), stretches: all(p.words.stretches), likely: given('likely') }, nodes: p.nodes.map((n) => ({ ...n, label: given(n.id), note: given('note'), press: { id: n.id, run() {} } })), marks: p.marks.map((m) => ({ ...m, label: given('mark'), frequency: given('frequency') })) };
+  const own = STAGES.back.steps!, steps = { ...own, before: given('before'), after: given('after'), words: { states: all(own.words.states), turn: given('turn'), all: given('all') }, steps: (['done', 'work', 'turn', 'failed', 'stopped', 'toCome'] as const).map((state) => ({ name: given('step'), state })) };
+  const { place } = draw(line(model, { steps, label: given('label'), list: [given('list')] }));
+  const texts = [...place.querySelectorAll('text, p, li')].map((e) => e.textContent!).concat([...place.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')!));
+  assert.ok(texts.length > 20);
+  for (const text of texts) assert.equal(text.replace(/«[^»]*»/g, '').replace(/[, ]/g, ''), '', text);
 });
 
 test('a warning is drawn over every other part of the line and over the sector marks', () => {

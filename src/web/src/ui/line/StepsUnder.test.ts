@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { STEP_WORDS as words } from '../gallery/flight.ts';
 import { click, createElement as h, draw, part } from '../../testing/ui.ts';
 
 const StepsUnder = await part('line/StepsUnder');
 const ALL = ['toCome', 'work', 'done', 'turn', 'failed', 'stopped'] as const;
 
 test('risk 9: each of the six states has words of its own, and its tick has a look of its own', () => {
-  const { place } = draw(h(StepsUnder, { work: true, steps: ALL.map((state) => ({ name: 'Step', state })) }));
+  const { place } = draw(h(StepsUnder, { words, work: true, steps: ALL.map((state) => ({ name: 'Step', state })) }));
   const steps = [...place.querySelectorAll<HTMLElement>('.wl-steps-under__step')];
   assert.deepEqual(steps.map((s) => s.dataset.state), [...ALL]);
   assert.deepEqual(steps.map((s) => s.textContent), ['Step, to come', 'Step, at work', 'Step, done', 'Your turn Step', 'Step, failed', 'Step, stopped']);
@@ -22,20 +23,20 @@ test('risk 9: each of the six states has words of its own, and its tick has a lo
 });
 
 test('risk 8: a name with markup in it is shown as it was typed', () => {
-  const name = '<img src=x onerror=alert(1)>', { place, find } = draw(h(StepsUnder, { work: false, before: name, after: name, steps: [{ name, state: 'failed', words: name, press: { id: 'again', label: name, run() {} } }] }));
+  const name = '<img src=x onerror=alert(1)>', { place, find } = draw(h(StepsUnder, { words, work: false, before: name, after: name, steps: [{ name, state: 'failed', words: name, press: { id: 'again', label: name, run() {} } }] }));
   assert.equal(place.querySelector('img'), null);
   assert.equal(find('.wl-steps-under__name').textContent, `${name}, failed`);
   assert.equal(find('.wl-steps-under__why').textContent, name);
 });
 
 test('what is left out stands above and below, with its count', () => {
-  const { place } = draw(h(StepsUnder, { work: true, before: '7 running', after: '3 to come', steps: [{ name: 'Example Tracker', state: 'work' }] }));
+  const { place } = draw(h(StepsUnder, { words, work: true, before: '7 running', after: '3 to come', steps: [{ name: 'Example Tracker', state: 'work' }] }));
   assert.deepEqual([...place.querySelectorAll('ol > li')].map((li) => li.textContent), ['7 running', 'Example Tracker, at work', '3 to come']);
 });
 
 test('a press anywhere on the list opens all the steps, once; the press of a failed step is only its own', () => {
   let all = 0, again = 0;
-  const { find } = draw(h(StepsUnder, { work: false, onAll: () => all++, steps: [{ name: 'Example Tracker', state: 'failed', words: 'It closed.', press: { id: 'example', label: 'Start it again', run: () => again++ } }] }));
+  const { find } = draw(h(StepsUnder, { words, work: false, onAll: () => all++, steps: [{ name: 'Example Tracker', state: 'failed', words: 'It closed.', press: { id: 'example', label: 'Start it again', run: () => again++ } }] }));
   click(find('.wl-steps-under__name'));
   assert.deepEqual([all, again], [1, 0]);
   click(find('[data-press="steps.all"]'));
@@ -45,10 +46,10 @@ test('a press anywhere on the list opens all the steps, once; the press of a fai
 });
 
 test('it says the step it is at, turns its tick only while there is work, and stands on the left where it is told', () => {
-  const steps = [{ name: 'Open the page', state: 'done' }, { name: 'Send', state: 'work' }], { find, again } = draw(h(StepsUnder, { work: true, steps }));
+  const steps = [{ name: 'Open the page', state: 'done' }, { name: 'Send', state: 'work' }], { find, again } = draw(h(StepsUnder, { words, work: true, steps }));
   assert.equal(find('[role="status"]').textContent, 'Send, at work');
   assert.equal(find('ol').getAttribute('data-work'), 'on');
-  again(h(StepsUnder, { work: false, left: true, steps: [{ name: 'Tick the box', state: 'turn' }] }));
+  again(h(StepsUnder, { words, work: false, left: true, steps: [{ name: 'Tick the box', state: 'turn' }] }));
   assert.equal(find('[role="status"]').textContent, 'Tick the box, your turn');
   assert.equal(find('ol').getAttribute('data-work'), 'off');
   assert.ok(find('ol').matches('.wl-steps-under--left'));

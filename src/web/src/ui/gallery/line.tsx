@@ -1,10 +1,11 @@
 // The line in the room it has in the page, and what is measured in each picture of it.
 import { Line, type LineProps } from '../line/Line.tsx';
+import { said } from './flight.ts';
 import './line.css';
 import { PLANE } from './plane.ts';
 
 /** One line in the room it has in the page. */
-export const InBand = (props: Omit<LineProps, 'label'>) => <div className="g-band"><Line label="XEXA to XEXB as one line" drawing={PLANE} {...props} /></div>;
+export const InBand = (props: Omit<LineProps, 'label' | 'list'>) => <div className="g-band"><Line label="XEXA to XEXB as one line" list={said(props.model)} drawing={PLANE} {...props} /></div>;
 
 const boxes = (selector: string) => [...document.querySelectorAll<Element>(selector)].map((e) => ({ name: e.matches('.wl-aircraft') ? 'the aircraft' : e.matches('.wl-line__steps') ? 'the steps' : `"${e.textContent}"`, box: e.getBoundingClientRect() }));
 /** Nothing stands in the faded ends or outside of the room, and nothing covers a word, the steps, a mark or the aircraft. */

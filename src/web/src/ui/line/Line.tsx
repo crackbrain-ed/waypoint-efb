@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
-import { between, drawnOf, glides, isWarning, lastLine, layoutOf, planeLength, said, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { between, drawnOf, glides, isWarning, lastLine, layoutOf, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -14,6 +14,8 @@ export interface LineProps {
   model: LinePicture;
   /** The whole line in one sentence. */
   label: string;
+  /** The stretches and the sectors as sentences, in the order of the flight, for who can't see the line. */
+  list: readonly string[];
   /** The text of the booked type's shipped drawing; null for a type nobody knows. */
   drawing?: string | null;
   /** The small steps, under the stop with this id or under the aircraft. */
@@ -53,7 +55,7 @@ function useGlide(now: Drawn, placed: boolean, width: number, still: boolean, cl
 
 /** The whole flight as one line, from Book to On blocks, with the aircraft, ATC, warnings and the steps of what is at work. */
 export function Line(props: LineProps) {
-  const { model, label, steps, still = isStill() } = props;
+  const { model, list, steps, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0 });
   const measure = () => {
     const { clientWidth: width, clientHeight: height } = place.current!, axis = parseFloat(window.getComputedStyle(place.current!).getPropertyValue('--wl-size-axis')) || 199;
@@ -66,16 +68,15 @@ export function Line(props: LineProps) {
     <div className="wl-line__room" ref={place} data-wl-motion={still ? 'still' : undefined}>
       {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}
       <div className="wl-said">
-        <ul>{said(model).map((text) => <li key={text}>{text}</li>)}</ul>
-        <ul>{model.nodes.filter((n) => !n.press).map((n) => <li key={n.id}>{nodeWords(n)}</li>)}</ul>
+        <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
+        <ul>{model.nodes.filter((n) => !n.press).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
       </div>
     </div>
   );
 }
 
-const STATES = { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' };
 /** A stop as words: its name, its last line, where it stands. */
-const nodeWords = (n: LinePicture['nodes'][number]) => [...new Set([n.label, lastLine(n), STATES[n.state]])].filter(Boolean).join(', ');
+const nodeWords = (n: LinePicture['nodes'][number], words: LinePicture['words']) => [...new Set([n.label, lastLine(n, words), words.states[n.state]])].filter(Boolean).join(', ');
 
 function Picture({ model, label, drawing = null, steps, activity, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
   const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
@@ -106,7 +107,7 @@ function Picture({ model, label, drawing = null, steps, activity, still = isStil
         )}
       </svg>
       {all.stops.map(({ stop, x: left, y: top }) => stop.press && (
-        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press.id} aria-label={nodeWords(stop)} style={{ left, top }} onClick={() => stop.press!.run()} />
+        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press.id} aria-label={nodeWords(stop, model.words)} style={{ left, top }} onClick={() => stop.press!.run()} />
       ))}
       {steps && all.steps && (
         <div className="wl-line__steps" style={{ top: all.steps.top, maxWidth: all.steps.width, ...(all.steps.flip ? { right: view.width - all.steps.left - all.steps.width } : { left: all.steps.left }) }}>

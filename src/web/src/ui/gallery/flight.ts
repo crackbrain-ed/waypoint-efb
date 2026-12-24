@@ -1,7 +1,13 @@
 // The invented flight of the line's scenes, by the stages of the approved drawing. Data only: the tests measure the same stages.
-import type { LineMark, LinePicture, LineStop, LineStretch, NodeState } from '../line/geometry.ts';
+import type { LineMark, LineWords, LinePicture, LineStop, LineStretch, NodeState, StretchKind } from '../line/geometry.ts';
 import type { LineProps } from '../line/Line.tsx';
-import type { Step, StepState } from '../line/StepsUnder.tsx';
+import type { Step, StepState, StepsWords } from '../line/StepsUnder.tsx';
+
+export const WORDS: LineWords = {
+  states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
+  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC seen online', turbulence: 'turbulence', storms: 'storms' }, likely: 'likely',
+};
+export const STEP_WORDS: StepsWords = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps' };
 
 const stop = (id: string, at: number, icon: string, label: string, last: string, above = false): Omit<LineStop, 'state'> => ({ id, at, icon, label, note: last, above });
 const STOPS = [
@@ -16,7 +22,7 @@ const START = -11.4, END = 12.6;
 export function flight(at: number, camera: [number, number, number], more: Partial<LinePicture> & { busy?: [string, NodeState, string?]; pitch?: number; gear?: boolean; dim?: boolean } = {}): LinePicture {
   const { busy, pitch = 2.5, gear = false, dim = false, ...rest } = more;
   return {
-    nodes: STOPS.map((n): LineStop => (n.id === busy?.[0] ? { ...n, state: busy[1], note: busy[2] ?? n.note } : { ...n, state: n.at <= at ? 'done' : 'ahead' })),
+    words: WORDS, nodes: STOPS.map((n): LineStop => (n.id === busy?.[0] ? { ...n, state: busy[1], note: busy[2] ?? n.note } : { ...n, state: n.at <= at ? 'done' : 'ahead' })),
     start: START, heights: HEIGHTS, stretches: [{ from: START, to: at, kind: 'flown' }, { from: at, to: END, kind: 'aheadUnknown' }], marks: [],
     aircraft: { at, placed: !dim, pitch, gear, dim }, camera: { from: camera[0], to: camera[1], rise: camera[2] }, ...rest,
   };
@@ -24,10 +30,10 @@ export function flight(at: number, camera: [number, number, number], more: Parti
 /** Who is online ahead of a place: Example Control, then nobody, then the approach and the tower. */
 const online = (at: number): Pick<LinePicture, 'stretches' | 'marks'> => ({
   stretches: ([{ from: START, to: at, kind: 'flown' }, { from: at, to: 7.9, kind: 'aheadAtc' }, { from: Math.max(at, 7.9), to: 9.2, kind: 'aheadNoAtc' }, { from: Math.max(at, 9.2), to: END, kind: 'aheadAtc' }] as LineStretch[]).filter((s) => s.to > s.from),
-  marks: ([{ at: 1.7, kind: 'sector', label: 'Example Control', frequency: '126.700', station: 'control' }, { at: 9.2, kind: 'sector', label: 'XEXB Approach', frequency: '124.200', station: 'approach', likely: true, when: 'in 12 min' }, { at: 10.9, kind: 'sector', label: 'XEXB Tower', frequency: '122.100', station: 'tower' }] as LineMark[]).filter((m) => m.at > at),
+  marks: ([{ at: 1.7, kind: 'sector', label: 'Example Control', frequency: '126.700', station: 'control' }, { at: 9.2, kind: 'sector', label: 'XEXB Approach', frequency: '124.200', station: 'approach', likely: true }, { at: 10.9, kind: 'sector', label: 'XEXB Tower', frequency: '122.100', station: 'tower' }] as LineMark[]).filter((m) => m.at > at),
 });
 const rough: LineStretch = { from: 7.2, to: 7.9, kind: 'turbulence' };
-export const steps = (under: string, ...list: [string, StepState][]): LineProps['steps'] => ({ under, work: list.some(([, s]) => s === 'work'), onAll: () => {}, steps: list.map(([name, state]): Step => ({ name, state })) });
+export const steps = (under: string, ...list: [string, StepState][]): LineProps['steps'] => ({ under, words: STEP_WORDS, work: list.some(([, s]) => s === 'work'), onAll: () => {}, steps: list.map(([name, state]): Step => ({ name, state })) });
 const BEFORE: [number, number, number] = [-11.75, -1, 0.5], FILING: [number, number, number] = [-9.6, -1.6, 0.5], CRUISE: [number, number, number] = [4, 11.9, 0.75];
 const away = (left: number, at: number): LineStretch[] => [{ from: START, to: left, kind: 'flown' }, { from: left, to: at, kind: 'flownOffline' }, ...online(at).stretches.slice(1)];
 
@@ -40,7 +46,7 @@ export const STAGES: Record<string, Stage> = {
   file: { model: flight(-6, FILING, { busy: ['file', 'turn'] }), activity: { kind: 'route', from: -8, to: -6, share: 1, work: false }, steps: steps('file', ['Open the network page', 'done'], ['Fill in the form', 'done'], ['Tick the box on its page', 'turn'], ['Send', 'toCome']) },
   sent: { model: flight(-6, FILING, { busy: ['file', 'working', 'checking'] }), activity: { kind: 'ask', from: -6, to: -6, work: true }, steps: steps('file', ['Sent', 'done'], ['The network has it', 'work']) },
   start: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'working', '2 of 4'] }), activity: { kind: 'run', from: -6, to: -4, work: true }, steps: steps('start', ['Example Sim', 'done'], ['Example Weather', 'done'], ['Example Tracker', 'work'], ['Example Client', 'toCome']) },
-  failed: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'failed', '2 of 4'] }), steps: { under: 'start', work: false, before: '2 running', onAll: () => {}, steps: [{ name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press: { id: 'example', label: 'Start it again', icon: 'refresh', run: () => {} } }, { name: 'Example Client', state: 'stopped' }] } },
+  failed: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'failed', '2 of 4'] }), steps: { under: 'start', words: STEP_WORDS, work: false, before: '2 running', onAll: () => {}, steps: [{ name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press: { id: 'example', label: 'Start it again', icon: 'refresh', run: () => {} } }, { name: 'Example Client', state: 'stopped' }] } },
   conn: { model: flight(-4, [-7, 2.2, 0.7], { busy: ['connect', 'working'] }), activity: { kind: 'ask', from: -2, to: -2, work: true, doneAt: -4 }, steps: steps('connect', ['Callsign XAMPLE1', 'done'], ['Connect', 'work'], ['Flight plan found', 'toCome']) },
   stand: { model: flight(0, [-1.6, 5.4, 0.75], { ...online(0), pitch: 0, gear: true }) },
   climb: { model: flight(3, [-0.2, 6, 0.75], { ...online(3), pitch: 5.3 }) },
@@ -56,3 +62,17 @@ export const STAGES: Record<string, Stage> = {
   done: { model: flight(12.6, [-0.9, 13.7, 1.05], { stretches: [{ from: 0, to: 12.6, kind: 'flown' }], start: 0, pitch: 0, gear: true }), steps: steps('ld', ['Complete the flight in the tracker', 'done'], ['Submit', 'work'], ['Report sent', 'toCome']) },
   noplan: { model: flight(6.2, CRUISE, { heights: [], nodes: STOPS.filter((n) => n.at >= 0 && n.at < 6).map((n) => ({ ...n, state: 'done' as const })), stretches: [{ from: 0, to: 6.2, kind: 'flown' }], start: 0 }) },
 };
+
+/** The scenes' list for the screen reader. The page builds its own from its words. */
+export function said(p: LinePicture): string[] {
+  const looks: Record<StretchKind, string> = {
+    flown: p.aircraft.at < 0 ? 'Done to here.' : 'Flown to here.', flownOffline: 'Flown offline.', aheadAtc: 'ATC online ahead.', aheadNoAtc: 'Then no ATC seen online.', aheadUnknown: 'The rest is still to come.', turbulence: 'Turbulence ahead.', storms: 'Storms ahead.',
+  };
+  const lines = p.stretches.map((s) => ({ at: s.from, last: (s.kind === 'turbulence' || s.kind === 'storms'), text: s.kind === 'aheadNoAtc' && s.from <= p.aircraft.at ? 'No ATC seen online here.' : looks[s.kind] }));
+  const sectors = p.marks.filter((m) => m.kind === 'sector' && m.at > p.aircraft.at).map((m) => ({ at: m.at, last: false, text: `ATC ahead: ${[m.label, m.likely && 'likely', m.frequency].filter(Boolean).join(', ')}.` }));
+  // A sector mark says more than the look of its stretch.
+  const plain = sectors.length ? lines.filter((l) => l.text !== looks.aheadAtc) : lines;
+  const all = [...plain, ...sectors].sort((a, b) => Number(a.last) - Number(b.last) || a.at - b.at).map((l) => l.text);
+  if (p.away) all.push(`${p.away.label[0]?.toUpperCase() ?? ''}${p.away.label.slice(1)}.`);
+  return all.filter((text, i) => all.indexOf(text) === i);
+}

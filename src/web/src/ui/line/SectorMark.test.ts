@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 
 const SectorMark = await part('line/SectorMark');
-const at = (mark: object, more = {}) => draw(h('svg', null, h(SectorMark, { mark: { at: 9, kind: 'sector', label: 'XEXB Approach', station: 'approach', ...mark }, x: 100, y: 50, words: { x: 132, y: 34, text: '', anchor: 'start' }, sign: { x: 108, y: 20 }, frequency: '124.200', likely: false, ...more })));
+const at = (mark: object, more = {}) => draw(h('svg', null, h(SectorMark, { mark: { at: 9, kind: 'sector', label: 'XEXB Approach', station: 'approach', ...mark }, x: 100, y: 50, words: { x: 132, y: 34, text: '', anchor: 'start' }, sign: { x: 108, y: 20 }, frequency: '124.200', likely: null, ...more })));
 
 test('the station, its frequency and, where it is only likely, that it is', () => {
   assert.equal(at({}).find('text').textContent, 'XEXB Approach, 124.200');
-  assert.equal(at({}, { likely: true }).find('text').textContent, 'XEXB Approach, 124.200, likely');
+  assert.equal(at({}, { likely: 'likely' }).find('text').textContent, 'XEXB Approach, 124.200, likely');
   assert.equal(at({}, { frequency: null }).find('text').textContent, 'XEXB Approach');
 });
 

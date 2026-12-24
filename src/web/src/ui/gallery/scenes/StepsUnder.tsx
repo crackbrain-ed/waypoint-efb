@@ -1,5 +1,5 @@
 import { StepsUnder, type Step, type StepsUnderProps } from '../../line/StepsUnder.tsx';
-import { flight, STAGES, steps } from '../flight.ts';
+import { flight, STAGES, STEP_WORDS, steps } from '../flight.ts';
 import { InBand, measure } from '../line.tsx';
 import { State } from '../State.tsx';
 
@@ -11,7 +11,7 @@ const ALL: Step[] = [
 ];
 const onAll = () => {};
 const APPS: Omit<StepsUnderProps, 'left'> & { under: string } = {
-  under: 'start', work: true, onAll, before: '7 running', after: '3 to come',
+  under: 'start', words: STEP_WORDS, work: true, onAll, before: '7 running', after: '3 to come',
   steps: [{ name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press }, { name: 'Example Ground Service', state: 'work' }],
 };
 const starting = STAGES.start.model;
@@ -30,11 +30,11 @@ export const keys = { focus: ['Tab'] };
 
 export default function Scene({ view = 'states' }: { view?: string }) {
   if (FIT[view]) return <InBand key={view} {...FIT[view]} />;
-  if (view === 'focus') return <div className="g-states"><State name="reached by the keyboard: a press opens all the steps"><StepsUnder steps={ALL.slice(0, 3)} work={false} onAll={onAll} /></State></div>;
+  if (view === 'focus') return <div className="g-states"><State name="reached by the keyboard: a press opens all the steps"><StepsUnder words={STEP_WORDS} steps={ALL.slice(0, 3)} work={false} onAll={onAll} /></State></div>;
   return (
     <div className="g-states">
-      <State name="every state"><StepsUnder steps={ALL} work onAll={onAll} /></State>
-      <State name="to the left of its stop, with what is left out"><StepsUnder steps={ALL.slice(0, 3)} before="4 done" after="5 to come" work left /></State>
+      <State name="every state"><StepsUnder words={STEP_WORDS} steps={ALL} work onAll={onAll} /></State>
+      <State name="to the left of its stop, with what is left out"><StepsUnder words={STEP_WORDS} steps={ALL.slice(0, 3)} before="4 done" after="5 to come" work left /></State>
     </div>
   );
 }

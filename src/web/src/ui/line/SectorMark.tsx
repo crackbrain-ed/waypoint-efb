@@ -10,7 +10,7 @@ export function SectorMark({ mark, x, y, words, sign, frequency, likely }: Place
       <line className="wl-sector-mark__tick" x1={x} x2={x} y1={y - 9} y2={y + 9} />
       {sign && mark.station && <g className="wl-sector-mark__sign">{signAt(SIGNS[mark.station], sign.x, sign.y)}</g>}
       <text className="wl-sector-mark__name" x={words.x} y={words.y}>
-        {mark.label}{frequency && `, ${frequency}`}{likely && <tspan className="wl-sector-mark__likely">, likely</tspan>}
+        {mark.label}{frequency && `, ${frequency}`}{likely && <tspan className="wl-sector-mark__likely">, {likely}</tspan>}
       </text>
     </g>
   );

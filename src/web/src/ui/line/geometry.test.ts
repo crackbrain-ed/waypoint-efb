@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
-import { flight, STAGES } from '../gallery/flight.ts';
-import { between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, said, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size } from './geometry.ts';
+import { flight, STAGES, WORDS } from '../gallery/flight.ts';
+import { between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size } from './geometry.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
 const hanging = (steps: (typeof STAGES)[string]['steps']): Hanging | null => (steps ? { under: steps.under, height: steps.steps.length * 28 + (steps.before ? 28 : 0) + (steps.steps.some((s) => s.press) ? 72 : 0), width: 28 + Math.max(...steps.steps.map((s) => s.name.length)) * 8.6 } : null);
 const laid = (p: LinePicture, size: Size, h: Hanging | null = null) => { const now = drawnOf(p), v = viewOf(p, now, size, h); return { now, v, all: layoutOf(p, now, v, h) }; };
 const wide = (text: string) => text.length * 7.1;
-const wordsOf = ({ stop, look, wordsX, wordY, timeY }: PlacedStop): Box | null => { const k = Math.max(wide(stop.label), wide(stop.note ?? '')) / 2; return look === 'dot' ? null : { left: wordsX - k, right: wordsX + k, top: wordY - 12, bottom: timeY + 5 }; };
+const wordsOf = ({ stop, last, look, wordsX, wordY, timeY }: PlacedStop): Box | null => { const k = Math.max(wide(stop.label), wide(last)) / 2; return look === 'dot' ? null : { left: wordsX - k, right: wordsX + k, top: wordY - 12, bottom: timeY + 5 }; };
 
-test('the picture of the stage model fits the line: only a time has to become words', () => {
-  const taken = (m: LineModel): LinePicture => ({ ...m, nodes: m.nodes.map((n) => ({ ...n, time: n.time?.at ?? null })) });
+test('the picture of the stage model fits the line: only the words are added by the page', () => {
+  const taken = (m: LineModel): LinePicture => ({ ...m, words: WORDS, nodes: m.nodes.map((n) => ({ ...n, time: n.time?.at ?? null })) });
   const p = taken({ nodes: [{ id: 'to', at: 1, icon: 'takeoff', label: 'Take-off', note: null, time: { at: '10:07Z', kind: 'seen' }, state: 'done', above: false }], start: 0, heights: [], stretches: [], marks: [], aircraft: { at: 1, placed: true, pitch: 0, type: 'A320', gear: true, dim: false }, camera: { from: -1, to: 5, rise: 0.75 } });
   assert.equal(laid(p, ROOMS[0]).all.stops.length, 1);
 });
@@ -127,10 +127,4 @@ test('a warning is a wave that begins and ends on the line; the line itself is n
   assert.equal(wave[0], flat[0]);
   assert.equal(wave.at(-1), flat[0]);
   assert.equal(track(v, 20, 30), '');
-});
-
-test('the line in words: each look once, the sectors with who and when, and the warning', () => {
-  assert.deepEqual(said(STAGES.cruise.model), ['Flown to here.', 'Then no ATC seen online.', 'ATC ahead: XEXB Approach, likely, 124.200, in 12 min.', 'ATC ahead: XEXB Tower, 122.100.', 'Turbulence ahead.']);
-  assert.ok(said(STAGES.away.model).includes('Flown offline.'));
-  assert.ok(said(STAGES.away.model).includes('Be back here.'));
 });
