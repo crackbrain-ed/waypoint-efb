@@ -2,7 +2,6 @@
 import type { ValueRow } from '../rows.ts';
 
 const UNSEEN = { sign: "Can't see ATC" } as const;
-const SPANS = [{ source: 'AtcAhead.spans', task: 'C1' }] as const;
 
 export const atc = {
   'atc.here': {
@@ -10,8 +9,8 @@ export const atc = {
     shape: ['openLeg.atcBox', 'stage/atc.ts'], missing: UNSEEN, stale: UNSEEN, pace: '15 s', until: 'E3',
   },
   'atc.next': { shows: 'The next station, its frequency, and in how many minutes', reads: ['live.atcNext'], shape: ['openLeg.atcBox', 'stage/atc.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: '15 s', until: 'E3' },
-  'atc.line': { shows: 'ATC on the line ahead', reads: ['live.atc'], shape: ['stage/sectors.ts'], missing: { says: 'the look of not known' }, stale: { says: 'the look of not known' }, pace: '15 s', newInCore: SPANS, until: 'E3' },
-  'atc.mark': { shows: 'The mark where the next sector starts', reads: [], shape: ['stage/sectors.ts', 'stage/atc.ts'], missing: { says: 'no mark' }, stale: { says: 'no mark' }, pace: '15 s', newInCore: SPANS, until: 'E3' },
+  'atc.line': { shows: 'ATC on the line ahead', reads: ['live.atc', 'live.atcSpans', 'live.onlineReadAt'], shape: ['stage/sectors.ts'], missing: { says: 'the look of not known' }, stale: { says: 'the look of not known' }, pace: '15 s', until: 'E3' },
+  'atc.mark': { shows: 'The mark where the next sector starts', reads: ['live.atcSpans', 'live.onlineReadAt'], shape: ['stage/sectors.ts', 'stage/atc.ts'], missing: { says: 'no mark' }, stale: { says: 'no mark' }, pace: '15 s', until: 'E3' },
   'atc.row': { shows: 'The frequency in its own row, on a small screen', reads: ['live.atcHere', 'live.atcNext'], shape: ['openLeg.atcBox'], missing: UNSEEN, stale: UNSEEN, pace: '15 s', until: 'E3' },
   'atc.calls': { shows: 'A controller who wants to talk, and the messages', reads: ['live.messages', 'live.alerts'], shape: ['AtcCard.AtcCard'], missing: 'never', pace: 'step', until: 'E3' },
   'atc.lost': { shows: 'The connection to the network is lost', reads: ['live.offSince', 'live.awayUnasked'], shape: ['away.awayBar'], missing: 'never', pace: 'step', until: 'E3' },

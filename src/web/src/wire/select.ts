@@ -158,6 +158,7 @@ export const live = {
   atcHere: (s: Snapshot) => s.flight?.atc?.here,
   atcNext: (s: Snapshot) => s.flight?.atc?.next,
   atcUnplaced: (s: Snapshot) => s.flight?.atc?.nearUnplaced,
+  atcSpans: (s: Snapshot) => s.flight?.atc?.spans,
   messages: (s: Snapshot) => s.flight?.messages,
   alerts: (s: Snapshot) => s.flight?.alerts,
   altimeter: (s: Snapshot) => s.flight?.altimeter,

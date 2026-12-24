@@ -69,7 +69,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Loop(real, p => p.AskTrack("example")), Loop(real, p => p.ReadTrack("{}")), Loop(finds, p => p.AskUsage()), Loop(finds, p => p.ReadUsage("{}")),
             Loop(finds, p => p.AskFlights("XEXA", "XEXB", Support.At(0), Support.At(1), 10)), Loop(finds, p => p.ReadFlights("{}")), Loop(finds, p => p.AskSummary("example")), Loop(finds, p => p.ReadSummary("{}")),
             Loop(knows, p => p.AskRoute("WPT101", null, null)), Loop(knows, p => p.ReadRoute("[]", "WPT101")), Loop(knows, p => p.AskLive("WPT101")), Loop(knows, p => p.ReadLive("{}")),
-            Loop(network, p => Answer.Of(p.Facts)), Long(network, (p, ct) => p.LookAsync("1", Support.At(0), ct)), Long(network, (p, ct) => p.PlacesAsync([], ct)),
+            Loop(network, p => Answer.Of(p.Facts)), Long(network, (p, ct) => p.LookAsync("1", Support.At(0), ct)), Long(network, (p, ct) => p.PlacesAsync([], ct)), Long(network, (p, ct) => p.AreasAsync(ct)),
             Long(network, (p, ct) => p.FiledAsync("1", ct)), Long(network, (p, ct) => p.PastFilingsAsync("1", ct)), Loop(network, p => p.KindOf("XEXA")),
             Long(network, (p, ct) => p.HoursAsync("1", ct)), Long(network, (p, ct) => p.AtisAsync(ct)), Long(network, (p, ct) => p.HistoryAsync("1", 0, 100, ct)),
             Long(network, (p, ct) => p.EventsAsync(ct)),

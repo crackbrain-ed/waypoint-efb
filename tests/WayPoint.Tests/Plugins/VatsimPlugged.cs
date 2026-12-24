@@ -48,6 +48,6 @@ internal static class VatsimPlugged
     public static NetworkFeed Online(DateTimeOffset at, NetworkPilot? pilot, params IEnumerable<string> stations)
     {
         var on = stations.Select(c => VatsimDocument.Station(c, "134.350", 6)).ToList();
-        return new(at, pilot is null ? [] : [pilot], on, []) { Atc = [.. on.Select(s => Station.Of(s, Sectors.Shipped().Place(s), true)).OfType<Station>()] };
+        return new(at, pilot is null ? [] : [pilot], on, []) { Areas = Sectors.Shipped().Areas, Atc = [.. on.Select(s => Station.Of(s, Sectors.Shipped().Place(s), true)).OfType<Station>()] };
     }
 }

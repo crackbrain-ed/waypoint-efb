@@ -410,6 +410,29 @@ public sealed class ExampleNetTests
         Assert.Equal((PlacesTold.CantTell, tower), (feed.Places, Assert.Single(feed.Controllers)));
     }
 
+    /// <summary>In an area it could be said that nobody is online: never beside a station that is left out.</summary>
+    [Fact]
+    public async Task The_areas_are_known_only_while_every_station_online_is()
+    {
+        var tower = new NetworkStation("Tower XEXA", NetworkStationKind.Tower, "XEXA", "120.500");
+        var area = new Outline("XEXX", [[[0, 0, 1, 0, 1, 1, 0, 1]]]);
+        async Task<int> Areas(ImmutableList<Outline>? areas, params NetworkStation[] online) => Got(await Says.Of(name => name switch
+        {
+            nameof(IFlyingNetwork.LookAsync) => Task.FromResult(Answer.Of(Empty with { Stations = [.. online] })),
+            nameof(IFlyingNetwork.PlacesAsync) => Task.FromResult(Answer.Of<ImmutableList<StationPlace>>([])),
+            nameof(IFlyingNetwork.AreasAsync) => areas is null ? Answer.NoneAsync<ImmutableList<Outline>>() : Task.FromResult(Answer.Of(areas)),
+            _ => throw new InvalidOperationException(name),
+        }).ReadFeedAsync(Id, default)).Areas.Count;
+
+        Assert.Equal(1, await Areas([area, null!], tower));
+        Assert.Equal(1, await Areas([area], tower with { Kind = NetworkStationKind.Other, Controls = false }));
+        Assert.Equal(0, await Areas([area], tower, tower with { Kind = NetworkStationKind.Other }));
+        Assert.Equal(0, await Areas([area], tower, tower with { Name = new string('x', NetworkLimits.LongestName + 1) }));
+        Assert.Equal(0, await Areas([area], tower, null!));
+        Assert.Equal(0, await Areas([.. Enumerable.Repeat(area, NetworkLimits.MostAreas + 1)], tower));
+        Assert.Equal(0, await Areas(null, tower));
+    }
+
     [Fact]
     public void A_sentence_about_a_network_that_is_not_there_begins_with_a_capital()
     {
