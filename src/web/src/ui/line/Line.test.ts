@@ -108,7 +108,7 @@ test('the line has no words of its own: every text and every label is one it was
 test('a warning and its word are drawn over the weather, the wind and the stars behind the line', async () => {
   const [Conditions, WindArrow, SunMark] = await Promise.all([part('weather/Conditions'), part('line/WindArrow'), part('weather/SunMark')]);
   const children = () => [
-    h(SunMark, { key: 1, width: 1192, height: 384, stars: 1, kind: 'sunset', time: 'Sunset 10:21Z', at: { x: 600, y: 200 } }), h(WindArrow, { key: 2, toDeg: 90, kt: 40, sky: { x: 600, y: 40 } }),
+    h(SunMark, { key: 1, width: 1192, height: 384, stars: 1, kind: 'sunset', time: 'Sunset 10:21Z', at: { x: 600, y: 200 } }), h(WindArrow, { key: 2, toDeg: 90, kt: 40, sky: { x: 600, y: 40, nth: 0 } }),
     h(Conditions, { key: 3, fog: 'fog', storm: true, clouds: [{ cover: 'overcast', baseFt: 200 }], precip: { kind: 'rain', strength: 'heavy' }, at: { x: 600, y: 300 } }),
   ];
   const { place, find } = draw(line(STAGES.cruise.model, { children })), all = [...place.querySelectorAll('*')];

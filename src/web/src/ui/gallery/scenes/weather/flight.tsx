@@ -35,7 +35,7 @@ function Behind({ view: v, look: { at, sun, stars, old } }: { view: View; look: 
   const landing = v.x(11.5), arrows = v.small ? ARROWS / 2 : ARROWS;
   return <>
     <SunMark width={v.width} height={v.height} at={sun === undefined ? null : { x: v.x(sun), y: v.y(sun) }} kind="sunset" time="Sunset 10:21Z" stars={stars} />
-    {Array.from({ length: arrows }, (_, i) => { const x = ((i + 0.6) / arrows) * v.width, ahead = x > v.width / 2; return <WindArrow key={i} sky={{ x, y: 18 + ((i * 0.618) % 1) * 44 }} toDeg={ahead ? 80 : 96} kt={ahead ? 22 : 34} plan={ahead} old={old && !ahead} move />; })}
+    {Array.from({ length: arrows }, (_, i) => { const x = ((i + 0.6) / arrows) * v.width, ahead = x > v.width / 2; return <WindArrow key={i} sky={{ x, y: 18 + ((i * 0.618) % 1) * 44, nth: i }} toDeg={ahead ? 80 : 96} kt={ahead ? 22 : 34} plan={ahead} old={old && !ahead} move />; })}
     <Conditions {...at.weather} at={{ x: Math.min(landing, v.width - 60), y: v.y(11.5) + 90, scale: v.small ? 0.7 : 1 }} move />
   </>;
 }

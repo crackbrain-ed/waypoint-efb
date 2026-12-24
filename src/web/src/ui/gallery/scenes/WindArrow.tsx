@@ -11,10 +11,10 @@ export default function Scene() {
       <State name="Gusts, planned, old"><div className="g-row"><WindArrow toDeg={120} kt={12} gustKt={22} label="From 300°, 12 kt, gusts 22" />gusts<WindArrow toDeg={120} kt={12} plan label="From 300°, 12 kt, plan" />plan<WindArrow toDeg={120} kt={12} old label="From 300°, 12 kt, 5 min old" />old</div></State>
       <State name="In the sky">
         <svg width="100%" height="220" aria-hidden="true">
-          {KT.map((kt, i) => <WindArrow key={kt} toDeg={90} kt={kt} sky={{ x: 40 + i * 70, y: 24 }} move />)}
-          {KT.map((kt, i) => <WindArrow key={kt} toDeg={250} kt={kt} gustKt={kt + 10} sky={{ x: 40 + i * 70, y: 80 }} move />)}
-          {KT.map((kt, i) => <WindArrow key={kt} toDeg={90} kt={kt} plan sky={{ x: 40 + i * 70, y: 140 }} move />)}
-          {KT.map((kt, i) => <WindArrow key={kt} toDeg={90} kt={kt} old sky={{ x: 40 + i * 70, y: 190 }} />)}
+          {KT.map((kt, i) => <WindArrow key={kt} toDeg={90} kt={kt} sky={{ x: 40 + i * 70, y: 24, nth: i }} move />)}
+          {KT.map((kt, i) => <WindArrow key={kt} toDeg={250} kt={kt} gustKt={kt + 10} sky={{ x: 40 + i * 70, y: 80, nth: i }} move />)}
+          {KT.map((kt, i) => <WindArrow key={kt} toDeg={90} kt={kt} plan sky={{ x: 40 + i * 70, y: 140, nth: i }} move />)}
+          {KT.map((kt, i) => <WindArrow key={kt} toDeg={90} kt={kt} old sky={{ x: 40 + i * 70, y: 190, nth: i }} />)}
         </svg>
       </State>
     </div>

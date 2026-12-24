@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 
@@ -30,6 +31,23 @@ test('it moves only when it is told to, says its name or is hidden, and is longe
   assert.equal(arrow({})!.getAttribute('aria-hidden'), 'true');
   const named = arrow({ label: 'From 270°, 20 kt, plan' })!;
   assert.deepEqual([named.getAttribute('role'), named.getAttribute('aria-label'), named.getAttribute('aria-hidden')], ['img', 'From 270°, 20 kt, plan', null]);
-  const wide = [8, 30, 80, 200].map((kt) => Number(arrow({ kt, sky: { x: 0, y: 0 } })!.getAttribute('width')));
+  const wide = [8, 30, 80, 200].map((kt) => Number(arrow({ kt, sky: { x: 0, y: 0, nth: 0 } })!.getAttribute('width')));
   assert.ok(wide[0] < wide[1] && wide[1] < wide[2] && wide[2] === wide[3], wide.join());
+});
+
+test('the arrows of one sky never fade all at once, and each keeps its moment', () => {
+  const css = readFileSync(new URL('../../../../../design-system/line/components/wind-arrow.css', import.meta.url), 'utf8');
+  assert.match(css, /animation: wl-wind-arrow \S+ linear calc\(var\(--wl-motion-drift\) \* -1 \* var\(--wl-wind-arrow-phase, \.35\)\) infinite;/);
+  assert.match(css, /0% \{ opacity: 0;[^}]*\} 50% \{ opacity: 1; \} 100% \{ opacity: 0;/);
+  const moment = (nth: number, more = {}) => Number((arrow({ move: true, sky: { x: 0, y: 0, nth }, ...more }) as SVGElement).style.getPropertyValue('--wl-wind-arrow-phase'));
+  for (const count of [4, 8]) {
+    const phases = Array.from({ length: count }, (_, i) => moment(i));
+    assert.equal(new Set(phases).size, count);
+    for (let t = 0; t < 1; t += 0.01) {
+      const shown = phases.map((p) => 1 - Math.abs(((p + t) % 1) * 2 - 1));
+      assert.ok(Math.max(...shown) > 0.6 && shown.filter((o) => o > 0.3).length >= count / 2, `${count} arrows at ${t.toFixed(2)}: ${shown.map((o) => o.toFixed(2))}`);
+    }
+  }
+  assert.equal(moment(3), moment(3, { kt: 44, toDeg: 200 }), 'a new reading changes nothing of it');
+  assert.equal(arrow({ sky: { x: 0, y: 0, nth: 2 } })!.getAttribute('style'), null, 'without movement there is none');
 });
