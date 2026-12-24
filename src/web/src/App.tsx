@@ -138,7 +138,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     if (!snapshot) return;
     if (shown.current && shown.current !== page) {
       const to = flownOn.current && page === 'start' ? document.getElementById('fly-to') : null;
-      (to ?? document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1'))?.focus();
+      (to ?? document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1, .wl-app-shell h1'))?.focus();
       flownOn.current = false;
     }
     shown.current = page;

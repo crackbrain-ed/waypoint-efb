@@ -1,5 +1,13 @@
 [
   "wayPoint isn't answering.",
+  "Sim paused.",
+  "Sim paused. The values are {age}.",
+  "wayPoint isn't answering. The values were read at {time}.",
+  "Example flight",
+  "Flight",
+  "Flown with",
+  "Airline",
+  "Registration",
   "Taking longer than usual.",
   "Offline",
   "Connecting",

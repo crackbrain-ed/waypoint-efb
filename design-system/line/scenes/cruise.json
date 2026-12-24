@@ -1,5 +1,6 @@
 {
  "flying": {
+  "title": "Cruise",
   "places": [
    {
     "id": "fly",
@@ -26,7 +27,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, SimBrief and VATSIM, XTWN XX-EXA",
+   "meta": "Example flight, XTWN",
    "clock": "10:24Z",
    "old": false
   },
@@ -289,6 +290,7 @@
   ]
  },
  "paused": {
+  "title": "Cruise",
   "places": [
    {
     "id": "fly",
@@ -315,7 +317,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, SimBrief and VATSIM, XTWN XX-EXA",
+   "meta": "Example flight, XTWN",
    "clock": "10:24Z",
    "old": false
   },
@@ -327,6 +329,7 @@
    "tone": "caution",
    "icon": "turbulence",
    "words": "Severe turbulence near XAAAC.",
+   "second": "Sim paused. The values are 2 min old.",
    "work": true
   },
   "lead": {
@@ -334,7 +337,7 @@
    "label": "To go",
    "figure": "107",
    "unit": "nm",
-   "old": "2 min old"
+   "old": true
   },
   "values": [
    {
@@ -350,21 +353,21 @@
      "text": "plan FL250 here"
     },
     "figure": "FL250",
-    "old": "2 min old"
+    "old": true
    },
    {
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
     "unit": "kt, M .74",
-    "old": "2 min old"
+    "old": true
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
     "unit": "kt",
-    "old": "2 min old"
+    "old": true
    },
    {
     "wire": "air.wind",
@@ -372,21 +375,21 @@
     "toDeg": 356,
     "figure": "30",
     "unit": "kt",
-    "old": "2 min old"
+    "old": true
    },
    {
     "wire": "air.fuel",
     "label": "Fuel, plan",
     "figure": "5,400",
     "unit": "kg",
-    "old": "2 min old"
+    "old": true
    },
    {
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
     "unit": "Z",
-    "old": "2 min old"
+    "old": true
    }
   ],
   "button": {
@@ -529,25 +532,25 @@
    "stretches": [
     {
      "from": 0,
-     "to": 8.2,
+     "to": 5.512506302403137,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 8.2,
+     "from": 5.512506302403137,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
     },
     {
-     "from": 8.2394252234511,
-     "to": 8.563729164006656,
+     "from": 5.629467590703957,
+     "to": 6.591567570567241,
      "kind": "turbulence",
      "label": "turbulence"
     }
    ],
    "aircraft": {
-    "at": 8.2,
+    "at": 5.512506302403137,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -580,11 +583,12 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
   "list": [
-   "The aircraft is between Top of descent and Landing",
-   "Turbulence between Top of descent and Landing"
+   "The aircraft is between Top of climb and Top of descent",
+   "Turbulence between Top of climb and Top of descent"
   ]
  },
  "lost": {
+  "title": "Cruise",
   "places": [
    {
     "id": "fly",
@@ -611,18 +615,19 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, SimBrief and VATSIM, XTWN XX-EXA",
+   "meta": "Example flight, XTWN",
    "clock": "10:24Z",
    "old": true
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "old": true
   },
   "sentence": {
    "tone": "caution",
    "icon": null,
-   "words": "wayPoint isn't answering.",
+   "words": "wayPoint isn't answering. The values were read at 10:24Z.",
    "work": false
   },
   "lead": {
@@ -630,7 +635,7 @@
    "label": "To go",
    "figure": "107",
    "unit": "nm",
-   "old": "read 10:24Z"
+   "old": true
   },
   "values": [
    {
@@ -646,21 +651,21 @@
      "text": "plan FL250 here"
     },
     "figure": "FL250",
-    "old": "read 10:24Z"
+    "old": true
    },
    {
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
     "unit": "kt, M .74",
-    "old": "read 10:24Z"
+    "old": true
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
     "unit": "kt",
-    "old": "read 10:24Z"
+    "old": true
    },
    {
     "wire": "air.wind",
@@ -668,21 +673,21 @@
     "toDeg": 356,
     "figure": "30",
     "unit": "kt",
-    "old": "read 10:24Z"
+    "old": true
    },
    {
     "wire": "air.fuel",
     "label": "Fuel, plan",
     "figure": "5,400",
     "unit": "kg",
-    "old": "read 10:24Z"
+    "old": true
    },
    {
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
     "unit": "Z",
-    "old": "read 10:24Z"
+    "old": true
    }
   ],
   "button": {
@@ -874,6 +879,7 @@
   ]
  },
  "offroute": {
+  "title": "Cruise",
   "places": [
    {
     "id": "fly",
@@ -900,7 +906,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, SimBrief and VATSIM, XTWN XX-EXA",
+   "meta": "Example flight, XTWN",
    "clock": "10:24Z",
    "old": false
   },
@@ -1144,6 +1150,7 @@
   ]
  },
  "free": {
+  "title": "Cruise",
   "places": [
    {
     "id": "fly",
@@ -1170,7 +1177,7 @@
    "callsign": "XMP123",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, Free flight, XTWN X-EXMP",
+   "meta": "Example flight, XTWN",
    "clock": "10:24Z",
    "old": false
   },

@@ -14,6 +14,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'],
   'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
   'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],
+  'live.listsAirline': [S, 'ListsStamp.Airline'],
   'live.scenarios': [S, 'SetupBrief.Scenarios'],
   'live.offerFlown': [OFFER, 'StartOffer.Flown'], 'live.offerCallsign': [OFFER, 'StartOffer.Callsign'], 'live.offerPlan': [OFFER, 'StartOffer.Plan'],
   'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],

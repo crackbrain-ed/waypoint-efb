@@ -6,7 +6,7 @@ import type { LastPlace } from '../stage/values.ts';
 import { NavRail } from '../ui/shell/NavRail.tsx';
 import type { Actions } from '../wire/actions.ts';
 import { placeOf } from '../wire/place.ts';
-import { Head, Today } from './Frame.tsx';
+import { Head, Sim, Today } from './Frame.tsx';
 import { around, entryFor, placeFor, places, type PageProps, type Part, type PlaceId, type Told } from './registry.ts';
 
 type Load = Part<never>['load'];
@@ -62,7 +62,7 @@ export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, stil
   // Before the core has told anything, and in the first steps, there is no other place to go to.
   const pick = told && page !== 'firstRun' ? (id: string) => go(id === 'fly' ? null : id as Exclude<PlaceId, 'fly'>) : undefined;
   const nav = <NavRail places={places} value={placeFor(page, fromLogbook, entry)} onPick={pick} press="nav.place" label="Places" mark="wayPoint" />;
-  const inFrame = (what: ReactNode) => <Today nav={nav} head={told && <Head told={told} lost={lost} />}>{what}</Today>;
+  const inFrame = (what: ReactNode) => <Today nav={nav} head={told && <Head told={told} lost={lost} />} sim={told && <Sim told={told} />}>{what}</Today>;
   if (!told) return inFrame(children);
   const common = { told, lost, place: placeOf(lock), actions, still };
   const props: PageProps = { ...common, nav, last, today: inFrame(children) };

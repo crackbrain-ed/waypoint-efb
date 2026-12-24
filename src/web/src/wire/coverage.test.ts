@@ -27,6 +27,12 @@ for (const [name, answer] of answers().live.filter(([n]) => /cruise/.test(n))) f
   }
   end();
 }
+// The frame around a page of today.
+for (const place of ['pc', 'device'] as const) {
+  const { page, end } = await openLine(answers().live.find(([n]) => /\/climb\.json$/.test(n))![1] as Snapshot, { lock: { here: place } });
+  scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
+  end();
+}
 /** At G1a nothing waits any more: then this becomes true. */
 const NOTHING_WAITS = false;
 

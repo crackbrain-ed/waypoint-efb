@@ -5,7 +5,7 @@ import { load } from './snapshots.ts';
 function pause(s: Snapshot): Snapshot {
   s.sim.state = 'paused';
   // Read 2 minutes and a half ago.
-  s.sim.lastSampleAt = new Date(Date.parse(s.now) - 150000).toISOString();
+  s.sim.since = s.sim.lastSampleAt = new Date(Date.parse(s.now) - 150000).toISOString();
   for (const v of Object.values(s.values) as Value[]) if (v.state === 'ok') Object.assign(v, { state: 'stale', at: s.sim.lastSampleAt });
   return s;
 }

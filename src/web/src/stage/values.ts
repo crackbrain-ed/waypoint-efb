@@ -6,9 +6,10 @@ import { hasPlan } from '../viewModel.ts';
 import { altitudeText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { ownList, type StageList } from './more.ts';
+import { allOldSince } from './sentence.ts';
 
 /** How good a figure is. An old one can't be made without the time it was read; null: nobody can say when. */
-export type Good = { state: 'ok' } | { state: 'stale'; at: string | null };
+export type Good = { state: 'ok' } | { state: 'stale'; at: string | null; /** The sentence of the stage says it for all of them. */ said?: true };
 interface Drawn {
   wire: string; label: string;
   tag?: { wire: string; text: string; muted: boolean };
@@ -120,9 +121,17 @@ export function landing(s: Snapshot, page: Page): StageValue | null {
   return at == null ? null : { wire: 'air.eta', label: 'Landing', figure: `about ${formatTime(at).slice(0, -1)}`, unit: 'Z', ...placedNow(s, page), more: ownList.landing(s, page) };
 }
 
+/** A value read so shortly before the others is as old as they are, in milliseconds. */
+const TOGETHER = 60000;
+/** One that is old with all the others leaves its age to the sentence. One that was old before them keeps its own. */
+function ageOnce(v: StageValue, since: string | null | undefined): StageValue {
+  if (v.state !== 'stale' || v.at === null || !since) return v;
+  return Math.abs(Date.parse(since) - Date.parse(v.at)) < TOGETHER ? { ...v, said: true } : v;
+}
+
 /**
  * Those that are there, in their order. The first of them is the large one: without a way to go that is the level. It carries the list of the
  * stage, with its own facts at the end.
  */
-export const inOrder = (list: StageList, ...all: (StageValue | null)[]): StageValue[] =>
-  all.filter((v) => v !== null).map((v, i) => (i === 0 ? { ...v, lead: true, more: { title: list.title, rows: [...list.rows, ...v.more.rows] } } : v));
+export const inOrder = (s: Snapshot, page: Page, list: StageList, ...all: (StageValue | null)[]): StageValue[] =>
+  all.filter((v) => v !== null).map((v) => ageOnce(v, allOldSince(s, page))).map((v, i) => (i === 0 ? { ...v, lead: true, more: { title: list.title, rows: [...list.rows, ...v.more.rows] } } : v));

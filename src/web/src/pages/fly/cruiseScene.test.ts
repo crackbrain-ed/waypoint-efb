@@ -11,7 +11,7 @@ import { openLine } from '../../testing/line.ts';
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
-const { valueProps } = await source('/src/pages/fly/FlyPage.tsx') as typeof import('./FlyPage.tsx');
+const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/cruise.tsx');
 const file = new URL('../../../../../design-system/line/scenes/cruise.json', import.meta.url);
@@ -20,10 +20,10 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
   const m = stageModel(s, { lost });
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: valueProps(v, s.now, lost) }));
-  const { sentence, buttons: { quiet }, net: { state, text, short }, picture } = m;
+  const { sentence, buttons: { quiet }, net: { state, text, short, stale }, picture } = m;
   return JSON.parse(JSON.stringify({
-    places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short },
-    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, work: !lost },
+    title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined },
+    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, work: !lost },
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     button: quiet && { icon: quiet.icon, label: quiet.label, press: quiet.press, disabled: quiet.disabled },
     line: picture.model, label: picture.label, list: picture.list,

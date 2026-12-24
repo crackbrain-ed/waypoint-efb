@@ -14,6 +14,8 @@ const placed = (s: Snapshot): RoutePlace | null => (s.flight?.place && 'toGoNm' 
 /** What comes with every snapshot. */
 export const live = {
   now: (s: Snapshot) => s.now,
+  source: (s: Snapshot) => s.source,
+  listsAirline: (s: Snapshot) => s.lists?.airline,
   sim: (s: Snapshot) => s.sim.state,
   simSince: (s: Snapshot) => s.sim.since,
   simReadAt: (s: Snapshot) => s.sim.lastSampleAt,
@@ -80,6 +82,7 @@ export const live = {
   callsign: (s: Snapshot) => s.flight?.values?.callsign,
   airline: (s: Snapshot) => s.flight?.values?.airline,
   aircraftType: (s: Snapshot) => s.flight?.values?.aircraftType,
+  registration: (s: Snapshot) => s.flight?.values?.registration,
   departureTime: (s: Snapshot) => s.flight?.values?.departureTime,
   flownOn: (s: Snapshot) => s.flight?.values?.network,
 
@@ -88,6 +91,7 @@ export const live = {
   planTo: (s: Snapshot) => s.flight?.plan?.to,
   planCallsign: (s: Snapshot) => s.flight?.plan?.callsign,
   planType: (s: Snapshot) => s.flight?.plan?.aircraftIcao,
+  planRegistration: (s: Snapshot) => s.flight?.plan?.registration,
   planCharts: (s: Snapshot) => s.flight?.plan?.charts,
   planFixes: (s: Snapshot) => s.flight?.plan?.fixes,
   planFixPlaces: (s: Snapshot) => s.flight?.plan?.fixes.map((f) => f.lat),
