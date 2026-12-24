@@ -160,6 +160,7 @@ export const live = {
   atcUnplaced: (s: Snapshot) => s.flight?.atc?.nearUnplaced,
   messages: (s: Snapshot) => s.flight?.messages,
   alerts: (s: Snapshot) => s.flight?.alerts,
+  altimeter: (s: Snapshot) => s.flight?.altimeter,
   offSince: (s: Snapshot) => s.flight?.offSince,
 
   away: (s: Snapshot) => s.flight?.away,
@@ -213,6 +214,8 @@ export const live = {
   flaps: (s: Snapshot) => s.values.flaps,
   flapName: (s: Snapshot) => s.values.flapName,
   autopilot: (s: Snapshot) => s.values.autopilot,
+  pitch: (s: Snapshot) => s.values.pitchDeg,
+  simTime: (s: Snapshot) => s.values.simTime,
 };
 
 /** The airline's lists. */

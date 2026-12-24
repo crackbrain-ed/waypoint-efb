@@ -32,13 +32,13 @@ export const always = {
   'line.aircraft': { shows: 'The drawing of the type', reads: ['live.aircraftType', 'live.planType'], shape: ['stagePlane.shapeOf'], missing: { says: 'the plain drawing' }, pace: 'once', until: 'V1' },
   'line.start': { shows: 'The start point of the line', reads: ['live.stage'], shape: ['stage/linePlace.ts'], missing: 'never', pace: 'step', until: 'V1' },
   'line.pitch': {
-    shows: "The aircraft's pitch: the table by place along the line, held to the sim's", reads: ['live.stage'], shape: ['stage/pitch.ts'],
-    missing: { says: 'the table alone' }, stale: { says: 'the table alone' }, pace: 'snap', newInCore: [{ source: 'values.pitchDeg', task: 'C2' }], until: 'V1',
+    shows: "The aircraft's pitch: the table by place along the line, held to the sim's", reads: ['live.stage', 'live.pitch'], shape: ['stage/pitch.ts'],
+    missing: { says: 'the table alone' }, stale: { says: 'the table alone' }, pace: 'snap', until: 'V1',
   },
   'line.light': {
-    shows: 'The light along the line, and sunset or sunrise with its UTC time', reads: ['live.planFixes', 'live.planFixPlaces', 'live.planFixMinutes', 'live.takeOffAt', 'live.planTakeOff'],
+    shows: 'The light along the line, and sunset or sunrise with its UTC time', reads: ['live.planFixes', 'live.planFixPlaces', 'live.planFixMinutes', 'live.takeOffAt', 'live.planTakeOff', 'live.simTime'],
     shape: ['stage/sun.ts', 'stage/light.ts'], missing: { says: "the light at the aircraft's airport, or the ground tone without a mark" }, pace: 'once',
-    newInCore: [{ source: 'values.simTime', task: 'C2' }], until: 'E6',
+    until: 'E6',
   },
 
   'sim.state': { shows: 'What is wrong with the sim, in words', reads: ['live.sim', 'live.simLoading', 'live.stageReason'], shape: ['viewModel.simComing'], missing: 'never', pace: 'snap', until: 'E2' },

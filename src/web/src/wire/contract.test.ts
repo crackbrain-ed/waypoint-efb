@@ -57,7 +57,7 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
   Snapshot: 'now unsentReport unsentReportFlight stillConnected update backup crashedLastTime source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices',
-  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel quiet alerts messages atc canStepAway away offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin',
+  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel quiet alerts messages atc canStepAway away offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed',
   AtcAhead: 'state why hereKnown here next nearUnplaced',
   Debrief: 'real id aircraft source startedAt endedAt start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt method metrics landing flight gates notes words summary band limits type first approach',
@@ -75,7 +75,7 @@ const known: Record<string, string> = {
   'Insights.home': 'week scores form latest',
 };
 const knownValues = 'aircraft altitude autopilot enginesRunning flapName flapPositions flaps fuel groundSpeed heading heightAboveGround indicatedSpeed mach '
-  + 'pressureAltitude temperature verticalSpeed windFrom windSpeed';
+  + 'pitchDeg pressureAltitude simTime temperature verticalSpeed windFrom windSpeed';
 
 const comings: [string, Coming][] = [...rows, ...acts].flatMap(([id, r]) => (r.newInCore ?? []).map((c): [string, Coming] => [id, c]));
 const liveValues = () => new Set(answers().live.flatMap(([, s]) => Object.keys((s as { values: object }).values)));
@@ -104,9 +104,12 @@ const planted = (text: string, at: RegExp, more: string) => {
 
 test('a source that has come turns its mark red: a live value, a field of the flight, a field of the plan, and one inside another', () => {
   const told = (source: string, ...given: Parameters<typeof arrived>) => assert.ok(arrived(...given).some((w) => w.includes(source)), source);
-  told('values.pitchDeg', pageTypes, new Set([...liveValues(), 'pitchDeg']));
-  told('flight.altimeter', planted(pageTypes, /interface Snapshot \{[\s\S]*?\n {2}flight: null \| \{/, '\n    altimeter?: { hpa: number };'));
   told('Plan.originZone', planted(pageTypes, /interface Plan \{/, ' originZone: string | null;'));
+  // C2 brought these two: the look-up finds them, and found nothing before.
+  for (const [source, without] of [['values.pitchDeg', []], ['flight.altimeter', liveValues()]] as const) {
+    assert.equal(come(source, pageTypes, liveValues()), true, source);
+    assert.equal(come(source, pageTypes.replace('altimeter?: AltimeterSetting;', ''), new Set(without)), false, source);
+  }
   told('Insights.home.run', planted(pageTypes, /interface Insights \{[\s\S]*?home: \{/, ' run: number;'));
 });
 
