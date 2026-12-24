@@ -16,6 +16,7 @@ One line carries the flight. Everything else is type, space and one sky. It will
 | `pages/*.css` | Where things stand on a page, nothing else |
 | `icons/*.svg`, `icons.js` | One file per icon, most of them after Lucide (`THIRD-PARTY-NOTICES.md`); the sprite is generated |
 | `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines, wayPoint's own, drawn by hand: the same as in `src/web/src/worldMap.ts` |
+| `theme-sheet.html`, `theme-sheet-light.html` | Dark and Light, each on one still page: every colour and its job, the text, the sky at every height of the sun, the weather on it. Open one in a browser. Written by `src/web/scripts/themeSheet.mjs`, which also takes pictures of them; `theme-sheet.css` holds their layout. Not part of the program |
 | `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
 | `content-guide.md` | The rules for every sentence of the new pages, and what stands there when a value can't be read |
@@ -54,6 +55,8 @@ The rules above that a machine can see, the tablet rules, and the size (limit 16
 Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stands in `theme-rules.json` under `values`, `units` and `widths`, each with the components it is for and the reason; one that nobody uses any more fails the check.
 
 `npm test` in `src/web` runs both, and the two below with `--check`.
+
+`src/web/src/sky.ts` is the sky as the page uses it: the colours at a height of the sun, or none when the height isn't known. Its test holds the same limits as `check-tokens.mjs`, also for two different lights side by side. After a change of `tokens.css` or `sky.json` run `node src/web/scripts/themeSheet.mjs`.
 
 After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes the words into every component file and `COMPONENTS.md`; with `--check` it only compares. `tools/gallery-data.mjs` writes the tables and words as script for a gallery opened from disk; there is none here, so nobody needs to run it.
 
