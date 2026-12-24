@@ -44,6 +44,8 @@
   .start-name { animation: start-show 260ms linear 1020ms both; }
   #start.start-leaves { animation: start-leave 260ms linear both; }
 }
+/* The page is there: a press in the fade is the page's. */
+.start-leaves { pointer-events: none; }
 @keyframes start-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes start-come { from { opacity: 0; transform: scale(var(--start-from)); } to { opacity: 1; transform: none; } }
 @keyframes start-blink {
