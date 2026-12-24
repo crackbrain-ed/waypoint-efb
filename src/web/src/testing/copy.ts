@@ -21,10 +21,10 @@ const TECHNICAL = /^(id|key|href|src|rel|target|type|role|name|htmlFor|wire|pres
 /** Calls that look for a text and show none. */
 const LOOKS_FOR = /^(includes|startsWith|endsWith|indexOf|lastIndexOf|split|match|test|has|get|querySelector(All)?|closest|matches|(add|remove)EventListener|getAttribute|hasAttribute|normalize)$/;
 
-/** A text that is no id, class or address: words with a space between, a capital first, the end of a sentence, a picture, or praise in one word. */
+/** A text that is no id, class, address or question to the browser about its screen: words with a space between, a capital first, the end of a sentence, a picture, or praise in one word. */
 export const isWords = (text: string): boolean => EMOJI.test(text) || (/^\p{L}+$/u.test(text) && FILLER.test(text)) || /\p{L}{2}/u.test(text)
   && !text.trim().split(/\s+/).every((part) => /^(-?wl-[\w-]*|\{\})+$/.test(part))
-  && (/\S\s+\S|^\s|\s$/.test(text) || /^\P{L}*\p{Lu}/u.test(text) || /[.?!…:]$/.test(text));
+  && !/^\([\w-]+: [\w-]+\)$/.test(text) && (/\S\s+\S|^\s|\s$/.test(text) || /^\P{L}*\p{Lu}/u.test(text) || /[.?!…:]$/.test(text));
 
 /** Every text of a source that may be read. Types, imports, what is compared and what is looked for are not. */
 export function saidIn(path: string, source: string): Said[] {
@@ -180,5 +180,9 @@ export function wrongWords(files: Files, copies: Copy[], old: (path: string) => 
   }
   return out;
 }
+
+/** The components have no words of their own: they get them from the page. The gallery's scenes are samples, no pilot reads them. */
+export const componentWords = (files: Files): string[] => files.filter(([path]) => /^ui\/(?!gallery\/).*\.tsx?$/.test(path))
+  .flatMap(([path, text]) => saidIn(path, text).map((s) => `${path}:${s.line}: a component has no words of its own: "${s.text}"`));
 
 export const newSources = (): Files => ['stage/', 'pages/'].flatMap(pageFiles);

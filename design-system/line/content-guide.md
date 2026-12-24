@@ -78,4 +78,6 @@ An entry with more to say is an object:
 | `names` | A list of what this one sentence writes in capitals as a name or a short form the test doesn't know: `["World Map"]` |
 | `why` | Why it reads otherwise than on the page before, when it was changed on purpose |
 
+A component of `src/web/src/ui` has no words of its own: the page gives them, labels for a screen reader too. The gallery's scenes are samples and stay outside the inventory.
+
 The test fails on a sentence that is not in the inventory, and on an entry nobody says any more.

@@ -10,10 +10,10 @@ import { stageModel, type StageModel } from '../stage/model.ts';
 import type { Page } from '../stage/values.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { wordFaults } from '../testing/banned.ts';
-import { bare, copyFrom, inventory, jobIn, newSources, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
+import { bare, componentWords, copyFrom, inventory, jobIn, newSources, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
-import { answers, file } from '../testing/wire.ts';
+import { answers, file, pageFiles } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
 import { activities } from './activities.ts';
 import { calledFor, say } from './names.ts';
@@ -26,6 +26,15 @@ test('the new pages keep the rules, and their sentences are those of the copy in
   assert.ok(sources.length > 9, `${sources.length} files`);
   assert.ok(sources.flatMap(([path, text]) => saidIn(path, text)).length > 40);
   assert.deepEqual(wrongWords(sources, inventory()), []);
+});
+
+test('a component has no words of its own, and the scenes of the gallery stay outside', () => {
+  const files = pageFiles('ui/');
+  assert.ok(files.some(([path]) => /^ui\/base\//.test(path)) && files.some(([path]) => path.startsWith('ui/gallery/')));
+  assert.deepEqual(componentWords(files), []);
+  const planted = "export const A = () => <button aria-label=\"close\">Step away</button>;";
+  assert.equal(componentWords([['ui/base/Planted.tsx', planted]]).length, 2);
+  assert.deepEqual(componentWords([['ui/gallery/scenes/Planted.tsx', planted]]), []);
 });
 
 test('the steps of the actions keep the rules too', () => {
@@ -198,11 +207,11 @@ const listing = (path: string, ...list: unknown[]) => copyFrom(path, JSON.string
 
 test('risk 2: the words that fail, and those that pass', () => {
   const fails: [fault: string, ...texts: string[]][] = [
-    ['capitals as style', 'YOUR TURN', 'Fuel LOW', 'STD NOW'], ['a capital inside a sentence', 'Step Away', 'Open The Plan', 'Press the Big Button', 'Press Step Away', 'Top of Climb', 'File the Plan'],
+    ['capitals as style', 'YOUR TURN', 'Fuel LOW', 'STD NOW', 'Open the APP'], ['a capital inside a sentence', 'Step Away', 'Open The Plan', 'Press the Big Button', 'Press Step Away', 'Flight Details', 'Top of Climb', 'File the Plan'],
     ['an emoji', 'Landed 🛬', 'First score of 90 ★', 'Ready ✨', 'Saved ✓'], ['an exclamation mark', 'Landed!'], ['a long dash', 'Fuel – plan', 'Fuel — plan', 'QNH −3'],
-    ['filler', 'Welcome to wayPoint', 'Hello Captain', 'Hi Captain, ready?', 'Ready to fly?', 'A great circle and a great day.', 'Enjoy the flight.', 'A great landing.', 'Please wait.', 'Processing', 'Processing your request', 'Something went wrong.',
+    ['filler', 'Welcome to wayPoint', 'Hello Captain', 'Hi Captain, ready?', 'Ready to fly?', 'Ready to take off?', 'Failed.', 'A great circle and a great day.', 'Enjoy the flight.', 'A great landing.', 'Please wait.', 'Processing', 'Processing your request', 'Something went wrong.',
       'Loading…', 'Error', 'Successfully booked.', "Let's go", 'We make the plan.', "Here's the flight.", 'Easily book a flight.'],
-    ["a bare can't tell", "Can't tell", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell', "Fuel: can't be told."], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
+    ["a bare can't tell", "Can't tell", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell', "Fuel: can't be told.", "Fuel can't tell", "Fuel, can't tell", "Fuel · can't tell", "{network} can't tell"], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
   ];
   for (const [fault, ...texts] of fails) for (const text of texts) assert.ok(wordFaults(text).includes(fault), `${fault}: ${text}`);
   const pass = ["wayPoint isn't answering.", 'Sim not connected.', "Can't see ATC", 'QNH {}', 'plan {} here', 'M .74', 'Level FL250', 'Went well.', 'To try.', 'Soft', 'Good', 'Hi {name}, where do you want to go today?',
@@ -210,7 +219,7 @@ test('risk 2: the words that fail, and those that pass', () => {
     'Add it in Settings, Plugins.', 'Change it in Accounts.', 'Behind the page, in Look', 'Turn on Show tips.', 'Dark or Light', 'Back to Sign in', 'After Step away', 'Swap From and To', 'Most weeks two flights, mostly on Fridays.',
     'Flown in November', '10 Jan', 'Late flaps, until 1 Feb', 'From Dispatch to pushback', 'You press Start, Complete and Submit yourself.', 'Choose Retry.', 'XEXA Tower', '{} Ground', '{} Nothing is kept until you bring it in.',
     'Example Air has a notice.', 'Any phone on your Wi-Fi', 'Open on GitHub', 'UNICOM 122.800', 'TAF and SIGMET', 'ETA 10:39', 'OK', 'SID and STAR', 'XX-AAA', 'XXAAA', 'Turbulence near XAAAC', 'XA101', 'MSFS 2024 closed.', 'A SELCAL from {}',
-    '© OpenStreetMap', 'Great circle 104 nm', 'Ready to push back.', "The top of climb can't be told.",
+    'XEXA_TWR', '{}_APP 119.100', 'Paste them into Details.', 'The plan failed.', '© OpenStreetMap', 'Great circle 104 nm', 'Ready to push back.', "The top of climb can't be told.",
     'Hi, where do you want to go today?', 'No ATC seen online', 'Landing in {} min. Your turn: Tick the box.', 'Squawk: ask ATC', 'XEXA to XEXB', 'Discuss the status', 'Radar · Charts', "Can't tell if the app runs", 'Loading fuel', 'Turn it on in Settings.', 'File Plan pressed', 'Greater than plan'];
   for (const text of pass) assert.deepEqual(wordFaults(text), [], text);
 });
