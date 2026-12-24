@@ -76,6 +76,6 @@ test('nothing of the new layers is in the page of today', () => {
   };
   go('main.tsx');
   assert.ok(reached.has('App.tsx') && reached.size > 60, `${reached.size} files`);
-  // The outlines of the aircraft are a pure helper that both pages use: there is no second copy.
-  assert.deepEqual([...reached].filter((p) => /^(ui|wire|stage|pages)\//.test(p) && p !== 'ui/lib/plane.ts'), [], 'until the switch between the pages is there (V1)');
+  // Pure helpers that both pages use: there is no second copy.
+  assert.deepEqual([...reached].filter((p) => /^(ui|wire|stage|pages)\//.test(p) && !['ui/lib/plane.ts', 'ui/lib/skyline.ts'].includes(p)), [], 'until the switch between the pages is there (V1)');
 });

@@ -16,7 +16,7 @@ test('no file of the program holds the example data of the design', () => {
     const text = readFileSync(`${src}/${file}`, 'utf8');
     // The list of known apps names the products there are, among them one whose name is also in the design's example.
     // The city table names the airports of the drawn cities: its keys, in that file only.
-    const match = (/(^|[\\/])web[\\/]src[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
+    const match = (/(^|[\\/])web[\\/]src[\\/]ui[\\/]lib[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
       // An aircraft's profile names its types and its maker, and nothing else of the list.
       : /(^|[\\/])WayPoint\.Plugins[\\/]Aircraft[\\/][\w-]+\.json$/.test(file) ? text.replace(/\bA\d{2}[0-9A-Z]\b|\bFenix\b/g, '')
       : /(^|[\\/])known-apps\.json$/.test(file) ? text.replaceAll('Fenix', '') : text).match(banned);

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { stamps } from './insightsHome.ts';
+import { stamps } from '../../insightsHome.ts';
 import { AIRFIELD, SKYLINES, skylineOf } from './skyline.ts';
-import { act, close, render, source } from './testing/dom.ts';
-import { airport } from './testing/airports.ts';
-import { load, loadDebrief, loadInsights } from './testing/snapshots.ts';
-import { entry, planned } from './testing/start.ts';
-import type { Snapshot } from './state.ts';
+import { act, close, render, source } from '../../testing/dom.ts';
+import { airport } from '../../testing/airports.ts';
+import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
+import { entry, planned } from '../../testing/start.ts';
+import type { Snapshot } from '../../state.ts';
 
 after(close);
 
@@ -17,7 +17,7 @@ after(close);
 function drawn(): string[] {
   const window: { wpSkylines?: string[] } = {};
   const document = { body: null, querySelector: () => null, addEventListener: () => {} };
-  runInNewContext(readFileSync(new URL('../../../design-system/skylines.js', import.meta.url), 'utf8'), { window, document });
+  runInNewContext(readFileSync(new URL('../../../../../design-system/skylines.js', import.meta.url), 'utf8'), { window, document });
   return window.wpSkylines ?? [];
 }
 
