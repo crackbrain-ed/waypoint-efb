@@ -11,6 +11,14 @@
         "names": "color-scheme"
       },
       {
+        "source": "likely known, but not surely: it came into browsers in the year of that one; it only says how a text is drawn while its font file is on the way, the tablet's font files come from the PC itself, and a browser that doesn't know it leaves it out",
+        "names": "font-display"
+      },
+      {
+        "source": "likely: twenty years older than that browser; no page has used them in the sim yet",
+        "names": "clear float"
+      },
+      {
         "source": "likely: older than that browser (2017); the trial's page did not have it",
         "names": "border-left-color counter-increment counter-reset grid-column-gap grid-row-gap word-break animation-delay animation-duration animation-fill-mode animation-name background-image background-repeat border-bottom-color border-bottom-left-radius border-bottom-right-radius border-bottom-style border-left-style border-left-width border-right-style border-right-width border-spacing border-top-left-radius border-top-right-radius border-top-style border-top-width clip flex-flow grid-column-end grid-column-start grid-row-end grid-row-start grid-template object-position outline-color outline-style outline-width src stroke-opacity table-layout text-anchor text-indent transition-delay transition-duration transition-property unicode-range will-change"
       },
