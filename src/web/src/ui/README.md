@@ -18,6 +18,7 @@ Its style and its words are in `design-system/line` already; the README there sa
 - A press takes `press`, its id, and writes it as `data-press`. A value takes `wire` and writes it as `data-v`.
 - A state is an attribute (`aria-*`, `data-state`), and has a word, a shape or a thickness beside its colour.
 - A value that changes a style goes through React's `style`. No text is put in as HTML.
+- A component has no words of its own, labels for a screen reader included: they come by props. Only the scenes have sample texts.
 - No product's name, also not in a comment or a scene. Invented data only: XEXA to XEXF, Example Air, XAMPLE1.
 
 ## Scenes
