@@ -97,7 +97,7 @@ function badType(tokens: string) {
   postcss.parse(tokens).walkDecls(/^--wl-(type|weight|face)/, (d) => {
     const weight = /^--wl-weight/.test(d.prop) ? d.value : /^--wl-type/.test(d.prop) ? d.value.split(' ')[0] : '400';
     if (weight !== '400' && weight !== '700') out.push(`${d.prop} ${weight}`);
-    if (/^--wl-face/.test(d.prop) && (d.prop !== '--wl-face' || !/^"B612", .+, sans-serif$/.test(d.value) || /mono|consolas|courier/i.test(d.value))) out.push(`${d.prop} ${d.value}`);
+    if (/^--wl-face/.test(d.prop) && (d.prop !== '--wl-face' || d.value !== '"B612", "Segoe UI", sans-serif')) out.push(`${d.prop} ${d.value}`);
   });
   return out;
 }
@@ -107,7 +107,7 @@ test('the text styles ask for regular and bold only, with the PC\'s fonts behind
   assert.ok((tokens.match(/--wl-type-/g) ?? []).length > 15, 'the text styles are read');
   assert.deepEqual(badType(tokens), []);
   assert.deepEqual(badType(tokens.replace('--wl-weight-strong: 700', '--wl-weight-strong: 600')), ['--wl-weight-strong 600']);
-  for (const face of ['--wl-face-code: "B612 Mono", Consolas, monospace', '--wl-face-code: "B612", "Segoe UI", sans-serif', '--wl-face: "B612", Consolas, sans-serif', '--wl-face: "B612 Mono", "Segoe UI", sans-serif']) assert.equal(badType(`:root { ${face}; }`).length, 1, face);
+  for (const face of ['--wl-face-code: "B612 Mono", Consolas, monospace', '--wl-face-code: "B612", "Segoe UI", sans-serif', '--wl-face: "B612", Consolas, sans-serif', '--wl-face: "B612", Menlo, sans-serif', '--wl-face: "B612 Mono", "Segoe UI", sans-serif']) assert.equal(badType(`:root { ${face}; }`).length, 1, face);
   assert.deepEqual(badType(':root { --wl-type-body: 500 15px/22px var(--wl-face); --wl-face: "B612"; }'), ['--wl-type-body 500', '--wl-face "B612"']);
 });
 
