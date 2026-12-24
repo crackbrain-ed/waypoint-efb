@@ -1,0 +1,10 @@
+/* Stand-ins for the parts that come after the shell: the line, a list, the drawings behind the foot. */
+.g-line { width: 100%; height: 100%; color: var(--wl-color-edge); }
+.g-line__name { fill: var(--wl-color-text); font: var(--wl-type-small); text-anchor: middle; }
+.g-hang { position: absolute; }
+.g-list { position: absolute; z-index: var(--wl-layer-popover); width: 300px; }
+.g-list__row { display: block; width: 100%; min-height: 50px; padding: 0 16px; }
+.g-drawing { position: absolute; bottom: 0; width: 300px; height: 90px; background: var(--wl-color-city-mass); }
+.g-drawing--left { left: 0; }
+.g-drawing--right { right: 0; }
+.g-ground { height: 100%; background: var(--wl-color-panel); }

@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import postcss from 'postcss';
+import { createElement as h, draw, part } from '../../testing/ui.ts';
+import { stepRows } from './bands.ts';
+
+const AppShell = await part('shell/AppShell');
+const line = (file: string) => readFileSync(new URL(`../../../../../design-system/line/${file}`, import.meta.url), 'utf8');
+const css = line('components/app-shell.css'), tokens = line('tokens.css');
+const frame = { place: 'pc', nav: h('nav', null, 'nav'), header: h('header', null, 'header') };
+/** The styles of a part for every window; `at` for those of one width. */
+const styles = (part: string, at = '') => {
+  const out: Record<string, string> = {};
+  postcss.parse(css).walkRules((rule) => {
+    const media = (rule.parent as any).name === 'media' ? (rule.parent as any).params : '';
+    if (media === at && rule.selector === `.wl-app-shell${part}`) rule.walkDecls((d) => { out[d.prop] = d.value; });
+  });
+  return out;
+};
+
+test('the values are seen first and the sentence is read first; the form, the frequency and the line follow', () => {
+  const { find } = draw(h(AppShell, { ...frame, stage: { values: 'values ', sentence: 'sentence ', boxes: 'boxes ', set: 'set ', atc: 'atc ', actions: 'actions ', line: 'line ', between: 'between ', foot: 'foot' } }));
+  assert.equal(find('main').textContent, 'sentence values boxes set atc actions line between foot');
+  assert.equal(styles('__values').order, '-1');
+  assert.ok(find('.wl-app-shell__side').classList.contains('wl-app-shell__side--atc'));
+  // No other part changes its place in the order.
+  assert.equal(css.match(/[ {]order:/g)!.length, 1);
+});
+
+test('a part without content leaves no empty band, and a page without a stage is one page', () => {
+  const { place, find, again } = draw(h(AppShell, { ...frame, stage: { line: 'line' } }));
+  assert.equal(place.querySelector('.wl-app-shell__said, .wl-app-shell__values, .wl-app-shell__form, .wl-app-shell__side, .wl-app-shell__pictures, .wl-app-shell__between'), null);
+  assert.equal(find('main').dataset.before, undefined);
+  again(h(AppShell, { ...frame, place: 'device', banner: 'banner' }, 'page'));
+  assert.equal(find('main').className, 'wl-app-shell__page');
+  assert.equal(find('.wl-app-shell').dataset.place, 'device');
+  assert.equal(find('.wl-app-shell__head').textContent, 'bannerheader');
+});
+
+test('one ground lies behind everything: the sky, or the flat tone', () => {
+  const { find, place, again } = draw(h(AppShell, frame, 'page'));
+  assert.equal(find('.wl-app-shell').firstElementChild, find('.wl-sky-ground[data-sky="none"][aria-hidden="true"]'));
+  again(h(AppShell, { ...frame, sky: h('i', { className: 'sky' }) }, 'page'));
+  assert.equal(find('.wl-app-shell').firstElementChild, find('.sky'));
+  assert.equal(place.querySelector('.wl-sky-ground'), null);
+  assert.doesNotMatch(css, /background|border|outline|box-shadow/);
+});
+
+test('risk 4: the shell is as high as the window and cuts, and the page inside it scrolls', () => {
+  assert.equal(styles('').height, 'var(--wl-size-view)');
+  assert.equal(styles('').overflow, 'hidden');
+  for (const part of ['__page', '__stage']) {
+    assert.equal(styles(part)['overflow-y'], 'auto', part);
+    assert.equal(styles(part)['min-height'], '0', part);
+  }
+  // Cut off at the scene's own sizes: the scene AppShell, view box, in a browser.
+  assert.match(readFileSync(new URL('../gallery/scenes/AppShell.tsx', import.meta.url), 'utf8'), /the page inside does not scroll/);
+});
+
+test('before the flight the line has its own height under the form and the foot takes the rest; in flight the line takes it', () => {
+  assert.equal(styles('__stage[data-before="true"]')['grid-template-rows'], 'min-content var(--wl-size-stops) minmax(min-content, 1fr)');
+  assert.equal(styles('__stage')['grid-template'], 'min-content minmax(var(--wl-size-foot), 1fr) auto / minmax(0, 1fr)');
+  assert.equal(draw(h(AppShell, { ...frame, stage: { line: 'line', before: true } })).find('main').dataset.before, 'true');
+});
+
+test('the axis of an airport and the bands have a token for each kind of window, and the drawings go on behind the rail', () => {
+  const [wide, narrow, phone] = [tokens.slice(0, tokens.indexOf('@media')), ...tokens.split('@media').slice(1)];
+  assert.match(wide, /--wl-size-axis: 199px/);
+  assert.match(narrow, /--wl-size-axis: 187px/);
+  for (const size of ['top', 'stops']) for (const at of [wide, phone]) assert.match(at, new RegExp(`--wl-size-${size}: \\d+px`));
+  assert.equal(styles('__pictures').left, 'calc(var(--wl-size-rail) * -1)');
+  assert.equal(styles('__pictures', '(max-width: 700px)').left, '0');
+  const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', pictures: 'cities' } }));
+  assert.equal(find('.wl-app-shell__pictures').getAttribute('aria-hidden'), 'true');
+});
+
+test('the rows of steps: a number for each check size, fewer in a lower window, never none', () => {
+  assert.deepEqual([[1280, 800], [1392, 814], [1024, 768], [800, 1280], [390, 844]].map(([w, high]) => stepRows(w, high)), [7, 7, 5, 16, 6]);
+  assert.equal(stepRows(1280, 799), 6);
+  assert.equal(stepRows(1280, 744), 5);
+  assert.equal(stepRows(1024, 300), 1);
+  assert.equal(stepRows(1920, 1080), 7);
+  // The widths are those of the styles.
+  for (const width of [700, 900, 1160]) assert.ok(css.includes(`max-width: ${width}px`), String(width));
+});

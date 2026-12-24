@@ -4,33 +4,43 @@
    Where: all pages. */
 @layer wl-components {
   .wl-app-shell { position: relative; display: grid; grid-template: minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); height: var(--wl-size-view); overflow: hidden; }
-  .wl-app-shell__nav { z-index: var(--wl-layer-page); }
+  /* Over the page: its drawings go on behind the places, and every place can still be pressed. */
+  .wl-app-shell__nav { z-index: var(--wl-layer-sticky); }
   .wl-app-shell__main { position: relative; z-index: var(--wl-layer-page); display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
+  .wl-app-shell__head { min-width: 0; }
   .wl-app-shell__page { min-height: 0; padding: var(--wl-space-6) var(--wl-space-page) var(--wl-space-10); overflow-y: auto; }
-  .wl-app-shell__stage { display: grid; grid-template: min-content minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; }
+  /* It reaches under the places, so that what it cuts off begins at the window's edge; the bands themselves do not. */
+  .wl-app-shell__stage { display: grid; grid-template: min-content minmax(var(--wl-size-foot), 1fr) auto / minmax(0, 1fr); min-height: 0; margin-left: calc(var(--wl-size-rail) * -1); padding-left: var(--wl-size-rail); overflow-x: hidden; overflow-y: auto; }
+  .wl-app-shell__stage[data-before="true"] { grid-template-rows: min-content var(--wl-size-stops) minmax(min-content, 1fr); }
   .wl-app-shell__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--wl-space-3) var(--wl-space-10); min-height: var(--wl-size-top); padding: var(--wl-space-6) var(--wl-space-page) 0; }
   .wl-app-shell__now { display: grid; align-content: start; gap: var(--wl-space-3); min-width: 0; }
+  /* Read out after the sentence, seen before it. */
+  .wl-app-shell__values { order: -1; min-width: 0; }
   .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
   .wl-app-shell__form { display: grid; grid-column: 1 / -1; gap: var(--wl-space-3); }
   .wl-app-shell__boxes { display: grid; grid-auto-flow: column; justify-content: start; gap: var(--wl-space-3); }
-  .wl-app-shell__line { position: relative; min-height: 0; }
-  .wl-app-shell__foot { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--wl-space-5); min-height: var(--wl-size-foot); padding: 0 var(--wl-space-page) var(--wl-space-4); }
+  /* Over the foot: the small steps hang from the line into the space above the weather. */
+  .wl-app-shell__line { position: relative; z-index: var(--wl-layer-line); min-width: 0; min-height: 0; }
+  .wl-app-shell__foot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; min-height: var(--wl-size-foot); padding: 0 var(--wl-space-page) var(--wl-space-4); }
+  .wl-app-shell__pictures { position: absolute; top: 0; right: 0; bottom: 0; left: calc(var(--wl-size-rail) * -1); pointer-events: none; }
+  .wl-app-shell__airports { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--wl-space-5); min-width: 0; }
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); }
   @media (max-width: 1160px) {
     .wl-app-shell__side--atc { flex-direction: row; justify-content: space-between; align-items: center; grid-column: 1 / -1; grid-row: auto; }
   }
   @media (max-width: 900px) {
-    .wl-app-shell__between { bottom: 100%; }
+    .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; transform: none; }
     .wl-app-shell__boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; justify-content: normal; }
   }
   @media (max-width: 700px) {
     .wl-app-shell { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
     .wl-app-shell__nav { grid-row: 2; }
-    .wl-app-shell__stage { grid-template-rows: min-content minmax(var(--wl-size-foot), 1fr) auto; overflow-y: auto; }
+    .wl-app-shell__stage { margin-left: 0; padding-left: 0; }
+    .wl-app-shell__pictures { left: 0; }
     .wl-app-shell__page { padding: var(--wl-space-4) var(--wl-space-page); }
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
-    .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; order: 3; }
+    .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
     .wl-app-shell__boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); }
-    .wl-app-shell__between { left: var(--wl-space-page); transform: none; }
+    .wl-app-shell__between { justify-self: start; }
   }
 }

@@ -1,0 +1,34 @@
+// Takes everything beside one element out of reach while it lies over the page.
+
+/**
+ * Hides all that is not in the card or around it, and what is put into the page later. What is hidden can't take the focus
+ * or a press and is not read out, also in the tablet's browser, which does not know `inert`. The answer puts all of it
+ * back as it was, with the focus.
+ */
+export function coverRest(card: HTMLElement): () => void {
+  const root = card.ownerDocument.body, focused = card.ownerDocument.activeElement;
+  const covered = new Map<HTMLElement | SVGElement, { visibility: string; inert: boolean }>(), around: Element[] = [];
+  for (let at = card.parentElement; at; at = at.parentElement) {
+    around.push(at);
+    if (at === root) break;
+  }
+  const cover = () => {
+    for (const parent of around) for (const other of [...parent.children] as (HTMLElement | SVGElement)[]) {
+      if (other === card || around.includes(other) || covered.has(other)) continue;
+      covered.set(other, { visibility: other.style.visibility, inert: other.hasAttribute('inert') });
+      other.style.visibility = 'hidden';
+      other.setAttribute('inert', '');
+    }
+  };
+  cover();
+  const watch = new MutationObserver(cover);
+  for (const parent of around) watch.observe(parent, { childList: true });
+  return () => {
+    watch.disconnect();
+    for (const [other, was] of covered) {
+      other.style.visibility = was.visibility;
+      if (!was.inert) other.removeAttribute('inert');
+    }
+    if (focused instanceof HTMLElement && focused !== root && focused.isConnected) focused.focus();
+  };
+}

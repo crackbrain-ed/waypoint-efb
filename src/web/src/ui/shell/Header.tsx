@@ -1,0 +1,47 @@
+import type { ReactNode } from 'react';
+import { Button } from '../base/Button.tsx';
+import { Icon } from '../base/Icon.tsx';
+
+/** A way out of wayPoint: a press, or with an address a plain link that the device's own browser opens. */
+export type Out = { text: string; press: string } & ({ onPress: () => void } | { href: string });
+export interface HeaderProps {
+  callsign?: string;
+  /** From and to, with the codes in <b>. */
+  route?: ReactNode;
+  /** Airline and type: cut with "…" where there is no room. */
+  meta?: string;
+  /** The time now, as "09:50Z". */
+  clock?: string;
+  /** The page has lost wayPoint: the clock stands. */
+  old?: boolean;
+  /** A NetState. */
+  net?: ReactNode;
+  /** Only those that can be used now. At 1000 px and less they are in the menu of the online state instead. */
+  outs?: Out[];
+  /** One quiet press at the end, before the clock. */
+  more?: ReactNode;
+}
+
+function Way({ out }: { out: Out }) {
+  const words = <>{out.text}<Icon name="external" size={18} /></>;
+  if ('onPress' in out) return <Button kind="link" press={out.press} onPress={out.onPress}>{words}</Button>;
+  // Only an address of the web: anything else would run in the page.
+  return /^https:\/\//i.test(out.href) ? <a className="wl-button wl-button--link wl-header__out" href={out.href} target="_blank" rel="noreferrer" data-press={out.press}>{words}</a> : null;
+}
+
+/** One line that never breaks: what gives way is the airline, then on a phone the end of a very wide callsign, never the clock. */
+export function Header({ callsign, route, meta, clock, old = false, net, outs = [], more }: HeaderProps) {
+  return (
+    <header className="wl-header">
+      {callsign && <span className="wl-header__id" data-v="head.callsign">{callsign}</span>}
+      {route && <span className="wl-header__route" data-v="head.route">{route}</span>}
+      {net}
+      {meta && <span className="wl-header__meta" data-v="head.meta">{meta}</span>}
+      {outs.length > 0 && <span className="wl-header__outs">{outs.map((out) => <Way key={out.press} out={out} />)}</span>}
+      <span className="wl-header__end">
+        {more}
+        {clock && <span className="wl-header__clock" data-v="head.clock" data-state={old ? 'stale' : undefined}>{clock}</span>}
+      </span>
+    </header>
+  );
+}

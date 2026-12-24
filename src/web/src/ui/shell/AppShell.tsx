@@ -1,0 +1,71 @@
+import type { ReactNode } from 'react';
+
+/** What a stage of a flight puts into the bands. It has no say in their order or size: those are the shell's. */
+export interface Stage {
+  /** The large value with the small ones. */
+  values?: ReactNode;
+  /** The one sentence. It stands under the values and is read out before them. */
+  sentence?: ReactNode;
+  /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
+  atc?: ReactNode;
+  /** The buttons. */
+  actions?: ReactNode;
+  /** The form before a flight: its boxes, and what stands under them. */
+  boxes?: ReactNode;
+  set?: ReactNode;
+  line: ReactNode;
+  /** Before the flight the line stands right under the form and the foot takes what is left. */
+  before?: boolean;
+  /** The weather of one or both airports. */
+  foot?: ReactNode;
+  /** Distance and time between the two airports. */
+  between?: ReactNode;
+  /** The drawings behind the foot. They go on behind the rail, to the window's edge. */
+  pictures?: ReactNode;
+}
+
+export type AppShellProps = {
+  /** Where the page is open: on wayPoint's own PC, or on another device or the sim's tablet. */
+  place: 'pc' | 'device';
+  nav: ReactNode;
+  header: ReactNode;
+  /** Something about wayPoint itself, over the header. */
+  banner?: ReactNode;
+  /** The one ground behind everything; without it the flat tone. */
+  sky?: ReactNode;
+} & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
+
+function Bands({ stage: { values, sentence, atc, actions, boxes, set, line, before, foot, between, pictures } }: { stage: Stage }) {
+  return (
+    <main className="wl-app-shell__stage" data-before={before || undefined}>
+      <div className="wl-app-shell__top">
+        <div className="wl-app-shell__now">
+          {sentence && <div className="wl-app-shell__said">{sentence}</div>}
+          {values && <div className="wl-app-shell__values">{values}</div>}
+        </div>
+        {(boxes || set) && <div className="wl-app-shell__form">{boxes && <div className="wl-app-shell__boxes">{boxes}</div>}{set}</div>}
+        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`}>{atc}{actions}</div>}
+      </div>
+      <div className="wl-app-shell__line">{line}</div>
+      <div className="wl-app-shell__foot">
+        {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
+        {between && <div className="wl-app-shell__between">{between}</div>}
+        <div className="wl-app-shell__airports">{foot}</div>
+      </div>
+    </main>
+  );
+}
+
+/** The frame of every page. It fills the window; only the page inside it scrolls. */
+export function AppShell({ place, nav, header, banner, sky, stage, children }: AppShellProps) {
+  return (
+    <div className="wl-app-shell" data-place={place}>
+      {sky ?? <div className="wl-sky-ground" data-sky="none" aria-hidden="true" />}
+      <div className="wl-app-shell__nav">{nav}</div>
+      <div className="wl-app-shell__main">
+        <div className="wl-app-shell__head">{banner}{header}</div>
+        {stage ? <Bands stage={stage} /> : <main className="wl-app-shell__page">{children}</main>}
+      </div>
+    </div>
+  );
+}

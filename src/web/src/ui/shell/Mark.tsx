@@ -1,0 +1,27 @@
+import { useId } from 'react';
+
+/** wayPoint's mark, drawn as in design-system/brand/mark.svg (Mark.test.ts holds the two together). It needs no sprite, and its colours are its own in every theme. */
+export function Mark({ label, className }: { label?: string; className?: string }) {
+  // Each mark has names of its own: a hidden one on the same page would take the colours of the others with it.
+  const id = useId(), at = (part: string) => `url(#${id}${part})`;
+  const colours = (part: string, x1: number, y1: number, x2: number, y2: number, from: string, to: string) => (
+    <linearGradient id={id + part} x1={x1} y1={y1} x2={x2} y2={y2}><stop offset="0" stopColor={from} /><stop offset="1" stopColor={to} /></linearGradient>
+  );
+  return (
+    <svg className={className} viewBox="0 0 256 256" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      <defs>
+        {colours('a', 0, 0, 1, 1, '#A9D8FF', '#5FAEF0')}
+        {colours('b', 1, 0, 0, 1, '#5FAEF0', '#1F7BCB')}
+        {colours('c', 0, 1, 1, 0, '#2C86D3', '#0B66B8')}
+        {colours('d', 1, 1, 0, 0, '#0A4F8F', '#0B66B8')}
+        <mask id={`${id}m`}><rect width="256" height="256" fill="#fff" /><circle cx="128" cy="128" r="30" fill="#000" /></mask>
+      </defs>
+      <g mask={at('m')}>
+        <path d="M128 8 128 128 8 128Z" fill={at('a')} />
+        <path d="M128 8 248 128 128 128Z" fill={at('b')} />
+        <path d="M8 128 128 128 128 248Z" fill={at('c')} />
+        <path d="M248 128 128 128 128 248Z" fill={at('d')} />
+      </g>
+    </svg>
+  );
+}
