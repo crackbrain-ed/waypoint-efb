@@ -757,4 +757,111 @@ public sealed partial class PlanSessionTests
         Assert.NotEqual("current", AskState("disconnect"));
         Assert.Empty(Told);
     }
+
+    private AwayBackBy? BackBy => Flight(_t).Away!.BackBy;
+
+    [Fact]
+    public void Away_says_by_when_to_be_back_and_sooner_when_ATC_comes_online()
+    {
+        Cruise();
+        Leave();
+        Feed(null);
+        Second();
+        var top = BackBy!;
+        Assert.Equal("topOfDescent", top.By);
+        Assert.InRange((top.About - At(_t)).TotalMinutes, 5, 30);
+        Second(15);
+        Feed(null, "SUEO_FSS");
+        Second();
+        Assert.Equal(("atc", 0d, At(_t)), (BackBy!.By, BackBy.Nm, BackBy.About));
+        Assert.Contains("ATC is online where you are", Told);
+        // Connected again, nobody is waited for.
+        Second(15);
+        Feed(null);
+        Second();
+        Return();
+        Assert.Null(BackBy);
+    }
+
+    [Fact]
+    public void An_aircraft_that_starts_down_early_calls_the_pilot_as_before_and_the_time_is_now()
+    {
+        Cruise();
+        Leave();
+        Feed(null);
+        Second();
+        Assert.True(BackBy!.About > At(_t).AddMinutes(5));
+        var from = _t;
+        Seconds(120, t => Air(25000 - (t - from) * 30, t));
+        Assert.Contains("Your aircraft has started down", Told);
+        Assert.Equal(("topOfDescent", 0d, At(_t)), (BackBy!.By, BackBy.Nm, BackBy.About));
+    }
+
+    [Fact]
+    public void With_the_network_s_data_too_old_the_time_says_that_it_may_be_earlier()
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Assert.Equal(("topOfDescent", true), (BackBy!.By, BackBy.MayBeEarlier));
+    }
+
+    [Fact]
+    public void Each_time_away_keeps_its_stretch_and_the_single_record_stays_the_last_one()
+    {
+        OnTheProgramsFile();
+        Cruise();
+        Leave();
+        var first = At(_t);
+        Second(150);
+        RestartNow();
+        Assert.Equal("away", Step);
+        Return();
+        var back = At(_t);
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
+        // After a restart the one that is over is not noted again.
+        RestartNow();
+        Feeds(Pilot(), 9);
+        _asked.Clear();
+        Leave();
+        _session.Shutdown(At(_t));
+        var state = _store.LoadUnfinished()!.State;
+        Assert.Equal(2, state.Aways.Count);
+        var (one, two) = (state.Aways[0], state.Aways[1]);
+        Assert.Equal((first, back, false), (one.From, one.To!.Value, one.SinceUnknown));
+        Assert.True(one.FromShare > 0 && one.FromShare < one.ToShare && one.ToShare < two.FromShare && two.FromShare < 1, $"{one} {two}");
+        Assert.Equal((state.Away!.GoneAt!.Value, null, null), (two.From, two.To, two.ToShare));
+    }
+
+    [Fact]
+    public void A_connection_that_ends_by_itself_is_a_stretch_too_and_one_the_flight_ends_in_ends_with_it()
+    {
+        Cruise();
+        Drop();
+        Assert.True(Flight(_t).Away!.Unasked);
+        Assert.NotNull(BackBy);
+        Second(30);
+        var id = _session.FlightId!;
+        var from = _t;
+        Seconds(120, t => Air(Math.Max(600, 25000 - (t - from) * 200), t, 100));
+        var lon = -25 + _t * 0.001;
+        Seconds(10, _ => Ground(30, true, lon: lon));
+        Seconds(10, _ => Ground(0, false, lon: lon));
+        Assert.Equal(FlightStatus.Completed, Flight(_t).Status);
+        _session.Shutdown(At(_t));
+        var stretch = Assert.Single(_store.Load(id)!.State.Aways);
+        Assert.True(stretch.To is not null && stretch.ToShare > stretch.FromShare, $"{stretch}");
+        var (result, debrief) = _session.Debrief(id, At(_t));
+        Assert.Equal(CommandResult.Ok, result);
+        Assert.Equal(stretch, Assert.Single(debrief!.Aways));
+    }
+
+    [Fact]
+    public void Offline_before_the_flight_is_moved_there_is_no_time_to_be_back_by()
+    {
+        OnStand();
+        Drop();
+        if (Flight(_t).Away is { } away) Assert.Null(away.BackBy);
+    }
 }
