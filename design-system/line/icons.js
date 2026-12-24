@@ -14,6 +14,7 @@
   "arrow-up": "<path d=\"M12 19V5\"/><path d=\"m5 12 7-7 7 7\"/>",
   "atc-approach": "<path d=\"M2.5 5.5 15 12 2.5 18.5\"/><path d=\"M15 12h7\"/><path d=\"M6 12h1.5M10 12h1.5\"/>",
   "atc-control": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 12 18.7 5.3\"/><path d=\"M12 7a5 5 0 1 0 5 5\"/>",
+  "award": "<circle cx=\"12\" cy=\"9\" r=\"6\"/><path d=\"m8.5 14-1.5 8 5-3 5 3-1.5-8\"/>",
   "back": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/>",
   "bars": "<path d=\"M5 21V10\"/><path d=\"M12 21V4\"/><path d=\"M19 21v-7\"/>",
   "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>",
@@ -134,6 +135,7 @@
   "swap": "<path d=\"M16 3l4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"M8 21l-4-4 4-4\"/><path d=\"M4 17h16\"/>",
   "tablet": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M12 18h.01\"/>",
   "takeoff": "<path d=\"M2 22h20\"/><path d=\"M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z\"/>",
+  "target": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"5.5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/>",
   "terminal": "<path d=\"m4 17 6-6-6-6\"/><path d=\"M12 19h8\"/>",
   "thermometer": "<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>",
   "ticket": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/><path d=\"M13 5v2\"/><path d=\"M13 17v2\"/><path d=\"M13 11v2\"/>",
@@ -154,6 +156,7 @@
   "weather-storm": "<path d=\"M7 14.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-.7 4.4 4.4 0 0 1 .4 8.7M13 11.5l-3 5h4l-3 5\"/>",
   "weather-sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4\"/>",
   "weight": "<circle cx=\"12\" cy=\"5\" r=\"3\"/><path d=\"M6.5 8a2 2 0 0 0-1.9 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.92-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z\"/>",
+  "wind-arrow": "<path d=\"M12 20V4\"/><path d=\"m6 10 6-6 6 6\"/>",
   "wind": "<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\"/><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\"/><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\"/>",
   "window": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M2 8h20\"/><path d=\"M6 6h.01\"/><path d=\"M9 6h.01\"/>",
   "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"
@@ -179,7 +182,7 @@
   "volanta": "<path d=\"M3 5.500 11.500 20 13 15.500 7.500 9.500Z\"/><path d=\"M21 5.500 12.500 20M21 5.500l-5 3.800-3 6.200\"/>",
   "vpilot": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path transform=\"translate(12 12) rotate(90) scale(0.66)\" stroke-width=\"2.27\" d=\"M0-8c.9 0 1.3 1 1.3 2.2v3L8 1.6v1.8L1.3 1.6v3.3l2 1.5v1.3L0 6.9l-3.3.8V6.4l2-1.5V1.6L-8 3.4V1.6l6.7-4.4v-3C-1.3-7-.9-8 0-8Z\"/>"
 };
-  var s = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" data-wl-icons>', n;
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" display="none" aria-hidden="true" focusable="false" data-wl-icons>', n;
   for (n in I) s += '<symbol id="wl-i-' + n + '" viewBox="0 0 24 24">' + I[n] + "</symbol>";
   for (n in A) s += '<symbol id="wl-app-' + n + '" viewBox="0 0 24 24">' + A[n] + "</symbol>";
   s += "</svg>";
