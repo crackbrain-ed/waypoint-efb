@@ -62,20 +62,19 @@ export const timeAt = (x: number, { from, to }: Scale): number => from + ((x - X
 type Node = [time: number, height: number];
 const f = (n: number) => Math.round(n * 100) / 100;
 
-/** The flown line and its fill, in a box of 1000 by 100 units, split at every gap. */
-export function paths(s: Scale, points: ProfilePoint[], gaps: Gap[]): { line: string; fill: string }[] {
+/** A line over the scale and its fill, in a box of 1000 by 100 units, split at every gap and where a height is not known. */
+export function lines(s: Scale, points: readonly { at: number; height: number | null }[], gaps: readonly { from: number; to: number }[]): { line: string; fill: string }[] {
   const parts: Node[][] = [[]];
-  for (const point of points) {
-    const t = Date.parse(point.at);
-    if (t < s.from || t > s.to) continue;
+  for (const { at, height } of points) {
+    if (at < s.from || at > s.to) continue;
     // An unknown height ends a part, as a gap does.
-    if (point.heightFt === null) {
+    if (height === null) {
       parts.push([]);
       continue;
     }
     const last = parts.at(-1)!.at(-1);
-    if (last && gaps.some((g) => Date.parse(g.from) >= last[0] && Date.parse(g.to) <= t)) parts.push([]);
-    parts.at(-1)!.push([t, point.heightFt]);
+    if (last && gaps.some((g) => g.from >= last[0] && g.to <= at)) parts.push([]);
+    parts.at(-1)!.push([at, height]);
   }
   return parts.filter((part) => part.length > 1).map((part) => {
     // A straight leg that crosses 5,000 ft bends there, because the scale does.
@@ -89,6 +88,10 @@ export function paths(s: Scale, points: ProfilePoint[], gaps: Gap[]): { line: st
     return { line, fill: `${line}V${GROUND}H${x(part[0][0])}Z` };
   });
 }
+
+/** The flown line and its fill, from the recorded points. */
+export const paths = (s: Scale, points: ProfilePoint[], gaps: Gap[]): { line: string; fill: string }[] =>
+  lines(s, points.map((p) => ({ at: Date.parse(p.at), height: p.heightFt })), gaps.map((g) => ({ from: Date.parse(g.from), to: Date.parse(g.to) })));
 
 export interface Probe {
   time: number;

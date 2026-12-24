@@ -22,6 +22,21 @@ export function linePath(points: (Point | null)[]): string | null {
   return told.length < 2 ? null : told.map((p, i) => `${i ? 'L' : 'M'}${+(p.x * 10).toFixed(1)} ${+p.y.toFixed(1)}`).join(' ');
 }
 
+/** The smooth line through the points of one run, level at each of them, in the same box. One point alone is no line. */
+export function curve(points: Point[]): string {
+  const n = (v: number) => +v.toFixed(1);
+  return points.length < 2 ? '' : points.map((p, i) => {
+    const x = p.x * 10, before = points[i - 1];
+    if (!before) return `M${n(x)} ${n(p.y)}`;
+    const middle = n((before.x * 10 + x) / 2);
+    return `C${middle} ${n(before.y)} ${middle} ${n(p.y)} ${n(x)} ${n(p.y)}`;
+  }).join('');
+}
+
+/** The runs of what is there, split wherever one is missing: nothing is drawn over a gap. */
+export const runs = <T>(all: readonly (T | null)[]): T[][] =>
+  all.reduce<T[][]>((found, one) => { if (one === null) found.push([]); else found.at(-1)!.push(one); return found; }, [[]]).filter((run) => run.length > 0);
+
 /**
  * Latitude and longitude as they are, to the same scale both ways, fitted into the box. Longitudes are taken the short
  * way round from `home`, so a route over the 180 degree line does not cross the whole map.

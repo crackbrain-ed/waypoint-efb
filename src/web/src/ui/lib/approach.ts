@@ -51,7 +51,8 @@ const SINK = { zero: 82, top: 71, title: 70 };
 const CONFIG = 89;
 
 export interface Text { x: number; y: number; text: string; dy?: number; anchor?: string }
-export interface Mark extends Text { dx?: number; num?: string; quiet?: boolean }
+/** `lane` and `gate` say what it is about, for where it can't stand beside its place. */
+export interface Mark extends Text { dx?: number; num?: string; quiet?: boolean; lane: string; gate?: string }
 export interface ApproachDrawing {
   label: string;
   axis: number[];
@@ -98,8 +99,8 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
   const ticks: Text[] = [];
   const axis: number[] = [];
   const grid: number[] = [];
-  const cantTell = (lane: { title: number }, reason: R | null) =>
-    notes.push({ x: 11, y: lane.title, dx: 8, dy: 4, text: words.cantTell(reason), quiet: true });
+  const cantTell = (lane: { title: number }, name: string, reason: R | null) =>
+    notes.push({ x: 11, y: lane.title, dx: 8, dy: 4, text: words.cantTell(reason), quiet: true, lane: name });
 
   const highest = up(Math.max(1000, ...heights), 1000);
   const heightY = (ft: number) => PATH.zero - (Math.max(0, ft) / highest) * (PATH.zero - PATH.top);
@@ -109,7 +110,7 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
       grid.push(round(heightY(ft)));
       ticks.push({ x: 0.4, y: round(heightY(ft)), dy: -4, text: words.ft(words.number(ft)) });
     }
-  } else cantTell(PATH, approach.reason);
+  } else cantTell(PATH, words.lanes.path, approach.reason);
 
   const slowest = Math.floor(Math.min(...speeds, 1000) / 20) * 20;
   const fastest = Math.max(slowest + 20, up(Math.max(...speeds, 0), 20));
@@ -119,7 +120,7 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
       grid.push(round(speedY(kt)));
       ticks.push({ x: 0.4, y: round(speedY(kt)), dy: -4, text: words.kt(`${kt}`) });
     }
-  } else cantTell(SPEED, approach.reason);
+  } else cantTell(SPEED, words.lanes.speed, approach.reason);
 
   const steepest = up(Math.max(1000, ...sinks), 500);
   const sinkY = (fpm: number) => SINK.zero - (Math.max(0, fpm) / steepest) * (SINK.zero - SINK.top);
@@ -129,7 +130,7 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
       grid.push(round(sinkY(fpm)));
       ticks.push({ x: 0.4, y: round(sinkY(fpm)), dy: -4, text: words.fpm(words.number(fpm)) });
     }
-  } else cantTell(SINK, approach.reason);
+  } else cantTell(SINK, words.lanes.sink, approach.reason);
 
   // The core sends none for a handle or gear that never moved all flight, with the reason.
   const flaps = points.map((p) => p.flaps);
@@ -150,21 +151,22 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
   const down = gearDown.indexOf(true);
   const gear = down < 0 ? null : { x: round(across(points[down].distanceNm)), y: CONFIG };
   if (flaps.every((f) => f === null) && gearDown.every((g) => g === null)) {
-    cantTell({ title: CONFIG + 3 }, approach.reason ?? approach.flapsReason ?? approach.gearReason ?? null);
+    cantTell({ title: CONFIG + 3 }, words.lanes.configuration, approach.reason ?? approach.flapsReason ?? approach.gearReason ?? null);
   } else {
     // One of the two is missing: said beside the lane's title, clear of what the other draws.
     const [name, reason] = approach.flapsReason ? ['flaps' as const, approach.flapsReason] : ['gear' as const, approach.gearReason];
-    if (reason) notes.push({ x: 11, y: CONFIG, dx: 8, dy: -10, text: words.cantTellOf(name, reason), quiet: true });
+    if (reason) notes.push({ x: 11, y: CONFIG, dx: 8, dy: -10, text: words.cantTellOf(name, reason), quiet: true, lane: words.lanes.configuration });
   }
 
   const dots: ApproachDrawing['dots'] = [];
   const gates: ApproachDrawing['gates'] = [];
+  const label = (gate: D['gates'][number]) => words.ft(words.number(gate.feet));
   const marks = d.gates.flatMap((gate: D['gates'][number]) => {
     const at = points.findIndex((p, i) => p.heightFt !== null && p.heightFt <= gate.feet
       && points.slice(0, i).some((before) => before.heightFt !== null && before.heightFt > gate.feet));
     if (at < 0) return [];
     const x = round(across(points[at].distanceNm));
-    gates.push({ x, label: words.ft(words.number(gate.feet)) });
+    gates.push({ x, label: label(gate) });
     return [{ gate, point: points[at], x }];
   });
   // Each note leans away from the next gate's, so the two don't meet.
@@ -173,13 +175,13 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
   const judged = (gate: ApproachGate<R>, id: string) => gate.checks.find((c) => c.id === id)!;
   const pathTold = d.gates.some((g) => judged(g, 'path').ok !== null);
   if (heights.length > 0 && !pathTold && d.gates.length > 0) {
-    notes.push({ x: 11, y: PATH.title, dx: 8, dy: 4, text: words.noPath(judged(d.gates[0], 'path').reason), quiet: true });
+    notes.push({ x: 11, y: PATH.title, dx: 8, dy: 4, text: words.noPath(judged(d.gates[0], 'path').reason), quiet: true, lane: words.lanes.path });
   }
   marks.forEach(({ gate, x }, i) => {
     const y = round(heightY(gate.feet));
     dots.push({ x, y, gate: true });
     const said = words.path(d, gate);
-    if (said) notes.push({ x, y, dy: -8, ...beside(i), text: said.charAt(0).toLowerCase() + said.slice(1) });
+    if (said) notes.push({ x, y, dy: -8, ...beside(i), text: said.charAt(0).toLowerCase() + said.slice(1), lane: words.lanes.path, gate: label(gate) });
   });
   marks.forEach(({ gate, point, x }, i) => {
     if (point.speedKt === null) return;
@@ -191,18 +193,18 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
     if (speed === null || speed === undefined || ok === null) return;
     const trend = ok ? words.trend.steady : Math.abs(change) <= d.limits!.speedChangeKt ? words.trend.notSteady
       : change < 0 ? words.trend.slowing : words.trend.speeding;
-    notes.push({ x, y, dy: i === 0 ? -8 : 16, ...beside(i), num: words.kt(words.number(speed)), text: `, ${trend}` });
+    notes.push({ x, y, dy: i === 0 ? -8 : 16, ...beside(i), num: words.kt(words.number(speed)), text: `, ${trend}`, lane: words.lanes.speed, gate: label(gate) });
   });
   marks.forEach(({ gate, point, x }, i) => {
     if (point.sinkFpm === null) return;
     const y = round(sinkY(point.sinkFpm));
     dots.push({ x, y, gate: false });
     const sink = d.metrics[`gate${gate.feet}.sink`]?.value;
-    if (sink !== null && sink !== undefined) notes.push({ x, y, dy: 16, ...beside(i), num: words.number(sink), text: '' });
+    if (sink !== null && sink !== undefined) notes.push({ x, y, dy: 16, ...beside(i), num: words.number(sink), text: '', lane: words.lanes.sink, gate: label(gate) });
   });
   const rate = approach.touchdownRateFpm;
   if (rate !== null && sinks.length > 0) {
-    notes.push({ x: 100, y: round(sinkY(rate)), dx: -8, dy: 14, anchor: 'end', num: words.number(rate), text: ` ${words.atTouchdown}` });
+    notes.push({ x: 100, y: round(sinkY(rate)), dx: -8, dy: 14, anchor: 'end', num: words.number(rate), text: ` ${words.atTouchdown}`, lane: words.lanes.sink });
   }
 
   for (const nm of [10, 8, 6, 4, 2]) {

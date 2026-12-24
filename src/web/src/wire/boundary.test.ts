@@ -77,6 +77,6 @@ test('nothing of the new layers is in the page of today', () => {
   go('main.tsx');
   assert.ok(reached.has('App.tsx') && reached.size > 60, `${reached.size} files`);
   // Pure helpers that both pages use, each by its name: there is no second copy.
-  const shared = ['approach', 'distanceProfile', 'insightsCharts', 'plane', 'profile', 'qr'].map((name) => `ui/lib/${name}.ts`);
+  const shared = ['approach', 'distanceProfile', 'insightsCharts', 'labels', 'plane', 'profile', 'qr'].map((name) => `ui/lib/${name}.ts`);
   assert.deepEqual([...reached].filter((p) => /^(ui|wire|stage|pages)\//.test(p) && !shared.includes(p)), [], 'until the switch between the pages is there (V1)');
 });
