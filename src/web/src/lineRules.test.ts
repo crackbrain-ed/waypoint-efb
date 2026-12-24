@@ -186,6 +186,29 @@ test('every component has its style, its words and its place in COMPONENTS.md', 
   assert.deepEqual(compare(without), ['globe is not in components/']);
 });
 
+/** The groups of the library. What else is in ui/, as lib/ and gallery/, holds no components. */
+const GROUPS = ['base', 'form', 'overlay', 'shell', 'line', 'weather', 'data'];
+const src = new URL('.', import.meta.url);
+/** The components of ui/ as "base/Button", and what each lacks of its entry, its test and its scene. */
+const built = () => GROUPS.filter((group) => existsSync(new URL(`ui/${group}/`, src))).flatMap((group) => readdirSync(new URL(`ui/${group}/`, src)).filter((f) => f.endsWith('.tsx')).map((f) => `${group}/${f.slice(0, -4)}`));
+function lacks(components: string[], has = (path: string) => existsSync(new URL(path, src))) {
+  const entries = Object.keys(JSON.parse(read('descriptions.json')).components);
+  return components.flatMap((path) => {
+    const name = path.split('/')[1];
+    return [...(entries.includes(name) ? [] : ['no entry in descriptions.json']), ...[`ui/${path}.test.ts`, `ui/gallery/scenes/${name}.tsx`].filter((f) => !has(f)).map((f) => `no ${f}`)].map((what) => `${path}: ${what}`);
+  });
+}
+
+test('every component of ui/ has its entry, its test and its scene', (t) => {
+  const components = built(), names = components.map((path) => path.split('/')[1]);
+  assert.ok(components.includes('base/Button'));
+  assert.deepEqual(lacks(components), []);
+  assert.equal(new Set(names).size, names.length, 'each name once');
+  assert.deepEqual(lacks(['base/Planted'], () => false), ['base/Planted: no entry in descriptions.json', 'base/Planted: no ui/base/Planted.test.ts', 'base/Planted: no ui/gallery/scenes/Planted.tsx']);
+  const waiting = Object.keys(JSON.parse(read('descriptions.json')).components).filter((name) => !names.includes(name));
+  t.diagnostic(`${components.length} components are built, ${waiting.length} are not yet: ${waiting.join(', ')}`);
+});
+
 /**
  * The files and folders a tool imports, or names to read, that are not there. What a tool writes need not be there.
  * Read as text: a path put together from a template or a variable is not seen here, only when the tool runs.

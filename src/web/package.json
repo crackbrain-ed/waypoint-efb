@@ -8,6 +8,7 @@
     "test": "node --test \"src/**/*.test.ts\" \"tablet/*.test.ts\" \"../../tablet/**/*.test.mjs\" \"../../tools/**/*.test.mjs\"",
     "test:responsive": "node scripts/responsive.mjs",
     "test:tablet-finger": "node scripts/tabletFinger.mjs",
+    "test:gallery": "node scripts/gallery.mjs",
     "test:plates": "node scripts/plates.mjs",
     "test:skylines": "node scripts/skylines.mjs",
     "test:start": "node scripts/startPicture.mjs",
