@@ -80,7 +80,7 @@ for (const [theme, set] of Object.entries(themes)) {
     for (const g of ["sky", "ground"]) {
       check(!purple(s[g]) && oklch(s[g]).c <= rules.sky.maxChroma, `${theme}: ${g} at ${sun} degrees, hue ${oklch(s[g]).h.toFixed(0)} chroma ${oklch(s[g]).c.toFixed(3)}`);
       for (const f of ["text", "muted", "accent", "caution", "danger", "ok"]) check(contrast(c(f), s[g]) >= T, `${theme}: ${f} on ${g} at ${sun} degrees ${contrast(c(f), s[g]).toFixed(2)}`);
-      check(contrast(c("edge"), s[g]) >= (g === "sky" ? 2 : M), `${theme}: edge on ${g} at ${sun} degrees ${contrast(c("edge"), s[g]).toFixed(2)}`);
+      check(contrast(c("edge"), s[g]) >= M, `${theme}: edge on ${g} at ${sun} degrees ${contrast(c("edge"), s[g]).toFixed(2)}`);
     }
   }
   for (const [part, share] of drawn) for (const f of ["text", "muted"]) {

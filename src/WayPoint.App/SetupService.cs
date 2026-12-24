@@ -10,7 +10,7 @@ using WayPoint.Plugins;
 namespace WayPoint.App;
 
 public enum SetupResult { Ok, UnknownScenario, UnknownTool, BadIdentifier, Unavailable, SetupChanged, BadMemberId, BadAirlineSite,
-    UnknownWallpaper, BadTint, NotAPicture, PictureTooLarge, BadPictureName, WallpapersFull, PictureNotRemoved, BadCeiling, BadPanel, BadValue }
+    UnknownWallpaper, BadTint, NotAPicture, PictureTooLarge, BadPictureName, WallpapersFull, PictureNotRemoved, BadCeiling, BadPanel, BadValue, BadName }
 
 public sealed record SetupDetected(string Id, bool Found, string? Via);
 
@@ -88,6 +88,8 @@ public sealed record SetupView : WayPoint.Core.Session.SetupBrief
     [System.Text.Json.Serialization.JsonPropertyName(OldNames.Client)]
     public required ClientSetup Client { get; init; }
     public required WindowSetup Window { get; init; }
+    /// <summary>What wayPoint calls the pilot. The server takes it out of every answer that is not for wayPoint's own window.</summary>
+    public string? CallMe { get; init; }
     public required WallpaperSetup Wallpaper { get; init; }
     public required NotificationSetup Notifications { get; init; }
     /// <summary>The account of the source of real flights that has a key: the key's last four, the ceiling and what is left. Null where nothing reports it.</summary>
@@ -279,6 +281,7 @@ public sealed class SetupService
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.Planner?.Value, Member = s.Member?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
             Client = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
             Window = new(s.KeepOnTop, s.KeepAwake),
+            CallMe = s.CallMe,
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
             RealWorld = RealWorld?.Invoke(),
@@ -488,6 +491,10 @@ public sealed class SetupService
     /// <summary>A null switch stays as it is.</summary>
     public Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown) =>
         FromPage(shown, s => s with { KeepOnTop = onTop ?? s.KeepOnTop, KeepAwake = keepAwake ?? s.KeepAwake });
+
+    /// <summary>What wayPoint calls the pilot; an empty name clears it.</summary>
+    public Task<SetupResult> CallMeAsync(string typed, string? shown) => PilotName.Parse(typed) is { } name
+        ? FromPage(shown, s => s with { CallMe = PilotName.Clean(name) }) : Task.FromResult(SetupResult.BadName);
 
     /// <summary>A copy of the flight file after every completed flight.</summary>
     public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });

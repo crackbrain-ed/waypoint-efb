@@ -67,6 +67,7 @@ export const samples: Record<string, unknown[]> = {
   'acct.sign': [{ site: 'example' }],
   'plg.use.app': [{ version, ticked: ['example'] }],
   'plg.use.plugin': [{ on: true, use: { route: '/api/plugins/example/settings', field: 'value', with: { key: 'use', version } } }],
+  'set.name': [{ version, name: 'Captain' }, { version, name: '' }],
   'set.notify': [{ ...on, which: 'away' }],
   'set.bg.pick': [{ version, picture: 'none' }], 'set.bg.show': [{ version, strength: 40 }], 'set.bg.tint': [{ version, tint: 'blue' }], 'set.bg.boxes': [{ version, solid: 90 }],
   'set.wallpaper.add': [{ version, picture: new Blob(['a']), thumb: new Blob(['b']) }], 'set.wallpaper.remove': [{ version, id: 'example' }],

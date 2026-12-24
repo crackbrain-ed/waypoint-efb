@@ -173,6 +173,8 @@ export type SetupPost =
   | ['vpilot/connect', { on: boolean }]
   | ['done', { later: boolean }]
   | ['window', { on: boolean } | { keepAwake: boolean }]
+  /** What wayPoint calls the pilot; empty clears it. Taken from wayPoint's own window only. */
+  | ['name', { name: string }]
   | ['charts', { on: boolean }]
   /** On: as figures. */
   | ['briefing', { on: boolean }]

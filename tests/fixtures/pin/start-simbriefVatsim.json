@@ -25,6 +25,7 @@
     "pegasus": {"on":false,"submit":false,"asks":[]},
     "vPilot": {"on":false,"state":"ready"},
     "window": {"onTop":false,"keepAwake":true},
+    "callMe": null,
     "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
     "notifications": {
       "needsYou": true,
