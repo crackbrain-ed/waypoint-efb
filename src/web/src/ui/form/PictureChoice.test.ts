@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { act, click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 
@@ -82,4 +83,29 @@ test('markup in a name is only text', () => {
   const name = '<img src=x onerror=alert(1)>', { place } = draw(h(PictureChoice, { ...words, options: [options[0], { id: 'x', name }] }));
   assert.equal(place.querySelector('img'), null);
   assert.equal(radios(place)[1].textContent, name);
+});
+
+test('while one is chosen or taken away its ring turns, no press is sent a second time, and the focus stays', () => {
+  const told: string[] = [];
+  const at = (busy?: string) => h(PictureChoice, {
+    ...words, busy, onPick: (id: string) => { told.push(`pick ${id}`); again(at(id)); }, remove: { text: 'Remove', press: 'set.remove', onRemove: (id: string) => { told.push(`remove ${id}`); again(at(id)); } },
+    add: { text: 'Add your own', press: 'set.add', onAdd: () => told.push('add') },
+  });
+  const { place, find, again } = draw(at()), page = place.ownerDocument;
+  const buttons = () => [...place.querySelectorAll<HTMLButtonElement>('button:not([role])')], turning = () => radios(place).filter((r) => r.querySelector('.wl-picture-choice__work')).map((r) => r.value);
+  for (const [one, id, says] of [[() => buttons()[0], 'mine', 'remove mine'], [() => radios(place)[0], '', 'pick ']] as const) {
+    act(() => one().focus());
+    [one(), one(), buttons()[0], buttons()[1], radios(place)[0], radios(place)[2]].forEach(click);
+    assert.deepEqual(told.splice(0), [says]);
+    assert.equal(page.activeElement, one());
+    assert.deepEqual([turning(), find('[role="radiogroup"]').getAttribute('aria-busy')], [[id], 'true']);
+    again(at());
+    assert.deepEqual([turning(), find('[role="radiogroup"]').getAttribute('aria-busy')], [[], null]);
+  }
+});
+
+test('an unbroken name never makes a column wider than its share', () => {
+  const css = readFileSync(new URL('../../../../../design-system/line/components/picture-choice.css', import.meta.url), 'utf8');
+  assert.deepEqual([...css.matchAll(/grid-template-columns: ([^;]+);/g)].map(([, to]) => to), ['repeat(4, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))']);
+  assert.match(css, /\.wl-picture-choice__name \{[^}]*overflow-wrap: break-word/);
 });

@@ -6,7 +6,8 @@ import { Slider } from '../../form/Slider.tsx';
 import { Switch } from '../../form/Switch.tsx';
 import { TextField } from '../../form/TextField.tsx';
 
-export const views = ['plain', 'signs', 'long'];
+export const views = ['plain', 'signs', 'long', 'unbroken'];
+export const sizes: [number, number][] = [[360, 800]];
 
 const press = 'example', on = <Switch on press={press} onPress={() => {}} />, off = <Switch on={false} press={press} onPress={() => {}} />;
 const LONG = 'With this on wayPoint shows it on the PC, on the phone and in the tablet, also while another page of the sim is in front of it.';
@@ -22,6 +23,11 @@ export default function Scene({ view }: { view?: string }) {
           <Row sign={<Icon name="globe" />} label="Example network" note="Off. Flights are not looked for there." version="plugin 1.0.14">{off}</Row>
           <Row sign={<Icon name="map" />} label="Example map">{on}</Row>
         </>
+      ) : view === 'unbroken' ? (
+        <>
+          <Row label="UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken" note="UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken">{on}</Row>
+          <Row sign={app} label="UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken" state="UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken" says="UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken" version="plugin 1.0.14">{off}</Row>
+        </>
       ) : view === 'long' ? (
         <>
           <Row label="A setting with a label that is much longer than most of the others" note={LONG}>{on}</Row>
@@ -35,7 +41,7 @@ export default function Scene({ view }: { view?: string }) {
           <Row label="Phone and tablet" consequence="Phones that are signed in are signed out.">{on}</Row>
           <Row label="Picture shows through" note="As far as this picture allows." wide><Slider value={40} min={10} max={40} unit="%" press={press} onMove={() => {}} onSet={() => {}} /></Row>
           <Row label="Movement" says="Not saved. wayPoint isn't answering." wide><Choice options={[{ id: 'full', text: 'Full' }, { id: 'less', text: 'Less' }]} value="full" press={press} onPick={() => {}} /></Row>
-          <Row label="What wayPoint calls you" wide><TextField hint="nothing" press={press} save="Save" /></Row>
+          <Row label="What wayPoint calls you" wide><TextField hint="nothing" press={press} save={{ text: 'Save', name: 'Save: What wayPoint calls you' }} /></Row>
         </>
       )}
     </ul>
@@ -47,10 +53,10 @@ export function check(): string[] {
   const wrong: string[] = [], ends = new Set<number>();
   for (const row of document.querySelectorAll('.wl-row')) {
     const box = row.getBoundingClientRect();
-    for (const control of row.querySelectorAll('[role="switch"], [role="radiogroup"], input')) {
+    for (const control of row.querySelectorAll('[role="switch"], [role="radiogroup"], input, .wl-button')) {
       const at = control.getBoundingClientRect(), label = document.getElementById(control.getAttribute('aria-labelledby') ?? '');
-      if (label?.textContent !== row.querySelector('.wl-row__name')!.textContent) wrong.push('a control without the name of its row');
-      if (at.right > box.right + 0.5 || at.left < box.left - 0.5) wrong.push(`the control of "${label?.textContent}" stands outside`);
+      if (!control.matches('.wl-button') && label?.textContent !== row.querySelector('.wl-row__name')!.textContent) wrong.push('a control without the name of its row');
+      if (at.right > box.right + 0.5 || at.left < box.left - 0.5) wrong.push(`a control of "${row.querySelector('.wl-row__name')!.textContent}" stands outside`);
       if (control.matches('[role="switch"]')) ends.add(Math.round(at.right));
     }
   }

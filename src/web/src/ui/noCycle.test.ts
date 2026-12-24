@@ -1,5 +1,9 @@
 // Every choice is seen before the press: no control steps to "the next one", and no button is named by the value it changes.
 // A value is chosen by a Switch, a Choice, a SelectBox, a PictureChoice or a Slider. This reads every file of ui/ and pages/.
+//
+// Its limits: it reads one file at a time. It does not see a step that a function of another file makes under a plain name, an
+// index that one press counts up and only the drawing looks up, or a value that has another name than those in CURRENT and is
+// changed by a handler from outside. The review of a page looks for these.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -14,7 +18,11 @@ const STEP = /^(next|previous|prev|cycle|rotate|advance)([A-Z]\w*)?$/;
 /** Names of what a control stands at. */
 const CURRENT = /^(value|current|chosen|selected|picked)$/;
 /** These say by themselves that a list opens, or that both ends or all options are seen. */
-const SEEN = ['switch', 'radio', 'tab', 'option'];
+const SEEN = ['switch', 'radio', 'tab', 'option', 'radiogroup', 'tablist', 'listbox'];
+
+/** The controls that show their options, and what is told by them may well be the other one: `<Switch onPress={() => setOn((v) => !v)} />`. */
+const CHOOSERS = /^(Switch|Choice|SelectBox|PictureChoice|Slider|Tabs)$/;
+const PRESS = /^on(Click|Press|Pick|KeyDown|KeyUp|PointerDown|PointerUp|MouseDown|MouseUp|TouchEnd)$/;
 
 const bare = (n: any): any => (/^(TS(As|NonNull|Satisfies)Expression|ParenthesizedExpression|ChainExpression)$/.test(n?.type) ? bare(n.expression) : n);
 const inside = (n: any): any[] => Object.values(n).flat().filter((c: any) => typeof c?.type === 'string');
@@ -51,13 +59,46 @@ function wrong(path: string, text: string): string[] {
     return all;
   };
 
+  /** What a handler counts up or down before it looks something up; the count of a loop is none. */
+  const counted = (all: any[]) => {
+    const loops = new Set(all.filter((n) => n.type === 'ForStatement').map((n) => bare(n.update)));
+    return new Set(all.flatMap((n) => {
+      if (loops.has(n)) return [];
+      if (n.type === 'UpdateExpression') return [code(n.argument)];
+      if (n.type !== 'AssignmentExpression') return [];
+      const right = bare(n.right);
+      return /^[+-]=$/.test(n.operator) || (n.operator === '=' && right.type === 'BinaryExpression' && /^[+%-]$/.test(right.operator) && [right.left, right.right].some((s) => code(s) === code(n.left))) ? [code(n.left)] : [];
+    }));
+  };
   const handler = (from: any) => {
-    for (const n of reach(from)) {
+    const all = reach(from), moved = counted(all);
+    const stepped = (n: any) => { let yes = false; walk(n, (p) => { if (p.type === 'UpdateExpression' || (/^(Identifier|MemberExpression)$/.test(p.type) && moved.has(code(p)))) yes = true; }); return yes; };
+    for (const n of all) {
+      if (n.type === 'MemberExpression' && n.computed && stepped(n.property)) say(n, `takes the one beside: ${code(n)}`);
+      if (n.type === 'CallExpression' && nameOf(n.callee) === 'at' && n.arguments[0] && stepped(n.arguments[0])) say(n, `takes the one beside: ${code(n)}`);
       if (n.type === 'BinaryExpression' && n.operator === '%' && isStep(n.left)) say(n, `steps around a list: ${code(n)}`);
       if (isStep(n) && [n.left, n.right].some((s) => bare(s)?.type === 'CallExpression' && PLACE.test(nameOf(s)))) say(n, `steps on from the current one: ${code(n)}`);
       if (n.type === 'MemberExpression' && n.computed && isStep(n.property)) say(n, `takes the one beside: ${code(n)}`);
       if (n.type === 'CallExpression' && nameOf(n.callee) === 'at' && isStep(n.arguments[0])) say(n, `takes the one beside: ${code(n)}`);
       if (n.type === 'CallExpression' && STEP.test(nameOf(n.callee))) say(n, `takes the next: ${code(n)}`);
+    }
+  };
+
+  /** The names a list gives to each of its things: `(o) =>` in `options.map((o) => ...)`, and the count of a loop. */
+  const each = new Set<string>();
+  walk(program, (n) => { if (n.type === 'CallExpression' && /^(map|flatMap)$/.test(nameOf(n.callee))) for (const a of n.arguments) for (const p of a.params ?? []) walk(p, (c) => { if (c.type === 'Identifier') each.add(c.name); }); if (n.type === 'ForStatement') for (const d of n.init?.declarations ?? []) each.add(nameOf(d.id)); });
+  const rootOf = (one: any): string => { const n = bare(one); return n.type === 'MemberExpression' ? rootOf(n.object) : String(n.name ?? ''); };
+  /** A press that turns to the other value, or to the one a table gives for the current one. `shown` is what aria-expanded tells: opening and closing that is no choice. */
+  const other = (from: any, shown: Set<string>) => {
+    for (const n of reach(from)) {
+      if (n.type !== 'CallExpression') continue;
+      const setter = nameOf(n.callee).replace(/^set(?=[A-Z])/, ''), sets = setter[0]?.toLowerCase() + setter.slice(1);
+      for (const a of n.arguments.map(bare)) {
+        const turned = a.type === 'ArrowFunctionExpression' && a.expression ? bare(a.body) : a;
+        if (turned.type === 'UnaryExpression' && turned.operator === '!' && !shown.has(code(turned.argument)) && !shown.has(sets)) say(n, `turns to the other one: ${code(n)}`);
+        if (turned.type === 'ConditionalExpression' && /^[!=]==?$/.test(bare(turned.test).operator ?? '') && [turned.consequent, turned.alternate].every((b) => bare(b).type === 'Literal')) say(n, `turns to the other one: ${code(n)}`);
+        if (turned.type === 'MemberExpression' && turned.computed && /^(Identifier|MemberExpression)$/.test(bare(turned.property).type) && !each.has(rootOf(turned.property))) say(n, `takes what follows the current one: ${code(n)}`);
+      }
     }
   };
 
@@ -69,7 +110,11 @@ function wrong(path: string, text: string): string[] {
     handlers.forEach(handler);
 
     const tag = code(opening.name), role = nameOf(attributes.get('role'));
-    if (!(tag === 'button' || /Button$/.test(tag) || role === 'button') || attributes.has('aria-haspopup') || SEEN.includes(role)) return;
+    const presses = [...attributes].filter(([name, value]) => PRESS.test(name) && value).map(([, value]) => value);
+    if (!(tag === 'button' || /Button$/.test(tag) || role === 'button' || presses.length) || attributes.has('aria-haspopup') || SEEN.includes(role) || CHOOSERS.test(tag)) return;
+    const shown = new Set<string>();
+    if (attributes.get('aria-expanded')) walk(attributes.get('aria-expanded'), (p) => { if (/^(Identifier|MemberExpression)$/.test(p.type)) shown.add(code(p)); });
+    presses.forEach((one) => other(one, shown));
     // Its name: the words between its ends, also inside plain elements, and its label.
     const names: any[] = [];
     const word = (one: any): void => {
@@ -94,7 +139,7 @@ function wrong(path: string, text: string): string[] {
       // `value`, `NAMES[value]`, `nameOf(value)`, `${value}`, `value === 'a' ? 'A' : 'B'`.
       const parts: any[] = [];
       walk(name, (p) => { if (/^(Identifier|MemberExpression)$/.test(p.type)) parts.push(p); });
-      const told = parts.find((p) => CURRENT.test(nameOf(p)) || by.has(code(p)));
+      const told = parts.find((p) => CURRENT.test(nameOf(p)) || (by.has(code(p)) && !shown.has(code(p))));
       if (told) say(n, `a button named by its value: ${code(told)}`);
     }
   });
@@ -125,6 +170,17 @@ test('risk 4: each way to step or to hide the choice is found, with its file and
     ['<Button onPress={() => pick(AFTER[mode])}>{WORDS[mode]}</Button>', 'a button named by its value'],
     ["<Button onPress={() => pick(!still)}>{still ? 'Less' : 'Full'}</Button>", 'a button named by its value'],
     ['<div role="button" onClick={open}>{selected}</div>', 'a button named by its value'],
+    ['<Chip onPress={open}>{value}</Chip>', 'a button named by its value'],
+    ['<a href="#" onClick={open}>{value}</a>', 'a button named by its value'],
+    ["<Button onPress={() => pick(value === 'a' ? 'b' : 'a')}>Network</Button>", 'turns to the other one'],
+    ['<button onClick={() => setOn((v) => !v)}>Network</button>', 'turns to the other one'],
+    ['<button onClick={() => setOn(!on)}>Network</button>', 'turns to the other one'],
+    ['<button aria-expanded={open} onClick={() => setOn((v) => !v)}>Network</button>', 'turns to the other one'],
+    ['<button onClick={() => pick(AFTER[at])}>Network</button>', 'takes what follows the current one'],
+    ['<button onClick={() => { i += 1; pick(LIST[i]); }}>Network</button>', 'takes the one beside'],
+    ['<button onClick={() => { i++; pick(LIST[i]); }}>Network</button>', 'takes the one beside'],
+    ['<button onClick={() => { i = i + 1; pick(LIST.at(i)); }}>Network</button>', 'takes the one beside'],
+    ['<button onClick={() => pick(LIST[++i % 3])}>Network</button>', 'takes the one beside'],
   ]) {
     const found = wrong('ui/form/Sample.tsx', `// A sample.\nexport const x =\n  ${bad};\n`);
     assert.ok(found.some((f) => f.startsWith(`ui/form/Sample.tsx:3 ${what}: `)), `${bad}\n${found.join('\n')}`);
@@ -140,6 +196,8 @@ test('what shows its options may have its value as a name, and what draws may co
     '<button aria-haspopup="listbox" onClick={open}>{value}</button>', '<button role="switch" onClick={() => press(!on)}>{value}</button>',
     '<button role="radio" onClick={() => pick(o.id)}>{o.text}</button>', '<Button onPress={() => pick(o.id)}>{o.text}</Button>', '<Button onPress={() => { if (!busy) go(); }}>{text}</Button>',
     '<Button onPress={() => { if (!busy) go(); }}>{busy ? words.saving : words.save}</Button>', '<button onClick={() => { if (!busy) go(); }}>{busy ? <Ring /> : <Icon name="plus" />}{text}</button>',
+    '<button aria-expanded={open} onClick={() => setOpen((v) => !v)}>More</button>', '<button aria-expanded={open} onClick={() => onOpen(!open)}>{open ? words.less : words.more}</button>',
+    '<Switch on={on} onPress={() => setOn((v) => !v)} />', '<>{options.map((o) => <button onClick={() => go(PAGES[o.id])}>{o.text}</button>)}</>', '<button onClick={() => { for (let i = 0; i < 3; i++) send(LIST[i]); }}>Send</button>',
     '<p>{value}</p>', '<path d={points.map((p, i) => line(p, points[(i + 1) % points.length]))} />', '<button onClick={() => go(at.length + 1)}>More</button>',
   ]) assert.deepEqual(wrong('ui/form/Sample.tsx', `export const x = ${good};`), [], good);
 });

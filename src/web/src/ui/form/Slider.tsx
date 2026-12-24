@@ -45,6 +45,8 @@ export function Slider({ label, value, min, max, step = 1, unit, press, onMove, 
       <input type="range" className="wl-slider__range" ref={range} min={min} max={max} step={step} value={value} {...useName(label)} aria-valuetext={says} aria-busy={busy || undefined}
         data-press={press} disabled={disabled}
         onChange={(e) => { moved.current = Number(e.target.value); onMove(moved.current); }}
+        // A touch the browser takes over ends without a "change".
+        onPointerUp={letGo} onPointerCancel={letGo}
         onKeyDown={() => { key.current = true; }} onKeyUp={() => { key.current = false; letGo(); }} onBlur={() => { key.current = false; letGo(); }} />
       <b className="wl-slider__value">{says}</b>
     </span>

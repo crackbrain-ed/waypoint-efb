@@ -15,8 +15,8 @@ export interface TextFieldProps {
   /** At most so many letters. */
   most?: number;
   press: string;
-  /** The word on the button. Without it Enter saves. */
-  save?: string;
+  /** The word on the button, and its name for a screen reader, which hears it without the field: "Save: Pilot name". Without a button Enter saves. */
+  save?: { text: string; name: string };
   onSave?: (value: string) => void;
   /** Each change, for a page with a button of its own. */
   onType?: (value: string) => void;
@@ -66,7 +66,7 @@ export function TextField({ label, value = '', hint, kind = 'text', most, press,
           data-press={press} disabled={disabled} readOnly={busy} aria-busy={busy || undefined}
           onChange={(e) => change(e.target)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
         {busy && <WorkingRing icon="hourglass" work />}
-        {save && <Button kind="quiet" press={press} onPress={send} busy={busy} disabled={disabled || (secret && !given)}>{save}</Button>}
+        {save && <Button kind="quiet" press={press} onPress={send} busy={busy} disabled={disabled || (secret && !given)}><span aria-hidden="true">{save.text}</span><span className="wl-said">{save.name}</span></Button>}
       </div>
       <span className="wl-text-field__error" id={`${id}error`} role="status">{error}</span>
       <span className="wl-text-field__note" id={`${id}note`} role="status">{note}</span>

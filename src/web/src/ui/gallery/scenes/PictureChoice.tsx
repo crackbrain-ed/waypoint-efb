@@ -6,7 +6,8 @@ import morning from '../pictures/morning.svg?no-inline';
 const SKY: Picture = { id: '', name: 'Sky, by time of day', icon: 'weather-sun' };
 const OWN: Picture = { id: 'own', name: 'My picture', src: morning, removable: true };
 
-export const views = ['choose', 'states', 'full', 'focus'];
+export const views = ['choose', 'states', 'full', 'busy', 'focus'];
+export const sizes: [number, number][] = [[360, 800]];
 export const keys = { focus: ['Tab', 'ArrowRight'] };
 
 const LISTS: Record<string, [Picture[], Partial<PictureChoiceProps>]> = {
@@ -16,6 +17,7 @@ const LISTS: Record<string, [Picture[], Partial<PictureChoiceProps>]> = {
     { id: 'evening', name: 'Evening hills', src: evening }, { id: 'gone', name: 'Not there any more', src: '/no-such-picture' }, { id: 'outside', name: 'From another address', src: 'https://example.test/a.png' },
     { id: 'long', name: 'A picture with a long name of my own that takes more than one line', src: morning, removable: true }, { id: 'reading', name: 'Reading the picture.', loading: true },
   ], { add: { text: 'Reading the picture.', press: 'example', onAdd: () => {}, busy: true } }],
+  busy: [[SKY, { id: 'evening', name: 'Evening hills', src: evening }, OWN, { ...OWN, id: 'word', name: 'UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken' }], { busy: 'own' }],
   full: [[SKY, ...[1, 2, 3, 4, 5, 6].map((n) => ({ ...OWN, id: `own-${n}`, name: `My picture ${n}`, src: n % 2 ? morning : evening }))], { full: 'Six of six' }],
 };
 

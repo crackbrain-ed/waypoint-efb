@@ -2,7 +2,7 @@ import { TextField } from '../../form/TextField.tsx';
 import { State } from '../State.tsx';
 
 const LONG = 'This name is not known there. Look at the spelling, or open the page of your account and copy it from there.';
-const save = { press: 'example', save: 'Save', onSave: () => {} };
+const save = { press: 'example', save: { text: 'Save', name: 'Save: example' }, onSave: () => {} };
 
 export const views = ['states', 'long', 'focus'];
 export const keys = { focus: ['Tab'] };

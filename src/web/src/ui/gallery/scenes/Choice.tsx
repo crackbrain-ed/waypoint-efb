@@ -6,6 +6,8 @@ const NETWORK: ChoiceProps['options'] = [{ id: 'net', text: 'Online', icon: 'glo
 const THEME: ChoiceProps['options'] = [{ id: 'dark', text: 'Dark' }, { id: 'light', text: 'Light' }, { id: 'pc', text: 'As Windows' }];
 const LONG: ChoiceProps['options'] = [{ id: 'a', text: 'Twelve signs', icon: 'route-plane' }, { id: 'b', text: 'Second words', icon: 'ticket' }, { id: 'c', text: 'Third choice', icon: 'flight' }];
 
+const PAIR: ChoiceProps['options'] = [{ id: 'a', text: 'MMMMMMMMMMMM' }, { id: 'b', text: 'WWWWWWWWWWWW' }];
+export const sizes: [number, number][] = [[360, 800]];
 export const views = ['states', 'long', 'closed', 'focus'];
 export const keys = { focus: ['Tab', 'ArrowRight'] };
 
@@ -17,7 +19,7 @@ function Live({ options, label, ...more }: Pick<ChoiceProps, 'options' | 'label'
 export default function Scene({ view }: { view?: string }) {
   if (view === 'focus') return <div className="g-states"><State name="the arrow took the second"><Live options={THEME} label="Theme" /></State></div>;
   const words = { press: 'example', onPick: () => {} };
-  if (view === 'long') return <div style={{ padding: 18 }}><State name="the longest there can be"><Live options={LONG} label="Long words" /></State></div>;
+  if (view === 'long') return <div style={{ padding: 18 }}><State name="the longest there can be"><Live options={LONG} label="Long words" /></State><State name="two with signs"><Live options={[LONG[0], LONG[1]]} label="Two long words" /></State><State name="the widest letters"><Live options={PAIR} label="Wide letters" /></State></div>;
   if (view === 'closed') {
     return (
       <div className="g-states">

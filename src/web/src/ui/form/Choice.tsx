@@ -21,8 +21,8 @@ export interface ChoiceProps {
 }
 
 const MOST_LETTERS = 12;
-/** Three side by side on a phone have room for so many letters each; a sign takes the room of three, and so does its check. */
-const FITS = 10;
+/** Two or three side by side on a phone have room for so many letters each; a sign takes the room of three, and so does its check. */
+const FITS = { 2: 15, 3: 10 };
 
 /** Every option is seen before the press. A press or an arrow takes the option it is on, never "the next one". */
 export function Choice({ options, value, label, press, onPick, small = false, busy = false, disabled = false }: ChoiceProps) {
@@ -30,7 +30,7 @@ export function Choice({ options, value, label, press, onPick, small = false, bu
   const long = options.find((o) => [...o.text].length > MOST_LETTERS);
   if (long) throw new RangeError(`choice-too-long-${long.id}`);
   const name = useName(label), signs = options.some((o) => o.icon);
-  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', !small && options.length > 2 && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS) && 'wl-choice--stack'].filter(Boolean).join(' ');
+  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', !small && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS[options.length]) && 'wl-choice--stack'].filter(Boolean).join(' ');
   const entry = options.find((o) => o.id === value && !o.disabled) ?? options.find((o) => !o.disabled);
   return (
     <div className={look} role="radiogroup" {...name} aria-busy={busy || undefined} aria-disabled={disabled || undefined}

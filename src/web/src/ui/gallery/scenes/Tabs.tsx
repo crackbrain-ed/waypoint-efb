@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Tabs } from '../../form/Tabs.tsx';
+import { tabId, Tabs } from '../../form/Tabs.tsx';
 
 const TABS = ['Insights', 'Approach', 'You', 'Aircraft', 'Airports', 'Evenings', 'Flights'].map((text) => ({ id: text, text }));
 
@@ -8,7 +8,7 @@ export const keys = { focus: ['Tab', 'ArrowRight'] };
 
 export default function Scene({ view }: { view?: string }) {
   const [value, setValue] = useState(view === 'last' ? 'Flights' : 'Insights');
-  return <div style={{ padding: 18 }}><Tabs tabs={TABS} value={value} label="Logbook" press="example" onPick={setValue} /></div>;
+  return <div style={{ padding: 18 }}><Tabs tabs={TABS} value={value} label="Logbook" panel="part" press="example" onPick={setValue} /><p id="part" role="tabpanel" aria-labelledby={tabId('part', value)}>{`This is ${value}.`}</p></div>;
 }
 
 /** The open one is in view. */

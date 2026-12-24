@@ -18,7 +18,7 @@ export default function Scene({ view }: { view?: string }) {
             <>
               <State name="empty"><PinField {...words} /></State>
               <State name="typed"><div data-typed><PinField {...words} /></div></State>
-              <State name="wrong"><PinField {...words} error="Wrong PIN." /></State>
+              <State name="wrong"><PinField {...words} help="4 to 8 digits." error="Wrong PIN." /></State>
               <State name="wait"><PinField {...words} waiting error="Wait 30 s, then try again." /></State>
             </>
           )}

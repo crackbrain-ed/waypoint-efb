@@ -4,7 +4,7 @@ import { act, click, createElement as h, draw, part, window } from '../../testin
 
 const Tabs = await part('form/Tabs');
 const tabs = ['Insights', 'Flights', 'You'].map((text) => ({ id: text.toLowerCase(), text }));
-const words = { tabs, value: 'insights', label: 'Logbook', press: 'log.tab', onPick: () => {} };
+const words = { tabs, value: 'insights', label: 'Logbook', panel: 'part', press: 'log.tab', onPick: () => {} };
 const all = (place: Element) => [...place.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 const key = (on: Element, name: string) => act(() => { on.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
 
@@ -31,4 +31,9 @@ test('the open one is brought into view by the row alone', () => {
   all(place)[0].getBoundingClientRect = at(-90, -20);
   again(h(Tabs, words));
   assert.equal(row.scrollLeft, 0);
+});
+
+test('each tab says which part of the page it changes, and has the id that part is named by', () => {
+  const { place } = draw(h(Tabs, words));
+  assert.deepEqual(all(place).map((t) => [t.getAttribute('aria-controls'), t.id]), [['part', 'part-insights'], ['part', 'part-flights'], ['part', 'part-you']]);
 });

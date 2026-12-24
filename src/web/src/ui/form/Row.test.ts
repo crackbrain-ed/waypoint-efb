@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 
@@ -40,4 +41,11 @@ test('what became of a change is said when it comes: its place is there before',
   again(at('Not saved.'));
   assert.equal(find('[role="status"]'), status);
   assert.equal(status.textContent, 'Not saved.');
+});
+
+test('an unbroken word goes on in the next line and does not push the control out', () => {
+  const css = readFileSync(new URL('../../../../../design-system/line/components/row.css', import.meta.url), 'utf8');
+  assert.match(css, /\.wl-row__text \{ min-width: 0;[^}]*overflow-wrap: break-word/);
+  assert.match(css, /\.wl-row__state \{[^}]*max-width: 100%/);
+  assert.equal(draw(h('ul', null, h(Row, { label: 'Charts' }))).find('.wl-row__name').parentElement!.className, 'wl-row__text');
 });

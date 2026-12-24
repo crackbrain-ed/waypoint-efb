@@ -19,6 +19,7 @@ function slider() {
     move: (v: number) => { set.call(one, String(v)); fire(new window.Event('input', { bubbles: true })); },
     change: () => fire(new window.Event('change', { bubbles: true })),
     key: (type: string) => fire(new window.KeyboardEvent(type, { key: 'ArrowRight', bubbles: true })),
+    pointer: (type: string) => fire(new window.Event(type, { bubbles: true })),
     leave: () => { act(() => one.focus()); act(() => one.blur()); },
   };
 }
@@ -62,4 +63,16 @@ test('busy shows the ring and lets it move on; disabled is the browser\'s', () =
 
 test('risk 3: the slider is 44 px high to press', () => {
   assert.match(readFileSync(new URL('../../../../../design-system/line/components/slider.css', import.meta.url), 'utf8'), /\.wl-slider__range \{[^}]*height: var\(--wl-size-hit\)/);
+});
+
+test('a touch that is cut off sets where it stands, and one that ends sets once', () => {
+  for (const end of ['pointercancel', 'pointerup']) {
+    const { told, move, change, pointer } = slider();
+    [85, 95].forEach(move);
+    pointer(end);
+    assert.deepEqual(told.slice(2), ['set 95'], end);
+    pointer('pointerup');
+    change();
+    assert.equal(told.length, 3, end);
+  }
 });

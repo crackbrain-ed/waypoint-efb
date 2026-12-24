@@ -3,7 +3,7 @@
    States: empty, typed, being saved, refused with the reason, a secret.
    Where: Settings, first start. */
 @layer wl-components {
-  .wl-text-field { display: grid; gap: var(--wl-space-1); }
+  .wl-text-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
   .wl-text-field__label { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-text-field__line { display: flex; gap: var(--wl-space-3); }
   .wl-text-field__input { flex: 1; min-width: 0; min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); font: var(--wl-type-control); }

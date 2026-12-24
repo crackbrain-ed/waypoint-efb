@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 
+const save = { text: 'Save', name: 'Save: Pilot name' };
 const TextField = await part('form/TextField');
 const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
 const type = (one: HTMLInputElement, text: string) => act(() => { set.call(one, text); one.dispatchEvent(new window.Event('input', { bubbles: true })); });
@@ -10,10 +11,13 @@ const enter = (on: Element) => act(() => { on.dispatchEvent(new window.KeyboardE
 const page = (place: Element) => place.innerHTML + [...place.querySelectorAll('*')].flatMap((n) => [...n.attributes].map((a) => a.value)).join(' ');
 
 test('its label is tied to it; Enter and the button save what is typed', () => {
-  const told: string[] = [], { find } = draw(h(TextField, { label: 'Pilot name', value: 'EXAMPLE', hint: 'Your pilot name', press: 'set.name', save: 'Save', onSave: (v: string) => told.push(v) }));
+  const told: string[] = [], { find } = draw(h(TextField, { label: 'Pilot name', value: 'EXAMPLE', hint: 'Your pilot name', press: 'set.name', save, onSave: (v: string) => told.push(v) }));
   const field = find<HTMLInputElement>('input');
   assert.equal(find('label').getAttribute('for'), field.id);
   assert.deepEqual([field.value, field.placeholder, field.dataset.press, find('button').dataset.press], ['EXAMPLE', 'Your pilot name', 'set.name', 'set.name']);
+  // Seen as "Save", heard with the name of its field.
+  const seen = [...find('button').children].map((c) => [c.textContent, c.getAttribute('aria-hidden') ?? c.className]);
+  assert.deepEqual(seen, [['Save', 'true'], ['Save: Pilot name', 'wl-said']]);
   type(field, 'EXAMPLE2');
   enter(field);
   click(find('button'));
@@ -29,7 +33,7 @@ test('a code is in capitals as it is typed, and the mark stays where it is', () 
 
 test('what is typed stays while it is saved and when it is refused, with the reason; after it is saved the value stands there', () => {
   let sent = 0;
-  const at = (props: object) => h(TextField, { label: 'Alternate', value: 'XEXC', press: 'a', save: 'Save', onSave: () => { sent++; }, ...props });
+  const at = (props: object) => h(TextField, { label: 'Alternate', value: 'XEXC', press: 'a', save, onSave: () => { sent++; }, ...props });
   const { find, place, again } = draw(at({}));
   const field = find<HTMLInputElement>('input');
   type(field, 'XEX');
@@ -53,7 +57,7 @@ test('what is typed stays while it is saved and when it is refused, with the rea
 });
 
 test('risk 1: a secret shows as dots, stands nowhere in the page, never comes back and is gone when it is saved', () => {
-  const told: string[] = [], at = (props: object) => h(TextField, { label: 'Key', kind: 'secret', value: 'stored-example', hint: 'Saved', press: 'set.key', save: 'Save', onSave: (v: string) => told.push(v), ...props });
+  const told: string[] = [], at = (props: object) => h(TextField, { label: 'Key', kind: 'secret', value: 'stored-example', hint: 'Saved', press: 'set.key', save, onSave: (v: string) => told.push(v), ...props });
   const { find, place, again } = draw(at({}));
   const field = find<HTMLInputElement>('input'), button = find<HTMLButtonElement>('button');
   assert.deepEqual([field.type, field.autocomplete, field.value, button.disabled], ['password', 'off', '', true]);

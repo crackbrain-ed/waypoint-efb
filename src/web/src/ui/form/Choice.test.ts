@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { act, click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 
@@ -77,8 +78,9 @@ test('risk 4: a fourth option, a single one and a long one are refused', () => {
   }
 });
 
-test('on a phone three stand side by side while each has room, else under each other', () => {
+test('on a phone the options stand side by side while each has room, else under each other', () => {
   const stacked = (options: object[], more = {}) => draw(h(Choice, { ...words, options, ...more })).find('.wl-choice').className.includes('wl-choice--stack');
   const signs = themes.map((t) => ({ ...t, icon: 'globe' })), long = [...themes.slice(0, 2), { id: 'long', text: 'Eleven long' }];
-  assert.deepEqual([stacked(themes), stacked(long), stacked(signs), stacked(long.slice(1)), stacked(long, { small: true })], [false, true, true, false, false]);
+  assert.deepEqual([stacked(themes), stacked(long), stacked(signs), stacked(long.slice(1)), stacked(long, { small: true }), stacked(signs.slice(0, 2)), stacked([signs[0], { ...signs[1], text: 'Twelve signs' }])], [false, true, true, false, false, false, true]);
+  assert.match(readFileSync(new URL('../../../../../design-system/line/components/choice.css', import.meta.url), 'utf8'), /\.wl-choice--wide \.wl-choice__option \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere; white-space: normal/);
 });

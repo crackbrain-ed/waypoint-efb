@@ -4,7 +4,8 @@ import { act, click, createElement as h, draw, part, window } from '../../testin
 
 const PinField = await part('form/PinField');
 const words = { label: 'PIN', digits: 8, press: 'lock.unlock', onDone: () => {}, keys: { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' } };
-const type = (one: HTMLInputElement, pin: string) => act(() => { one.value = pin; one.dispatchEvent(new window.Event('input', { bubbles: true })); });
+const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+const type = (one: HTMLInputElement, pin: string) => act(() => { set.call(one, pin); one.dispatchEvent(new window.Event('input', { bubbles: true })); });
 const enter = (on: Element) => act(() => { on.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
 const page = (place: Element) => place.innerHTML + [...place.querySelectorAll('*')].flatMap((n) => [...n.attributes].map((a) => a.value)).join(' ');
 
@@ -18,21 +19,24 @@ test('risk 1: the PIN is dots, stands in no text and no attribute, and is given 
   again(h(PinField, { ...words, error: 'Wrong PIN.', onDone: (pin: string) => given.push(pin) }));
   assert.ok(!page(place).includes('2580'));
   enter(field);
+  assert.ok(!page(place).includes('2580'), 'after Enter');
   enter(field);
   assert.deepEqual([given, field.value], [['2580'], '']);
 });
 
 test('a page with a button of its own presses done(); one that compares two reads and clears them', () => {
   const given: string[] = [], ref: { current: any } = { current: null };
-  const { find, again } = draw(h(PinField, { ...words, ref, onDone: (pin: string) => given.push(pin) }));
+  const { find, place, again } = draw(h(PinField, { ...words, ref, onDone: (pin: string) => given.push(pin) }));
   const field = find<HTMLInputElement>('input');
   type(field, '1470');
   act(() => ref.current.done());
   assert.deepEqual([given, field.value], [['1470'], '']);
+  assert.ok(!page(place).includes('1470'), 'after done()');
   again(h(PinField, { ...words, ref, keep: true, onDone: (pin: string) => given.push(pin) }));
   type(field, '3690');
   enter(field);
   assert.deepEqual([given[1], ref.current.read()], ['3690', '3690']);
+  assert.ok(!page(place).includes('3690'), 'kept, it is in the field only');
   act(() => ref.current.clear());
   assert.equal(field.value, '');
 });
@@ -79,4 +83,15 @@ test('the tablet has keys of its own, never the focus, and shows no digit of the
   press('7');
   assert.deepEqual([field.value, keys.every((k) => k.disabled)], ['', true]);
   assert.equal(draw(h(PinField, words)).place.querySelector('button'), null, 'elsewhere there are none');
+});
+
+test('the help stands under it and is said with the reason; typing and the tablet\'s keys tell the page, but not what', () => {
+  const told: unknown[][] = [], { find, place } = draw(h(PinField, { ...words, tablet: true, help: '4 to 8 digits.', error: 'Wrong PIN.', onType: (...what: unknown[]) => told.push(what) }));
+  const field = find<HTMLInputElement>('input');
+  assert.deepEqual(field.getAttribute('aria-describedby')!.split(' ').map((id) => find(`[id="${id}"]`).textContent), ['4 to 8 digits.', 'Wrong PIN.']);
+  type(field, '2580');
+  for (const name of ['7', 'Delete', 'Clear']) click([...place.querySelectorAll('button')].find((k) => k.textContent === name)!);
+  assert.deepEqual(told, [[], [], [], []]);
+  enter(field);
+  assert.equal(told.length, 4);
 });

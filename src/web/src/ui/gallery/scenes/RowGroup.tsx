@@ -19,7 +19,7 @@ function Look({ picture: behind }: { picture: boolean }) {
   if (!behind) {
     return (
       <RowGroup title="Look">
-        <Row label="What wayPoint calls you" wide><TextField value="Example" most={20} hint="nothing" press="example" save="Save" /></Row>
+        <Row label="What wayPoint calls you" wide><TextField value="Example" most={20} hint="nothing" press="example" save={{ text: 'Save', name: 'Save: What wayPoint calls you' }} /></Row>
         <Row label="Theme" wide><Choice options={[{ id: 'dark', text: 'Dark' }, { id: 'light', text: 'Light' }, { id: 'pc', text: 'As Windows' }]} value={theme} press="example" onPick={setTheme} /></Row>
         <Row label="Movement" wide><Choice options={[{ id: 'full', text: 'Full' }, { id: 'less', text: 'Less' }]} value={still} press="example" onPick={setStill} /></Row>
       </RowGroup>

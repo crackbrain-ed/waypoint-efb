@@ -13,7 +13,7 @@ export function RowGroup({ title, children, parts = [] }: RowGroupProps) {
   return (
     <section className="wl-row-group">
       <h2 className="wl-row-group__title">{title}</h2>
-      <div>
+      <div className="wl-row-group__rows">
         {children && <ul>{children}</ul>}
         {parts.map((part) => (
           <div key={part.title}>
