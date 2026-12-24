@@ -34,7 +34,7 @@ export default function Scene({ view = 'flow' }: { view?: string }) {
     <div style={{ maxWidth: 760, padding: 24 }}>
       <State name="solid: wayPoint does it; dotted: you do">
         <div style={{ width: '100%' }}>
-          <StepList steps={steps} press={press} switchName={(name) => `wayPoint does it: ${name}`} onOpen={(id, open) => change(id, { open })} onSwitch={(id, on) => change(id, { on })} readOnly={view === 'device' ? { on: 'On', off: 'Off' } : undefined} />
+          <StepList steps={steps} press={press} controlName={(name) => `wayPoint does it: ${name}`} onOpen={(id, open) => change(id, { open })} onSwitch={(id, on) => change(id, { on })} readOnly={view === 'device' ? { on: 'On', off: 'Off' } : undefined} />
         </div>
       </State>
     </div>
@@ -43,14 +43,14 @@ export default function Scene({ view = 'flow' }: { view?: string }) {
 
 /** The switches stand in one line, a solid step differs from a dotted one in its line and its mark, and nothing leaves the list. */
 export function check(view = 'flow'): string[] {
-  const wrong: string[] = [], ends = new Set([...document.querySelectorAll('.wl-step-list__step > .wl-switch__with .wl-switch')].map((s) => Math.round(s.getBoundingClientRect().right)));
+  const wrong: string[] = [], ends = new Set([...document.querySelectorAll('.wl-step-list__control')].map((s) => Math.round(s.getBoundingClientRect().right)));
   if (ends.size > 1) wrong.push(`the switches end at ${[...ends].join(', ')}`);
   for (const step of document.querySelectorAll<HTMLElement>('.wl-step-list__step')) {
     const line = getComputedStyle(step, '::before'), solid = step.dataset.on === 'true';
     if (line.content !== 'none' && line.borderLeftStyle !== (solid ? 'solid' : 'dotted')) wrong.push(`"${step.textContent}" has a ${line.borderLeftStyle} line`);
     if (step.scrollWidth > step.clientWidth + 1) wrong.push(`"${step.textContent}" is wider than the list`);
   }
-  if (view === 'device' && document.querySelector('.wl-switch')) wrong.push('a device has a switch');
+  if (view === 'device' && document.querySelector('[role="switch"], [data-kind="link"], .wl-button')) wrong.push('a device has a control');
   if (view === 'focus' && document.querySelectorAll('.wl-step-list__open').length !== 1) wrong.push('Enter does not open the step');
   return wrong;
 }

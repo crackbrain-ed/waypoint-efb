@@ -47,3 +47,22 @@ test('a device can only read: a word for each switch, and nothing to press', () 
   assert.equal(place.querySelector('button'), null);
   assert.deepEqual([...place.querySelectorAll('.wl-app-rows__end')].map((e) => e.textContent), ['On', 'Off']);
 });
+
+test('drawn again before the new order has come, it still gives the focus to the app that moved', () => {
+  let apps = [app('a'), app('b'), app('c')];
+  const at = () => h(AppRows, { ...words, apps: [...apps], order: order(() => {}) }), { place, again } = draw(at());
+  const button = place.querySelector<HTMLButtonElement>('[aria-label="App b earlier"]')!;
+  button.focus();
+  click(button);
+  again(at());
+  apps = [apps[1], apps[0], apps[2]];
+  again(at());
+  assert.equal(active(), 'App b later');
+  // Something else has the focus when the order comes: it keeps it.
+  click(place.querySelector('[aria-label="App b later"]')!);
+  const other = place.querySelector<HTMLButtonElement>('[aria-label="Start App c"]')!;
+  other.focus();
+  apps = [apps[1], apps[0], apps[2]];
+  again(at());
+  assert.equal(document.activeElement, other);
+});

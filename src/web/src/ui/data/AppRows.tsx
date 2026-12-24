@@ -32,21 +32,24 @@ export interface AppRowsProps {
 
 /** The apps that were found, in the order they start. */
 export function AppRows({ apps, onSwitch, order, press, switchName, readOnly }: AppRowsProps) {
-  const list = useRef<HTMLUListElement>(null), moved = useRef<{ id: string; way: 'earlier' | 'later' } | null>(null);
-  const on = apps.filter((a) => a.on), arrows = order && !readOnly;
+  const list = useRef<HTMLUListElement>(null), moved = useRef<{ id: string; way: 'earlier' | 'later'; from: string } | null>(null);
+  const on = apps.filter((a) => a.on), arrows = order && !readOnly, now = on.map((a) => a.id).join('\n');
   // The app that has moved keeps the focus. At the end of the way its button can't be pressed any more: the other one has it then.
   useEffect(() => {
     const last = moved.current;
+    // Drawn again before the new order has come: it waits on.
+    if (!last || last.from === now) return;
     moved.current = null;
-    if (!last) return;
-    const both = [...list.current!.querySelectorAll<HTMLButtonElement>('[data-app]')].filter((b) => b.dataset.app === last.id);
+    const both = [...list.current!.querySelectorAll<HTMLButtonElement>('[data-app]')].filter((b) => b.dataset.app === last.id), at = document.activeElement;
+    // The pilot has gone on to something else meanwhile: the focus stays there.
+    if (at && at !== document.body && !both.includes(at as HTMLButtonElement)) return;
     (both.find((b) => b.dataset.way === last.way && !b.disabled) ?? both.find((b) => !b.disabled))?.focus();
   }, [apps]);
   const move = (app: ListedApp, way: 'earlier' | 'later', label: string) => {
     const at = on.indexOf(app), end = way === 'earlier' ? 0 : on.length - 1;
     return (
       <button type="button" className="wl-app-rows__move" data-press={order!.press[way]} data-app={app.id} data-way={way} aria-label={label} disabled={at === end}
-        onClick={() => { moved.current = { id: app.id, way }; order!.onMove(app.id, way === 'earlier' ? -1 : 1); }}>
+        onClick={() => { moved.current = { id: app.id, way, from: now }; order!.onMove(app.id, way === 'earlier' ? -1 : 1); }}>
         <Icon name={way === 'earlier' ? 'arrow-up' : 'arrow-down'} size={18} />
       </button>
     );

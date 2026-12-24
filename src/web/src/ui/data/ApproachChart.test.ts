@@ -9,7 +9,9 @@ const drawn = (one: object) => draw(h(ApproachChart, { approach: one, words, ...
 test('the four lanes, the gates, the gear and the notes are there', () => {
   const { place, find } = drawn(approach), text = find('svg').textContent!;
   for (const word of ['Path', 'Speed', 'Sink rate', 'Configuration', '1,000 ft', '500 ft', 'Gear down', 'Flaps position 3', '139 kt, still slowing', '138 kt, steady', '742', '712', '150 at touchdown']) assert.ok(text.includes(word), word);
-  assert.equal(place.querySelectorAll('.wl-approach-chart__gate').length, 2);
+  assert.equal(place.querySelectorAll('.wl-approach-chart__lanes .wl-approach-chart__gate').length, 2);
+  assert.deepEqual([...place.querySelectorAll('.wl-approach-chart__legend li')].map((l) => l.textContent), ['Flown', 'At a gate', 'Gate']);
+  assert.equal(place.querySelector('.wl-approach-chart__note[data-quiet]'), null);
   assert.equal(find('[role="img"]').getAttribute('aria-label'), words.label);
 });
 
@@ -25,6 +27,8 @@ test('risk 3: where nothing was recorded the line has a gap, the table says so, 
   assert.equal(place.querySelector('.wl-approach-chart__speed'), null);
   assert.deepEqual([...place.querySelectorAll('tbody tr')[15].children].slice(1).map((c) => c.textContent), Array(5).fill('Not recorded'));
   assert.match(place.textContent!, /Not drawn, the flaps: The value never changed/);
+  const quiet = [...place.querySelectorAll('.wl-approach-chart__note[data-quiet]')].map((n) => n.textContent!);
+  assert.deepEqual([quiet.length, quiet.every((t) => /Not drawn|not judged/.test(t))], [3, true]);
   assert.match(place.textContent!, /not judged\. No glide path signal/);
 });
 

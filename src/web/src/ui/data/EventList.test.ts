@@ -21,4 +21,6 @@ test('without an event nothing is drawn, and airports that can not be chosen are
   assert.equal(place.innerHTML, '');
   again(h(EventList, { press, rows: [{ id: '1', name: 'Example', when: 'today', airports, opens: true }] }));
   assert.deepEqual([place.querySelector('button'), place.querySelector('.wl-event-list__places')!.textContent], [null, 'XEXAXEXB']);
+  again(h(EventList, { press, onPick: () => {}, rows: [{ id: '1', name: 'Example', when: 'today', airports: [{ ...airports[0], name: 'Example <b>City</b>' }] }] }));
+  assert.deepEqual([place.querySelector('b'), place.querySelector('[data-press="event.airport"]')!.textContent], [null, 'XEXA Example <b>City</b>']);
 });

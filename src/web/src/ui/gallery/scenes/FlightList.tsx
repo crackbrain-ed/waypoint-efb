@@ -21,6 +21,7 @@ export function check(): string[] {
     const cells = [...row.children].map((c) => ({ text: c.textContent, at: c.getBoundingClientRect() })).filter((c) => c.text);
     if (row.scrollWidth > row.clientWidth + 1) wrong.push(`"${row.textContent}" is wider than the list`);
     for (const [i, a] of cells.entries()) for (const b of cells.slice(i + 1)) if (Math.min(a.at.right, b.at.right) - Math.max(a.at.left, b.at.left) > 1 && Math.min(a.at.bottom, b.at.bottom) - Math.max(a.at.top, b.at.top) > 1) wrong.push(`"${a.text}" and "${b.text}" cover each other`);
+    if (row.querySelector('.wl-flight-list__aircraft')!.getBoundingClientRect().width < 100) wrong.push(`the aircraft of "${row.textContent}" has no room`);
     if (row.matches('button') !== Boolean(row.querySelector('svg'))) wrong.push(`"${row.textContent}" says something else than it does`);
   }
   return wrong;

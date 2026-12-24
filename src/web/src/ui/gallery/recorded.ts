@@ -46,6 +46,12 @@ export const distance = {
   from: 'XEXA', to: 'XEXB, 196 nm', lineWords: 'flown, the plan dotted, the real flight dashed',
 } satisfies ProfileChartProps;
 
+/** Under way: the plan, what has been flown, and what is expected now for the rest. */
+export const underWay = {
+  ...flight, flown: flown.filter((p) => p.at <= 38), gaps: [], lineWords: 'flown so far, the plan dotted',
+  marks: [flight.marks[0], flight.marks[2], { id: 'tod', plan: 56, planHeight: 25000, estimate: 61, text: 'Top of descent 11:01Z', words: 'in 23 min', side: 'end' }, { id: 'ld', plan: 82, planHeight: 0, estimate: 87, text: 'Landing 11:27Z', words: 'estimate, 5 min late', side: 'end' }],
+} satisfies ProfileChartProps;
+
 // ---- The approach
 
 const near = Array.from({ length: 41 }, (_, i): ApproachPoint => {
@@ -72,4 +78,4 @@ export const APPROACH_WORDS: ApproachWords = {
   path: (_, g) => (g.checks.find((c) => c.id === 'path')!.ok === null ? null : 'On the glide path'), noPath: (reason) => `Against the path: not judged. ${why(reason)}`,
   cantTell: (reason) => `Not drawn: ${why(reason)}`, cantTellOf: (what, reason) => `Not drawn, the ${what}: ${why(reason)}`,
 };
-export const APPROACH_TABLE = { gearDown: 'Gear down', head: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'] as const, gear: { down: 'down', up: 'up' }, none: 'Not recorded' };
+export const APPROACH_TABLE = { legend: { flown: 'Flown', atGate: 'At a gate', gate: 'Gate' }, gearDown: 'Gear down', head: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'] as const, gear: { down: 'down', up: 'up' }, none: 'Not recorded' };

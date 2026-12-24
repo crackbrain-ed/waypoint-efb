@@ -9,7 +9,7 @@ export interface ListedEvent {
   when: string;
   /** Kind, points and what it asks for. */
   note?: string;
-  airports?: readonly { code: string; /** What a press on it does. */ label: string }[];
+  airports?: readonly { code: string; /** Its name, where it is known. */ name?: string; /** What a press on it does. */ label: string }[];
   /** Its own page can be opened. */
   opens?: boolean;
 }
@@ -21,6 +21,8 @@ export interface EventListProps {
   onOpen?: (id: string) => void;
   press: { airport: string; open: string };
 }
+
+const Name = ({ of }: { of?: string }) => (of ? <>{' '}<span className="wl-event-list__airport">{of}</span></> : null);
 
 /** Events, one per row, with the airports they are at. Without one nothing is drawn. */
 export function EventList({ rows, picked, onPick, onOpen, press }: EventListProps) {
@@ -38,8 +40,8 @@ export function EventList({ rows, picked, onPick, onOpen, press }: EventListProp
           {e.airports && e.airports.length > 0 && (
             <span className="wl-event-list__places">
               {e.airports.map((a) => (onPick
-                ? <button type="button" className="wl-event-list__place" data-press={press.airport} aria-pressed={picked === a.code} aria-label={a.label} key={a.code} onClick={() => onPick(a.code)}>{a.code}</button>
-                : <span key={a.code}>{a.code}</span>))}
+                ? <button type="button" className="wl-event-list__place" data-press={press.airport} aria-pressed={picked === a.code} aria-label={a.label} key={a.code} onClick={() => onPick(a.code)}>{a.code}<Name of={a.name} /></button>
+                : <span className="wl-event-list__code" key={a.code}>{a.code}<Name of={a.name} /></span>))}
             </span>
           )}
         </li>

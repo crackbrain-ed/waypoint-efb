@@ -4,7 +4,7 @@ import { click, createElement as h, draw, part } from '../../testing/ui.ts';
 
 const StepList = await part('data/StepList');
 const step = (id: string, on: boolean, more = {}) => ({ id, icon: 'file', name: id, by: 'you', on, open: false, children: h('p', null, `rows of ${id}`), ...more });
-const words = { press: { open: 'step.open', on: 'step.on' }, switchName: (name: string) => `Do it: ${name}`, onOpen: () => {}, onSwitch: () => {} };
+const words = { press: { open: 'step.open', on: 'step.on' }, controlName: (name: string) => `Do it: ${name}`, onOpen: () => {}, onSwitch: () => {} };
 
 test('a step says whether wayPoint does it, opens its rows by its name, and is switched beside it', () => {
   const told: unknown[] = [], at = (open: boolean) => h(StepList, { ...words, steps: [step('Plan', true, { open }), step('File', false)], onOpen: (...a: unknown[]) => told.push(['open', ...a]), onSwitch: (...a: unknown[]) => told.push(['switch', ...a]) });
@@ -25,7 +25,19 @@ test('a link stands in place of the switch, and a device has a word and no switc
   const { place, find, again } = draw(h(StepList, { ...words, steps: [step('Connect', false, { link: { text: 'Plugins', press: 'go', onPress: () => went++ } })] }));
   click(find('[data-press="go"]'));
   assert.deepEqual([went, place.querySelector('[role="switch"]')], [1, null]);
-  again(h(StepList, { ...words, readOnly: { on: 'On', off: 'Off' }, steps: [step('Plan', true), step('File', false)] }));
-  assert.equal(place.querySelector('[role="switch"]'), null);
+  again(h(StepList, { ...words, readOnly: { on: 'On', off: 'Off' }, steps: [step('Plan', true), step('File', false, { link: { text: 'Plugins', press: 'go', onPress: () => {} } })] }));
+  assert.deepEqual([place.querySelector('[role="switch"]'), place.querySelector('[data-press="go"]')], [null, null]);
   assert.deepEqual([...place.querySelectorAll('li')].map((s) => s.lastElementChild!.textContent), ['On', 'Off']);
+});
+
+test('the control of a step is another part than the switch of a setting, and while it is saved a press does nothing', async () => {
+  const Switch = await part('form/Switch'), told: unknown[] = [];
+  const own = draw(h(StepList, { ...words, onSwitch: (...a: unknown[]) => told.push(a), steps: [step('Plan', true, { busy: true })] })), other = draw(h(Switch, { on: true, label: 'Plan', press: 'x', onPress: () => {} }));
+  const classes = (of: Element) => [of, ...of.querySelectorAll('*')].flatMap((e) => [...e.classList]).filter((c) => !c.startsWith('wl-working-ring') && !c.startsWith('wl-icon'));
+  const control = own.find('.wl-step-list__does'), shared = classes(control).filter((c) => classes(other.place).includes(c));
+  assert.deepEqual([shared, own.place.querySelector('[class*="wl-switch"]')], [[], null]);
+  const button = own.find('[role="switch"]');
+  assert.deepEqual([button.getAttribute('aria-label'), button.getAttribute('aria-checked')], ['Do it: Plan', 'true']);
+  click(button);
+  assert.deepEqual(told, []);
 });

@@ -5,6 +5,8 @@ import { useWidth } from '../lib/width.ts';
 export interface ApproachChartProps<R extends string, D extends FlownApproach<R>> {
   approach: D;
   words: ApproachWords<R, D>;
+  /** What the line, the points and the lines down are. */
+  legend: { flown: string; atGate: string; gate: string };
   /** Beside the mark where the gear came down. */
   gearDown: string;
   /** The columns of its table: distance, height, speed, sink rate, flaps, gear. */
@@ -23,7 +25,7 @@ const LOW = 360, HIGH = 440;
 interface Box { left: number; right: number; top: number; bottom: number }
 
 /** One approach from 10 nm to the touchdown in four lanes: height, speed, sink rate, and flaps with the gear. A word without room stands under the chart. */
-export function ApproachChart<R extends string, D extends FlownApproach<R>>({ approach, words, gearDown, head, gear, none }: ApproachChartProps<R, D>) {
+export function ApproachChart<R extends string, D extends FlownApproach<R>>({ approach, words, legend, gearDown, head, gear, none }: ApproachChartProps<R, D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), width = measured || USUAL, chart = drawApproach<R, D>(approach, words);
   const height = width <= 700 ? LOW : HIGH, taken: Box[] = [];
   /** Takes the room of a word; false where it would stand on another one or outside. */
@@ -42,8 +44,8 @@ export function ApproachChart<R extends string, D extends FlownApproach<R>>({ ap
   const ticks = [...chart.ticks].reverse().filter((t) => room(t, t.text));
   const notes = chart.notes.map((n) => { const all = `${n.num ?? ''}${n.text}`, whole = room(n, all); return { ...n, whole, part: !whole && !!n.num && room(n, n.num) }; });
   // What has no room in the chart stands under it, so a phone has every word too.
-  const tight = [...notes.filter((n) => !n.whole).map((n) => ({ about: [n.lane, n.gate].filter(Boolean).join(', '), text: `${n.num ?? ''}${n.text}` })),
-    ...chart.segments.filter((s) => s.name && !named.includes(s)).map((s) => ({ about: words.lanes.configuration, text: s.name! }))], points = approach.approach?.points ?? [];
+  const tight = [...notes.filter((n) => !n.whole).map((n) => ({ about: [n.lane, n.gate].filter(Boolean).join(', '), text: `${n.num ?? ''}${n.text}`, quiet: n.quiet })),
+    ...chart.segments.filter((s) => s.name && !named.includes(s)).map((s) => ({ about: words.lanes.configuration, text: s.name!, quiet: false }))], points = approach.approach?.points ?? [];
   const cell = (value: number | null, say: (n: string) => string) => (value === null ? none : say(words.number(value)));
   return (
     <div>
@@ -67,15 +69,20 @@ export function ApproachChart<R extends string, D extends FlownApproach<R>>({ ap
           {chart.gates.map((g) => <text className="wl-chart__word" x={pc(g.x)} y="0" dy="12" textAnchor="middle" key={g.label}>{g.label}</text>)}
           {chart.dots.map((d, i) => <circle className="wl-approach-chart__point" cx={pc(d.x)} cy={pc(d.y)} r="4" key={i} />)}
           {notes.map((n, i) => (n.whole || n.part) && (
-            <text className="wl-chart__word wl-approach-chart__word" x={pc(n.x)} y={pc(n.y)} dx={n.dx} dy={n.dy} textAnchor={n.anchor as 'start'} key={i}>
+            <text className="wl-approach-chart__word wl-approach-chart__note" data-quiet={n.quiet || undefined} x={pc(n.x)} y={pc(n.y)} dx={n.dx} dy={n.dy} textAnchor={n.anchor as 'start'} key={i}>
               {n.num && <tspan className="wl-chart__word--strong">{n.num}</tspan>}{n.whole && n.text}
             </text>
           ))}
         </svg>
       </div>
+      <ul className="wl-approach-chart__legend">
+        <li className="wl-approach-chart__key"><svg className="wl-approach-chart__swatch" viewBox="0 0 24 16" aria-hidden="true"><path className="wl-approach-chart__height" d="M1 8H23" /></svg>{legend.flown}</li>
+        <li className="wl-approach-chart__key"><svg className="wl-approach-chart__swatch" viewBox="0 0 24 16" aria-hidden="true"><circle className="wl-approach-chart__point" cx="12" cy="8" r="4" /></svg>{legend.atGate}</li>
+        <li className="wl-approach-chart__key"><svg className="wl-approach-chart__swatch" viewBox="0 0 24 16" aria-hidden="true"><path className="wl-approach-chart__gate" d="M12 0V16" /></svg>{legend.gate}</li>
+      </ul>
       {tight.length > 0 && (
         <ul className="wl-approach-chart__notes">
-          {tight.map((n, i) => <li key={i}><b>{n.about}</b> {n.text}</li>)}
+          {tight.map((n, i) => <li className="wl-approach-chart__note" data-quiet={n.quiet || undefined} key={i}><b>{n.about}</b> {n.text}</li>)}
         </ul>
       )}
       {points.length > 0 && (

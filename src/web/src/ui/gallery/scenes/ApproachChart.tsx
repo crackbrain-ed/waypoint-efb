@@ -23,5 +23,7 @@ export function check(view = 'whole'): string[] {
   }
   const reasons = [...document.querySelectorAll('.wl-approach-chart__lanes text, .wl-approach-chart__notes li')].filter((e) => /Not drawn|not judged/.test(e.textContent!)).length, wanted = { whole: 0, gaps: 3, none: 4 }[view];
   if (reasons !== wanted) wrong.push(`${reasons} reasons are told, not ${wanted}`);
+  const fills = new Set([...document.querySelectorAll('.wl-approach-chart__lanes .wl-approach-chart__note')].map((n) => `${n.hasAttribute('data-quiet')} ${getComputedStyle(n).fill}`));
+  if (view === 'gaps' && innerWidth > 700 && fills.size !== 2) wrong.push('what can not be told looks as what was measured');
   return wrong;
 }

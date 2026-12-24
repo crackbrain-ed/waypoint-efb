@@ -28,5 +28,7 @@ export function check(): string[] {
     if (strip.checkVisibility() !== (!phone || strip.dataset.failed === 'true')) wrong.push('a strip is there when it should not be, or the other way round');
     if (strip.dataset.failed === 'true' && !strip.querySelector('svg[data-state="failed"]')) wrong.push('the failed app is not among those shown');
   }
+  const under = (state: string) => { const at = getComputedStyle(document.querySelector(`.wl-app-strip__app[data-state="${state}"]`)!, '::after'); return at.content === 'none' ? 'nothing' : at.width; };
+  if (new Set(['notRunning', 'running', 'failed'].map(under)).size !== 3) wrong.push('two states differ by their colour only');
   return wrong;
 }

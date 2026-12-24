@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Drawing } from '../base/Icon.tsx';
 import { placeLabels, type Label } from '../lib/labels.ts';
 import { alongAt, wayOf } from '../lib/pick.ts';
@@ -9,9 +9,11 @@ import { useWidth } from '../lib/width.ts';
 export interface HeightAt { at: number; height: number | null }
 export interface ProfileMark {
   id: string;
-  /** Where it was planned, and where it was; one of the two may be missing. */
+  /** Where it was planned, and where it was; one of them may be missing. */
   plan?: number;
   flown?: number;
+  /** Where it is expected now, when it is still ahead and not where it was planned: a small dot, and its label stands there. */
+  estimate?: number;
   /** The height it is drawn at: planned, and flown. */
   planHeight?: number;
   height?: number;
@@ -43,8 +45,8 @@ export interface ProfileChartProps {
   lineWords: string;
   /** Instead of the lines, where there is nothing to draw. */
   empty?: string;
-  /** The reading under the finger, the mouse or the keys: the page reads it from the recording. `step`: how far an arrow goes. */
-  reading?: { value: { at: number; height: number | null; name: string; text: string } | null; onRead: (at: number | null) => void; step: number; press: string };
+  /** The reading under the finger, the mouse or the keys: the page reads it from the recording. `step`: how far an arrow goes; `none`: what is said of the chart before anything is read. */
+  reading?: { none: string; value: { at: number; height: number | null; name: string; text: string } | null; onRead: (at: number | null) => void; step: number; press: string };
 }
 
 const pc = (n: number) => `${+n.toFixed(2)}%`;
@@ -76,7 +78,7 @@ export function ProfileChart(props: ProfileChartProps) {
   const [place, measured] = useWidth<HTMLDivElement>(), width = measured || USUAL, pinned = useRef(false);
   const x = (at: number) => xOf(at, scale), known = flown.filter((p) => p.height !== null), last = known.at(-1);
   const heightBefore = (at: number) => known.filter((p) => p.at <= at).at(-1)?.height ?? 0;
-  const drawn = marks.flatMap((m) => { const at = m.flown ?? m.plan; return at === undefined ? [] : [{ ...m, at, y: yOf((m.flown !== undefined ? m.height : m.planHeight) ?? 0) }]; });
+  const drawn = marks.flatMap((m) => { const at = m.flown ?? m.estimate ?? m.plan; return at === undefined ? [] : [{ ...m, at, y: yOf((m.flown !== undefined ? m.height : m.planHeight) ?? 0) }]; });
   const labels = placeLabels(drawn.map((m): Label => ({ key: m.id, x: x(m.at), anchor: m.side, text: m.text, words: m.words ?? '' })), width, LETTER);
   // A label without room stands under the chart, so a phone has every one too.
   const tight = drawn.filter((m) => !labels[m.id]!.free);
@@ -87,7 +89,10 @@ export function ProfileChart(props: ProfileChartProps) {
   const read = (at: number | null) => { if (readable && at !== null && !Number.isNaN(at)) reading.onRead(Math.min(end!.at, Math.max(first.at, at))); };
   const under = (along: number | null) => read(along === null ? null : timeAt(along, scale));
   const now = readable ? reading.value : null;
-  const over = [...drawn.filter((m) => labels[m.id]!.free).map((m) => [m.text, m.words].filter(Boolean).join(', ')), ...gaps.map((g) => g.words)];
+  const over = drawn.filter((m) => labels[m.id]!.free).map((m) => [m.text, m.words].filter(Boolean).join(', '));
+  const lost = gaps.filter((g) => g.to > scale.from && g.from < scale.to);
+  // The page has taken the reading away, by Escape too: the mouse reads again.
+  useEffect(() => { if (!now) pinned.current = false; }, [now]);
   const picture = (
     <svg className="wl-chart" aria-hidden="true">
       {levels.map((l) => (
@@ -97,7 +102,7 @@ export function ProfileChart(props: ProfileChartProps) {
         </g>
       ))}
       <svg width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none">
-        {gaps.filter((g) => g.to > scale.from && g.from < scale.to).map((g) => {
+        {lost.map((g) => {
           const [a, b] = [x(Math.max(g.from, scale.from)) * 10, x(Math.min(g.to, scale.to)) * 10], top = yOf(heightBefore(g.from));
           return <rect className="wl-profile-chart__gap" x={a} width={b - a} y={top} height={GROUND - top} key={g.from} />;
         })}
@@ -120,6 +125,7 @@ export function ProfileChart(props: ProfileChartProps) {
           <g key={m.id}>
             {spot.free && <line className="wl-profile-chart__leader" x1={pc(x(m.at))} x2={pc(x(m.at))} y1={low ? 34 : 2} y2={pc(m.y)} />}
             {m.plan !== undefined && <circle className="wl-profile-chart__mark" data-state="plan" cx={pc(x(m.plan))} cy={pc(yOf(m.planHeight ?? 0))} r="4" />}
+            {m.flown === undefined && m.estimate !== undefined && m.estimate !== m.plan && <circle className="wl-profile-chart__estimate" cx={pc(x(m.estimate))} cy={pc(m.y)} r="2" />}
             {m.flown !== undefined && <circle className="wl-profile-chart__mark" cx={pc(x(m.flown))} cy={pc(m.y)} r="4" />}
             {spot.free && <text className="wl-chart__word wl-chart__word--strong" x={side} y={low ? 44 : 12} textAnchor={spot.anchor}>{m.text}</text>}
             {spot.free && m.words && <text className="wl-chart__word" x={side} y={low ? 58 : 26} textAnchor={spot.anchor}>{m.words}</text>}
@@ -135,7 +141,7 @@ export function ProfileChart(props: ProfileChartProps) {
   return (
     <div>
       {readable ? (
-        <div className="wl-profile-chart" ref={place} role="slider" tabIndex={0} aria-label={label} aria-valuemin={first.at} aria-valuemax={end!.at} aria-valuenow={now?.at ?? first.at} aria-valuetext={now?.name}
+        <div className="wl-profile-chart" ref={place} role="slider" tabIndex={0} aria-label={label} aria-valuemin={first.at} aria-valuemax={end!.at} aria-valuenow={now?.at ?? first.at} aria-valuetext={now?.name ?? reading.none}
           data-press={reading.press}
           onPointerMove={(e) => { if (e.pointerType !== 'mouse' || !pinned.current) under(alongAt(e)); }}
           onPointerLeave={() => { if (!pinned.current) reading.onRead(null); }}
@@ -148,7 +154,7 @@ export function ProfileChart(props: ProfileChartProps) {
           }}>{picture}</div>
       ) : <div className="wl-profile-chart" ref={place} role="img" aria-label={label}>{picture}</div>}
       <p className="wl-profile-chart__foot"><span>{from}</span><span className="wl-profile-chart__key">{lineWords}</span><span>{to}</span></p>
-      {tight.length > 0 && <ul className="wl-profile-chart__notes">{tight.map((m) => <li key={m.id}><b>{m.text}</b> {m.words}</li>)}</ul>}
+      {tight.length + lost.length > 0 && <ul className="wl-profile-chart__notes">{tight.map((m) => <li key={m.id}><b>{m.text}</b> {m.words}</li>)}{lost.map((g) => <li key={g.from}>{g.words}</li>)}</ul>}
       {reading && <p className="wl-profile-chart__said" role="status">{now && <><b>{now.name}</b> {now.text}</>}</p>}
       {over.length > 0 && <ul className="wl-said">{over.map((text) => <li key={text}>{text}</li>)}</ul>}
     </div>
