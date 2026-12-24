@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react';
+
+export interface RowGroupProps {
+  title: string;
+  /** The rows. */
+  children?: ReactNode;
+  /** Rows under a word of their own, after the others; `end` stands at the right of the word. */
+  parts?: readonly { title: string; end?: ReactNode; rows: ReactNode }[];
+}
+
+/** A word and the rows that belong to it. */
+export function RowGroup({ title, children, parts = [] }: RowGroupProps) {
+  return (
+    <section className="wl-row-group">
+      <h2 className="wl-row-group__title">{title}</h2>
+      <div className="wl-row-group__rows">
+        {children && <ul>{children}</ul>}
+        {parts.map((part) => (
+          <div key={part.title}>
+            <div className="wl-row-group__part"><h3>{part.title}</h3>{part.end}</div>
+            <ul>{part.rows}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

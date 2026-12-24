@@ -175,25 +175,25 @@ States: on, off, busy or disabled. Where: Flows, Settings.
 
 Two or three short words side by side, with one chosen. Use it when every option fits and can be seen. Not for four or more; that is a SelectBox.
 
-States: chosen, not chosen, disabled, small. Where: Fly, Settings.
+States: chosen, not chosen, being saved, disabled, small. Where: Fly, Settings.
 
 ### Slider
 
 A number in a range, with the number beside it. Use it when the result can be seen while it moves. Not for an exact figure; that is a TextField.
 
-States: normal, moving, disabled. Where: Settings.
+States: normal, moving, being saved, disabled. Where: Settings.
 
 ### PictureChoice
 
 One picture out of several, each with its name. Use it for the wallpaper. Not for options that words describe better.
 
-States: chosen, not chosen. Where: Settings.
+States: chosen, not chosen, being read, not to be shown, no room for another. Where: Settings.
 
 ### Row
 
 A label on the left and one control on the right. Use it for one setting or one plugin. Not with two controls.
 
-States: plain, with a note, with sign and version, with a caution. Where: Settings.
+States: plain, with a note, with sign and version, with a caution, refused. Where: Settings.
 
 ### RowGroup
 
@@ -205,13 +205,13 @@ States: beside the rows, above them on a narrow page. Where: Settings.
 
 A line to type in. Use it for a name, a code or a key. Not when wayPoint already knows the possible answers; that is a SelectBox. The page turns a code into capitals as it is typed; the style never does.
 
-States: empty, typed, refused with the reason. Where: Settings, first start.
+States: empty, typed, being saved, refused with the reason, a secret. Where: Settings, first start.
 
 ### PinField
 
 A field for the PIN, shown as dots. Use it for the lock and to set the PIN. Not for any other secret; that is a TextField.
 
-States: empty, typed, wrong, wait. Where: lock screen, Settings.
+States: empty, typed, wrong, wait, with the tablet's own keys. Where: lock screen, Settings.
 
 ### Tabs
 

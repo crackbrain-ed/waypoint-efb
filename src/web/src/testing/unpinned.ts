@@ -30,6 +30,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
+  // Pinned as nothing: no fixture holds a name.
+  'setup.callMe': [SETUP, 'SetupView.CallMe'],
   'plugins.reasons': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Reason'], 'plugins.keptKeys': ['WayPoint.Core/Plugins/CataloguePage.cs', 'CataloguePage.Kept'],
   'events.airline': [AIRLINE, 'AirlineEventsView.Events'], 'events.airlineAt': [AIRLINE, 'AirlineEventsView.At'], 'events.airlineReadAt': [AIRLINE, 'AirlineEventsView.ReadAt'],
   'events.airlineLimit': [AIRLINE, 'AirlineEventsView.Limit'], 'events.network': [EVENTS, 'EventsView.Network'], 'events.networkAt': [EVENTS, 'EventsView.NetworkAt'],

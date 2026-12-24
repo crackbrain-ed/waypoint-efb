@@ -61,7 +61,7 @@ public static class WebServer
         /// <summary>The plugins this wayPoint was built with; none in a test that leaves it out.</summary>
         public WayPoint.Core.Plugins.PluginRegistry? Plugins { get; init; }
 
-        /// <summary>Where a plugin's path that is not used is written down; none in a test that leaves it out.</summary>
+        /// <summary>Where a plugin's path that is not used is written down, and that a name was set; none in a test that leaves it out.</summary>
         public Action<string>? Log { get; init; }
 
         /// <summary>The pilot's own aircraft profiles; none in a test that leaves it out.</summary>
@@ -464,6 +464,7 @@ public static class WebServer
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
     internal sealed record WindowBody(bool? On, string? Version);
     private sealed record OwnWindowBody(bool? On, bool? KeepAwake, string? Version);
+    private sealed record NameBody(string? Name, string? Version);
     private sealed record StartingBody(bool? On, string? Version);
     private sealed record StartingToolBody(string? Id, bool? Start, string? Version);
     private sealed record WallpaperBody(string? Picture, int? Strength, string? Tint, bool? PlainInFlight, bool? ShowAircraft, string? Version,
@@ -479,6 +480,10 @@ public static class WebServer
     /// <summary>The PC's own listener, and a loopback address on it. A page on the PC that opens the home-network address is a device.</summary>
     internal static bool FromThisPc(HttpContext context) =>
         WhereOf(context) == Where.Pc && context.Connection.RemoteIpAddress is { } from && IPAddress.IsLoopback(from);
+
+    /// <summary>wayPoint's own window on this PC. The sim's tablet and a browser come from this PC too, and are not it.</summary>
+    private static bool FromOwnWindow(HttpContext context) =>
+        FromThisPc(context) && context.Request.Headers.UserAgent.ToString() == DesktopWindow.UserAgent;
 
     private const string AppsOnThePc = "Changes to your apps are made on the PC.";
 
@@ -502,7 +507,10 @@ public static class WebServer
                 var found = apps.View(FromThisPc(context));
                 view = view with { Apps = found, Flows = setup.Flows(apps.Facts(found)) };
             }
-            return Results.Json(view, Snapshot.Json).ExecuteAsync(context);
+            var answer = JsonSerializer.SerializeToNode(view, Snapshot.Json)!.AsObject();
+            // Personal: any other page gets not even the field.
+            if (!FromOwnWindow(context)) answer.Remove("callMe");
+            return Results.Json(answer, Snapshot.Json).ExecuteAsync(context);
         }
     }
 
@@ -596,6 +604,16 @@ public static class WebServer
         PcOnlyRoute(app.MapPost("/api/setup/window", async (HttpRequest request) =>
             await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake) is not null
                 ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version)) : BadRequest()), "Window settings are changed on the PC.");
+        const string NameOnThePc = "What wayPoint calls you is changed in its window on the PC.";
+        PcOnlyRoute(app.MapPost("/api/setup/name", async (HttpRequest request) =>
+        {
+            if (!FromOwnWindow(request.HttpContext)) return Failure(403, "pc-only", NameOnThePc);
+            if (await Body<NameBody>(request) is not { Name: { } name } body) return BadRequest();
+            var saved = await setup.CallMeAsync(name, body.Version);
+            // That it was done, never the name.
+            if (saved == SetupResult.Ok) parts.Log?.Invoke(setup.Settings.CallMe is null ? "Setup: name cleared." : "Setup: name set.");
+            return Told(saved);
+        }), NameOnThePc);
         app.MapPost("/api/setup/charts", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
                 ? Told(await setup.ChartsButtonAsync(on, body.Version)) : BadRequest());
