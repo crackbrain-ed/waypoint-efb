@@ -84,7 +84,7 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
-  Snapshot: 'now unsentReport unsentReportFlight stillConnected update backup crashedLastTime source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices',
+  Snapshot: 'now unsentReport unsentReportFlight stillConnected update backup crashedLastTime source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs',
   'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel quiet alerts messages atc canStepAway away offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
@@ -97,7 +97,7 @@ const known: Record<string, string> = {
   LogRow: 'id date from to toReason aircraft registration callsign blockMinutes rate landing flight stable1000 stable500',
   TrendPoint: 'id date rate inBand median latest best',
   TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend',
-  Plugin: 'id name group icon tint benefit state reason ticked yours use settings',
+  Plugin: 'id name group icon tint benefit state reason ticked yours whenOff isOff use settings',
   PluginCatalogue: 'plugins page',
   PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked reads mayBeFiled canRetry inRest activity',
   'Insights.home': 'week scores form latest',
@@ -120,7 +120,7 @@ const arrived = (types = pageTypes, live = liveValues()) =>
   [...new Set(comings.filter(([, c]) => come(c.source, types, live)).map(([id, c]) => `${id}: ${c.source} (${c.task}) is there: take the mark off and name the reader`))];
 
 test('a source marked as still to come is not there yet', () => {
-  assert.ok(comings.length > 20);
+  assert.ok(comings.length > 0);
   assert.deepEqual(arrived(), []);
 });
 

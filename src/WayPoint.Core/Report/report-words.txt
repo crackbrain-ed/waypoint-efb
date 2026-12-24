@@ -40,6 +40,7 @@ Panels
 Plugins
 Points
 Pressing
+Radar
 Reconnect
 Refuelling
 Registrations
@@ -114,6 +115,7 @@ answers
 any
 anything
 anyway
+anywhere
 app
 applies
 approach
@@ -378,6 +380,7 @@ failed
 failures
 fake
 falling
+falls
 false
 fcsts
 feed
@@ -688,6 +691,7 @@ observer
 odd
 of
 off
+offered
 offers
 offline
 offscreen
@@ -899,6 +903,7 @@ selected
 self
 send
 sending
+sends
 sent
 seq
 served
@@ -1042,6 +1047,7 @@ tool
 tools
 top
 topic
+touched
 tour
 trace
 track
@@ -1137,6 +1143,7 @@ went
 were
 wgst
 what
+whatever
 when
 where
 whether

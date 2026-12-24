@@ -582,6 +582,32 @@ test('K28: a press that is refused says so under the group until the next one', 
   page.unmount();
 });
 
+test('a service has a switch where the core gives one: off keeps its tick off whatever its state, and the setup is read again', async () => {
+  const use = (version: string) => ({ route: '/api/plugins/example/settings', field: 'value', with: { key: 'use', version } });
+  let one = plugin({ id: 'example', name: 'Example', group: 'networks', state: 'failed', reason: 'Example stopped answering.', use: use('A1') });
+  const page = render(load('start-empty'), { setup: full(), plugins: async () => ({ plugins: [one, plugin({ id: 'bare', name: 'Bare', group: 'networks' })] }) });
+  await openPlugins(page);
+  assert.equal(rowOf(page, 'Bare').querySelectorAll('[role="switch"]').length, 0);
+  const core = presses();
+  try {
+    const state = () => page.button('Use Example').getAttribute('aria-checked');
+    assert.equal(state(), 'true');
+    one = { ...one, isOff: true, whenOff: 'Not asked.', use: use('A2') };
+    page.click(page.button('Use Example'));
+    await tick();
+    await tick();
+    assert.equal(state(), 'false');
+    page.click(page.button('Use Example'));
+    await tick();
+    await tick();
+    assert.deepEqual(core.sent, [
+      ['/api/plugins/example/settings', { key: 'use', version: 'A1', value: false }], ['/api/plugins/example/settings', { key: 'use', version: 'A2', value: true }],
+    ]);
+    assert.deepEqual(page.setupPosts, []);
+  } finally { core.restore(); }
+  page.unmount();
+});
+
 test('K28, X26: a phone sees the pilot\'s own profiles without a switch and without their folder', async () => {
   const page = render(load('start-empty'), { setup: full(), plugins: only(...ownProfiles(true)), lock: { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'device' } });
   await openPlugins(page);

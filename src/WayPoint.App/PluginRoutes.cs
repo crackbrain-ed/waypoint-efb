@@ -46,9 +46,10 @@ internal static class PluginRoutes
             var here = WebServer.FromThisPc(context);
             // The running server's own list: a map's builds every route anew each time it is asked, which took over a second for one answer.
             var paths = context.RequestServices.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToLookup(e => e.RoutePattern.RawText);
-            var shown = PluginCatalogue.Of(plugins, facts, route => MayUse(paths, route, here), own?.Look());
-            // Asked for by name: a page of an earlier wayPoint gets the answer it knows.
-            if (context.Request.Method == HttpMethods.Get && context.Request.Query["with"] == "page")
+            // Asked for by name: a page of an earlier wayPoint gets the answer it knows, with no switch it would draw wrongly.
+            var page = context.Request.Method == HttpMethods.Get && context.Request.Query["with"] == "page";
+            var shown = PluginCatalogue.Of(plugins, facts, route => MayUse(paths, route, here), own?.Look(), switches: page);
+            if (page)
                 shown = shown with { Page = CataloguePage.Of(plugins, parts is null ? null : [.. RealFlightRoutes.Kept(parts, route => MayUse(paths, route, here))]) };
             return Results.Json(shown, Snapshot.Json);
         }

@@ -150,7 +150,19 @@
       "state": "on",
       "reason": null
     },
-    {"id":"gsx","name":"GSX","group":"apps","icon":"truck","tint":"sand","benefit":"Boarding, refuel and pushback progress.","state":"off","reason":null,"ticked":false},
+    {
+      "id": "gsx",
+      "name": "GSX",
+      "group": "apps",
+      "icon": "truck",
+      "tint": "sand",
+      "benefit": "Boarding, refuel and pushback progress.",
+      "state": "off",
+      "reason": null,
+      "ticked": false,
+      "whenOff": "Not read and not started. Its values say so.",
+      "isOff": true
+    },
     {
       "id": "any2gsx",
       "name": "Any2GSX",
@@ -160,7 +172,9 @@
       "benefit": "The loading phase, and which plan it holds.",
       "state": "off",
       "reason": null,
-      "ticked": false
+      "ticked": false,
+      "whenOff": "Not read and not started. Its values say so.",
+      "isOff": true
     },
     {
       "id": "activeSky",
@@ -172,6 +186,8 @@
       "state": "off",
       "reason": null,
       "ticked": false,
+      "whenOff": "Not read and not started. Its values say so.",
+      "isOff": true,
       "settings": [{"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"}]
     },
     {
@@ -184,6 +200,8 @@
       "state": "off",
       "reason": null,
       "ticked": false,
+      "whenOff": "Not started for you. Connecting has its own switch.",
+      "isOff": true,
       "settings": [
         {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
         {
@@ -206,6 +224,8 @@
       "state": "off",
       "reason": null,
       "ticked": false,
+      "whenOff": "Not started and not read. wayPoint presses nothing in it and sends no report.",
+      "isOff": true,
       "settings": [
         {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
         {
