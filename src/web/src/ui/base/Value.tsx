@@ -16,8 +16,9 @@ export interface ValueProps {
   /** `sign`: the short word in place of a figure. */
   state?: 'ok' | 'sign';
   sign?: string;
-  /** The figure is the last reading and this its age, as "2 min old". It is muted, does not roll, and the age stands in place of `under`. */
-  old?: string;
+  /** The figure is the last reading and this its age, as "2 min old". It is muted, does not roll, and the age stands in place of `under`.
+   *  True: it is as old as all the others, and the sentence of the page says so once. */
+  old?: string | true;
   /** A second line, such as the plan's level under the one flown. */
   under?: { wire?: string; text: string };
   /** Turns the wind's arrow; 0 points up. */
@@ -41,7 +42,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
   if (!isDrawn({ state, figure, sign })) return null;
-  const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), second = stale ? { wire: undefined, text: old } : under;
+  const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), aged = typeof old === 'string' && stale, second = aged ? { wire: undefined, text: old } : under;
   // After the label or its tag, at every size; after the figure only where there is neither.
   const opens = more && <span className={`${block}__opens`}><Icon name="chevron-down" size={18} /></span>;
   const inside = (
@@ -65,7 +66,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
       ) : <span className={`${block}__sign`}>{sign}</span>}
       {second && (
         <span className={`${block}__under`} data-v={second.wire}>
-          {' '}{stale && <Icon name="stale" size={18} />}<span className={`${block}__name`}>{second.text}</span>
+          {' '}{aged && <Icon name="stale" size={18} />}<span className={`${block}__name`}>{second.text}</span>
         </span>
       )}
       {next && (
