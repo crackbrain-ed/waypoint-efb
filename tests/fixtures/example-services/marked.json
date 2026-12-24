@@ -81,7 +81,27 @@
       "lastFlown": null,
       "flown": [],
       "plan": null
-    }
+    },
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
+    ]
   },
   "catalogue": {
     "plugins": [
@@ -94,6 +114,7 @@
         "benefit": "An example.",
         "state": "notSetUp",
         "reason": null,
+        "use": {"route":"/api/plugins/exampleair/settings","field":"value","with":{"key":"use","version":"a version"}},
         "settings": [
           {
             "key": "key",
@@ -105,7 +126,17 @@
           }
         ]
       },
-      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null},
+      {
+        "id": "exampleplanner",
+        "name": "Example Planner",
+        "group": "networks",
+        "icon": "map",
+        "tint": "teal",
+        "benefit": "An example.",
+        "state": "on",
+        "reason": null,
+        "use": {"route":"/api/plugins/exampleplanner/settings","field":"value","with":{"key":"use","version":"a version"}}
+      },
       {
         "id": "examplenet",
         "name": "Example Net",
@@ -115,6 +146,7 @@
         "benefit": "An example.",
         "state": "on",
         "reason": null,
+        "use": {"route":"/api/plugins/examplenet/settings","field":"value","with":{"key":"use","version":"a version"}},
         "settings": [
           {
             "key": "id",
@@ -724,6 +756,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state900": {
@@ -1056,6 +1108,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state2540": {
@@ -1399,6 +1471,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state3590": {
@@ -1767,7 +1859,27 @@
       "lastFlown": "X-EXMP",
       "flown": [],
       "plan": null
-    }
+    },
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
+    ]
   },
   "lists": {
     "version": "a version",
@@ -2086,6 +2198,7 @@
       ]
     },
     "flownLevelFt": 25000,
+    "aways": [],
     "method": "draft 1",
     "metrics": {
       "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},
@@ -2588,6 +2701,7 @@
           ]
         },
         "flownLevelFt": 25000,
+        "aways": [],
         "method": "draft 1",
         "metrics": {
           "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},

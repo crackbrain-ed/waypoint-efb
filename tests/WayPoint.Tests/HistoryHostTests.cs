@@ -266,7 +266,7 @@ public sealed class HistoryHostTests : IDisposable
     {
         static string Of(HistoryResult result, string network) => JsonSerializer.Serialize(((IValueHttpResult)HistoryRoutes.Refusal(result, network)).Value);
         var named = Enum.GetValues<HistoryResult>().Where(r => r != HistoryResult.Ok).Where(r => Of(r, "Example Net").Contains("Example Net")).ToList();
-        Assert.Equal([HistoryResult.NoId, HistoryResult.Running, HistoryResult.Wait, HistoryResult.Question, HistoryResult.NotRemoved], named.Order());
+        Assert.Equal([HistoryResult.NotInUse, HistoryResult.NoId, HistoryResult.Running, HistoryResult.Wait, HistoryResult.Question, HistoryResult.NotRemoved], named.Order());
         Assert.All(Enum.GetValues<HistoryResult>(), r => Assert.Equal(Of(r, "VATSIM"), Of(r, "Example Net").Replace("Example Net", "VATSIM")));
     }
 

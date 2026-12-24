@@ -41,8 +41,8 @@ public sealed class PluginOffFlightTests
 
     private static int AskedAt(PinnedRun run, IReadOnlyList<string> hosts) => run.Outside.Sent.Count(s => hosts.Any(h => s.Contains($"//{h}", StringComparison.Ordinal)));
 
-    /// <summary>wayPoint is at work on this step, or about to be.</summary>
-    private static bool ByWayPoint(JsonNode ask) => ask["countdown"] is not null || ask["activity"] is not null || ask["window"]?.GetValue<string>() is "working" or "waiting";
+    /// <summary>wayPoint is at work on this step, or about to be. An activity may say that the step is the pilot's.</summary>
+    private static bool ByWayPoint(JsonNode ask) => ask["countdown"] is not null || ask["activity"] is { } activity && activity["at"]!.GetValue<string>() != "yours" || ask["window"]?.GetValue<string>() is "working" or "waiting";
 
     /// <summary>The state is read each second where the steps are, and now and then on the way.</summary>
     private static bool LookedAt(int second) => second is < 90 or > 2820 || second % 60 == 0;
