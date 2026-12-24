@@ -8,6 +8,8 @@ export interface Stage {
   sentence?: ReactNode;
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
+  /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
+  next?: ReactNode;
   /** The buttons. */
   actions?: ReactNode;
   /** The form before a flight: its boxes, and what stands under them. */
@@ -35,20 +37,20 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
-function Bands({ stage: { values, sentence, atc, actions, boxes, set, line, before, foot, between, pictures } }: { stage: Stage }) {
+function Bands({ stage: { values, sentence, atc, next, actions, boxes, set, line, before, foot, between, pictures } }: { stage: Stage }) {
   return (
     <main className="wl-app-shell__stage" data-before={before || undefined}>
+      {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
         <div className="wl-app-shell__now">
           {sentence && <div className="wl-app-shell__said">{sentence}</div>}
           {values && <div className="wl-app-shell__values">{values}</div>}
         </div>
         {(boxes || set) && <div className="wl-app-shell__form">{boxes && <div className="wl-app-shell__boxes">{boxes}</div>}{set}</div>}
-        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`}>{atc}{actions}</div>}
+        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`}>{atc && <div className="wl-app-shell__call">{atc}{next}</div>}{actions}</div>}
       </div>
       <div className="wl-app-shell__line">{line}</div>
       <div className="wl-app-shell__foot">
-        {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
         {between && <div className="wl-app-shell__between">{between}</div>}
         <div className="wl-app-shell__airports">{foot}</div>
       </div>

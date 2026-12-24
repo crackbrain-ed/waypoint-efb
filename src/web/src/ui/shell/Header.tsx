@@ -39,7 +39,7 @@ export function Header({ callsign, route, meta, clock, old = false, net, outs = 
       {meta && <span className="wl-header__meta" data-v="head.meta">{meta}</span>}
       {outs.length > 0 && <span className="wl-header__outs">{outs.map((out) => <Way key={out.press} out={out} />)}</span>}
       <span className="wl-header__end">
-        {more}
+        {more && <div className="wl-header__more">{more}</div>}
         {clock && <span className="wl-header__clock" data-v="head.clock" data-state={old ? 'stale' : undefined}>{clock}</span>}
       </span>
     </header>

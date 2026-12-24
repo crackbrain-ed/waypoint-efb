@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Icon } from '../base/Icon.tsx';
 
 /** wayPoint's mark, drawn as in design-system/brand/mark.svg (NavRail.test.ts holds the two together). It needs no sprite, and its colours are its own in every theme. */
-function Mark({ label, className }: { label?: string; className?: string }) {
+export function Mark({ label, className }: { label?: string; className?: string }) {
   // Each mark has names of its own: a hidden one on the same page would take the colours of the others with it.
   const id = useId(), at = (part: string) => `url(#${id}${part})`;
   const colours = (part: string, x1: number, y1: number, x2: number, y2: number, from: string, to: string) => (
@@ -31,26 +31,35 @@ export interface Place { id: string; name: string; icon: string }
 export interface NavRailProps {
   places: Place[];
   /** The id of the place shown. */
-  value: string;
-  onPick: (id: string) => void;
+  value?: string;
+  /** Without it the places are only shown and none can be pressed, as under the lock. */
+  onPick?: (id: string) => void;
   /** The press's id, for the wiring. */
-  press: string;
+  press?: string;
   /** What a screen reader calls the places, and the mark. */
   label: string;
   mark: string;
+  /** The last entry of the bar on a phone, where the head has no room for it. It is no place: it opens a sheet. */
+  more?: { text: string; press: string; onPress: () => void; open?: boolean };
 }
 
 /** The places at the left, at the bottom on a phone. The one shown has bold words and a stroke beside it, so its colour is not its only sign. */
-export function NavRail({ places, value, onPick, press, label, mark }: NavRailProps) {
+export function NavRail({ places, value, onPick, press, label, mark, more }: NavRailProps) {
   return (
     <nav className="wl-nav-rail" aria-label={label}>
       <Mark className="wl-nav-rail__mark" label={mark} />
       {places.map(({ id, name, icon }) => (
-        <button key={id} type="button" className="wl-nav-rail__place" data-press={press} aria-current={id === value ? 'page' : undefined} onClick={() => onPick(id)}>
+        <button key={id} type="button" className="wl-nav-rail__place" data-press={press} disabled={!onPick} aria-current={id === value ? 'page' : undefined} onClick={() => onPick?.(id)}>
           <Icon name={icon} />
           {name}
         </button>
       ))}
+      {more && (
+        <button type="button" className="wl-nav-rail__place wl-nav-rail__more" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open ?? false} onClick={more.onPress}>
+          <Icon name="more" />
+          {more.text}
+        </button>
+      )}
     </nav>
   );
 }

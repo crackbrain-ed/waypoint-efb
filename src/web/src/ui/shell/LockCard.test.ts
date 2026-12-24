@@ -5,7 +5,8 @@ import { act, click, createElement as h, draw, part, window } from '../../testin
 
 Object.assign(globalThis, { MutationObserver: window.MutationObserver });
 const LockCard = await part('shell/LockCard');
-const words = { title: 'Locked', label: 'PIN', unlock: 'Unlock', press: 'lock.unlock', onUnlock: () => {} };
+const nav = { places: [{ id: 'fly', name: 'Fly', icon: 'flight' }, { id: 'flows', name: 'Flows', icon: 'flows' }], label: 'Places', mark: 'wayPoint' };
+const words = { nav, clock: '09:50Z', title: 'Locked', label: 'PIN', unlock: 'Unlock', press: 'lock.unlock', onUnlock: () => {} };
 const { document } = window;
 const type = (field: HTMLInputElement, pin: string) => act(() => { field.value = pin; field.dispatchEvent(new window.Event('input', { bubbles: true })); });
 const enter = (on: Element) => act(() => { on.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
@@ -52,9 +53,31 @@ test('risk 1: the card fills the window, on a full ground, over every other laye
   assert.ok(layers[1][1] < layers[0][1]);
 });
 
+test('risk 1: a field behind the lock has the focus no longer, also where the card takes none and nobody knows inert', () => {
+  const page = (locked: boolean) => h('div', null, h('input', { id: 'behind' }), locked && h(LockCard, { ...words, waiting: true }));
+  const { find, again } = draw(page(false));
+  act(() => find('#behind').focus());
+  assert.equal(document.activeElement, find('#behind'));
+  again(page(true));
+  assert.equal(document.activeElement, document.body);
+});
+
+test('the time, the mark and the places are there as on the page, and no place can be pressed', () => {
+  const { place, find, again } = draw(h(LockCard, words));
+  assert.equal(find('.wl-header__clock').textContent, '09:50Z');
+  assert.equal(find('nav').getAttribute('aria-label'), 'Places');
+  assert.deepEqual([...place.querySelectorAll<HTMLButtonElement>('nav button')].map((b) => [b.textContent, b.disabled, b.getAttribute('aria-current')]), [['Fly', true, null], ['Flows', true, null]]);
+  assert.equal(find('.wl-nav-rail__mark').getAttribute('aria-label'), 'wayPoint');
+  assert.equal(find('.wl-lock-card__mark').getAttribute('aria-hidden'), 'true');
+  // Of the head only the clock: nothing of the flight.
+  assert.equal(find('header').textContent, '09:50Z');
+  again(h(LockCard, { ...words, old: true }));
+  assert.equal(find('.wl-header__clock').dataset.state, 'stale');
+});
+
 test('the PIN is given once by Enter or the button, is gone from the field, and stands in no attribute', () => {
   const given: string[] = [], { find, place } = draw(h(LockCard, { ...words, onUnlock: (pin: string) => given.push(pin) }));
-  const field = find<HTMLInputElement>('input'), button = find('button');
+  const field = find<HTMLInputElement>('input'), button = find('.wl-button');
   assert.deepEqual([field.type, field.inputMode, field.autocomplete, field.maxLength], ['password', 'numeric', 'off', 8]);
   click(button);
   assert.deepEqual(given, []);
@@ -80,7 +103,7 @@ test('a wrong PIN and a wait are said at the field; while it waits or is busy no
     again(at(props));
     field.value = '2580';
     enter(field);
-    click(find('button'));
+    click(find('.wl-button'));
     assert.equal(field.disabled, true);
   }
   assert.equal(given, 0);

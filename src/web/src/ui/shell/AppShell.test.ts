@@ -20,8 +20,8 @@ const styles = (part: string, at = '') => {
 };
 
 test('the values are seen first and the sentence is read first; the form, the frequency and the line follow', () => {
-  const { find } = draw(h(AppShell, { ...frame, stage: { values: 'values ', sentence: 'sentence ', boxes: 'boxes ', set: 'set ', atc: 'atc ', actions: 'actions ', line: 'line ', between: 'between ', foot: 'foot' } }));
-  assert.equal(find('main').textContent, 'sentence values boxes set atc actions line between foot');
+  const { find } = draw(h(AppShell, { ...frame, stage: { values: 'values ', sentence: 'sentence ', boxes: 'boxes ', set: 'set ', atc: 'atc ', next: 'next ', actions: 'actions ', line: 'line ', between: 'between ', foot: 'foot' } }));
+  assert.equal(find('main').textContent, 'sentence values boxes set atc next actions line between foot');
   assert.equal(styles('__values').order, '-1');
   assert.ok(find('.wl-app-shell__side').classList.contains('wl-app-shell__side--atc'));
   // No other part changes its place in the order.
@@ -45,6 +45,24 @@ test('one ground lies behind everything: the sky, or the flat tone', () => {
   assert.equal(find('.wl-app-shell').firstElementChild, find('.sky'));
   assert.equal(place.querySelector('.wl-sky-ground'), null);
   assert.doesNotMatch(css, /background|border|outline|box-shadow/);
+});
+
+test('a sheet, a dialog or a toast of the page lies over the rail and the bottom bar: no band makes a layer of its own', () => {
+  const layered: string[] = [];
+  postcss.parse(css).walkRules((rule) => rule.walkDecls(/^(z-index|isolation|opacity|filter|will-change|contain)$/, () => { layered.push(rule.selector); }));
+  assert.deepEqual(layered, ['.wl-app-shell__nav']);
+  // The distance alone is moved by transform; nothing opens in it.
+  const moved: string[] = [];
+  postcss.parse(css).walkDecls('transform', (d) => { if (d.value !== 'none') moved.push((d.parent as any).selector); });
+  assert.deepEqual(moved, ['.wl-app-shell__between']);
+  assert.equal(styles('__nav')['z-index'], 'var(--wl-layer-sticky)');
+  const layer = (name: string) => Number(new RegExp(`--wl-layer-${name}: (\\d+)`).exec(tokens)![1]);
+  for (const name of ['popover', 'sheet', 'dialog', 'toast']) assert.ok(layer(name) > layer('sticky'), name);
+});
+
+test('the distance keeps its room to the weather in a narrow window, and the next frequency stands beside the call', () => {
+  assert.equal(styles('__between', '(max-width: 900px)')['margin-bottom'], 'var(--wl-space-6)');
+  assert.equal(styles('__call', '(max-width: 1160px)')['grid-auto-flow'], 'column');
 });
 
 test('risk 4: the shell is as high as the window and cuts, and the page inside it scrolls', () => {

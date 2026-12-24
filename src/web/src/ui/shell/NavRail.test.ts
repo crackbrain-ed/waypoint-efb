@@ -51,3 +51,23 @@ test('two marks on one page share no name: a hidden one would take the colours o
   assert.equal(ids.length, 10);
   assert.equal(new Set(ids).size, 10);
 });
+
+test('More is the last entry on a phone: a press that opens a sheet, and never the place shown', () => {
+  let told = 0;
+  const { place, again } = draw(rail({ value: 'more', more: { text: 'More', press: 'more.open', onPress: () => { told++; } } }));
+  const last = () => [...place.querySelectorAll('button')].at(-1)!;
+  assert.deepEqual([last().textContent, last().dataset.press, last().getAttribute('aria-haspopup'), last().getAttribute('aria-expanded'), last().getAttribute('aria-current')], ['More', 'more.open', 'dialog', 'false', null]);
+  click(last());
+  assert.equal(told, 1);
+  again(rail({ more: { text: 'More', press: 'more.open', onPress: () => {}, open: true } }));
+  assert.equal(last().getAttribute('aria-expanded'), 'true');
+  const css = (name: string) => readFileSync(new URL(`../../../../../design-system/line/components/${name}.css`, import.meta.url), 'utf8').split('@media (max-width: 700px)');
+  assert.match(css('nav-rail')[0], /__more \{ display: none; \}/);
+  assert.match(css('nav-rail')[1], /__more \{ display: grid; \}/);
+  assert.match(css('header')[1], /__more \{ display: none; \}/);
+});
+
+test('without a way to pick, the places are only shown', () => {
+  const { place } = draw(rail({ onPick: undefined, value: undefined }));
+  assert.ok([...place.querySelectorAll('button')].every((b) => b.disabled && !b.hasAttribute('aria-current')));
+});

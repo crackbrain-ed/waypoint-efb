@@ -92,9 +92,9 @@ const cruise = (): Stage => ({
   ),
   sentence: <Say tone="caution" icon="turbulence">Severe turbulence near XAAAC in about 5 min.</Say>,
   atc: (
-    <div className="wl-value wl-value--call"><span className="wl-value__label"><Icon name="atc-control" size={18} />Example Control, likely</span><span className="wl-value__figure">126.700</span>
-      <span className="wl-value__next"><b className="wl-value__frequency">124.200</b>XEXB Approach, 14 min</span></div>
+    <div className="wl-value wl-value--call"><span className="wl-value__label"><Icon name="atc-control" size={18} />Example Control, likely</span><span className="wl-value__figure">126.700</span></div>
   ),
+  next: <div className="wl-value"><span className="wl-value__next"><b className="wl-value__frequency">124.200</b>XEXB Approach, 14 min</span></div>,
   actions: <Button kind="quiet" icon="coffee" {...press}>Step away</Button>,
   line: <Line />, foot: <>{innerWidth > 700 && <span />}<Weather code="XEXB" two /></>,
 });
@@ -114,10 +114,12 @@ const stages: Record<string, () => Stage> = {
     sentence: <p className="wl-sentence" role="status" data-tone="turn"><Tag tone="turn">Your turn</Tag><Icon name="hand" /><span className="wl-sentence__words">The planner wants to know you are human. Tick the box on its page.</span></p>,
     actions: <Button {...press}>Open the page<Icon name="external" size={18} /></Button>, line: <Line stops={STOPS} steps={stepRows(innerWidth, innerHeight)} />, foot: <Both event />, between: innerWidth > 900 && between, pictures: cities,
   }),
+  // A dialog's dim ground and a sheet, opened by a part in the line's band.
+  sheet: () => ({ ...ready(), line: <><Line stops={STOPS} /><div className="wl-scrim" data-dim="true" /><div className="wl-bottom-sheet" role="dialog" aria-label="Example"><p className="wl-bottom-sheet__title">A sheet of the page</p><Button kind="quiet" {...press}>Close</Button></div></> }),
   nosim: () => ({ values: <Row><Lead word>XEXA to XEXB</Lead><Small label="Off blocks" unit="Z">10:03</Small></Row>, sentence: <Say icon="plug">Sim not connected.</Say>, line: <Line /> }),
 };
 
-export const views = ['ready', 'first', 'box', 'planning', 'cruise', 'nosim', 'page'];
+export const views = ['ready', 'first', 'box', 'planning', 'cruise', 'nosim', 'sheet', 'page'];
 
 export default function Scene({ view = 'ready' }: { view?: string }) {
   // The stand-ins look at the window's size, and the pictures are taken in one page of many sizes.
@@ -130,7 +132,7 @@ export default function Scene({ view = 'ready' }: { view?: string }) {
   const flying = view === 'cruise', bare = view === 'first' || view === 'box';
   const frame = {
     place: 'pc' as const,
-    nav: <NavRail places={places} value={view === 'page' ? 'settings' : 'fly'} onPick={() => {}} press="example" label="Places" mark="wayPoint" />,
+    nav: <NavRail places={places} value={view === 'page' ? 'settings' : 'fly'} onPick={() => {}} press="example" label="Places" mark="wayPoint" more={{ text: 'More', ...press }} />,
     header: (
       <Header callsign={bare ? undefined : 'XAMPLE1'} route={bare ? undefined : <><b>XEXA</b> to <b>XEXB</b></>} meta={bare ? undefined : 'Example Air, XTWN'} clock={flying ? '10:20Z' : '09:50Z'}
         net={flying ? net('online', 'Online') : net('notYet', 'Not online yet', 'Not online')} outs={flying ? [{ text: 'Charts', ...press }, { text: 'Radar', press: 'radar', onPress: () => {} }] : []} />
@@ -149,10 +151,18 @@ export function check(view = 'ready'): string[] {
   const wrong: string[] = [], box = (name: string) => document.querySelector(`.wl-app-shell__${name}`)?.getBoundingClientRect();
   const rail = innerWidth > 700, nav = box('nav')!, main = document.querySelector('main')!, pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wl-space-page'));
   if (rail ? nav.left !== 0 || nav.width !== 88 || nav.height !== innerHeight : nav.left !== 0 || nav.bottom !== innerHeight || nav.width !== innerWidth) wrong.push('the places do not stand at the edge');
+  if (view === 'sheet') {
+    // It lies over every place, and only over there is a press its own.
+    for (const place of document.querySelectorAll('.wl-nav-rail__place')) {
+      const { left, top, width, height } = place.getBoundingClientRect();
+      if (width && !document.elementFromPoint(left + width / 2, top + height / 2)?.matches('.wl-scrim, .wl-bottom-sheet, .wl-bottom-sheet *')) wrong.push(`"${place.textContent}" can be pressed beside the sheet`);
+    }
+    return wrong;
+  }
   // Nothing of the page lies on a place.
   for (const place of document.querySelectorAll('.wl-nav-rail__place')) {
     const { left, top, width, height } = place.getBoundingClientRect();
-    if (!place.contains(document.elementFromPoint(left + width / 2, top + height / 2))) wrong.push(`"${place.textContent}" is covered`);
+    if (width && !place.contains(document.elementFromPoint(left + width / 2, top + height / 2))) wrong.push(`"${place.textContent}" is covered`);
   }
   // No ground and no frame of their own.
   for (const name of ['nav', 'main', 'head', 'stage', 'top', 'line', 'foot']) {
@@ -175,7 +185,9 @@ export function check(view = 'ready'): string[] {
   if (form && line!.top - order.at(-2)!.bottom > 0.5) wrong.push('the line does not stand right under the form');
   if (pictures && (pictures.left !== 0 || pictures.right !== innerWidth || Math.abs(pictures.bottom - foot!.bottom) > 0.5)) wrong.push('the drawings do not go to the edge');
   if (airports!.height && Math.abs(airports!.left - (rail ? 88 : 0) - pad) > 0.5) wrong.push('the weather does not stand at the edge of the page');
-  if (airports!.height && way && innerWidth <= 900 && way.bottom > airports!.top + 0.5) wrong.push('the distance lies on the weather');
+  if (airports!.height && way && innerWidth <= 900 && (way.bottom > airports!.top - 20 || way.top < line!.bottom)) wrong.push('the distance has no room between the line and the weather');
+  const [call, next] = ['.wl-app-shell__call > .wl-value--call', '.wl-app-shell__call .wl-value__next'].map((s) => document.querySelector(s)?.getBoundingClientRect());
+  if (call && next && innerWidth > 900 && innerWidth <= 1160 && next.left < call.right) wrong.push('the next frequency does not stand beside the call');
   // All of it is there without scrolling, but for the first screen with its list open.
   if (view !== 'box' && main.scrollHeight > main.clientHeight) wrong.push(`${main.scrollHeight - main.clientHeight} px are cut off`);
   const steps = document.querySelector('.wl-steps-under')?.getBoundingClientRect();
