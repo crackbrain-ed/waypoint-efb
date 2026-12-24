@@ -8,9 +8,11 @@ import { stepRows } from '../../shell/bands.ts';
 import { Header } from '../../shell/Header.tsx';
 import { NavRail } from '../../shell/NavRail.tsx';
 import { NetState, type NetStateName } from '../../shell/NetState.tsx';
+import { Between } from '../../weather/Between.tsx';
+import { Block, DRY, RAIN } from '../weather.tsx';
 import './AppShell.css';
 
-// The spacing of a page. The values, the line and the weather are only stand-ins of the size of the real ones.
+// The spacing of a page. The values and the line are only stand-ins of the size of the real ones.
 const press = { press: 'example', onPress: () => {} };
 const places = [{ id: 'fly', name: 'Fly', icon: 'flight' }, { id: 'flows', name: 'Flows', icon: 'flows' }, { id: 'logbook', name: 'Logbook', icon: 'logbook' }, { id: 'settings', name: 'Settings', icon: 'settings' }];
 
@@ -68,17 +70,9 @@ const Line = ({ stops, steps = 0 }: { stops?: string[]; steps?: number }) => {
     )}
   </>;
 };
-const Weather = ({ code, two, event }: { code: string; two?: boolean; event?: boolean }) => (
-  <div className={`wl-weather-block${two ? ' wl-weather-block--two' : ''}`}>
-    {event && <p className="wl-weather-block__event" style={{ minHeight: 44 }}>Event: Example Morning</p>}
-    <p className="wl-weather-block__head"><Icon name="weather-sun" /><span className="wl-weather-block__name">{code}, dry</span></p>
-    <p className="wl-weather-block__times"><b className="wl-weather-block__time">11:50</b><span className="wl-weather-block__word">local</span><b>09:50Z</b><span className="wl-weather-block__word">now</span></p>
-    <p className="wl-weather-block__report"><span className="wl-weather-block__cell">090° 8 kt, 3 across</span><br /><span className="wl-weather-block__cell">over 10 km</span><span className="wl-weather-block__cell">clear</span></p>
-    <p className="wl-weather-block__more"><span className="wl-weather-block__cell">07, ILS</span><span className="wl-weather-block__cell">QNH 1013</span><span className="wl-weather-block__cell">ATIS C</span></p>
-  </div>
-);
-const Both = ({ first, event }: { first?: boolean; event?: boolean }) => <><Weather code="XEXA" event={event} />{!first && innerWidth > 700 && <Weather code="XEXB" event={event} />}</>;
-const between = <p className="wl-between"><span className="wl-between__way">190 nm</span><span className="wl-between__time">about 0:40 h</span></p>;
+const event = <span style={{ display: 'block', minHeight: 44 }}>Event: Example Morning</span>;
+const Both = ({ first, held }: { first?: boolean; held?: boolean }) => <><Block of={DRY} event={held && event} />{!first && innerWidth > 700 && <Block of={RAIN} event={held && event} />}</>;
+const between = <Between nm="190 nm" time="about 0:40 h" />;
 const cities = <><div className="g-drawing g-drawing--left" /><div className="g-drawing g-drawing--right" /></>;
 const STOPS = ['Book', 'Plan', 'File', 'Start', 'Connect', 'Off blocks'];
 
@@ -96,7 +90,7 @@ const cruise = (): Stage => ({
   ),
   next: <div className="wl-value"><span className="wl-value__next"><b className="wl-value__frequency">124.200</b>XEXB Approach, 14 min</span></div>,
   actions: <Button kind="quiet" icon="coffee" {...press}>Step away</Button>,
-  line: <Line />, foot: <>{innerWidth > 700 && <span />}<Weather code="XEXB" two /></>,
+  line: <Line />, foot: <>{innerWidth > 700 && <span />}<Block of={RAIN} columns={2} /></>,
 });
 const title = <Row><Lead word>XEXA to XEXB</Lead></Row>;
 const ready = (): Stage => ({
@@ -112,7 +106,7 @@ const stages: Record<string, () => Stage> = {
   planning: () => ({
     before: true, values: <Row><Lead word>Planning</Lead><Small label="Off blocks" unit="Z">10:03</Small><Small label="Aircraft">XX-AAA</Small><Small label="Network">Online</Small></Row>,
     sentence: <p className="wl-sentence" role="status" data-tone="turn"><Tag tone="turn">Your turn</Tag><Icon name="hand" /><span className="wl-sentence__words">The planner wants to know you are human. Tick the box on its page.</span></p>,
-    actions: <Button {...press}>Open the page<Icon name="external" size={18} /></Button>, line: <Line stops={STOPS} steps={stepRows(innerWidth, innerHeight)} />, foot: <Both event />, between: innerWidth > 900 && between, pictures: cities,
+    actions: <Button {...press}>Open the page<Icon name="external" size={18} /></Button>, line: <Line stops={STOPS} steps={stepRows(innerWidth, innerHeight)} />, foot: <Both held />, between: innerWidth > 900 && between, pictures: cities,
   }),
   // A dialog's dim ground and a sheet, opened by a part in the line's band.
   sheet: () => ({ ...ready(), line: <><Line stops={STOPS} /><div className="wl-scrim" data-dim="true" /><div className="wl-bottom-sheet" role="dialog" aria-label="Example"><p className="wl-bottom-sheet__title">A sheet of the page</p><Button kind="quiet" {...press}>Close</Button></div></> }),

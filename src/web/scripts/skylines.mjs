@@ -13,7 +13,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sleep, startEdge } from './edge.mjs';
 import { startProgram, views } from './views.mjs';
-import { AIRFIELD, SKYLINES } from '../src/skyline.ts';
+import { AIRFIELD, SKYLINES } from '../src/ui/lib/skyline.ts';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
