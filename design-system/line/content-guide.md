@@ -56,7 +56,7 @@ A value that can't be read is not shown, or has its short sign. It never has a f
 
 ## Tips
 
-Tips and the line that says what a place is for stand behind "Show tips" in Settings, which is off by default. A page must be clear without them. What the pilot has to know is never only in a tip.
+Tips and the line that says what a place is for stand behind "Show tips" in Settings, which is on by default. A page must be clear without them. What the pilot has to know is never only in a tip.
 
 ## The copy inventory
 
