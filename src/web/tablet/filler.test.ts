@@ -94,6 +94,9 @@ test('the page asks Intl only for what the filler covers', () => {
     "pluginNotes.ts: toLocaleString('en-GB')",
     "viewModel.ts: Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', })",
     "viewModel.ts: toLocaleString('en-US')",
+    // The words of the new pages, taken from viewModel.ts: the same two uses.
+    "wire/format.ts: Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', })",
+    "wire/format.ts: toLocaleString('en-US')",
   ]);
 });
 

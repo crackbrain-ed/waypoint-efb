@@ -136,6 +136,8 @@ export const postKeepOpen = (round: number) => post<Snapshot>('/api/closing/keep
 /** "Leave it to me", for the countdown that was shown. */
 export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/pegasus/leave`, { round });
 export const postStopVPilot = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stop`, { round });
+/** The same, by the role of the program that connects: the new pages name no product. */
+export const postStopClient = postStopVPilot;
 
 export const getInsights = () => request<Insights>('/api/insights');
 export const getApproaches = () => request<ApproachesView>('/api/insights/approaches');

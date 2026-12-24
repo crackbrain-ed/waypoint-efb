@@ -321,7 +321,7 @@ public class AltimeterSessionTests
     [Fact]
     public void What_a_flight_does_not_give_is_said_to_be_not_read()
     {
-        // Risk 7: as from a real sim with the gates closed.
+        // Risk 7: as from a sim that gives none of the three, or with the gates closed.
         using var drive = Started().Using(Changed(t => System.Text.RegularExpressions.Regex.Replace(t, @",""(altimeterHpa|pitchDeg|simTimeUtc)"":[^,}]+", ""))).Play(900);
         Assert.Null(drive.Snapshot.Flight!.Altimeter);
         foreach (var name in new[] { "pitchDeg", "simTime" })
@@ -368,7 +368,7 @@ public class AltimeterSessionTests
 /// <summary>The new reads as they come from the sim.</summary>
 public class AltimeterReadsTests
 {
-    private static readonly ProvenReads Open = new(true, true, true);
+    private static readonly OpenReads Open = new(true, true, true);
     private static readonly SimField[] New = [SimField.Altimeter, SimField.Pitch, SimField.TimeOfDay, SimField.DayOfMonth, SimField.MonthOfYear, SimField.Year, SimField.AbsoluteTime];
 
     private static SimSample Round(SampleAssembler a, DateTimeOffset at)
@@ -378,9 +378,9 @@ public class AltimeterReadsTests
         return done!;
     }
 
-    private static SampleAssembler Read(ProvenReads? proven = null, params (SimField Field, double Value)[] instead)
+    private static SampleAssembler Read(OpenReads? open = null, params (SimField Field, double Value)[] instead)
     {
-        var a = new SampleAssembler(null, proven);
+        var a = new SampleAssembler(null, open);
         var usual = new Dictionary<SimField, double>
         {
             [SimField.Altimeter] = 1002, [SimField.Pitch] = -2.5, [SimField.TimeOfDay] = 3723.8, [SimField.DayOfMonth] = 2, [SimField.MonthOfYear] = 7, [SimField.Year] = 2025,
@@ -391,11 +391,11 @@ public class AltimeterReadsTests
     }
 
     [Fact]
-    public void With_the_gate_closed_nothing_of_it_is_in_the_sample()
+    public void Every_read_is_on_and_one_that_is_turned_off_gives_nothing()
     {
-        // Risk 7. The gates are opened by hand after a probe on a real sim; then this line changes with them.
-        Assert.False(SimVariables.AltimeterProven || SimVariables.PitchProven || SimVariables.TimeProven);
-        Assert.Equal((null, null, null), Of(Round(Read(), T0)));
+        // Risk 7. The program reads all three; a gate that is closed again keeps its own read out and no other.
+        Assert.Equal((1002, 2.5, new DateTimeOffset(2025, 7, 2, 1, 2, 3, TimeSpan.Zero)), Of(Round(Read(), T0)));
+        Assert.Equal((null, null, null), Of(Round(Read(new(false, false, false)), T0)));
         // Each gate opens its own read only.
         Assert.Equal((1002, null, null), Of(Round(Read(new(true, false, false)), T0)));
         Assert.Equal((null, 2.5, null), Of(Round(Read(new(false, true, false)), T0)));

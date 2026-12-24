@@ -1,0 +1,97 @@
+// Every row of the maps is drawn, or waits for its task, and what is drawn has a row. There is no new page yet: the rules run on
+// samples, and every row waits. The page tasks add their scenes here and take their marks off.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '../testing/coverage.ts';
+import { answers, sentByAll, type Answer } from '../testing/wire.ts';
+import { activities, type ActivityRow } from './activities.ts';
+import { may } from './place.ts';
+import { presses, rowOf, type PressId } from './presses/index.ts';
+import type { ActivityId } from './rows.ts';
+import { readers } from './select.ts';
+import { values } from './values/index.ts';
+
+const maps: Maps = { values, presses, activities };
+/** The scenes of the gallery and of the pages, once there are any. */
+const scenes: Scene[] = [];
+/** At G1a nothing waits any more: then this becomes true. */
+const NOTHING_WAITS = false;
+
+test('every row is drawn or waits for its task', (t) => {
+  assert.deepEqual(coverageWrong(maps, scenes), []);
+  t.diagnostic(`rows that wait, by task: ${Object.entries(waiting(maps)).map(([task, n]) => `${task} ${n}`).join(', ')}`);
+  if (NOTHING_WAITS) assert.deepEqual(waiting(maps), {});
+  assert.ok(Object.keys(values).length > 200 && Object.keys(presses).length > 130 && Object.keys(activities).length === 22);
+});
+
+test('a row without a drawing, a drawing without a row, and a mark that is over fail', () => {
+  const row = { shows: 'x', reads: [], shape: ['text'], missing: 'hide', pace: 'snap' } as const;
+  const few = (more: object = {}): Maps => ({ values: { 'a.one': { ...row, ...more } }, presses: { 'a.press': { on: 'x', does: 'x', who: 'pc' } }, activities: {} });
+  const drawn = (markup: string, place: 'pc' | 'device' = 'pc'): Scene[] => [{ name: 'sample', place, markup }];
+  const whole = '<b data-v="a.one">1</b><button data-press="a.press">x</button>';
+  assert.deepEqual(coverageWrong(few(), drawn(whole)), []);
+  assert.match(coverageWrong(few(), drawn('<button data-press="a.press">x</button>')).join(), /^a\.one: no scene draws it/);
+  assert.deepEqual(coverageWrong(few({ until: 'E1' }), drawn('<button data-press="a.press">x</button>')), []);
+  assert.match(coverageWrong(few({ until: 'E1' }), drawn(whole)).join(), /^a\.one: it is drawn: take until: 'E1' off$/);
+  assert.match(coverageWrong(few(), drawn(`${whole}<i data-v="a.two"></i>`)).join(), /^a\.two: drawn as data-v/);
+  assert.match(coverageWrong(few(), drawn(whole, 'device')).join(), /^a\.press: for the PC only, and drawn on a device/);
+});
+
+test('risk 7: an action wayPoint works on without its activity fails', () => {
+  assert.deepEqual(activityWrong(maps), []);
+  const sample = { on: 'Button', does: 'something new', who: 'all', works: 'act.new' as ActivityId } as const;
+  assert.deepEqual(activityWrong({ ...maps, presses: { ...presses, 'a.new': sample } }), ['a.new: wayPoint works on it, and act.new is no row of the activities']);
+});
+
+/**
+ * States of a step that no pinned answer has. The core sends them all the same: contract.test.ts holds each to its enum. A state that is
+ * pinned comes off the list; a new step without a pinned state fails.
+ */
+const unseen: Partial<Record<ActivityId, string[]>> = {
+  'act.jumpseat': ['working', 'reading'],
+  'act.read': ['checking'],
+  'act.leave': ['leaving'],
+  'act.back': ['checking', 'connecting', 'lookingForPlan', 'filing'],
+  'act.closing': ['closing'],
+  'act.sessions': ['checking'],
+  'act.switch': ['working'],
+  'act.update': ['installing'],
+  'act.history': ['reading'],
+};
+const texts = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []);
+function notSeen(r: ActivityRow): string[] {
+  const all = answers(), said = new Set(r.reads.flatMap((id) => {
+    const [answer, name] = id.split('.') as [Answer, string];
+    const read = (readers[answer] as Record<string, (body: never) => unknown>)[name];
+    return all[answer].flatMap(([, body]) => texts(read(body as never)));
+  }));
+  return r.steps.flatMap((s) => s.at).filter((at) => !said.has(at));
+}
+
+test('a step names a state that a pinned answer has, or that is still to come, or that is on the list', () => {
+  for (const [id, r] of Object.entries(activities) as [ActivityId, ActivityRow][]) {
+    if (r.newInCore) assert.equal(unseen[id], undefined, id);
+    else assert.deepEqual(notSeen(r), unseen[id] ?? [], id);
+  }
+  assert.deepEqual(notSeen({ ...activities['act.start'], steps: [{ name: 'New', at: ['neverHeard'] }] }), ['neverHeard']);
+});
+
+test('a control that sets a value names its kind, and it is the kind its words say', () => {
+  const said = { Switch: 'switch', Choice: 'choice', Box: 'box', Slider: 'slider', Field: 'field' } as const;
+  for (const id of Object.keys(presses) as PressId[]) {
+    const { on, kind } = rowOf(id), word = /^(Switch|Choice|Box|Slider|Field)(es|s)?\b/.exec(on)?.[1] as keyof typeof said | undefined;
+    if (word) assert.equal(kind, said[word], `${id}: ${on}`);
+  }
+});
+
+test('risk 13: the presses of the maps, to be put beside those of another day', async (t) => {
+  const sent = await sentByAll(), ids = Object.keys(presses) as PressId[];
+  const lines = ids.map((id) => {
+    const r = rowOf(id);
+    return [id, r.who, may(id, 'device') ? 'device too' : 'PC', r.opens ?? 'no window', r.kind ?? 'press', ...new Set(sent.filter((s) => s.id === id).map((s) => `${s.method} ${s.url}`))].join(' | ');
+  });
+  assert.equal(new Set(ids).size, lines.length);
+  // All of them with WIRE_ROWS=1; otherwise how many go where.
+  if (process.env.WIRE_ROWS) lines.forEach((l) => t.diagnostic(l));
+  t.diagnostic(`${ids.length} presses, ${new Set(sent.map((s) => s.id)).size} go to the core, ${ids.filter((id) => rowOf(id).leads).length} are links, ${ids.filter((id) => rowOf(id).who === 'pc').length} are for the PC only`);
+});
