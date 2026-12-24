@@ -42,6 +42,8 @@ const dispatchSeen = `(() => {
 const settled = `(async () => {
   await document.fonts.ready;
   await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
+  // What slides in once has arrived: the flight goes on by itself, and a new step slides in from the side.
+  if (document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity && a instanceof CSSAnimation)) return false;
   const fly = document.querySelector('.fx-content');
   if (!fly || !fly.querySelector('.fx-strip, .fx-go')) return true;
   return !!fly.querySelector('.fx-strip') === matchMedia('(max-width: 900px)').matches;

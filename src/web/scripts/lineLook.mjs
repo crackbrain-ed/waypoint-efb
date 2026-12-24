@@ -18,14 +18,10 @@ const outAt = process.argv.indexOf('--out'), keep = outAt > 0, out = keep ? proc
 const shots = fileURLToPath(new URL('../gallery-shots/cruise/', import.meta.url));
 mkdirSync(out, { recursive: true });
 
-/** The page draws the type's own aircraft, the gallery an invented one: that place, and the wave of a warning, which starts at its nose, is not compared. */
-const hide = (picture, box) => {
-  for (let y = Math.max(0, box.top); y < Math.min(picture.height, box.bottom); y++) picture.data.fill(0, (y * picture.width + Math.max(0, box.left)) * 4, (y * picture.width + Math.min(picture.width, box.right)) * 4);
-};
-const places = `[...document.querySelectorAll('.wl-aircraft, .wl-stretch:is([data-kind="turbulence"], [data-kind="storms"]) path')].map((e) => e.getBoundingClientRect())
-  .map((r) => ({ left: Math.floor(r.left) - 16, top: Math.floor(r.top) - 16, right: Math.ceil(r.right) + 16, bottom: Math.ceil(r.bottom) + 16 }))`;
 const stand = `(async () => {
   await document.fonts.ready;
+  // Until the catalogue is there the network has no name, and a busy PC takes a moment for it.
+  for (let i = 0; i < 100 && /On the network/.test(document.body.textContent); i++) await new Promise((ok) => setTimeout(ok, 100));
   await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
   for (const a of document.getAnimations()) { if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 400; } else a.finish(); }
   return true;
@@ -51,9 +47,8 @@ try {
       const name = `${view}-${width}x${height}-${theme}`;
       await page.size(width, height, width <= 700);
       await page.evaluate(stand);
-      const png = await page.shot(), now = decode(png), kept = decode(readFileSync(join(shots, `${name}.png`))), boxes = await page.evaluate(places);
+      const png = await page.shot(), now = decode(png), kept = decode(readFileSync(join(shots, `${name}.png`)));
       if (keep) writeFileSync(join(out, `${name}.png`), png);
-      for (const box of boxes) for (const picture of [now, kept]) hide(picture, box);
       const off = difference(kept, now), pixels = off?.pixels ?? 0;
       if (pixels <= PIXELS) { console.log(`ok   ${name}`); continue; }
       fail(`${name}: ${pixels} pixels are not as in the gallery`);

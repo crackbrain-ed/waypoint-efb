@@ -11,7 +11,6 @@ import { NavRail, type Place } from '../../shell/NavRail.tsx';
 import { NetState, type NetStateProps } from '../../shell/NetState.tsx';
 import cruise from '../../../../../../design-system/line/scenes/cruise.json';
 import { measure } from '../line.tsx';
-import { PLANE } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
 
 /**
@@ -44,7 +43,7 @@ export default function Scene({ view = 'flying' }: { view?: string }) {
           sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{values.map((v) => <Value key={v.wire} {...v} />)}</ValueGrid>,
           actions: button && <Button kind="quiet" icon={button.icon} press={button.press} disabled={button.disabled} onPress={() => {}}>{button.label}</Button>,
-          line: <Line model={line} label={label} list={list} drawing={PLANE} />,
+          line: <Line model={line} label={label} list={list} drawing={null} />,
         }} />
     </div>
   );
