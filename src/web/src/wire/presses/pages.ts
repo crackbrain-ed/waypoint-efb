@@ -83,8 +83,7 @@ export const pages = {
   'set.window.onTop': { ...ofApps, on: 'Switch "Keep wayPoint on top"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { on }), until: 'F3' },
   'set.window.keepAwake': { ...ofApps, on: 'Switch "Keep the PC awake during a flight"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { keepAwake: on }), until: 'F3' },
   'set.notify': { ...ofSetup, on: 'Switches of Notifications', does: 'one kind, on or off', kind: 'switch', send: ({ version, which, on }: On & { which: keyof SetupView['notifications'] }) => postSetup(version, 'notifications', { [which]: on }), until: 'F3' },
-  // The route comes with C6. Until then the row has nothing to send.
-  'set.name': { on: 'Field "What wayPoint calls you", with Save', does: 'save the name', who: 'pc', kind: 'field', until: 'C6' },
+  'set.name': { ...ofApps, on: 'Field "What wayPoint calls you", with Save', does: 'save the name', kind: 'field', send: ({ version, name }: Shown & { name: string }) => postSetup(version, 'name', { name }), until: 'F6' },
   'set.bg.pick': { ...ofSetup, on: 'A thumbnail', does: 'the picture behind the page, or the sky', kind: 'choice', send: ({ version, picture }: Shown & { picture: string }) => postSetup(version, 'wallpaper', { picture }), until: 'F6' },
   // Sent when the slider rests and when it is let go, so a second one may start while the first runs.
   'set.bg.show': { on: 'Slider "Picture shows through"', does: 'how strong the page lies over the picture', ...ofSetup, kind: 'slider', lastWaits: true, each: ({ strength }: Shown & { strength: number }) => String(strength), send: ({ version, strength }: Shown & { strength: number }) => postSetup(version, 'wallpaper', { strength }), until: 'F6' },
