@@ -14,7 +14,9 @@
   /* What is longer than its place ends in dots; its list holds it in full. */
   .wl-value__label, .wl-value__figure, .wl-value__under, .wl-value__next { max-width: 100%; }
   .wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .wl-value__tag, .wl-value__arrow { flex: none; }
+  .wl-value__tag, .wl-value__arrow, .wl-value__opens { flex: none; }
+  /* The sign has air of its own at both sides. */
+  .wl-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
   .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-body); }
   .wl-value[data-state="stale"] .wl-value__figure, .wl-value[data-state="stale"] .wl-value__frequency { color: var(--wl-color-muted); }
@@ -26,10 +28,10 @@
   .wl-value--more::after { content: ""; position: absolute; inset: calc(var(--wl-space-1) * -1) calc(var(--wl-space-2) * -1); border-radius: var(--wl-radius-m); }
   .wl-value--more:hover .wl-value__figure { color: var(--wl-color-accent); }
   @media (max-width: 1160px) { .wl-value__figure { gap: var(--wl-space-1); } }
+  /* On a phone "Level", a caution and the arrow down stand whole beside two other values. */
   @media (max-width: 700px) {
-    /* A wide tag reaches a little into the gap, so that the label beside it stays whole. */
-    .wl-value__tag { margin-right: calc(var(--wl-space-1) * -1); }
-    .wl-value--corner .wl-value__label { padding-right: var(--wl-space-5); }
-    .wl-value--corner .wl-value__opens { position: absolute; top: 0; right: 0; }
+    .wl-value__unit { font: var(--wl-type-small); }
+    .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
+    .wl-value__opens { margin: 0 calc(var(--wl-space-2) * -1) 0 calc(var(--wl-space-1) * -1 - var(--wl-size-stroke)); }
   }
 }

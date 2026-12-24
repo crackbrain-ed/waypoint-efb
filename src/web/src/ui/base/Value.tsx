@@ -42,6 +42,8 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
 }) {
   if (!isDrawn({ state, figure, sign })) return null;
   const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), second = stale ? { wire: undefined, text: old } : under;
+  // After the label or its tag, at every size; after the figure only where there is neither.
+  const opens = more && <span className={`${block}__opens`}><Icon name="chevron-down" size={18} /></span>;
   const inside = (
     <>
       {(label || tag) && (
@@ -49,6 +51,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
           {icon && <Icon name={icon} size={18} />}
           {label && <span className={`${block}__name`}>{label}</span>}
           {tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.text}</Tag></span>}
+          {opens}
           {' '}
         </span>
       )}
@@ -57,7 +60,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
           {ROLLS.test(shown) ? <Digits text={shown} still={stale} /> : <span className={`${block}__word`}>{shown}</span>}
           {unit && <> <span className={`${block}__unit`}>{unit}</span></>}
           {toDeg !== undefined && <span className={`${block}__arrow`} style={{ transform: `rotate(${toDeg}deg)` }}><Icon name="wind-arrow" /></span>}
-          {more && <span className={`${block}__arrow ${block}__opens`}><Icon name="chevron-down" size={18} /></span>}
+          {!label && !tag && opens}
         </span>
       ) : <span className={`${block}__sign`}>{sign}</span>}
       {second && (
@@ -73,8 +76,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
       )}
     </>
   );
-  // On a phone the arrow down stands at the end of the label's line, where three values have no room for it beside a unit. A tag needs that room itself.
-  const name = [block, kind && `${block}--${kind}`, second && `${block}--under`, more && `${block}--more`, more && shown && label && !tag && `${block}--corner`].filter(Boolean).join(' ');
+  const name = [block, kind && `${block}--${kind}`, second && `${block}--under`, more && `${block}--more`].filter(Boolean).join(' ');
   const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown ? 'ok' : 'sign' };
   return more
     ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={() => more.onPress()}>{inside}</button>

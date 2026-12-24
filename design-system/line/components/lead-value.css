@@ -13,7 +13,8 @@
   .wl-lead-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-lead-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-lead); }
   .wl-lead-value__arrow { flex: none; align-self: center; }
-  .wl-lead-value__tag { flex: none; }
+  .wl-lead-value__tag, .wl-lead-value__opens { flex: none; }
+  .wl-lead-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
   /* On its own row what is longer than the window ends in dots. */
   .wl-lead-value__name, .wl-lead-value__word, .wl-lead-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .wl-lead-value__unit { color: var(--wl-color-muted); font: var(--wl-type-lead); }

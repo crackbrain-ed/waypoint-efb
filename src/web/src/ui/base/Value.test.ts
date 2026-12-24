@@ -63,8 +63,9 @@ for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', L
     const button = find<HTMLButtonElement>('button');
     assert.deepEqual([button.type, button.dataset.press, button.dataset.v, button.getAttribute('aria-haspopup'), button.getAttribute('aria-expanded')], ['button', 'air.fuel.more', 'air.fuel', 'dialog', 'false']);
     assert.equal(button.lastElementChild!.className, `${block}__figure`);
-    // The arrow down tells what a press does, after the figure and its unit.
-    assert.equal(button.querySelector(`.${block}__figure`)!.lastElementChild!.querySelector('use')!.getAttribute('href'), '#wl-i-chevron-down');
+    // The arrow down tells what a press does: right after the label, or after its tag, also beside a sign.
+    const arrow = () => find(`.${block}__label`).lastElementChild!;
+    assert.deepEqual([arrow().className, arrow().previousElementSibling!.className, arrow().querySelector('use')!.getAttribute('href')], [`${block}__opens`, `${block}__name`, '#wl-i-chevron-down']);
     assert.equal(draw(h(Part, fuel)).place.querySelector('use'), null);
     click(button);
     assert.equal(told, 1);
@@ -72,16 +73,15 @@ for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', L
     assert.equal(find('button').getAttribute('aria-expanded'), 'true');
     again(h(Part, { ...fuel, more, under: { text: 'plan' } }));
     assert.equal(find('button').lastElementChild!.className, `${block}__under`);
+    again(h(Part, { ...fuel, more, tag: { text: 'STD' } }));
+    assert.deepEqual([arrow().className, arrow().previousElementSibling!.className], [`${block}__opens`, `${block}__tag`]);
+    again(h(Part, { wire: 'x', figure: '142', more }));
+    assert.equal(find(`.${block}__figure`).lastElementChild!.className, `${block}__opens`);
     again(h(Part, { ...fuel, more, state: 'sign', sign: 'no reading' }));
+    assert.equal(arrow().className, `${block}__opens`);
     assert.equal(find('button').lastElementChild!.className, `${block}__sign`);
   });
 }
-
-test('the arrow down leaves the figure\'s line on a phone, but not where a tag stands beside the label', () => {
-  const more = { press: 'x', open: false, onPress: () => {} };
-  const corner = (props: object) => draw(h(Value, { ...fuel, more, ...props })).find('.wl-value').classList.contains('wl-value--corner');
-  assert.deepEqual([{}, { tag: { text: 'STD' } }, { label: undefined }, { state: 'sign', sign: 'no reading' }, { more: undefined }].map(corner), [true, false, false, false, false]);
-});
 
 test('only figures roll: a number, a time, a level, also an estimate; a code and a word do not', () => {
   const rolls = (figure: string) => draw(h(Value, { wire: 'x', figure })).place.querySelector('.wl-digits') !== null;

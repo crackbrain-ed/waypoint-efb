@@ -54,7 +54,7 @@ export function check(view?: string): string[] {
   if (view === 'lines') {
     const heights = all.filter((v) => v.dataset.v === 'x.pax').map((v) => v.getBoundingClientRect().height);
     if (new Set(heights).size !== 1) wrong.push(`the same value is ${heights.join(', ')} px high with a list and without`);
-    // The arrow down stands after the figure, which stays where it is without one.
+    // The figure stays where it is without the arrow down.
     const places = all.filter((v) => v.dataset.v === 'x.pax').map((v) => {
       const at = v.getBoundingClientRect(), figure = v.querySelector('.wl-digits')!.getBoundingClientRect();
       return [figure.left - at.left, figure.top - at.top].map(Math.round).join(', ');
@@ -64,7 +64,13 @@ export function check(view?: string): string[] {
   for (const value of all) {
     const at = value.getBoundingClientRect(), last = value.lastElementChild!.getBoundingClientRect();
     const label = value.querySelector('.wl-value__label'), tag = value.querySelector('.wl-tag');
-    if (label && tag && tag.getBoundingClientRect().right > label.getBoundingClientRect().right + 5) wrong.push(`the tag of ${value.dataset.v} leaves its label`);
+    if (label && tag && tag.getBoundingClientRect().right > label.getBoundingClientRect().right + 1) wrong.push(`the tag of ${value.dataset.v} leaves its label`);
+    // The arrow down stands right after the label or its tag, on their line.
+    const arrow = value.querySelector('.wl-value__opens'), before = arrow?.previousElementSibling;
+    if (arrow && before) {
+      const a = arrow.getBoundingClientRect(), b = before.getBoundingClientRect();
+      if (a.left - b.right > 4 || Math.abs((a.top + a.bottom - b.top - b.bottom) / 2) > 2) wrong.push(`the arrow of ${value.dataset.v} stands ${Math.round(a.left - b.right)} px beside its label`);
+    }
     if (at.right > innerWidth) wrong.push(`${value.dataset.v} ends at ${Math.round(at.right)} px`);
     if (Math.abs(at.bottom - last.bottom) > 1) wrong.push(`${value.dataset.v} is ${Math.round(at.bottom - last.bottom)} px higher than its last line`);
   }

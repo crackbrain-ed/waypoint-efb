@@ -11,4 +11,5 @@
   .wl-digits__figure { display: block; }
   /* In a narrow window three values with their units stand side by side; the word before a number gives way first. */
   @media (max-width: 1160px) { .wl-digits__word { font: var(--wl-type-label); } }
+  @media (max-width: 700px) { .wl-digits__word { font: var(--wl-type-small); } }
 }

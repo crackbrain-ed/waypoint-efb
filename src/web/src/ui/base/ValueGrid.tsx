@@ -17,7 +17,7 @@ export function ValueGrid({ lead, children, under }: { lead?: ReactNode; childre
   return (
     <ul className={`wl-value-grid${rows ? '' : ' wl-value-grid--row'}${large ? '' : ' wl-value-grid--plain'}`}>
       {large && <li className="wl-value-grid__item wl-value-grid__lead">{large}</li>}
-      {small.map((value, i) => <li className="wl-value-grid__item" key={i}>{value}</li>)}
+      {small.map((value, i) => <li className="wl-value-grid__item" key={isValidElement(value) ? value.key : i}>{value}</li>)}
       {below.length > 0 && <li className="wl-value-grid__item wl-value-grid__under">{below}</li>}
     </ul>
   );

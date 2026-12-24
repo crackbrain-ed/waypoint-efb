@@ -23,6 +23,23 @@ test('a value that draws nothing is not counted and has no place, small, large o
   assert.deepEqual(grid({ lead: h(LeadValue, { wire: 'x.0', figure: null }), under: none('u') }, values(6)), ['wl-value-grid wl-value-grid--plain', 6]);
 });
 
+test('when a value before it is no longer drawn, a value stays the same one, with the focus on it', () => {
+  const more = { press: 'x', open: false, onPress: () => {} };
+  const named = (first: string | null) => h(ValueGrid, {}, [h(Value, { key: 'a', wire: 'x.a', figure: first }), h(Value, { key: 'b', wire: 'x.b', figure: '2', more })]);
+  const placed = (first: string | null) => h(ValueGrid, {}, h(Value, { wire: 'x.a', figure: first }), h(Value, { wire: 'x.b', figure: '2', more }));
+  for (const grid of [named, placed]) {
+    const { find, again } = draw(grid('1'));
+    const button = find<HTMLButtonElement>('button');
+    button.focus();
+    for (const first of [null, '1']) {
+      again(grid(first));
+      // Compared here: a failure would print the whole page.
+      assert.ok(find('button') === button, 'it is another button');
+      assert.ok(document.activeElement === button, 'the focus is lost');
+    }
+  }
+});
+
 test('a list: the large value first, the row for the frequency last, and a missing value has no place', () => {
   const { place } = draw(h(ValueGrid, { lead: value(0), under: value(9) }, value(1), null, false, value(2)));
   assert.deepEqual([...place.querySelectorAll('li')].map((li) => li.querySelector<HTMLElement>('[data-v]')!.dataset.v), ['x.0', 'x.1', 'x.2', 'x.9']);

@@ -6,6 +6,6 @@
   .wl-tag { display: inline-block; flex: none; max-width: 100%; padding: var(--wl-size-hair) var(--wl-space-2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-s); color: var(--wl-color-text); font: var(--wl-type-small); overflow-wrap: break-word; }
   .wl-tag[data-tone="turn"] { border-color: var(--wl-color-inverse); background: var(--wl-color-inverse); color: var(--wl-color-on-inverse); font: var(--wl-type-small-strong); }
   .wl-tag[data-tone="caution"] { padding: 0 calc(var(--wl-space-2) - var(--wl-size-hair)); border: var(--wl-size-stroke) solid var(--wl-color-caution); color: var(--wl-color-caution); font: var(--wl-type-small-strong); }
-  @media (max-width: 700px) { .wl-tag[data-tone="caution"] { padding: 0 calc(var(--wl-space-1) - var(--wl-size-hair)); } }
+  @media (max-width: 700px) { .wl-tag[data-tone="caution"] { padding: 0 var(--wl-size-stroke); } }
   .wl-tag[data-tone="muted"] { color: var(--wl-color-muted); }
 }
