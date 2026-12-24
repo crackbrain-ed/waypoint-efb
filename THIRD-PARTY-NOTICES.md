@@ -19,7 +19,7 @@ The texts below were copied from the packages themselves or from their official 
 | qrcode-generator | 2.0.4 | the page, `wwwroot\assets` | MIT | 7 |
 | Lucide, with icons from Feather | adapted | the line icons of the page, `wwwroot\assets` and `wwwroot\tablet\assets` | ISC; MIT for the icons from Feather | 7 |
 | Geist, Geist Mono | 1.10.0 | the page in the MSFS tablet, `wwwroot\tablet\assets` | SIL Open Font License 1.1 | 7 |
-| B612, B612 Mono | 1.008 | in the repository, `design-system/line/fonts`; the page and its version for the MSFS tablet do not load them yet | SIL Open Font License 1.1 | 7 |
+| B612 | 1.008 | in the repository, `design-system/line/fonts`; the page and its version for the MSFS tablet do not load them yet | SIL Open Font License 1.1 | 7 |
 | @efb/efb-api | 1.0.3 | wayPoint's app for the MSFS tablet, `tablet-package` | MIT, as its package says; it brings no licence text | 7 |
 | OurAirports data | trimmed copy | inside `WayPoint.Core.dll` | public domain | 8 |
 | VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Plugins.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
@@ -6409,9 +6409,9 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ````
 
-### B612 and B612 Mono 1.008
+### B612 1.008
 
-The typefaces of the page's new design, unchanged, from https://github.com/polarsys/b612. The licence is also beside the files, as `OFL.txt`.
+The typeface of the page's new design, unchanged, from https://github.com/polarsys/b612. The licence is also beside the files, as `OFL.txt`.
 
 ````text
 Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)

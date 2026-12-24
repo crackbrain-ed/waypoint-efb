@@ -59,7 +59,7 @@
     --wl-radius-s: 4px; --wl-radius-m: 8px; --wl-radius-round: 50%;
 
     /* type */
-    --wl-face: "B612", "Segoe UI", sans-serif; --wl-face-code: "B612 Mono", Consolas, monospace;
+    --wl-face: "B612", "Segoe UI", sans-serif;
     --wl-type-small: 400 13px/18px var(--wl-face);
     --wl-type-small-strong: 700 13px/18px var(--wl-face);
     --wl-type-label: 400 14px/20px var(--wl-face);
@@ -75,9 +75,7 @@
     --wl-type-call: 700 44px/54px var(--wl-face);
     --wl-type-word: 700 64px/72px var(--wl-face);
     --wl-type-figure: 700 88px/92px var(--wl-face);
-    --wl-type-code: 400 14px/22px var(--wl-face-code);
-    --wl-type-code-strong: 700 15px/22px var(--wl-face-code);
-    --wl-type-code-control: 400 16px/22px var(--wl-face-code);
+    --wl-type-code: 400 14px/22px var(--wl-face);
     --wl-weight-strong: 700; /* only to turn a style into its strong twin */
     --wl-spacing-pin: .3em; /* the one letter spacing */
 

@@ -98,7 +98,7 @@ function reaches(file: string, text: string) {
     if (rule.name === 'font-face') {
       const family = rule.nodes?.find((d) => d.type === 'decl' && d.prop.toLowerCase() === 'font-family') as postcss.Declaration | undefined;
       const name = family?.value.replace(/["']/g, '') ?? 'without a name';
-      if (!['B612', 'B612 Mono'].includes(name)) out.push(`@font-face ${name}`);
+      if (name !== 'B612') out.push(`@font-face ${name}`);
     } else if (!/^(layer|keyframes|media|import)$/.test(rule.name) && !(/^(property|counter-style)$/.test(rule.name) && /^(--)?wl-/.test(rule.params))) out.push(`@${rule.name} ${rule.params}`.trim());
   });
   root.walkRules((rule) => {
@@ -133,6 +133,7 @@ test('nothing of Line reaches a page of today: every name has the prefix, every 
     ['tokens.css', 'body { --wl-x: 0; }', 'body'],
     ['tokens.css', ':root { --color-skyline-a: #fff; }', ':root --color-skyline-a'],
     ['fonts.css', '@font-face { font-family: "Geist"; src: url("fonts/B612-Regular.ttf"); }', '@font-face Geist'],
+    ['fonts.css', '@font-face { font-family: "B612 Mono"; }', '@font-face B612 Mono'],
     ['components/button.css', '@layer wl-components { @font-face { font-family: Geist; } }', '@font-face Geist'],
     ['tokens.css', '@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }', '@property --turn'],
     ['components/button.css', '@counter-style steps { system: cyclic; symbols: "-"; }', '@counter-style steps'],
@@ -140,7 +141,7 @@ test('nothing of Line reaches a page of today: every name has the prefix, every 
   ]) assert.ok(reaches(file, text).includes(found), `${text} is found`);
   for (const [file, text] of [
     ['base.css', '@layer wl-base { .wl-root a { color: inherit; } }'],
-    ['fonts.css', '@font-face { font-family: "B612 Mono"; }'],
+    ['fonts.css', '@font-face { font-family: "B612"; }'],
     ['tokens.css', '@property --wl-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }'],
     ['components/button.css', '@counter-style wl-steps { system: cyclic; symbols: "-"; }'],
   ]) assert.deepEqual(reaches(file, text), [], text);
