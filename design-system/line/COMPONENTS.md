@@ -54,9 +54,9 @@ This is the looks only. The working parts are not built yet, and the examples ar
 
 ## Typography
 
-Two typefaces. B612 carries all text: it was made for Airbus cockpit screens, and its letters stay apart at a glance. B612 Mono carries codes, where every sign has the same width.
+One typeface, B612, for everything: text, codes, times, figures and the METAR. It was made for Airbus cockpit screens, and its letters stay apart at a glance.
 
-Both come in two weights, 400 and 700. A strong style is the same size as its plain twin, so a line keeps its height when a word turns strong. Letter spacing is normal in every style; only the dots of a PIN stand wider.
+It comes in two weights, 400 and 700. A strong style is the same size as its plain twin, so a line keeps its height when a word turns strong. Letter spacing is normal in every style; only the dots of a PIN stand wider.
 
 Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is 13 px, on a phone too.
 
@@ -72,14 +72,12 @@ Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is 13 p
 | control | B612 | 400 | 16/22 | 16/22 | Tabs, quiet choices, rows of a list and what you type. | Navigraph Charts |
 | control-strong | B612 | 700 | 16/22 | 16/22 | Buttons, the chosen option, the name in a row. | Step away |
 | body | B612 | 400 | 15/22 | 15/22 | All text that has no style of its own. | The booking in vAMSYS stays. |
-| body-strong | B612 | 700 | 15/22 | 15/22 | The route and the clock in the header, a name in a list, a figure beside a bar. | XEXA to XEXB |
+| body-strong | B612 | 700 | 15/22 | 15/22 | The callsign, the route and the clock in the header, a name in a list, a figure beside a bar. | XEXA to XEXB |
 | label | B612 | 400 | 14/20 | 14/20 | The word above a value, its unit, and a note under a row. | Ground speed |
 | label-strong | B612 | 700 | 14/20 | 14/20 | The small step at work, and an airport on the globe. | Make the plan |
 | small | B612 | 400 | 13/18 | 13/18 | Words on the line and in charts, the label in a box, the four places. | Top of descent |
 | small-strong | B612 | 700 | 13/18 | 13/18 | The place you are in, Your turn, the newest point of a chart. | Your turn |
-| code | B612 Mono | 400 | 14/22 | 14/22 | The METAR as it was sent. | XEXB 100950Z 29012G22KT 9999 |
-| code-strong | B612 Mono | 700 | 15/22 | 15/22 | The callsign. | XAMPLE1 |
-| code-control | B612 Mono | 400 | 16/22 | 16/22 | A code while you type it. | XEXC |
+| code | B612 | 400 | 14/22 | 14/22 | The METAR as it was sent. | XEXB 100950Z 29012G22KT 9999 |
 
 - **Figures:** Every figure has the same width, so a value doesn't shake when it changes. Thousands have a comma. Example: 3,180 kg.
 - **Units:** After the figure, a space between, in the label style and muted. The degree sign stands close. Example: 290° 12 kt.
@@ -87,7 +85,7 @@ Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is 13 p
 - **Durations:** Minutes with the word, longer ones as hours and minutes. Example: 14 min, 0:40 h.
 - **Levels and height:** FL and three figures. Height in feet, with STD, QNH or QFE beside it. Example: FL250, 1,800 ft.
 - **Frequencies:** Three figures after the point, always. Example: 126.700.
-- **Codes:** The callsign, a METAR and a code you type are in B612 Mono. An airport or a registration inside other text stays in B612, in capitals as it is written. Example: XAMPLE1, XEXA to XEXB.
+- **Codes:** The callsign, an airport, a registration and a METAR are in B612 like all text, in capitals as they are written. Example: XAMPLE1, XEXA to XEXB.
 - **G and ft/min:** G has two figures after the point and comes first. Example: 1.24 G, 150 ft/min.
 
 Not:
@@ -95,7 +93,7 @@ Not:
 - No size, weight or line height outside the named styles.
 - No text under 13 px, and no drawing that shrinks its words with it.
 - No capitals by style, no italics, no underline except on a link.
-- No third typeface, and no B612 Mono for plain sentences.
+- No second typeface, and no monospace face for codes.
 - Not two large styles on one stage.
 - No strong text for a whole sentence, and no colour as the only sign that something matters.
 
