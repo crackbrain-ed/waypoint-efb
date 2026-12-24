@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { activities, type ActivityRow } from '../wire/activities.ts';
+import { readers } from '../wire/select.ts';
+import { load, type Name } from '../testing/snapshots.ts';
 import { activityOf, shortened, type Step, type StepState } from './activity.ts';
 import { isSlow, workedFor } from './working.ts';
 
@@ -45,13 +47,26 @@ test('every state is exactly one of at work, your turn, failed, stopped and done
 });
 
 test('a step that another reader tells: at work and done by its word alone', () => {
-  const connect = activities['act.connect'], file = activities['act.file'];
-  assert.deepEqual(stepsOf(connect, null, { 'live.askCountdown': 'work' }), ['work', 'toCome']);
-  assert.deepEqual(stepsOf(connect, null, { 'live.askCountdown': 'done' }), ['done', 'work']);
-  assert.deepEqual(stepsOf(connect, 'sent'), ['done', 'work']);
+  const file = activities['act.file'];
   assert.deepEqual(stepsOf(file, 'pressed'), ['done', 'done', 'work', 'toCome']);
   assert.deepEqual(stepsOf(file, 'pressed', { 'live.filingState': 'work' }), ['done', 'done', 'done', 'work']);
   assert.equal(activityOf(file, 'pressed', { 'live.filingState': 'done' })!.state, 'done');
+});
+
+test('what the core sends is read as it is: its state, since when, and its own limit', () => {
+  // The first ask of a pinned answer that says where it stands.
+  const sent = (name: Name) => readers.live.askActivity(load(name))![0];
+  const read = (id: keyof typeof activities, name: Name) => { const now = activityOf(activities[id], sent(name).at)!; return [now.state, ...now.steps.map((s) => s.state)]; };
+  assert.deepEqual(read('act.connect', 'vatsim-connect-countdown'), ['work', 'work', 'toCome']);
+  assert.deepEqual(read('act.connect', 'vatsim-connect-sent'), ['work', 'done', 'work']);
+  assert.deepEqual(read('act.file', 'vatsim-file-checking'), ['work', 'work', 'toCome', 'toCome', 'toCome']);
+  assert.deepEqual(read('act.plan', 'plan-window-pressed'), ['work', 'done', 'work', 'toCome']);
+  assert.deepEqual(read('act.book', 'vamsys-window-form-opening'), ['work', 'done', 'done', 'work', 'toCome', 'toCome', 'toCome', 'toCome']);
+  assert.deepEqual(read('act.book', 'vamsys-window-stopped'), ['turn', ...activities['act.book'].steps.map(() => 'toCome')]);
+  assert.deepEqual(read('act.report', 'pegasus-complete-pressed'), ['work', 'done', 'work']);
+  const { ask, since, slowAfter } = sent('vamsys-window-pressed'), now = load('vamsys-window-pressed').now;
+  assert.deepEqual([ask, workedFor(since, now), isSlow(since, now, slowAfter), slowAfter], ['makePlan', '0:07', false, 60]);
+  assert.equal(readers.live.askActivity(load('vatsim-cruise'))!.length, 0);
 });
 
 test('a short list keeps every failed step, every one of the pilot and the one at work, and counts the rest', () => {
