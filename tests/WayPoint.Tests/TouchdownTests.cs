@@ -202,11 +202,14 @@ public sealed class TouchdownTests : IDisposable
     }
 
     /// <summary>The example flown to its end, with this G; what the snapshot says of the touchdown then.</summary>
-    private static TouchdownView Live(Rig rig, double? g)
+    private static TouchdownView Live(Rig rig, double? g, bool typeTold = true)
     {
         foreach (var signal in Flown.Fixture("example-flight-approach.jsonl").Signals())
         {
-            rig.Session.Handle(signal is SimSampled s ? s with { Sample = s.Sample with { PeakG = g } } : signal);
+            rig.Session.Handle(signal is not SimSampled s ? signal : s with
+            {
+                Sample = s.Sample with { PeakG = g, AtcModel = typeTold ? s.Sample.AtcModel : "", AtcType = typeTold ? s.Sample.AtcType : "" },
+            });
             var flight = rig.Session.Snapshot(signal.At).Flight;
             if (flight is { Status: FlightStatus.Completed }) return flight.Figures.Touchdown!;
         }
@@ -240,6 +243,6 @@ public sealed class TouchdownTests : IDisposable
         using var rig = new Rig(_folder, quick: true);
         var title = Flown.From("example-flight-approach.jsonl").Flight.AircraftTitle;
         DebriefSessionTests.Store(rig.Store, "coded", 30, title: title, type: "B738");
-        Assert.Equal(("firm", 2.2), (Live(rig, 1.9) is var t ? t.Word : null, t.Limit!.G));
+        Assert.Equal(("firm", 2.2), (Live(rig, 1.9, typeTold: false) is var t ? t.Word : null, t.Limit!.G));
     }
 }
