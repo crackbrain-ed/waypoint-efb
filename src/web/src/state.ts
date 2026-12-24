@@ -245,6 +245,9 @@ export interface Plan {
   /** The plan's own runways, where it names them. */
   originRunway?: string;
   destinationRunway?: string;
+  /** The local time at each airport ahead of UTC, in minutes. Left out where the plan doesn't tell it for certain. */
+  originZone?: number;
+  destinationZone?: number;
   /** The plan's route in Navigraph Charts. */
   charts?: string;
   /** SimBrief's own PDF of this plan. */
@@ -697,6 +700,24 @@ export interface AirportWeather {
   /** The report's original words: text only. */
   text: string | null; why: string | null;
   differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;
+  /** The wind's part across the runway, and of its gusts, as the arrival's brief says it; left out where there is none to tell. */
+  acrossKt?: number; acrossGustKt?: number; acrossSide?: 'left' | 'right';
+  /** What the forecast has for the landing. Only at the arrival, until the landing. */
+  atLanding?: LandingForecast;
+}
+
+/** WayPoint.Core/Weather/AirportWeather.cs. */
+export interface LandingForecast {
+  /** The landing time it was asked for. */
+  for: string;
+  storms: 'expected' | 'atTimes' | 'possible' | 'none';
+  /** With storms, their own rain and gusts. */
+  rain: 'light' | 'moderate' | 'heavy' | null;
+  gustKt: number | null;
+  /** Of what lasts then: FEW, SCT, BKN, OVC, VV, or "none" where no cloud matters. Null: not told. */
+  cloudCover: string | null;
+  /** The lowest broken or overcast base; null with less. */
+  cloudBaseFt: number | null;
 }
 
 /** What VATSIM's public data says about this flight. The pilot's ID is never in it. */

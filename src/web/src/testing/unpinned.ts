@@ -24,9 +24,11 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],
   'live.awayOnline': [AWAY, 'AwayView.Online'], 'live.awaySquawk': [AWAY, 'AwayView.Squawk'],
-  'live.weatherWas': [WX, 'AirportWeatherView.Was'], 'live.weatherDiffers': [WX, 'AirportWeatherView.Differs'], 'live.windGust': [REPORT, 'WeatherReport.GustKt'],
+  'live.weatherWas': [WX, 'AirportWeatherView.Was'], 'live.weatherDiffers': [WX, 'AirportWeatherView.Differs'], 'live.windGust': [REPORT, 'WeatherReport.GustKt'], 'live.windAcrossGust': [WX, 'AirportWeatherView.AcrossGustKt'],
   'live.visibilityLowest': [REPORT, 'WeatherReport.LowestM'], 'live.cloudKinds': [REPORT, 'CloudLayer.Kind'], 'live.weatherUnread': [REPORT, 'WeatherReport.Unread'],
   'live.transitionLevel': [REPORT, 'WeatherReport.TransitionLevel'],
+  // SimBrief's plugin does not tell them yet: whether they count summer time is not known.
+  'live.planZoneFrom': ['WayPoint.Core/Plans/PlanViews.cs', 'PlanView.OriginZone'], 'live.planZoneTo': ['WayPoint.Core/Plans/PlanViews.cs', 'PlanView.DestinationZone'],
   'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
