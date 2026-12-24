@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import type { AppChoice, ListCalls, LockState, PhoneView, PlanPost, SetupPost, StartRequest } from '../answer.ts';
+import type { Look } from '../lookSwitch.ts';
+import type { Actions } from '../wire/actions.ts';
 import type { PhoneApi, PinApi } from '../components/LockButton.tsx';
 import type { ReportCalls } from '../useReport.ts';
 import { catalogueFor, wholeCatalogue } from './plugins.ts';
@@ -174,9 +176,12 @@ export interface Options {
   removeHistory?: () => Promise<HistoryState>;
   /** What the core adds to a report, and what answers the line about a crash. */
   report?: ReportCalls;
+  /** The new look, as the address asks for it, and what its presses go through. */
+  line?: Look | null;
+  actions?: Actions;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, plugins, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, plugins, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report, line, actions }: Options = {}): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -347,7 +352,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
   const update = (next: Snapshot | null, nowLost = false, nextLock?: LockState) => {
     if (nextLock) current_lock = nextLock;
     shown = next;
-    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, ...core, ...lockCalls() })));
+    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, line, actions, ...core, ...lockCalls() })));
   };
   update(snapshot, lost);
   // Read anew each time: a page change replaces the root. The toast stands beside it.

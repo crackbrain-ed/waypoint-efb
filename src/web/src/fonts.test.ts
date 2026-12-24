@@ -1,5 +1,5 @@
 // The typeface of Line (design-system/line/fonts): the makers' own files with their licence, with a drawing for every
-// sign the page writes, and in no page of today. That a build holds no other font is tablet/built.test.ts.
+// sign the page writes, and named in no style of today's pages. That a build holds no other font is tablet/built.test.ts.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { cpSync, globSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -137,13 +137,14 @@ test('every sign of the page\'s own words is in every file', (t) => {
   t.diagnostic(`airport names use ${gone.size} letters the typeface lacks: ${[...gone.keys()].join(' ')}`);
 });
 
-/** Whether a file of today's pages names the typeface or loads a file of Line's styles. */
+/** Whether a file of today's pages names the typeface or loads a file of Line's styles. The start of the page loads them, and the builds take the files along. */
 const usesLine = (text: string) => /B612/i.test(text) || /design-system\/line\/[\w./-]*\.css/.test(text);
 
-test('no page of today names the typeface or loads Line', () => {
-  const old = ['src/web/index.html', 'src/web/tablet/tablet.css', 'src/web/tablet/vite.config.ts', 'src/web/vite.config.ts',
+test('no page of today names the typeface, and only the start of the page loads Line', () => {
+  const old = ['src/web/index.html',
     ...globSync('{src/web/src/**/*.{ts,tsx,css},design-system/*.{css,js}}', { cwd: root }).map((f) => f.replaceAll('\\', '/')).filter((f) => !f.endsWith('.test.ts'))];
   for (const f of ['src/web/src/main.tsx', 'src/web/src/components/Chart.tsx', 'design-system/tokens.css']) assert.ok(old.includes(f), f);
-  assert.deepEqual(old.filter((f) => usesLine(read(f))), []);
+  assert.deepEqual(old.filter((f) => usesLine(read(f))), ['src/web/src/main.tsx']);
+  assert.deepEqual([...read('src/web/src/main.tsx').matchAll(/'([^']+\.css)'/g)].at(-1)![1], '../../../design-system/line/line.css', 'after every style of today');
   for (const text of ['.wp-app { font-family: "B612", sans-serif; }', "import '../../../design-system/line/line.css';"]) assert.ok(usesLine(text), text);
 });

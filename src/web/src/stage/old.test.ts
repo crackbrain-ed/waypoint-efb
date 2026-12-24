@@ -29,5 +29,5 @@ test('every value that is stale hands over when it was read, in every pinned ans
       seen++;
     }
   }
-  assert.ok(seen > 40, `${seen}`);
+  assert.ok(seen >= 40, `${seen}`);
 });

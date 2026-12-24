@@ -1,0 +1,9 @@
+/* The page of today inside the new frame: its own rail stays away, and it takes the room it is given instead of the window. */
+.wl-page-around__today .wp-app { --width-nav-rail: 0px; height: 100%; }
+.wl-page-around__today .wp-wizard { height: 100%; }
+.wl-page-around__today .wp-app__nav.wp-nav-rail { display: none; }
+/* It has no choice of a theme: it follows Windows, whatever the new pages are set to. */
+.wl-page-around__today { color-scheme: dark; }
+@media (prefers-color-scheme: light) {
+  .wl-page-around__today { color-scheme: light; }
+}

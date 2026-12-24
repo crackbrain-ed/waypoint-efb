@@ -1,8 +1,11 @@
-// Every row of the maps is drawn, or waits for its task, and what is drawn has a row. There is no new page yet: the rules run on
-// samples, and every row waits. The page tasks add their scenes here and take their marks off.
+// Every row of the maps is drawn, or waits for its task, and what is drawn has a row. The pages are drawn here from the pinned answers;
+// each page task adds its own and takes its marks off.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '../testing/coverage.ts';
+import { close } from '../testing/dom.ts';
+import { openLine } from '../testing/line.ts';
+import type { Snapshot } from '../state.ts';
 import { answers, sentByAll, type Answer } from '../testing/wire.ts';
 import { activities, type ActivityRow } from './activities.ts';
 import { may } from './place.ts';
@@ -12,12 +15,23 @@ import { readers } from './select.ts';
 import { values } from './values/index.ts';
 
 const maps: Maps = { values, presses, activities };
-/** The scenes of the gallery and of the pages, once there are any. */
+after(close);
+/** The pages, each from the pinned answers that show it. */
 const scenes: Scene[] = [];
+for (const [name, answer] of answers().live.filter(([n]) => /cruise/.test(n))) for (const place of ['pc', 'device'] as const) {
+  const { page, end } = await openLine(answer as Snapshot, { lock: { here: place } });
+  if (page.all('.wl-app-shell').length) scenes.push({ name: `${name} on ${place}`, place, markup: page.app.outerHTML });
+  if (place === 'pc' && page.all('[data-press="away.leave"]').length) {
+    page.click(page.button('Step away'));
+    scenes.push({ name: `${name}, a press on its way`, place, markup: page.app.outerHTML });
+  }
+  end();
+}
 /** At G1a nothing waits any more: then this becomes true. */
 const NOTHING_WAITS = false;
 
 test('every row is drawn or waits for its task', (t) => {
+  assert.ok(scenes.filter((s) => s.place === 'device').length >= 2, 'the page of a flight is drawn');
   assert.deepEqual(coverageWrong(maps, scenes), []);
   t.diagnostic(`rows that wait, by task: ${Object.entries(waiting(maps)).map(([task, n]) => `${task} ${n}`).join(', ')}`);
   if (NOTHING_WAITS) assert.deepEqual(waiting(maps), {});
