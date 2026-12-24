@@ -42,7 +42,7 @@ export function check(files, rules) {
         if (/^@media/.test(a)) for (const [, w] of a.matchAll(/(-?[\d.]+[a-z]+)/g)) if (!rules.widths.values.includes(w)) say("raw size or time " + w + " in " + a);
       }
       if (frames && !frames.startsWith("@keyframes wl-" + name)) say("keyframes " + frames);
-      if (frames) for (const [p] of decls) if (!/^(transform|opacity)$/.test(p)) say("TR3 moves " + p);
+      if (frames) for (const [p] of decls) if (!/^(transform|opacity)$/.test(p) && !(rules.drawsOnce.includes(name) && /^stroke-dash(array|offset)$/.test(p))) say("TR3 moves " + p);
       if (!frames && !face && kind !== "tokens") for (const s of list(sel)) selector(s, decls);
       decls.forEach(([p, v], i) => declaration(r, p, v, decls, i));
     }

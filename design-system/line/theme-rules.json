@@ -30,6 +30,7 @@
   "shadow": ["popover"],
   "repeats": ["working-ring", "steps-under", "line-activity", "net-state", "wind-arrow", "conditions"],
   "weather": ["sky-ground", "wind-arrow", "conditions", "city-backdrop", "sun-mark"],
+  "drawsOnce": ["chart"],
   "bannedNames": ["card", "card-grid", "panel-grid", "tile", "ring-score", "gauge", "dial", "badge", "chip", "pill"],
   "bannedIcons": ["sparkle", "sparkles", "star", "wand", "magic"],
   "units": [{ "unit": "deg", "why": "the turn of a drawing; there is no scale of angles" }],
