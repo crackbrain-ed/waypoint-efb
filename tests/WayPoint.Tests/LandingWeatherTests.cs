@@ -5,68 +5,13 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Weather;
-using WayPoint.Plugins.SimBrief;
 
 namespace WayPoint.Tests;
 
-/// <summary>What the airports' foot needs: each airport's zone, the forecast at the landing and the wind across the runway. All of it is invented.</summary>
+/// <summary>What the airports' foot needs: the forecast at the landing and the wind across the runway. All of it is invented. The local time: <see cref="LocalTimesTests"/>.</summary>
 public sealed class LandingWeatherTests
 {
     private static readonly DateTimeOffset Now = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
-
-    // ---- The zones (risk 1)
-
-    [Theory]
-    [InlineData("+02:00:00", 120)]
-    [InlineData("-05:30:00", -330)]
-    [InlineData("+05:30:00", 330)]
-    [InlineData("+00:00:00", 0)]
-    [InlineData("-12:00:00", -720)]
-    [InlineData("+14:00:00", 840)]
-    [InlineData("+15:00:00", null)]
-    [InlineData("-12:01:00", null)]
-    [InlineData("+14:01:00", null)]
-    [InlineData("+02:00:01", null)]
-    [InlineData("+02:60:00", null)]
-    [InlineData("02:00:00", null)]
-    [InlineData("+02:00", null)]
-    [InlineData("+02:00:00\n", null)]
-    [InlineData("2", null)]
-    [InlineData("7200", null)]
-    [InlineData("local", null)]
-    [InlineData("", null)]
-    [InlineData(null, null)]
-    public void A_zone_is_read_in_the_plan_s_own_form_or_not_at_all(string? written, int? minutes) => Assert.Equal(minutes, SimBriefDocument.Zone(written));
-
-    /// <summary>The form was seen in winter only: until summer time is proven no zone is told, whatever the plan holds.</summary>
-    [Fact]
-    public void SimBrief_s_zones_are_not_told_while_summer_time_is_not_proven()
-    {
-        var plan = Plans.Read("matching.json").Plan;
-        Assert.Contains("\"orig_timezone\": \"-02:00:00\"", Plans.Read("matching.json").Raw);
-        Assert.Equal((null, null), (plan.OriginZone, plan.DestinationZone));
-    }
-
-    [Theory]
-    [InlineData(120, 120)]
-    [InlineData(-330, -330)]
-    [InlineData(0, 0)]
-    [InlineData(-720, -720)]
-    [InlineData(840, 840)]
-    [InlineData(900, null)]
-    [InlineData(-721, null)]
-    [InlineData(null, null)]
-    public void The_plan_s_view_holds_a_zone_within_the_limits_or_nothing(int? told, int? shown)
-    {
-        const string id = "0123456789abcdef0123";
-        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(id));
-        var flow = new PlanFlow(id, new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.At(0)), []);
-        flow.Read(read with { Plan = read.Plan with { OriginZone = Plugins.PluginPlansTests.HeldZone(told), DestinationZone = Plugins.PluginPlansTests.HeldZone(told) } }, Support.At(40));
-        var view = JsonSerializer.SerializeToNode(flow.Plan, Snapshot.Json)!.AsObject();
-        Assert.Equal((shown, shown), ((int?)view["originZone"], (int?)view["destinationZone"]));
-        // Nothing is left out, not written as a zone of 0.
-        Assert.Equal(shown is not null, view.ContainsKey("originZone"));
-    }
 
     // ---- The forecast at the landing (risks 2 and 3)
 
@@ -86,7 +31,7 @@ public sealed class LandingWeatherTests
         new JsonArray(new JsonObject { ["icaoId"] = "XEXB", ["issueTime"] = "2026-01-10T05:00:00Z", ["fcsts"] = new JsonArray([.. parts.Select(p => p.DeepClone())]) }).ToJsonString(), "XEXB", Now)!);
 
     private static string Told(Forecast forecast, double hour) =>
-        LandingForecast.Of(forecast, Now.AddHours(hour)) is { } at ? $"{at.Storms} {at.Rain ?? "-"} {at.CloudCover ?? "-"} {at.CloudBaseFt?.ToString() ?? "-"}" : "nothing";
+        LandingForecast.Of(forecast, Now, Now.AddHours(hour)) is { } at ? $"{at.Storms} {at.Rain ?? "-"} {at.CloudCover ?? "-"} {at.CloudBaseFt?.ToString() ?? "-"}" : "nothing";
 
     [Fact]
     public void The_part_that_covers_the_landing_gives_its_weather_and_its_cloud()
@@ -97,11 +42,11 @@ public sealed class LandingWeatherTests
             Part(8, 12, new[] { Layer("FEW", 800), Layer("SCT", 3000) }, "FM"));
         Assert.Equal(["nothing", "none - BKN 2500", "none - BKN 2500", "none moderate BKN 1400", "none - SCT -", "nothing"],
             new[] { -1, 0, 3.9, 4, 8, 12 }.Select(h => Told(forecast, h)));
-        Assert.Equal(Now.AddHours(5), LandingForecast.Of(forecast, Now.AddHours(5))!.For);
+        Assert.Equal(Now.AddHours(5), LandingForecast.Of(forecast, Now, Now.AddHours(5))!.For);
         // The very answer of the forecast for that moment, no other.
         foreach (var hour in new[] { 1, 5, 9 })
         {
-            var (at, said) = (ForecastDocument.At(forecast, Now.AddHours(hour))!, LandingForecast.Of(forecast, Now.AddHours(hour))!);
+            var (at, said) = (ForecastDocument.At(forecast, Now.AddHours(hour))!, LandingForecast.Of(forecast, Now, Now.AddHours(hour))!);
             Assert.Equal((at.Storms, at.Rain, at.GustKt, at.CloudCover, at.CloudBaseFt), (said.Storms, said.Rain, said.GustKt, said.CloudCover, said.CloudBaseFt));
         }
     }
@@ -128,6 +73,83 @@ public sealed class LandingWeatherTests
         Assert.Equal("none - - -", Told(Read(Part(0, 1, new[] { Layer("BKN", 3000) }), Part(2, 9, Array.Empty<object>(), "BECMG", settled: 4)), 5));
     }
 
+    /// <summary>It ends where its part does: until then what was before may last, and the new cloud is not there yet.</summary>
+    [Fact]
+    public void A_change_that_is_complete_only_when_its_part_ends_is_not_there_from_its_start()
+    {
+        var forecast = Read(Part(0, 2, new[] { Layer("BKN", 3000) }, wx: "TS"), Part(2, 4, new[] { Layer("OVC", 700) }, "BECMG", settled: 4), Part(4, 9, Array.Empty<object>(), "BECMG", settled: 5));
+        Assert.Equal(Now.AddHours(4), forecast.Parts[1].Settled);
+        Assert.Equal(["expected - BKN 3000", "expected - BKN 3000", "none - OVC 700"], new[] { 2, 3.9, 6 }.Select(h => Told(forecast, h)));
+        // Held so by the core, whichever plugin tells it; one that ends after its part is no time of it.
+        Forecast Of(double settled) => RealWeatherRead.Of(Answer.Of(new WeatherToCome([new("XEXB", null,
+            [new(ForecastKind.Main, Now, Now.AddHours(4), [], null) { Settled = Now.AddHours(settled) }])], null, false)), ["XEXB"], Now, Now).Forecasts!.Single();
+        Assert.Equal((Now.AddHours(4), null), (Of(4).Parts.Single().Settled, Of(4.1).Parts.Single().Settled));
+    }
+
+    [Fact]
+    public void Rain_and_gusts_say_how_sure_they_are()
+    {
+        string Said(params JsonObject[] parts) => LandingForecast.Of(Read(parts), Now, Now.AddHours(1)) is { } at ? $"{at.Rain ?? "-"} {at.RainHow ?? "-"} {at.GustKt?.ToString() ?? "-"} {at.GustHow ?? "-"}" : "nothing";
+        JsonObject Gusting(JsonObject part, int? gust) { part["wgst"] = gust; return part; }
+        JsonObject Main(string? wx = null, int? gust = null) => Gusting(Part(0, 4, null, wx: wx), gust);
+        JsonObject Maybe(string? wx, int? gust, string change) { var part = Gusting(Part(0, 2, null, change, wx), gust); if (change == "PROB") part["probability"] = 30; return part; }
+        Assert.Equal("- - - -", Said(Main()));
+        Assert.Equal("light expected 20 expected", Said(Main("-RA", 20)));
+        // PROB30 +RA is no certain rain, also over a light one that is.
+        Assert.Equal("heavy possible - -", Said(Main(), Maybe("+RA", null, "PROB")));
+        Assert.Equal("heavy possible 35 possible", Said(Main("-RA", 20), Maybe("+RA", 35, "PROB")));
+        Assert.Equal("moderate atTimes 35 possible", Said(Main("-RA", 20), Maybe("RA", null, "TEMPO"), Maybe(null, 35, "PROB")));
+        // The same from two parts: the surer one.
+        Assert.Equal("moderate atTimes 30 expected", Said(Main(null, 30), Maybe("RA", 30, "TEMPO"), Maybe("RA", 30, "PROB")));
+        // With storms, their own.
+        Assert.Equal("heavy possible 40 possible", Said(Main("RA", 20), Maybe("+TSRA", 40, "PROB")));
+    }
+
+    [Fact]
+    public void The_time_asked_for_is_a_whole_minute_and_stands_while_the_estimate_goes_back_and_forth()
+    {
+        var edge = Now.AddMinutes(60);
+        // Around the edge of two parts, seconds and minutes to and fro: one time, and one answer.
+        var forecast = Read(Part(0, 1, new[] { Layer("BKN", 3000) }), Part(1, 4, new[] { Layer("OVC", 700) }, "FM"));
+        DateTimeOffset? held = null;
+        HashSet<(DateTimeOffset, int?)> said = [];
+        foreach (var seconds in new[] { -20, 15, -70, 100, -200, 230, -1, 0, 1, -270 })
+        {
+            held = LandingForecast.Asked(held, edge.AddSeconds(seconds));
+            said.Add((held.Value, LandingForecast.Of(forecast, Now, held.Value)!.CloudBaseFt));
+        }
+        Assert.Equal([(edge, 700)], said);
+        // Five minutes from it is another landing, and going back takes five again.
+        Assert.Equal(edge.AddMinutes(-5), held = LandingForecast.Asked(held, edge.AddSeconds(-300)));
+        Assert.Equal(edge.AddMinutes(-5), LandingForecast.Asked(held, edge.AddSeconds(-10)));
+        Assert.Equal(edge.AddMinutes(7), LandingForecast.Asked(held, edge.AddSeconds(431)));
+    }
+
+    /// <summary>On the whole flight: the time changes seldom, by five minutes at least, and the brief is asked for the same.</summary>
+    [Fact]
+    public void On_the_way_the_forecast_is_not_asked_anew_with_every_look()
+    {
+        using var drive = StageSnapshotTests.Airborne(900);
+        List<DateTimeOffset> asked = [];
+        for (var second = 910; second <= 2560; second += 10)
+            if (drive.On(second).Snapshot.Flight!.Weather!.Arrival!.AtLanding is { } at && (asked.Count == 0 || asked[^1] != at.For)) asked.Add(at.For);
+        Assert.InRange(asked.Count, 1, 6);
+        Assert.All(asked, a => Assert.Equal(0, a.Ticks % TimeSpan.TicksPerMinute));
+        Assert.All(asked.Zip(asked.Skip(1)), p => Assert.True((p.Second - p.First).Duration() >= TimeSpan.FromMinutes(4.5)));
+    }
+
+    /// <summary>A later read that brings warnings only leaves the forecast as old as it is.</summary>
+    [Fact]
+    public void The_forecast_says_when_it_was_read()
+    {
+        using var drive = StageSnapshotTests.Airborne(1900);
+        var before = drive.Snapshot.Flight!.Weather!.Arrival!.AtLanding!;
+        var at = Support.At(1900);
+        drive.Session.ApplyRealWeather(drive.Session.RealWeatherRequest(at)!, new RealWeatherRead(null, [], true, at), at);
+        Assert.Equal(before, drive.Snapshot.Flight!.Weather!.Arrival!.AtLanding);
+        Assert.True(before.ReadAt < at);
+    }
+
     public static TheoryData<string, string> Odd => new()
     {
         { """[{"cover":"BKN"}]""", "-" }, { """[{"cover":"BKN","base":null}]""", "-" }, { """[{"cover":"BKN","base":"1400"}]""", "-" }, { """[{"cover":"BKN","base":-5}]""", "-" },
@@ -145,7 +167,7 @@ public sealed class LandingWeatherTests
     {
         var part = Part(0, 4, null, wx: "-RA");
         part["clouds"] = JsonNode.Parse(clouds);
-        var at = LandingForecast.Of(Read(part), Now.AddHours(1))!;
+        var at = LandingForecast.Of(Read(part), Now, Now.AddHours(1))!;
         Assert.Equal(("none", "light", 24, told), (at.Storms, at.Rain, at.GustKt, at.CloudCover is null ? "-" : $"{at.CloudCover} {at.CloudBaseFt}".Trim()));
         // Without the groups at all, as before there were any.
         Assert.Equal("none light - -", Told(Read(Part(0, 4, null, wx: "-RA")), 1));
@@ -196,10 +218,13 @@ public sealed class LandingWeatherTests
     {
         var weather = JsonSerializer.SerializeToNode(StageBriefTests.Seen("vatsim-approach").Flight!.Weather, Snapshot.Json)!;
         var told = weather["arrival"]!["atLanding"]!.AsObject();
-        Assert.Equal(["for", "storms", "rain", "gustKt", "cloudCover", "cloudBaseFt"], told.Select(p => p.Key));
+        Assert.Equal(["for", "issuedAt", "readAt", "storms", "rain", "rainHow", "gustKt", "gustHow", "cloudCover", "cloudBaseFt"], told.Select(p => p.Key));
         Assert.True(DateTimeOffset.TryParse((string?)told["for"], out _));
         Assert.Contains((string?)told["storms"], new[] { "expected", "atTimes", "possible", "none" });
         Assert.Contains((string?)told["rain"], new[] { "light", "moderate", "heavy", null });
+        foreach (var how in new[] { "rainHow", "gustHow" }) Assert.Contains((string?)told[how], new[] { "expected", "atTimes", "possible", null });
+        Assert.Equal(DateTimeOffset.Parse("2026-01-10T05:00:00Z"), DateTimeOffset.Parse((string)told["issuedAt"]!));
+        Assert.True(DateTimeOffset.TryParse((string?)told["readAt"], out _));
         Assert.Contains((string?)told["cloudCover"], new[] { "FEW", "SCT", "BKN", "OVC", "VV", "none", null });
         foreach (var end in new[] { "departure", "arrival" })
         {

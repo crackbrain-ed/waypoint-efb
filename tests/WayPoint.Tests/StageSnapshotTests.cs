@@ -75,8 +75,9 @@ public sealed class StageSnapshotTests
         private FlightSession Open() => new(
             new FlightRecorder(_noStore ? new ReopeningStore(() => throw new StoreException("store-newer", "From a newer version.")) : _store),
             new StageRules(), new SessionRules(), SimSourceKind.Replay, _setup, Log.Add, plugins: BuiltIns())
+            // Of invented airports: the first country has one zone, the second two, where the plan tells which.
             // A short list: the files are about the flight, not about every type SimBrief has.
-            { Types = new WayPoint.Core.Aircraft.AircraftTypes(["A319", "A320", "A321", "A20N"]) };
+            { Types = new WayPoint.Core.Aircraft.AircraftTypes(["A319", "A320", "A321", "A20N"]), LocalTimes = LocalTimesTests.Invented() };
         private DateTimeOffset At(int seconds) => _flight.StartUtc.AddSeconds(seconds);
 
         /// <summary>Plays the flight up to and including the second given; the pause moves later seconds on.</summary>
