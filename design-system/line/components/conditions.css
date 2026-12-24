@@ -3,11 +3,11 @@
    States: cloud, rain, snow, storm, fog, still.
    Where: Fly. */
 @layer wl-components {
-  /* soft without a filter: the same outline several times, each a little wider and faint; together never stronger than the tone */
+  /* soft without a filter: the same outline several times, each a little wider and faint; together never stronger than the tone. Fog is one line in many widths, a band with soft, round ends */
   .wl-conditions { overflow: visible; }
   .wl-conditions__cloud { fill: var(--wl-color-cloud); stroke: var(--wl-color-cloud); stroke-linejoin: round; opacity: .28; }
   .wl-conditions__storm { fill: var(--wl-color-storm); stroke: var(--wl-color-storm); stroke-linejoin: round; opacity: .28; }
-  .wl-conditions__fog { fill: none; stroke: var(--wl-color-fog); stroke-linecap: round; opacity: .28; }
+  .wl-conditions__fog { fill: none; stroke: var(--wl-color-fog); stroke-linecap: round; opacity: .09; }
   .wl-conditions__rain { stroke: var(--wl-color-rain); stroke-width: var(--wl-size-stroke); stroke-linecap: round; }
   .wl-conditions__snow { fill: var(--wl-color-snow); }
   .wl-conditions[data-move="on"] .wl-conditions__drift { animation: wl-conditions-drift var(--wl-motion-drift) ease-in-out infinite alternate; }
