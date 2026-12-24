@@ -739,6 +739,7 @@ public sealed partial class FlightSession
         (_pause, _lastSampleAt, _sample, _position, _aircraft, _preparedBefore) = (0, null, null, null, null, false);
         _standing = null;
         _autopilotDriven = false;
+        ForgetAltimeter();
         _own.Forget();
         _verticalSpeeds.Clear();
     }
@@ -750,6 +751,7 @@ public sealed partial class FlightSession
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
         _autopilotDriven = false;
+        ForgetAltimeter();
         _own.Forget();
         _seenParked = false;
         _preparedBefore = false;
@@ -1050,6 +1052,7 @@ public sealed partial class FlightSession
         JudgeDisconnect(now);
         JudgeOnStand(now);
         LookAtAtc(now);
+        LookAtAltimeter(now);
         KeepBriefing(now);
         KeepReport();
         // A flight that has landed needs no sim to be finished.
@@ -1532,6 +1535,7 @@ public sealed partial class FlightSession
             Alerts = Alerts.View(quiet),
             Messages = _messages.View(quiet),
             OffSince = _off.View(quiet),
+            Altimeter = _altimeter,
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
@@ -1623,6 +1627,8 @@ public sealed partial class FlightSession
             ["flapPositions"] = View(SimVariables.Within(SimField.FlapPositions, s?.FlapPositions) is { } p ? (int?)p : null),
             ["flapName"] = flapName,
             ["autopilot"] = autopilot,
+            ["pitchDeg"] = View(s?.PitchDeg),
+            ["simTime"] = View(s?.SimTimeUtc),
         };
     }
 }

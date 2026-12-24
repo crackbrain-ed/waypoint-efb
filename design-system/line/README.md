@@ -10,7 +10,8 @@ One line carries the flight. Everything else is type, space and one sky. It will
 |---|---|
 | `line.css` | The one entry: declares the layers, imports the rest |
 | `tokens.css`, `sky.json` | Every raw value: Dark, Light, sizes, type, movement; the sky by the sun's height |
-| `base.css`, `fonts.css` | The reset under `.wl-root`; the faces of B612 and B612 Mono. The font files, their licence and their source come in `fonts/` with a later change; nothing loads `fonts.css` before that |
+| `base.css`, `fonts.css` | The reset under `.wl-root`; the faces of B612 and B612 Mono. No page loads them yet |
+| `fonts/` | The makers' own font files, unchanged, with their licence (`OFL.txt`) and their source, sizes and SHA-256 (`SOURCE.md`) |
 | `components/*.css` | One file per component |
 | `pages/*.css` | Where things stand on a page, nothing else |
 | `icons/*.svg`, `icons.js` | One file per icon, most of them after Lucide (`THIRD-PARTY-NOTICES.md`); the sprite is generated |

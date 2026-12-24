@@ -250,6 +250,9 @@ public sealed record FlightView(
     /// <summary>When the connection to the network ended in flight without wayPoint's doing, while it lasts.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? OffSince { get; init; }
+    /// <summary>The altimeter setting of an open flight; null while it is not read, or not seen to follow the aircraft.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Sim.AltimeterView? Altimeter { get; init; }
     /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on a network.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Network.AtcAheadView? Atc { get; init; }

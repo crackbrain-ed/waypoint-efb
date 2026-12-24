@@ -16,15 +16,18 @@ public sealed class FixtureFlight
     [
         "lat", "lon", "altitudeFt", "pressureAltitudeFt", "heightAboveGroundFt", "indicatedSpeedKt", "groundSpeedKt",
         "verticalSpeedFpm", "headingMagneticDeg", "windFromDeg", "windSpeedKt", "fuelKg", "touchdownVelocityFps", "touchdownPitchDeg", "touchdownBankDeg",
-        "temperatureC", "visibilityM", "seaLevelPressureHpa",
+        "temperatureC", "visibilityM", "seaLevelPressureHpa", "altimeterHpa", "pitchDeg",
         "peakG", "flapsIndex", "simRate", "localiser", "glideSlope", "mach", "flapPositions",
     ];
 
     private static readonly string[] Booleans = ["onGround", "parkingBrake", "gearDown", "slew", "hasGlideSlope", "autopilot"];
 
+    /// <summary>The sim's own time at that second; it runs on with the flight from there.</summary>
+    private const string SimTime = "simTimeUtc";
+
     /// <summary>The fields that are taken already, those every line has among them: no plugin's variable can have one.</summary>
     internal static IReadOnlySet<string> Taken { get; } = new HashSet<string>(
-        [.. Numbers, .. Booleans, "aircraft", "engines", "atcModel", "atcType", "atcId", "atcAirline", "atcFlightNumber", "t", "type"], StringComparer.OrdinalIgnoreCase);
+        [.. Numbers, .. Booleans, "aircraft", "engines", "atcModel", "atcType", "atcId", "atcAirline", "atcFlightNumber", SimTime, "t", "type"], StringComparer.OrdinalIgnoreCase);
 
     private readonly List<Line> _lines;
     /// <summary>The plugins' variables a flight can hold: the field, and the key of the variable it is.</summary>
@@ -127,9 +130,10 @@ public sealed class FixtureFlight
 
     private static object? Value(string key, JsonElement value, IReadOnlyDictionary<string, string> own)
     {
-        if (!Numbers.Contains(key) && !own.ContainsKey(key) && !Booleans.Contains(key) && key is not ("aircraft" or "engines" or "atcModel" or "atcType" or "atcId" or "atcAirline" or "atcFlightNumber"))
+        if (!Numbers.Contains(key) && !own.ContainsKey(key) && !Booleans.Contains(key) && key is not (SimTime or "aircraft" or "engines" or "atcModel" or "atcType" or "atcId" or "atcAirline" or "atcFlightNumber"))
             throw new FormatException($"unknown field '{key}'");
         if (value.ValueKind == JsonValueKind.Null) return null;
+        if (key == SimTime) return DateTimeOffset.Parse(value.GetString()!, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
         if (key is "aircraft" or "atcModel" or "atcType" or "atcId" or "atcAirline" or "atcFlightNumber") return value.GetString();
         if (Booleans.Contains(key)) return value.GetBoolean();
         if (key == "engines")
@@ -152,6 +156,9 @@ public sealed class FixtureFlight
         if (i + 1 >= list.Count || list[i + 1].Value is not double b) return a;
         return a + (b - a) * (t - list[i].T) / (list[i + 1].T - list[i].T);
     }
+
+    private DateTimeOffset? SimTimeAt(int t) =>
+        _fields.TryGetValue(SimTime, out var list) && list.LastOrDefault(k => k.T <= t) is (var from, DateTimeOffset at) ? at.AddSeconds(t - from) : null;
 
     private SimSample SampleAt(int t)
     {
@@ -179,6 +186,10 @@ public sealed class FixtureFlight
             TemperatureC = Interpolate("temperatureC", t),
             VisibilityM = Interpolate("visibilityM", t),
             SeaLevelPressureHpa = Interpolate("seaLevelPressureHpa", t),
+            // Stepped: a knob is turned, not moved between two values for minutes.
+            AltimeterHpa = Step("altimeterHpa", t) as double?,
+            PitchDeg = Interpolate("pitchDeg", t),
+            SimTimeUtc = SimTimeAt(t),
             OnGround = Step("onGround", t) as bool?,
             ParkingBrakeSet = Step("parkingBrake", t) is true ? true : null,
             Declared = _own.Select(o => (o.Value, Read: Step(o.Key, t) as double?)).Where(o => o.Read is not null).ToDictionary(o => o.Value, o => o.Read!.Value),

@@ -61,6 +61,7 @@ Wrong
 You're
 a
 about
+above
 absent
 ac
 accept
@@ -99,6 +100,7 @@ already
 also
 alt
 alternate
+altimeter
 altitude
 ambiguous
 an
@@ -882,6 +884,7 @@ screen
 script
 search
 second
+seconds
 secret
 sector
 sectors
@@ -952,6 +955,7 @@ stable
 stage
 stalled
 stand
+standard
 stands
 start
 started
@@ -1044,6 +1048,7 @@ track
 tracker
 tracking
 tracks
+transition
 transponder
 tray
 tried

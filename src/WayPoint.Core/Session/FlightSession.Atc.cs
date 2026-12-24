@@ -33,6 +33,7 @@ public sealed partial class FlightSession
     private void ForgetTold()
     {
         Alerts.Clear();
+        ForgetAltimeter();
         _messages.Clear();
         (_off, _offAlert, _lastOnline, _lastType) = (new(), null, null, null);
         (_atc, _atcWatch, _atcLookedAt) = (null, null, null);
