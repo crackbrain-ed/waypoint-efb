@@ -21,6 +21,22 @@ export interface ScorePartsProps {
   method: { text: string; press: string; onPress: () => void };
 }
 
+/** The parts with their points. `beside`: quiet names under a ScoreBar, and the reason of a part without points stands where its points would. */
+export function ScoreRows({ label, head, parts, beside }: { label: string; head: ScorePartsProps['head']; parts: readonly ScorePart[]; beside?: boolean }) {
+  return (
+    <div className={beside ? 'wl-score-parts wl-score-parts--beside' : 'wl-score-parts'} role="table" aria-label={label}>
+      <div className="wl-said" role="row">{head.map((text) => <span role="columnheader" key={text}>{text}</span>)}</div>
+      {parts.map((p) => (
+        <div className="wl-score-parts__part" role="row" key={p.id}>
+          <span className="wl-score-parts__name" role="rowheader">{p.name}</span>
+          {p.points !== null && <span role="cell" aria-colindex={2}><b>{p.points}</b> <span className="wl-score-parts__of">{p.of}</span></span>}
+          {p.why && <span className="wl-score-parts__why" role="cell" aria-colindex={3} data-alone={p.points === null || undefined}>{p.why}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** A score, its parts with their points, and how it is scored. */
 export function ScoreParts({ title, number, notes = [], head, parts, method }: ScorePartsProps) {
   return (
@@ -28,16 +44,7 @@ export function ScoreParts({ title, number, notes = [], head, parts, method }: S
       <h3 className="wl-score-parts__title">{title}</h3>
       {number && <p><b className="wl-score-parts__number">{number.figure}</b> <span className="wl-score-parts__of">{number.of}</span></p>}
       {notes.map((text) => <p className="wl-score-parts__of" key={text}>{text}</p>)}
-      <div className="wl-score-parts" role="table" aria-label={title}>
-        <div className="wl-said" role="row">{head.map((text) => <span role="columnheader" key={text}>{text}</span>)}</div>
-        {parts.map((p) => (
-          <div className="wl-score-parts__part" role="row" key={p.id}>
-            <span role="rowheader">{p.name}</span>
-            {p.points !== null && <span role="cell" aria-colindex={2}><b>{p.points}</b> <span className="wl-score-parts__of">{p.of}</span></span>}
-            {p.why && <span className="wl-score-parts__why" role="cell" aria-colindex={3}>{p.why}</span>}
-          </div>
-        ))}
-      </div>
+      <ScoreRows label={title} head={head} parts={parts} />
       <Button kind="link" press={method.press} onPress={method.onPress}>{method.text}</Button>
     </section>
   );
