@@ -224,6 +224,19 @@ test('lock now locks at once and a 409 no-pin unlocks it for good', async () => 
   assert.equal(r.session.getState().lock.pinSet, false);
 });
 
+test('the PC stays the PC when its PIN is removed, and when there was none to lock with', async () => {
+  const r = await begin(rig((url) => (url === '/api/lock/now' ? json({ error: { code: 'no-pin', message: 'No PIN is set.' } }, 409)
+    : json(url === '/api/lock' ? status({ pinSet: true, here: 'pc' }) : {}))));
+  await r.session.pin.remove(PIN);
+  assert.deepEqual([r.session.getState().lock.pinSet, r.session.getState().lock.here], [false, 'pc']);
+
+  const again = await begin(rig((url) => (url === '/api/lock/now' ? json({ error: { code: 'no-pin', message: 'No PIN is set.' } }, 409)
+    : json(status({ pinSet: true, here: 'pc' })))));
+  again.session.lockNow();
+  await again.settle();
+  assert.deepEqual([again.session.getState().lock.locked, again.session.getState().lock.here], [false, 'pc']);
+});
+
 test('a poll answer still on its way when the PIN is accepted does not cover the page again', async () => {
   let hold: ((r: Response) => void) | null = null;
   let polls = 0;
