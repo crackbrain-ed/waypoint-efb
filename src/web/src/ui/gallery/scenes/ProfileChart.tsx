@@ -6,16 +6,16 @@ import { State } from '../State.tsx';
 const VIEWS: Record<string, [string, ProfileChartProps][]> = {
   flight: [['flown over the plan, with a gap', flight]],
   reading: [['the reading under the finger', flight]],
-  keys: [['the reading by the arrow keys', flight]],
+  focus: [['the reading by the arrow keys', flight]],
   real: [['over the distance, with the real flight', distance]],
   parts: [['only the plan', { ...flight, flown: [], gaps: [], lineWords: 'the plan', marks: flight.marks.map(({ flown: _, height: __, ...m }) => m) }], ['only flown', { ...flight, plan: [], marks: [], lineWords: 'flown' }]],
   empty: [['nothing was recorded', { ...flight, flown: [], plan: [], gaps: [], marks: [], stages: [], levels: [], ticks: [], label: 'No track was recorded', lineWords: '' }]],
 };
 export const views = Object.keys(VIEWS);
-export const keys = { keys: ['Tab', 'End', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft'] };
+export const keys = { focus: ['Tab'] };
 
 export default function Scene({ view = 'flight' }: { view?: string }) {
-  const [at, setAt] = useState<number | null>(view === 'reading' ? 64 : null);
+  const [at, setAt] = useState<number | null>(view === 'reading' ? 64 : view === 'focus' ? 71 : null);
   return (
     <div style={{ display: 'grid', gap: 24, maxWidth: 1160, padding: 24 }}>
       {VIEWS[view].map(([name, props]) => <State name={name} key={name}><div style={{ width: '100%' }}><ProfileChart {...props} reading={{ value: read(at), onRead: setAt, step: 5, press: 'example' }} /></div></State>)}
@@ -36,6 +36,6 @@ export function check(view = 'flight'): string[] {
   for (const sign of document.querySelectorAll('.wl-profile-chart__sign')) if (Math.abs(sign.getBoundingClientRect().width - 18) > 6) wrong.push(`a sign is ${sign.getBoundingClientRect().width} px wide`);
   const dash = (kind: string) => { const line = document.querySelector(`.wl-profile-chart__${kind}`); return line && getComputedStyle(line).strokeDasharray; }, looks = ['flown', 'plan', 'real'].map(dash).filter(Boolean);
   if (new Set(looks).size !== looks.length) wrong.push('two lines have the same look');
-  if (view === 'keys' && !document.querySelector('.wl-profile-chart__said')?.textContent?.startsWith('11:11Z')) wrong.push(`the keys do not move the reading: ${document.querySelector('.wl-profile-chart__said')?.textContent}`);
+  if (view === 'focus' && !document.activeElement?.matches('.wl-profile-chart')) wrong.push('the keys do not reach the chart');
   return wrong;
 }

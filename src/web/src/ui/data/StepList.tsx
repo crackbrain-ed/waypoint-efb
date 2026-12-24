@@ -7,7 +7,7 @@ export interface ListedStep {
   id: string;
   icon: string;
   name: string;
-  /** Who does it: "wayPoint, in Example Planner", "you". */
+  /** Who does it: "wayPoint, on the planner's page", "you". */
   by: string;
   /** wayPoint does it: solid. Off: the pilot does, dotted. */
   on: boolean;

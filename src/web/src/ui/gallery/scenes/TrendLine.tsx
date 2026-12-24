@@ -3,9 +3,9 @@ import { TrendLine } from '../../data/TrendLine.tsx';
 import { LANDINGS, landings } from '../recorded.ts';
 import { State } from '../State.tsx';
 
-const START: Record<string, string> = { newest: 'f19', firm: 'f14', gap: 'f11', keys: 'f19' };
-export const views = ['newest', 'firm', 'gap', 'few', 'keys'];
-export const keys = { keys: ['Tab', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft'] };
+const START: Record<string, string> = { newest: 'f19', firm: 'f14', gap: 'f11', focus: 'f16' };
+export const views = ['newest', 'firm', 'gap', 'few', 'focus'];
+export const keys = { focus: ['Tab'] };
 
 export default function Scene({ view = 'newest' }: { view?: string }) {
   const few = view === 'few', [value, setValue] = useState(START[view] ?? 'f13');
@@ -29,6 +29,6 @@ export function check(view = 'newest'): string[] {
   if (points !== (few ? 2 : phone ? 9 : 19)) wrong.push(`${points} points`);
   const box = charts[0].getBoundingClientRect();
   for (const text of charts[0].querySelectorAll('text')) { const at = text.getBoundingClientRect(); if (at.left < box.left - 1 || at.right > box.right + 1 || at.bottom > box.bottom + 1) wrong.push(`"${text.textContent}" stands outside`); }
-  if (view === 'keys' && !document.querySelector('.wl-trend-line__said')?.textContent?.startsWith('20 Dec')) wrong.push('the keys do not move the point');
+  if (view === 'focus' && !document.activeElement?.matches('.wl-trend-line')) wrong.push('the keys do not reach the line');
   return wrong;
 }

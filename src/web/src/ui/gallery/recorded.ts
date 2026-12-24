@@ -3,6 +3,9 @@ import type { ApproachPoint, ApproachWords, FlownApproach } from '../lib/approac
 import type { HeightAt, ProfileChartProps } from '../data/ProfileChart.tsx';
 import type { TrendPoint } from '../data/TrendLine.tsx';
 
+/** 12,500: written out here, as the scenes have no page around them. */
+const grouped = (n: number) => `${n}`.replace(/\B(?=(\d{3})+$)/g, ',');
+
 // ---- The last landings
 
 const G: (number | null)[] = [1.28, 1.34, 1.22, 1.56, 1.21, 1.17, 1.38, 1.19, 1.27, 1.31, 1.3, null, 1.24, 1.33, 1.57, 1.23, 1.22, 1.42, 1.29, 1.24];
@@ -35,7 +38,7 @@ export const flight = {
   levels: [{ height: 10000, name: 'FL100' }, { height: 20000, name: 'FL200' }], ticks: [30, 60].map((at) => ({ at, text: clock(at) })),
   from: 'XEXA', to: 'XEXB', lineWords: 'flown, with the plan dotted', empty: 'No track was recorded',
 } satisfies ProfileChartProps;
-export const read = (at: number | null) => (at === null ? null : { at, height: flownAt(at), name: clock(Math.round(at)), text: flownAt(at) === null ? 'Not recorded' : `${flownAt(at)!.toLocaleString('en-US')} ft` });
+export const read = (at: number | null) => (at === null ? null : { at, height: flownAt(at), name: clock(Math.round(at)), text: flownAt(at) === null ? 'Not recorded' : `${grouped(flownAt(at)!)} ft` });
 /** Over the distance, in nautical miles, with the real flight. */
 export const distance = {
   label: 'Altitude over distance: your flight, the plan and the real flight', scale: { from: 0, to: 196 }, flown: way([0, 0], [40, 18000], [66, 25000], [128, 25000], [170, 7000], [194, 0]),
@@ -64,7 +67,7 @@ const REASONS: Record<string, string> = { never: "The value never changed all fl
 const why = (reason: string | null) => REASONS[reason ?? ''] ?? 'This flight has no reading of it.';
 export const APPROACH_WORDS: ApproachWords = {
   label: 'The approach from 10 nautical miles to the touchdown: path, speed, sink rate and configuration, with the gates.', lanes: { path: 'Path', speed: 'Speed', sink: 'Sink rate', configuration: 'Configuration' },
-  number: (n) => Math.abs(Math.round(n)).toLocaleString('en-US'), ft: (n) => `${n} ft`, kt: (n) => `${n} kt`, fpm: (n) => `${n} ft/min`, nm: (n) => `${n} nm`, touchdown: 'Touchdown', atTouchdown: 'at touchdown',
+  number: (n) => grouped(Math.abs(Math.round(n))), ft: (n) => `${n} ft`, kt: (n) => `${n} kt`, fpm: (n) => `${n} ft/min`, nm: (n) => `${n} nm`, touchdown: 'Touchdown', atTouchdown: 'at touchdown',
   flaps: (position) => `Flaps position ${position}`, trend: { steady: 'steady', notSteady: 'not steady', slowing: 'still slowing', speeding: 'speeding up' },
   path: (_, g) => (g.checks.find((c) => c.id === 'path')!.ok === null ? null : 'On the glide path'), noPath: (reason) => `Against the path: not judged. ${why(reason)}`,
   cantTell: (reason) => `Not drawn: ${why(reason)}`, cantTellOf: (what, reason) => `Not drawn, the ${what}: ${why(reason)}`,

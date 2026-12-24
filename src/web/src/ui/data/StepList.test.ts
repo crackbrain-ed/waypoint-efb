@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { click, createElement as h, draw, part } from '../../testing/ui.ts';
+
+const StepList = await part('data/StepList');
+const step = (id: string, on: boolean, more = {}) => ({ id, icon: 'file', name: id, by: 'you', on, open: false, children: h('p', null, `rows of ${id}`), ...more });
+const words = { press: { open: 'step.open', on: 'step.on' }, switchName: (name: string) => `Do it: ${name}`, onOpen: () => {}, onSwitch: () => {} };
+
+test('a step says whether wayPoint does it, opens its rows by its name, and is switched beside it', () => {
+  const told: unknown[] = [], at = (open: boolean) => h(StepList, { ...words, steps: [step('Plan', true, { open }), step('File', false)], onOpen: (...a: unknown[]) => told.push(['open', ...a]), onSwitch: (...a: unknown[]) => told.push(['switch', ...a]) });
+  const { place, find, again } = draw(at(false));
+  assert.deepEqual([...place.querySelectorAll('li')].map((s) => s.dataset.on), ['true', 'false']);
+  const name = find('[data-press="step.open"]');
+  assert.deepEqual([name.getAttribute('aria-expanded'), name.textContent, place.textContent!.includes('rows of')], ['false', 'Plan you', false]);
+  click(name);
+  click(place.querySelectorAll('[role="switch"]')[1]);
+  assert.deepEqual(told, [['open', 'Plan', true], ['switch', 'File', true]]);
+  again(at(true));
+  assert.equal(name.getAttribute('aria-expanded'), 'true');
+  assert.equal(place.ownerDocument.getElementById(name.getAttribute('aria-controls')!)!.textContent, 'rows of Plan');
+});
+
+test('a link stands in place of the switch, and a device has a word and no switch', () => {
+  let went = 0;
+  const { place, find, again } = draw(h(StepList, { ...words, steps: [step('Connect', false, { link: { text: 'Plugins', press: 'go', onPress: () => went++ } })] }));
+  click(find('[data-press="go"]'));
+  assert.deepEqual([went, place.querySelector('[role="switch"]')], [1, null]);
+  again(h(StepList, { ...words, readOnly: { on: 'On', off: 'Off' }, steps: [step('Plan', true), step('File', false)] }));
+  assert.equal(place.querySelector('[role="switch"]'), null);
+  assert.deepEqual([...place.querySelectorAll('li')].map((s) => s.lastElementChild!.textContent), ['On', 'Off']);
+});
