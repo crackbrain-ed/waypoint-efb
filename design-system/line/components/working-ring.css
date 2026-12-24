@@ -9,5 +9,7 @@
   .wl-working-ring__fill { stroke: var(--wl-color-accent); stroke-linecap: round; stroke-dasharray: 26 100; transition: stroke-dasharray var(--wl-motion-long) var(--wl-motion-ease); }
   .wl-working-ring[data-work="on"] .wl-working-ring__ring { animation: wl-working-ring var(--wl-motion-work) linear infinite; }
   [data-wl-motion="still"] .wl-working-ring .wl-working-ring__ring { animation: none; }
+  /* It can't turn, and a part of a ring would look like a share: the plain ring stands. */
+  [data-wl-motion="still"] .wl-working-ring[data-work="on"] .wl-working-ring__fill { stroke: none; }
   @keyframes wl-working-ring { to { transform: rotate(270deg); } }
 }
