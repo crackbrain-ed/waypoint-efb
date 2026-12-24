@@ -1,11 +1,14 @@
 /* PinField: A field for the PIN, shown as dots.
    Use it for the lock and to set the PIN. Not for any other secret; that is a TextField.
-   States: empty, typed, wrong, wait.
+   States: empty, typed, wrong, wait, with the tablet's own keys.
    Where: lock screen, Settings. */
 @layer wl-components {
   .wl-pin-field { display: grid; justify-items: center; gap: var(--wl-space-2); }
   .wl-pin-field__label { color: var(--wl-color-muted); }
-  .wl-pin-field__input { width: var(--wl-size-pin); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); font: var(--wl-type-title); text-align: center; letter-spacing: var(--wl-spacing-pin); }
+  .wl-pin-field__input { width: var(--wl-size-pin); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); background: var(--wl-color-panel); font: var(--wl-type-title); text-align: center; letter-spacing: var(--wl-spacing-pin); }
   .wl-pin-field__input:focus { border-color: var(--wl-color-accent); }
+  .wl-pin-field__help { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-pin-field__error { color: var(--wl-color-danger); }
+  /* The tablet has no keyboard. */
+  .wl-pin-field__keys { display: grid; grid-template-columns: repeat(3, minmax(var(--wl-size-rail), 1fr)); gap: var(--wl-space-2); }
 }

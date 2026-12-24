@@ -103,6 +103,7 @@
   "POST /api/setup/fr24-ceiling",
   "POST /api/setup/fr24/remove (this PC only)",
   "POST /api/setup/fr24/usage",
+  "POST /api/setup/name (this PC only)",
   "POST /api/setup/notifications",
   "POST /api/setup/pegasus",
   "POST /api/setup/pegasus/submit",

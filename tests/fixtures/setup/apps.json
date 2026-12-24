@@ -86,6 +86,7 @@
     "onTop": false,
     "keepAwake": true
   },
+  "callMe": null,
   "wallpaper": {
     "picture": null,
     "strength": 45,
