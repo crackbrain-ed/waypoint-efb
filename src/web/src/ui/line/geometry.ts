@@ -70,7 +70,7 @@ function soft(x: number): number {
   return x < r ? ((x * x) / (2 * r)) * k : x > 1 - r ? 1 - (((1 - x) * (1 - x)) / (2 * r)) * k : (x - r / 2) * k;
 }
 
-/** The height at each place: straight between the points, and each climb and descent as a whole with soft ends. */
+/** The height at each place: straight between the points, round where two slopes of one climb or descent meet, and each of them as a whole with soft ends. */
 export function heightOf(points: LinePicture['heights']): (at: number) => number {
   if (!points.length) return () => 0;
   const straight = (at: number) => {
@@ -80,6 +80,16 @@ export function heightOf(points: LinePicture['heights']): (at: number) => number
     const [x0, y0] = points[i - 1], [x1, y1] = points[i];
     return y0 + (y1 - y0) * share(x0, x1, at);
   };
+  /** So far to each side of a joint the two slopes go over into each other, as a share of the shorter one. */
+  const ROUND = 0.5;
+  const round = (at: number) => {
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x0, y0] = points[i - 1], [x, y] = points[i], [x1, y1] = points[i + 1];
+      const r = Math.min(x - x0, x1 - x) * ROUND, before = (y - y0) / (x - x0), after = (y1 - y) / (x1 - x);
+      if (r > 0 && before * after > 0 && Math.abs(at - x) < r) return y + before * (at - x) + ((after - before) * (at - x + r) ** 2) / (4 * r);
+    }
+    return straight(at);
+  };
   const slopes: { from: number; to: number; way: number }[] = [];
   for (let i = 1; i < points.length; i++) {
     const [x0, y0] = points[i - 1], [x1, y1] = points[i], way = Math.sign(y1 - y0), last = slopes[slopes.length - 1];
@@ -88,7 +98,7 @@ export function heightOf(points: LinePicture['heights']): (at: number) => number
   }
   return (at) => {
     const s = slopes.find(({ from, to }) => at > from && at < to);
-    return straight(s ? s.from + (s.to - s.from) * soft((at - s.from) / (s.to - s.from)) : at);
+    return round(s ? s.from + (s.to - s.from) * soft((at - s.from) / (s.to - s.from)) : at);
   };
 }
 
@@ -234,6 +244,9 @@ const boxOf = ({ x, y, text, anchor }: Words, more = 0): Box => {
 export const stretchWord = (s: LineStretch, { stretches }: LineWords) => s.label || (stretches as Partial<Record<StretchKind, string>>)[s.kind] || null;
 export const isWarning = (kind: StretchKind) => kind === 'turbulence' || kind === 'storms';
 
+/** A warning's word stands over its wave, as near as there is room, a little further each time. Under it only then: there the stop beside it has its name. */
+const NEAREST = [-18, -22, -26, -30, -34, -38, -42, -46, -50, 28, 32, 36, 40, 44, 48, -54, 52, -58, 56, -62, 60, 64];
+
 /** With this much room beside its stop a list stays there, and a long name is cut. */
 const ENOUGH = 260;
 /** Where the list of steps stands: under its stop, to the left of it near the right edge, and pushed in where neither side has room. */
@@ -298,7 +311,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const from = Math.max(v.inn, v.x(s.from)), to = Math.min(v.end, v.x(s.to));
     if (!text || to <= from) return;
     const k = wide(text) / 2, tries: Words[] = [];
-    for (const dy of isWarning(s.kind) ? [-18, 28, -44, 46, -62, 64] : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) {
+    for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) {
       const x = clamp(from + (to - from) * part, v.inn + k, Math.max(v.inn + k, v.end - k));
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }

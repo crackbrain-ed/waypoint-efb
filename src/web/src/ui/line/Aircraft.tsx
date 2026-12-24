@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { GENERAL, GENERAL_LENGTH, GENERAL_WHEELS, outlinesOf } from '../lib/plane.ts';
+import { GENERAL_LENGTH, GENERAL_WHEELS, LEVEL, outlinesOf } from '../lib/plane.ts';
 import { heldPitch } from './geometry.ts';
 
 export interface AircraftProps {
@@ -25,7 +25,7 @@ export function Aircraft({ drawing, length, x, y, pitch, gear, grounded = 0, dim
   const shape = useMemo(() => {
     const own = drawing === null ? null : { ...outlinesOf(drawing, gear), units: unitsOf(drawing), wheels: outlinesOf(drawing, true).lowest };
     // A file with nothing to draw in it is no drawing.
-    return own?.paths.length && own.units > 0 && Number.isFinite(own.wheels) ? own : { paths: (gear ? GENERAL : GENERAL.slice(0, -1)).map((d) => ({ d, opacity: undefined })), units: GENERAL_LENGTH, wheels: GENERAL_WHEELS };
+    return own?.paths.length && own.units > 0 && Number.isFinite(own.wheels) ? own : { paths: (gear ? LEVEL : LEVEL.slice(0, -1)).map((d) => ({ d, opacity: undefined })), units: GENERAL_LENGTH, wheels: GENERAL_WHEELS };
   }, [drawing, gear]);
   const scale = length / shape.units;
   return (

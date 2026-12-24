@@ -53,6 +53,13 @@ test('the heights are the plan\'s, with soft ends; without them the line is flat
   let last = 0;
   for (let at = 1; at <= 4.4; at += 0.05) { assert.ok(y(at) >= last - 1e-9); last = y(at); }
   assert.deepEqual([0, 3, 9].map(heightOf([])), [0, 0, 0]);
+  // A descent with a point on the way: no corner there, and it never climbs.
+  const down = heightOf([[4.4, 1], [8.2, 1], [10.1, 0.35], [11.5, 0]]), step = 0.005, bend: number[] = [];
+  for (let x = 8.2 + step; x < 11.5 - step; x += step) {
+    assert.ok(down(x + step) <= down(x));
+    bend.push(Math.abs(down(x + step) - 2 * down(x) + down(x - step)) / step);
+  }
+  assert.ok(Math.max(...bend) < 0.01, `a corner of ${Math.max(...bend)}`);
   const { v, all } = laid(STAGES.noplan.model, ROOMS[0]);
   assert.equal(v.y(1), v.y(6.2));
   assert.ok(all.stops.every(({ stop }) => stop.state === 'done'));
@@ -153,6 +160,13 @@ test('the words of a warning and of time offline stand; only over the steps on a
     for (const s of p.stretches) if ((s.kind === 'turbulence' || s.kind === 'storms') && !(size.width < 600 && STAGES[name].steps)) assert.ok(texts.includes(s.kind), `${name} at ${size.width}`);
     if (name === 'away') assert.ok(texts.includes('offline'));
   }
+});
+
+test('on a phone the word of a warning stands as near to its wave as the aircraft beside it lets it', () => {
+  const p = { ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at: 6.9 } }, now = drawnOf(p), v = viewOf(p, now, { width: 390, height: 424 });
+  const i = p.stretches.findIndex((s) => s.kind === 'turbulence'), word = layoutOf(p, now, v).stretches.get(i)!, wave = v.y((p.stretches[i].from + p.stretches[i].to) / 2);
+  assert.ok(Math.abs(word.y - wave) <= 40, `${word.y - wave} px`);
+  assert.deepEqual(layoutOf(p, now, v).stops.filter((s) => s.look !== 'dot').map((s) => s.stop.id), ['toc', 'tod', 'ld'], 'and takes no stop its name');
 });
 
 test('a warning is a wave that begins and ends on the line; the line itself is not', () => {
