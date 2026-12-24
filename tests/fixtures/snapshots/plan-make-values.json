@@ -231,7 +231,8 @@
         },
         "text": null,
         "why": null,
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",

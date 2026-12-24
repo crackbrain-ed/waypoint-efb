@@ -43,6 +43,14 @@ public sealed class PluginPlansTests
     private static Gives Says(SourcePlan? plan) => new(_ => Task.FromResult(Answer.Of(new PlanFound(plan))));
     private static async Task<PlanSummary?> Held(SourcePlan? plan) => (await Over(Says(plan)).Plans.ReadLatestAsync(Id, default) as PlanAnswer.Got)?.Plan;
 
+    /// <summary>What the core keeps of a zone that a planner's plugin tells, at both ends.</summary>
+    internal static int? HeldZone(int? told)
+    {
+        var held = Held(Plan with { FromZone = told, ToZone = told }).GetAwaiter().GetResult()!;
+        Assert.Equal(held.OriginZone, held.DestinationZone);
+        return held.OriginZone;
+    }
+
     public static TheoryData<string> Bad => ["id", "long id", "time", "from", "code", "document", "long document", "fixes", "no fixes", "no times"];
 
     [Theory]

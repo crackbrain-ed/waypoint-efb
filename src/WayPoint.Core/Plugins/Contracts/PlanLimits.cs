@@ -14,6 +14,8 @@ public static class PlanLimits
 
     // Outside these a figure is not a figure: it would later break a date, a distance or the JSON.
     public const double MostSeconds = 172_800, MostMass = 5_000_000, LeastAltitude = -2_000, MostAltitude = 100_000, MostWind = 500;
+    /// <summary>Of a local time against UTC, in minutes: 12 hours behind to 14 ahead.</summary>
+    public const int LeastZone = -720, MostZone = 840;
     /// <summary>Less than this many.</summary>
     public const int Passengers = 10_000;
     private const long LastUnixSecond = 32_503_680_000;
