@@ -26,8 +26,8 @@ interface Data {
   head: readonly [string, string];
 }
 export interface TrendLineProps extends Data {
-  /** The chart in one sentence. */
-  label: string;
+  /** The chart in one sentence, for as many landings as are shown: a phone has the last ten. */
+  label: (shown: number) => string;
   press: string;
   onPick: (id: string) => void;
   /** Enter on the chosen point. */
@@ -61,5 +61,5 @@ function draw({ points, band, scale, value }: Data, box: Box) {
 /** One measure over many flights as one line, with its band. A finger, the mouse or the arrow keys choose a point. Fewer than two points are no line. */
 export function TrendLine({ label, press, onPick, onOpen, points, band, scale, value, head }: TrendLineProps) {
   if (recorded(points) < 2) return null;
-  return <Chart label={label} data={{ points, band, scale, value, head }} draw={draw} table={table} short={lately} edges={edges} pick={{ of: pointsOf, value, press, onPick, onOpen }} />;
+  return <Chart label={(shown) => label(shown.points.length)} data={{ points, band, scale, value, head }} draw={draw} table={table} short={lately} edges={edges} pick={{ of: pointsOf, value, press, onPick, onOpen }} />;
 }

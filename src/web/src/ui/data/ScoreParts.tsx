@@ -21,7 +21,9 @@ export interface ScorePartsProps {
   method: { text: string; press: string; onPress: () => void };
 }
 
-/** The parts with their points. `beside`: quiet names under a ScoreBar, and the reason of a part without points stands where its points would. */
+/** As many letters stand beside the longest name on a phone. */
+const SHORT = 24;
+/** The parts with their points. `beside`: quiet names under a ScoreBar, and a short reason of a part without points stands where its points would; a longer one goes under the name. */
 export function ScoreRows({ label, head, parts, beside }: { label: string; head: ScorePartsProps['head']; parts: readonly ScorePart[]; beside?: boolean }) {
   return (
     <div className={beside ? 'wl-score-parts wl-score-parts--beside' : 'wl-score-parts'} role="table" aria-label={label}>
@@ -30,7 +32,7 @@ export function ScoreRows({ label, head, parts, beside }: { label: string; head:
         <div className="wl-score-parts__part" role="row" key={p.id}>
           <span className="wl-score-parts__name" role="rowheader">{p.name}</span>
           {p.points !== null && <span role="cell" aria-colindex={2}><b>{p.points}</b> <span className="wl-score-parts__of">{p.of}</span></span>}
-          {p.why && <span className="wl-score-parts__why" role="cell" aria-colindex={3} data-alone={p.points === null || undefined}>{p.why}</span>}
+          {p.why && <span className="wl-score-parts__why" role="cell" aria-colindex={3} data-alone={(p.points === null && p.why.length <= SHORT) || undefined}>{p.why}</span>}
         </div>
       ))}
     </div>

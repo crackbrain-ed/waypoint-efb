@@ -115,3 +115,43 @@ test('a line draws itself once: after it has entered, a new drawing does not sta
   again(at({ days: DATA.days.slice(1) }));
   assert.ok(!find('svg.wl-chart').hasAttribute('data-enter'));
 });
+
+test('with less movement a line stands there at once, and does not draw itself when movement comes back', () => {
+  const root = window.document.documentElement;
+  root.setAttribute('data-wl-motion', 'still');
+  try {
+    const { find, again } = draw(h(Chart, frame()));
+    assert.ok(!find('svg.wl-chart').hasAttribute('data-enter'));
+    root.removeAttribute('data-wl-motion');
+    again(h(Chart, frame({ label: 'Another name' })));
+    assert.ok(!find('svg.wl-chart').hasAttribute('data-enter'));
+  } finally { root.removeAttribute('data-wl-motion'); }
+});
+
+test('without an observer the width is read again with every drawing of the page', async () => {
+  await wide(0, (set) => {
+    const { rooms, draw: drawing } = counted(), at = (hidden: boolean) => h('div', { hidden }, h(Chart, frame({ draw: drawing }))), { again } = draw(at(true));
+    set(900);
+    again(at(false));
+    assert.equal(rooms.at(-1)!.width, 900);
+    // Its column has become narrower: no window has changed.
+    set(420);
+    again(at(false));
+    assert.equal(rooms.at(-1)!.width, 420);
+    const many = rooms.length;
+    again(at(false));
+    assert.equal(rooms.length, many);
+  });
+});
+
+test('a width that is another one after each drawing makes no loop', () => {
+  const before = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!, { rooms, draw: drawing } = counted(), at = () => h(Chart, frame({ draw: drawing }));
+  const { again } = draw(at());
+  // As with a scroll bar that comes and goes with the drawing.
+  Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => (rooms.length % 2 ? 640 : 655) });
+  try {
+    const many = rooms.length;
+    again(at());
+    assert.ok(rooms.length - many <= 1, `${rooms.length - many} drawings`);
+  } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
+});

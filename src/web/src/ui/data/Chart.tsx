@@ -2,6 +2,7 @@ import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import { curve, freeRoom, linePath, NARROW, runs, slotAt, wordWidth, yAt, type Box, type Point, type Scale } from '../lib/chart.ts';
 import { alongAt, wayOf } from '../lib/pick.ts';
 import { useWidth } from '../lib/width.ts';
+import { isStill } from '../line/lineClock.ts';
 
 /** What a point says: in the band, not in it, not recorded, or where it stood before. */
 export type PointSign = 'in' | 'out' | 'none' | 'before';
@@ -20,8 +21,8 @@ export interface Picking<D> {
   onOpen?: (id: string) => void;
 }
 export interface ChartProps<D> {
-  /** The chart in one sentence. */
-  label: string;
+  /** The chart in one sentence. One that counts is made from the data that is shown. */
+  label: string | ((shown: D) => string);
   /** Plain data, no functions: a snapshot that brings the same values again draws nothing. */
   data: D;
   /** The drawing: a function of its data and its room alone, written outside of the component. */
@@ -50,8 +51,8 @@ function useSame<D>(data: D): D {
 }
 
 /** The frame of every chart: it measures, draws once for each change of its data or its width, and gives the drawing its name, its table, its key and its keys. */
-export function Chart<D>({ label, data: given, draw, table, short, edges, height: high = usual, empty, signs = [], pick }: ChartProps<D>) {
-  const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(false), all = useSame(given);
+export function Chart<D>({ label: named, data: given, draw, table, short, edges, height: high = usual, empty, signs = [], pick }: ChartProps<D>) {
+  const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(isStill), all = useSame(given);
   const width = measured || USUAL, height = high(width), narrow = width < NARROW, known = measured !== null;
   const data = useMemo(() => (short && narrow ? short(all) : all), [all, short, narrow]);
   const box = useMemo((): Box => {
@@ -62,6 +63,7 @@ export function Chart<D>({ label, data: given, draw, table, short, edges, height
   const words = useMemo(() => table(data), [table, data]);
   if (empty !== undefined) return <p className="wl-chart__empty">{empty}</p>;
 
+  const label = typeof named === 'string' ? named : named(data);
   const points = pick?.of(data) ?? [], n = points.length, at = points.findIndex((p) => p.id === pick?.value), point = points[at];
   const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); };
   const under = (along: number | null) => { if (along !== null) go(slotAt((along / 100) * width, n, box)); };

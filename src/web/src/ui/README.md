@@ -27,6 +27,7 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 
 | It gives | What it is |
 |---|---|
+| `label` | One sentence. One with a count in it is a function of the data that is shown, so a phone's ten are not called twenty |
 | `data` | Plain data with its words, no functions. The same values in a new snapshot draw nothing |
 | `draw(data, box)` | The shapes, in pixels. `box` holds the width, the height and the edges of the plot |
 | `table(data)` | The same data in words. Not recorded says so there |
@@ -36,11 +37,11 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 - Where something stands comes from `lib/chart.ts`: `xAt` for a flight, `yAt` for a value, `shareOf` on a tape or a bar, `freeRoom` for words that must not touch.
 - What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `straight` for many points) and `Dot`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
 - Only the chart colours. In the band a point is filled, not in it hollow in the same colour, not recorded small and muted, the newest one white. Never amber or red.
-- A line draws itself once when its chart enters. That is in the style; nothing else moves.
+- A line draws itself once when its chart enters. That is in the style; nothing else moves. Less movement, by Windows or by the setting, stands on the root as `data-wl-motion="still"`, as for every part.
 - A word from a flight is a text of React, in the SVG and in the table.
 - In the scene, `check()` starts with `apart()` of `gallery/apart.ts`: no word outside, no two on each other.
 
-`ProfileChart` and `ApproachChart` came before this. They share the measuring and the room for words, and draw in percent. No new chart does.
+`ProfileChart` and `ApproachChart` came before this. They share the measuring and the room for words, and draw in percent until their own turn. No new chart does.
 
 ## Scenes
 

@@ -19,6 +19,11 @@ test('risks 1 and 3: the list has every part with its points, and one that was n
   assert.deepEqual([...place.querySelectorAll('.wl-score-parts__part')].map((r) => r.textContent), ['Touchdown38 of 40', 'Bank0 of 15', 'Centrelineno runway data']);
 });
 
+test('a long reason stands under its part, a short one where the points would be', () => {
+  const long = [{ ...parts[2], id: 'd', why: 'The wind of the airport was not known at the landing.' }], { place } = draw(h(ScoreBar, { ...frame, parts: [parts[2], ...long] }));
+  assert.deepEqual([...place.querySelectorAll('.wl-score-parts__why')].map((w) => w.hasAttribute('data-alone')), [true, false]);
+});
+
 test('no score: its words, no bar, and the parts stay', () => {
   const { place, find } = draw(h(ScoreBar, frame));
   assert.deepEqual([find('.wl-score-bar__none').textContent, place.querySelector('.wl-score-bar__bar'), place.querySelectorAll('.wl-score-parts__part').length], ['No score yet', null, 3]);
