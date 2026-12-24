@@ -245,7 +245,7 @@ public sealed class TouchdownTests : IDisposable
     [InlineData(Reasons.Slew, 2560, 2580)]
     [InlineData(Reasons.Gap, 2570, 2585)]
     // Only after the contact, inside its 2 s.
-    [InlineData(Reasons.Slew, 2601, 2601)]
+    [InlineData(Reasons.Slew, 2661, 2661)]
     public void A_landing_that_cant_be_judged_has_no_word_live_either_and_none_in_the_debrief_and_the_logbook(string reason, int from, int to)
     {
         using var rig = new Rig(_folder, quick: true);
