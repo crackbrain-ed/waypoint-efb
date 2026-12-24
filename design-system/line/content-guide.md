@@ -16,7 +16,7 @@ Short, plain, second person. These are the rules for every sentence of the new p
 
 ## How it is written
 
-1. Sentence case, for titles, buttons and labels too. A word is not set in capitals to make it louder. Short forms of flying stay as they are: STD, QNH, QFE, IAS, ATC, FL250. So do wayPoint's own places, "in Settings", and a button of another's page as it is written there, "File Plan".
+1. Sentence case, for titles, buttons and labels too. A word is not set in capitals to make it louder. Short forms of flying stay as they are: STD, QNH, QFE, IAS, ATC, FL250. So do days and months, wayPoint's own places, "in Settings", and the name of a button a sentence speaks of, "Press Dispatch"; one of another's page as it is written there, "File Plan".
 2. One typeface for everything, B612, for codes and figures as well. Weight and size make the difference.
 3. No exclamation marks, no emoji, no long dashes.
 4. Units stand after the figure, with a space: 104 nm, 5,900 kg, 420 kt. A frequency has no unit: 126.700. A flight level has no space: FL250. The level says STD, QNH or QFE.
@@ -74,7 +74,8 @@ An entry with more to say is an object:
 |---|---|
 | `says` | The sentence |
 | `reads` | How it reads with the plugins that ship with wayPoint. Needed when a job stands in it. |
-| `from` | The file under `src/web/src` that makes it, when that is one from outside the new folders |
+| `from` | The file under `src/web/src` that says it, when that is one of the maps (`wire/activities.ts` for the name of a step, `wire/values/` for a short sign) or a file of the page before |
+| `names` | A list of what this one sentence writes in capitals as a name or a short form the test doesn't know: `["World Map"]` |
 | `why` | Why it reads otherwise than on the page before, when it was changed on purpose |
 
 The test fails on a sentence that is not in the inventory, and on an entry nobody says any more.

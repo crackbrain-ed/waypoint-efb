@@ -13,36 +13,57 @@ export const banned = new RegExp([
 // The words of the new pages (design-system/line/content-guide.md). A text comes as a source has it, "{}" where something is filled in.
 
 /** Short forms of flying and of the PC that are written in capitals. Everything else in capitals is only loud. */
-const SHORT = new Set(['STD', 'QNH', 'QFE', 'IAS', 'ATC', 'FL', 'UTC', 'METAR', 'ATIS', 'PC', 'PIN', 'ID', 'QR', 'VFR', 'IFR', 'ILS', 'RNAV', 'VOR', 'ICAO', 'IATA']);
-/** The invented codes an example may have. */
-const INVENTED = /^(XAMPLE|X\p{Lu}{3})$/u;
-/** Names that keep their capital inside a sentence: wayPoint's own places among them, and buttons of another's page as they are written there. */
-const NAMED = /\b(Mach|Zulu|Windows|Fly|Flows|Logbook|Insights|Events|Settings|File Plan|press Generate)\b/g;
-/** What greets, praises, begs or fills. None of it is a fact, an ask or a state. */
-const FILLER = new RegExp(String.raw`\b(${[
-  'welcome', 'hello', 'greetings', 'hey', 'hi', 'awesome', 'amazing', 'great', 'wonderful', 'fantastic', 'excellent', 'perfect(ly)?', 'beautiful(ly)?', 'brilliant',
+const SHORT = new Set(('STD QNH QFE IAS TAS ATC FL TL TA UTC METAR TAF ATIS SIGMET AIRMET NOTAM CAVOK RVR UNICOM CTAF SELCAL CPDLC ACARS VFR IFR ILS LOC RNAV RNP VOR NDB DME NAV GPS SID STAR '
+  + 'TOC TOD ETA ETD ETE CTOT EOBT AGL MSL CG ZFW TOW MTOW MLW APU GPU TCAS LNAV VNAV OFP ICAO IATA DEL GND TWR APP DEP CTR FSS OBS MSFS EFB PC PIN ID QR OK MB GB JPG PNG PDF CSV MIT CC BY SA').split(' '));
+/** The invented codes and names an example may have: XEXA, XAAAC, XX-AAA, XA101, Example Air. */
+const INVENTED = /\b(XAMPLE\d*|XA\d+|X\p{Lu}{3,4}|XX-?\p{Lu}{3})\b|\b(Example|Sample)( \p{Lu}\p{Ll}+)+/gu;
+/**
+ * Names that keep their capital inside a sentence: days and months, wayPoint's own places, the buttons and fields that a sentence speaks of,
+ * and those of another's page as they are written there. One that a single sentence needs goes into its entry of the inventory (names).
+ */
+const NAMED = new RegExp(String.raw`\b(${[
+  '(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
+  'Jan', 'Feb', 'Mar', 'Apr', 'Jun', 'Jul', 'Aug', 'Sept?', 'Oct', 'Nov', 'Dec',
+  'Mach', 'Zulu', 'Captain', 'Windows( Firewall)?', 'Microsoft', 'GitHub', 'OpenStreetMap', 'OurAirports', 'Wi-Fi', 'WebP', 'World Map', 'Community',
+  'Fly', 'Flows', 'Logbook', 'Flights', 'Insights', 'Events', 'Settings', 'Plugins', 'Accounts', 'Look', 'Window', 'Notifications', 'Phone and tablet', 'About', 'Recent flights', 'Prepare',
+  'Show tips', 'Dark', 'Light', 'As Windows', 'Full', 'Less', 'Charts', 'Radar', 'Online', 'Offline', 'From', 'To', 'Details', 'Finish setup', 'Add an app', 'Installed', 'Running now', 'Browse',
+  'Dispatch', 'Start', 'Done', 'Change', 'Skip', 'Submit', 'Sign in', 'Sign out', 'Step away', 'File Plan', 'Create Booking', 'Send to',
+].join('|')})\b`, 'g');
+/** What is pressed or chosen is a control by its name: "Press Start, Complete and Submit yourself". */
+const PRESSED = /\b([Pp]ress(es|ed|ing)?|[Cc]hoose) \p{Lu}\p{Ll}+((, | and | or )\p{Lu}\p{Ll}+)*/gu;
+/** A station by its place: "XEXA Tower". */
+const STATION = /(?<=\bX\p{Lu}{3} )(Delivery|Ground|Tower|Departure|Approach|Radar|Control|Cent(er|re)|Information)\b/gu;
+/** A picture among the letters. The signs of copyright and trade marks are none. */
+export const EMOJI = /(?![©®™])[\p{Extended_Pictographic}\p{Regional_Indicator}\u2600-\u27bf]/u;
+/** What greets, praises, begs or fills. None of it is a fact, an ask or a state. A great circle is a line on the globe. */
+export const FILLER = new RegExp(String.raw`\b(${[
+  'welcome', 'greetings', 'hey', 'hi', 'awesome', 'amazing', 'great(?! circle)', 'wonderful', 'fantastic', 'excellent', 'perfect(ly)?', 'beautiful(ly)?', 'brilliant',
   'stunning', 'superb', 'nice(ly)?', 'lovely', 'powerful', 'seamless(ly)?', 'effortless(ly)?', 'smart(er)?', 'elegant', 'delightful', 'magic(al)?', 'stellar', 'eas(y|ily)',
   'simply', 'successful(ly)?', 'congrat(s|ulations)', 'well done', 'good job', 'please', 'sorry', 'oops', 'whoops', 'enjoy', 'discover', 'elevate', 'supercharge',
   'your journey', 'all set', 'get started', "let['’]s", 'we', "we['’](re|ll|ve)", 'our', 'us',
 ].join('|')})\b`, 'i');
 /** Openers and whole texts that say nothing of what happens, or to what. */
-const EMPTY = /^(processing|working on it|something went wrong|an error occurred|get ready|ready to|sit back|here['’]s|(loading|error|success|failed|unknown error)[.…]*$)/i;
+const EMPTY = /^(hello|processing|working on it|something went wrong|an error occurred|get ready|ready to (go|fly|explore|roll)\b|sit back|here['’]s|(loading|error|success|unknown error)[.…]*$)/i;
 /** The only greeting there is, with a name and without. */
-const GREETING = /^Hi( \{\w*\})?, where do you want to go today\?$/;
+const GREETING = /^Hi( ?\{\w*\})?, where do you want to go today\?$/;
 
-/** What is wrong with a text by its words alone. */
-export function wordFaults(text: string): string[] {
-  const words = text.replace(/\{\w*\}/g, '0'), out: string[] = [];
+/** What is wrong with a text by its words alone. `names`: what this one sentence may write in capitals. */
+export function wordFaults(text: string, names: readonly string[] = []): string[] {
+  // What is filled in may be a sentence of its own, so what follows it may begin with a capital.
+  const words = text.replace(/\{\w*\}/g, '…'), out: string[] = [];
   const check = (wrong: unknown, fault: string) => { if (wrong) out.push(fault); };
+  const own = names.reduce((all, name) => all.replaceAll(name, 'x'), words);
+  const plain = own.replace(STATION, 'x').replace(INVENTED, 'x').replace(PRESSED, 'x').replace(NAMED, 'x');
   check(banned.test(words), "the drawing's example data");
-  check((words.match(/\p{Lu}{2,}/gu) ?? []).some((w) => !SHORT.has(w) && !INVENTED.test(w)), 'capitals as style');
+  check((own.replace(INVENTED, 'x').match(/\p{Lu}{2,}/gu) ?? []).some((w) => !SHORT.has(w)), 'capitals as style');
   // The first word of a sentence, and of what follows a colon, may have one.
-  check(/(?<=[^\s.?!:…·][,;)"”]*\s+["“(]*)\p{Lu}\p{Ll}/u.test(words.replace(NAMED, 'x')), 'a capital inside a sentence');
-  check(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u2600-\u27bf]/u.test(words), 'an emoji');
+  check(/(?<=[^\s.?!:…·][,;)"”]*\s+["“(]*)\p{Lu}\p{Ll}/u.test(plain), 'a capital inside a sentence');
+  check(EMOJI.test(words), 'an emoji');
   check(/!/.test(words), 'an exclamation mark');
   check(/[\u2012-\u2015\u2212]/.test(words), 'a long dash');
   check(/&#?\w+;/.test(words), 'a sign written as code');
   check(!GREETING.test(text) && (FILLER.test(words) || EMPTY.test(words)), 'filler');
-  check(/\b(can['’]?t|can ?not) (tell|be told)[.…]?$/i.test(words.trim()), "a bare can't tell");
+  // Alone or after a colon: neither what nor why is said.
+  check(/(^|:)\s*(can['’]?t|can ?not) (tell|be told)[.…]?$/i.test(words.trim()), "a bare can't tell");
   return out;
 }

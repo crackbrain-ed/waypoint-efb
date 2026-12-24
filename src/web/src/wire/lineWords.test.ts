@@ -198,14 +198,19 @@ const listing = (path: string, ...list: unknown[]) => copyFrom(path, JSON.string
 
 test('risk 2: the words that fail, and those that pass', () => {
   const fails: [fault: string, ...texts: string[]][] = [
-    ['capitals as style', 'YOUR TURN', 'Fuel LOW', 'STD NOW'], ['a capital inside a sentence', 'Step Away', 'Open The Plan', 'Top of Climb', 'File the Plan'],
+    ['capitals as style', 'YOUR TURN', 'Fuel LOW', 'STD NOW'], ['a capital inside a sentence', 'Step Away', 'Open The Plan', 'Press the Big Button', 'Press Step Away', 'Top of Climb', 'File the Plan'],
     ['an emoji', 'Landed 🛬', 'First score of 90 ★', 'Ready ✨', 'Saved ✓'], ['an exclamation mark', 'Landed!'], ['a long dash', 'Fuel – plan', 'Fuel — plan', 'QNH −3'],
-    ['filler', 'Welcome to wayPoint', 'Hello Captain', 'Hi Captain, ready?', 'Enjoy the flight.', 'A great landing.', 'Please wait.', 'Processing', 'Processing your request', 'Something went wrong.',
+    ['filler', 'Welcome to wayPoint', 'Hello Captain', 'Hi Captain, ready?', 'Ready to fly?', 'A great circle and a great day.', 'Enjoy the flight.', 'A great landing.', 'Please wait.', 'Processing', 'Processing your request', 'Something went wrong.',
       'Loading…', 'Error', 'Successfully booked.', "Let's go", 'We make the plan.', "Here's the flight.", 'Easily book a flight.'],
-    ["a bare can't tell", "Can't tell", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell'], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
+    ["a bare can't tell", "Can't tell", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell', "Fuel: can't be told."], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
   ];
   for (const [fault, ...texts] of fails) for (const text of texts) assert.ok(wordFaults(text).includes(fault), `${fault}: ${text}`);
   const pass = ["wayPoint isn't answering.", 'Sim not connected.', "Can't see ATC", 'QNH {}', 'plan {} here', 'M .74', 'Level FL250', 'Went well.', 'To try.', 'Soft', 'Good', 'Hi {name}, where do you want to go today?',
+    // Names and short forms that the page of today and the drawing have.
+    'Add it in Settings, Plugins.', 'Change it in Accounts.', 'Behind the page, in Look', 'Turn on Show tips.', 'Dark or Light', 'Back to Sign in', 'After Step away', 'Swap From and To', 'Most weeks two flights, mostly on Fridays.',
+    'Flown in November', '10 Jan', 'Late flaps, until 1 Feb', 'From Dispatch to pushback', 'You press Start, Complete and Submit yourself.', 'Choose Retry.', 'XEXA Tower', '{} Ground', '{} Nothing is kept until you bring it in.',
+    'Example Air has a notice.', 'Any phone on your Wi-Fi', 'Open on GitHub', 'UNICOM 122.800', 'TAF and SIGMET', 'ETA 10:39', 'OK', 'SID and STAR', 'XX-AAA', 'XXAAA', 'Turbulence near XAAAC', 'XA101', 'MSFS 2024 closed.', 'A SELCAL from {}',
+    '© OpenStreetMap', 'Great circle 104 nm', 'Ready to push back.', "The top of climb can't be told.",
     'Hi, where do you want to go today?', 'No ATC seen online', 'Landing in {} min. Your turn: Tick the box.', 'Squawk: ask ATC', 'XEXA to XEXB', 'Discuss the status', 'Radar · Charts', "Can't tell if the app runs", 'Loading fuel', 'Turn it on in Settings.', 'File Plan pressed', 'Greater than plan'];
   for (const text of pass) assert.deepEqual(wordFaults(text), [], text);
 });
@@ -218,7 +223,8 @@ test('risk 2: a text is found wherever it is written', () => {
     ['export const A = () => <p>Your turn</p>;', 'Your turn'], ['export const A = () => <p>now</p>;', 'now'], ["export const A = ({ n }: P) => <p className=\"wl-a wl-b\">Landing in {n} min<b>about</b></p>;", 'Landing in {} min', 'about'],
     ["export const A = () => <button aria-label=\"close\" title={'open'}>{'Step away'}</button>;", 'close', 'open', 'Step away'], ["export const A = ({ on }: P) => <p>{on ? 'on' : 'off'}</p>;", 'on', 'off'],
     ['export const A = () => <p>\n  Tick the box\n  on the page.\n</p>;', 'Tick the box on the page.'], ["export const a = b('Open the plan');", 'Open the plan'], ["export const a = 'Fuel' as const;", 'Fuel'], ["export const a = { x: 'Fuel' } satisfies T;", 'Fuel'],
-    ["export const a = (x = 'Not known') => x;", 'Not known'], ["export default 'Not known';", 'Not known'], ["export const a = { sign: b ?? 'no reading' };", 'no reading'],
+    ["export const a = '🛬';", '🛬'], ["export const A = () => <Row status=\"great\" />;", 'great'], ["export const a = () => { return 'great'; };", 'great'], ["export enum A { x = 'Not known', y = 'great' }", 'Not known', 'great'],
+    ["export const a = { name: 'Open the form' };", 'Open the form'], ["export const a = (x = 'Not known') => x;", 'Not known'], ["export default 'Not known';", 'Not known'], ["export const a = { sign: b ?? 'no reading' };", 'no reading'],
   ];
   for (const [source, ...said] of cases) assert.deepEqual(found(source).sort(), said.sort(), source);
   assert.deepEqual(found('{ "a": ["Not known"], "b": "id-of-it" }', 'pages/planted.json'), ['Not known']);
@@ -261,7 +267,19 @@ test('risk 2: a sentence outside the inventory fails, and so does an entry nobod
   const old = (path: string) => { assert.equal(path, 'brief.ts'); return "// ahead\nexport const a = 'Storms near';"; };
   assert.deepEqual(one('stage/cruise.ts', '', [listing('stage/cruise.json', { says: 'Storms near {place}.', from: 'brief.ts' })], old), []);
   assert.equal(one('stage/cruise.ts', '', [listing('stage/cruise.json', { says: 'Storms ahead.', from: 'brief.ts' })], old).length, 1);
-  assert.equal(one('stage/cruise.ts', '', [listing('stage/cruise.json', { says: 'Step away', from: 'stage/buttons.ts' })], old).length, 1);
+  for (const from of ['stage/buttons.ts', 'pages/Flows.tsx', 'ui/Button.tsx']) assert.equal(one('stage/cruise.ts', '', [listing('stage/cruise.json', { says: 'Step away', from })], old).length, 1, from);
+
+  // A sentence of the maps, whole: the real name of a step and a real short sign.
+  const maps = (says: string, from: string) => one('stage/cruise.ts', '', [listing('stage/cruise.json', { says, from })]);
+  assert.deepEqual([...maps('Read the plan', 'wire/activities.ts'), ...maps("Can't see ATC", 'wire/values/atc.ts'), ...maps('not read', 'wire/values/flying.ts')], []);
+  assert.deepEqual(maps('Read a plan', 'wire/activities.ts'), ['copy/stage/cruise.json: wire/activities.ts doesn\'t say it any more: "Read a plan"']);
+
+  // A name one sentence needs is told beside it, in its own file, and counts for that one alone.
+  const named = "export const a = 'Look at the Big Map';", other = "export const b = 'Close the Big Map';";
+  assert.equal(one('pages/Flows.tsx', named, [listing('pages/flows.json', 'Look at the Big Map')]).length, 2);
+  assert.deepEqual(one('pages/Flows.tsx', named, [listing('pages/flows.json', { says: 'Look at the Big Map', names: ['Big Map'] })]), []);
+  assert.equal(one('pages/Flows.tsx', named + other, [listing('pages/flows.json', { says: 'Look at the Big Map', names: ['Big Map'] }, 'Close the Big Map')]).length, 2);
+  for (const name of ['the', 'Small Map', 'Look at the Big Map']) assert.ok(one('pages/Flows.tsx', named, [listing('pages/flows.json', { says: 'Look at the Big Map', names: ['Big Map', name] })]).some((w) => w.includes('is no name')), name);
 });
 
 test('risk 2: a fault in a source, a style or the inventory is found with its place', () => {

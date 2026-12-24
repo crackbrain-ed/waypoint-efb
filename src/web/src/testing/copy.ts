@@ -2,7 +2,7 @@
 // (design-system/line/copy) and what is wrong between the two. The rules are those of design-system/line/content-guide.md.
 import { parseSync } from 'vite';
 import { plain } from '../wire/names.ts';
-import { wordFaults } from './banned.ts';
+import { EMOJI, FILLER, wordFaults } from './banned.ts';
 import { file, pageFiles, under, unionOf, withoutComments } from './wire.ts';
 
 export type Files = [path: string, text: string][];
@@ -14,13 +14,15 @@ const isNode = (x: unknown): x is Node => !!x && typeof (x as Node).type === 'st
 
 /** What stands under these names is read, however short it is: "kt", "passed". */
 const READ = /^(label|text|second|sign|note|unit|tag|title|help|line|says|under|words|question|placeholder|alt|aria-(label|description|valuetext|placeholder|roledescription))$/;
-/** Never read: how a thing looks, where it leads, what it is for the browser. */
-const TECHNICAL = /^(class(Name)?|id|key|d|points|viewBox|transform|style|href|src|rel|target|type|role|name|htmlFor|wire|press|icon|kind|aria-(labelledby|describedby|controls|owns|activedescendant))$/;
+/** Never read, as a key or an attribute: how a thing looks. */
+const LOOKS = /^(class(Name)?|d|points|viewBox|preserveAspectRatio|transform|style)$/;
+/** Nor these of an element: where it leads, what it is for the browser. */
+const TECHNICAL = /^(id|key|href|src|rel|target|type|role|name|htmlFor|wire|press|icon|kind|aria-(labelledby|describedby|controls|owns|activedescendant))$/;
 /** Calls that look for a text and show none. */
-const LOOKS_FOR = /^(includes|startsWith|endsWith|indexOf|lastIndexOf|split|match|test|has|get|querySelector(All)?|closest|matches|(add|remove)EventListener|getAttribute|hasAttribute)$/;
+const LOOKS_FOR = /^(includes|startsWith|endsWith|indexOf|lastIndexOf|split|match|test|has|get|querySelector(All)?|closest|matches|(add|remove)EventListener|getAttribute|hasAttribute|normalize)$/;
 
-/** A text that is no id, class or address: words with a space between, a capital first, or the end of a sentence. */
-export const isWords = (text: string): boolean => /\p{L}{2}/u.test(text)
+/** A text that is no id, class or address: words with a space between, a capital first, the end of a sentence, a picture, or praise in one word. */
+export const isWords = (text: string): boolean => EMOJI.test(text) || (/^\p{L}+$/u.test(text) && FILLER.test(text)) || /\p{L}{2}/u.test(text)
   && !text.trim().split(/\s+/).every((part) => /^(-?wl-[\w-]*|\{\})+$/.test(part))
   && (/\S\s+\S|^\s|\s$/.test(text) || /^\P{L}*\p{Lu}/u.test(text) || /[.?!…:]$/.test(text));
 
@@ -31,7 +33,7 @@ export function saidIn(path: string, source: string): Said[] {
   if (parsed.errors.length) throw new Error(`${path}: ${parsed.errors[0].message}`);
   const found: Said[] = [];
   const add = (said: string, at: number, read: boolean) => {
-    if (read ? /\p{L}/u.test(said.replaceAll('{}', '')) : isWords(said)) found.push({ text: said.trim().replace(/\s+/g, ' '), line: text.slice(0, at).split('\n').length });
+    if ((read && /\p{L}/u.test(said.replaceAll('{}', ''))) || isWords(said)) found.push({ text: said.trim().replace(/\s+/g, ' '), line: text.slice(0, at).split('\n').length });
   };
   const literal = (n: unknown): n is Node & { value: string } => isNode(n) && n.type === 'Literal' && typeof n.value === 'string';
   const cooked = (n: Node) => (n.quasis as { value: { cooked: string } }[]).map((q) => q.value.cooked).join('{}');
@@ -49,6 +51,8 @@ export function saidIn(path: string, source: string): Said[] {
 
   /** `read`: it stands where the pilot reads it. That goes on through a choice between two, and not into a call. */
   function go(n: Node, read: boolean): void {
+    if (n.type === 'TSEnumDeclaration') return all(((n.body as Node | undefined)?.members ?? n.members) as unknown);
+    if (n.type === 'TSEnumMember') return all(n.initializer);
     // Of a type only what is a value goes on: `x as T`, `x satisfies T`, `x!`.
     if (n.type.startsWith('TS')) return all(n.expression, read);
     switch (n.type) {
@@ -71,7 +75,7 @@ export function saidIn(path: string, source: string): Said[] {
       case 'Property': case 'PropertyDefinition': {
         const key = n.key as Node, name = String(n.computed ? '' : key.name ?? key.value);
         if (n.computed) all(key);
-        return TECHNICAL.test(name) ? undefined : all(n.value, READ.test(name));
+        return LOOKS.test(name) ? undefined : all(n.value, READ.test(name));
       }
       case 'CallExpression': {
         const callee = n.callee as Node, name = String((callee.property as Node | undefined)?.name ?? '');
@@ -84,14 +88,14 @@ export function saidIn(path: string, source: string): Said[] {
       case 'JSXAttribute': {
         const name = n.name as { name: string | { name: string }; namespace?: { name: string } };
         const whole = name.namespace ? `${name.namespace.name}:${(name.name as { name: string }).name}` : name.name as string;
-        return TECHNICAL.test(whole) ? undefined : all(n.value, READ.test(whole));
+        return LOOKS.test(whole) || TECHNICAL.test(whole) ? undefined : all(n.value, READ.test(whole));
       }
       case 'JSXExpressionContainer': return all(n.expression, read);
       case 'JSXElement': case 'JSXFragment': {
         all((n.openingElement as Node | undefined)?.attributes);
         // What stands between two elements is one sentence, with its values in it.
         let run = '', from = n.start;
-        const end = () => { add(run, from, /\p{L}/u.test(run.replaceAll('{}', ''))); run = ''; };
+        const end = () => { add(run, from, true); run = ''; };
         for (const child of n.children as Node[]) {
           const held = child.expression as Node | undefined;
           if (run === '') from = child.start;
@@ -115,7 +119,7 @@ const styleFaults = (css: string): string[] => [
 ];
 const codeFaults = (code: string): string[] => (/textTransform|fontVariant/.test(code) ? ['capitals as style'] : []);
 
-export interface Entry { says: string; reads?: string; from?: string; why?: string }
+export interface Entry { says: string; reads?: string; from?: string; why?: string; names?: string[] }
 export interface Copy { folder: 'stage' | 'pages'; name: string; entries: Entry[] }
 const COPY = 'design-system/line/copy/';
 export const copyFrom = (path: string, text: string): Copy => {
@@ -147,8 +151,9 @@ export function wrongWords(files: Files, copies: Copy[], old: (path: string) => 
     // A source with the name of a stage or of a page has its sentences in that file or in the shared one. The parts all stages use have them with the stage that says them.
     const own = folder === 'pages' || known.includes(owner);
     const listed = new Set(copies.filter((c) => c.folder === folder && (!own || c.name === owner || c.name === 'shared')).flatMap((c) => c.entries.filter((e) => !e.from).map((e) => bare(e.says))));
+    const names = (text: string) => copies.filter((c) => c.folder === folder).flatMap((c) => c.entries.filter((e) => bare(e.says) === bare(text)).flatMap((e) => e.names ?? []));
     for (const { text, line } of texts) {
-      out.push(...wordFaults(text).map((fault) => `${path}:${line}: ${fault}: "${text}"`));
+      out.push(...wordFaults(text, names(text)).map((fault) => `${path}:${line}: ${fault}: "${text}"`));
       if (!listed.has(bare(text))) out.push(`${path}:${line}: not in the copy inventory: "${text}"`);
     }
   }
@@ -161,11 +166,14 @@ export function wrongWords(files: Files, copies: Copy[], old: (path: string) => 
     const twice = entries.map((e) => bare(e.says)).filter((s, i, list) => list.indexOf(s) !== i);
     out.push(...twice.map((s) => `${at}: twice: "${s}"`));
     for (const e of entries) {
-      out.push(...wordFaults(e.says).map((fault) => `${at}: ${fault}: "${e.says}"`));
+      out.push(...wordFaults(e.says, e.names).map((fault) => `${at}: ${fault}: "${e.says}"`));
+      out.push(...(e.names ?? []).filter((n) => !/\p{Lu}/u.test(n) || n === e.says || !e.says.includes(n)).map((n) => `${at}: "${n}" is no name in "${e.says}"`));
       if (!/\p{L}/u.test(e.says.replace(/\{\w*\}/g, '')) && !jobIn(e.says)) out.push(`${at}: it has no word of its own: "${e.says}"`);
       if (jobIn(e.says) !== (e.reads !== undefined)) out.push(`${at}: "reads" stands with a job, and only there: "${e.says}"`);
       if (!e.from) { if (!says.has(bare(e.says))) out.push(`${at}: nobody says it any more: "${e.says}"`); continue; }
-      if (/^(ui|wire|stage|pages)\//.test(e.from)) { out.push(`${at}: "from" is for a file outside the new folders: ${e.from}`); continue; }
+      if (/^(ui|stage|pages)\//.test(e.from)) { out.push(`${at}: "from" is for the maps and for a file of the page before: ${e.from}`); continue; }
+      // The maps have the sentence whole: the name of a step, a short sign.
+      if (e.from.startsWith('wire/')) { if (!saidIn(e.from, old(e.from)).some((t) => bare(t.text) === bare(e.says))) out.push(`${at}: ${e.from} doesn't say it any more: "${e.says}"`); continue; }
       const there = new Set(plainWords(withoutComments(old(e.from))));
       out.push(...plainWords(e.says.replace(/\{\w*\}/g, ' ')).filter((w) => !there.has(w)).map((w) => `${at}: ${e.from} doesn't say "${w}" any more: "${e.says}"`));
     }
