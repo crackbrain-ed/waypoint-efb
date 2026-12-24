@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { outline } from './planProfile.ts';
+import { outline } from '../../planProfile.ts';
 import { test } from 'node:test';
-import { GEOMETRY } from '../../../design-system/tools/profile-strip.mjs';
+import { GEOMETRY } from '../../../../../design-system/tools/profile-strip.mjs';
 import { GROUND, paths, probeAt, scale, xOf, yOf } from './profile.ts';
-import type { ProfilePoint } from './state.ts';
+import type { ProfilePoint } from '../../state.ts';
 
 const at = (minute: number) => new Date(Date.UTC(2026, 0, 10, 10, 0) + minute * 60000).toISOString();
 const point = (minute: number, height: number): ProfilePoint => ({ at: at(minute), heightFt: height, altitudeFt: height + 500, pressureAltitudeFt: height, onGround: height === 0 });

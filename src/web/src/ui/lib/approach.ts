@@ -1,8 +1,44 @@
 // The geometry of the approach's four lanes on one distance axis: x in percent from 10 nm to the touchdown point,
 // y in percent of the drawing. A missing value breaks a line; it is never drawn as zero.
-import { noPath, pathWords, REASON_WORDS } from './score.ts';
-import type { ApproachPoint, CheckId, Debrief, Gate, Reason } from './state.ts';
-import { formatNumber } from './viewModel.ts';
+// It has no words of its own: they come with the approach.
+
+export interface ApproachPoint {
+  distanceNm: number;
+  heightFt: number | null;
+  speedKt: number | null;
+  sinkFpm: number | null;
+  flaps: number | null;
+  gearDown: boolean | null;
+}
+export interface ApproachGate<R extends string = string> { feet: number; checks: { id: string; ok: boolean | null; reason: R | null }[] }
+/** What a recorded approach is drawn from; `R` are the reasons why something can't be told. */
+export interface FlownApproach<R extends string = string> {
+  approach?: { points: ApproachPoint[]; touchdownRateFpm: number | null; reason: R | null; flapsReason?: R | null; gearReason?: R | null } | null;
+  gates: ApproachGate<R>[];
+  metrics: Record<string, { value: number | null }>;
+  limits?: { speedChangeKt: number } | null;
+}
+export interface ApproachWords<R extends string = string, D extends FlownApproach<R> = FlownApproach<R>> {
+  label: string;
+  lanes: { path: string; speed: string; sink: string; configuration: string };
+  /** A number as it is written, and with its unit. */
+  number: (value: number) => string;
+  ft: (number: string) => string;
+  kt: (number: string) => string;
+  fpm: (number: string) => string;
+  nm: (number: string) => string;
+  touchdown: string;
+  /** Behind the rate at the touchdown. */
+  atTouchdown: string;
+  flaps: (position: number) => string;
+  /** How the speed goes at a gate, by the check and the change. */
+  trend: { steady: string; notSteady: string; slowing: string; speeding: string };
+  /** Against the glide path at a gate; null where it was not judged. */
+  path: (d: D, gate: D['gates'][number]) => string | null;
+  noPath: (reason: R | null) => string;
+  cantTell: (reason: R | null) => string;
+  cantTellOf: (what: 'flaps' | 'gear', reason: R) => string;
+}
 
 const FROM_NM = 10;
 /** A flap segment narrower than this, in percent, has no room for its name. */
@@ -16,7 +52,7 @@ const CONFIG = 89;
 
 export interface Text { x: number; y: number; text: string; dy?: number; anchor?: string }
 export interface Mark extends Text { dx?: number; num?: string; quiet?: boolean }
-export interface ApproachChart {
+export interface ApproachDrawing {
   label: string;
   axis: number[];
   grid: number[];
@@ -53,8 +89,8 @@ function runs(points: ApproachPoint[], key: Key, y: (value: number) => number): 
 
 const line = (found: [number, number][][]) => found.map((run) => `M${run.map(([x, y]) => `${x} ${y}`).join('L')}`).join('');
 
-export function approachChart(d: Debrief): ApproachChart {
-  const approach = d.approach ?? { points: [], touchdownRateFpm: null, reason: 'notRecorded' as Reason };
+export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D, words: ApproachWords<R, D>): ApproachDrawing {
+  const approach: NonNullable<FlownApproach<R>['approach']> = d.approach ?? { points: [], touchdownRateFpm: null, reason: null };
   const points = approach.points;
   const known = (key: Key) => points.flatMap((p) => (p[key] === null ? [] : [p[key]]));
   const heights = known('heightFt'), speeds = known('speedKt'), sinks = known('sinkFpm');
@@ -62,8 +98,8 @@ export function approachChart(d: Debrief): ApproachChart {
   const ticks: Text[] = [];
   const axis: number[] = [];
   const grid: number[] = [];
-  const cantTell = (lane: { title: number }, reason: Reason | null) =>
-    notes.push({ x: 11, y: lane.title, dx: 8, dy: 4, text: `Can't tell: ${REASON_WORDS[reason ?? 'notRecorded']}`, quiet: true });
+  const cantTell = (lane: { title: number }, reason: R | null) =>
+    notes.push({ x: 11, y: lane.title, dx: 8, dy: 4, text: words.cantTell(reason), quiet: true });
 
   const highest = up(Math.max(1000, ...heights), 1000);
   const heightY = (ft: number) => PATH.zero - (Math.max(0, ft) / highest) * (PATH.zero - PATH.top);
@@ -71,7 +107,7 @@ export function approachChart(d: Debrief): ApproachChart {
     axis.push(PATH.zero);
     for (let ft = 1000; ft <= highest; ft += 1000) {
       grid.push(round(heightY(ft)));
-      ticks.push({ x: 0.4, y: round(heightY(ft)), dy: -4, text: `${formatNumber(ft)} ft` });
+      ticks.push({ x: 0.4, y: round(heightY(ft)), dy: -4, text: words.ft(words.number(ft)) });
     }
   } else cantTell(PATH, approach.reason);
 
@@ -81,7 +117,7 @@ export function approachChart(d: Debrief): ApproachChart {
   if (speeds.length > 0) {
     for (const kt of [slowest, fastest]) {
       grid.push(round(speedY(kt)));
-      ticks.push({ x: 0.4, y: round(speedY(kt)), dy: -4, text: `${kt} kt` });
+      ticks.push({ x: 0.4, y: round(speedY(kt)), dy: -4, text: words.kt(`${kt}`) });
     }
   } else cantTell(SPEED, approach.reason);
 
@@ -91,7 +127,7 @@ export function approachChart(d: Debrief): ApproachChart {
     axis.push(SINK.zero);
     for (const fpm of [steepest / 2, steepest]) {
       grid.push(round(sinkY(fpm)));
-      ticks.push({ x: 0.4, y: round(sinkY(fpm)), dy: -4, text: `${formatNumber(fpm)} ft/min` });
+      ticks.push({ x: 0.4, y: round(sinkY(fpm)), dy: -4, text: words.fpm(words.number(fpm)) });
     }
   } else cantTell(SINK, approach.reason);
 
@@ -99,7 +135,7 @@ export function approachChart(d: Debrief): ApproachChart {
   const flaps = points.map((p) => p.flaps);
   const gearDown = points.map((p) => p.gearDown);
 
-  const segments: ApproachChart['segments'] = [];
+  const segments: ApproachDrawing['segments'] = [];
   for (let i = 0; i < points.length;) {
     const position = flaps[i];
     let next = i + 1;
@@ -107,43 +143,43 @@ export function approachChart(d: Debrief): ApproachChart {
     if (position !== null) {
       const x = across(points[i].distanceNm);
       const width = across(points[Math.min(next, points.length - 1)].distanceNm) - x;
-      segments.push({ x: round(x), width: round(width), name: width >= NAMED_FROM ? `Flaps position ${position}` : null });
+      segments.push({ x: round(x), width: round(width), name: width >= NAMED_FROM ? words.flaps(position) : null });
     }
     i = next;
   }
   const down = gearDown.indexOf(true);
   const gear = down < 0 ? null : { x: round(across(points[down].distanceNm)), y: CONFIG };
   if (flaps.every((f) => f === null) && gearDown.every((g) => g === null)) {
-    cantTell({ title: CONFIG + 3 }, approach.reason ?? approach.flapsReason ?? approach.gearReason ?? 'notRecorded');
+    cantTell({ title: CONFIG + 3 }, approach.reason ?? approach.flapsReason ?? approach.gearReason ?? null);
   } else {
     // One of the two is missing: said beside the lane's title, clear of what the other draws.
-    const [name, reason] = approach.flapsReason ? ['flaps', approach.flapsReason] : ['gear', approach.gearReason];
-    if (reason) notes.push({ x: 11, y: CONFIG, dx: 8, dy: -10, text: `Can't tell the ${name}: ${REASON_WORDS[reason]}`, quiet: true });
+    const [name, reason] = approach.flapsReason ? ['flaps' as const, approach.flapsReason] : ['gear' as const, approach.gearReason];
+    if (reason) notes.push({ x: 11, y: CONFIG, dx: 8, dy: -10, text: words.cantTellOf(name, reason), quiet: true });
   }
 
-  const dots: ApproachChart['dots'] = [];
-  const gates: ApproachChart['gates'] = [];
-  const marks = d.gates.flatMap((gate) => {
+  const dots: ApproachDrawing['dots'] = [];
+  const gates: ApproachDrawing['gates'] = [];
+  const marks = d.gates.flatMap((gate: D['gates'][number]) => {
     const at = points.findIndex((p, i) => p.heightFt !== null && p.heightFt <= gate.feet
       && points.slice(0, i).some((before) => before.heightFt !== null && before.heightFt > gate.feet));
     if (at < 0) return [];
     const x = round(across(points[at].distanceNm));
-    gates.push({ x, label: `${formatNumber(gate.feet)} ft` });
+    gates.push({ x, label: words.ft(words.number(gate.feet)) });
     return [{ gate, point: points[at], x }];
   });
   // Each note leans away from the next gate's, so the two don't meet.
   const beside = (i: number) => ({ dx: i === 0 ? -8 : 8, anchor: i === 0 ? 'end' : 'start' });
 
-  const judged = (gate: Gate, id: CheckId) => gate.checks.find((c) => c.id === id)!;
+  const judged = (gate: ApproachGate<R>, id: string) => gate.checks.find((c) => c.id === id)!;
   const pathTold = d.gates.some((g) => judged(g, 'path').ok !== null);
   if (heights.length > 0 && !pathTold && d.gates.length > 0) {
-    notes.push({ x: 11, y: PATH.title, dx: 8, dy: 4, text: noPath(judged(d.gates[0], 'path').reason), quiet: true });
+    notes.push({ x: 11, y: PATH.title, dx: 8, dy: 4, text: words.noPath(judged(d.gates[0], 'path').reason), quiet: true });
   }
   marks.forEach(({ gate, x }, i) => {
     const y = round(heightY(gate.feet));
     dots.push({ x, y, gate: true });
-    const words = pathWords(d, gate);
-    if (words) notes.push({ x, y, dy: -8, ...beside(i), text: words.charAt(0).toLowerCase() + words.slice(1) });
+    const said = words.path(d, gate);
+    if (said) notes.push({ x, y, dy: -8, ...beside(i), text: said.charAt(0).toLowerCase() + said.slice(1) });
   });
   marks.forEach(({ gate, point, x }, i) => {
     if (point.speedKt === null) return;
@@ -153,30 +189,30 @@ export function approachChart(d: Debrief): ApproachChart {
     const change = d.metrics[`gate${gate.feet}.speedChange`]?.value ?? 0;
     const ok = judged(gate, 'speed').ok;
     if (speed === null || speed === undefined || ok === null) return;
-    const trend = ok ? 'steady' : Math.abs(change) <= d.limits!.speedChangeKt ? 'not steady'
-      : change < 0 ? 'still slowing' : 'speeding up';
-    notes.push({ x, y, dy: i === 0 ? -8 : 16, ...beside(i), num: `${formatNumber(speed)} kt`, text: `, ${trend}` });
+    const trend = ok ? words.trend.steady : Math.abs(change) <= d.limits!.speedChangeKt ? words.trend.notSteady
+      : change < 0 ? words.trend.slowing : words.trend.speeding;
+    notes.push({ x, y, dy: i === 0 ? -8 : 16, ...beside(i), num: words.kt(words.number(speed)), text: `, ${trend}` });
   });
   marks.forEach(({ gate, point, x }, i) => {
     if (point.sinkFpm === null) return;
     const y = round(sinkY(point.sinkFpm));
     dots.push({ x, y, gate: false });
     const sink = d.metrics[`gate${gate.feet}.sink`]?.value;
-    if (sink !== null && sink !== undefined) notes.push({ x, y, dy: 16, ...beside(i), num: formatNumber(sink), text: '' });
+    if (sink !== null && sink !== undefined) notes.push({ x, y, dy: 16, ...beside(i), num: words.number(sink), text: '' });
   });
   const rate = approach.touchdownRateFpm;
   if (rate !== null && sinks.length > 0) {
-    notes.push({ x: 100, y: round(sinkY(rate)), dx: -8, dy: 14, anchor: 'end', num: formatNumber(rate), text: ' at touchdown' });
+    notes.push({ x: 100, y: round(sinkY(rate)), dx: -8, dy: 14, anchor: 'end', num: words.number(rate), text: ` ${words.atTouchdown}` });
   }
 
   for (const nm of [10, 8, 6, 4, 2]) {
-    ticks.push({ x: round(across(nm)), y: CONFIG + 6, dy: 16, anchor: nm === FROM_NM ? 'start' : 'middle', text: `${nm} nm` });
+    ticks.push({ x: round(across(nm)), y: CONFIG + 6, dy: 16, anchor: nm === FROM_NM ? 'start' : 'middle', text: words.nm(`${nm}`) });
   }
-  ticks.push({ x: 100, y: CONFIG + 6, dy: 16, anchor: 'end', text: 'Touchdown' });
+  ticks.push({ x: 100, y: CONFIG + 6, dy: 16, anchor: 'end', text: words.touchdown });
 
   const flown = runs(points, 'heightFt', heightY);
   return {
-    label: 'The approach from 10 nautical miles to the touchdown in four lanes: path, speed, sink rate and configuration, with the gates.',
+    label: words.label,
     axis,
     grid,
     area: flown.map((run) => `M${run[0][0]} ${PATH.zero}${run.map(([x, y]) => `L${x} ${y}`).join('')}V${PATH.zero}Z`).join(''),
@@ -185,10 +221,10 @@ export function approachChart(d: Debrief): ApproachChart {
     sink: line(runs(points, 'sinkFpm', sinkY)),
     ticks,
     lanes: [
-      { x: 0.4, y: PATH.title, dy: -16, text: 'Path' },
-      { x: 0.4, y: SPEED.title, dy: -16, text: 'Speed' },
-      { x: 0.4, y: SINK.title, dy: -16, text: 'Sink rate' },
-      { x: 0.4, y: CONFIG, dy: -10, text: 'Configuration' },
+      { x: 0.4, y: PATH.title, dy: -16, text: words.lanes.path },
+      { x: 0.4, y: SPEED.title, dy: -16, text: words.lanes.speed },
+      { x: 0.4, y: SINK.title, dy: -16, text: words.lanes.sink },
+      { x: 0.4, y: CONFIG, dy: -10, text: words.lanes.configuration },
     ],
     dots,
     notes,

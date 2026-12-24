@@ -1,4 +1,4 @@
-import { GROUND, xOf, yOf } from '../profile.ts';
+import { GROUND, xOf, yOf } from '../ui/lib/profile.ts';
 import { eventProbe, eventTime, heightAt, labelPlaces, levelAnchors, type LabelMark, type PlanDrawing } from '../planProfile.ts';
 import { stageSlug } from '../flightScreen.ts';
 

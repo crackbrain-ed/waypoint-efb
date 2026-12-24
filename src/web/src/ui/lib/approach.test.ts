@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { approachChart } from './approach.ts';
-import { loadDebrief } from './testing/snapshots.ts';
+import { approachChart } from '../../approachWords.ts';
+import { loadDebrief } from '../../testing/snapshots.ts';
 
 const scored = () => loadDebrief('scored');
 const notes = (chart: ReturnType<typeof approachChart>) => chart.notes.map((n) => `${n.num ?? ''}${n.text}`);

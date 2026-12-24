@@ -2,12 +2,16 @@
 // from the plan's fixes, the stage names under their parts and the events, planned, actual and estimated. Heights
 // are for drawing only; the words come from recorded times and the plan's.
 import { delayText } from './plan.ts';
-import { xOf, yOf, type Scale } from './profile.ts';
+import { levels, xOf, yOf, type Scale } from './ui/lib/profile.ts';
 import type { PlanFix, PlanTimes, StageId } from './state.ts';
-import { formatTime } from './viewModel.ts';
+import { formatNumber, formatTime } from './viewModel.ts';
 
 const MINUTE = 60000;
 const APPROACH = 10 * MINUTE;
+/** The level lines with their names: a flight level from FL100 up. */
+export const levelLines = (field: number | null): { name: string; y: number }[] =>
+  levels(field).map(({ feet, y }) => ({ name: feet < 10000 ? `${formatNumber(feet)} ft` : `FL${feet / 100}`, y }));
+
 /** The share of the strip, in percent, that two labels pointing at each other need: a tablet's width. */
 const ROOM_FOR_TWO = 28;
 

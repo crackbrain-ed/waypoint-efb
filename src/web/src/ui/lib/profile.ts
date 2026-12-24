@@ -1,6 +1,15 @@
 // The profile strip's geometry without a plan, ported from design-system/tools/profile-strip.mjs
 // (which can't be loaded in a browser). Everything is in percent of the chart box.
-import type { Profile, ProfilePoint } from './state.ts';
+
+/** One recorded moment. The height is above the departure field; null is not known. */
+export interface ProfilePoint {
+  at: string;
+  heightFt: number | null;
+  altitudeFt: number | null;
+  pressureAltitudeFt: number | null;
+  onGround: boolean | null;
+}
+export interface Gap { from: string; to: string }
 
 export const GROUND = 81;
 const TOP = 26;
@@ -23,12 +32,12 @@ export function fieldAltitude(points: ProfilePoint[]): number | null {
   return point ? point.altitudeFt! - point.heightFt! : null;
 }
 
-const LEVELS: [feet: number, name: string][] = [[5000, '5,000 ft'], [10000, 'FL100'], [20000, 'FL200'], [30000, 'FL300'], [38000, 'FL380']];
+const LEVELS = [5000, 10000, 20000, 30000, 38000];
 
 /** The level lines on the flown line's own scale. One below the field is not drawn. */
-export function levelLines(field: number | null): { name: string; y: number }[] {
+export function levels(field: number | null): { feet: number; y: number }[] {
   if (field === null) return [];
-  return LEVELS.filter(([feet]) => feet > field).map(([feet, name]) => ({ name, y: yOf(feet - field) }));
+  return LEVELS.filter((feet) => feet > field).map((feet) => ({ feet, y: yOf(feet - field) }));
 }
 
 export interface Scale { from: number; to: number }
@@ -54,7 +63,7 @@ type Node = [time: number, height: number];
 const f = (n: number) => Math.round(n * 100) / 100;
 
 /** The flown line and its fill, in a box of 1000 by 100 units, split at every gap. */
-export function paths(s: Scale, points: ProfilePoint[], gaps: Profile['gaps']): { line: string; fill: string }[] {
+export function paths(s: Scale, points: ProfilePoint[], gaps: Gap[]): { line: string; fill: string }[] {
   const parts: Node[][] = [[]];
   for (const point of points) {
     const t = Date.parse(point.at);
@@ -92,7 +101,7 @@ export interface Probe {
 }
 
 /** What was recorded at a time, held to the first and last point. A value missing on either side is missing. */
-export function probeAt(points: ProfilePoint[], time: number, gaps: Profile['gaps']): Probe | null {
+export function probeAt(points: ProfilePoint[], time: number, gaps: Gap[]): Probe | null {
   if (points.length === 0) return null;
   const t = Math.min(Date.parse(points.at(-1)!.at), Math.max(Date.parse(points[0].at), time));
   if (gaps.some((g) => t > Date.parse(g.from) && t < Date.parse(g.to))) {

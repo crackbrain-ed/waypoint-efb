@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { qrModules, qrPath } from './qr.ts';
-import { modulesFromPath } from './testing/qrRead.ts';
+import { modulesFromPath } from '../../testing/qrRead.ts';
 
 const URL_TEXT = 'http://192.168.0.20:9317/';
 

@@ -1,6 +1,7 @@
 // The altitude-over-distance chart's geometry. The core gives the distances along each line; no position reaches the page.
-import type { DistancePoint } from './state.ts';
 import { yOf } from './profile.ts';
+
+export interface DistancePoint { alongNm: number; altitudeFt: number | null }
 
 const X0 = 3;
 const X1 = 97;
