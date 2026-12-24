@@ -320,15 +320,20 @@ public sealed class AskActivityTests
             .Concat(Enum.GetNames<TrackerHandling.State>()).Select(JsonNamingPolicy.CamelCase.ConvertName).ToHashSet();
         HashSet<string> seen = [];
         foreach (var file in Directory.GetFiles(Path.Combine(Root(), "tests", "fixtures"), "*.json", SearchOption.AllDirectories))
+        {
+            // The pinned flights hold what changed since the look before: a field that did not is not there, and one that went is "gone".
+            var changes = Path.GetFileName(Path.GetDirectoryName(file)) == "pin";
             foreach (var activity in Named(Read(file), "activity"))
             {
                 var sent = activity.AsObject();
                 Assert.Empty(sent.Select(p => p.Key).Except(["at", "since", "slowAfter"]));
-                Assert.Contains(sent["at"]!.GetValue<string>(), names);
-                Assert.True(sent["since"]!.AsValue().TryGetValue<DateTimeOffset>(out _), file);
-                Assert.True(sent["slowAfter"] is null || sent["slowAfter"]!.GetValue<int>() > 0, file);
-                seen.Add(sent["at"]!.GetValue<string>());
+                bool Left(string key) => changes && (sent[key] is null || sent[key]!.ToJsonString() == "\"gone\"");
+                Assert.True(Left("at") || names.Contains(sent["at"]!.GetValue<string>()), file);
+                Assert.True(Left("since") || sent["since"]!.AsValue().TryGetValue<DateTimeOffset>(out _), file);
+                Assert.True(Left("slowAfter") || sent["slowAfter"] is null || sent["slowAfter"]!.GetValue<int>() > 0, file);
+                if (!changes) seen.Add(sent["at"]!.GetValue<string>());
             }
+        }
         // Each state wayPoint works in is in a file the page is tested with.
         Assert.Empty(new[]
         {
