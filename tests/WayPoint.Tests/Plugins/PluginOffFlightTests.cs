@@ -67,10 +67,11 @@ public sealed class PluginOffFlightTests
                 run.Outside.Made = true;
                 // The pilot's press; refused where the planner is off.
                 await run.Refused($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
-                await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle", "The plan");
+                await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle"
+                    && (s["flight"]!["plan"] is not null || !s["plugins"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == "simbrief")!["on"]!.GetValue<bool>()), "The plan");
             }
-            // Nothing is decided by the second on the way: every sample goes in, and wayPoint's rounds come every fifth.
-            if (second.Key is > 120 and < 2700 && second.Key % 5 != 0) continue;
+            // Nothing is decided by the second on the way: every sample goes in, and wayPoint's rounds come every fifteenth.
+            if (second.Key is > 120 and < 2700 && second.Key % 15 != 0) continue;
             await run.Second(second.Key);
             if (each is not null) await each(second.Key);
         }

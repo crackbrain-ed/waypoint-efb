@@ -248,6 +248,31 @@ public sealed class PluginSwitchHostTests
         }
     }
 
+    /// <summary>Risks 3 and 9: a booking at work and not pressed ends with the airline, and with the planner that its plan is made at.</summary>
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("simbrief")]
+    public async Task A_booking_not_pressed_yet_is_the_pilots_after_the_switch(string id)
+    {
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
+        await host.SetUp();
+        await host.Setup("airline", new { value = "airline.example" });
+        await host.Setup("airline/window", new { on = true });
+        await host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
+        await host.Until(_ => pages.Windows.Count == 1 && Working(host));
+        await Use(host, id, false);
+        await host.Until(s => pages.Window.Closed && !Works(s));
+        await Use(host, id, true);
+        for (var i = 0; i < 10; i++) await host.State();
+        Assert.False(Works(await host.State()));
+        Assert.Equal((1, 0), (pages.Windows.Count, pages.Windows.Sum(w => w.Clicks)));
+
+        static bool Working(Host host) => Works(host.State().GetAwaiter().GetResult());
+        static bool Works(JsonElement state) => state.GetProperty("flight").GetProperty("asks").EnumerateArray()
+            .Any(a => a.GetProperty("id").GetString() == "makePlan" && a.TryGetProperty("window", out var w) && w.GetString() is "working" or "waiting");
+    }
+
     /// <summary>Risk 9: the filing was sent when its network was switched off. Its answer is read, once, and nothing is sent again.</summary>
     [Fact]
     public async Task A_filing_already_sent_is_read_to_its_answer_after_the_switch()

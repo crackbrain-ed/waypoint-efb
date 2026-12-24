@@ -78,8 +78,14 @@ public sealed partial class FlightSession
     /// <summary>The airline of the flight held, else the pilot's, by what its plugin declared.</summary>
     public FlightAirline Site => FlightAirline.Of(_plugins, AirlineId);
 
-    /// <summary>wayPoint books at the flight's airline.</summary>
-    private bool BooksForMe => Does(On.Airline, Plugins.Contracts.SettingUse.Book);
+    /// <summary>wayPoint books at the flight's airline. The booking makes the plan at the planner: with that one switched off it is the pilot's.</summary>
+    private bool BooksForMe => Does(On.Airline, Plugins.Contracts.SettingUse.Book) && !PlannerOut;
+
+    /// <summary>The flight's planner is switched off, or was in this flight.</summary>
+    private bool PlannerOut => On.Planner is { } planner && (KeptOut(planner) || TakenOff(planner));
+
+    /// <summary>A switch took this flight's booking from wayPoint: at its airline, or at the planner the booking makes the plan at.</summary>
+    public bool BookingOut(string id) => _flight is { } flight && flight.Id == id && (KeptOut(On.Airline) || PlannerOut);
 
     /// <summary>The job for the window; null when none is wanted or the flight has no pick.</summary>
     public BookingJob? BookingJobFor(string id, IBookingJobTold told)
