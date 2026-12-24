@@ -6,7 +6,12 @@ namespace WayPoint.Core.Plans;
 /// <summary>What "Connect for me" shows on the connect and disconnect asks.</summary>
 /// <param name="Held">"Connect anyway" would start the countdown.</param>
 /// <param name="Again">"Try again" would ask the client once more.</param>
-public sealed record ClientShown(ClientCountdown? Counting, ClientWords Words, bool HoldsDisconnect, bool Held = false, bool Again = false);
+public sealed record ClientShown(ClientCountdown? Counting, ClientWords Words, bool HoldsDisconnect, bool Held = false, bool Again = false)
+{
+    /// <summary>Where the connect and the disconnect stand; null for one that is not under way.</summary>
+    public ClientAt? ConnectAt { get; init; }
+    public ClientAt? DisconnectAt { get; init; }
+}
 
 public sealed partial class PlanFlow
 {

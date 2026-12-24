@@ -70,9 +70,11 @@ public sealed class StageSnapshotTests
         }
 
         public FlightSession Session { get; private set; }
+        /// <summary>The lines the session wrote to its log.</summary>
+        public List<string> Log { get; } = [];
         private FlightSession Open() => new(
             new FlightRecorder(_noStore ? new ReopeningStore(() => throw new StoreException("store-newer", "From a newer version.")) : _store),
-            new StageRules(), new SessionRules(), SimSourceKind.Replay, _setup, plugins: BuiltIns())
+            new StageRules(), new SessionRules(), SimSourceKind.Replay, _setup, Log.Add, plugins: BuiltIns())
             // A short list: the files are about the flight, not about every type SimBrief has.
             { Types = new WayPoint.Core.Aircraft.AircraftTypes(["A319", "A320", "A321", "A20N"]) };
         private DateTimeOffset At(int seconds) => _flight.StartUtc.AddSeconds(seconds);
@@ -393,6 +395,49 @@ public sealed class StageSnapshotTests
             return this;
         }
 
+        /// <summary>The same, second by second of the worker's own clock.</summary>
+        public Drive Clients(int turns)
+        {
+            for (var i = 0; i < turns; i++)
+                Session.ClientTurn(_now, _handling += TimeSpan.FromSeconds(1), true, new ClientState.Disconnected());
+            return this;
+        }
+
+        private sealed class NotTold : IFilingJobTold
+        {
+            public void Step(FilingStep step) { }
+            public Task<bool> MayPressAsync() => Task.FromResult(false);
+            public bool SwitchedOn => false;
+            public void NoWindow() { }
+        }
+
+        /// <summary>A look of the worker's at what is to be filed. The job it gives goes nowhere.</summary>
+        public Drive FilingLooked()
+        {
+            Session.FilingDue(new NotTold(), _now);
+            return this;
+        }
+
+        public Drive FilingPressed()
+        {
+            Assert.True(Session.MayFile(Session.FlightId!, Session.FilingRecordOf!.PlanId, _now));
+            Session.FilingStepped(Session.FlightId!, new(FilingAt.Pressed));
+            return this;
+        }
+
+        public Drive PlanPressed()
+        {
+            Assert.True(Session.MayPress(Session.FlightId!, _now));
+            return Making(new(MakingAt.Pressed));
+        }
+
+        /// <summary>The page is told, and looks again some seconds later.</summary>
+        public Drive Seen(int seconds)
+        {
+            _ = Snapshot;
+            return Wait(seconds);
+        }
+
         public Drive Press(AwayPress press)
         {
             Assert.Equal(CommandResult.Ok, Session.PressAway(Session.FlightId!, press, _now));
@@ -499,6 +544,10 @@ public sealed class StageSnapshotTests
 
     internal static Drive Vatsim() => new Drive(() => VatsimSetup).StartVatsim();
     private static Drive Submit() => Vatsim().Read("matching.json").Net("feed-none", filings: "none");
+    private static Drive Files() => new Drive(() => VatsimSetup with { FileForMe = true }).StartVatsim().Read("matching.json").Net("feed-none", filings: "none");
+    private static Drive Connects() => Loaded(filed: new Drive(() => VatsimSetup with { ConnectForMe = true }).StartVatsim().Read("matching.json")
+        .Net("feed-none", filings: "none").Net("feed-filed", filings: "filed"));
+    private static Drive MakesPlan() => new Drive(() => Plans.Setup with { MakePlan = true }).StartOffline();
     private static Drive Filed(string filing = "filed") => Submit().Net("feed-filed", filings: filing);
     /// <summary>Filed, imported and loaded: the connect ask is open.</summary>
     private static Drive Loaded(string atis = "atis-both", Drive? filed = null) =>
@@ -558,6 +607,11 @@ public sealed class StageSnapshotTests
         "vatsim-make-plan" => Vatsim(),
         "vatsim-submit" => Submit(),
         "vatsim-submit-no-link" => Vatsim().ReadChanged(plan => plan.AsObject().Remove("prefile")).Net("feed-none", filings: "none"),
+        "vatsim-file-checking" => Files().Wait(2).FilingLooked().Seen(7),
+        "vatsim-file-working" => Files().Wait(2).FilingLooked().Wait(2).Net("feed-none", filings: "none").FilingLooked().Seen(7),
+        "vatsim-file-pressed" => Files().Wait(2).FilingLooked().Wait(2).Net("feed-none", filings: "none").FilingLooked().FilingPressed().Seen(7),
+        "vatsim-connect-countdown" => Connects().Clients(4),
+        "vatsim-connect-sent" => Connects().Clients(12),
         "vatsim-filed" => Filed(),
         "vatsim-differs" => Filed("filed-other-level"),
         "vatsim-briefing" => Loaded(),
@@ -591,10 +645,17 @@ public sealed class StageSnapshotTests
         "vamsys-pegasus-amber" => VamsysLoaded().On(300),
         "vamsys-complete" => VamsysLoaded().Pegasus(TrackerSign.TrackingStarted).On(2860),
         "vamsys-window-working" => VamsysWindow().Window(BookingAt.Aircraft),
+        "vamsys-window-opening" => VamsysWindow().Window(BookingAt.Opening).Seen(7),
+        "vamsys-window-finding" => VamsysWindow().Window(BookingAt.Finding).Seen(7),
+        "vamsys-window-form-opening" => VamsysWindow().Window(BookingAt.FormOpening).Seen(7),
+        "vamsys-window-setting" => VamsysWindow().Window(BookingAt.Setting).Seen(7),
+        "vamsys-window-checking" => VamsysWindow().Window(BookingAt.Checking).Seen(7),
+        "vamsys-window-pressed" => VamsysWindow().Window(BookingAt.Pressed).Seen(7),
         "vamsys-window-stopped" => VamsysWindow().Window(BookingAt.SignedOut),
         "vamsys-window-booked" => VamsysWindow().BookedInWindow(),
         "pegasus-unproven" => Handled().Unproven().Handle(Looks.Empty),
         "pegasus-complete-countdown" => HandledStand().Handle(Looks.Completed),
+        "pegasus-complete-pressed" => HandledStand().Handle(Looks.Completed, 12).Seen(2),
         "pegasus-submit-countdown" => HandledStand().Handle(Looks.Completed, 12).Handle(Looks.Summary),
         "pegasus-send" => HandledStand(false).Handle(Looks.Completed, 12).Handle(Looks.Summary),
         "pegasus-cant-tell" => HandledStand().Handle(Looks.Completed, 12).Handle(Looks.Summary, 60),
@@ -633,6 +694,9 @@ public sealed class StageSnapshotTests
         "plan-wrong-airport" => Planned().StandAt(-35.0, -22.0),
         "plan-status-current" => Planned().Play(10),
         "plan-status-other-flight" => Planned().Play(10).Read("made-again.json"),
+        "plan-window-working" => MakesPlan().Making(new(MakingAt.Working)).Seen(7),
+        "plan-window-pressed" => MakesPlan().PlanPressed().Seen(7),
+        "plan-window-reading" => MakesPlan().PlanPressed().Making(new(MakingAt.Reading)).Seen(7),
         "plan-window-differs" => new Drive(() => Plans.Setup with { MakePlan = true }).StartOffline()
             .Making(new(MakingAt.Differs, "Reg", "X-EXMP", "X-EXMQ")),
         "plan-status-any2gsx-other" => Planned().Any2Gsx(900000009).Play(10),
@@ -727,6 +791,7 @@ public sealed class StageSnapshotTests
     [InlineData("resume-waiting", null, FlightStatus.Interrupted)]
     [InlineData("pegasus-unproven", null, FlightStatus.Open)]
     [InlineData("pegasus-complete-countdown", FlightStage.OnStand, FlightStatus.Completed)]
+    [InlineData("pegasus-complete-pressed", FlightStage.OnStand, FlightStatus.Completed)]
     [InlineData("pegasus-submit-countdown", FlightStage.OnStand, FlightStatus.Completed)]
     [InlineData("pegasus-send", FlightStage.OnStand, FlightStatus.Completed)]
     [InlineData("pegasus-cant-tell", FlightStage.OnStand, FlightStatus.Completed)]
@@ -756,6 +821,9 @@ public sealed class StageSnapshotTests
     [InlineData("plan-wrong-airport", FlightStage.Prepare, FlightStatus.Open)]
     [InlineData("plan-status-current", FlightStage.Prepare, FlightStatus.Open)]
     [InlineData("plan-status-other-flight", FlightStage.Prepare, FlightStatus.Open)]
+    [InlineData("plan-window-working", null, FlightStatus.Open)]
+    [InlineData("plan-window-pressed", null, FlightStatus.Open)]
+    [InlineData("plan-window-reading", null, FlightStatus.Open)]
     [InlineData("plan-window-differs", null, FlightStatus.Open)]
     [InlineData("plan-status-any2gsx-other", FlightStage.Prepare, FlightStatus.Open)]
     [InlineData("start-signed-out", null, null)]
@@ -785,11 +853,22 @@ public sealed class StageSnapshotTests
     [InlineData("vamsys-pegasus-amber", FlightStage.TaxiOut, FlightStatus.Open)]
     [InlineData("vamsys-complete", FlightStage.OnStand, FlightStatus.Completed)]
     [InlineData("vamsys-window-working", null, FlightStatus.Open)]
+    [InlineData("vamsys-window-opening", null, FlightStatus.Open)]
+    [InlineData("vamsys-window-finding", null, FlightStatus.Open)]
+    [InlineData("vamsys-window-form-opening", null, FlightStatus.Open)]
+    [InlineData("vamsys-window-setting", null, FlightStatus.Open)]
+    [InlineData("vamsys-window-checking", null, FlightStatus.Open)]
+    [InlineData("vamsys-window-pressed", null, FlightStatus.Open)]
     [InlineData("vamsys-window-stopped", null, FlightStatus.Open)]
     [InlineData("vamsys-window-booked", null, FlightStatus.Open)]
     [InlineData("vatsim-make-plan", null, FlightStatus.Open)]
     [InlineData("vatsim-submit", null, FlightStatus.Open)]
     [InlineData("vatsim-submit-no-link", null, FlightStatus.Open)]
+    [InlineData("vatsim-file-checking", null, FlightStatus.Open)]
+    [InlineData("vatsim-file-working", null, FlightStatus.Open)]
+    [InlineData("vatsim-file-pressed", null, FlightStatus.Open)]
+    [InlineData("vatsim-connect-countdown", FlightStage.Prepare, FlightStatus.Open)]
+    [InlineData("vatsim-connect-sent", FlightStage.Prepare, FlightStatus.Open)]
     [InlineData("vatsim-filed", null, FlightStatus.Open)]
     [InlineData("vatsim-differs", null, FlightStatus.Open)]
     [InlineData("vatsim-briefing", FlightStage.Prepare, FlightStatus.Open)]

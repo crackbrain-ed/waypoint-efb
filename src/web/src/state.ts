@@ -308,6 +308,9 @@ export interface PlanAsk {
   canRetry?: boolean;
   /** "Start the rest" covers this start ask, which stands behind it. Left out when false. */
   inRest?: boolean;
+  /** Where the core stands with what it does for this ask: its own state by its name, since when, and in seconds the core's own limit for
+   * that state. Left out on a closed ask and where wayPoint does nothing. */
+  activity?: { at: string; since: string; slowAfter?: number };
 }
 
 export interface DifferenceSide { name: string; value: string | null }

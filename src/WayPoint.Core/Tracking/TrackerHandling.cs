@@ -38,7 +38,20 @@ public sealed record TrackerWords(bool On, bool HoldsReport)
     {
         TrackerStep.Refresh => Refresh, TrackerStep.Start => Start, TrackerStep.Complete => Complete, _ => null,
     };
+
+    /// <summary>Where the step of each ask stands; null before the first look.</summary>
+    public TrackerStands? RefreshStands { get; init; }
+    public TrackerStands? StartStands { get; init; }
+    public TrackerStands? CompleteStands { get; init; }
+
+    public TrackerStands? StandsAt(AskId id) => AskIds.TrackerAsk(id) switch
+    {
+        TrackerStep.Refresh => RefreshStands, TrackerStep.Start => StartStands, TrackerStep.Complete => CompleteStands, _ => null,
+    };
 }
+
+/// <param name="Longest">How long a press is waited on; null where nothing is waited for, and for the countdown, which says its seconds itself.</param>
+public sealed record TrackerStands(TrackerHandling.State At, TimeSpan? Longest);
 
 /// <param name="Title">Null leaves the ask's own.</param>
 public sealed record TrackerOwnWords(string? Title, string Line)
@@ -67,7 +80,7 @@ public sealed record TrackerCountdownView(string FlightId, string Step, int Roun
 /// </param>
 public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<TrackerStep> known, Func<TrackerStep, bool> pressed, bool afterRestart = false)
 {
-    private enum State { Waiting, Held, Counting, Pressed, Done, Stopped }
+    public enum State { Waiting, Held, Counting, Pressed, Done, Stopped }
 
     private enum Back { No, ByGuard, ByPilot }
 
@@ -186,8 +199,32 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             {
                 Refresh = refreshes ? PrepareWords(TrackerStep.Refresh, true) : null,
                 Start = PrepareWords(TrackerStep.Start, !refreshes), Complete = CompleteWords(),
+                RefreshStands = Stands(TrackerStep.Refresh, refreshes), StartStands = Stands(TrackerStep.Start, !refreshes),
+                // The report is sent by two presses: once the first is through, the ask stands where the second does.
+                CompleteStands = Stands(Of(TrackerStep.Complete).State == State.Done ? TrackerStep.Submit : TrackerStep.Complete, false),
             };
         }
+    }
+
+    /// <summary>Where a step stands. A press on the way to it, for the first open ask, stands for it while wayPoint is at that one.</summary>
+    private TrackerStands? Stands(TrackerStep step, bool first)
+    {
+        if (_facts is null) return null;
+        // One that is held counts only while its page still shows: the pilot may have gone on from there.
+        bool Acts(TrackerStep s) => Of(s).State is State.Counting or State.Pressed || (Of(s).State == State.Held && _facts.Look?.Step == s);
+        if (first && !Acts(step))
+            foreach (var on in (TrackerStep[])[TrackerStep.Continue, TrackerStep.Next, TrackerStep.Forward])
+                if (Acts(on)) step = on;
+        var at = Of(step).State;
+        return new(at, at != State.Pressed ? null : step switch
+        {
+            TrackerStep.Refresh => TrackerRules.FlightViewWait,
+            TrackerStep.Next => TrackerRules.BookingWait,
+            TrackerStep.Start => TrackerRules.TrackingWait,
+            TrackerStep.Complete => TrackerRules.SummaryWait,
+            TrackerStep.Submit => TrackerRules.SendWait,
+            _ => TrackerRules.WindowWait,
+        });
     }
 
     /// <param name="first">The first open ask: only that one speaks of the page that shows.</param>
