@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { act, createElement as h, draw, part, window } from '../../testing/ui.ts';
+import type { Box } from '../lib/chart.ts';
+
+const Chart = await part('data/Chart');
+interface Data { days: { id: string; name: string; rate: number | null }[] }
+const DATA: Data = { days: [['a', '1 Nov', 180], ['b', '2 Nov', null], ['c', '3 Nov', 0]].map(([id, name, rate]) => ({ id, name, rate })) as Data['days'] };
+const copy = (data: Data): Data => JSON.parse(JSON.stringify(data));
+/** Counts what is drawn, and keeps the room it was given. */
+function counted() {
+  const rooms: Box[] = [];
+  return { rooms, draw: ({ days }: Data, box: Box) => { rooms.push(box); return days.map((d) => h('text', { key: d.id }, d.name)); } };
+}
+const table = ({ days }: Data) => ({ head: ['Day', 'Rate'], rows: days.map((d) => ({ id: d.id, cells: [d.name, d.rate === null ? 'Not recorded' : `${d.rate} ft/min`] })) });
+const frame = (more = {}) => ({ label: 'Your last landings', data: DATA, draw: counted().draw, table, ...more });
+const key = (on: Element, name: string) => act(() => { on.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
+/** What every element says its width is, for one test. */
+async function wide(width: number, what: (set: (width: number) => void) => void | Promise<void>) {
+  const before = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!;
+  Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => width });
+  try { await what((next) => { width = next; }); } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
+}
+
+test('risk 1: a chart has a name and a table with the values of its points', () => {
+  const { place, find } = draw(h(Chart, frame()));
+  assert.equal(find('[role="img"]').getAttribute('aria-label'), 'Your last landings');
+  assert.equal(find('svg.wl-chart').getAttribute('aria-hidden'), 'true');
+  assert.equal(find('caption').textContent, 'Your last landings');
+  assert.deepEqual([...place.querySelectorAll('tr')].map((r) => [...r.children].map((c) => c.textContent)), [['Day', 'Rate'], ['1 Nov', '180 ft/min'], ['2 Nov', 'Not recorded'], ['3 Nov', '0 ft/min']]);
+  assert.equal(place.querySelectorAll('tbody th[scope="row"]').length, 3);
+});
+
+test('risk 1: the chosen point moves by keys and is said', () => {
+  let value = 'c';
+  const opened: string[] = [], of = ({ days }: Data) => days.map((d) => ({ id: d.id, name: d.name, said: `${d.name} is chosen.` }));
+  const at = () => h(Chart, frame({ pick: { of, value, press: 'example', onPick: (id: string) => { value = id; again(at()); }, onOpen: (id: string) => opened.push(id) } }));
+  const { find, again } = draw(at()), chart = find('[role="slider"]'), said = () => [value, chart.getAttribute('aria-valuetext'), chart.getAttribute('aria-valuenow'), find('[role="status"]').textContent];
+  assert.equal(chart.tabIndex, 0);
+  key(chart, 'ArrowLeft');
+  assert.deepEqual(said(), ['b', '2 Nov', '2', '2 Nov is chosen.']);
+  key(chart, 'Home');
+  assert.equal(value, 'a');
+  key(chart, 'End');
+  key(chart, 'Enter');
+  assert.deepEqual([value, opened], ['c', ['c']]);
+});
+
+test('risk 4: a name with markup in it shows as typed, in the drawing and in the table', () => {
+  const bad = '<script>x()</script><img src=x onerror=y()>', data = { days: [{ id: 'a', name: bad, rate: 1 }] }, { place, find } = draw(h(Chart, frame({ data, label: bad, signs: [{ sign: 'in', text: bad }] })));
+  assert.equal(place.querySelector('script, img'), null);
+  assert.deepEqual([find('svg.wl-chart text'), find('tbody th'), find('.wl-chart__sign'), find('caption')].map((e) => e.textContent), [bad, bad, bad, bad]);
+});
+
+test('risk 5: it draws once for each change of the data and of the width, and never for a snapshot with the same values', async () => {
+  await wide(800, (set) => {
+    const { rooms, draw: drawing } = counted(), at = (data: Data, more = {}) => h(Chart, frame({ data, draw: drawing, ...more })), { again } = draw(at(DATA));
+    assert.deepEqual(rooms.map((r) => r.width), [800]);
+    for (let i = 0; i < 5; i++) again(at(copy(DATA)));
+    again(at(DATA, { label: 'Another name' }));
+    assert.equal(rooms.length, 1);
+    const resized = () => act(() => { window.dispatchEvent(new window.Event('resize')); });
+    resized();
+    assert.equal(rooms.length, 1);
+    set(390);
+    resized();
+    resized();
+    assert.deepEqual(rooms.map((r) => [r.width, r.height]), [[800, 220], [390, 180]]);
+    again(at({ days: DATA.days.slice(1) }));
+    assert.equal(rooms.length, 3);
+  });
+});
+
+test('risk 5: where the browser tells of sizes there is one observer for all charts, and it lets go of one that has left', async () => {
+  const seen = new Set<Element>();
+  let made = 0, tell = (_: Element) => {};
+  class Observer {
+    constructor(changed: (found: { target: Element }[]) => void) { made++; tell = (target) => changed([{ target }]); }
+    observe(place: Element) { seen.add(place); }
+    unobserve(place: Element) { seen.delete(place); }
+  }
+  Object.assign(globalThis, { ResizeObserver: Observer });
+  try {
+    await wide(800, (set) => {
+      const { rooms, draw: drawing } = counted(), { again, find } = draw(h('div', null, h(Chart, frame({ draw: drawing })), h(Chart, frame())));
+      assert.deepEqual([made, seen.size], [1, 2]);
+      set(600);
+      act(() => tell(find('.wl-chart__place')));
+      assert.deepEqual(rooms.map((r) => r.width), [800, 600]);
+      again(null);
+      assert.equal(seen.size, 0);
+    });
+  } finally { Reflect.deleteProperty(globalThis, 'ResizeObserver'); }
+});
+
+test('under 560 px the drawing, the table and the keys all have the short form', async () => {
+  const short = ({ days }: Data) => ({ days: days.slice(-2) }), pick = { of: ({ days }: Data) => days.map((d) => ({ ...d, said: d.name })), value: 'c', press: 'example', onPick: () => {} };
+  for (const [width, many] of [[559, 2], [560, 3]]) await wide(width, () => {
+    const { place, find } = draw(h(Chart, frame({ short, pick })));
+    assert.deepEqual([place.querySelectorAll('svg.wl-chart text').length, place.querySelectorAll('tbody tr').length, find('[role="slider"]').getAttribute('aria-valuemax')], [many, many, `${many}`], `${width}`);
+  });
+});
+
+test('with nothing to draw its words stand there, and no drawing, table or key', () => {
+  const { rooms, draw: drawing } = counted(), { place } = draw(h(Chart, frame({ draw: drawing, empty: 'Your first landing shows here.' })));
+  assert.deepEqual([place.textContent, place.querySelector('svg, table'), rooms.length], ['Your first landing shows here.', null, 0]);
+});
+
+test('a line draws itself once: after it has entered, a new drawing does not start it again', () => {
+  const at = (data: Data) => h(Chart, frame({ data })), { find, again } = draw(at(DATA)), svg = find('svg.wl-chart');
+  assert.ok(svg.hasAttribute('data-enter'));
+  // jsdom has no animations, so React waits for the event by its older name.
+  act(() => { svg.dispatchEvent(new window.Event('webkitAnimationEnd', { bubbles: true })); });
+  assert.ok(!svg.hasAttribute('data-enter'));
+  again(at({ days: DATA.days.slice(1) }));
+  assert.ok(!find('svg.wl-chart').hasAttribute('data-enter'));
+});

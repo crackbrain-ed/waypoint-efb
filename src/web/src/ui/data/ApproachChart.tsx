@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { drawApproach, type ApproachWords, type FlownApproach } from '../lib/approach.ts';
+import { freeRoom, wordWidth } from '../lib/chart.ts';
 import { useWidth } from '../lib/width.ts';
 
 export interface ApproachChartProps<R extends string, D extends FlownApproach<R>> {
@@ -17,26 +18,19 @@ export interface ApproachChartProps<R extends string, D extends FlownApproach<R>
 }
 
 const pc = (n: number) => `${n}%`;
-const LETTER = 7.2;
 /** Before it is measured every word has room. */
 const USUAL = 1000;
 /** The two heights the chart is drawn in, on a phone and else. */
 const LOW = 360, HIGH = 440;
-interface Box { left: number; right: number; top: number; bottom: number }
 
 /** One approach from 10 nm to the touchdown in four lanes: height, speed, sink rate, and flaps with the gear. A word without room stands under the chart. */
 export function ApproachChart<R extends string, D extends FlownApproach<R>>({ approach, words, legend, gearDown, head, gear, none }: ApproachChartProps<R, D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), width = measured || USUAL, chart = drawApproach<R, D>(approach, words);
-  const height = width <= 700 ? LOW : HIGH, taken: Box[] = [];
-  /** Takes the room of a word; false where it would stand on another one or outside. */
-  const room = (t: { x: number; y: number; dx?: number; dy?: number; anchor?: string }, text: string) => {
-    const at = (t.x / 100) * width + (t.dx ?? 0), base = (t.y / 100) * height + (t.dy ?? 0), long = text.length * LETTER;
-    const left = t.anchor === 'end' ? at - long : t.anchor === 'middle' ? at - long / 2 : at, box = { left, right: left + long, top: base - 11, bottom: base + 3 };
-    if (box.left < -2 || box.right > width + 2 || taken.some((b) => box.left < b.right + 2 && b.left < box.right + 2 && box.top < b.bottom && b.top < box.bottom)) return false;
-    taken.push(box);
-    return true;
-  };
-  const named = chart.segments.filter((s) => s.name && (s.width / 100) * width > s.name.length * LETTER + 16);
+  const height = width <= 700 ? LOW : HIGH, free = freeRoom(width);
+  /** Takes the room of a word; false where it has none. */
+  const room = (t: { x: number; y: number; dx?: number; dy?: number; anchor?: string }, text: string) =>
+    free({ x: (t.x / 100) * width + (t.dx ?? 0), y: (t.y / 100) * height + (t.dy ?? 0), anchor: t.anchor }, text);
+  const named = chart.segments.filter((s) => s.name && (s.width / 100) * width > wordWidth(s.name) + 16);
   // The words of the axes come first, then what belongs to a place, then the notes beside the points.
   for (const l of chart.lanes) room(l, l.text);
   for (const s of named) room({ x: s.x, y: 92, dx: 8, dy: 5 }, s.name!);
