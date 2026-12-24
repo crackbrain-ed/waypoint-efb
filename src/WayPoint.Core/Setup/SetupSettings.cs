@@ -26,13 +26,15 @@ public sealed record SetupSettings(
     bool BackUp = true,
     bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? CallMe = null)
 {
     // The values marked are a plugin's: their names are the file's from before there were plugins, and they are read and written
     // through PluginValues. What a later plugin saves is in OfPlugins, by its own name.
 
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
+    // CallMe: what wayPoint calls the pilot, by the rules of PilotName. Personal: only SetupService reads it.
     // SimTabletPc: the PC both belong to, not its name. On another PC neither counts: read them through SetupService.
 
     /// <summary>Goes up with each change <see cref="WithDefaults"/> makes once.</summary>
