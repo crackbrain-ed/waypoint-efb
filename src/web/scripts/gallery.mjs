@@ -15,7 +15,7 @@ import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { sleep, startEdge } from './edge.mjs';
-import { decode, difference, differs, encode, inside, PIXELS } from './pictures.mjs';
+import { decode, difference, differs, encode, inside, PIXELS, renewed } from './pictures.mjs';
 
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
 /** Under this width the window is a phone's. */
@@ -135,9 +135,14 @@ try {
     /** Holds a picture against the kept one. */
     const hold = (file, now) => {
       used.add(file);
-      const path = inside(folder, file), kept = existsSync(path) ? decode(readFileSync(path)) : null;
+      const path = inside(folder, file), bytes = existsSync(path) ? readFileSync(path) : null;
+      if (update) {
+        const fresh = renewed(bytes, now);
+        if (fresh) save(folder, file, fresh);
+        return;
+      }
+      const kept = bytes && decode(bytes);
       if (kept && !differs(kept, now)) return;
-      if (update) return save(folder, file, encode(now));
       const off = kept && difference(kept, now), name = `${scene.name}-${file.slice(0, -4)}`;
       show(name, { kept, new: now, difference: off?.picture });
       if (off) fail(`${scene.name}/${file}: ${off.pixels === Infinity ? 'another size' : `${off.pixels} pixels`}`, `not the kept picture; ${PIXELS} pixels may differ`);

@@ -7,9 +7,10 @@ import type { ComponentType, ReactNode } from 'react';
 import { createServer } from 'vite';
 
 export const { window } = new JSDOM('<!doctype html><html><body class="wl-root"></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
-for (const name of ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLElement', 'SVGElement', 'Event', 'MouseEvent', 'KeyboardEvent']) {
+for (const name of ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLElement', 'HTMLInputElement', 'SVGElement', 'Event', 'MouseEvent', 'KeyboardEvent', 'FocusEvent']) {
   Object.defineProperty(globalThis, name, { value: (window as unknown as Record<string, unknown>)[name] ?? window, configurable: true, writable: true });
 }
+for (const name of ['requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle'] as const) Object.assign(globalThis, { [name]: window[name].bind(window) });
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, __TABLET__: false });
 
 const { act, createElement } = await import('react');

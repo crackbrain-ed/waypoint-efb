@@ -22,7 +22,7 @@ Its style and its words are in `design-system/line` already; the README there sa
 
 ## Scenes
 
-A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state.
+A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
 
 To look at them: `npm run dev`, then `/gallery.html`. `?scene=Button&view=long&theme=light&still` shows one.
 
@@ -38,7 +38,7 @@ Every scene is drawn at 1280 x 800, 1024 x 768, 1392 x 814, 800 x 1280 and 390 x
 
 - a picture is not the kept one: the kept, the new and the difference are written to a folder it names,
 - the page is higher or wider than the window,
-- a button is smaller than 44 px, a sign is not in the sprite, or a whole page has two filled buttons,
+- a button, a link, a field or another control is smaller than 44 px, a sign is not in the sprite, or a whole page has two filled buttons,
 - something moves in still mode, or the scene's own `check()` finds something.
 
 What repeats is stopped at one moment for its picture. A still picture is kept only where it is another one than the moving one. Look at a new picture before you commit it: the run only sees that it changed.
