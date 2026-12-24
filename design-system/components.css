@@ -1559,10 +1559,10 @@
   .wp-flow-steps--lines .wp-flow-step__head > .wp-button { margin-block: calc(var(--space-3) * -1); padding-inline: var(--space-1); }
   .wp-flow-steps--lines .wp-flow-step__note .wp-info-trigger { margin-block: calc(var(--space-3) * -1); }
   /* A short sentence brings its "i" under Change: the two targets keep clear of each other. */
-  .wp-flow-steps--lines .wp-flow-step__head:has(> .wp-flow-step__toggle) + .wp-flow-step__note:has(.wp-info-trigger) { margin-top: var(--space-2); }
+  :root:not([data-tips="off"]) .wp-flow-steps--lines .wp-flow-step__head:has(> .wp-flow-step__toggle) + .wp-flow-step__note:has(.wp-info-trigger) { margin-top: var(--space-2); }
   @media (pointer: coarse) {
     /* A finger's two targets do not fit over each other: the "i" stands at the end of the line instead. */
-    .wp-flow-steps--lines .wp-flow-step__head:has(> .wp-flow-step__toggle) + .wp-flow-step__note:has(.wp-info-trigger) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: 0; }
+    :root:not([data-tips="off"]) .wp-flow-steps--lines .wp-flow-step__head:has(> .wp-flow-step__toggle) + .wp-flow-step__note:has(.wp-info-trigger) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: 0; }
   }
   .wp-flow-steps--lines .wp-flow-step__toggle > .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); transition: transform var(--duration-fast) var(--ease-out); }
   .wp-flow-steps--lines .wp-flow-step__toggle[aria-expanded="true"] > .wp-icon { transform: rotate(180deg); }
