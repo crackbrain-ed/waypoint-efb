@@ -773,9 +773,24 @@ export interface AltimeterSetting {
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
 export interface AtcRow { callsign: string; name: string | null; frequency: string; distanceNm: number | null; minutes: number | null; atArrival: boolean }
 
+/**
+ * A stretch of the route ahead, in nm from the aircraft; only ever likely (WayPoint.Core/Network/AtcSpans.cs). `noneSeen` is
+ * given only where the core knows the area and nobody was online in it by the last feed (`network.readAt`); every doubt is
+ * `unknown`. Those of stations may overlap.
+ */
+export interface AtcSpan {
+  kind: 'station' | 'noneSeen' | 'unknown'; fromNm: number; toNm: number;
+  /** The aircraft itself is likely in it, not only the route beside it. */
+  here: boolean;
+  /** Of a station, as `name` and `frequency`. */
+  callsign: string | null; name: string | null; frequency: string | null;
+}
+
 /** The ATC around and ahead (WayPoint.Core/Network/AtcAhead.cs). */
 export interface AtcAhead {
   state: 'ok' | 'none' | 'cantTell'; why: string | null; hereKnown: boolean; here: AtcRow[]; next: AtcRow[]; nearUnplaced: string[];
+  /** In the order the aircraft meets them; empty when `state` is cantTell. */
+  spans: AtcSpan[];
 }
 
 export interface AwayAtc { callsign: string; frequency: string }

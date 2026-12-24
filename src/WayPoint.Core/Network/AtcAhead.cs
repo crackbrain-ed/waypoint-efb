@@ -1,5 +1,6 @@
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Network;
 
@@ -11,10 +12,12 @@ public sealed record AtcRow(string Callsign, string? Name, string Frequency, dou
 /// <param name="State">ok, none, or cantTell when what is ahead can't be told.</param>
 /// <param name="HereKnown">False when not even <paramref name="Here"/> can be told.</param>
 /// <param name="NearUnplaced">Online near the aircraft, without an outline to place them by.</param>
+/// <param name="Spans">The route ahead from the aircraft to its end, cut by who is online there. Empty when that can't be told.</param>
 public sealed record AtcAheadView(
-    string State, string? Why, bool HereKnown, IReadOnlyList<AtcRow> Here, IReadOnlyList<AtcRow> Next, IReadOnlyList<string> NearUnplaced)
+    string State, string? Why, bool HereKnown, IReadOnlyList<AtcRow> Here, IReadOnlyList<AtcRow> Next, IReadOnlyList<string> NearUnplaced,
+    IReadOnlyList<AtcSpan> Spans)
 {
-    public static AtcAheadView CantTell(string why) => new("cantTell", why, false, [], [], []);
+    public static AtcAheadView CantTell(string why) => new("cantTell", why, false, [], [], [], []);
     /// <param name="network">Its name.</param>
     public static AtcAheadView Unread(string network) => CantTell($"{ClientNames.First(network)}'s data can't be read.");
 }
@@ -28,7 +31,9 @@ public sealed class AtcAhead
     private readonly double? _speedKt;
     private readonly bool _beforeTakeOff;
 
-    public AtcAhead(IReadOnlyList<Station> stations, PlanSummary? plan, double? lat, double? lon, double? groundSpeedKt, bool beforeTakeOff)
+    /// <param name="areas">Where the network has sectors at all. Without them a stretch with nobody online is unknown.</param>
+    public AtcAhead(IReadOnlyList<Station> stations, PlanSummary? plan, double? lat, double? lon, double? groundSpeedKt, bool beforeTakeOff,
+        IReadOnlyList<Outline>? areas = null)
     {
         (_plan, _speedKt, _beforeTakeOff, Stations) = (plan, groundSpeedKt, beforeTakeOff, stations);
         if (lat is not { } y || lon is not { } x)
@@ -46,6 +51,9 @@ public sealed class AtcAhead
         var next = stations.Where(s => !s.Holds(y, x)).Select(s => (Station: s, Nm: Entry(s))).Where(e => e.Nm is not null)
             .OrderBy(e => e.Nm).Select(e => Row(e.Station, e.Nm)).ToList();
         var lost = stations.Where(s => s.Kind != StationKind.Tower && s.Outlines.Count == 0).ToList();
+        var spans = plan is not null && PlanRoute.Remaining(plan, y, x, AtcSpans.StepNm) is IReadOnlyList<RoutePoint> close
+            ? new AtcSpans(stations, plan, close, (y, x), areas ?? []) : null;
+        Asked = spans?.Asked ?? 0;
         View = new(
             _route is null ? "cantTell" : here.Count + next.Count == 0 ? "none" : "ok",
             (rest as CantTellPlace)?.CantTell switch
@@ -54,11 +62,13 @@ public sealed class AtcAhead
                 PlanRoute.OffRoute => "You are more than 50 nm from the plan route.",
                 var why => why,
             },
-            true, here, next, [.. lost.Where(s => s.Near.Any(o => o.Holds(y, x))).Select(s => s.Callsign)]);
+            true, here, next, [.. lost.Where(s => s.Near.Any(o => o.Holds(y, x))).Select(s => s.Callsign)], spans?.Spans ?? []);
     }
 
     public AtcAheadView View { get; }
     public IReadOnlyList<Station> Stations { get; }
+    /// <summary>How often the spans asked an outline for a place.</summary>
+    internal int Asked { get; }
 
     private double? Minutes(double nm) => _speedKt >= PlanRoute.SlowKt ? nm / _speedKt * 60 : null;
 

@@ -39,6 +39,7 @@ public sealed class Sectors
             if (fir.Suffix is null) byId[fir.Id] = outline;
             foreach (var called in fir.Called) Add(_centres, called[0], fir.Suffix, called[1], outline);
         }
+        Areas = [.. firs];
         _near = firs.GroupBy(f => f.Id[..2]).ToDictionary(g => g.Key, g => g.ToImmutableList(), StringComparer.Ordinal);
         foreach (var uir in document.Uirs)
             _centres.TryAdd((uir.Prefix, ""), (uir.Name, [.. uir.Firs.Where(byId.ContainsKey).Select(id => byId[id])]));
@@ -49,6 +50,9 @@ public sealed class Sectors
         }
         _airports = document.Airports;
     }
+
+    /// <summary>The outlines of all centres.</summary>
+    public ImmutableList<Outline> Areas { get; }
 
     /// <summary>The outlines that come with wayPoint, read when they are first asked for.</summary>
     public static Sectors Shipped() => Once.Value;

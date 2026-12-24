@@ -53,7 +53,7 @@ public sealed partial class FlightSession
         var sample = LoadedSample(now);
         var times = FlightFigures.Times(flight.Stages);
         var ahead = new AtcAhead(network.Atc, Plan?.Picked,
-            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null);
+            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas);
         // Without places the ATC ahead can't be told: the line says so, or is not there when the network never gives them.
         _atc = network.Places == PlacesTold.Known ? ahead.View : null;
         if (network.Places == PlacesTold.CantTell) return;

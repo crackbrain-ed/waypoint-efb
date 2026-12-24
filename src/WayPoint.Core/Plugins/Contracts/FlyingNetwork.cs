@@ -112,6 +112,12 @@ public interface IFlyingNetwork : IRole
     Task<Answer<ImmutableList<StationPlace>>> PlacesAsync(ImmutableList<NetworkStation> stations, CancellationToken ct) =>
         Answer.NoneAsync<ImmutableList<StationPlace>>();
 
+    /// <summary>
+    /// The areas of all its centres, online or not. Nothing is asked outside for it. Only in one of them can it be told that nobody
+    /// is online; without them that is never said.
+    /// </summary>
+    Task<Answer<ImmutableList<Outline>>> AreasAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<Outline>>();
+
     /// <summary>Every ATIS that is on.</summary>
     Task<Answer<ImmutableList<NetworkAtis>>> AtisAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<NetworkAtis>>();
 

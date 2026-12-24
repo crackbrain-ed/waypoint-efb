@@ -52,6 +52,8 @@ public sealed partial class VatsimPlugin
         return Task.FromResult(Answer.Of<ImmutableList<StationPlace>>([.. stations.Select(sectors.Place).OfType<StationPlace>()]));
     }
 
+    public Task<Answer<ImmutableList<Outline>>> AreasAsync(CancellationToken ct) => Task.FromResult(Answer.Of(Sectors.Shipped().Areas));
+
     /// <summary>status.json lists no ATIS address: the file stands beside the feed.</summary>
     public Task<Answer<ImmutableList<NetworkAtis>>> AtisAsync(CancellationToken ct) => _feed is { } feed
         ? Get(new Uri(feed, "afv-atis-data.json").AbsoluteUri, VatsimDocument.Atis, ct)

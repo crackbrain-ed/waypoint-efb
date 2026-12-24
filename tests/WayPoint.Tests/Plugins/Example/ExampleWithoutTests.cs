@@ -59,7 +59,7 @@ public sealed class ExampleWithoutTests
         string[] lacks =
         [
             "IAirline.AirlinesAsync", "IAirline.BookingsAsync", "IPlanSource.AirframesAsync", "IPlanSource.TaggedAsync",
-            "IFlyingNetwork.AtisAsync", "IFlyingNetwork.EventsAsync", "IFlyingNetwork.HistoryAsync", "IFlyingNetwork.HoursAsync", "IFlyingNetwork.PastFilingsAsync", "IFlyingNetwork.PlacesAsync",
+            "IFlyingNetwork.AreasAsync", "IFlyingNetwork.AtisAsync", "IFlyingNetwork.EventsAsync", "IFlyingNetwork.HistoryAsync", "IFlyingNetwork.HoursAsync", "IFlyingNetwork.PastFilingsAsync", "IFlyingNetwork.PlacesAsync",
         ];
         string[] leftOut =
         [

@@ -48,6 +48,27 @@ public sealed partial class PlanSessionTests
     }
 
     [Fact]
+    public void The_spans_come_with_the_feed_s_round_and_are_worked_out_once_in_it()
+    {
+        Online();
+        Taxi();
+        Assert.Empty(Flight(_t).Atc!.Spans);
+        Feed(Pilot(), "SUEO_FSS");
+        Go(16, _ => Ground());
+        var spans = Flight(_t).Atc!.Spans;
+        Assert.Contains(spans, s => s is { Kind: "station", Callsign: "SUEO_FSS", FromNm: 0, Here: true });
+        // Not again with every second, and by no request of their own.
+        Go(5, _ => Ground());
+        Assert.Same(spans, Flight(_t).Atc!.Spans);
+        Feed(Pilot());
+        Go(16, _ => Ground());
+        Assert.DoesNotContain(Flight(_t).Atc!.Spans, s => s.Kind == "station");
+        // An old feed says nothing any more.
+        Go(150, _ => Ground());
+        Assert.Equal(("cantTell", 0), (Flight(_t).Atc!.State, Flight(_t).Atc!.Spans.Count));
+    }
+
+    [Fact]
     public void A_place_the_sim_gives_between_two_flights_is_nobodys()
     {
         Online();

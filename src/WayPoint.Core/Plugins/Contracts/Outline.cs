@@ -29,6 +29,10 @@ public sealed class Outline
 
     public string Id { get; }
 
+    /// <summary>False when nothing between these four can be in it.</summary>
+    internal bool Meets(double west, double south, double east, double north) =>
+        _boxes.Any(b => b.West <= east && b.East >= west && b.South <= north && b.North >= south);
+
     public bool Holds(double lat, double lon)
     {
         for (var i = 0; i < _polygons.Length; i++)

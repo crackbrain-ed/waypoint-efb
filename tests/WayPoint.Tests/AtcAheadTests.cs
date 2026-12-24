@@ -1,7 +1,9 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
+using WayPoint.Plugins.Vatsim;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -77,7 +79,118 @@ public sealed class AtcAheadTests
         Assert.All((IReadOnlyList<RoutePoint>)PlanRoute.Remaining(across, 0, 179.5), p => Assert.InRange(Math.Abs(p.Lon), 179, 180));
     }
 
-    /// <summary>One flight's watch, with the alerts it raises.</summary>
+    /// <summary>The spans with every area of the invented squares known: kind or callsign, from, to, and whether the aircraft is in it.</summary>
+    private static AtcAhead Cut(double lon, string[] online, IReadOnlyList<Outline>? areas = null, PlanSummary? plan = null, double lat = 0.5) =>
+        new([.. online.Select(c => SectorsTests.On(c))], plan ?? Plan, lat, lon, 360, false, areas ?? SectorsTests.Made().Areas);
+
+    private static string Told(AtcAhead ahead) =>
+        string.Join(", ", ahead.View.Spans.Select(s => $"{s.Callsign ?? s.Kind} {Math.Round(s.FromNm)}-{Math.Round(s.ToNm)}{(s.Here ? " here" : "")}"));
+
+    [Fact]
+    public void The_route_is_cut_into_who_is_online_nobody_seen_and_not_known()
+    {
+        // One degree is 60 nm. No centre's area covers the last half degree, only the approach's.
+        var ahead = Cut(0.5, ["XEXX_CTR", "XEZZ_CTR"]);
+        Assert.Equal("XEXX_CTR 0-31 here, noneSeen 31-150, XEZZ_CTR 150-211, unknown 211-240", Told(ahead));
+        Assert.Equal(new AtcSpan("station", 0, ahead.View.Spans[0].ToNm, true, "XEXX_CTR", "Example", "134.350"), ahead.View.Spans[0]);
+        Assert.All(ahead.View.Spans.Where(s => s.Kind != "station"), s => Assert.Equal((null, null, null), (s.Callsign, s.Name, s.Frequency)));
+        // Nothing is left out between two of them.
+        Assert.All(ahead.View.Spans.Zip(ahead.View.Spans.Skip(1)), pair => Assert.Equal(pair.First.ToNm, pair.Second.FromNm));
+        // The one that goes offline leaves a stretch where nobody is seen.
+        Assert.Equal("noneSeen 0-150 here, XEZZ_CTR 150-211, unknown 211-240", Told(Cut(0.5, ["XEZZ_CTR"])));
+    }
+
+    [Fact]
+    public void Without_an_area_nobody_is_ever_said_to_be_missing()
+    {
+        Assert.Equal("XEYY_CTR 90-151", Told(Cut(0.5, ["XEYY_CTR"], [])).Split(", ")[1]);
+        Assert.DoesNotContain(Cut(0.5, ["XEYY_CTR"], []).View.Spans, s => s.Kind == "noneSeen");
+        Assert.Equal("unknown", Assert.Single(Look(0.5, []).View.Spans).Kind);
+        // A gap between two areas.
+        Assert.Equal("noneSeen 0-30 here, unknown 30-91, noneSeen 91-210, unknown 210-240", Told(Cut(0.5, [], [.. SectorsTests.Made().Areas.Where(o => o.Id != "XEXX-N")])));
+    }
+
+    [Fact]
+    public void A_station_that_can_t_be_placed_makes_the_route_near_it_unknown_and_without_a_clue_all_of_it()
+    {
+        // All the areas on the route begin with the same two letters as XEQQ.
+        Assert.Equal("unknown 0-240 here", Told(Cut(0.5, ["XEQQ_CTR"])));
+        Assert.Equal("unknown 0-240 here", Told(Cut(0.5, ["XEQQ_APP"])));
+        Assert.Equal("unknown 0-240 here", Told(Cut(0.5, ["ZZZZ_CTR"])));
+        Assert.Equal("unknown 0-90 here, XEYY_CTR 90-151, unknown 151-240", Told(Cut(0.5, ["XEYY_CTR", "ZZZZ_CTR"])));
+        var near = SectorsTests.On("XEQQ_CTR") with { Near = [SectorsTests.Made().Areas.Single(o => o.Id == "XEYY")] };
+        Assert.Equal("noneSeen 0-90 here, unknown 90-151, noneSeen 151-210, unknown 210-240", Told(new AtcAhead([near], Plan, 0.5, 0.5, 360, false, SectorsTests.Made().Areas)));
+    }
+
+    [Fact]
+    public void A_tower_online_leaves_the_route_at_its_airport_unknown()
+    {
+        Assert.Equal("noneSeen 0-234 here", Told(Cut(0.1, [])).Split(", ")[0]);
+        Assert.Equal("unknown 0-10 here, noneSeen 10-234", string.Join(", ", Told(Cut(0.1, ["XEXA_TWR"])).Split(", ")[..2]));
+        // Arriving under a known area.
+        var arrival = Plan with { Destination = new("XEXB", 0.5, 3.9), Fixes = [Plan.Fixes[0], Plan.Fixes[1] with { Lon = 3.8 }] };
+        Assert.Equal("noneSeen 0-54 here", Told(Cut(3, [], plan: arrival)));
+        Assert.Equal("noneSeen 0-44 here, unknown 44-54", Told(Cut(3, ["XEXB_GND"], plan: arrival)));
+        // Any other airport's says nothing of the route.
+        Assert.Equal("noneSeen 0-54 here", Told(Cut(3, ["XEXC_TWR"], plan: arrival)));
+    }
+
+    [Fact]
+    public void What_overlaps_has_its_own_start_and_end_the_centre_first()
+    {
+        Assert.Equal("noneSeen 0-150 here, XEZZ_CTR 150-211, XEXC_APP 180-196, unknown 211-240", Told(Cut(0.5, ["XEXC_APP", "XEZZ_CTR"])));
+        Assert.Equal("XEYY_CTR 0-31 here, XE-U_CTR 0-91 here, unknown 91-120", Told(Cut(2.5, ["XEYY_CTR", "XE-U_CTR"])));
+        Assert.StartsWith("XEZZ_CTR 0-25 here, XEXC_APP 0-10 here, ", Told(Cut(3.6, ["XEXC_APP", "XEZZ_CTR"])));
+    }
+
+    [Fact]
+    public void Off_the_route_there_are_no_spans_and_beside_it_the_aircraft_is_not_in_the_one_of_the_route()
+    {
+        Assert.Equal(("cantTell", 0), (Cut(0.5, ["XEXX_CTR"], lat: 1.5).View.State, Cut(0.5, ["XEXX_CTR"], lat: 1.5).View.Spans.Count));
+        Assert.Empty(Cut(0.5, [], plan: Plan with { Fixes = [] }).View.Spans);
+        Assert.Empty(Look(null, ["XEXX_CTR"]).View.Spans);
+        Assert.Empty(AtcAheadView.Unread("VATSIM").Spans);
+        // 36 nm north of it, outside every area.
+        Assert.Equal("XEXX_CTR 0-31, noneSeen 31-210, unknown 210-240", Told(Cut(0.5, ["XEXX_CTR"], lat: 1.1)));
+        Assert.StartsWith("noneSeen 0-210, ", Told(Cut(0.5, [], lat: 1.1)));
+    }
+
+    [Fact]
+    public void A_corner_of_a_mile_and_more_is_seen_and_a_border_is_the_station_s()
+    {
+        var corner = new Station("XEQQ_CTR", "134.350", StationKind.Centre, null, null, [new("XEQQ", [[[1.02, 0, 1.04, 0, 1.04, 1, 1.02, 1]]])], null, []);
+        var ahead = new AtcAhead([corner], Plan, 0.5, 0.5, 360, false, SectorsTests.Made().Areas);
+        var span = Assert.Single(ahead.View.Spans, s => s.Kind == "station");
+        Assert.True(span.FromNm <= 0.52 * 60 && span.ToNm >= 0.54 * 60 && span.ToNm - span.FromNm < 4, $"{span}");
+    }
+
+    [Fact]
+    public void The_spans_go_on_across_the_180th_meridian()
+    {
+        var across = Plan with { Origin = new("XEXA", 0, 178), Destination = new("XEXB", 0, -178), Fixes = [new("XAAAB", 0, 178.2, null, null, null), new("XAAAC", 0, -178.2, null, null, null)] };
+        Outline Area(string id, double west, double east) => new(id, [[[west, -1, east, -1, east, 1, west, 1]]]);
+        var (west, east) = (Area("XEWW", 175, 180), Area("XEEE", -180, -175));
+        var station = new Station("XEEE_CTR", "134.350", StationKind.Centre, null, null, [east], null, []);
+        Assert.Equal("noneSeen 0-60 here, XEEE_CTR 60-180", Told(new AtcAhead([station], across, 0, 179, 360, false, [west, east])));
+    }
+
+    /// <summary>The work is counted, not timed: a busy PC changes nothing of it.</summary>
+    [Fact]
+    public void Four_hundred_controllers_on_a_long_route_ask_few_outlines()
+    {
+        var sectors = Sectors.Shipped();
+        var names = sectors.Areas.Select(o => o.Id).Where(id => id.Length == 4).Distinct().Take(400).ToList();
+        Assert.Equal(400, names.Count);
+        List<Station> stations = [.. names.Select(id => new Station(id + "_CTR", "134.350", StationKind.Centre, id, null, [.. sectors.Areas.Where(o => o.Id == id)], id, []))];
+        // Frankfurt to Buenos Aires, over 6,000 nm.
+        var plan = Plan with { Origin = new("XEXA", 50, 8.5), Destination = new("XEXB", -34.8, -58.5), Fixes = [new("XAAAB", 49, 8, null, null, null), new("XAAAC", -34, -58, null, null, null)] };
+        var ahead = new AtcAhead(stations, plan, 50, 8.5, 450, false, sectors.Areas);
+        var points = ahead.View.Spans[^1].ToNm / AtcSpans.StepNm;
+        Assert.InRange(points, 6000, 7000);
+        // Every point against every outline would be over a thousand each.
+        Assert.InRange(ahead.Asked, points, points * 30);
+    }
+
     private sealed class Watched
     {
         private readonly AtcWatch _watch;
