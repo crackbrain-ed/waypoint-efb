@@ -1,6 +1,6 @@
 // The focus stays in what lies over the page, and nothing beside it can be reached.
 
-const CAN = 'a[href], button, input, select, textarea, [tabindex]';
+const CAN = ['a[href]', 'button', 'input', 'select', 'textarea', '[tabindex]'].join();
 
 /** What Tab reaches in a box, in its order. */
 export const stops = (box: HTMLElement): HTMLElement[] => [...box.querySelectorAll<HTMLElement>(CAN)].filter((e) => e.tabIndex >= 0 && !e.matches(':disabled') && !e.closest('[hidden], [inert]'));

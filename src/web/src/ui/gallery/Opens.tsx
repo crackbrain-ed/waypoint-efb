@@ -1,12 +1,12 @@
 import { useEffect, type ReactNode } from 'react';
 
-/** Presses the button in it, as a pilot does, and again when a window of another width has closed what it opened. With `typed` that is typed there and taken with Enter. */
-export function Opens({ now = true, typed, children }: { now?: boolean; typed?: string; children: ReactNode }) {
+/** Presses the first button in it, or the one that `press` finds, as a pilot does, and again when a window of another width has closed what it opened. With `typed` that is typed there and taken with Enter. */
+export function Opens({ now = true, press = 'button', typed, children }: { now?: boolean; press?: string; typed?: string; children: ReactNode }) {
   useEffect(() => {
     if (!now) return;
     const open = () => {
       if (document.querySelector('body > .wl-root [role="dialog"], .wl-popover')) return;
-      const button = document.querySelector<HTMLElement>('.g-opens button');
+      const button = document.querySelector<HTMLElement>(`.g-opens ${press}`);
       button?.focus();
       button?.click();
       if (typed) requestAnimationFrame(write);

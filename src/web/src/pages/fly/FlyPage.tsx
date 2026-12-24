@@ -13,11 +13,12 @@ import type { SentId } from '../../wire/presses/index.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
-import { Press, useSaid, valueProps } from '../stageParts.tsx';
+import { Press, useMore, useSaid, valueProps } from '../stageParts.tsx';
 
 function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & { drawing: StageDrawing }) {
   const { values, buttons, picture, net } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type);
-  const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused) })), lead = props.find((p) => p.lead);
+  const more = useMore(drawing.list.title, values);
+  const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [<Press key={kind} kind={kind} button={b} actions={actions} />] : []; });
   return (
     <div className="wl-root">
@@ -30,6 +31,7 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
           // The type's own drawing is there in a moment; another one is never shown before it.
           line: plane !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={plane} still={still} />,
         }} />
+      {more.drawn}
     </div>
   );
 }
