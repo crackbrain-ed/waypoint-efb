@@ -12,7 +12,10 @@
   .wl-net-state[data-state="connecting"][data-work="on"] .wl-net-state__mark { animation: wl-net-state var(--wl-motion-work) linear infinite; }
   .wl-net-state[data-state="lost"] { color: var(--wl-color-caution); font-weight: var(--wl-weight-strong); }
   .wl-net-state[data-state="lost"] .wl-net-state__mark { border-radius: 0; background: currentColor; transform: rotate(45deg); }
-  .wl-net-state[data-state="away"] { color: var(--wl-color-text); }
+  /* Muted and an empty ring, whatever it was: it is not known now. */
+  .wl-net-state[data-old] { color: var(--wl-color-muted); }
+  .wl-net-state[data-old] .wl-net-state__mark { border-color: currentColor; background: none; }
+  .wl-net-state[data-state="away"]:not([data-old]) { color: var(--wl-color-text); }
   .wl-net-state[data-state="offline"] .wl-net-state__mark { height: 0; border-width: var(--wl-size-hair); border-radius: 0; }
   .wl-net-state[data-state="unknown"] .wl-net-state__mark { border-style: dotted; }
   [data-wl-motion="still"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }

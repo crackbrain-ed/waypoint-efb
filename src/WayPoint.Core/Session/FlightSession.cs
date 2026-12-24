@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using WayPoint.Core.Aircraft;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -1511,6 +1512,51 @@ public sealed partial class FlightSession
         return stage == FlightStage.Cruise ? figures.TopOfClimbAt(flight.Stages) : figures.TopOfDescentAt(flight.Stages);
     }
 
+    /// <summary>The type a flight with a title alone is counted under, looked up once at its landing.</summary>
+    private (string Flight, string? Type)? _typeOfTitle;
+
+    /// <summary>The figures with the word for the landing, by the type the logbook will have.</summary>
+    private FiguresView Judged(FiguresView figures, StoredFlight flight)
+    {
+        if (figures.Touchdown is not { } touchdown) return figures;
+        var type = AircraftOf.Type(flight, _plan is { } plan && plan.FlightId == flight.Id ? plan.Picked : null);
+        if (type is null && flight.AircraftTitle is { } title)
+        {
+            if (_typeOfTitle?.Flight != flight.Id)
+                try { _typeOfTitle = (flight.Id, AircraftOf.Codes(_recorder.Store.LoadCompleted(flight.Source)).GetValueOrDefault(title)); }
+                catch (StoreException) { _typeOfTitle = (flight.Id, null); }
+            type = _typeOfTitle?.Type;
+        }
+        var (g, why) = LandingG(flight, touchdown);
+        return figures with { Touchdown = touchdown.Judged(g, type, why) };
+    }
+
+    private ((string Flight, DateTimeOffset At, double? PeakG, long? Rows) Of, double? G, string? Reason)? _landingG;
+
+    /// <summary>
+    /// The G by the rule of the debrief and the logbook: not told after a gap, a raised sim rate or slew on the approach. It reads the
+    /// whole track, so it is worked out once per landing.
+    /// </summary>
+    private (double? G, string? Reason) LandingG(StoredFlight flight, TouchdownView touchdown)
+    {
+        // What spoils a landing can still come until a sample is later than the 2 s after the contact.
+        var over = _figures?.Profile().Points is [.., var newest] && newest.At > touchdown.At.AddSeconds(2);
+        var of = (flight.Id, touchdown.At, touchdown.PeakG, over ? (long?)null : flight.NextSampleSeq);
+        if (_landingG is { } held && held.Of == of) return (held.G, held.Reason);
+        try
+        {
+            var store = _recorder.Store;
+            var g = FlightMetrics.From(flight, [.. store.LoadTrack(flight.Id), .. _recorder.Unsaved],
+                [.. store.LoadEvents(flight.Id), .. _recorder.UnsavedEvents], null).First(m => m.Key == "landing.g");
+            _landingG = (of, g.Value, g.Reason);
+            return (g.Value, g.Reason);
+        }
+        catch (StoreException)
+        {
+            return (null, Reasons.Unreadable);
+        }
+    }
+
     private FlightView View(StoredFlight flight, DateTimeOffset now)
     {
         var entries = new List<StageEntry>();
@@ -1524,7 +1570,7 @@ public sealed partial class FlightSession
         var interruption = flight.Status == FlightStatus.Interrupted ? Interrupted(flight) : null;
         var quiet = flight is { Status: FlightStatus.Open, Active: true } && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
-            figures.View(flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
+            Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],

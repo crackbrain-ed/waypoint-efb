@@ -1,0 +1,17 @@
+/* Around every page. The page of today in the new frame: the places at the left, the head over it, on a flat ground. */
+@layer wl-pages {
+  .wl-page-around { display: grid; grid-template: auto minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); height: var(--wl-size-view); overflow: hidden; background: var(--wl-color-ground); }
+  .wl-page-around__nav { display: flex; flex-direction: column; justify-content: space-between; grid-row: 1 / -1; min-height: 0; }
+  .wl-page-around__sim { display: grid; justify-items: center; padding: 0 var(--wl-space-1) var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-small); text-align: center; }
+  .wl-page-around__sim-state { color: var(--wl-color-text); font: var(--wl-type-small-strong); }
+  .wl-page-around__head { grid-column: 2; min-width: 0; padding-bottom: var(--wl-space-2); }
+  .wl-page-around__today { grid-column: 2; min-width: 0; min-height: 0; overflow: hidden; }
+  @media (max-width: 700px) {
+    .wl-page-around { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+    .wl-page-around__nav { grid-row: 3; }
+    /* Over the places, in one line, as today. */
+    .wl-page-around__sim { display: flex; order: -1; justify-content: center; align-items: center; padding: var(--wl-space-1) 0 0; }
+    .wl-page-around__sim-state { margin-left: var(--wl-space-1); }
+    .wl-page-around__head, .wl-page-around__today { grid-column: 1; }
+  }
+}

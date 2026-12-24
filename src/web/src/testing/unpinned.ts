@@ -14,12 +14,15 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'],
   'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
   'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],
+  'live.listsAirline': [S, 'ListsStamp.Airline'],
   'live.scenarios': [S, 'SetupBrief.Scenarios'],
   'live.offerFlown': [OFFER, 'StartOffer.Flown'], 'live.offerCallsign': [OFFER, 'StartOffer.Callsign'], 'live.offerPlan': [OFFER, 'StartOffer.Plan'],
   'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],
   // No typed member: the tracker's plugin has a key of its own on the flight, made of its id.
   'live.trackerIdle': ['WayPoint.Core/Plans/PlanFlow.Tracker.cs', { text: '[$"{id}NotStarted"] = line' }],
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
+  // The example is flown without a G, so its answers hold the reason alone.
+  'live.touchdownG': [S, 'TouchdownView.G'], 'live.touchdownWord': [S, 'TouchdownView.Word'],
   'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],

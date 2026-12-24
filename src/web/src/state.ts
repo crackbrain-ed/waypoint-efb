@@ -48,7 +48,18 @@ export interface Touchdown {
   windSpeedKt: number | null;
   /** The highest G reading at the contact. Null on flights recorded without it. */
   peakG: number | null;
+  /** The figure of the landing, with two decimals, and its word by the type's limit. Both null together, with `gReason`. */
+  g: number | null;
+  word: LandingWord | null;
+  gReason: Reason | null;
+  /** Null without a `g`. */
+  limit: LandingLimit | null;
 }
+
+/** Given by the core alone (`Insights/Touchdown.cs`). */
+export type LandingWord = 'soft' | 'good' | 'firm' | 'hard';
+/** From which G a landing on the type is hard. `general`: wayPoint has no figure for the type. */
+export interface LandingLimit { g: number; source: string; quality: 'official' | 'good' | 'medium' | 'weak' | 'general'; general: boolean }
 
 /** Worked out by the core from the recorded samples; null means can't tell. */
 export interface Figures {
@@ -1099,13 +1110,13 @@ export interface Band { from: number; to: number }
 export interface Figure { value: number | null; counted: number; of: number }
 export interface StableShare { stable: number; judged: number; cantTell: number }
 export interface ScoreSummary { state: 'scored' | 'partsOnly' | 'none'; number: number | null }
-export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null }
+export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null; g: number | null; word: LandingWord | null }
 /** The first 10 flights that have the value against the last 10; `first10` is null below 20. */
 export interface FormRow { last10: Figure; first10: number | null; told: number }
 export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRow; pushback: FormRow }
 export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
 export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
-export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean }
+export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean; g: number | null; word: LandingWord | null }
 export interface TrendView { points: TrendPoint[]; of: number }
 export interface LandingSquare { date: string; high: boolean | null; low: boolean | null; latest: boolean }
 export interface InsightMilestone {
@@ -1117,12 +1128,16 @@ export interface TypeCard {
   stable: StableShare; fuelReason: Reason; rates: { rate: number; inBand: boolean }[];
   airframes: { registration: string | null; flights: number; blockMinutes: Figure; rate: Figure; lastFlown: string }[];
   trend: TrendView;
+  /** The median G, each landing with a G (oldest first, also one without a rate), and the limit of the type. */
+  g: Figure; landings: { g: number; word: LandingWord }[]; limit: LandingLimit;
 }
 export interface AirportStats {
   code: string; visits: number; flights: number; firstVisit: string | null; rate: Figure; stable: StableShare;
   taxiIn: Figure; taxiOut: Figure; log: { date: string; in: number | null; out: number | null }[];
   /** Imported sessions whose filing names it: no visit and no figure comes from them. */
   imported: number;
+  /** The median G at touchdown. */
+  g: Figure;
 }
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
@@ -1133,6 +1148,8 @@ export interface LogRow {
   id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
   aircraft: string | null; registration: string | null; callsign: string | null; blockMinutes: number | null; rate: number | null;
   landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
+  /** The G at touchdown and its word; both null without a reading, with the reason. */
+  g: number | null; word: LandingWord | null; gReason: Reason | null;
 }
 /** The last approaches, newest first (`GET /api/insights/approaches`). `leftOut`: newer flights without an approach to draw. */
 export interface ApproachesView { approaches: FlownApproach[]; leftOut: number }

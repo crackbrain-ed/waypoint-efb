@@ -67,16 +67,23 @@ test('each rule finds what breaks it', () => {
   for (const [path, text] of fine) assert.deepEqual(wrong([[path, text]]), [], path);
 });
 
-test('nothing of the new layers is in the page of today', () => {
+test('of the pages of today only the one that chooses between the two looks knows the new layers', () => {
   const reached = new Set<string>(), files = new Map(under('src/web/src/', /\.(tsx?|css)$/).map((f) => f.slice('src/web/src/'.length)).map((f) => [f, f]));
+  const into: string[] = [], isNew = (p: string) => /^(ui|wire|stage|pages)\//.test(p);
   const go = (path: string) => {
     if (reached.has(path) || !files.has(path)) return;
     reached.add(path);
-    if (/\.tsx?$/.test(path)) for (const { from } of imports(file(`src/web/src/${path}`))) go(leads(path, from));
+    if (/\.tsx?$/.test(path)) for (const { from } of imports(file(`src/web/src/${path}`))) {
+      const to = leads(path, from);
+      if (!isNew(path) && isNew(to)) into.push(`${path} to ${to}`);
+      go(to);
+    }
   };
   go('main.tsx');
   assert.ok(reached.has('App.tsx') && reached.size > 60, `${reached.size} files`);
   // Pure helpers that both pages use, each by its name: there is no second copy.
   const shared = ['approach', 'distanceProfile', 'insightsCharts', 'labels', 'plane', 'profile', 'qr'].map((name) => `ui/lib/${name}.ts`);
-  assert.deepEqual([...reached].filter((p) => /^(ui|wire|stage|pages)\//.test(p) && !shared.includes(p)), [], 'until the switch between the pages is there (V1)');
+  assert.deepEqual(into.filter((way) => !shared.includes(way.split(' to ')[1])).sort(), [
+    'App.tsx to pages/LineApp.tsx', 'App.tsx to stage/values.ts', 'App.tsx to wire/actions.ts', 'main.tsx to ui/base/theme.ts', 'main.tsx to wire/keep.ts', 'useLiveState.ts to wire/actions.ts',
+  ]);
 });

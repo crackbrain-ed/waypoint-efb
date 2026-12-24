@@ -30,7 +30,11 @@ test('the values are seen first and the sentence is read first; the form, the fr
 
 test('a part without content leaves no empty band, and a page without a stage is one page', () => {
   const { place, find, again } = draw(h(AppShell, { ...frame, stage: { line: 'line' } }));
-  assert.equal(place.querySelector('.wl-app-shell__said, .wl-app-shell__values, .wl-app-shell__form, .wl-app-shell__side, .wl-app-shell__pictures, .wl-app-shell__between'), null);
+  assert.equal(place.querySelector('.wl-app-shell__said, .wl-app-shell__values, .wl-app-shell__form, .wl-app-shell__side, .wl-app-shell__pictures, .wl-app-shell__between, .wl-app-shell__foot'), null);
+  assert.equal(find('main').dataset.foot, 'none', 'and the line gets the room of the foot');
+  assert.equal(place.querySelector('h1'), null);
+  again(h(AppShell, { ...frame, title: 'Cruise', stage: { line: 'line', foot: 'weather' } }));
+  assert.deepEqual([find('main').dataset.foot, find('.wl-app-shell__airports').textContent, find('main h1.wl-said').textContent], [undefined, 'weather', 'Cruise']);
   assert.equal(find('main').dataset.before, undefined);
   again(h(AppShell, { ...frame, place: 'device', banner: 'banner' }, 'page'));
   assert.equal(find('main').className, 'wl-app-shell__page');

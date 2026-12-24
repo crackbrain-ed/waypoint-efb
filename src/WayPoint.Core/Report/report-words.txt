@@ -1,5 +1,6 @@
 ATC
 ATIS
+Aeronautical
 Airplanes
 Bearer
 Bringing
@@ -14,6 +15,7 @@ Create
 Delivery
 Description
 Details
+Digest
 Discarding
 Disconnecting
 Enter
@@ -26,6 +28,7 @@ I'm
 I've
 ID
 Install
+Journal
 Leaving
 Load
 Lock
@@ -44,6 +47,7 @@ Reconnect
 Refuelling
 Registrations
 Restrictions
+Safety
 Saving
 Selection
 Simulator
@@ -89,6 +93,7 @@ airframe
 airframes
 airline
 airline's
+airliner
 airlines
 airport
 airports
@@ -403,6 +408,7 @@ finds
 finish
 finished
 firewall
+firm
 first
 fit
 fits
@@ -429,6 +435,7 @@ for
 forecast
 forgotten
 form
+forum
 found
 free
 freezing
@@ -471,6 +478,7 @@ handles
 handling
 hangar
 happens
+hard
 hardly
 has
 hasn't
@@ -615,11 +623,13 @@ lost
 mach
 made
 main
+maintenance
 make
 makes
 making
 management
 manifest
+manual
 many
 map
 marks
@@ -628,6 +638,7 @@ matched
 matches
 may
 me
+medium
 member
 menu
 message
@@ -690,6 +701,7 @@ odd
 of
 off
 offers
+official
 offline
 offscreen
 offset
@@ -802,6 +814,7 @@ pushback
 put
 qualifier
 question
+quoted
 radio
 rain
 ran
@@ -941,6 +954,7 @@ slow
 snapshot
 snow
 so
+soft
 someone
 something
 somewhere
@@ -1068,6 +1082,7 @@ two
 type
 typed
 types
+typical
 unable
 unauthorised
 unavailable
@@ -1128,6 +1143,7 @@ wayPoint
 wayPoint's
 waypoint
 waypoints
+weak
 weather
 website
 wed
