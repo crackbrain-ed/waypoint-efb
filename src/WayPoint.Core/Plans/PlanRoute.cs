@@ -94,6 +94,9 @@ public static class PlanRoute
     /// <summary>How far along the route the aircraft is, in the same miles as <see cref="Planned"/>; null when it can't be placed.</summary>
     public static double? Along(PlanSummary plan, double? lat, double? lon) => Locate(plan, lat, lon) is Located at ? at.Here : null;
 
+    /// <summary>How much of the route is behind the aircraft, 0 to 1; null when it can't be placed.</summary>
+    public static double? Share(PlanSummary plan, double? lat, double? lon) => Locate(plan, lat, lon) is Located at && at.Along[^1] > 0 ? at.Here / at.Along[^1] : null;
+
     /// <summary>How many fixes are named before the gate itself.</summary>
     private const int NextFixes = 3;
 

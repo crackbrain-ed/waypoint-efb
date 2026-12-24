@@ -386,6 +386,19 @@ public sealed class StageSnapshotTests
             return this;
         }
 
+        /// <summary>A second of the worker with the network's client connected as this flight, or not at all. No command goes anywhere.</summary>
+        public Drive Client(bool connected)
+        {
+            Session.ClientTurn(_now, TimeSpan.Zero, true, connected ? new ClientState.Connected("XAMPLE1", "XTWN") : new ClientState.Disconnected());
+            return this;
+        }
+
+        public Drive Press(AwayPress press)
+        {
+            Assert.Equal(CommandResult.Ok, Session.PressAway(Session.FlightId!, press, _now));
+            return this;
+        }
+
         public Drive Done()
         {
             Assert.Equal(CommandResult.Ok, Session.Done(Snapshot.Flight!.Id, _now));
@@ -495,6 +508,10 @@ public sealed class StageSnapshotTests
     // A minute after connecting the briefing gives way to the checks. The sim keeps sampling: a silent one ages every value.
     private static Drive Ready(string feed = "connected") => Connected(feed).On(182).Net(feed);
     internal static Drive Airborne(int to) => Ready().On(to).Net("connected");
+    /// <summary>Stepped away in cruise, off the network, with a feed read since.</summary>
+    private static Drive SteppedAway() => Airborne(1450).Client(true).Press(AwayPress.Leave).Press(AwayPress.Now).Client(true).Client(false).On(1480).Net("disconnected").Client(false);
+    /// <summary>Back again before the descent, and flown to the stand.</summary>
+    internal static Drive WasAway() => SteppedAway().On(1700).Client(true).Net("connected").Client(true).On(2860).Client(true);
     private static Drive Disconnecting() => Airborne(2860).Wait(620).Net("connected");
 
     /// <summary>A landed flight with something said about closing the tools, as the worker puts it there.</summary>
@@ -557,6 +574,7 @@ public sealed class StageSnapshotTests
         "vatsim-climb-low-connect" => Loaded().On(500).Net("feed-filed"),
         "vatsim-climb" => Airborne(900),
         "vatsim-cruise" => Airborne(1450),
+        "vatsim-away" => SteppedAway(),
         "vatsim-descent" => Airborne(2000),
         "vatsim-approach" => Airborne(2560),
         "vatsim-taxi-in" => Airborne(2700),
@@ -787,6 +805,7 @@ public sealed class StageSnapshotTests
     [InlineData("vatsim-climb-low-connect", FlightStage.Climb, FlightStatus.Open)]
     [InlineData("vatsim-climb", FlightStage.Climb, FlightStatus.Open)]
     [InlineData("vatsim-cruise", FlightStage.Cruise, FlightStatus.Open)]
+    [InlineData("vatsim-away", FlightStage.Cruise, FlightStatus.Open)]
     [InlineData("vatsim-descent", FlightStage.Descent, FlightStatus.Open)]
     [InlineData("vatsim-approach", FlightStage.Approach, FlightStatus.Open)]
     [InlineData("vatsim-taxi-in", FlightStage.TaxiIn, FlightStatus.Open)]
@@ -848,6 +867,7 @@ public sealed class StageBriefTests
     [InlineData("cant-tell")]
     [InlineData("example-plan")]
     [InlineData("example-vatsim")]
+    [InlineData("example-away")]
     [InlineData("scored")]
     [InlineData("first")]
     public void The_debrief_matches_the_file(string name)
@@ -857,6 +877,7 @@ public sealed class StageBriefTests
         using var drive = name == "example" ? Started().Play(2860)
             : name == "example-plan" ? Flying(2860)
             : name == "example-vatsim" ? State("vatsim-on-stand")
+            : name == "example-away" ? WasAway()
             : name == "scored" ? new Drive(() => Plans.Setup).Using(Flown.Fixture(Approach)).StartOffline()
                 .Read("older.json").Read("matching.json").Any2Gsx(0).Play(30).Any2Gsx(900000002).Play(2860, from: 31).History(5)
             : name == "first" ? new Drive().Using(Flown.Fixture(Approach)).Start().Play(2860)

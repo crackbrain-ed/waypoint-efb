@@ -16,10 +16,10 @@ export const atc = {
   'atc.lost': { shows: 'The connection to the network is lost', reads: ['live.offSince', 'live.awayUnasked'], shape: ['away.awayBar'], missing: 'never', pace: 'step', until: 'E3' },
 
   'away.step': { shows: 'The sentence, tone and buttons of the step', reads: ['live.away', 'live.awayStep', 'live.awayLine'], shape: ['away.awayBar', 'askPlace.awayPlace', 'stage/away.ts'], missing: { says: "the core's own line" }, pace: 'step', until: 'E5' },
-  'away.need': { shows: 'In how many minutes to be back', reads: [], shape: ['stage/away.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: 'snap', newInCore: [{ source: 'AwayView.backBy', task: 'C3' }], until: 'E5' },
+  'away.need': { shows: 'In how many minutes to be back', reads: ['live.awayBackBy', 'live.now'], shape: ['stage/away.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: 'snap', until: 'E5' },
   'away.natc': { shows: 'The next ATC in so many minutes', reads: ['live.atcNext', 'live.awayOnline'], shape: ['stage/away.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: '15 s', until: 'E5' },
   'away.gone': { shows: 'How long away', reads: ['live.awaySince', 'live.awaySinceUnknown', 'live.now'], shape: ['wire/format.ts'], missing: 'hide', pace: 'snap', until: 'E5' },
   'away.taken': { shows: 'Someone else is online with the callsign', reads: ['live.awayStep', 'live.awayCallsign', 'live.awayObserver'], shape: ['away.awayBar'], missing: 'never', pace: 'step', until: 'E5' },
   'away.squawk': { shows: 'Squawk on return', reads: ['live.awaySquawk'], shape: ['text'], missing: { sign: 'Squawk: ask ATC' }, pace: 'step', until: 'E5' },
-  'away.stretch': { shows: 'The offline stretch on the line', reads: ['live.awaySince'], shape: ['stage/linePlace.ts'], missing: { says: 'not drawn' }, pace: 'step', newInCore: [{ source: 'Debrief.aways', task: 'C3' }], until: 'E5' },
+  'away.stretch': { shows: 'The offline stretch on the line', reads: ['live.awaySince', 'debrief.aways'], shape: ['stage/linePlace.ts'], missing: { says: 'not drawn' }, pace: 'step', until: 'E5' },
 } as const satisfies Record<string, ValueRow>;
