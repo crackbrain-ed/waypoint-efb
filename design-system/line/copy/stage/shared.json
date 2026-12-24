@@ -8,5 +8,21 @@
   { "says": "On {network}", "reads": "On VATSIM" },
   { "says": "{network} lost", "reads": "VATSIM lost" },
   "Not online yet",
-  "Not online"
+  "Not online",
+  "Free flight",
+  "old reading",
+  "read {time}",
+  "under 1 min old",
+  "{time} old",
+  "last read {time}",
+  "to come",
+  "at work",
+  "your turn",
+  "No ATC seen online",
+  "{stretch} between {stop} and {next}",
+  "The flight from {from} to {to} as one line",
+  "The flight as one line",
+  "{line}, {distance} nm to go",
+  "The aircraft can't be placed on the line now",
+  "The aircraft is between {stop} and {next}"
 ]
