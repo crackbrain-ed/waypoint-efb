@@ -29,7 +29,7 @@ export const always = {
     shows: 'Times of the nodes, with Z', reads: ['live.planTakeOff', 'live.planLanding', 'live.planOffBlocks', 'live.planOnBlocks', 'live.figures'], shape: ['planProfile.eventTime'],
     missing: 'hide', pace: 'step', until: 'V1',
   },
-  'line.aircraft': { shows: 'The drawing of the type', reads: ['live.aircraftType', 'live.planType'], shape: ['stagePlane.shapeOf'], missing: { says: 'the plain drawing' }, pace: 'once', until: 'V1' },
+  'line.aircraft': { shows: 'The drawing of the type', reads: ['live.aircraftType', 'live.planType'], shape: ['ui/lib/plane.ts'], missing: { says: 'the plain drawing' }, pace: 'once', until: 'V1' },
   'line.start': { shows: 'The start point of the line', reads: ['live.stage'], shape: ['stage/linePlace.ts'], missing: 'never', pace: 'step', until: 'V1' },
   'line.pitch': {
     shows: "The aircraft's pitch: the table by place along the line, held to the sim's", reads: ['live.stage', 'live.pitch'], shape: ['stage/pitch.ts'],
