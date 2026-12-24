@@ -72,22 +72,31 @@ public sealed partial class FlightSession
         return new(stretch.Gate, stretch.Winds, stretch.More, warnings, here.Count > 0 && warnings.Count == 0 ? "over" : told.AllWarnings ? "whole" : "part", told.At);
     }
 
-    /// <summary>The weather with the wind on each airport's runway, and what the forecast has for the landing while that is to come.</summary>
+    /// <summary>The weather with each airport's local time, the wind on its runway, and what the forecast has for the landing while that is to come.</summary>
     private WeatherView? Fuller(FlightView view, StoredFlight flight, DateTimeOffset now)
     {
         if (view.Weather is not { } weather) return null;
         var plan = Plan?.Picked;
-        return new(weather.Departure.On(RunwayOf(view.Network?.Departure, plan?.OriginRunway, landing: false)?.Runway),
-            weather.Arrival is not { } arrival ? null
-                : arrival.On(RunwayOf(view.Network?.Arrival, plan?.DestinationRunway, landing: true)?.Runway) with { AtLanding = AtLanding(flight, plan, now) });
+        var landing = plan is null || flight.Status != FlightStatus.Open || HasLanded(flight) ? null : HeldLanding(flight, plan, now);
+        int? Zone(string icao, DateTimeOffset at, int? planned, DateTimeOffset? there) =>
+            LocalTimes?.Ahead(icao, at, planned is { } minutes ? new(minutes, there, plan!.ZonesCountSummer) : null);
+        return new(
+            weather.Departure.On(RunwayOf(view.Network?.Departure, plan?.OriginRunway, landing: false)?.Runway) with
+            {
+                Zone = Zone(weather.Departure.Icao, now, plan?.OriginZone, plan?.Times.EstOut),
+            },
+            weather.Arrival is not { } arrival ? null : arrival.On(RunwayOf(view.Network?.Arrival, plan?.DestinationRunway, landing: true)?.Runway) with
+            {
+                Zone = Zone(arrival.Icao, landing ?? now, plan?.DestinationZone, plan?.Times.EstOn),
+                AtLanding = landing is { } at ? AtLanding(flight, plan!, at) : null,
+            });
     }
 
-    private LandingForecast? AtLanding(StoredFlight flight, PlanSummary? plan, DateTimeOffset now)
+    private LandingForecast? AtLanding(StoredFlight flight, PlanSummary plan, DateTimeOffset landing)
     {
-        if (plan is null || flight.Status != FlightStatus.Open || HasLanded(flight)) return null;
         var state = BriefOf(flight);
-        return state.RequestId == plan.RequestId && state.Read?.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast
-            && LandingTime(plan, now) is { } landing ? LandingForecast.Of(forecast, landing) : null;
+        return state.RequestId == plan.RequestId && state.Read is { } read && read.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast
+            ? LandingForecast.Of(forecast, read.ForecastsAt, landing) : null;
     }
 
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)

@@ -168,7 +168,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
             })])
         {
             OriginRunway = Code(plan.DepartureRunway), DestinationRunway = Code(plan.ArrivalRunway), Route = Text(plan.Route, PlanLimits.LongestRoute),
-            OriginZone = Zone(plan.FromZone), DestinationZone = Zone(plan.ToZone),
+            OriginZone = Zone(plan.FromZone), DestinationZone = Zone(plan.ToZone), ZonesCountSummer = plan.ZonesCountSummer,
             Airline = Code(plan.Airline), FlightNumber = Code(plan.FlightNumber),
             FilingLinks = plan.FilingLinks is { Count: <= PlanLimits.MostFilingLinks } links
                 // Made anew: the plugin's own way to compare keys goes no further.

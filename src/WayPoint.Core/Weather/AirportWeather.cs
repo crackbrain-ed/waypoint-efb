@@ -36,6 +36,13 @@ public sealed record AirportWeatherView(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? AcrossSide { get; init; }
 
+    /// <summary>
+    /// The local time ahead of UTC, in minutes: now, and at the arrival what is in force at the landing until that is over. Left
+    /// out where it isn't certain.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Zone { get; init; }
+
     /// <summary>Only at the arrival, until the landing.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LandingForecast? AtLanding { get; init; }
@@ -45,12 +52,25 @@ public sealed record AirportWeatherView(
 }
 
 /// <summary>What the forecast has for the landing. See <see cref="ForecastAt"/>.</summary>
-/// <param name="For">The landing time it was asked for.</param>
-public sealed record LandingForecast(DateTimeOffset For, string Storms, string? Rain, int? GustKt, string? CloudCover, int? CloudBaseFt)
+/// <param name="For">The landing time it was asked for, in whole minutes.</param>
+/// <param name="IssuedAt">By the forecast's own words; null when it doesn't say.</param>
+public sealed record LandingForecast(DateTimeOffset For, DateTimeOffset? IssuedAt, DateTimeOffset ReadAt, string Storms,
+    string? Rain, string? RainHow, int? GustKt, string? GustHow, string? CloudCover, int? CloudBaseFt)
 {
+    /// <summary>An estimate that moves by less than this is the same landing.</summary>
+    public static readonly TimeSpan Same = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// The time to ask for, in whole minutes. The one asked before stands until the estimate is five minutes from it: at the edge
+    /// of a forecast's part the estimate goes back and forth, and the answer must not.
+    /// </summary>
+    public static DateTimeOffset Asked(DateTimeOffset? before, DateTimeOffset estimate) =>
+        before is { } held && (estimate - held).Duration() < Same ? held
+            : new((estimate.UtcTicks + TimeSpan.TicksPerMinute / 2) / TimeSpan.TicksPerMinute * TimeSpan.TicksPerMinute, TimeSpan.Zero);
+
     /// <summary>Null where the forecast does not reach.</summary>
-    public static LandingForecast? Of(Forecast forecast, DateTimeOffset landing) => ForecastDocument.At(forecast, landing) is { } told
-        ? new(landing, told.Storms, told.Rain, told.GustKt, told.CloudCover, told.CloudBaseFt) : null;
+    public static LandingForecast? Of(Forecast forecast, DateTimeOffset readAt, DateTimeOffset landing) => ForecastDocument.At(forecast, landing) is { } told
+        ? new(landing, forecast.IssuedAt, readAt, told.Storms, told.Rain, told.RainHow, told.GustKt, told.GustHow, told.CloudCover, told.CloudBaseFt) : null;
 }
 
 /// <param name="Arrival">Null while the destination is not known.</param>

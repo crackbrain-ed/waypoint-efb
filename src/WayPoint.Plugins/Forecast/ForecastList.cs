@@ -60,7 +60,7 @@ internal static class ForecastList
         var codes = (OutsideJson.Text(part, "wxString", LongestCodes) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).ToImmutableList();
         return new(kind, from, to, codes, OutsideJson.Number(part, "wgst", 0, MostGustKt) is { } gust ? (int)Math.Round(gust) : null)
         {
-            Settled = change == "BECMG" && OutsideJson.Unix(part, "timeBec", now, ForecastNear) is { } bec && bec > from && bec < to ? bec : null,
+            Settled = change == "BECMG" && OutsideJson.Unix(part, "timeBec", now, ForecastNear) is { } bec && bec > from && bec <= to ? bec : null,
             Clouds = Clouds(part),
         };
     }

@@ -759,7 +759,6 @@ public sealed partial class PlanFlow
         Fixes(_picked))
     {
         Charts = ChartsOf(_picked), Ofp = _picked.Ofp, OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
-        OriginZone = _picked.OriginZone, DestinationZone = _picked.DestinationZone,
     };
 
     public static IReadOnlyList<PlanFixView> Fixes(PlanSummary p) =>

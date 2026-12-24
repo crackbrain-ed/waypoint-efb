@@ -22,6 +22,9 @@ public sealed record Forecast(string Icao, DateTimeOffset? IssuedAt, IReadOnlyLi
 /// <param name="From">The hours of the part that tells of the storms.</param>
 public sealed record ForecastAt(string Storms, DateTimeOffset? From, DateTimeOffset? To, string? Rain, int? GustKt)
 {
+    /// <summary>How sure the rain and the gusts are: expected, atTimes or possible, as for the storms. Null without them.</summary>
+    public string? RainHow { get; init; }
+    public string? GustHow { get; init; }
     /// <summary>Of what lasts then; cloud that comes at times or only may come is not in it. FEW, SCT, BKN, OVC, VV or <see cref="Weather.CloudCover.None"/>; null when it isn't told.</summary>
     public string? CloudCover { get; init; }
     /// <summary>The lowest broken or overcast base; null with less.</summary>
@@ -68,8 +71,17 @@ public static class ForecastDocument
         return new(storm is null ? "none" : storm.Kind == "main" ? "expected" : storm.Kind, storm?.From, storm?.To,
             WeatherCodes.Rain(of.SelectMany(p => p.Weather)), of.Max(p => p.GustKt))
         {
+            // Of the strongest rain and gust, the surest part that has it.
+            RainHow = How(WeatherCodes.Rain(of.SelectMany(p => p.Weather)) is { } rain ? of.Where(p => p.Rain == rain) : []),
+            GustHow = How(of.Max(p => p.GustKt) is { } gust ? of.Where(p => p.GustKt == gust) : []),
             CloudCover = cloud?.Cover, CloudBaseFt = cloud is { Cover: "BKN" or "OVC" or "VV" } ? cloud.BaseFt : null,
         };
+    }
+
+    private static string? How(IEnumerable<ForecastPart> parts)
+    {
+        var kinds = parts.Select(p => p.Kind).ToList();
+        return kinds.Count == 0 ? null : kinds.Contains("main") ? "expected" : kinds.Contains("atTimes") ? "atTimes" : "possible";
     }
 
     /// <summary>The layer that counts at a moment: the lowest that covers most of the sky, else the one that covers more.</summary>

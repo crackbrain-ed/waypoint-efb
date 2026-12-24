@@ -22,12 +22,6 @@ public sealed record PlanView(
     public string? OriginRunway { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DestinationRunway { get; init; }
-
-    /// <summary>The local time at each airport against UTC, in minutes; null where the plan doesn't tell it for certain.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public int? OriginZone { get; init; }
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public int? DestinationZone { get; init; }
 }
 
 public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, string From, string To, string Verdict);

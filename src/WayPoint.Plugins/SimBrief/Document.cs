@@ -12,10 +12,10 @@ public static partial class SimBriefDocument
     private const double PoundsToKg = 0.45359237;
 
     /// <summary>
-    /// Whether the plan's zones count summer time is not known: they were seen in winter only, and SimBrief doesn't say. Until then
-    /// they are not told, as a local time could be an hour wrong.
+    /// Whether the plan's zones count summer time is not proven: they were seen in winter only, and SimBrief doesn't say. Until then
+    /// the core takes them for either. A plan with summer time in force settles it: this is the one switch.
     /// </summary>
-    private static readonly bool ZonesProven = false;
+    private const bool ZonesCountSummer = false;
 
     public static SourcePlan? Parse(string json)
     {
@@ -67,7 +67,7 @@ public static partial class SimBriefDocument
                 Passengers = Number(Get(root, "weights"), "pax_count") is { } pax and >= 0 and < PlanLimits.Passengers ? (int)pax : null,
                 Fixes = fixes.ToImmutable(),
                 DepartureRunway = Text(Get(root, "origin"), "plan_rwy"), ArrivalRunway = Text(Get(root, "destination"), "plan_rwy"),
-                FromZone = ZonesProven ? Zone(Text(times, "orig_timezone")) : null, ToZone = ZonesProven ? Zone(Text(times, "dest_timezone")) : null,
+                FromZone = Zone(Text(times, "orig_timezone")), ToZone = Zone(Text(times, "dest_timezone")), ZonesCountSummer = ZonesCountSummer,
                 Route = Text(general, "route"), Airline = Text(general, "icao_airline"), FlightNumber = Text(general, "flight_number"),
                 // SimBrief's own prefilled address, one for each network it knows.
                 FilingLinks = Text(Get(Get(root, "prefile"), "vatsim"), "link") is { } link ? ImmutableDictionary<string, string>.Empty.Add("vatsim", link) : ImmutableDictionary<string, string>.Empty,

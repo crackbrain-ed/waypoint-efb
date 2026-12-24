@@ -204,6 +204,8 @@ public sealed partial class FlightSession
 
     /// <summary>Where the names the stored plans gave are kept for the page.</summary>
     public Airports.AirportDirectory? Directory { get; init; }
+    /// <summary>Null: no local time is told.</summary>
+    public Airports.LocalTimes? LocalTimes { get; init; }
     private LastFlown? _lastFlown;
     private string? _arrival;
     private bool _arrivalUnread;

@@ -12,9 +12,10 @@ public sealed record PlanSummary(
     /// <summary>These are not needed to accept a plan.</summary>
     public string? OriginRunway { get; init; }
     public string? DestinationRunway { get; init; }
-    /// <summary>The local time against UTC in minutes, on the day of the flight.</summary>
+    /// <summary>The local time against UTC in minutes, as the plan has it. See <see cref="Airports.LocalTimes"/>.</summary>
     public int? OriginZone { get; init; }
     public int? DestinationZone { get; init; }
+    public bool ZonesCountSummer { get; init; }
     public string? Route { get; init; }
     /// <summary>The airline's ICAO code and the flight number, as the plan states them.</summary>
     public string? Airline { get; init; }

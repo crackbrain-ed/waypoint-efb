@@ -9,6 +9,9 @@ namespace WayPoint.Core.Weather;
 /// <param name="AllWarnings">Every warning there is was read: only then "no warnings" may be said.</param>
 public sealed record RealWeatherRead(IReadOnlyList<Forecast>? Forecasts, IReadOnlyList<AreaWarning>? Warnings, bool AllWarnings, DateTimeOffset At)
 {
+    /// <summary>When the forecasts were read: the warnings may be read later than they.</summary>
+    public DateTimeOffset ForecastsAt { get; init; } = At;
+
     /// <summary>Four letters or digits: nothing else can become part of an address.</summary>
     public static bool Code(string? icao) => icao is { Length: 4 } && icao.All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9');
 
@@ -47,7 +50,7 @@ public sealed record RealWeatherRead(IReadOnlyList<Forecast>? Forecasts, IReadOn
         return new(kind, spell.From, spell.To, [.. spell.Weather.Take(LongestCodes).Where(c => c is not null && WeatherCodes.Known(c)).Distinct().Take(MostCodes)],
             spell.GustKt is { } gust && In(gust, 0, MostGustKt) ? gust : null)
         {
-            Settled = spell.Settled is { } settled && settled > spell.From && settled < spell.To ? settled : null,
+            Settled = spell.Settled is { } settled && settled > spell.From && settled <= spell.To ? settled : null,
             Clouds = Clouds(spell.Clouds),
         };
     }
