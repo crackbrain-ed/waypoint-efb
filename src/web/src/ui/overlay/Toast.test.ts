@@ -52,7 +52,7 @@ test('its press and its close button, each with a name', (t) => {
 test('it lies over a dialog that opens after it, and stays in reach', (t) => {
   const { shown, take } = giveTopLayer(), { props } = run(t), { again } = draw(h(Toast, { text: 'Saved', ...props })), other = draw(h(Dialog, { title: 'End?', actions: [] }, 'Words'));
   assert.deepEqual(shown.map((e) => e.className), ['wl-scrim', 'wl-dialog', 'wl-toast']);
-  assert.equal(at('.wl-toast').closest('[inert]'), null);
+  assert.ok(!at('.wl-toast').closest('[inert]'));
   other.again(null);
   again(null);
   assert.ok(none('.wl-toast'));

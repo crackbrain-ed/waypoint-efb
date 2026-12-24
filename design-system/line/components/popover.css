@@ -7,6 +7,7 @@
   .wl-popover--narrow { width: var(--wl-size-menu); }
   .wl-popover--list { display: flex; flex-direction: column; overflow: hidden; }
   .wl-popover__title { padding: var(--wl-space-2) var(--wl-space-3); font: var(--wl-type-control-strong); }
+  .wl-popover:focus-visible { outline: none; }
   [data-wl-motion="still"] .wl-popover { animation: none; }
   @keyframes wl-popover-open { from { opacity: 0; } }
 }

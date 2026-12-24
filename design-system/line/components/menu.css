@@ -6,6 +6,7 @@
   .wl-menu { display: grid; }
   .wl-menu__item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-1) var(--wl-space-3); border-radius: var(--wl-radius-s); font: var(--wl-type-control); text-decoration: none; }
   .wl-menu__item:hover, .wl-menu__item:focus-visible { background: var(--wl-color-picked); }
+  .wl-menu__item:focus-visible { outline-offset: calc(var(--wl-size-stroke) * -1); }
   .wl-menu__item[aria-disabled="true"] { background: none; color: var(--wl-color-muted); cursor: default; }
   .wl-menu__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
 }

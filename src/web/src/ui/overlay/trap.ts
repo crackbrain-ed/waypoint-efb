@@ -18,7 +18,7 @@ export function aside(box: HTMLElement): () => void {
   const root = document.body, out: Element[] = [];
   for (let at: HTMLElement = box; at !== root && at.parentElement; at = at.parentElement) {
     for (const other of [...at.parentElement.children]) {
-      if (other === at || other.hasAttribute('inert') || other.matches('.wl-scrim, [data-message]')) continue;
+      if (other === at || other.hasAttribute('inert') || other.matches('.wl-scrim') || other.firstElementChild?.hasAttribute('data-message')) continue;
       other.setAttribute('inert', '');
       out.push(other);
     }

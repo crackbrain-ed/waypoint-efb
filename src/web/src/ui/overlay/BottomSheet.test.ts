@@ -29,10 +29,11 @@ test('risk 11: it ends under a caution, stands over a phone\'s keyboard, and has
   const { again: sheet } = draw(null), one = h(BottomSheet, { open: true, title: 'Fuel', close: 'Close', onClose: () => {} }, 'Facts');
   sheet(one);
   assert.equal(at('.wl-bottom-sheet').style.maxHeight, `${844 - 335 - 4}px`);
+  assert.equal(at('.wl-scrim').style.background, 'none', 'the caution is not dimmed');
   sheet(null);
   again(null);
   sheet(one);
-  assert.equal(at('.wl-bottom-sheet').style.maxHeight, '');
+  assert.deepEqual([at('.wl-bottom-sheet').style.maxHeight, at('.wl-scrim').style.background], ['', '']);
   sheet(null);
   Object.assign(window, { visualViewport: { offsetTop: 0, height: 500, addEventListener() {}, removeEventListener() {} } });
   sheet(one);

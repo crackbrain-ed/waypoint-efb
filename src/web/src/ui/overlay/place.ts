@@ -52,9 +52,10 @@ export function put(box: HTMLElement, opener: Element) {
   for (const { e, at: was } of lists) if (e.scrollTop !== was) e.scrollTop = was;
 }
 
-/** A sheet stands on the lower edge, over a phone's keyboard, and ends under a caution where there is room for both. */
-export function putSheet(box: HTMLElement) {
-  const { height, under } = viewNow(), from = Math.max(0, ...cautions().filter((k) => k.top < height).map((k) => k.bottom + GAP)), room = Math.floor(height - from);
+/** A sheet stands on the lower edge, over a phone's keyboard, and ends under a caution where there is room for both. Then the page is not dimmed, so that the caution can be read. */
+export function putSheet(box: HTMLElement, scrim: HTMLElement) {
+  const { height, under } = viewNow(), from = Math.max(0, ...cautions().filter((k) => k.top < height).map((k) => k.bottom + GAP)), room = Math.floor(height - from), both = from > 0 && room >= LEAST;
+  scrim.style.background = both ? 'none' : '';
   box.style.bottom = under ? `${under}px` : '';
-  box.style.maxHeight = from > 0 && room >= LEAST ? `${Math.min(room, Math.floor(height * 0.8))}px` : under ? `${Math.floor(height * 0.8)}px` : '';
+  box.style.maxHeight = both ? `${Math.min(room, Math.floor(height * 0.8))}px` : under ? `${Math.floor(height * 0.8)}px` : '';
 }

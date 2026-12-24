@@ -17,7 +17,7 @@ export interface BottomSheetProps extends Pick<Overlay, 'anchor' | 'first' | 'li
 
 function Sheet({ onClose, title, close, list = false, children, anchor, first, light }: Omit<BottomSheetProps, 'open'>) {
   const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null), id = useId();
-  const place = () => putSheet(box.current!);
+  const place = () => putSheet(box.current!, scrim.current!);
   useOverlay({ box, scrim, onClose, light, anchor, first, place });
   useEffect(() => {
     // A phone's keyboard comes up after the sheet.

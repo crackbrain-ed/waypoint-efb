@@ -12,7 +12,7 @@
 .g-index nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .g-index a { display: inline-block; min-width: 44px; line-height: 44px; color: var(--wl-color-accent); }
 /* A blinking caret would make two pictures of one scene differ. */
-.g-scene * { caret-color: transparent; }
+.g-scene *, .wl-popover *, .wl-bottom-sheet * { caret-color: transparent; }
 @media (max-width: 700px) {
   .g-states { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px; }
   .g-index { padding: 18px; }

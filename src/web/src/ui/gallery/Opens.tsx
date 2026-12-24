@@ -1,0 +1,38 @@
+import { useEffect, type ReactNode } from 'react';
+
+/** Presses the button in it, as a pilot does, and again when a window of another width has closed what it opened. With `typed` that is typed there and taken with Enter. */
+export function Opens({ now = true, typed, children }: { now?: boolean; typed?: string; children: ReactNode }) {
+  useEffect(() => {
+    if (!now) return;
+    const open = () => {
+      if (document.querySelector('body > .wl-root [role="dialog"], .wl-popover')) return;
+      const button = document.querySelector<HTMLElement>('.g-opens button');
+      button?.focus();
+      button?.click();
+      if (typed) requestAnimationFrame(write);
+    };
+    const write = () => {
+      const field = document.querySelector<HTMLInputElement>('body > .wl-root input')!;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, typed);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      requestAnimationFrame(() => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    };
+    // The panel closes in a moment: looked for until then, so that it is open again in the next picture.
+    const soon = () => { for (let ms = 0; ms < 30; ms += 2) setTimeout(open, ms); };
+    open();
+    window.addEventListener('resize', soon);
+    return () => window.removeEventListener('resize', soon);
+  }, []);
+  return <div className="g-opens">{children}</div>;
+}
+
+/** What must hold for every panel: it is inside the window, on top at each of its corners, and says all of its words. */
+export function inWindow(selector: string): string[] {
+  const box = document.querySelector(selector), wrong: string[] = [];
+  if (!box) return [`no ${selector}`];
+  const { left, top, right, bottom } = box.getBoundingClientRect(), wide = document.documentElement.clientWidth, high = document.documentElement.clientHeight;
+  if (left < -0.5 || top < -0.5 || right > wide + 0.5 || bottom > high + 0.5) wrong.push(`${selector} leaves the window: ${[left, top, right, bottom].map(Math.round)}`);
+  for (const [x, y] of [[left + 12, top + 12], [right - 12, top + 12], [left + 12, bottom - 12], [right - 12, bottom - 12]]) if (!box.contains(document.elementFromPoint(x, y))) wrong.push(`something lies over ${selector} at ${Math.round(x)}, ${Math.round(y)}`);
+  if (box.scrollWidth > box.clientWidth) wrong.push(`${selector} is wider than it shows`);
+  return wrong;
+}

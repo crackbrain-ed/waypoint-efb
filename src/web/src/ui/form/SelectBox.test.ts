@@ -242,7 +242,7 @@ test('a list that is read, that could not be read and that is empty says so, in 
   assert.deepEqual([rows().length, at('.wl-select-box__state').textContent], [0, 'Reading the list.']);
   assert.ok(listed());
   one.with({ loading: false, failed });
-  assert.equal(at('.wl-select-box__state').textContent, failed.text);
+  assert.equal(at('.wl-select-box__state [role="status"]').textContent, failed.text);
   click(at('[data-press="again"]'));
   assert.equal(again, 1);
   one.with({ loading: false, options: [], value: undefined, empty: 'No aircraft here.' });

@@ -8,6 +8,7 @@
   .wl-dialog__text { margin-top: var(--wl-space-2); color: var(--wl-color-muted); overflow-wrap: break-word; }
   .wl-dialog__actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--wl-space-4); padding: var(--wl-space-6) 0; background: var(--wl-color-raised); }
   @media (max-width: 700px) { .wl-dialog__actions { flex-direction: column-reverse; align-items: stretch; } }
+  .wl-dialog:focus-visible, .wl-dialog__title:focus-visible { outline: none; }
   [data-wl-motion="still"] .wl-dialog { animation: none; }
   @keyframes wl-dialog-open { from { opacity: 0; } }
 }

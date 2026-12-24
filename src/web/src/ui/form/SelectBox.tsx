@@ -170,7 +170,7 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
         </span>
         {' '}
         {(o.disabled || o.note) && <span className="wl-select-box__note">{o.disabled ?? o.note}</span>}
-        {signed && check}
+        {signed && chosen && check}
       </button>
     );
   };
@@ -192,8 +192,7 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
         )}
         <span className="wl-select-box__error" id={`${id}wrong`} role="status">{wrong}</span>
         {waits && <p className="wl-select-box__state" role="status"><WorkingRing icon="search" work />{words.reading}</p>}
-        {!p.loading && say && <p className="wl-select-box__state" role="status">{say}</p>}
-        {!p.loading && p.failed && <Button kind="link" press={p.failed.press} onPress={p.failed.onAgain}>{p.failed.again}</Button>}
+        {!p.loading && say && <div className="wl-select-box__state"><span role="status">{say}</span>{p.failed && <Button kind="link" press={p.failed.press} onPress={p.failed.onAgain}>{p.failed.again}</Button>}</div>}
         {none && <p className="wl-select-box__state">{none}</p>}
         <div className="wl-select-box__list" ref={list} id={`${id}list`} role="listbox" tabIndex={-1} data-scroll="" aria-label={p.label} aria-describedby={p.explain ? `${id}explain` : undefined} aria-busy={!answered || undefined}>
           {now && row(now, true, false, onClose)}
