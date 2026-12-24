@@ -1,0 +1,57 @@
+// The gallery's scene of cruise is the page itself: its data are the stage model's, and both draw the same.
+//   UPDATE_SCENES=1 node --test src/pages/fly/cruiseScene.test.ts      writes the data anew; then renew the pictures (npm run test:gallery)
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { after, test } from 'node:test';
+import type { Snapshot } from '../../state.ts';
+import { cruiseViews as told } from '../../testing/cruiseViews.ts';
+import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
+import { openLine } from '../../testing/line.ts';
+
+after(close);
+const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
+const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
+const { valueProps } = await source('/src/pages/fly/FlyPage.tsx') as typeof import('./FlyPage.tsx');
+const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
+const { default: Scene, views } = await source('/src/ui/gallery/scenes/cruise.tsx');
+const file = new URL('../../ui/gallery/cruise.json', import.meta.url);
+
+function dataOf([s, lost]: [Snapshot, boolean]) {
+  const m = stageModel(s, { lost });
+  assert.ok(m.built);
+  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: valueProps(v, s.now, lost) }));
+  const { sentence, buttons: { quiet }, net: { state, text, short }, picture } = m;
+  return JSON.parse(JSON.stringify({
+    places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short },
+    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, work: !lost },
+    lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
+    button: quiet && { icon: quiet.icon, label: quiet.label, press: quiet.press, disabled: quiet.disabled },
+    line: picture.model, label: picture.label, list: picture.list,
+  }));
+}
+
+test('the scene has the data of the page, and draws what the page draws', async () => {
+  const now = Object.fromEntries(Object.entries(told).map(([view, make]) => [view, dataOf(make())]));
+  if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
+  assert.deepEqual(views, Object.keys(told));
+  // Each mark has names of its own, and the page draws the type's own aircraft where the scene has an invented one.
+  const plain = (shell: Element) => {
+    const copy = shell.cloneNode(true) as Element, aircraft = copy.querySelector('.wl-aircraft');
+    aircraft?.replaceChildren();
+    aircraft?.setAttribute('transform', aircraft.getAttribute('transform')!.replace(/ scale.*/, ''));
+    // Where a warning starts depends on the nose of the drawing.
+    for (const path of copy.querySelectorAll(':is([data-kind="turbulence"], [data-kind="storms"]) path')) path.removeAttribute('d');
+    return copy.outerHTML.replace(/(id="|url\(#)[^")]*/g, '$1').split(/(?=<)/);
+  };
+  for (const view of views) {
+    const [snapshot, lost] = told[view]();
+    const { page, end } = await openLine(snapshot, { lost });
+    const drawn = plain(page.find('.wl-app-shell'));
+    end();
+    const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);
+    act(() => root.render(createElement(Scene, { view })));
+    assert.deepEqual(plain(place.querySelector('.wl-app-shell')!), drawn, view);
+    act(() => root.unmount());
+  }
+});

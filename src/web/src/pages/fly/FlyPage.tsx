@@ -38,8 +38,8 @@ function Press({ button, kind, actions }: { button: StageButton; kind: 'filled' 
   return <Button kind={kind} icon={button.icon ?? undefined} press={id} disabled={button.disabled} busy={running.some((r) => r.id === id)} onPress={() => void press(id, button.args)}>{button.label}</Button>;
 }
 
-/** What the core did not do, and why: more urgent than anything the stage says. */
-function Said({ sentence, buttons, lost, actions }: Pick<StageDrawing, 'sentence' | 'buttons'> & { lost: boolean; actions: Actions }) {
+/** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. */
+function useSaid({ sentence, buttons }: StageDrawing, lost: boolean, actions: Actions) {
   const ids = Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : []));
   const refused = useSyncExternalStore(actions.subscribe, () => ids.map(actions.refusal).find((r) => r !== null) ?? null);
   if (refused && !lost) return <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>;
@@ -47,7 +47,7 @@ function Said({ sentence, buttons, lost, actions }: Pick<StageDrawing, 'sentence
 }
 
 function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & { drawing: StageDrawing }) {
-  const { sentence, values, buttons, picture, net } = drawing, now = nowOf(told), plane = useAircraftDrawing(picture.model.aircraft.type);
+  const { values, buttons, picture, net } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type);
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost) })), lead = props.find((p) => p.lead);
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [<Press key={kind} kind={kind} button={b} actions={actions} />] : []; });
   return (
@@ -55,7 +55,7 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
       <AppShell place={place} nav={nav}
         header={<Head told={told} lost={lost} net={<NetState state={net.state} text={net.text} short={net.short} />} />}
         stage={{
-          sentence: <Said sentence={sentence} buttons={buttons} lost={lost} actions={actions} />,
+          sentence,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           actions: pressed.length > 0 && pressed,
           // The type's own drawing is there in a moment; another one is never shown before it.
