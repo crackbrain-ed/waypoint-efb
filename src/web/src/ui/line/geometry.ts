@@ -49,8 +49,12 @@ export interface Box { left: number; right: number; top: number; bottom: number 
 /** Under this width the line is drawn for a phone. */
 const SMALL = 600;
 const MARK = 15, DOT = 5, TEXT = 7.1, PITCH_DOWN = -5, PITCH_UP = 12;
-/** The aircraft's length on the line. Longer and shorter types differ from it by the root of their length, as on the wallpapers. */
-const PLANE = 128, PLANE_SMALL = 78, USUAL = 376;
+/**
+ * The aircraft's length on the line: the same share of every width, so that the line beside it is seen on a phone too, and never too
+ * small to be told. Longer and shorter types differ from it by the root of their length, as on the wallpapers.
+ */
+const PLANE = 128, PLANE_LEAST = 46, SHARE = 0.092, USUAL = 376;
+const usual = (width: number) => clamp(width * SHARE, PLANE_LEAST, PLANE);
 /** Above the highest point and under the lowest there is room for a stop's name and time. */
 const OVER = 56, UNDER = 66;
 
@@ -155,7 +159,7 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hang
   // The aircraft, the stop with the steps, and the outer stops of the picture stand beside the fade: the picture takes in a little more.
   const seen = p.nodes.filter((n) => n.at >= from && n.at <= to), hung = p.nodes.filter((n) => n.id === hanging?.under);
   const kept = [...new Set([...hung, ...seen.slice(0, 1), ...seen.slice(-1)])].map((n) => ({ at: n.at, side: half(n, p.words), always: false }));
-  kept.push({ at: now.at, side: plane > 0 ? (small ? PLANE_SMALL : PLANE) * 0.63 : MARK, always: true });
+  kept.push({ at: now.at, side: plane > 0 ? usual(width) * 0.63 : MARK, always: true });
   for (let pass = 0; pass < 4; pass++) for (const { at, side, always } of kept) {
     const low = (first < from ? fade : 0) + side + EDGE + 3, high = width - (last > to ? fade : 0) - side - EDGE - 3, x = ((at - from) / (to - from)) * width;
     if (x < low && at < to && (always || first < from)) from = to - ((to - at) * width) / (width - low);
@@ -356,4 +360,4 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
 }
 
 /** The aircraft's length in pixels for a drawing so many units long. */
-export const planeLength = (v: { small: boolean }, units: number) => (v.small ? PLANE_SMALL : PLANE) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);
+export const planeLength = (v: { width: number }, units: number) => usual(v.width) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);

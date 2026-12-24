@@ -162,6 +162,16 @@ test('the words of a warning and of time offline stand; only over the steps on a
   }
 });
 
+test('in cruise the aircraft leaves the line around it to be seen, at every width', () => {
+  const p = STAGES.cruise.model, now = drawnOf(p);
+  for (const width of [360, 390, 800, 1024, 1192, 1392]) {
+    const all = layoutOf(p, now, viewOf(p, now, { width, height: 424 })), long = all.aircraft!.right - all.aircraft!.left;
+    const before = Math.max(...all.stops.map((s) => s.x).filter((x) => x < all.aircraft!.left)), after = Math.min(...all.stops.map((s) => s.x).filter((x) => x > all.aircraft!.right));
+    assert.ok(long <= width * 0.13 && long >= 40, `${long} px of ${width}`);
+    assert.ok(long <= (after - before) * 0.45, `${long} of the ${after - before} px between its stops at ${width}`);
+  }
+});
+
 test('on a phone the word of a warning stands as near to its wave as the aircraft beside it lets it', () => {
   const p = { ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at: 6.9 } }, now = drawnOf(p), v = viewOf(p, now, { width: 390, height: 424 });
   const i = p.stretches.findIndex((s) => s.kind === 'turbulence'), word = layoutOf(p, now, v).stretches.get(i)!, wave = v.y((p.stretches[i].from + p.stretches[i].to) / 2);
