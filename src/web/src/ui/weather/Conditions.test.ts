@@ -41,6 +41,12 @@ test('a hidden sky is drawn as overcast, and a cover nobody knows not at all', (
   assert.deepEqual(shapesOf({ clouds: [{ cover: 'NSC' as Cover, baseFt: null }] }), []);
 });
 
+test('snow gets fainter on its way down', () => {
+  const dots = shapesOf({ precip: { kind: 'snow', strength: 'heavy' } }).flatMap((g) => g.shapes).map((s) => s.at).sort((a, b) => Number(a.cy) - Number(b.cy));
+  assert.ok(Number(dots[0].opacity) === 1 && Number(dots.at(-1)!.opacity) <= 0.4);
+  for (const [i, d] of dots.entries()) if (i) assert.ok(Number(d.opacity) <= Number(dots[i - 1].opacity));
+});
+
 test('more falls when it is heavier', () => {
   for (const kind of ['rain', 'snow'] as const) {
     const n = (['light', 'plain', 'heavy'] as const).map((strength) => count({ precip: { kind, strength } }, kind));

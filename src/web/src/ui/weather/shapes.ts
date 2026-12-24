@@ -48,12 +48,12 @@ const soft = (part: string, ovals: readonly Oval[], x: number, y: number): Shape
 export const heightOf = (baseFt: number | null) => (baseFt === null || !Number.isFinite(baseFt) ? 74 : round(112 - 82 * Math.sqrt(Math.min(1, Math.max(0, baseFt) / 15000))));
 
 const COUNTS = { light: 14, plain: 24, heavy: 38 };
-/** Evenly over the width of the cloud, never in rows, and the same each time. */
+/** Evenly over the width of the cloud, never in rows, and the same each time. Snow gets fainter on its way down: words stand there on a phone. */
 function falls({ kind, strength }: NonNullable<Weather['precip']>, top: number): [Shape[], Shape[]] {
   const n = COUNTS[strength], halves: [Shape[], Shape[]] = [[], []], long = strength === 'heavy' ? 26 : strength === 'light' ? 15 : 20;
   for (let i = 0; i < n; i++) {
     const x = round(76 + ((i + 0.5) / n) * 328), y = round(top + ((i * 0.618) % 1) * 116);
-    halves[i % 2].push(kind === 'snow' ? { draw: 'circle', part: 'snow', at: { cx: x, cy: y, r: [3.4, 4.8, 4.1][i % 3] } } : { draw: 'line', part: 'rain', at: { x1: x, y1: y, x2: round(x - long * 0.34), y2: y + long } });
+    halves[i % 2].push(kind === 'snow' ? { draw: 'circle', part: 'snow', at: { cx: x, cy: y, r: [3.4, 4.8, 4.1][i % 3], opacity: round(1 - 0.7 * ((i * 0.618) % 1)) } } : { draw: 'line', part: 'rain', at: { x1: x, y1: y, x2: round(x - long * 0.34), y2: y + long } });
   }
   return halves;
 }

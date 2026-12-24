@@ -16,8 +16,8 @@ export interface SunMarkProps {
 const STARS = 46;
 /** The mark hangs so far under the line, clear of the names of the stops above it. */
 const UNDER = 108;
-/** The same stars each time, over the upper half of the room, never in rows. */
-const sky = Array.from({ length: STARS }, (_, i) => ({ x: (i * 0.618) % 1, y: 0.03 + 0.5 * ((i * 0.377) % 1), r: 0.7 + ((i * 7) % 8) / 10 }));
+/** The same stars each time, over the upper half of the room, never in rows: the two steps have nothing to do with each other (0.618 with 0.377 drew lines). */
+const sky = Array.from({ length: STARS }, (_, i) => ({ x: (i * 0.7549) % 1, y: 0.03 + 0.5 * ((i * 0.5698) % 1), r: 0.7 + ((i * 7) % 8) / 10 }));
 
 /** Sunset or sunrise by the line, and the stars of the night. Drawn inside the line's picture, under everything on it. */
 export function SunMark({ width, height, at, kind, time, stars = 0 }: SunMarkProps) {

@@ -26,6 +26,18 @@ test('stars are the same still dots each time, only at night, as strong as the n
   assert.ok(one.childElementCount <= 46);
 });
 
+test('the stars stand in no lines, at every width', () => {
+  for (const width of [390, 800, 1192]) {
+    const all = [...mark({ stars: 1, width }).querySelectorAll('circle')].map((c) => [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))]);
+    for (let turn = 0; turn < 180; turn += 2) {
+      // Seen from this side: stars on a few lines leave a few wide gaps between them.
+      const a = (turn * Math.PI) / 180, seen = all.map(([x, y]) => x * Math.cos(a) + y * Math.sin(a)).sort((p, q) => p - q);
+      const gaps = seen.slice(1).map((v, i) => v - seen[i]).sort((p, q) => q - p), wide = gaps.slice(0, 5).reduce((p, q) => p + q, 0) / (seen.at(-1)! - seen[0]);
+      assert.ok(wide < 0.6, `${width} px, ${turn} degrees: ${wide}`);
+    }
+  }
+});
+
 test('its words stay inside the room of the line', () => {
   assert.ok(Number(mark({ at: { x: 300, y: 380 } }).querySelector('text')!.getAttribute('y')) <= 384);
 });
