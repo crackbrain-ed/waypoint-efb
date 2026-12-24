@@ -37,17 +37,17 @@ export const steps = (under: string, ...list: [string, StepState][]): LineProps[
 const BEFORE: [number, number, number] = [-11.75, -1, 0.5], FILING: [number, number, number] = [-9.6, -1.6, 0.5], CRUISE: [number, number, number] = [4, 11.9, 0.75];
 const away = (left: number, at: number): LineStretch[] => [{ from: START, to: left, kind: 'flown' }, { from: left, to: at, kind: 'flownOffline' }, ...online(at).stretches.slice(1)];
 
-type Stage = Pick<LineProps, 'model' | 'steps' | 'activity'>;
+type Stage = Pick<LineProps, 'model' | 'steps' | 'activity' | 'route'>;
 /** The stages by the names they have in the approved drawing. */
 export const STAGES: Record<string, Stage> = {
   ready: { model: flight(START, [-11.75, 1.4, 0.5]) },
   book: { model: flight(START, BEFORE, { busy: ['book', 'working'] }), activity: { kind: 'run', from: START, to: -10, work: true }, steps: steps('book', ['Open the booking page', 'done'], ['Find 10:03', 'done'], ['Aircraft XX-AAA', 'work'], ['Off blocks 10:03Z', 'toCome'], ['Network', 'toCome'], ['Booked', 'toCome']) },
-  plan: { model: flight(-10, BEFORE, { busy: ['plan', 'working'] }), activity: { kind: 'route', from: -10, to: -8, share: 2 / 3, work: true, doneAt: -10 }, steps: steps('plan', ['Open the planner', 'done'], ['XEXA to XEXB', 'done'], ['Make the plan', 'work'], ['Read the plan', 'toCome']) },
-  file: { model: flight(-6, FILING, { busy: ['file', 'turn'] }), activity: { kind: 'route', from: -8, to: -6, share: 1, work: false }, steps: steps('file', ['Open the network page', 'done'], ['Fill in the form', 'done'], ['Tick the box on its page', 'turn'], ['Send', 'toCome']) },
-  sent: { model: flight(-6, FILING, { busy: ['file', 'working', 'checking'] }), activity: { kind: 'ask', from: -6, to: -6, work: true }, steps: steps('file', ['Sent', 'done'], ['The network has it', 'work']) },
-  start: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'working', '2 of 4'] }), activity: { kind: 'run', from: -6, to: -4, work: true }, steps: steps('start', ['Example Sim', 'done'], ['Example Weather', 'done'], ['Example Tracker', 'work'], ['Example Client', 'toCome']) },
-  failed: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'failed', '2 of 4'] }), steps: { under: 'start', words: STEP_WORDS, work: false, before: '2 running', onAll: () => {}, steps: [{ name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press: { id: 'example', label: 'Start it again', icon: 'refresh', run: () => {} } }, { name: 'Example Client', state: 'stopped' }] } },
-  conn: { model: flight(-4, [-7, 2.2, 0.7], { busy: ['connect', 'working'] }), activity: { kind: 'ask', from: -2, to: -2, work: true, doneAt: -4 }, steps: steps('connect', ['Callsign XAMPLE1', 'done'], ['Connect', 'work'], ['Flight plan found', 'toCome']) },
+  plan: { model: flight(-10, BEFORE, { busy: ['plan', 'working'] }), route: 2 / 3, activity: { kind: 'run', from: -10, to: -8, work: true, doneAt: -10 }, steps: steps('plan', ['Open the planner', 'done'], ['XEXA to XEXB', 'done'], ['Make the plan', 'work'], ['Read the plan', 'toCome']) },
+  file: { model: flight(-6, FILING, { busy: ['file', 'turn'] }), route: 1, steps: steps('file', ['Open the network page', 'done'], ['Fill in the form', 'done'], ['Tick the box on its page', 'turn'], ['Send', 'toCome']) },
+  sent: { model: flight(-6, FILING, { busy: ['file', 'working', 'checking'] }), route: 1, activity: { kind: 'ask', from: -6, to: -6, work: true }, steps: steps('file', ['Sent', 'done'], ['The network has it', 'work']) },
+  start: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'working', '2 of 4'] }), route: 1, activity: { kind: 'run', from: -6, to: -4, work: true }, steps: steps('start', ['Example Sim', 'done'], ['Example Weather', 'done'], ['Example Tracker', 'work'], ['Example Client', 'toCome']) },
+  failed: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'failed', '2 of 4'] }), route: 1, steps: { under: 'start', words: STEP_WORDS, work: false, before: '2 running', onAll: () => {}, steps: [{ name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press: { id: 'example', label: 'Start it again', icon: 'refresh', run: () => {} } }, { name: 'Example Client', state: 'stopped' }] } },
+  conn: { model: flight(-4, [-7, 2.2, 0.7], { busy: ['connect', 'working'] }), route: 1, activity: { kind: 'ask', from: -2, to: -2, work: true, doneAt: -4 }, steps: steps('connect', ['Callsign XAMPLE1', 'done'], ['Connect', 'work'], ['Flight plan found', 'toCome']) },
   stand: { model: flight(0, [-1.6, 5.4, 0.75], { ...online(0), pitch: 0, gear: true }) },
   climb: { model: flight(3, [-0.2, 6, 0.75], { ...online(3), pitch: 5.3 }) },
   cruise: { model: flight(6.2, CRUISE, { stretches: [...online(6.2).stretches, rough], marks: online(6.2).marks }) },

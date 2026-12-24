@@ -192,6 +192,22 @@ export function stretchNow(s: LineStretch, reading: number, at: number): LineStr
   return { ...s, from: move(s.from), to: move(s.to) };
 }
 
+/** So much of a warning, and of a part flown offline, is seen beside the aircraft, in pixels. */
+const SEEN = 16;
+/**
+ * A stretch the aircraft would hide reaches a little past it: a warning past the nose, time offline past the tail. It ends before the next stop,
+ * and not for a warning that is behind. Its word stays at its real place.
+ */
+export function besideAircraft(s: LineStretch, at: number, v: View, aircraft: Box | null, stops: readonly PlacedStop[]): LineStretch {
+  const warning = isWarning(s.kind);
+  if (!aircraft || (!warning && s.kind !== 'flownOffline') || (warning && s.to <= at) || !(s.to > s.from)) return s;
+  const from = v.x(s.from), to = v.x(s.to), ahead = Math.max(0, to - Math.max(from, aircraft.right)), behind = Math.max(0, Math.min(to, aircraft.left) - from);
+  if (ahead + behind >= SEEN || to < aircraft.left || from > aircraft.right) return s;
+  const place = (x: number) => (x - v.x(0)) / (v.x(1) - v.x(0)), reach = (n: PlacedStop) => (n.look === 'dot' ? DOT : MARK);
+  if (warning) return { ...s, to: place(Math.max(to, aircraft.right + 7, Math.min(aircraft.right + SEEN, ...stops.filter((n) => n.look !== 'words' && n.x > aircraft.right).map((n) => n.x - reach(n) - 3)))) };
+  return { ...s, from: place(Math.min(from, Math.max(aircraft.left - SEEN, ...stops.filter((n) => n.look !== 'words' && n.x < aircraft.left).map((n) => n.x + reach(n))))) };
+}
+
 /** Words that stand somewhere: the middle of them, or where they begin or end. */
 export interface Words { x: number; y: number; text: string; anchor: 'start' | 'middle' | 'end' }
 export interface PlacedStop { stop: LineStop; last: string; x: number; y: number; look: 'full' | 'words' | 'dot'; wordsX: number; wordY: number; timeY: number }
@@ -238,14 +254,18 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   const crossed = (b: Box) => { for (let i = 0; i <= 12; i++) { const at = placeOf(b.left + ((b.right - b.left) * i) / 12), y = v.y(at); if (at >= p.start && y > b.top - 2 && y < b.bottom + 2) return true; } return false; };
   const ax = v.x(now.at), ay = v.y(now.at), long = planeLength(v, length) * v.plane;
   const aircraft = v.plane > 0 ? { left: ax - long / 2, right: ax + long / 2, top: ay - long * 0.28, bottom: ay + long * 0.16 } : null;
-  if (aircraft) taken.push(aircraft);
+  /** What no word may touch, with a little air around it. */
+  const solid: Box[] = [], air = (b: Box): Box => ({ left: b.left - 4, right: b.right + 4, top: b.top - 4, bottom: b.bottom + 4 });
+  if (aircraft) { taken.push(aircraft); solid.push(air(aircraft)); }
 
   let steps: Layout['steps'] = null;
   if (hanging) {
     const { at, below } = hangsAt(p, now, hanging);
     steps = hang(v, v.x(at), v.y(at) + below, hanging.width);
     const right = steps.flip ? steps.left + steps.width : steps.left + Math.min(steps.width, hanging.width);
-    taken.push({ left: right - Math.min(steps.width, hanging.width), right, top: steps.top, bottom: steps.top + hanging.height });
+    const list = { left: right - Math.min(steps.width, hanging.width), right, top: steps.top, bottom: steps.top + hanging.height };
+    taken.push(list);
+    solid.push(air(list));
   }
 
   const stops: PlacedStop[] = [], busy = p.nodes.find((n) => rank(n) >= 9 || n.id === hanging?.under);
@@ -271,17 +291,20 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   byRank.filter(({ r }) => r >= 9).forEach(place);
 
   const stretches = new Map<number, Words>();
-  /** The words of a stretch: over or under its middle, else beside it. They always stand; the best of the bad places where all are taken. */
+  /** The words of a stretch: over or under its middle, else beside it. They stand clear of the aircraft and the
+   *  steps. Only a warning's gives way, where the steps leave it no room: the sentence over the line says it, and its wave stands. */
   const say = (i: number) => {
     const s = stretchNow(p.stretches[i], p.aircraft.at, now.at), text = stretchWord(p.stretches[i], p.words);
     const from = Math.max(v.inn, v.x(s.from)), to = Math.min(v.end, v.x(s.to));
     if (!text || to <= from) return;
     const k = wide(text) / 2, tries: Words[] = [];
-    for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) for (const dy of isWarning(s.kind) ? [-18, 28, -44, 46, -62, 64] : [-12, 24, -30, 42, -48, 60, -66, 78]) {
+    for (const dy of isWarning(s.kind) ? [-18, 28, -44, 46, -62, 64] : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) {
       const x = clamp(from + (to - from) * part, v.inn + k, Math.max(v.inn + k, v.end - k));
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
-    const at = tries.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? tries.find((t) => free(boxOf(t))) ?? tries[0];
+    const clear = tries.filter((t) => !solid.some((b) => meet(b, boxOf(t))));
+    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? (hanging && isWarning(s.kind) ? null : clear[0] ?? tries[0]);
+    if (!at) return;
     taken.push(boxOf(at));
     stretches.set(i, at);
   };

@@ -10,7 +10,11 @@
   .wl-steps-under__step:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--wl-size-tick) / 2 - var(--wl-size-hair)); top: var(--wl-space-5); bottom: calc(var(--wl-size-stroke) * -1); width: var(--wl-size-stroke); background: var(--wl-color-edge); }
   .wl-steps-under__step { max-width: 100%; }
   .wl-steps-under__words { min-width: 0; }
-  .wl-steps-under__name, .wl-steps-under__why { position: relative; overflow: hidden; text-overflow: ellipsis; }
+  .wl-steps-under__name { position: relative; display: flex; align-items: baseline; }
+  .wl-steps-under__turn { flex: none; margin-right: var(--wl-space-1); }
+  .wl-steps-under__cut { min-width: 0; }
+  .wl-steps-under__cut, .wl-steps-under__why { overflow: hidden; text-overflow: ellipsis; }
+  .wl-steps-under__state { flex: none; }
   .wl-steps-under__why { color: var(--wl-color-text); font: var(--wl-type-label); }
   .wl-steps-under__press { display: grid; justify-content: start; padding: var(--wl-space-1) 0; }
   .wl-steps-under__count { padding: 0 0 var(--wl-space-2) var(--wl-space-7); color: var(--wl-color-muted); }

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
-import { between, drawnOf, glides, isWarning, lastLine, layoutOf, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, isWarning, lastLine, layoutOf, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -20,8 +20,10 @@ export interface LineProps {
   drawing?: string | null;
   /** The small steps, under the stop with this id or under the aircraft. */
   steps?: (Omit<StepsUnderProps, 'left'> & { under: string }) | null;
-  /** What is at work, by places along the line. The route stands between the two airports of the foot. */
-  activity?: (Pick<LineActivityProps, 'kind' | 'share' | 'work'> & { from: number; to: number; doneAt?: number | null }) | null;
+  /** What is at work, by places along the line. */
+  activity?: ({ kind: Exclude<LineActivityProps['kind'], 'route'>; work: boolean } & { from: number; to: number; doneAt?: number | null }) | null;
+  /** How much of the route between the two airports of the foot is there, 0 to 1. It stays, dimmed, once it is whole, for as long as it is given. */
+  route?: number | null;
   still?: boolean;
   clock?: LineClock;
   /** What else stands on the line, drawn under it: the wind, the light. */
@@ -78,11 +80,11 @@ export function Line(props: LineProps) {
 /** A stop as words: its name, its last line, where it stands. */
 const nodeWords = (n: LinePicture['nodes'][number], words: LinePicture['words']) => [...new Set([n.label, lastLine(n, words), words.states[n.state]])].filter(Boolean).join(', ');
 
-function Picture({ model, label, drawing = null, steps, activity, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
+function Picture({ model, label, drawing = null, steps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
   const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
   const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, units = unitsOf(drawing) || undefined;
   const view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units), { x, y } = view;
-  const lines = model.stretches.map((s, i) => ({ ...stretchNow(s, aircraft.at, now.at), words: all.stretches.get(i), i }));
+  const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, all.aircraft, all.stops), words: all.stretches.get(i), i }));
   const on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = model.heights.length ? Math.max(0, 1 - (view.ground - y(now.at)) / 24) : Number(aircraft.gear);
   const wide = view.small ? view.width * 0.1 : size.axis, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
   // The route stands under the steps, or is not drawn.
@@ -93,10 +95,8 @@ function Picture({ model, label, drawing = null, steps, activity, still = isStil
         {children?.(view)}
         {lines.map(({ kind, from, to, i }) => { const d = LOOKS[kind] && track(view, from, to); return d ? <path key={i} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} d={d} /> : null; })}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
-        {activity && (activity.kind !== 'route' || room > 40) && (
-          <LineActivity {...activity} still={still} lift={room} from={activity.kind === 'route' ? { x: wide, y: foot } : on(activity.from)} to={activity.kind === 'route' ? { x: view.width - wide, y: foot } : on(activity.to)}
-            doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />
-        )}
+        {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: wide, y: foot }} to={{ x: view.width - wide, y: foot }} />}
+        {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
         {all.stops.map((s) => <LineNode key={s.stop.id} {...s} />)}
         {lines.map(({ kind, words, i }) => words && LOOKS[kind] && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
         {all.sectors.map((s) => <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} />)}
