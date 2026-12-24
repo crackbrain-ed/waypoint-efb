@@ -4,7 +4,7 @@ import type { ValueRow } from '../rows.ts';
 const UNTOLD = { says: "today's words" } as const;
 
 export const logbook = {
-  'log.trend': { shows: 'The landings as one line', reads: ['insights.trend'], shape: ['insightsCharts.linePath', 'insights.rateTrend'], missing: { says: 'no line under two' }, pace: 'press', until: 'F2' },
+  'log.trend': { shows: 'The landings as one line', reads: ['insights.trend'], shape: ['chart.linePath', 'insights.rateTrend'], missing: { says: 'no line under two' }, pace: 'press', until: 'F2' },
   'log.lead': { shows: 'The chosen landing', reads: ['insights.trend'], shape: ['insights.ratesText'], missing: { sign: 'Not recorded' }, pace: 'press', until: 'F2' },
   'log.say': { shows: 'One sentence', reads: ['insights.latest', 'insights.band'], shape: ['insightsHome.kicker', 'insightsHome.homeNotes'], missing: { says: 'no sentence' }, pace: 'press', until: 'F2' },
   'log.rows': { shows: 'The flights', reads: ['insights.logbook', 'insights.importedRows'], shape: ['Logbook.Logbook', 'insights.routeText'], missing: { says: 'imported ones keep their mark' }, pace: 'press', until: 'F2' },

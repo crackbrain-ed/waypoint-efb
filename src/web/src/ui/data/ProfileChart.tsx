@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Drawing } from '../base/Icon.tsx';
+import { wordWidth } from '../lib/chart.ts';
 import { placeLabels, type Label } from '../lib/labels.ts';
 import { alongAt, wayOf } from '../lib/pick.ts';
 import { GROUND, lines, timeAt, xOf, yOf, type Scale } from '../lib/profile.ts';
@@ -50,7 +51,6 @@ export interface ProfileChartProps {
 }
 
 const pc = (n: number) => `${+n.toFixed(2)}%`;
-const LETTER = 7.2;
 /** Before it is measured it is drawn as on a tablet. */
 const USUAL = 700;
 
@@ -64,7 +64,7 @@ function roomFor(stages: readonly { name: string; at: number }[], x: (at: number
   const taken: [number, number][] = [];
   stages.forEach((s, i) => {
     if (!fits[i]) return;
-    const at = (x(s.at) / 100) * width, half = (s.name.length * LETTER + 24) / 2, from = at - half, to = at + half;
+    const at = (x(s.at) / 100) * width, half = (wordWidth(s.name) + 24) / 2, from = at - half, to = at + half;
     if (from < 0 || to > width || signs.some((other) => other !== at && other + 11 > from && other - 11 < to) || taken.some(([a, b]) => a < to + 6 && b > from - 6)) return;
     taken.push([from, to]);
     fits[i] = 'name';
@@ -79,11 +79,11 @@ export function ProfileChart(props: ProfileChartProps) {
   const x = (at: number) => xOf(at, scale), known = flown.filter((p) => p.height !== null), last = known.at(-1);
   const heightBefore = (at: number) => known.filter((p) => p.at <= at).at(-1)?.height ?? 0;
   const drawn = marks.flatMap((m) => { const at = m.flown ?? m.estimate ?? m.plan; return at === undefined ? [] : [{ ...m, at, y: yOf((m.flown !== undefined ? m.height : m.planHeight) ?? 0) }]; });
-  const labels = placeLabels(drawn.map((m): Label => ({ key: m.id, x: x(m.at), anchor: m.side, text: m.text, words: m.words ?? '' })), width, LETTER);
+  const labels = placeLabels(drawn.map((m): Label => ({ key: m.id, x: x(m.at), anchor: m.side, text: m.text, words: m.words ?? '' })), width, wordWidth('m'));
   // A label without room stands under the chart, so a phone has every one too.
   const tight = drawn.filter((m) => !labels[m.id]!.free);
   const fits = roomFor(stages, x, width);
-  const words = (t: { at: number; text: string }) => { const at = (x(t.at) / 100) * width, half = (t.text.length * LETTER) / 2 + 6; return [at - half, at + half]; };
+  const words = (t: { at: number; text: string }) => { const at = (x(t.at) / 100) * width, half = (wordWidth(t.text)) / 2 + 6; return [at - half, at + half]; };
   const hours = ticks.reduce<{ at: number; text: string }[]>((all, t) => (words(t)[0] > 0 && words(t)[1] < width && (!all.length || words(all.at(-1)!)[1] < words(t)[0]) ? [...all, t] : all), []);
   const readable = !!reading && flown.length > 0, first = flown[0], end = flown.at(-1);
   const read = (at: number | null) => { if (readable && at !== null && !Number.isNaN(at)) reading.onRead(Math.min(end!.at, Math.max(first.at, at))); };
@@ -113,7 +113,7 @@ export function ProfileChart(props: ProfileChartProps) {
       {hours.map((t) => <text className="wl-chart__word" x={pc(x(t.at))} y={pc(GROUND)} dy="-6" textAnchor="middle" key={t.at}>{t.text}</text>)}
       {stages.map((s, i) => fits[i] && (
         <svg x={pc(x(s.at))} y={pc(GROUND)} overflow="visible" key={s.id}>
-          <g className="wl-profile-chart__stage" transform={`translate(${fits[i] === 'name' ? -(s.name.length * LETTER + 24) / 2 : -9} 8)`}>
+          <g className="wl-profile-chart__stage" transform={`translate(${fits[i] === 'name' ? -(wordWidth(s.name) + 24) / 2 : -9} 8)`}>
             <svg className="wl-profile-chart__sign" width="18" height="18" viewBox="0 0 24 24"><Drawing prefix="wl-i-" name={s.icon} known={window.wlIcons} /></svg>
             {fits[i] === 'name' && <text className="wl-chart__word" x="24" y="14">{s.name}</text>}
           </g>

@@ -6,8 +6,9 @@
   .wl-score-bar { display: grid; gap: var(--wl-space-2); }
   .wl-score-bar__number { font: var(--wl-type-title); }
   .wl-score-bar__of { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-control); }
+  .wl-score-bar__none { color: var(--wl-color-muted); font: var(--wl-type-control); }
   .wl-score-bar__bar { display: flex; gap: var(--wl-space-1); }
   .wl-score-bar__part { height: var(--wl-space-2); background: var(--wl-color-chart-grid); }
   .wl-score-bar__part[data-none="true"] { align-self: center; height: var(--wl-size-hair); background: var(--wl-color-edge); }
-  .wl-score-bar__got { display: block; height: 100%; background: var(--wl-color-accent); }
+  .wl-score-bar__got { display: block; height: 100%; background: var(--wl-color-chart); }
 }

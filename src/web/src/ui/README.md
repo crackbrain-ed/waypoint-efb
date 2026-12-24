@@ -21,6 +21,28 @@ Its style and its words are in `design-system/line` already; the README there sa
 - A component has no words of its own, labels for a screen reader included: they come by props. Only the scenes have sample texts.
 - No product's name, also not in a comment or a scene. Invented data only: XEXA to XEXF, Example Air, XAMPLE1.
 
+## Charts
+
+There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it measures the width, draws one SVG, and gives it its name, its table, its key, its empty words and, with `pick`, the finger, the mouse and the keys. A new chart writes functions of its data, outside of the component, and no measuring, movement or colour of its own. `gallery/scenes/Chart.tsx` is a whole one to copy; `data/TrendLine.tsx` one whose points are chosen.
+
+| It gives | What it is |
+|---|---|
+| `label` | One sentence. One with a count in it is a function of the data that is shown, so a phone's ten are not called twenty |
+| `data` | Plain data with its words, no functions. The same values in a new snapshot draw nothing |
+| `draw(data, box)` | The shapes, in pixels. `box` holds the width, the height and the edges of the plot |
+| `table(data)` | The same data in words. Not recorded says so there |
+| `short(data)` | Under 560 px: the last ten, shorter names. Drawing, table and keys all take it |
+| `edges(data, width, height)` | The room for words beside the plot; `sideOf` gives what the words at the side need |
+
+- Where something stands comes from `lib/chart.ts`: `xAt` for a flight, `yAt` for a value, `shareOf` on a tape or a bar, `freeRoom` for words that must not touch.
+- What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `straight` for many points) and `Dot`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
+- Only the chart colours. In the band a point is filled, not in it hollow in the same colour, not recorded small and muted, the newest one white. Never amber or red.
+- A line draws itself once when its chart enters. That is in the style; nothing else moves. Less movement, by Windows or by the setting, stands on the root as `data-wl-motion="still"`, as for every part.
+- A word from a flight is a text of React, in the SVG and in the table.
+- In the scene, `check()` starts with `apart()` of `gallery/apart.ts`: no word outside, no two on each other.
+
+`ProfileChart` and `ApproachChart` came before this. They share the measuring and the room for words, and draw in percent until their own turn. No new chart does.
+
 ## Scenes
 
 A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large, `smooth` for the views that are only a sky and may show no band, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
