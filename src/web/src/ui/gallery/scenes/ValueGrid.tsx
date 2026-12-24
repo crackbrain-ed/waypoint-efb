@@ -15,6 +15,9 @@ const toGo = <LeadValue wire="x.togo" label="To go" figure="104" unit="nm" />;
 const station = <Value wire="x.here" call label="Example Control, likely" icon="atc-control" figure="126.700" next={{ figure: '124.200', icon: 'atc-approach', text: 'XEXB Approach, 14 min' }} />;
 const turbulence = <Sentence tone="caution" icon="turbulence">Severe turbulence near XAAAC in about 5 min.</Sentence>;
 const away = <Button kind="quiet" icon="coffee" {...press}>Step away</Button>, dispatch = <Button icon="play" {...press}>Dispatch</Button>;
+const listed = (['level:Level:FL250:', 'ias:IAS:280:kt, M .70', 'gs:Ground speed:442:kt', 'wind:Wind:30:kt', 'fuel:Fuel, plan:5,400:kg']).map((v) => { const [id, label, figure, unit] = v.split(':'); return <Value key={id} wire={`x.${id}`} label={label} figure={figure} unit={unit} tag={id === 'level' ? std : undefined} toDeg={id === 'wind' ? 0 : undefined} more={more} />; });
+const landingListed = <Value key="eta" wire="x.eta" label="Landing" figure="about 10:39" unit="Z" more={more} />;
+const empty = <Value key="none" wire="x.none" label="Not drawn" figure={null} />;
 const before = [
   <Value key="off" wire="x.off" label="Off blocks" figure="10:03" unit="Z" />, <Value key="type" wire="x.type" label="Aircraft" figure="XTWN" />, <Value key="net" wire="x.net" label="Network" figure="Online" />,
 ];
@@ -29,12 +32,17 @@ const stages: Record<string, { grid: ReactNode; say: ReactNode; side?: ReactNode
         <Value wire="x.level" label="Level" tag={{ text: 'not read', muted: true }} figure="FL240" under={{ text: 'plan FL250 here' }} more={more} />
         {ias}{gs}{wind}
         <Value wire="x.fuel" label="Fuel" state="sign" sign="no reading" />
-        <Value wire="x.eta" label="Landing" figure="about 10:39" unit="Z" state="stale" />
+        <Value wire="x.eta" label="Landing" figure="about 10:39" unit="Z" old="2 min old" />
       </ValueGrid>
     ),
     say: turbulence, side: away,
   },
   nofuel: { grid: <ValueGrid lead={toGo}>{level}{ias}{gs}{wind}{null}{landing}</ValueGrid>, say: turbulence },
+  // Values that draw nothing: six of seven stand in two rows, three of four in one with the large value.
+  six: { grid: <ValueGrid lead={toGo}>{[level, ias, empty, gs, wind, fuel, landing]}</ValueGrid>, say: turbulence, side: away },
+  three: { grid: <ValueGrid lead={toGo}>{[ias, gs, empty, landing]}</ValueGrid>, say: turbulence, side: away },
+  // Every value opens its list, the large one too.
+  lists: { grid: <ValueGrid lead={<LeadValue wire="x.togo" label="To go" figure="104" unit="nm" more={more} />}>{listed}{landingListed}</ValueGrid>, say: turbulence, side: away },
   climb: { grid: <ValueGrid lead={<LeadValue wire="x.level" label="Level" tag={std} figure="FL180" under={{ text: 'plan FL190 here' }} />}>{[ias, gs, wind, fuel, landing]}</ValueGrid>, say: <Sentence icon="stage-climb">Top of climb in 6 min.</Sentence> },
   under: { grid: <ValueGrid lead={toGo} under={station}>{[level, ias, gs, wind, fuel, landing]}</ValueGrid>, say: turbulence, side: away },
   seven: { grid: <ValueGrid lead={toGo}>{[level, ias, gs, wind, fuel, landing]}<Value wire="x.squawk" label="Squawk" figure="4521" /></ValueGrid>, say: turbulence, side: away },
@@ -47,9 +55,10 @@ const stages: Record<string, { grid: ReactNode; say: ReactNode; side?: ReactNode
     say: <Sentence tone="caution" icon="gauge">Set standard. You passed 10,000 ft on QNH.</Sentence>,
   },
   wait: { grid: <ValueGrid lead={<LeadValue wire="x.step" word figure="Planning" />}>{before}</ValueGrid>, say: <Sentence tone="working" icon="route-plane" time="14 s">The plan is being made.</Sentence> },
-  // The widest cruise: a wrong setting beside the level, the Mach number, a landing that is an estimate.
-  wide: { grid: <ValueGrid lead={toGo}><Value wire="x.level" label="Level" tag={{ text: 'QNH 1013', tone: 'caution' }} figure="FL250" under={{ text: 'plan FL250 here' }} />{[ias, gs, wind, fuel, landing]}</ValueGrid>, say: turbulence, side: away },
-  ready: { grid: <ValueGrid lead={<LeadValue wire="x.route" word figure="XEXA to XEXB" />} />, say: <Sentence>Ready.</Sentence>, side: dispatch },
+  // The widest cruise: a wrong setting beside the level, the Mach number, a landing that is an estimate, and each opens its list.
+  wide: { grid: <ValueGrid lead={toGo}><Value wire="x.level" label="Level" tag={{ text: 'QNH 1013', tone: 'caution' }} figure="FL250" under={{ text: 'plan FL250 here' }} more={more} />{listed.slice(1)}{landingListed}</ValueGrid>, say: turbulence, side: away },
+  ready: { grid: <ValueGrid lead={<LeadValue wire="x.route" word figure="XEXA to XEXB" />}>{before[0]}</ValueGrid>, say: <Sentence>Ready.</Sentence>, side: dispatch },
+  longword: { grid: <ValueGrid lead={<LeadValue wire="x.route" word figure="XEXA to XEXB by way of XEXC and XEXD" />}>{before}</ValueGrid>, say: <Sentence>Ready.</Sentence>, side: dispatch },
   plain: { grid: <ValueGrid>{[level, ias, gs, wind, fuel, landing]}</ValueGrid>, say: <Sentence>No large value.</Sentence> },
 };
 
@@ -87,5 +96,7 @@ export function check(view = 'cruise'): string[] {
     if (a.at.left < 0 || a.at.right > innerWidth || a.at.top < 0) wrong.push(`"${a.e.className}" leaves the window`);
     for (const b of boxes.slice(i + 1)) if (a.at.left < b.at.right - 1 && b.at.left < a.at.right - 1 && a.at.top < b.at.bottom - 1 && b.at.top < a.at.bottom - 1) wrong.push(`in ${view} "${a.e.className}" ${i} lies on "${b.e.className}"`);
   }
+  // No label or age is cut, however many tags and arrows stand beside it.
+  for (const name of grid.querySelectorAll<HTMLElement>('.wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign, .wl-lead-value__name, .wl-lead-value__word')) if (!name.closest('.wl-value-grid__under') && !(view === 'longword' && name.closest('.wl-value-grid__lead')) && name.scrollWidth > name.clientWidth + 1) wrong.push(`"${name.textContent}" is cut`);
   return wrong;
 }

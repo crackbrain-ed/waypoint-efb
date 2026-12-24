@@ -4,71 +4,81 @@ import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 
 const Sentence = await part('base/Sentence');
-const live = (at: HTMLElement) => at.getAttribute('aria-live');
+/** What is spoken, politely and at once. */
+const spoken = (place: HTMLElement) => [...place.querySelectorAll('.wl-sentence > .wl-said')].map((n) => n.textContent);
+/** What stands on the page. */
+const seen = (place: HTMLElement) => { const copy = place.cloneNode(true) as HTMLElement; for (const n of copy.querySelectorAll('.wl-said')) n.remove(); return copy.textContent!.trim(); };
 
-test('the five tones; it is the status, and only a failure interrupts', () => {
+test('the five tones; only a failure interrupts, and only the two hidden parts speak', () => {
   for (const tone of ['plain', 'working', 'turn', 'caution', 'failed']) {
-    const at = draw(h(Sentence, { tone }, 'Ready.')).find('.wl-sentence');
-    assert.deepEqual([at.dataset.tone, at.getAttribute('role'), live(at)], [tone, 'status', tone === 'failed' ? 'assertive' : 'polite']);
+    const { find, place } = draw(h(Sentence, { tone, time: '40 s' }, 'Ready.'));
+    assert.equal(find('.wl-sentence').dataset.tone, tone);
+    assert.deepEqual(spoken(place), tone === 'failed' ? ['', 'Ready.'] : ['Ready.', '']);
+    assert.deepEqual([...place.querySelectorAll('[aria-live], [role]')].map((n) => [n.className, n.getAttribute('role'), n.getAttribute('aria-live')]), [['wl-said', 'status', 'polite'], ['wl-said', 'alert', 'assertive']]);
   }
 });
 
-test('a caution is announced once: the same words are not written again, and a minute less is not said', () => {
-  const at = (minutes: number) => h(Sentence, { tone: 'caution', icon: 'turbulence' }, `Severe turbulence near XAAAC in about ${minutes} min.`);
-  const { find, again } = draw(at(5));
-  const sentence = find('.wl-sentence'), words = find('.wl-sentence__words').firstChild!;
-  let written = 0;
-  const seen = new window.MutationObserver((m) => { written += m.length; });
-  seen.observe(sentence, { childList: true, characterData: true, attributes: true, subtree: true });
-  again(at(5));
-  written += seen.takeRecords().length;
-  assert.equal(written, 0);
-  assert.equal(live(sentence), 'polite');
-  again(at(4));
-  assert.equal(find('.wl-sentence__words').textContent, 'Severe turbulence near XAAAC in about 4 min.');
-  assert.equal(live(sentence), 'off');
-  assert.equal(find('.wl-sentence__words').firstChild, words);
-  seen.disconnect();
+test('after a minute less, a failure is written into a part that already interrupts; no way of speaking ever changes', () => {
+  const at = (tone: string, words: string) => h(Sentence, { tone }, words);
+  const { place, find, again } = draw(at('caution', 'Severe turbulence near XAAAC in about 5 min.'));
+  const records: string[] = [];
+  const note = (all: MutationRecord[]) => {
+    for (const r of all) {
+      const node = r.target as Node, part = (node.nodeType === 1 ? node as Element : node.parentElement!).closest('[aria-live]');
+      if (r.type === 'attributes' && r.attributeName !== 'data-tone') records.push(`${r.attributeName} changed`);
+      if (part && r.type !== 'attributes') records.push(`${part.getAttribute('aria-live')}: ${part.textContent}`);
+    }
+  };
+  const watch = new window.MutationObserver(note);
+  watch.observe(find('.wl-sentence'), { childList: true, characterData: true, attributes: true, subtree: true });
+  const after = () => { note(watch.takeRecords()); return [...new Set(records.splice(0))]; };
+  again(at('caution', 'Severe turbulence near XAAAC in about 5 min.'));
+  assert.deepEqual(after(), []);
+  again(at('caution', 'Severe turbulence near XAAAC in about 4 min.'));
+  assert.equal(seen(place), 'Severe turbulence near XAAAC in about 4 min.');
+  assert.deepEqual(after(), []);
+  again(at('failed', "The first app didn't start."));
+  assert.deepEqual(after().sort(), ["assertive: The first app didn't start.", 'polite: ']);
+  again(at('plain', 'Ready.'));
+  assert.deepEqual(after().sort(), ['assertive: ', 'polite: Ready.']);
+  watch.disconnect();
 });
 
-test('what is new is announced: other words, another tone, and a figure that is no waiting time', () => {
-  const { find, again } = draw(h(Sentence, { tone: 'turn' }, 'Set squawk 4521.'));
-  const sentence = find('.wl-sentence');
+test('what is new is spoken: other words, a figure that is no waiting time, and the minutes as they are then', () => {
+  const { place, again } = draw(h(Sentence, { tone: 'turn' }, 'Set squawk 4521.'));
   again(h(Sentence, { tone: 'turn' }, 'Set squawk 2201.'));
-  assert.equal(live(sentence), 'polite');
-  again(h(Sentence, { tone: 'plain' }, 'Top of climb in 6 min.'));
-  assert.equal(live(sentence), 'polite');
-  again(h(Sentence, { tone: 'plain' }, 'Top of climb in 5 min.'));
-  assert.equal(live(sentence), 'off');
+  assert.deepEqual(spoken(place), ['Set squawk 2201.', '']);
+  again(h(Sentence, {}, 'Top of climb in 6 min.'));
+  again(h(Sentence, {}, 'Top of climb in 5 min.'));
+  assert.deepEqual(spoken(place), ['Top of climb in 6 min.', '']);
   again(h(Sentence, { tone: 'caution' }, 'Top of climb in 5 min.'));
-  assert.equal(live(sentence), 'polite');
-  again(h(Sentence, { tone: 'failed' }, "The first app didn't start."));
-  assert.equal(live(sentence), 'assertive');
+  assert.deepEqual(spoken(place), ['Top of climb in 5 min.', '']);
 });
 
-test('at work: the ring, the words, then the time, which is never announced', () => {
-  const { find, again } = draw(h(Sentence, { tone: 'working', icon: 'power', time: '40 s' }, 'The first app is starting.'));
-  assert.equal(find('.wl-sentence').textContent, 'The first app is starting. 40 s');
+test('at work: the ring, the words, then the time, which is never spoken', () => {
+  const { place, find, again } = draw(h(Sentence, { tone: 'working', icon: 'power', time: '40 s' }, 'The first app is starting.'));
+  assert.equal(seen(place), 'The first app is starting. 40 s');
   assert.equal(find('.wl-working-ring').dataset.work, 'on');
-  const time = find('.wl-sentence__time');
-  assert.deepEqual([time, time.getAttribute('role'), live(time)], [find('.wl-sentence').lastElementChild, 'timer', 'off']);
+  assert.equal(find('.wl-sentence__time'), find('.wl-sentence').lastElementChild);
   again(h(Sentence, { tone: 'working', icon: 'power', time: '45 s', work: false }, 'The first app is starting.'));
   assert.equal(find('.wl-working-ring').dataset.work, 'off');
-  assert.equal(live(find('.wl-sentence')), 'polite');
+  assert.deepEqual(spoken(place), ['The first app is starting.', '']);
 });
 
 test('the tag, the sign, the words, then what to do; a failed app shows its own sign', () => {
   const turn = draw(h(Sentence, { tone: 'turn', tag: 'Your turn', icon: 'hand', second: 'It is one tick.' }, 'Tick the box on its page.'));
-  assert.equal(turn.find('.wl-sentence').textContent, 'Your turn Tick the box on its page. It is one tick.');
-  assert.deepEqual([...turn.find('.wl-sentence').children].map((c) => c.getAttribute('class')), ['wl-tag', 'wl-icon', 'wl-sentence__words']);
+  assert.equal(seen(turn.place), 'Your turn Tick the box on its page. It is one tick.');
+  assert.deepEqual(spoken(turn.place), ['Your turn Tick the box on its page. It is one tick.', '']);
+  assert.deepEqual([...turn.find('.wl-sentence').children].map((c) => c.getAttribute('class')), ['wl-said', 'wl-said', 'wl-tag', 'wl-icon', 'wl-sentence__words']);
   assert.equal(turn.find('.wl-tag').dataset.tone, 'turn');
   assert.equal(draw(h(Sentence, { tone: 'failed', app: 'example' }, 'It did not start.')).find('.wl-app-icon').dataset.state, 'failed');
 });
 
 test('risk 3: markup in a sentence is only text', () => {
   const words = '<img src="x" onerror="alert(1)">';
-  const { place, find } = draw(h(Sentence, { tag: words, second: words }, words));
-  assert.equal(find('.wl-sentence').textContent, `${words} ${words} ${words}`);
+  const { place } = draw(h(Sentence, { tag: words, second: words }, words));
+  assert.equal(seen(place), `${words} ${words} ${words}`);
+  assert.equal(spoken(place)[0], `${words} ${words} ${words}`);
   assert.equal(place.querySelector('img'), null);
 });
 

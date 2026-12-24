@@ -22,12 +22,19 @@ for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', L
     assert.deepEqual([...place.querySelectorAll<HTMLElement>('[data-v]')].map((v) => v.dataset.v), ['air.fuel', 'air.alt', 'air.level.plan']);
   });
 
-  test(`${name}, risk 1: an old reading keeps its figure, is muted and does not roll`, () => {
+  test(`${name}, risk 1: an old reading keeps its figure, is muted, does not roll and says its age with a sign`, () => {
     const { place, find, again } = draw(h(Part, fuel));
     assert.ok(place.querySelector<HTMLElement>('.wl-digits__reel')!.style.transform);
-    again(h(Part, { ...fuel, state: 'stale' }));
+    again(h(Part, { ...fuel, old: '2 min old', under: { wire: 'air.plan', text: 'plan 5,000 here' } }));
     assert.equal(find(`.${block}`).dataset.state, 'stale');
-    assert.equal(heard(place), 'Fuel, plan 5,400 kg');
+    // Its word stands in place of the second line, so the colour is never all there is.
+    assert.equal(heard(place), 'Fuel, plan 5,400 kg 2 min old');
+    const age = find(`.${block}`).lastElementChild!;
+    assert.equal(age.className, `${block}__under`);
+    assert.equal(age.querySelector('use')!.getAttribute('href'), '#wl-i-stale');
+    again(h(Part, { ...fuel, old: '2 min old', figure: null, state: 'sign', sign: 'no reading' }));
+    assert.equal(heard(place), 'Fuel, plan no reading');
+    again(h(Part, { ...fuel, old: '2 min old' }));
     assert.ok([...place.querySelectorAll<HTMLElement>('.wl-digits__reel')].every((r) => !r.style.transform));
     assert.match(css(block.slice(3)), new RegExp(`\\.${block}\\[data-state="stale"\\] \\.${block}__figure[^{]*\\{ color: var\\(--wl-color-muted\\); \\}`));
   });
@@ -56,6 +63,9 @@ for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', L
     const button = find<HTMLButtonElement>('button');
     assert.deepEqual([button.type, button.dataset.press, button.dataset.v, button.getAttribute('aria-haspopup'), button.getAttribute('aria-expanded')], ['button', 'air.fuel.more', 'air.fuel', 'dialog', 'false']);
     assert.equal(button.lastElementChild!.className, `${block}__figure`);
+    // The arrow down tells what a press does, after the figure and its unit.
+    assert.equal(button.querySelector(`.${block}__figure`)!.lastElementChild!.querySelector('use')!.getAttribute('href'), '#wl-i-chevron-down');
+    assert.equal(draw(h(Part, fuel)).place.querySelector('use'), null);
     click(button);
     assert.equal(told, 1);
     again(h(Part, { ...fuel, more: { ...more, open: true } }));
@@ -66,6 +76,12 @@ for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', L
     assert.equal(find('button').lastElementChild!.className, `${block}__sign`);
   });
 }
+
+test('the arrow down leaves the figure\'s line on a phone, but not where a tag stands beside the label', () => {
+  const more = { press: 'x', open: false, onPress: () => {} };
+  const corner = (props: object) => draw(h(Value, { ...fuel, more, ...props })).find('.wl-value').classList.contains('wl-value--corner');
+  assert.deepEqual([{}, { tag: { text: 'STD' } }, { label: undefined }, { state: 'sign', sign: 'no reading' }, { more: undefined }].map(corner), [true, false, false, false, false]);
+});
 
 test('only figures roll: a number, a time, a level, also an estimate; a code and a word do not', () => {
   const rolls = (figure: string) => draw(h(Value, { wire: 'x', figure })).place.querySelector('.wl-digits') !== null;

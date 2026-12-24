@@ -13,15 +13,17 @@ export interface ValueProps {
   tag?: { wire?: string; text: string; tone?: 'plain' | 'caution'; muted?: boolean };
   /** Before the label: the kind of an ATC station. */
   icon?: string;
-  /** `stale`: the last reading, muted, and it does not roll. `sign`: the short word in place of a figure. */
-  state?: 'ok' | 'stale' | 'sign';
+  /** `sign`: the short word in place of a figure. */
+  state?: 'ok' | 'sign';
   sign?: string;
+  /** The figure is the last reading and this its age, as "2 min old". It is muted, does not roll, and the age stands in place of `under`. */
+  old?: string;
   /** A second line, such as the plan's level under the one flown. */
   under?: { wire?: string; text: string };
   /** Turns the wind's arrow; 0 points up. */
   toDeg?: number;
-  /** Makes it a button that opens its list. The list itself is drawn outside the value. `mark` shows the arrow down. */
-  more?: { press: string; open: boolean; onPress: () => void; mark?: boolean };
+  /** Makes it a button that opens its list, with a small arrow down. The list itself is drawn outside the value. */
+  more?: { press: string; open: boolean; onPress: () => void };
   /** The ATC station to call: its frequency is larger. */
   call?: boolean;
   /** The station after it: its frequency, the sign of its kind, its name and when. */
@@ -31,31 +33,38 @@ export interface ValueProps {
 /** What rolls: a number, a time, a level. A code or a word does not. */
 const ROLLS = /^(about |FL)?[+-]?\d[\d,.:]*$/;
 
+/** Whether anything is drawn: a figure, or the sign in its place. */
+export const isDrawn = ({ state, figure, sign }: Pick<ValueProps, 'state' | 'figure' | 'sign'>) => Boolean(sign || (state !== 'sign' && figure));
+
 /** The parts of a small and of the large value. The last visible one is always the last child: the height and the line a row stands on come from it. */
-export function Reading({ block, kind, wire, label, figure, unit, tag, icon, state = 'ok', sign, under, toDeg, more, next }: ValueProps & {
+export function Reading({ block, kind, wire, label, figure, unit, tag, icon, state = 'ok', sign, old, under, toDeg, more, next }: ValueProps & {
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
-  const shown = state === 'sign' ? null : figure || null;
-  if (!shown && !sign) return null;
+  if (!isDrawn({ state, figure, sign })) return null;
+  const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), second = stale ? { wire: undefined, text: old } : under;
   const inside = (
     <>
       {(label || tag) && (
         <span className={`${block}__label`}>
           {icon && <Icon name={icon} size={18} />}
           {label && <span className={`${block}__name`}>{label}</span>}
-          {tag && <span data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.text}</Tag></span>}
+          {tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.text}</Tag></span>}
           {' '}
         </span>
       )}
       {shown ? (
         <span className={`${block}__figure`}>
-          {ROLLS.test(shown) ? <Digits text={shown} still={state === 'stale'} /> : <span className={`${block}__word`}>{shown}</span>}
+          {ROLLS.test(shown) ? <Digits text={shown} still={stale} /> : <span className={`${block}__word`}>{shown}</span>}
           {unit && <> <span className={`${block}__unit`}>{unit}</span></>}
           {toDeg !== undefined && <span className={`${block}__arrow`} style={{ transform: `rotate(${toDeg}deg)` }}><Icon name="wind-arrow" /></span>}
-          {more?.mark && <span className={`${block}__arrow`}><Icon name="chevron-down" size={18} /></span>}
+          {more && <span className={`${block}__arrow ${block}__opens`}><Icon name="chevron-down" size={18} /></span>}
         </span>
       ) : <span className={`${block}__sign`}>{sign}</span>}
-      {under && <span className={`${block}__under`} data-v={under.wire}> {under.text}</span>}
+      {second && (
+        <span className={`${block}__under`} data-v={second.wire}>
+          {' '}{stale && <Icon name="stale" size={18} />}<span className={`${block}__name`}>{second.text}</span>
+        </span>
+      )}
       {next && (
         <span className="wl-value__next" data-v={next.wire}>
           {' '}<b className="wl-value__frequency">{next.figure}</b>
@@ -64,8 +73,9 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
       )}
     </>
   );
-  const name = [block, kind && `${block}--${kind}`, under && `${block}--under`, more && `${block}--more`].filter(Boolean).join(' ');
-  const said = { className: name, 'data-v': wire, 'data-state': shown ? state : 'sign' };
+  // On a phone the arrow down stands at the end of the label's line, where three values have no room for it beside a unit. A tag needs that room itself.
+  const name = [block, kind && `${block}--${kind}`, second && `${block}--under`, more && `${block}--more`, more && shown && label && !tag && `${block}--corner`].filter(Boolean).join(' ');
+  const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown ? 'ok' : 'sign' };
   return more
     ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={() => more.onPress()}>{inside}</button>
     : <div {...said}>{inside}</div>;

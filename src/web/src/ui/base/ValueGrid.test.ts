@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 
-const ValueGrid = await part('base/ValueGrid'), Value = await part('base/Value');
+const ValueGrid = await part('base/ValueGrid'), Value = await part('base/Value'), LeadValue = await part('base/LeadValue');
 const value = (n: number) => h(Value, { wire: `x.${n}`, label: `Value ${n}`, figure: String(n), key: n });
 const values = (n: number) => Array.from({ length: n }, (_, i) => value(i + 1));
 
@@ -10,6 +10,17 @@ test('one row with up to three small values, rows of three beside the large one 
   const name = (lead: boolean, n: number) => draw(h(ValueGrid, lead ? { lead: value(0) } : {}, values(n))).find('ul').className;
   assert.deepEqual([0, 3, 4, 7].map((n) => name(true, n)), ['wl-value-grid wl-value-grid--row', 'wl-value-grid wl-value-grid--row', 'wl-value-grid', 'wl-value-grid']);
   assert.equal(name(false, 6), 'wl-value-grid wl-value-grid--plain');
+});
+
+test('a value that draws nothing is not counted and has no place, small, large or below', () => {
+  const none = (key: string, more = {}) => h(Value, { wire: 'x.none', label: 'None', key, figure: null, ...more });
+  const grid = (props: object, ...children: unknown[]) => { const { find, place } = draw(h(ValueGrid, props, ...children as [])); return [find('ul').className, place.querySelectorAll('li').length]; };
+  const lead = { lead: h(LeadValue, { wire: 'x.0', figure: '1' }) };
+  assert.deepEqual(grid(lead, values(6), none('a')), ['wl-value-grid', 7]);
+  assert.deepEqual(grid(lead, values(3), none('a')), ['wl-value-grid wl-value-grid--row', 4]);
+  assert.deepEqual(grid(lead, values(3), none('a', { state: 'sign' }), none('b', { state: 'sign', figure: '5' })), ['wl-value-grid wl-value-grid--row', 4]);
+  assert.deepEqual(grid(lead, values(3), none('a', { state: 'sign', sign: 'no reading' })), ['wl-value-grid', 5]);
+  assert.deepEqual(grid({ lead: h(LeadValue, { wire: 'x.0', figure: null }), under: none('u') }, values(6)), ['wl-value-grid wl-value-grid--plain', 6]);
 });
 
 test('a list: the large value first, the row for the frequency last, and a missing value has no place', () => {

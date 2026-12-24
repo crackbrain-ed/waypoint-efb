@@ -10,10 +10,11 @@
   .wl-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-2); font: var(--wl-type-value); }
   /* With a second line the figure stays the line the row stands on, and the second hangs below it. */
   .wl-value--under .wl-value__figure { float: none; }
-  .wl-value__under { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* What is longer than its place ends in dots; its list holds it in full. */
-  .wl-value__label, .wl-value__figure, .wl-value__next { max-width: 100%; }
-  .wl-value__name:last-child, .wl-value__word, .wl-value__unit, .wl-value__under, .wl-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .wl-value__label, .wl-value__figure, .wl-value__under, .wl-value__next { max-width: 100%; }
+  .wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .wl-value__tag, .wl-value__arrow { flex: none; }
   .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-body); }
   .wl-value[data-state="stale"] .wl-value__figure, .wl-value[data-state="stale"] .wl-value__frequency { color: var(--wl-color-muted); }
@@ -24,5 +25,11 @@
   .wl-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }
   .wl-value--more::after { content: ""; position: absolute; inset: calc(var(--wl-space-1) * -1) calc(var(--wl-space-2) * -1); border-radius: var(--wl-radius-m); }
   .wl-value--more:hover .wl-value__figure { color: var(--wl-color-accent); }
-  @media (max-width: 700px) { .wl-value__figure { gap: var(--wl-space-1); } }
+  @media (max-width: 1160px) { .wl-value__figure { gap: var(--wl-space-1); } }
+  @media (max-width: 700px) {
+    /* A wide tag reaches a little into the gap, so that the label beside it stays whole. */
+    .wl-value__tag { margin-right: calc(var(--wl-space-1) * -1); }
+    .wl-value--corner .wl-value__label { padding-right: var(--wl-space-5); }
+    .wl-value--corner .wl-value__opens { position: absolute; top: 0; right: 0; }
+  }
 }
