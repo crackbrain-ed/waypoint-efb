@@ -47,8 +47,8 @@ public static class PlanRoute
         public double Here => Along[Leg] + Share * (Along[Leg + 1] - Along[Leg]);
     }
 
-    /// <returns>A point every 5 nm of the route still ahead, as a list of <see cref="RoutePoint"/>, or a <see cref="CantTellPlace"/>.</returns>
-    public static object Remaining(PlanSummary plan, double lat, double lon)
+    /// <returns>A point every 5 nm, or every <paramref name="stepNm"/>, of the route still ahead, as a list of <see cref="RoutePoint"/>, or a <see cref="CantTellPlace"/>.</returns>
+    public static object Remaining(PlanSummary plan, double lat, double lon, double stepNm = StepNm)
     {
         var located = Locate(plan, lat, lon);
         if (located is not Located at) return located;
@@ -57,7 +57,7 @@ public static class PlanRoute
         for (var leg = at.Leg; leg + 1 < fixes.Count; leg++)
         {
             var (a, b, length) = (fixes[leg], fixes[leg + 1], along[leg + 1] - along[leg]);
-            for (var nm = leg == at.Leg ? at.Share * length : 0; nm < length; nm += StepNm)
+            for (var nm = leg == at.Leg ? at.Share * length : 0; nm < length; nm += stepNm)
                 points.Add(new(a.Lat + nm / length * (b.Lat - a.Lat), Wrap(a.Lon + nm / length * Wrap(b.Lon - a.Lon)), along[leg] + nm - at.Here));
         }
         points.Add(new(fixes[^1].Lat, fixes[^1].Lon, along[^1] - at.Here));
@@ -93,6 +93,9 @@ public static class PlanRoute
 
     /// <summary>How far along the route the aircraft is, in the same miles as <see cref="Planned"/>; null when it can't be placed.</summary>
     public static double? Along(PlanSummary plan, double? lat, double? lon) => Locate(plan, lat, lon) is Located at ? at.Here : null;
+
+    /// <summary>How much of the route is behind the aircraft, 0 to 1; null when it can't be placed.</summary>
+    public static double? Share(PlanSummary plan, double? lat, double? lon) => Locate(plan, lat, lon) is Located at && at.Along[^1] > 0 ? at.Here / at.Along[^1] : null;
 
     /// <summary>How many fixes are named before the gate itself.</summary>
     private const int NextFixes = 3;

@@ -29,6 +29,14 @@ public sealed class Outline
 
     public string Id { get; }
 
+    /// <summary>From a place to the corner that is farthest from it.</summary>
+    internal double FarthestNm(double lat, double lon) =>
+        _polygons.Max(p => Enumerable.Range(0, p[0].Length / 2).Max(i => Sim.Geo.DistanceNm(lat, lon, p[0][2 * i + 1], p[0][2 * i])));
+
+    /// <summary>False when nothing between these four can be in it.</summary>
+    internal bool Meets(double west, double south, double east, double north) =>
+        _boxes.Any(b => b.West <= east && b.East >= west && b.South <= north && b.North >= south);
+
     public bool Holds(double lat, double lon)
     {
         for (var i = 0; i < _polygons.Length; i++)

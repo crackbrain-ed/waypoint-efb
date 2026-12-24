@@ -15,7 +15,7 @@ public sealed class AwayRuleTests
     private static readonly AtcRow Station = new("LOVV_CTR", "Wien", "134.350", null, null, false);
 
     private static AtcAheadView Atc(bool here = false, bool near = false, bool known = true) =>
-        new("ok", null, known, here ? [Station] : [], [], near ? ["EDUU_Z_CTR"] : []);
+        new("ok", null, known, here ? [Station] : [], [], near ? ["EDUU_Z_CTR"] : [], []);
 
     [Fact]
     public void The_pilot_may_leave_in_cruise_while_connected_and_again_after_a_return()
@@ -66,7 +66,7 @@ public sealed class AwayRuleTests
         public string[] Titles => [.. (_alerts.View(false) ?? []).Select(a => a.Title)];
     }
 
-    private static AtcAheadView Next(double minutes) => new("ok", null, true, [], [Station with { Minutes = minutes }], []);
+    private static AtcAheadView Next(double minutes) => new("ok", null, true, [], [Station with { Minutes = minutes }], [], []);
 
     [Fact]
     public void After_a_restart_what_is_already_so_at_the_first_fresh_look_is_not_told()

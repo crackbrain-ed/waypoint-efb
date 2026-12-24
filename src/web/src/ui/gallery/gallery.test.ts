@@ -6,25 +6,35 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
-import { decode, difference, differs, encode, inside, PIXELS } from '../../../scripts/pictures.mjs';
+import { decode, difference, differs, encode, inside, PIXELS, renewed } from '../../../scripts/pictures.mjs';
 
 const web = fileURLToPath(new URL('../../../', import.meta.url));
 const under = (folder: string, end: string) => (readdirSync(join(web, folder), { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith(end));
 
-/** The files of a build that are the gallery's, by their names or by what is in them. */
-async function ofGallery(...input: string[]) {
+/** What a build takes from the gallery: files by their names, and every file of ui/gallery that it reads. */
+async function ofGallery(config: string, page = '', input = ['index.html']) {
+  const read: string[] = [];
   const made = await build({
-    root: web, configFile: join(web, 'vite.config.ts'), logLevel: 'silent',
-    build: { write: false, minify: false, reportCompressedSize: false, ...(input.length && { rolldownOptions: { input: input.map((f) => join(web, f)) } }) },
-  }) as { output: { fileName: string; type: string; code?: string; source?: string | Uint8Array }[] };
-  assert.ok(made.output.some((f) => f.fileName.endsWith('.html')) && made.output.some((f) => f.type === 'chunk'), 'the page is built');
-  return made.output.filter((f) => /gallery/i.test(f.fileName) || (/\.(js|css|html)$/.test(f.fileName) && /g-scene|start-picture/.test(String(f.code ?? f.source)))).map((f) => f.fileName);
+    root: web, configFile: join(web, config), logLevel: 'silent',
+    plugins: [{
+      name: 'what-is-read', enforce: 'pre',
+      transform(code, id) { return page && id.replaceAll('\\', '/').endsWith('/src/main.tsx') ? page + code : undefined; },
+      buildEnd() { read.push(...[...this.getModuleIds()].map((id) => id.replaceAll('\\', '/')).filter((id) => id.startsWith(web.replaceAll('\\', '/')) && id.includes('/src/')).map((id) => id.slice(web.length))); },
+    }],
+    build: { write: false, minify: false, reportCompressedSize: false, rolldownOptions: { input: input.map((f) => join(web, f)) } },
+  }) as { output: { fileName: string }[] };
+  assert.ok(read.includes('src/main.tsx'), 'the page is built');
+  return [...made.output.map((f) => f.fileName).filter((f) => /gallery/i.test(f)), ...read.filter((f) => f.startsWith('src/ui/gallery/'))].sort();
 }
-test('risk 1: the build that ships holds nothing of the gallery', async () => {
-  assert.deepEqual(await ofGallery(), []);
+test('risk 1: neither build that ships reads a file of the gallery', async () => {
+  for (const config of ['vite.config.ts', 'tablet/vite.config.ts']) {
+    assert.deepEqual(await ofGallery(config), [], config);
+    assert.ok((await ofGallery(config, "import './ui/gallery/scenes/Button.tsx';\n")).includes('src/ui/gallery/scenes/Button.tsx'), `${config}: a scene in the page is found`);
+  }
+  // The tablet's build refuses this style by itself.
+  assert.deepEqual(await ofGallery('vite.config.ts', "import './ui/gallery/gallery.css';\n"), ['src/ui/gallery/gallery.css']);
+  assert.ok((await ofGallery('vite.config.ts', '', ['index.html', 'gallery.html'])).includes('gallery.html'));
   assert.deepEqual(readdirSync(join(web, 'public')).filter((f) => /gallery/i.test(f)), []);
-  const planted = await ofGallery('index.html', 'gallery.html');
-  assert.ok(planted.includes('gallery.html') && planted.some((f) => f.endsWith('.js')), planted.join());
 });
 
 test('every scene has its kept pictures, and every kept picture its scene', () => {
@@ -70,10 +80,21 @@ test('a change is seen, another edge of a letter is not', () => {
   assert.equal(differs(picture(40), picture(40, 0, 0x0c0e12)), false);
   assert.equal(differs(picture(40), picture(40 + PIXELS)), false);
   assert.equal(differs(picture(40), picture(41 + PIXELS)), true);
+  // The ground a little lighter, and the edge of a quiet button a little darker.
+  assert.equal(differs(picture(40), picture(40, 0, 0x1d2026)), true);
+  const edge = (colour: number) => { const one = picture(40); for (let i = 200; i < 300; i++) one.data.writeUInt32BE(((colour << 8) | 255) >>> 0, i * 4); return one; };
+  assert.equal(differs(edge(0x7b8693), edge(0x646f7b)), true);
   const { pixels, picture: shown } = difference(picture(40), picture(60))!;
   assert.equal(pixels, 20);
   assert.equal(shown.data.readUInt32BE(50 * 4), 0xff0000ff);
   assert.equal(differs(picture(40), { width: 50, height: 80, data: picture(40).data }), true, 'another size');
+});
+
+test('an update keeps every change, also one the run lets pass, and leaves the same picture alone', () => {
+  const kept = encode(picture(40)), now = picture(40, 0, 0x0c0e12);
+  assert.equal(renewed(kept, picture(40)), null);
+  assert.ok(decode(renewed(kept, now)!).data.equals(now.data));
+  assert.ok(renewed(null, now));
 });
 
 test('the start picture of the gallery is the markup of index.html, not a copy', () => {

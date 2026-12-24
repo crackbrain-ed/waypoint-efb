@@ -293,6 +293,8 @@ public sealed record DebriefView(
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>
     public double? FlownLevelFt { get; init; }
+    /// <summary>The stretches flown off the network, oldest first.</summary>
+    public IReadOnlyList<NetworkClient.AwayStretch> Aways { get; init; } = [];
 
     /// <summary>The draft the scores below were worked out with.</summary>
     public string Method { get; init; } = "";
