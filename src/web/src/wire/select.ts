@@ -99,6 +99,7 @@ export const live = {
 
   asks: (s: Snapshot) => s.flight?.asks,
   askWindow: (s: Snapshot) => s.flight?.asks?.map((a) => a.window),
+  askActivity: (s: Snapshot) => s.flight?.asks?.flatMap((a) => (a.activity ? [{ ask: a.id, ...a.activity }] : [])),
   askCountdown: (s: Snapshot) => s.flight?.asks?.find((a) => a.countdown)?.countdown,
   askCountdownRound: (s: Snapshot) => s.flight?.asks?.find((a) => a.countdown)?.countdown?.round,
   checks: (s: Snapshot) => s.flight?.checks,

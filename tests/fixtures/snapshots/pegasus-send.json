@@ -1673,7 +1673,11 @@
         "closedAt": null,
         "fact": null,
         "canDone": true,
-        "amber": false
+        "amber": false,
+        "activity": {
+          "at": "waiting",
+          "since": "2026-01-10T10:47:40\u002B00:00"
+        }
       }
     ],
     "checks": [

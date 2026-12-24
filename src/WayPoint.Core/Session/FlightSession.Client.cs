@@ -57,7 +57,7 @@ public sealed partial class FlightSession
     }
 
     private ClientShown? ClientSaid(string flightId) => _client is { } h && h.FlightId == flightId && (ConnectsForMe || h is { Unfollowed: true, MayStillConnect: true })
-        ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) : null;
+        ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) { ConnectAt = h.At(true), DisconnectAt = h.At(false) } : null;
 
     /// <summary>The plan's callsign while another pilot is online with it, and wayPoint has not asked the client yet.</summary>
     private string? TakenCallsign(StoredFlight flight, PlanFlow plan, DateTimeOffset now) =>

@@ -248,7 +248,7 @@ test('a flight of a way the page does not bring is drawn as any other, by its ow
     assert.ok(!before.includes('Example Net'), name);
     told += now.split('Example Net').length - 1;
     // What the core has said into the example, the product sentences of a screen, and the choice on Fly, keep its name.
-    for (const [m] of now.matchAll(/.{0,16}VATSIM( Radar)?/g)) if (!/Connect to VATSIM|Disconnect from VATSIM|answer from VATSIM|myVATSIM|[Nn]etwork VATSIM|Send to VATSIM|VATSIM Radar|Filed on VATSIM|XAMPLE2 on VATSIM|Your own routeVATSIM/.test(m)) left.add(m);
+    for (const [m] of now.matchAll(/.{0,16}VATSIM( Radar)?/g)) if (!/Connect to VATSIM|Disconnect from VATSIM|answer from VATSIM|myVATSIM|[Nn]etwork VATSIM|Send to VATSIM|VATSIM Radar|Filed on VATSIM|g your plan and VATSIM|and waits for VATSIM|ng your plan on VATSIM|XAMPLE2 on VATSIM|Your own routeVATSIM/.test(m)) left.add(m);
   }
   assert.ok(told > names.length, String(told));
   assert.deepEqual([...left], []);

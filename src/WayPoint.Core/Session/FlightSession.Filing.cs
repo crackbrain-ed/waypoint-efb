@@ -11,7 +11,7 @@ public sealed partial class FlightSession
     /// <summary>How long a press waits for the feed to show the filing.</summary>
     private static readonly TimeSpan ProofWait = new FilingLimits().Confirm;
     /// <summary>How long the check waits for a feed before it says the network can't be read.</summary>
-    private static readonly TimeSpan FeedWait = TimeSpan.FromSeconds(60);
+    internal static readonly TimeSpan FeedWait = TimeSpan.FromSeconds(60);
 
     /// <summary>Where the filing stands and whose it is. This and the next three are in memory only.</summary>
     private (string FlightId, FilingStep Step)? _filing;

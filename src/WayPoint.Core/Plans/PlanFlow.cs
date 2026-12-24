@@ -831,7 +831,7 @@ public sealed partial class PlanFlow
                 Stalled = id == AskId.MakePlan && ask.Open && NotThere,
                 Offers = id == AskId.MakePlan && ask.Open && Offered is { } plan ? new(plan.RequestId, plan.Origin.Icao, plan.Destination.Icao, plan.MadeAt) : null,
             };
-            views.Add(ClientAsk(id, view));
+            views.Add(ClientAsk(id, view) with { Activity = ask.Open ? ActivityOf(id) : null });
         }
         return views;
     }
