@@ -32,8 +32,9 @@ public sealed class AtcAhead
     private readonly bool _beforeTakeOff;
 
     /// <param name="areas">Where the network has sectors at all. Without them a stretch with nobody online is unknown.</param>
+    /// <param name="airportAt">Where an airport lies, by its ICAO code: an approach without an outline is near it.</param>
     public AtcAhead(IReadOnlyList<Station> stations, PlanSummary? plan, double? lat, double? lon, double? groundSpeedKt, bool beforeTakeOff,
-        IReadOnlyList<Outline>? areas = null)
+        IReadOnlyList<Outline>? areas = null, Func<string, (double Lat, double Lon)?>? airportAt = null)
     {
         (_plan, _speedKt, _beforeTakeOff, Stations) = (plan, groundSpeedKt, beforeTakeOff, stations);
         if (lat is not { } y || lon is not { } x)
@@ -50,9 +51,9 @@ public sealed class AtcAhead
         var here = stations.Where(s => s.Holds(y, x)).OrderBy(s => s.Kind).Select(s => Row(s, null)).ToList();
         var next = stations.Where(s => !s.Holds(y, x)).Select(s => (Station: s, Nm: Entry(s))).Where(e => e.Nm is not null)
             .OrderBy(e => e.Nm).Select(e => Row(e.Station, e.Nm)).ToList();
-        var lost = stations.Where(s => s.Kind != StationKind.Tower && s.Outlines.Count == 0).ToList();
+        var lost = UnplacedStation.Of(stations, airportAt);
         var spans = plan is not null && PlanRoute.Remaining(plan, y, x, AtcSpans.StepNm) is IReadOnlyList<RoutePoint> close
-            ? new AtcSpans(stations, plan, close, (y, x), areas ?? []) : null;
+            ? new AtcSpans(stations, lost, plan, close, (y, x), areas ?? []) : null;
         Asked = spans?.Asked ?? 0;
         View = new(
             _route is null ? "cantTell" : here.Count + next.Count == 0 ? "none" : "ok",
@@ -62,7 +63,7 @@ public sealed class AtcAhead
                 PlanRoute.OffRoute => "You are more than 50 nm from the plan route.",
                 var why => why,
             },
-            true, here, next, [.. lost.Where(s => s.Near.Any(o => o.Holds(y, x))).Select(s => s.Callsign)], spans?.Spans ?? []);
+            true, here, next, [.. lost.Where(s => s.MayCover(y, x)).Select(s => s.Station.Callsign)], spans?.Spans ?? []);
     }
 
     public AtcAheadView View { get; }

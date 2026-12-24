@@ -1,5 +1,7 @@
 using System.Text;
+using WayPoint.Core.Airports;
 using WayPoint.Core.Network;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Plugins.Vatsim;
 
@@ -83,18 +85,23 @@ public sealed class SectorsTests
         Assert.False(outline.Holds(5, 15));
     }
 
-    private static AtcSpan First(string callsign, double lat, double lon) => new AtcAhead([Placed(Sectors.Shipped(), callsign, "134.350", 5)!],
+    private static AtcAheadView First(string callsign, double lat, double lon) => new AtcAhead([Placed(Sectors.Shipped(), callsign, "134.350", 5)!],
         Plans.Read("matching.json").Plan with
         {
             Origin = new("XEXA", lat, lon), Destination = new("XEXB", lat + 0.5, lon),
             Fixes = [new("XAAAB", lat + 0.1, lon, null, null, null), new("XAAAC", lat + 0.4, lon, null, null, null)],
-        }, lat, lon, 360, false, Sectors.Shipped().Areas).View.Spans[0];
+        }, lat, lon, 360, false, Sectors.Shipped().Areas, Position).View;
 
-    /// <summary>Its region is that of its airport's code, never of the letters its callsign happens to begin with.</summary>
+    private static readonly Lazy<AirportDirectory> Airports = new(AirportDirectory.Shipped);
+    private static (double, double)? Position(string icao) => Airports.Value.Find(icao) is { Lat: { } lat, Lon: { } lon } ? (lat, lon) : null;
+
+    /// <summary>It is near its airport, or in the region of its code where the airport is not known, never of the letters its callsign happens to begin with.</summary>
     [Theory]
     // LAL is KLAL in Florida, and LA is Albania.
     [InlineData("LAL_APP", 28, -82, "unknown")]
+    [InlineData("LAL_APP", 47, -120, "noneSeen")]
     [InlineData("LAL_APP", 41, 19.9, "noneSeen")]
+    // Neither airport is in the file.
     [InlineData("EDQQ_APP", 50, 9, "unknown")]
     [InlineData("EDQQ_APP", 41, 19.9, "noneSeen")]
     [InlineData("EDQQ_CTR", 50, 9, "unknown")]
@@ -110,7 +117,21 @@ public sealed class SectorsTests
     public void A_station_without_an_outline_makes_its_own_region_unknown(string callsign, double lat, double lon, string kind)
     {
         Assert.Empty(Placed(Sectors.Shipped(), callsign, "134.350", 5)!.Outlines);
-        Assert.Equal(kind, First(callsign, lat, lon).Kind);
+        var view = First(callsign, lat, lon);
+        Assert.Equal(kind, view.Spans[0].Kind);
+        // What "Step away" goes by. A station that may be anywhere is no reason to ask, as before.
+        var near = callsign is "LAL_APP" or "EDQQ_APP" or "EDQQ_CTR" or "YSQQ_APP" && kind == "unknown";
+        Assert.Equal(near ? AwayCover.CantTell : AwayCover.None, AwayRule.Cover(view));
+    }
+
+    /// <summary>The circle is wider than any approach whose outline is known.</summary>
+    [Fact]
+    public void No_approach_with_an_outline_reaches_out_of_the_circle_round_its_airport()
+    {
+        var reach = Sectors.Shipped().Approaches.Select(a => (a.Airport, At: Position(a.Airport), a.Outlines)).Where(a => a.At is not null)
+            .Select(a => a.Outlines.Max(o => o.FarthestNm(a.At!.Value.Item1, a.At.Value.Item2))).ToList();
+        Assert.True(reach.Count > 1000, $"{reach.Count}");
+        Assert.InRange(reach.Max(), 150, UnplacedStation.AirportNm);
     }
 
     [Fact]

@@ -55,6 +55,12 @@ public sealed class Sectors
     /// <summary>The outlines of all centres.</summary>
     public ImmutableList<Outline> Areas { get; }
 
+    /// <summary>The approaches' outlines, each with the airport its callsign names.</summary>
+    public IEnumerable<(string Airport, ImmutableList<Outline> Outlines)> Approaches =>
+        _approaches.Select(a => (AirportOf(a.Key.Prefix.Split('_')[0]), a.Value.Outlines)).Where(a => a.Item1 is not null).Select(a => (a.Item1!, a.Outlines));
+
+    private string? AirportOf(string prefix) => _airports.GetValueOrDefault(prefix) ?? (prefix.Length == 4 ? prefix : null);
+
     /// <summary>The outlines that come with wayPoint, read when they are first asked for.</summary>
     public static Sectors Shipped() => Once.Value;
 
@@ -67,7 +73,7 @@ public sealed class Sectors
         var centre = station.Kind is NetworkStationKind.Centre or NetworkStationKind.FlightService;
         var approach = station.Kind is NetworkStationKind.Approach or NetworkStationKind.Departure;
         if (!centre && !approach && station.Kind is not (NetworkStationKind.Delivery or NetworkStationKind.Ground or NetworkStationKind.Tower)) return null;
-        var airport = centre ? null : _airports.GetValueOrDefault(parts[0]) ?? (parts[0].Length == 4 ? parts[0] : null);
+        var airport = centre ? null : AirportOf(parts[0]);
         if (!centre && !approach) return new(station.Name, null, airport, [], []);
         var (from, suffixes) = centre ? (_centres, new[] { parts[^1], "" }) : (_approaches, parts[^1] == "DEP" ? ["DEP", "APP", ""] : ["APP", ""]);
         for (var length = parts.Length - 1; length > 0; length--)
