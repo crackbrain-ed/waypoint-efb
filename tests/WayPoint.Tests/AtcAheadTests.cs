@@ -129,16 +129,16 @@ public sealed class AtcAheadTests
         var along = Plan with { Origin = new("XEXA", 0, -15), Destination = new("XEXB", 0, 15), Fixes = [new("XAAAB", 0, -14.9, null, null, null), new("XAAAC", 0, 14.9, null, null, null)] };
         AtcAhead At(double lon, double airport, string callsign = "XEQQ_APP") => new([SectorsTests.On(callsign) with { Near = [all] }], along, 0, lon, 360, false, [all],
             icao => icao == "XEQQ" ? (airport, 0) : null);
-        // 390 nm beside the route only the edge of the circle is on it: 89 nm to each side.
-        var edge = At(-15, 6.5).View;
+        // 210 nm beside the route only the edge of the circle is on it: 66 nm to each side.
+        var edge = At(-15, 3.5).View;
         Assert.Equal(["noneSeen", "unknown", "noneSeen"], edge.Spans.Select(s => s.Kind));
-        Assert.InRange(edge.Spans[1].FromNm, 809, 813);
-        Assert.InRange(edge.Spans[1].ToNm, 988, 992);
+        Assert.InRange(edge.Spans[1].FromNm, 832, 836);
+        Assert.InRange(edge.Spans[1].ToNm, 964, 968);
         Assert.Empty(edge.NearUnplaced);
-        Assert.Equal(["XEQQ_APP"], At(0, 6.5).View.NearUnplaced);
-        Assert.Equal("noneSeen", Assert.Single(At(-15, 6.8).View.Spans).Kind);
+        Assert.Equal(["XEQQ_APP"], At(0, 3.5).View.NearUnplaced);
+        Assert.Equal("noneSeen", Assert.Single(At(-15, 3.7).View.Spans).Kind);
         // A centre has no airport: its areas count as before.
-        Assert.Equal(("unknown", 1), (Assert.Single(At(-15, 6.5, "XEQQ_CTR").View.Spans).Kind, At(-15, 6.5, "XEQQ_CTR").View.NearUnplaced.Count));
+        Assert.Equal(("unknown", 1), (Assert.Single(At(-15, 3.5, "XEQQ_CTR").View.Spans).Kind, At(-15, 3.5, "XEQQ_CTR").View.NearUnplaced.Count));
     }
 
     [Fact]
