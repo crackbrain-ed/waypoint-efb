@@ -171,14 +171,44 @@ export const pageFiles = (folder: string): [string, string][] => {
   } catch { return []; }
 };
 
-/** Whether a C# file declares this type with this member: "Snapshot.Backup". The text up to the next type is looked through. */
-export function declares(source: string, member: string): boolean {
+/** What stands between the bracket at `from` and its own closing one. */
+function between(text: string, from: number): string {
+  let depth = 0;
+  for (let i = from; i < text.length; i++) {
+    if ('([{'.includes(text[i])) depth++;
+    else if (')]}'.includes(text[i]) && --depth === 0) return text.slice(from + 1, i);
+  }
+  return text.slice(from + 1);
+}
+/** The text with everything inside brackets taken out, the brackets left. */
+const flat = (text: string): string => {
+  let depth = 0, out = '';
+  for (const c of text) {
+    if (')]}'.includes(c)) depth--;
+    if (depth === 0) out += c;
+    if ('([{'.includes(c)) depth++;
+  }
+  return out;
+};
+/**
+ * Whether a C# file declares this type with this member: "Snapshot.Backup". Only the parameters of the record and its public properties
+ * count: not a comment, a method, a type or a value that has the name. A value written without a member is given as the text that writes it.
+ */
+export function declares(source: string, member: string | { text: string }): boolean {
+  if (typeof member !== 'string') return withoutComments(source).includes(member.text);
   const [type, name] = member.split('.');
-  const at = new RegExp(`(?:record|class) ${type}\\b`).exec(source);
-  if (!at) return false;
-  const rest = source.slice(at.index + at[0].length);
-  const end = /\n(?:public|internal|private) [\w ]*(?:record|class|enum) /.exec(rest)?.index;
-  return new RegExp(`\\b${name}\\b`).test(rest.slice(0, end));
+  // Strings go too: a bracket in one is none.
+  const code = withoutComments(source).replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+'/g, '""');
+  return [...code.matchAll(new RegExp(`\\b(?:record|class|struct) ${type}\\b`, 'g'))].some((at) => {
+    let i = at.index + at[0].length;
+    if (code[i] === '(') {
+      const parameters = between(code, i);
+      if (flat(parameters).replace(/<[^()]*?>/g, '').split(',').some((p) => new RegExp(`\\s${name}\\s*(?:=|$)`).test(p))) return true;
+      i += parameters.length + 2;
+    }
+    const opens = code.slice(i).search(/[{;]/) + i;
+    return code[opens] === '{' && new RegExp(`\\bpublic [^;{}=()]*\\s${name}\\s*(?:\\{|=>)`).test(flat(between(code, opens)));
+  });
 }
 
 /** What one press sends: the method, the address and what is in it. */

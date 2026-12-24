@@ -42,6 +42,31 @@ test('part 1: every source has a value in a pinned answer, or is on the list wit
   assert.equal(declares(snapshot, 'WallpaperView.PlainInFlight'), false, 'a member of another record does not count');
 });
 
+test('risk 4: a member that is gone from its record is found, whatever else still has its name', () => {
+  const airport = file('src/WayPoint.App/AirportView.cs');
+  assert.ok(airport.includes('double? Lat,') && declares(airport, 'AirportView.Lat') && declares(airport, 'AirportView.Lon'));
+  const without = airport.replace('double? Lat,', '');
+  assert.match(without, /\bLat\b/, 'a remark still names it');
+  assert.equal(declares(without, 'AirportView.Lat'), false);
+  assert.equal(declares(without, 'AirportView.Lon'), true);
+
+  const planted = `
+    /// <summary>Gone</summary>
+    public sealed record Example(string? First, IReadOnlyList<(int Gone, string At)>? Pairs = null, [property: JsonIgnore] int Last = 3)
+    {
+        public required string Held { get; init; }
+        public string Made => Gone();
+        public string Method(string Gone) { var Gone = "Gone {"; return Gone; }
+        private int Hidden { get; set; }
+        public sealed record Inner(int Gone) { public int Deep { get; init; } }
+    }
+    public sealed class Other { public int Gone { get; init; } }`;
+  const names = ['First', 'Pairs', 'Last', 'Held', 'Made', 'Gone', 'Method', 'Hidden', 'Deep', 'At', 'Inner'];
+  assert.deepEqual(names.filter((n) => declares(planted, `Example.${n}`)), ['First', 'Pairs', 'Last', 'Held', 'Made']);
+  assert.equal(declares(planted, 'Inner.Deep'), true);
+  assert.equal(declares('// pinSet = 1', { text: 'pinSet = 1' }), false, 'a comment writes nothing');
+});
+
 test('risk 4: a field that is gone from the pinned answers fails part 1', () => {
   const given = answers();
   for (const [, body] of given.live) delete ((body as { flight?: { plan?: Record<string, unknown> } }).flight?.plan ?? {}).destinationRunway;
@@ -287,44 +312,48 @@ test('risk 11: a press is marked as one that opens a window exactly where its ro
 
 // ---- The pinned answers
 
-/** Pinned files that no page is answered with: they hold where programs lie on a PC. All of it is invented. Every other file is looked through. */
+/** Pinned files that no page is answered with: they hold where programs lie on a PC, all of it invented. Only that is let through in them. */
 const ofThePc = /^tests\/fixtures\/(pin\/(detector|flight-\w+|handled-\w+)|report\/links)\.json$/;
-/** `key` is also what a notice or a setting of a plugin goes by: beside an id, a name, a kind or the version it is no secret. Nor is the
- * code of an invented airport or aircraft, or a setting's short name in the body a control sends. */
-const namesOne = (key: string, within: object, value: string) =>
-  (key === 'key' && ['kind', 'id', 'name', 'label', 'version'].some((k) => k in within)) || (key === 'code' && /^(X[A-Z]{3}|X{1,2}-[A-Z]{3,4})$/.test(value))
-  || (key === 'key' && Object.keys(within).length === 1 && /^[a-z]{2,3}$/.test(value));
+/** `key` is also what a notice, an airport or a setting of a plugin goes by. These are all of them: a new one is looked at by hand and
+ * written here. What stands beside it says nothing. The code of an invented airport or aircraft is no secret either. */
+const settingKeys = new Set(['key', 'id', 'site', 'signIn', 'bookForMe', 'tracker', 'identity', 'browser', 'makePlan', 'fileForMe', 'client', 'ceiling', 'startClose', 'connectForMe',
+  'handle', 'submit', 'reads', 'n1']);
+const namesOne = (key: string, value: string) =>
+  (key === 'key' && (settingKeys.has(value) || /^X[A-Z]{3}$/.test(value))) || (key === 'code' && /^(X[A-Z]{3}|X{1,2}-[A-Z]{3,4})$/.test(value));
 /** What a phone may not see in an answer: the place of a file, an address that carries a secret, a secret, and words of the example design. */
-function unfit(value: unknown, at = ''): string[] {
-  if (Array.isArray(value)) return value.flatMap((v, i) => unfit(v, `${at}[${i}]`));
+function unfit(value: unknown, places: 'no places' | 'places too' = 'no places', at = ''): string[] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => unfit(v, places, `${at}[${i}]`));
   if (value && typeof value === 'object') {
     return Object.entries(value).flatMap(([key, v]) => [
-      ...(/token|secret|passw|cookie|credential|api_?key|^(pin|sid|key|code)$/i.test(key) && typeof v === 'string' && v !== '' && !namesOne(key, value, v)
+      ...(/token|secret|passw|cookie|credential|api_?key|^(pin|sid|key|code)$/i.test(key) && typeof v === 'string' && v !== '' && !namesOne(key, v)
         ? [`${at}.${key}: a field named like a secret, with a value`] : []),
-      ...unfit(v, `${at}.${key}`),
+      ...unfit(v, places, `${at}.${key}`),
     ]);
   }
   if (typeof value !== 'string') return [];
   // An aircraft type and the maker of an add-on aircraft are the core's own words.
   const word = value.replace(/\bA\d{2}[0-9A-Z]\b|\bFenix\b/g, '').match(banned)?.[0];
   return [
-    ...(/(^|[^A-Za-z])[A-Za-z]:\\|\/Users\/|\\\\/.test(value) ? [`${at}: the place of a file`] : []),
+    ...(places === 'no places' && /(^|[^A-Za-z])[A-Za-z]:[\\/]|\/Users\/|\\\\/.test(value) ? [`${at}: the place of a file`] : []),
     ...(/\?\S*(token|key|code|sid)\w*=/i.test(value) ? [`${at}: an address that carries a secret`] : []),
     ...(word ? [`${at}: ${word}`] : []),
   ];
 }
 
 test('risk 9: no pinned answer holds the place of a file, a secret, or a word of the example design', () => {
-  const files = under('tests/fixtures/', /\.json$/).filter((f) => !ofThePc.test(f));
+  const files = under('tests/fixtures/', /\.json$/);
   assert.ok(files.length > 200, `${files.length} files`);
-  assert.deepEqual(files.flatMap((f) => unfit(JSON.parse(file(f))).map((w) => `${f}${w}`)), []);
+  assert.deepEqual(files.flatMap((f) => unfit(JSON.parse(file(f)), ofThePc.test(f) ? 'places too' : 'no places').map((w) => `${f}${w}`)), []);
 });
 
 test('risk 9: a planted one of each kind is found', () => {
   const found = (planted: unknown) => unfit({ flight: { note: 'Example Air', planted } }).length;
   for (const planted of [
-    'C:\\Example\\flight.json', 'in /Users/example/x', '\\\\example\\share', 'https://example.test/a?token=abc', 'https://example.test/a?x=1&sid=4',
-    'https://example.test/a?key=4', 'https://example.test/a?code=4', { token: 'abc' }, { apiKey: 'abc' }, { password: 'abc' }, { pin: '2468' }, { key: 'abcd1' }, { code: '123456' }, 'Danube 42',
+    'C:\\Example\\flight.json', 'in /Users/example/x', 'D:/Example/flight.json', 'at x:/Example', '\\\\example\\share', 'https://example.test/a?token=abc', 'https://example.test/a?x=1&sid=4',
+    'https://example.test/a?key=4', 'https://example.test/a?code=4', { token: 'abc' }, { apiKey: 'abc' }, { password: 'abc' }, { pin: '2468' }, { key: 'abcd1' }, { key: 'abcdefgh', id: 'example' }, { key: 'a1b2c3d4', name: 'Example' }, { key: 'abcdefgh', label: 'Example' }, { key: 'abc' }, { code: '123456' }, 'Danube 42',
   ]) assert.equal(found(planted), 1, JSON.stringify(planted));
-  for (const fine of ['https://example.test/a?page=2', { token: null }, { pinSet: true }, { key: 'k1', id: 'example' }, { code: 'XEXA' }, 'XEXA to XEXB']) assert.equal(found(fine), 0, JSON.stringify(fine));
+  for (const fine of ['https://example.test/a?page=2', { token: null }, { pinSet: true }, { key: 'signIn', label: 'Example' }, 'http://example.test/a', { code: 'XEXA' }, 'XEXA to XEXB']) assert.equal(found(fine), 0, JSON.stringify(fine));
+  // In a file of the PC only the places are let through.
+  const ofPc = (planted: unknown) => unfit({ planted }, 'places too').length;
+  assert.deepEqual(['C:\\Example\\a.exe', { token: 'abc' }, { key: 'abcdefgh', id: 'x' }, 'https://example.test/a?token=abc', 'Danube 42'].map(ofPc), [0, 1, 1, 1, 1]);
 });
