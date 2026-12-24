@@ -60,7 +60,11 @@ public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, Fi
 /// <param name="Airport">The airport it serves; null when it serves none, or that can't be told.</param>
 /// <param name="Outlines">Its area, all heights together; empty when that is not known.</param>
 /// <param name="Near">Without an outline: the areas it is likely near.</param>
-public sealed record StationPlace(string Station, string? Called, string? Airport, ImmutableList<Outline> Outlines, ImmutableList<Outline> Near);
+public sealed record StationPlace(string Station, string? Called, string? Airport, ImmutableList<Outline> Outlines, ImmutableList<Outline> Near)
+{
+    /// <summary>With neither outlines nor areas near: those whose names begin like its own. A hint and no more: it may be anywhere.</summary>
+    public ImmutableList<Outline> Alike { get; init; } = [];
+}
 
 /// <summary>Who an ATIS is for.</summary>
 public enum AtisFor { Both, Departure, Arrival }

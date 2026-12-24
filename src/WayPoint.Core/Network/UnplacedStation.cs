@@ -21,5 +21,11 @@ internal sealed record UnplacedStation(Station Station, (double Lat, double Lon)
     /// <summary>Nothing says where it is.</summary>
     public bool Nowhere => Airport is null && Station.Near.Count == 0;
 
+    /// <summary>
+    /// Whether it is told as near the aircraft. One that may be anywhere is told where its name begins like the area: told everywhere,
+    /// it would be told on every flight. The route it leaves unknown all the same.
+    /// </summary>
+    public bool ToldAt(double lat, double lon) => Nowhere ? Station.Alike.Any(o => o.Holds(lat, lon)) : MayCover(lat, lon);
+
     public bool MayCover(double lat, double lon) => Airport is { } a ? Geo.DistanceNm(a.Lat, a.Lon, lat, lon) <= AirportNm : Station.Near.Any(o => o.Holds(lat, lon));
 }

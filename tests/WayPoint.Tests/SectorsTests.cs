@@ -119,9 +119,22 @@ public sealed class SectorsTests
         Assert.Empty(Placed(Sectors.Shipped(), callsign, "134.350", 5)!.Outlines);
         var view = First(callsign, lat, lon);
         Assert.Equal(kind, view.Spans[0].Kind);
-        // What "Step away" goes by. A station that may be anywhere is no reason to ask, as before.
+        // What "Step away" goes by. One that may be anywhere is a reason to ask only where its name begins like the area.
         var near = callsign is "LAL_APP" or "EDQQ_APP" or "EDQQ_CTR" or "YSQQ_APP" && kind == "unknown";
         Assert.Equal(near ? AwayCover.CantTell : AwayCover.None, AwayRule.Cover(view));
+    }
+
+    /// <summary>LFM is no airport's code and no region's: it may be anywhere, but it is told where the areas begin with LF.</summary>
+    [Theory]
+    [InlineData("LFM_CTR", 47, 2, true)]
+    [InlineData("LFM_CTR", 50, 9, false)]
+    [InlineData("XYZ_CTR", 47, 2, false)]
+    public void A_centre_that_may_be_anywhere_is_told_only_where_its_name_begins_like_the_area(string callsign, double lat, double lon, bool told)
+    {
+        var view = First(callsign, lat, lon);
+        Assert.Equal(told ? [callsign] : [], view.NearUnplaced);
+        Assert.Equal(told ? AwayCover.CantTell : AwayCover.None, AwayRule.Cover(view));
+        Assert.All(view.Spans, s => Assert.Equal("unknown", s.Kind));
     }
 
     /// <summary>The circle is wider than 99 in 100 of the approaches whose outline is known.</summary>

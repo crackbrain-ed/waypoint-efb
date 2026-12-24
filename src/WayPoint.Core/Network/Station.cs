@@ -10,6 +10,9 @@ public enum StationKind { Centre, Approach, Tower }
 public sealed record Station(
     string Callsign, string Frequency, StationKind Kind, string? Name, string? Airport, IReadOnlyList<Outline> Outlines, string? Prefix, IReadOnlyList<Outline> Near)
 {
+    /// <summary>With no place at all: the areas whose names begin like its own. Only a hint.</summary>
+    public IReadOnlyList<Outline> Alike { get; init; } = [];
+
     public bool Holds(double lat, double lon) => Outlines.Any(o => o.Holds(lat, lon));
 
     /// <summary>Null for what is not ATC: an observer, a supervisor, an ATIS, and any station of a kind the network can't tell.</summary>
@@ -26,6 +29,6 @@ public sealed record Station(
         };
         if (kind is not { } atc || !s.Controls) return null;
         var airport = atc == StationKind.Centre ? null : given ? place?.Airport : Events.EventsDocument.IsIcao(s.Airport) ? s.Airport : null;
-        return new(s.Name, s.Frequency, atc, place?.Called, airport, place?.Outlines ?? [], s.Airport, place?.Near ?? []);
+        return new(s.Name, s.Frequency, atc, place?.Called, airport, place?.Outlines ?? [], s.Airport, place?.Near ?? []) { Alike = place?.Alike ?? [] };
     }
 }
