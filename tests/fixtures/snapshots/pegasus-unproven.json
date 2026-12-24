@@ -307,7 +307,15 @@
         "report": null,
         "text": null,
         "why": "Active Sky\u0027s file is not read yet.",
-        "differs": null
+        "differs": null,
+        "atLanding": {
+          "for": "2026-01-10T10:43:00\u002B00:00",
+          "storms": "atTimes",
+          "rain": "moderate",
+          "gustKt": 28,
+          "cloudCover": "BKN",
+          "cloudBaseFt": 1400
+        }
       }
     },
     "brief": {
