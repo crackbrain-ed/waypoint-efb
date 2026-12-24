@@ -51,6 +51,16 @@ export function kerned(b, characters) {
   return out;
 }
 
+/** How wide a text is drawn at a size of 1, its closer pairs included. */
+export function textWidth(b, text) {
+  const { kern, head } = tables(b), has = glyphs(b), closer = new Map();
+  if (b.readUInt16BE(kern + 2) !== 1 || b.readUInt8(kern + 8) !== 0) throw new Error('a kern table of another form is not read here');
+  for (let i = 0, pair = kern + 18; i < b.readUInt16BE(kern + 10); i++, pair += 6) closer.set(b.readUInt32BE(pair), b.readInt16BE(pair + 4));
+  const signs = [...text].map((c) => has.get(c));
+  const units = widths(b, text).reduce((sum, w, i) => sum + w + (i ? closer.get(signs[i - 1] * 65536 + signs[i]) ?? 0 : 0), 0);
+  return units / b.readUInt16BE(head + 18);
+}
+
 /** The page's own words: the texts of its scripts and styles, Line's too, and what the program writes for it. */
 export function words() {
   const all = [];

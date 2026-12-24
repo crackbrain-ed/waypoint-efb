@@ -133,6 +133,17 @@ const cases = {
       if (how === 'press') assert.equal(await page.evaluate('window.__pressed'), 'picture');
     }
   },
+  'a press in the fade reaches the page': async () => {
+    await open();
+    await page.until(`window.__start.drawn !== null`, 'the page under it');
+    await page.evaluate(`addEventListener('click', (e) => { window.__pressed = e.target.closest('#start') ? 'picture' : e.target.closest('#root') ? 'page' : 'nothing'; }, true);
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }))`);
+    const press = (type) => page.send('Input.dispatchMouseEvent', { type, x: 640, y: 400, button: 'left', clickCount: 1 });
+    const at = [];
+    for (const type of ['mousePressed', 'mouseReleased']) { await press(type); at.push(await page.evaluate(`Boolean(document.querySelector('.start-leaves'))`)); }
+    assert.deepEqual(at, [true, true], 'the fade still ran');
+    assert.equal(await page.evaluate('window.__pressed'), 'page');
+  },
   'a second load in the same window draws nothing': async () => {
     await open();
     await gone();
@@ -146,11 +157,12 @@ const cases = {
   },
   'the ground is the window\'s own, in Dark and in Light': async () => {
     for (const [scheme, ground] of [['dark', '#0a0b0d'], ['light', '#e8eaee']]) {
-      await open({ scheme, delay: 1500 });
+      await open({ scheme, delay: 3500 });
       assert.deepEqual(await corners(), Array(4).fill(ground), scheme);
       await sleep(350);
       await picture(`drawing-1280-${scheme}`);
       await sleep(900);
+      assert.equal(await page.evaluate(`document.getElementById('start').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length`), 0, 'finished, and not fading');
       await picture(`finished-1280-${scheme}`);
     }
   },

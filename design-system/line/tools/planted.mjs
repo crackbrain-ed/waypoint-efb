@@ -108,6 +108,7 @@ export const planted = [
   [".wl-button::before { content: 'Hi'; }", "words in a style"],
   [":root { --wl-face-code: \"B612\", sans-serif; }", "a second typeface", "tokens.css"],
   [":root { --wl-face: \"B612\", ui-monospace; }", "a second typeface", "tokens.css"],
+  [":root { --wl-face: \"B612\", Menlo, sans-serif; }", "a second typeface", "tokens.css"],
   [".wl-button { font: 400 var(--wl-size-hit) Consolas; }", "a second typeface"],
   ["@font-face { font-family: \"B612 Mono\"; src: url(\"fonts/B612Mono-Regular.ttf\"); }", "a second typeface", "fonts.css"],
   // what is pressed
