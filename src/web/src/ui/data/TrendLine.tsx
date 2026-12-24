@@ -69,11 +69,11 @@ export function TrendLine({ label, points: all, band, scale, value, press, onPic
         </svg>
       </div>
       <p className="wl-trend-line__said" role="status">{point?.said}</p>
-      <table className="wl-said">
+      <div className="wl-said"><table>
         <caption>{label}</caption>
         <thead><tr>{head.map((text) => <th scope="col" key={text}>{text}</th>)}</tr></thead>
         <tbody>{points.map((p) => <tr key={p.id}><th scope="row">{p.name}</th><td>{p.figure}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

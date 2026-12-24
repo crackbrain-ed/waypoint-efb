@@ -14,8 +14,8 @@ export interface ScorePartsProps {
   number?: { figure: string; of: string };
   /** From how many parts, and under which conditions. */
   notes?: readonly string[];
-  /** The two columns, for who can't see them. */
-  head: readonly [string, string];
+  /** The three columns, for who can't see them: part, points, and what is to say of it. */
+  head: readonly [string, string, string];
   parts: readonly ScorePart[];
   /** How it is scored, one press away. */
   method: { text: string; press: string; onPress: () => void };
@@ -33,10 +33,8 @@ export function ScoreParts({ title, number, notes = [], head, parts, method }: S
         {parts.map((p) => (
           <div className="wl-score-parts__part" role="row" key={p.id}>
             <span role="rowheader">{p.name}</span>
-            <span role="cell">
-              {p.points !== null && <span className="wl-score-parts__points"><b>{p.points}</b> <span className="wl-score-parts__of">{p.of}</span></span>}
-              {p.why && <span className="wl-score-parts__why">{p.why}</span>}
-            </span>
+            {p.points !== null && <span role="cell" aria-colindex={2}><b>{p.points}</b> <span className="wl-score-parts__of">{p.of}</span></span>}
+            {p.why && <span className="wl-score-parts__why" role="cell" aria-colindex={3}>{p.why}</span>}
           </div>
         ))}
       </div>

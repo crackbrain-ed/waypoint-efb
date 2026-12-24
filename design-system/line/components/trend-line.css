@@ -11,5 +11,5 @@
   .wl-trend-line__point--chosen { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); }
   /* Outside the band is told by the hollow point, the newest and the chosen one too. */
   .wl-trend-line__point[data-in="false"] { fill: var(--wl-color-ground); }
-  .wl-trend-line__said { min-height: var(--wl-space-5); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-trend-line__said { min-height: var(--wl-space-5); padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
 }

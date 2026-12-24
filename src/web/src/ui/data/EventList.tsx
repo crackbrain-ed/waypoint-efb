@@ -29,7 +29,7 @@ export function EventList({ rows, picked, onPick, onOpen, press }: EventListProp
     <ul>
       {rows.map((e) => (
         <li className="wl-event-list__row" key={e.id}>
-          <Icon name={e.icon ?? 'calendar'} />
+          <span className="wl-event-list__sign"><Icon name={e.icon ?? 'calendar'} /></span>
           {e.opens && onOpen
             ? <button type="button" className="wl-event-list__name wl-event-list__open" data-press={press.open} onClick={() => onOpen(e.id)}><span>{e.name}</span><Icon name="external" size={18} /></button>
             : <span className="wl-event-list__name">{e.name}</span>}

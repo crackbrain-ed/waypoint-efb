@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Icon } from '../base/Icon.tsx';
+import { Drawing } from '../base/Icon.tsx';
 import { placeLabels, type Label } from '../lib/labels.ts';
 import { alongAt, wayOf } from '../lib/pick.ts';
 import { GROUND, lines, timeAt, xOf, yOf, type Scale } from '../lib/profile.ts';
@@ -78,6 +78,8 @@ export function ProfileChart(props: ProfileChartProps) {
   const heightBefore = (at: number) => known.filter((p) => p.at <= at).at(-1)?.height ?? 0;
   const drawn = marks.flatMap((m) => { const at = m.flown ?? m.plan; return at === undefined ? [] : [{ ...m, at, y: yOf((m.flown !== undefined ? m.height : m.planHeight) ?? 0) }]; });
   const labels = placeLabels(drawn.map((m): Label => ({ key: m.id, x: x(m.at), anchor: m.side, text: m.text, words: m.words ?? '' })), width, LETTER);
+  // A label without room stands under the chart, so a phone has every one too.
+  const tight = drawn.filter((m) => !labels[m.id]!.free);
   const fits = roomFor(stages, x, width);
   const words = (t: { at: number; text: string }) => { const at = (x(t.at) / 100) * width, half = (t.text.length * LETTER) / 2 + 6; return [at - half, at + half]; };
   const hours = ticks.reduce<{ at: number; text: string }[]>((all, t) => (words(t)[0] > 0 && words(t)[1] < width && (!all.length || words(all.at(-1)!)[1] < words(t)[0]) ? [...all, t] : all), []);
@@ -85,7 +87,7 @@ export function ProfileChart(props: ProfileChartProps) {
   const read = (at: number | null) => { if (readable && at !== null && !Number.isNaN(at)) reading.onRead(Math.min(end!.at, Math.max(first.at, at))); };
   const under = (along: number | null) => read(along === null ? null : timeAt(along, scale));
   const now = readable ? reading.value : null;
-  const over = [...marks.map((m) => [m.text, m.words].filter(Boolean).join(', ')), ...gaps.map((g) => g.words)];
+  const over = [...drawn.filter((m) => labels[m.id]!.free).map((m) => [m.text, m.words].filter(Boolean).join(', ')), ...gaps.map((g) => g.words)];
   const picture = (
     <svg className="wl-chart" aria-hidden="true">
       {levels.map((l) => (
@@ -107,7 +109,7 @@ export function ProfileChart(props: ProfileChartProps) {
       {stages.map((s, i) => fits[i] && (
         <svg x={pc(x(s.at))} y={pc(GROUND)} overflow="visible" key={s.id}>
           <g className="wl-profile-chart__stage" transform={`translate(${fits[i] === 'name' ? -(s.name.length * LETTER + 24) / 2 : -9} 8)`}>
-            <Icon name={s.icon} size={18} />
+            <svg className="wl-profile-chart__sign" width="18" height="18" viewBox="0 0 24 24"><Drawing prefix="wl-i-" name={s.icon} known={window.wlIcons} /></svg>
             {fits[i] === 'name' && <text className="wl-chart__word" x="24" y="14">{s.name}</text>}
           </g>
         </svg>
@@ -146,6 +148,7 @@ export function ProfileChart(props: ProfileChartProps) {
           }}>{picture}</div>
       ) : <div className="wl-profile-chart" ref={place} role="img" aria-label={label}>{picture}</div>}
       <p className="wl-profile-chart__foot"><span>{from}</span><span className="wl-profile-chart__key">{lineWords}</span><span>{to}</span></p>
+      {tight.length > 0 && <ul className="wl-profile-chart__notes">{tight.map((m) => <li key={m.id}><b>{m.text}</b> {m.words}</li>)}</ul>}
       {reading && <p className="wl-profile-chart__said" role="status">{now && <><b>{now.name}</b> {now.text}</>}</p>}
       {over.length > 0 && <ul className="wl-said">{over.map((text) => <li key={text}>{text}</li>)}</ul>}
     </div>

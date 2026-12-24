@@ -13,7 +13,9 @@
   .wl-profile-chart__mark { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
   .wl-profile-chart__mark[data-state="plan"] { fill: var(--wl-color-ground); }
   .wl-profile-chart__stage { color: var(--wl-color-muted); }
-  .wl-profile-chart__foot { display: flex; justify-content: space-between; gap: var(--wl-space-3); color: var(--wl-color-text); font: var(--wl-type-small); }
+  .wl-profile-chart__foot { display: flex; padding-top: var(--wl-space-1); justify-content: space-between; gap: var(--wl-space-3); color: var(--wl-color-text); font: var(--wl-type-small); }
   .wl-profile-chart__key { color: var(--wl-color-muted); text-align: center; }
+  .wl-profile-chart__sign { fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
+  .wl-profile-chart__notes { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-profile-chart__said { min-height: var(--wl-space-6); color: var(--wl-color-muted); font: var(--wl-type-label); }
 }
