@@ -25,6 +25,7 @@
   },
   "plan": null,
   "flownLevelFt": null,
+  "aways": [],
   "method": "draft 1",
   "metrics": {
     "landing.rate": {

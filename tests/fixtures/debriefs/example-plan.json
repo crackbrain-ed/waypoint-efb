@@ -1457,6 +1457,7 @@
     ]
   },
   "flownLevelFt": 25000,
+  "aways": [],
   "method": "draft 1",
   "metrics": {
     "landing.rate": {

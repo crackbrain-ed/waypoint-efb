@@ -1,0 +1,2546 @@
+{
+  "id": "example",
+  "aircraft": "Example Twinjet",
+  "source": "replay",
+  "startedAt": "2026-01-10T10:00:05\u002B00:00",
+  "endedAt": "2026-01-10T10:47:10\u002B00:00",
+  "start": {
+    "scenario": "simbriefVatsim",
+    "from": "XEXA",
+    "to": "XEXB",
+    "at": "2026-01-10T10:00:00\u002B00:00"
+  },
+  "figures": {
+    "readable": true,
+    "offBlocksAt": "2026-01-10T10:03:09\u002B00:00",
+    "takeOffAt": "2026-01-10T10:07:51\u002B00:00",
+    "landedAt": "2026-01-10T10:44:20\u002B00:00",
+    "onBlocksAt": "2026-01-10T10:47:10\u002B00:00",
+    "distanceNm": 198.3332013348706,
+    "trackDeg": null,
+    "approachLowestFt": 0,
+    "touchdown": {
+      "at": "2026-01-10T10:44:20\u002B00:00",
+      "rateFpm": 150,
+      "pitchDeg": -3.2,
+      "bankDeg": 1.1,
+      "fuelKg": 3321.276595744681,
+      "windFromDeg": 250,
+      "windSpeedKt": 10,
+      "peakG": null
+    },
+    "fuelUsedKg": 3112.6000000000004
+  },
+  "topOfClimbAt": "2026-01-10T10:19:56\u002B00:00",
+  "topOfDescentAt": "2026-01-10T10:29:23\u002B00:00",
+  "profile": {
+    "points": [
+      {
+        "at": "2026-01-10T10:00:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:00:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:00:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:00:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:01:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:01:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:01:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:01:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:02:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:02:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:02:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:02:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:03:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:03:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:03:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:03:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:04:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:04:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:04:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:04:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:05:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:05:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:05:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:05:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:06:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:06:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:06:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:06:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:07:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:07:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:07:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:07:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:07:51\u002B00:00",
+        "heightFt": 33.33333333333337,
+        "altitudeFt": 533.3333333333334,
+        "pressureAltitudeFt": 533.3333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:08:06\u002B00:00",
+        "heightFt": 533.3333333333335,
+        "altitudeFt": 1033.3333333333335,
+        "pressureAltitudeFt": 1033.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:08:21\u002B00:00",
+        "heightFt": 1033.3333333333333,
+        "altitudeFt": 1533.3333333333333,
+        "pressureAltitudeFt": 1533.3333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:08:36\u002B00:00",
+        "heightFt": 1533.3333333333333,
+        "altitudeFt": 2033.3333333333333,
+        "pressureAltitudeFt": 2033.3333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:08:51\u002B00:00",
+        "heightFt": 2033.333333333333,
+        "altitudeFt": 2533.333333333333,
+        "pressureAltitudeFt": 2533.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:09:06\u002B00:00",
+        "heightFt": 2533.3333333333335,
+        "altitudeFt": 3033.3333333333335,
+        "pressureAltitudeFt": 3033.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:09:21\u002B00:00",
+        "heightFt": 3033.3333333333335,
+        "altitudeFt": 3533.3333333333335,
+        "pressureAltitudeFt": 3533.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:09:36\u002B00:00",
+        "heightFt": 3533.3333333333335,
+        "altitudeFt": 4033.3333333333335,
+        "pressureAltitudeFt": 4033.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:09:51\u002B00:00",
+        "heightFt": 4033.333333333334,
+        "altitudeFt": 4533.333333333334,
+        "pressureAltitudeFt": 4533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:10:06\u002B00:00",
+        "heightFt": 4533.333333333333,
+        "altitudeFt": 5033.333333333333,
+        "pressureAltitudeFt": 5033.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:10:21\u002B00:00",
+        "heightFt": 5033.333333333333,
+        "altitudeFt": 5533.333333333333,
+        "pressureAltitudeFt": 5533.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:10:36\u002B00:00",
+        "heightFt": 5533.333333333333,
+        "altitudeFt": 6033.333333333333,
+        "pressureAltitudeFt": 6033.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:10:51\u002B00:00",
+        "heightFt": 6033.333333333333,
+        "altitudeFt": 6533.333333333333,
+        "pressureAltitudeFt": 6533.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:11:06\u002B00:00",
+        "heightFt": 6533.333333333333,
+        "altitudeFt": 7033.333333333333,
+        "pressureAltitudeFt": 7033.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:11:21\u002B00:00",
+        "heightFt": 7033.333333333333,
+        "altitudeFt": 7533.333333333333,
+        "pressureAltitudeFt": 7533.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:11:36\u002B00:00",
+        "heightFt": 7533.333333333333,
+        "altitudeFt": 8033.333333333333,
+        "pressureAltitudeFt": 8033.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:11:51\u002B00:00",
+        "heightFt": 8033.333333333332,
+        "altitudeFt": 8533.333333333332,
+        "pressureAltitudeFt": 8533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:12:06\u002B00:00",
+        "heightFt": 8533.333333333334,
+        "altitudeFt": 9033.333333333334,
+        "pressureAltitudeFt": 9033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:12:21\u002B00:00",
+        "heightFt": 9033.333333333334,
+        "altitudeFt": 9533.333333333334,
+        "pressureAltitudeFt": 9533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:12:36\u002B00:00",
+        "heightFt": 9533.333333333334,
+        "altitudeFt": 10033.333333333334,
+        "pressureAltitudeFt": 10033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:12:51\u002B00:00",
+        "heightFt": 10033.333333333334,
+        "altitudeFt": 10533.333333333334,
+        "pressureAltitudeFt": 10533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:13:06\u002B00:00",
+        "heightFt": 10533.333333333334,
+        "altitudeFt": 11033.333333333334,
+        "pressureAltitudeFt": 11033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:13:21\u002B00:00",
+        "heightFt": 11033.333333333334,
+        "altitudeFt": 11533.333333333334,
+        "pressureAltitudeFt": 11533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:13:36\u002B00:00",
+        "heightFt": 11533.333333333334,
+        "altitudeFt": 12033.333333333334,
+        "pressureAltitudeFt": 12033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:13:51\u002B00:00",
+        "heightFt": 12033.333333333334,
+        "altitudeFt": 12533.333333333334,
+        "pressureAltitudeFt": 12533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:14:06\u002B00:00",
+        "heightFt": 12533.333333333334,
+        "altitudeFt": 13033.333333333334,
+        "pressureAltitudeFt": 13033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:14:21\u002B00:00",
+        "heightFt": 13033.333333333334,
+        "altitudeFt": 13533.333333333334,
+        "pressureAltitudeFt": 13533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:14:36\u002B00:00",
+        "heightFt": 13533.333333333334,
+        "altitudeFt": 14033.333333333334,
+        "pressureAltitudeFt": 14033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:14:51\u002B00:00",
+        "heightFt": 14033.333333333334,
+        "altitudeFt": 14533.333333333334,
+        "pressureAltitudeFt": 14533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:15:06\u002B00:00",
+        "heightFt": 14533.333333333334,
+        "altitudeFt": 15033.333333333334,
+        "pressureAltitudeFt": 15033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:15:21\u002B00:00",
+        "heightFt": 15033.333333333334,
+        "altitudeFt": 15533.333333333334,
+        "pressureAltitudeFt": 15533.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:15:36\u002B00:00",
+        "heightFt": 15533.333333333334,
+        "altitudeFt": 16033.333333333334,
+        "pressureAltitudeFt": 16033.333333333334,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:15:51\u002B00:00",
+        "heightFt": 16033.333333333336,
+        "altitudeFt": 16533.333333333336,
+        "pressureAltitudeFt": 16533.333333333336,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:16:06\u002B00:00",
+        "heightFt": 16533.333333333332,
+        "altitudeFt": 17033.333333333332,
+        "pressureAltitudeFt": 17033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:16:21\u002B00:00",
+        "heightFt": 17033.333333333332,
+        "altitudeFt": 17533.333333333332,
+        "pressureAltitudeFt": 17533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:16:36\u002B00:00",
+        "heightFt": 17533.333333333332,
+        "altitudeFt": 18033.333333333332,
+        "pressureAltitudeFt": 18033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:16:51\u002B00:00",
+        "heightFt": 18033.333333333332,
+        "altitudeFt": 18533.333333333332,
+        "pressureAltitudeFt": 18533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:17:06\u002B00:00",
+        "heightFt": 18533.333333333332,
+        "altitudeFt": 19033.333333333332,
+        "pressureAltitudeFt": 19033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:17:21\u002B00:00",
+        "heightFt": 19033.333333333332,
+        "altitudeFt": 19533.333333333332,
+        "pressureAltitudeFt": 19533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:17:36\u002B00:00",
+        "heightFt": 19533.333333333332,
+        "altitudeFt": 20033.333333333332,
+        "pressureAltitudeFt": 20033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:17:51\u002B00:00",
+        "heightFt": 20033.333333333332,
+        "altitudeFt": 20533.333333333332,
+        "pressureAltitudeFt": 20533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:18:06\u002B00:00",
+        "heightFt": 20533.333333333332,
+        "altitudeFt": 21033.333333333332,
+        "pressureAltitudeFt": 21033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:18:21\u002B00:00",
+        "heightFt": 21033.333333333332,
+        "altitudeFt": 21533.333333333332,
+        "pressureAltitudeFt": 21533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:18:36\u002B00:00",
+        "heightFt": 21533.333333333332,
+        "altitudeFt": 22033.333333333332,
+        "pressureAltitudeFt": 22033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:18:51\u002B00:00",
+        "heightFt": 22033.333333333332,
+        "altitudeFt": 22533.333333333332,
+        "pressureAltitudeFt": 22533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:19:06\u002B00:00",
+        "heightFt": 22533.333333333332,
+        "altitudeFt": 23033.333333333332,
+        "pressureAltitudeFt": 23033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:19:21\u002B00:00",
+        "heightFt": 23033.333333333332,
+        "altitudeFt": 23533.333333333332,
+        "pressureAltitudeFt": 23533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:19:36\u002B00:00",
+        "heightFt": 23533.333333333332,
+        "altitudeFt": 24033.333333333332,
+        "pressureAltitudeFt": 24033.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:19:51\u002B00:00",
+        "heightFt": 24033.333333333332,
+        "altitudeFt": 24533.333333333332,
+        "pressureAltitudeFt": 24533.333333333332,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:20:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:20:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:20:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:20:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:21:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:21:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:21:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:21:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:22:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:22:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:22:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:22:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:23:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:23:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:23:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:23:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:24:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:24:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:24:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:24:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:25:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:25:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:25:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:25:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:26:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:26:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:26:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:26:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:27:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:27:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:27:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:27:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:28:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:28:21\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:28:36\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:28:51\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:29:06\u002B00:00",
+        "heightFt": 24500,
+        "altitudeFt": 25000,
+        "pressureAltitudeFt": 25000,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:29:21\u002B00:00",
+        "heightFt": 24470.13888888889,
+        "altitudeFt": 24970.13888888889,
+        "pressureAltitudeFt": 24970.13888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:29:36\u002B00:00",
+        "heightFt": 24022.222222222223,
+        "altitudeFt": 24522.222222222223,
+        "pressureAltitudeFt": 24522.222222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:29:51\u002B00:00",
+        "heightFt": 23574.305555555555,
+        "altitudeFt": 24074.305555555555,
+        "pressureAltitudeFt": 24074.305555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:30:06\u002B00:00",
+        "heightFt": 23126.38888888889,
+        "altitudeFt": 23626.38888888889,
+        "pressureAltitudeFt": 23626.38888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:30:21\u002B00:00",
+        "heightFt": 22678.472222222223,
+        "altitudeFt": 23178.472222222223,
+        "pressureAltitudeFt": 23178.472222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:30:36\u002B00:00",
+        "heightFt": 22230.555555555555,
+        "altitudeFt": 22730.555555555555,
+        "pressureAltitudeFt": 22730.555555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:30:51\u002B00:00",
+        "heightFt": 21782.63888888889,
+        "altitudeFt": 22282.63888888889,
+        "pressureAltitudeFt": 22282.63888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:31:06\u002B00:00",
+        "heightFt": 21334.722222222223,
+        "altitudeFt": 21834.722222222223,
+        "pressureAltitudeFt": 21834.722222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:31:21\u002B00:00",
+        "heightFt": 20886.805555555555,
+        "altitudeFt": 21386.805555555555,
+        "pressureAltitudeFt": 21386.805555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:31:36\u002B00:00",
+        "heightFt": 20438.88888888889,
+        "altitudeFt": 20938.88888888889,
+        "pressureAltitudeFt": 20938.88888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:31:51\u002B00:00",
+        "heightFt": 19990.972222222223,
+        "altitudeFt": 20490.972222222223,
+        "pressureAltitudeFt": 20490.972222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:32:06\u002B00:00",
+        "heightFt": 19543.055555555555,
+        "altitudeFt": 20043.055555555555,
+        "pressureAltitudeFt": 20043.055555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:32:21\u002B00:00",
+        "heightFt": 19095.13888888889,
+        "altitudeFt": 19595.13888888889,
+        "pressureAltitudeFt": 19595.13888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:32:36\u002B00:00",
+        "heightFt": 18647.222222222223,
+        "altitudeFt": 19147.222222222223,
+        "pressureAltitudeFt": 19147.222222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:32:51\u002B00:00",
+        "heightFt": 18199.305555555555,
+        "altitudeFt": 18699.305555555555,
+        "pressureAltitudeFt": 18699.305555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:33:06\u002B00:00",
+        "heightFt": 17751.38888888889,
+        "altitudeFt": 18251.38888888889,
+        "pressureAltitudeFt": 18251.38888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:33:21\u002B00:00",
+        "heightFt": 17303.472222222223,
+        "altitudeFt": 17803.472222222223,
+        "pressureAltitudeFt": 17803.472222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:33:36\u002B00:00",
+        "heightFt": 16855.555555555555,
+        "altitudeFt": 17355.555555555555,
+        "pressureAltitudeFt": 17355.555555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:33:51\u002B00:00",
+        "heightFt": 16407.63888888889,
+        "altitudeFt": 16907.63888888889,
+        "pressureAltitudeFt": 16907.63888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:34:06\u002B00:00",
+        "heightFt": 15959.722222222223,
+        "altitudeFt": 16459.722222222223,
+        "pressureAltitudeFt": 16459.722222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:34:21\u002B00:00",
+        "heightFt": 15511.805555555555,
+        "altitudeFt": 16011.805555555555,
+        "pressureAltitudeFt": 16011.805555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:34:36\u002B00:00",
+        "heightFt": 15063.888888888889,
+        "altitudeFt": 15563.888888888889,
+        "pressureAltitudeFt": 15563.888888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:34:51\u002B00:00",
+        "heightFt": 14615.972222222223,
+        "altitudeFt": 15115.972222222223,
+        "pressureAltitudeFt": 15115.972222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:35:06\u002B00:00",
+        "heightFt": 14168.055555555555,
+        "altitudeFt": 14668.055555555555,
+        "pressureAltitudeFt": 14668.055555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:35:21\u002B00:00",
+        "heightFt": 13720.138888888889,
+        "altitudeFt": 14220.138888888889,
+        "pressureAltitudeFt": 14220.138888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:35:36\u002B00:00",
+        "heightFt": 13272.222222222223,
+        "altitudeFt": 13772.222222222223,
+        "pressureAltitudeFt": 13772.222222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:35:51\u002B00:00",
+        "heightFt": 12824.305555555555,
+        "altitudeFt": 13324.305555555555,
+        "pressureAltitudeFt": 13324.305555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:36:06\u002B00:00",
+        "heightFt": 12376.388888888889,
+        "altitudeFt": 12876.388888888889,
+        "pressureAltitudeFt": 12876.388888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:36:21\u002B00:00",
+        "heightFt": 11928.472222222223,
+        "altitudeFt": 12428.472222222223,
+        "pressureAltitudeFt": 12428.472222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:36:36\u002B00:00",
+        "heightFt": 11480.555555555555,
+        "altitudeFt": 11980.555555555555,
+        "pressureAltitudeFt": 11980.555555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:36:51\u002B00:00",
+        "heightFt": 11032.638888888889,
+        "altitudeFt": 11532.638888888889,
+        "pressureAltitudeFt": 11532.638888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:37:06\u002B00:00",
+        "heightFt": 10584.722222222223,
+        "altitudeFt": 11084.722222222223,
+        "pressureAltitudeFt": 11084.722222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:37:21\u002B00:00",
+        "heightFt": 10136.805555555555,
+        "altitudeFt": 10636.805555555555,
+        "pressureAltitudeFt": 10636.805555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:37:36\u002B00:00",
+        "heightFt": 9688.888888888889,
+        "altitudeFt": 10188.888888888889,
+        "pressureAltitudeFt": 10188.888888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:37:51\u002B00:00",
+        "heightFt": 9240.972222222223,
+        "altitudeFt": 9740.972222222223,
+        "pressureAltitudeFt": 9740.972222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:38:06\u002B00:00",
+        "heightFt": 8793.055555555555,
+        "altitudeFt": 9293.055555555555,
+        "pressureAltitudeFt": 9293.055555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:38:21\u002B00:00",
+        "heightFt": 8345.138888888889,
+        "altitudeFt": 8845.138888888889,
+        "pressureAltitudeFt": 8845.138888888889,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:38:36\u002B00:00",
+        "heightFt": 7897.222222222223,
+        "altitudeFt": 8397.222222222223,
+        "pressureAltitudeFt": 8397.222222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:38:51\u002B00:00",
+        "heightFt": 7449.305555555555,
+        "altitudeFt": 7949.305555555555,
+        "pressureAltitudeFt": 7949.305555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:39:06\u002B00:00",
+        "heightFt": 7001.3888888888905,
+        "altitudeFt": 7501.3888888888905,
+        "pressureAltitudeFt": 7501.3888888888905,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:39:21\u002B00:00",
+        "heightFt": 6553.472222222223,
+        "altitudeFt": 7053.472222222223,
+        "pressureAltitudeFt": 7053.472222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:39:36\u002B00:00",
+        "heightFt": 6105.555555555555,
+        "altitudeFt": 6605.555555555555,
+        "pressureAltitudeFt": 6605.555555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:39:51\u002B00:00",
+        "heightFt": 5657.6388888888905,
+        "altitudeFt": 6157.6388888888905,
+        "pressureAltitudeFt": 6157.6388888888905,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:40:06\u002B00:00",
+        "heightFt": 5209.722222222223,
+        "altitudeFt": 5709.722222222223,
+        "pressureAltitudeFt": 5709.722222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:40:21\u002B00:00",
+        "heightFt": 4761.805555555555,
+        "altitudeFt": 5261.805555555555,
+        "pressureAltitudeFt": 5261.805555555555,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:40:36\u002B00:00",
+        "heightFt": 4313.8888888888905,
+        "altitudeFt": 4813.8888888888905,
+        "pressureAltitudeFt": 4813.8888888888905,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:40:51\u002B00:00",
+        "heightFt": 3865.9722222222226,
+        "altitudeFt": 4365.972222222223,
+        "pressureAltitudeFt": 4365.972222222223,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:41:06\u002B00:00",
+        "heightFt": 3418.0555555555547,
+        "altitudeFt": 3918.0555555555547,
+        "pressureAltitudeFt": 3918.0555555555547,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:41:21\u002B00:00",
+        "heightFt": 2983.3333333333335,
+        "altitudeFt": 3483.3333333333335,
+        "pressureAltitudeFt": 3483.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:41:36\u002B00:00",
+        "heightFt": 2733.3333333333335,
+        "altitudeFt": 3233.3333333333335,
+        "pressureAltitudeFt": 3233.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:41:51\u002B00:00",
+        "heightFt": 2483.3333333333335,
+        "altitudeFt": 2983.3333333333335,
+        "pressureAltitudeFt": 2983.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:42:06\u002B00:00",
+        "heightFt": 2233.3333333333335,
+        "altitudeFt": 2733.3333333333335,
+        "pressureAltitudeFt": 2733.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:42:21\u002B00:00",
+        "heightFt": 1983.3333333333335,
+        "altitudeFt": 2483.3333333333335,
+        "pressureAltitudeFt": 2483.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:42:36\u002B00:00",
+        "heightFt": 1733.333333333333,
+        "altitudeFt": 2233.333333333333,
+        "pressureAltitudeFt": 2233.333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:42:51\u002B00:00",
+        "heightFt": 1483.3333333333333,
+        "altitudeFt": 1983.3333333333333,
+        "pressureAltitudeFt": 1983.3333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:43:06\u002B00:00",
+        "heightFt": 1233.3333333333333,
+        "altitudeFt": 1733.3333333333333,
+        "pressureAltitudeFt": 1733.3333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:43:21\u002B00:00",
+        "heightFt": 983.3333333333333,
+        "altitudeFt": 1483.3333333333333,
+        "pressureAltitudeFt": 1483.3333333333333,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:43:36\u002B00:00",
+        "heightFt": 733.3333333333335,
+        "altitudeFt": 1233.3333333333335,
+        "pressureAltitudeFt": 1233.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:43:51\u002B00:00",
+        "heightFt": 483.3333333333335,
+        "altitudeFt": 983.3333333333335,
+        "pressureAltitudeFt": 983.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:44:06\u002B00:00",
+        "heightFt": 233.33333333333348,
+        "altitudeFt": 733.3333333333335,
+        "pressureAltitudeFt": 733.3333333333335,
+        "onGround": false
+      },
+      {
+        "at": "2026-01-10T10:44:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:44:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:44:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:45:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:45:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:45:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:45:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:46:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:46:20\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:46:35\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:46:50\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:47:05\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      },
+      {
+        "at": "2026-01-10T10:47:15\u002B00:00",
+        "heightFt": 0,
+        "altitudeFt": 500,
+        "pressureAltitudeFt": 500,
+        "onGround": true
+      }
+    ],
+    "gaps": []
+  },
+  "plan": {
+    "times": {
+      "offBlocks": "2026-01-10T10:03:00\u002B00:00",
+      "takeOff": "2026-01-10T10:08:00\u002B00:00",
+      "topOfClimb": "2026-01-10T10:20:15\u002B00:00",
+      "topOfDescent": "2026-01-10T10:28:30\u002B00:00",
+      "landing": "2026-01-10T10:43:00\u002B00:00",
+      "onBlocks": "2026-01-10T10:47:00\u002B00:00"
+    },
+    "durations": {
+      "taxiOutMin": 5,
+      "airMin": 35,
+      "taxiInMin": 4,
+      "blockMin": 44
+    },
+    "initialAltitudeFt": 25000,
+    "callsign": "XAMPLE1",
+    "fuel": {
+      "blockKg": 6500,
+      "burnKg": 3100,
+      "landingKg": 3400
+    },
+    "fixes": [
+      {
+        "ident": "XAAAA",
+        "lat": -35,
+        "lon": -24.97,
+        "altitudeFt": 500,
+        "minutesFromTakeOff": 0
+      },
+      {
+        "ident": "XAAAB",
+        "lat": -35,
+        "lon": -24.4,
+        "altitudeFt": 9000,
+        "minutesFromTakeOff": 5
+      },
+      {
+        "ident": "TOC",
+        "lat": -35,
+        "lon": -23.72,
+        "altitudeFt": 25000,
+        "minutesFromTakeOff": 12.25
+      },
+      {
+        "ident": "XAAAC",
+        "lat": -35,
+        "lon": -23.1,
+        "altitudeFt": 25000,
+        "minutesFromTakeOff": 16.833333333333332
+      },
+      {
+        "ident": "XAAAD",
+        "lat": -35,
+        "lon": -22.7,
+        "altitudeFt": 25000,
+        "minutesFromTakeOff": 19.5
+      },
+      {
+        "ident": "TOD",
+        "lat": -35,
+        "lon": -22.54,
+        "altitudeFt": 25000,
+        "minutesFromTakeOff": 20.5
+      },
+      {
+        "ident": "XAAAE",
+        "lat": -35,
+        "lon": -21.7,
+        "altitudeFt": 9000,
+        "minutesFromTakeOff": 27.5
+      },
+      {
+        "ident": "XAAAF",
+        "lat": -35,
+        "lon": -21.15,
+        "altitudeFt": 3500,
+        "minutesFromTakeOff": 32.5
+      }
+    ]
+  },
+  "flownLevelFt": 25000,
+  "aways": [
+    {
+      "from": "2026-01-10T10:24:10\u002B00:00",
+      "to": "2026-01-10T10:28:20\u002B00:00",
+      "fromShare": 0.461967883926199,
+      "toShare": 0.5742181200465083,
+      "sinceUnknown": false
+    }
+  ],
+  "method": "draft 1",
+  "metrics": {
+    "landing.rate": {
+      "value": 150,
+      "unit": "ft/min",
+      "confidence": "measured",
+      "reason": null
+    },
+    "landing.pitch": {
+      "value": 3.2,
+      "unit": "\u00B0",
+      "confidence": "measured",
+      "reason": null
+    },
+    "landing.bank": {
+      "value": 1.1,
+      "unit": "\u00B0",
+      "confidence": "measured",
+      "reason": null
+    },
+    "landing.g": {
+      "value": null,
+      "unit": "g",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "landing.windFrom": {
+      "value": 250,
+      "unit": "\u00B0",
+      "confidence": "measured",
+      "reason": null
+    },
+    "landing.windSpeed": {
+      "value": 10,
+      "unit": "kt",
+      "confidence": "measured",
+      "reason": null
+    },
+    "landing.point": {
+      "value": null,
+      "unit": "m",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.centreline": {
+      "value": null,
+      "unit": "m",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.crosswind": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "gate1000.speed": {
+      "value": 156.0614525139665,
+      "unit": "kt",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate1000.speedChange": {
+      "value": -10.167597765363126,
+      "unit": "kt",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate1000.speedSpread": {
+      "value": 10.893854748603331,
+      "unit": "kt",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate1000.sink": {
+      "value": 861.2359550561799,
+      "unit": "ft/min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate1000.sinkSpread": {
+      "value": 33.70786516853934,
+      "unit": "ft/min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate1000.flapsOff": {
+      "value": 0,
+      "unit": "steps",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate1000.gear": {
+      "value": null,
+      "unit": "down",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "gate1000.glideSlope": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "gate1000.localiser": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "gate500.speed": {
+      "value": 145.16759776536313,
+      "unit": "kt",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate500.speedChange": {
+      "value": -7.9888268156424544,
+      "unit": "kt",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate500.speedSpread": {
+      "value": 8.715083798882688,
+      "unit": "kt",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate500.sink": {
+      "value": 827.5280898876405,
+      "unit": "ft/min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate500.sinkSpread": {
+      "value": 26.966292134831406,
+      "unit": "ft/min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate500.flapsOff": {
+      "value": 0,
+      "unit": "steps",
+      "confidence": "computed",
+      "reason": null
+    },
+    "gate500.gear": {
+      "value": null,
+      "unit": "down",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "gate500.glideSlope": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "gate500.localiser": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "approach.goArounds": {
+      "value": 0,
+      "unit": "count",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.airTime": {
+      "value": 35.46666666666667,
+      "unit": "min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.airTimePlan": {
+      "value": 35,
+      "unit": "min",
+      "confidence": "planned",
+      "reason": null
+    },
+    "flight.airTimeExpected": {
+      "value": 34.24617989669191,
+      "unit": "min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.goAroundTime": {
+      "value": 0,
+      "unit": "min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.tailwind": {
+      "value": 22.604617987054496,
+      "unit": "kt",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.tailwindPlan": {
+      "value": 15.116198650700529,
+      "unit": "kt",
+      "confidence": "planned",
+      "reason": null
+    },
+    "flight.topOfClimb": {
+      "value": 12.083333333333334,
+      "unit": "min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.topOfClimbPlan": {
+      "value": 12.25,
+      "unit": "min",
+      "confidence": "planned",
+      "reason": null
+    },
+    "flight.topOfDescent": {
+      "value": 20.516666666666666,
+      "unit": "min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.topOfDescentPlan": {
+      "value": 20.5,
+      "unit": "min",
+      "confidence": "planned",
+      "reason": null
+    },
+    "flight.level": {
+      "value": 25000,
+      "unit": "ft",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.levelPlan": {
+      "value": 25000,
+      "unit": "ft",
+      "confidence": "planned",
+      "reason": null
+    },
+    "flight.offBlocksLate": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noSchedule"
+    },
+    "flight.onBlocksLate": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noSchedule"
+    },
+    "flight.fuelBurn": {
+      "value": null,
+      "unit": "kg",
+      "confidence": "cantTell",
+      "reason": "fuelUnproven"
+    }
+  },
+  "landing": {
+    "id": "landing",
+    "state": "partsOnly",
+    "number": null,
+    "counted": 3,
+    "of": 5,
+    "parts": [
+      {
+        "id": "stable",
+        "max": 35,
+        "points": 0,
+        "reason": null,
+        "missing": [
+          "gear",
+          "path"
+        ]
+      },
+      {
+        "id": "rate",
+        "max": 25,
+        "points": 25,
+        "reason": null,
+        "missing": []
+      },
+      {
+        "id": "attitude",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": [
+          "g"
+        ]
+      },
+      {
+        "id": "aiming",
+        "max": 15,
+        "points": null,
+        "reason": "noRunwayData",
+        "missing": []
+      },
+      {
+        "id": "centreline",
+        "max": 10,
+        "points": null,
+        "reason": "noRunwayData",
+        "missing": []
+      }
+    ]
+  },
+  "flight": {
+    "id": "flight",
+    "state": "partsOnly",
+    "number": null,
+    "counted": 2,
+    "of": 4,
+    "parts": [
+      {
+        "id": "plan",
+        "max": 40,
+        "points": 40,
+        "reason": null,
+        "missing": []
+      },
+      {
+        "id": "airTime",
+        "max": 30,
+        "points": 30,
+        "reason": null,
+        "missing": []
+      },
+      {
+        "id": "onTime",
+        "max": 15,
+        "points": null,
+        "reason": "online",
+        "missing": []
+      },
+      {
+        "id": "fuel",
+        "max": 15,
+        "points": null,
+        "reason": "fuelUnproven",
+        "missing": []
+      }
+    ]
+  },
+  "gates": [
+    {
+      "feet": 1000,
+      "stable": false,
+      "reason": null,
+      "checks": [
+        {
+          "id": "speed",
+          "ok": false,
+          "reason": null
+        },
+        {
+          "id": "sink",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "id": "sinkSteady",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "id": "flaps",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "id": "gear",
+          "ok": null,
+          "reason": "notRecorded"
+        },
+        {
+          "id": "path",
+          "ok": null,
+          "reason": "notRecorded"
+        }
+      ]
+    },
+    {
+      "feet": 500,
+      "stable": false,
+      "reason": null,
+      "checks": [
+        {
+          "id": "speed",
+          "ok": false,
+          "reason": null
+        },
+        {
+          "id": "sink",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "id": "sinkSteady",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "id": "flaps",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "id": "gear",
+          "ok": null,
+          "reason": "notRecorded"
+        },
+        {
+          "id": "path",
+          "ok": null,
+          "reason": "notRecorded"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "kind": "good",
+      "topic": "inBand",
+      "values": {
+        "rate": 150
+      },
+      "history": null,
+      "count": null,
+      "ofLast": null
+    },
+    {
+      "kind": "try",
+      "topic": "slowEarlier",
+      "values": {
+        "steady500": 0
+      },
+      "history": "firstFlight",
+      "count": null,
+      "ofLast": null
+    }
+  ],
+  "words": {
+    "landing": "Landing in your band, tailwind from the right.",
+    "stable": "Not yet stable at 1,000 ft: speed moved by 10 kt.",
+    "times": "Off blocks on time. Block time as planned.",
+    "airTime": "Air time as planned."
+  },
+  "summary": {
+    "kind": "summary",
+    "lines": [
+      {
+        "id": "landing",
+        "text": "Landing in your band, tailwind from the right.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
+        "id": "stable",
+        "text": "Not yet stable at 1,000 ft: speed moved by 10 kt.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
+        "id": "times",
+        "text": "Off blocks on time. Block time as planned.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      }
+    ],
+    "rows": [],
+    "foot": "Recorded flight, plan"
+  },
+  "limits": {
+    "pitchMinDeg": 0,
+    "pitchMaxDeg": 10,
+    "bankMaxDeg": 5,
+    "gMax": 1.5,
+    "levelFt": 500,
+    "needleShare": 0.5,
+    "speedChangeKt": 5
+  },
+  "band": {
+    "from": 100,
+    "to": 300
+  },
+  "type": {
+    "name": "XTWN",
+    "number": 1
+  },
+  "first": {
+    "landedAt": "XEXB",
+    "registration": "X-EXMP",
+    "connected": true
+  },
+  "approach": {
+    "points": [
+      {
+        "distanceNm": 9.958042721090308,
+        "heightFt": 3656.9444444444453,
+        "speedKt": 202.44444444444446,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 9.6731954296474,
+        "heightFt": 3567.3611111111095,
+        "speedKt": 202.11111111111111,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 9.388348138204492,
+        "heightFt": 3477.7777777777774,
+        "speedKt": 201.77777777777777,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 9.103500846761584,
+        "heightFt": 3388.1944444444453,
+        "speedKt": 201.44444444444446,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 8.818653555318676,
+        "heightFt": 3298.6111111111095,
+        "speedKt": 201.11111111111111,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 8.533806263875768,
+        "heightFt": 3209.0277777777774,
+        "speedKt": 200.77777777777777,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 8.24895897243286,
+        "heightFt": 3119.4444444444453,
+        "speedKt": 200.44444444444446,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 7.964111680990126,
+        "heightFt": 3029.8611111111095,
+        "speedKt": 200.11111111111111,
+        "sinkFpm": 1800,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 7.781727444021912,
+        "heightFt": 2966.6666666666665,
+        "speedKt": 199.27374301675977,
+        "sinkFpm": 998.876404494382,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 7.65057473429122,
+        "heightFt": 2916.6666666666665,
+        "speedKt": 198.18435754189943,
+        "sinkFpm": 995.5056179775281,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 7.519422024560527,
+        "heightFt": 2866.6666666666665,
+        "speedKt": 197.0949720670391,
+        "sinkFpm": 992.1348314606741,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 7.388269314829835,
+        "heightFt": 2816.6666666666665,
+        "speedKt": 196.00558659217876,
+        "sinkFpm": 988.7640449438202,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 7.257116605099143,
+        "heightFt": 2766.6666666666665,
+        "speedKt": 194.91620111731842,
+        "sinkFpm": 985.3932584269663,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 7.125963895368451,
+        "heightFt": 2716.6666666666665,
+        "speedKt": 193.8268156424581,
+        "sinkFpm": 982.0224719101124,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.994811185637759,
+        "heightFt": 2666.6666666666665,
+        "speedKt": 192.73743016759778,
+        "sinkFpm": 978.6516853932584,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.863658475907067,
+        "heightFt": 2616.6666666666665,
+        "speedKt": 191.64804469273744,
+        "sinkFpm": 975.2808988764045,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.7325057661763745,
+        "heightFt": 2566.6666666666665,
+        "speedKt": 190.5586592178771,
+        "sinkFpm": 971.9101123595506,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.601353056445682,
+        "heightFt": 2516.6666666666665,
+        "speedKt": 189.46927374301677,
+        "sinkFpm": 968.5393258426966,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.470200346714815,
+        "heightFt": 2466.6666666666665,
+        "speedKt": 188.37988826815644,
+        "sinkFpm": 965.1685393258427,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.339047636984123,
+        "heightFt": 2416.6666666666665,
+        "speedKt": 187.2905027932961,
+        "sinkFpm": 961.7977528089888,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.207894927253431,
+        "heightFt": 2366.6666666666665,
+        "speedKt": 186.20111731843576,
+        "sinkFpm": 958.4269662921348,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 6.076742217522739,
+        "heightFt": 2316.6666666666665,
+        "speedKt": 185.11173184357543,
+        "sinkFpm": 955.056179775281,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.945589507792047,
+        "heightFt": 2266.6666666666665,
+        "speedKt": 184.0223463687151,
+        "sinkFpm": 951.685393258427,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.8144367980613545,
+        "heightFt": 2216.6666666666665,
+        "speedKt": 182.93296089385476,
+        "sinkFpm": 948.314606741573,
+        "flaps": 1,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.683284088330662,
+        "heightFt": 2166.6666666666665,
+        "speedKt": 181.84357541899442,
+        "sinkFpm": 944.943820224719,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.55213137859997,
+        "heightFt": 2116.6666666666665,
+        "speedKt": 180.75418994413408,
+        "sinkFpm": 941.5730337078652,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.420978668869278,
+        "heightFt": 2066.6666666666665,
+        "speedKt": 179.66480446927375,
+        "sinkFpm": 938.2022471910112,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.289825959138586,
+        "heightFt": 2016.6666666666665,
+        "speedKt": 178.5754189944134,
+        "sinkFpm": 934.8314606741573,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.158673249407894,
+        "heightFt": 1966.666666666667,
+        "speedKt": 177.48603351955308,
+        "sinkFpm": 931.4606741573034,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 5.027520539677202,
+        "heightFt": 1916.666666666667,
+        "speedKt": 176.39664804469274,
+        "sinkFpm": 928.0898876404494,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 4.8963678299463345,
+        "heightFt": 1866.666666666667,
+        "speedKt": 175.3072625698324,
+        "sinkFpm": 924.7191011235955,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 4.765215120215642,
+        "heightFt": 1816.666666666667,
+        "speedKt": 174.21787709497207,
+        "sinkFpm": 921.3483146067416,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 4.63406241048495,
+        "heightFt": 1766.666666666667,
+        "speedKt": 173.12849162011173,
+        "sinkFpm": 917.9775280898876,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 4.502909700754258,
+        "heightFt": 1716.666666666667,
+        "speedKt": 172.0391061452514,
+        "sinkFpm": 914.6067415730337,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 4.371756991023566,
+        "heightFt": 1666.666666666667,
+        "speedKt": 170.94972067039106,
+        "sinkFpm": 911.2359550561798,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 4.240604281292874,
+        "heightFt": 1616.666666666667,
+        "speedKt": 169.86033519553072,
+        "sinkFpm": 907.8651685393259,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 4.1094515715621815,
+        "heightFt": 1566.666666666667,
+        "speedKt": 168.7709497206704,
+        "sinkFpm": 904.4943820224719,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.9782988618314894,
+        "heightFt": 1516.6666666666667,
+        "speedKt": 167.68156424581005,
+        "sinkFpm": 901.1235955056179,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.8471461521007964,
+        "heightFt": 1466.6666666666667,
+        "speedKt": 166.59217877094972,
+        "sinkFpm": 897.7528089887641,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.7159934423701033,
+        "heightFt": 1416.6666666666667,
+        "speedKt": 165.50279329608938,
+        "sinkFpm": 894.3820224719101,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.5848407326394103,
+        "heightFt": 1366.6666666666667,
+        "speedKt": 164.41340782122904,
+        "sinkFpm": 891.0112359550562,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.4536880229087172,
+        "heightFt": 1316.6666666666667,
+        "speedKt": 163.3240223463687,
+        "sinkFpm": 887.6404494382023,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.3225353131778497,
+        "heightFt": 1266.6666666666667,
+        "speedKt": 162.23463687150837,
+        "sinkFpm": 884.2696629213483,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.1913826034471566,
+        "heightFt": 1216.6666666666667,
+        "speedKt": 161.14525139664804,
+        "sinkFpm": 880.8988764044943,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 3.0602298937164636,
+        "heightFt": 1166.6666666666667,
+        "speedKt": 160.0558659217877,
+        "sinkFpm": 877.5280898876405,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.9290771839857705,
+        "heightFt": 1116.6666666666667,
+        "speedKt": 158.9664804469274,
+        "sinkFpm": 874.1573033707865,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.7979244742550775,
+        "heightFt": 1066.6666666666667,
+        "speedKt": 157.87709497206703,
+        "sinkFpm": 870.7865168539327,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.6667717645243845,
+        "heightFt": 1016.6666666666667,
+        "speedKt": 156.78770949720672,
+        "sinkFpm": 867.4157303370787,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.6230541946142116,
+        "heightFt": 1000,
+        "speedKt": 156.4245810055866,
+        "sinkFpm": 866.2921348314607,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.5356190547936914,
+        "heightFt": 966.6666666666667,
+        "speedKt": 155.69832402234636,
+        "sinkFpm": 864.0449438202247,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.4044663450629984,
+        "heightFt": 916.6666666666665,
+        "speedKt": 154.60893854748605,
+        "sinkFpm": 860.6741573033707,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.2733136353323053,
+        "heightFt": 866.6666666666665,
+        "speedKt": 153.51955307262568,
+        "sinkFpm": 857.3033707865169,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.1421609256016123,
+        "heightFt": 816.6666666666665,
+        "speedKt": 152.43016759776538,
+        "sinkFpm": 853.9325842696629,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 2.0110082158709193,
+        "heightFt": 766.6666666666665,
+        "speedKt": 151.340782122905,
+        "sinkFpm": 850.561797752809,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.879855506140226,
+        "heightFt": 716.6666666666665,
+        "speedKt": 150.2513966480447,
+        "sinkFpm": 847.1910112359551,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.748702796409358,
+        "heightFt": 666.6666666666665,
+        "speedKt": 149.16201117318437,
+        "sinkFpm": 843.8202247191011,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.6175500866786647,
+        "heightFt": 616.6666666666665,
+        "speedKt": 148.07262569832403,
+        "sinkFpm": 840.4494382022472,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.4863973769479715,
+        "heightFt": 566.6666666666665,
+        "speedKt": 146.9832402234637,
+        "sinkFpm": 837.0786516853932,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.3552446672172782,
+        "heightFt": 516.6666666666665,
+        "speedKt": 145.89385474860336,
+        "sinkFpm": 833.7078651685393,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.3115270973071054,
+        "heightFt": 500,
+        "speedKt": 145.53072625698326,
+        "sinkFpm": 832.5842696629213,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.224091957486585,
+        "heightFt": 466.6666666666665,
+        "speedKt": 144.80446927374302,
+        "sinkFpm": 830.3370786516854,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 1.0929392477558917,
+        "heightFt": 416.6666666666665,
+        "speedKt": 143.7150837988827,
+        "sinkFpm": 826.9662921348315,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.9617865380251984,
+        "heightFt": 366.6666666666665,
+        "speedKt": 142.62569832402235,
+        "sinkFpm": 823.5955056179776,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.8306338282945055,
+        "heightFt": 316.6666666666665,
+        "speedKt": 141.53631284916202,
+        "sinkFpm": 820.2247191011236,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.6994811185638126,
+        "heightFt": 266.6666666666665,
+        "speedKt": 140.44692737430168,
+        "sinkFpm": 816.8539325842696,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.5683284088331196,
+        "heightFt": 216.66666666666652,
+        "speedKt": 139.35754189944134,
+        "sinkFpm": 813.4831460674158,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.4371756991024266,
+        "heightFt": 166.66666666666652,
+        "speedKt": 138.268156424581,
+        "sinkFpm": 810.1123595505618,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.30602298937173356,
+        "heightFt": 116.66666666666652,
+        "speedKt": 137.17877094972067,
+        "sinkFpm": 806.7415730337078,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.17487027964086582,
+        "heightFt": 66.66666666666652,
+        "speedKt": 136.08938547486034,
+        "sinkFpm": 803.370786516854,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0.04371756991017277,
+        "heightFt": 16.666666666666515,
+        "speedKt": 135,
+        "sinkFpm": 800,
+        "flaps": 3,
+        "gearDown": null
+      },
+      {
+        "distanceNm": 0,
+        "heightFt": 0,
+        "speedKt": 130,
+        "sinkFpm": -0,
+        "flaps": 3,
+        "gearDown": null
+      }
+    ],
+    "touchdownRateFpm": 150,
+    "reason": null,
+    "flapsReason": null,
+    "gearReason": "notRecorded"
+  }
+}
