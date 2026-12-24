@@ -91,8 +91,8 @@ const known: Record<string, string> = {
   Debrief: 'real id aircraft source startedAt endedAt start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach',
   Touchdown: 'at rateFpm pitchDeg bankDeg fuelKg windFromDeg windSpeedKt peakG g word gReason limit',
   SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window apps callMe',
-  Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway originZone destinationZone charts ofp',
-  AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide atLanding',
+  Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
+  AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to',
   LogRow: 'id date from to toReason aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason',
   TrendPoint: 'id date rate inBand median latest best g word',
@@ -134,7 +134,7 @@ test('a source that has come turns its mark red: a live value, a field of a list
   const told = (source: string, ...given: Parameters<typeof arrived>) => assert.ok(arrived(...given).some((w) => w.includes(source)), source);
   told('Plugin.version', planted(pageTypes, /interface Plugin \{/, ' version: string;'));
   // These have come: the look-up finds them, and found nothing before.
-  for (const [source, line, without] of [['values.pitchDeg', '', []], ['flight.altimeter', 'altimeter?: AltimeterSetting;', liveValues()], ['Plan.originZone', 'originZone?: number;', liveValues()],
+  for (const [source, line, without] of [['values.pitchDeg', '', []], ['flight.altimeter', 'altimeter?: AltimeterSetting;', liveValues()], ['AirportWeather.zone', 'zone?: number;', liveValues()],
     ['AirportWeather.atLanding', 'atLanding?: LandingForecast;', liveValues()]] as const) {
     assert.ok(pageTypes.includes(line), line);
     assert.equal(come(source, pageTypes, liveValues()), true, source);

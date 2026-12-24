@@ -30,7 +30,7 @@ export const weather = {
   'wx.city': { shows: 'City picture behind the airport', reads: ['live.weatherIcao'], shape: ['skyline.skylineOf'], missing: { says: 'the airfield drawing' }, pace: 'once', until: 'E6' },
 
   'foot.local': {
-    shows: 'Local time at the airport', reads: ['live.now', 'live.planZoneFrom', 'live.planZoneTo'], shape: ['wire/zone.ts'], missing: { says: 'Zulu only' }, pace: 'minute', until: 'E12',
+    shows: 'Local time at the airport', reads: ['live.now', 'live.zoneFrom', 'live.zoneTo'], shape: ['wire/zone.ts'], missing: { says: 'Zulu only' }, pace: 'minute', until: 'E12',
   },
   'foot.zulu': { shows: 'Zulu time at the airport: now, and the landing', reads: ['live.now', 'live.landingAbout', 'live.planLanding'], shape: ['stage/foot.ts'], missing: { says: 'now, with the word "now"' }, pace: 'minute', until: 'E12' },
   'foot.daydark': { shows: 'Landing by day, in the dark, with the sun just up or going down', reads: ['live.now', 'live.landingAbout', 'airports.lat', 'airports.lon', 'live.simTime'], shape: ['stage/foot.ts', 'stage/sun.ts'], missing: { says: 'only "landing"' }, pace: 'minute', until: 'E12' },

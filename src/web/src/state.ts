@@ -256,9 +256,6 @@ export interface Plan {
   /** The plan's own runways, where it names them. */
   originRunway?: string;
   destinationRunway?: string;
-  /** The local time at each airport ahead of UTC, in minutes. Left out where the plan doesn't tell it for certain. */
-  originZone?: number;
-  destinationZone?: number;
   /** The plan's route in Navigraph Charts. */
   charts?: string;
   /** SimBrief's own PDF of this plan. */
@@ -713,18 +710,24 @@ export interface AirportWeather {
   differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;
   /** The wind's part across the runway, and of its gusts, as the arrival's brief says it; left out where there is none to tell. */
   acrossKt?: number; acrossGustKt?: number; acrossSide?: 'left' | 'right';
+  /** The local time ahead of UTC, in minutes: now, and at the arrival what is in force at the landing until that is over. Left out where it isn't certain. */
+  zone?: number;
   /** What the forecast has for the landing. Only at the arrival, until the landing. */
   atLanding?: LandingForecast;
 }
 
 /** WayPoint.Core/Weather/AirportWeather.cs. */
 export interface LandingForecast {
-  /** The landing time it was asked for. */
+  /** The landing time it was asked for, in whole minutes. */
   for: string;
+  /** The forecast's own time, null when it gives none, and when wayPoint read it. */
+  issuedAt: string | null; readAt: string;
   storms: 'expected' | 'atTimes' | 'possible' | 'none';
   /** With storms, their own rain and gusts. */
   rain: 'light' | 'moderate' | 'heavy' | null;
   gustKt: number | null;
+  /** How sure each of them is, in the words of `storms`. Null without it. */
+  rainHow: 'expected' | 'atTimes' | 'possible' | null; gustHow: 'expected' | 'atTimes' | 'possible' | null;
   /** Of what lasts then: FEW, SCT, BKN, OVC, VV, or "none" where no cloud matters. Null: not told. */
   cloudCover: string | null;
   /** The lowest broken or overcast base; null with less. */
