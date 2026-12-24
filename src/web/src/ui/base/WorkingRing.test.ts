@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { createElement as h, draw, part } from '../../testing/ui.ts';
+
+const WorkingRing = await part('base/WorkingRing');
+const ring = (props: object) => {
+  const { find } = draw(h(WorkingRing, { icon: 'power', ...props }));
+  return { work: find('.wl-working-ring').dataset.work, filled: find<SVGElement>('.wl-working-ring__fill').style.getPropertyValue('stroke-dasharray'), hidden: find('.wl-working-ring').getAttribute('aria-hidden') };
+};
+
+test('without a share it turns only while something is at work', () => {
+  assert.deepEqual(ring({ work: true }), { work: 'on', filled: '', hidden: 'true' });
+  assert.deepEqual(ring({ work: false }), { work: 'off', filled: '', hidden: 'true' });
+});
+
+test('with a share it fills and does not turn, and never past its ends', () => {
+  assert.deepEqual([0.5, 0, 1, 7, -1, NaN].map((share) => ring({ work: true, share })), ['50 100', '0 100', '100 100', '100 100', '0 100', '0 100'].map((filled) => ({ work: 'off', filled, hidden: 'true' })));
+});
+
+test('the style turns it at work only, and never in still mode', () => {
+  const css = readFileSync(new URL('../../../../../design-system/line/components/working-ring.css', import.meta.url), 'utf8');
+  assert.deepEqual([...css.matchAll(/([^\n{}]+)\{[^{}]*animation:([^;]+);/g)].map(([, selector, value]) => [selector.trim(), value.trim().split(' ')[0]]), [
+    ['.wl-working-ring[data-work="on"] .wl-working-ring__ring', 'wl-working-ring'],
+    ['[data-wl-motion="still"] .wl-working-ring .wl-working-ring__ring', 'none'],
+  ]);
+});
