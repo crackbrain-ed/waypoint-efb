@@ -19,6 +19,8 @@ test('no file of the program holds the example data of the design', () => {
     const match = (/(^|[\\/])web[\\/]src[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
       // An aircraft's profile names its types and its maker, and nothing else of the list.
       : /(^|[\\/])WayPoint\.Plugins[\\/]Aircraft[\\/][\w-]+\.json$/.test(file) ? text.replace(/\bA\d{2}[0-9A-Z]\b|\bFenix\b/g, '')
+      // The limits of a landing go by the type's code: the codes in quotes, in that file only.
+      : /(^|[\\/])WayPoint\.Core[\\/]Insights[\\/]Touchdown\.cs$/.test(file) ? text.replace(/"A[23]\d[0-9A-Z]"/g, '')
       : /(^|[\\/])known-apps\.json$/.test(file) ? text.replaceAll('Fenix', '') : text).match(banned);
     return match ? [`${file}: ${match[0]}`] : [];
   });
