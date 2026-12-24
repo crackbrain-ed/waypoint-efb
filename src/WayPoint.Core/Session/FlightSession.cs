@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using WayPoint.Core.Aircraft;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -1511,6 +1512,24 @@ public sealed partial class FlightSession
         return stage == FlightStage.Cruise ? figures.TopOfClimbAt(flight.Stages) : figures.TopOfDescentAt(flight.Stages);
     }
 
+    /// <summary>The type a flight with a title alone is counted under, looked up once at its landing.</summary>
+    private (string Flight, string? Type)? _typeOfTitle;
+
+    /// <summary>The figures with the word for the landing, by the type the logbook will have.</summary>
+    private FiguresView Judged(FiguresView figures, StoredFlight flight)
+    {
+        if (figures.Touchdown is not { } touchdown) return figures;
+        var type = AircraftOf.Type(flight, _plan is { } plan && plan.FlightId == flight.Id ? plan.Picked : null);
+        if (type is null && flight.AircraftTitle is { } title)
+        {
+            if (_typeOfTitle?.Flight != flight.Id)
+                try { _typeOfTitle = (flight.Id, AircraftOf.Codes(_recorder.Store.LoadCompleted(flight.Source)).GetValueOrDefault(title)); }
+                catch (StoreException) { _typeOfTitle = (flight.Id, null); }
+            type = _typeOfTitle?.Type;
+        }
+        return figures with { Touchdown = touchdown.Judged(touchdown.PeakG, type) };
+    }
+
     private FlightView View(StoredFlight flight, DateTimeOffset now)
     {
         var entries = new List<StageEntry>();
@@ -1524,7 +1543,7 @@ public sealed partial class FlightSession
         var interruption = flight.Status == FlightStatus.Interrupted ? Interrupted(flight) : null;
         var quiet = flight is { Status: FlightStatus.Open, Active: true } && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
-            figures.View(flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
+            Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
