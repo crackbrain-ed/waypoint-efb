@@ -1009,7 +1009,7 @@ public sealed class StageBriefTests
     }
 
     /// <summary>What a state shows, when nothing more is done with it.</summary>
-    private static Snapshot Seen(string name)
+    internal static Snapshot Seen(string name)
     {
         using var drive = State(name);
         return drive.Snapshot;

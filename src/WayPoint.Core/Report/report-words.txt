@@ -242,6 +242,7 @@ closed
 closes
 closing
 cloud
+clouds
 coaching
 code
 colours
