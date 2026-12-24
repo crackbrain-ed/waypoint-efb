@@ -56,12 +56,12 @@ export function Line(props: LineProps) {
   const { model, label, steps, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0 });
   const measure = () => {
-    const { clientWidth: width, clientHeight: height } = place.current!, axis = parseFloat(getComputedStyle(place.current!).getPropertyValue('--wl-size-axis')) || 199;
+    const { clientWidth: width, clientHeight: height } = place.current!, axis = parseFloat(window.getComputedStyle(place.current!).getPropertyValue('--wl-size-axis')) || 199;
     setSize((was) => (was.width === width && was.height === height && was.axis === axis ? was : { width, height, axis }));
   };
   // The room changes with the window and with what stands over the line, which comes with a new model.
   useLayoutEffect(measure, [model, steps]);
-  useEffect(() => { addEventListener('resize', measure); return () => removeEventListener('resize', measure); }, []);
+  useEffect(() => { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }, []);
   return (
     <div className="wl-line__room" ref={place} data-wl-motion={still ? 'still' : undefined}>
       {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}

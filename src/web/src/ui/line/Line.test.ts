@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { act, click, createElement as h, draw, part, window } from '../../testing/ui.ts';
+import { flight, STAGES } from '../gallery/flight.ts';
+import { PLANE } from '../gallery/plane.ts';
+import type { LinePicture } from './geometry.ts';
+import { makeClock } from './lineClock.ts';
+
+// jsdom lays nothing out: the room is given here.
+const room = { width: 1192, height: 384 };
+for (const [name, side] of [['clientWidth', 'width'], ['clientHeight', 'height']] as const) Object.defineProperty(window.HTMLElement.prototype, name, { get: () => room[side], configurable: true });
+const Line = await part('line/Line');
+
+function clocked({ hidden = false, still = false } = {}) {
+  let frame: ((now: number) => void) | null = null, now = 0, asked = 0, changed = () => {};
+  const is = { hidden, still };
+  const clock = makeClock({ ask: (f) => { frame = f; return ++asked; }, drop: () => { frame = null; }, hidden: () => is.hidden, still: () => is.still, onHidden: (c) => { changed = c; } });
+  const tick = (ms = 16) => act(() => { now += ms; const f = frame; frame = null; f?.(now); });
+  return { clock, tick, asked: () => asked, waits: () => frame !== null, hide: (to: boolean) => act(() => { is.hidden = to; changed(); }) };
+}
+const line = (model: LinePicture, more: object = {}) => h(Line, { model, label: 'XEXA to XEXB as one line', drawing: PLANE, still: false, ...more });
+const cruise = (at: number, more = {}) => flight(at, [4, 11.9, 0.75], more);
+const planeAt = (place: Element) => Number(/translate\((\S+)/.exec(place.querySelector('.wl-aircraft')!.getAttribute('transform')!)![1]);
+
+test('risks 1 and 2: a new reading glides, never past it, then the page asks for no more frames', () => {
+  const c = clocked(), { place, again } = draw(line(cruise(6), { clock: c.clock })), from = planeAt(place);
+  assert.equal(c.asked(), 0);
+  again(line(cruise(6), { clock: c.clock }));
+  assert.equal(c.asked(), 0, 'nothing changed');
+  again(line(cruise(7), { clock: c.clock }));
+  const still = draw(line(cruise(7), { clock: clocked({ still: true }).clock, still: true })), to = planeAt(still.place);
+  assert.equal(planeAt(place), from);
+  let last = from;
+  for (let i = 0; i < 200 && c.waits(); i++) { c.tick(); assert.ok(planeAt(place) >= last && planeAt(place) <= to); last = planeAt(place); }
+  assert.equal(planeAt(place), to);
+  assert.equal(c.waits(), false);
+  assert.ok(c.asked() < 40);
+});
+
+test('risk 1: a reading that can\'t be placed stops the glide: the aircraft stands, and dim', () => {
+  const c = clocked(), { place, again, find } = draw(line(cruise(6), { clock: c.clock }));
+  again(line(cruise(7), { clock: c.clock }));
+  c.tick(); c.tick(100);
+  again(line(cruise(7, { dim: true }), { clock: c.clock }));
+  assert.equal(c.waits(), false);
+  assert.equal(find('.wl-aircraft').getAttribute('data-dim'), 'true');
+  const stands = planeAt(place);
+  c.tick(500);
+  assert.equal(planeAt(place), stands);
+});
+
+test('risk 4: still or hidden, a new reading is drawn at once with its new values, without a frame', () => {
+  const at7 = planeAt(draw(line(cruise(7), { still: true })).place);
+  for (const how of [{ still: true }, { hidden: true }]) {
+    const c = clocked(how), more = { clock: c.clock, still: !!how.still }, { place, again } = draw(line(cruise(6), more));
+    let changes = 0;
+    const seen = new window.MutationObserver(() => {});
+    seen.observe(place.querySelector('.wl-aircraft')!, { attributes: true, attributeFilter: ['transform'] });
+    again(line(cruise(7), more));
+    changes = seen.takeRecords().length;
+    assert.equal(planeAt(place), at7);
+    assert.equal(changes, 1);
+    assert.equal(c.asked(), 0);
+  }
+});
+
+test('risk 4: hidden on the way it stands on the newest, and shown again it does not glide there', () => {
+  const c = clocked(), { place, again } = draw(line(cruise(6), { clock: c.clock }));
+  again(line(cruise(7), { clock: c.clock }));
+  c.tick(); c.tick(100);
+  c.hide(true);
+  const at7 = planeAt(place);
+  assert.equal(at7, planeAt(draw(line(cruise(7), { still: true })).place));
+  again(line(cruise(8), { clock: c.clock }));
+  const at8 = planeAt(place), { length } = [c.asked()];
+  assert.ok(at8 > at7);
+  c.hide(false);
+  assert.equal(planeAt(place), at8);
+  assert.equal(length, 1);
+  assert.equal(c.waits(), false);
+});
+
+for (const [name, stage] of Object.entries(STAGES)) {
+  test(`risk 5: ${name}: still, the same words, stops and marks as with movement`, () => {
+    const facts = (still: boolean) => { const { place } = draw(line(stage.model, { ...stage, still })); return { words: [...place.querySelectorAll('text, p, li, button')].map((e) => `${e.textContent} ${e.getAttribute('aria-label') ?? ''}`), marks: [...place.querySelectorAll('[data-state], .wl-line__path, .wl-line__start, .wl-stretch__path, .wl-sector-mark, .wl-away-mark, .wl-aircraft, .wl-line-activity__route')].map((e) => [e.getAttribute('class'), e.getAttribute('data-state'), e.getAttribute('d')].join()) }; };
+    assert.deepEqual(facts(true), facts(false));
+  });
+}
+
+test('risk 7: a part with no ATC and one that was flown offline have their words; one that is not known does not say "none"', () => {
+  const words = (name: string) => draw(line(STAGES[name].model)).find('svg').textContent!;
+  assert.match(words('cruise'), /No ATC seen online/);
+  assert.match(words('away'), /offline/);
+  assert.doesNotMatch(words('offline'), /No ATC/);
+});
+
+test('a warning is drawn over every other part of the line and over the sector marks', () => {
+  const { place } = draw(line(STAGES.cruise.model)), all = [...place.querySelectorAll('.wl-line > *')], last = (selector: string) => all.findLastIndex((e) => e.matches(selector));
+  const wave = last('.wl-stretch[data-kind="turbulence"]');
+  assert.ok(wave > last('.wl-line__path') && wave > last('.wl-sector-mark') && last('.wl-sector-mark') > 0);
+});
+
+test('a stop with a press is a button with its words, the others stand in a list, and the line has one name', () => {
+  let pressed = 0;
+  const model = cruise(6), nodes = model.nodes.map((n) => (n.id === 'tod' ? { ...n, press: { id: 'stop.tod', run: () => { pressed++; } } } : n)), { find, place } = draw(line({ ...model, nodes }));
+  const button = find('button[data-press="stop.tod"]');
+  assert.equal(button.getAttribute('aria-label'), 'Top of descent, 10:28Z, to come');
+  click(button);
+  assert.equal(pressed, 1);
+  assert.equal(place.querySelectorAll('button').length, 1);
+  const said = [...place.querySelectorAll('.wl-said li')].map((li) => li.textContent);
+  assert.ok(said.includes('Landing, 10:39Z, to come') && !said.some((s) => s!.startsWith('Top of descent')));
+  assert.equal(find('svg').getAttribute('role'), 'img');
+  assert.equal(find('svg').getAttribute('aria-label'), 'XEXA to XEXB as one line');
+});
+
+test('what it is not given it does not draw; without a room it draws nothing and still says its words', () => {
+  const { place, find } = draw(line({ ...cruise(6), nodes: [], stretches: [], marks: [], heights: [] }));
+  assert.equal(place.querySelectorAll('.wl-line-node, .wl-line__path, .wl-sector-mark, .wl-away-mark, .wl-steps-under, .wl-line-activity').length, 0);
+  assert.ok(find('.wl-aircraft'));
+  room.width = 0;
+  try {
+    const none = draw(line(cruise(6)));
+    assert.equal(none.place.querySelector('svg'), null);
+    assert.ok(none.place.querySelectorAll('.wl-said li').length > 3);
+  } finally { room.width = 1192; }
+});
+
+test('what else stands on the line gets its places, under everything', () => {
+  const { find } = draw(line(cruise(6), { children: (view: { x(at: number): number }) => h('circle', { id: 'light', cx: view.x(6) }) }));
+  assert.equal(find('.wl-line').firstElementChild!.id, 'light');
+  assert.ok(Number(find('#light').getAttribute('cx')) > 0);
+});
