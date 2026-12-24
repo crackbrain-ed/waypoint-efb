@@ -38,8 +38,8 @@ public static class Milestones
         {
             if (count >= InsightsRules.StreakFrom) found.Add((rows.Count - 1, 5, new(kind, rows[^1].Date, Count: count)));
         }
-        Streak("bandStreak", BandStreak(rows, draft));
-        Streak("stableStreak", InARow(rows, r => r.Stable1000 == true));
+        Streak("bandStreak", BandRun(rows, draft).Now);
+        Streak("stableStreak", InARow(rows, r => r.Stable1000 == true).Now);
 
         return found.OrderByDescending(f => f.Flight).ThenByDescending(f => f.Rank).Select(f => f.Milestone).ToList();
     }
@@ -49,16 +49,26 @@ public static class Milestones
         if (rows.Count == 0) return null;
         var hours = rows.Sum(r => r.BlockMinutes ?? 0) / 60;
         var mark = ((int)(hours / 50) + 1) * 50;
-        var streak = BandStreak(rows, draft);
+        var streak = BandRun(rows, draft).Now;
         var ten = (streak / 10 + 1) * 10;
         return new(mark, (int)Math.Ceiling(mark - hours), new(ten, ten - streak));
     }
 
-    private static int BandStreak(IReadOnlyList<BookRow> rows, ScoreDraft draft) =>
+    /// <summary>The one count of landings in a row: for the hero, the next full ten and the milestone.</summary>
+    public static RunView BandRun(IReadOnlyList<BookRow> rows, ScoreDraft draft) =>
         InARow(rows, r => r.Rate is { } rate && InBand(rate, draft));
 
-    /// <summary>Flights up to the newest, whatever days lie between. One that can't be told ends a streak.</summary>
-    private static int InARow(IReadOnlyList<BookRow> rows, Func<BookRow, bool> met) => rows.Reverse().TakeWhile(met).Count();
+    /// <summary>Flights in a row, whatever days lie between: up to the newest, and the most there ever were. One that can't be told ends a streak.</summary>
+    private static RunView InARow(IReadOnlyList<BookRow> rows, Func<BookRow, bool> met)
+    {
+        var (now, longest) = (0, 0);
+        foreach (var row in rows)
+        {
+            now = met(row) ? now + 1 : 0;
+            longest = Math.Max(longest, now);
+        }
+        return new(now, longest);
+    }
 
     /// <summary>Judged in whole ft/min, as the rate is shown.</summary>
     public static bool InBand(double rate, ScoreDraft draft) =>

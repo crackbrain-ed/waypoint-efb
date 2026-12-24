@@ -7,6 +7,8 @@ namespace WayPoint.Core.Insights;
 public static class Evenings
 {
     public const string WayPoint = "waypoint", Pilot = "pilot", Tool = "tool", Unknown = "unknown";
+    /// <summary>The steps of wayPoint's own that a recording holds a press and an end of.</summary>
+    public const string Book = "book", Plan = "plan", File = "file";
     private const string LoadAtOrigin = "loadAtOrigin", Sim = "msfs2024";
 
     /// <summary>Only a flight with a Start and a known off blocks after it has an evening.</summary>
@@ -18,22 +20,22 @@ public static class Evenings
         if (Minutes(flight) is not { } total) return [];
         var (start, end) = (flight.StartAt!.Value, flight.OffBlocks!.Value);
         var facts = flight.Evening;
-        List<(string Kind, DateTimeOffset From, DateTimeOffset To)> spans = [];
+        List<(string Kind, string? Step, DateTimeOffset From, DateTimeOffset To)> spans = [];
 
-        void Add(string kind, DateTimeOffset? from, DateTimeOffset? to)
+        void Add(string kind, DateTimeOffset? from, DateTimeOffset? to, string? step = null)
         {
             if (from is not { } a) return;
             var (x, y) = (a > start ? a : start, to is { } b && b < end ? b : end);
-            if (y > x) spans.Add((kind, x, y));
+            if (y > x) spans.Add((kind, step, x, y));
         }
 
         // The kinds in the order they win.
         foreach (var press in facts.PlanPressed)
             if (facts.PlanPicked.Where(p => p >= press).Order().Cast<DateTimeOffset?>().FirstOrDefault() is { } picked)
-                Add(WayPoint, press, picked);
-        if (facts.Booked is { } booked) Add(WayPoint, facts.BookingPressed, booked);
+                Add(WayPoint, press, picked, Plan);
+        if (facts.Booked is { } booked) Add(WayPoint, facts.BookingPressed, booked, Book);
         // The press is wayPoint's until the feed proved it.
-        if (facts.Asks.FirstOrDefault(a => a.Id == "submitFiling")?.ClosedAt is { } proof) Add(WayPoint, facts.FilingPressed, proof);
+        if (facts.Asks.FirstOrDefault(a => a.Id == "submitFiling")?.ClosedAt is { } proof) Add(WayPoint, facts.FilingPressed, proof, File);
 
         foreach (var ask in facts.Asks.Where(a => a.Id != LoadAtOrigin)) Add(Pilot, ask.RaisedAt, ask.ClosedAt);
         // A program that didn't start, or that wayPoint left to the pilot, is an ask too.
@@ -51,10 +53,11 @@ public static class Evenings
         for (var i = 1; i < cuts.Count; i++)
         {
             var (from, to) = (cuts[i - 1], cuts[i]);
-            var kind = spans.FirstOrDefault(s => s.From <= from && s.To >= to).Kind ?? Unknown;
+            var span = spans.FirstOrDefault(s => s.From <= from && s.To >= to);
+            var (kind, step) = (span.Kind ?? Unknown, span.Step);
             var (a, b) = ((from - start).TotalMinutes, to == end ? total : (to - start).TotalMinutes);
-            if (pieces.Count > 0 && pieces[^1].Kind == kind) pieces[^1] = pieces[^1] with { To = b };
-            else pieces.Add(new(kind, a, b));
+            if (pieces.Count > 0 && pieces[^1].Kind == kind && pieces[^1].Step == step) pieces[^1] = pieces[^1] with { To = b };
+            else pieces.Add(new(kind, a, b) { Step = step });
         }
         return pieces;
     }

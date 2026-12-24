@@ -24,7 +24,12 @@ public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores, F
 {
     /// <summary>The debrief of the newest flight in the logbook. Null without a flight, and when that one can't be read.</summary>
     public DebriefView? Latest { get; init; }
+    /// <summary>The landings in a row, by <see cref="Milestones.BandRun"/>. Null below 3 flights.</summary>
+    public RunView? Run { get; init; }
 }
+/// <param name="Now">Up to the newest flight.</param>
+/// <param name="Longest">The most in the logbook; the run now counts too.</param>
+public sealed record RunView(int Now, int Longest);
 
 /// <summary>The first 10 flights against the last 10; the landing rate's are in <see cref="RateView"/>.</summary>
 /// <param name="Approach">How many were stable at 1,000 ft.</param>
@@ -137,7 +142,11 @@ public sealed record EveningView(
     string Id, DateOnly Date, DateTimeOffset Start, DateTimeOffset Pushback, double Minutes, IReadOnlyList<Piece> Pieces,
     IReadOnlyList<double> NewPlanAt);
 /// <param name="Kind">waypoint, pilot, tool or unknown.</param>
-public sealed record Piece(string Kind, double From, double To);
+public sealed record Piece(string Kind, double From, double To)
+{
+    /// <summary>Which step of wayPoint's own it was: book, plan or file, by the press that is stored. Null for the other kinds.</summary>
+    public string? Step { get; init; }
+}
 public sealed record EveningBar(DateOnly Date, double Minutes, double? Median, bool Latest);
 public sealed record CaughtView(int Catches, int Days, IReadOnlyList<CaughtItem> Items);
 /// <param name="What">A check's id, or planRead for a newer plan.</param>
