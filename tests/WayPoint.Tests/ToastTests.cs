@@ -172,6 +172,7 @@ public class ToastTests
     [InlineData(ToastKind.AtcOnline)]
     [InlineData(ToastKind.AtcMessage)]
     [InlineData(ToastKind.OffNetwork)]
+    [InlineData(ToastKind.WrongAltimeter)]
     [InlineData(ToastKind.Away)]
     public void An_alert_is_told_once_cut_to_length_and_only_with_its_switch_on(ToastKind kind)
     {
@@ -192,6 +193,7 @@ public class ToastTests
             ToastKind.AtcOnline => AllOn with { AtcOnline = false },
             ToastKind.AtcMessage => AllOn with { AtcMessages = false },
             ToastKind.OffNetwork => AllOn with { OffNetwork = false },
+            ToastKind.WrongAltimeter => AllOn with { WrongAltimeter = false },
             _ => AllOn with { Away = false },
         };
         Assert.Empty(Started(Quiet()).Rules.Look(alerted, off, false));

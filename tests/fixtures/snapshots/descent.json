@@ -1099,7 +1099,14 @@
         "differs": null
       }
     },
-    "flow": []
+    "flow": [],
+    "altimeter": {
+      "hpa": 1013.2,
+      "kind": "std",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {
@@ -1206,6 +1213,18 @@
     },
     "autopilot": {
       "value": true,
+      "state": "ok",
+      "at": "2026-01-10T10:33:20\u002B00:00",
+      "reason": null
+    },
+    "pitchDeg": {
+      "value": -1,
+      "state": "ok",
+      "at": "2026-01-10T10:33:20\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:32:20\u002B00:00",
       "state": "ok",
       "at": "2026-01-10T10:33:20\u002B00:00",
       "reason": null

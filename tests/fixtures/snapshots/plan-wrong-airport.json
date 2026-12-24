@@ -518,6 +518,18 @@
       "state": "unavailable",
       "at": "2026-01-10T10:00:10\u002B00:00",
       "reason": "notDriven"
+    },
+    "pitchDeg": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:00:10\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
     }
   },
   "recorder": {

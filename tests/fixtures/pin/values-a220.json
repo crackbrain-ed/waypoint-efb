@@ -19,7 +19,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
       "flapName": {"value":"0","state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
-      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:00+00:00","reason":"notDriven"}
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:00+00:00","reason":"notDriven"},
+      "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:01:00+00:00","state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null}
     }
   },
   {
@@ -42,7 +44,9 @@
       "flaps": {"value":2,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
       "flapName": {"value":"2","state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
-      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:05:00+00:00","reason":"notDriven"}
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:05:00+00:00","reason":"notDriven"},
+      "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:05:00+00:00","state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null}
     }
   },
   {
@@ -65,7 +69,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
       "flapName": {"value":"0","state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
-      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:11:40+00:00","reason":"notDriven"}
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:11:40+00:00","reason":"notDriven"},
+      "pitchDeg": {"value":7.875,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:11:40+00:00","state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null}
     }
   },
   {
@@ -88,7 +94,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
       "flapName": {"value":"0","state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
-      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
+      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "pitchDeg": {"value":5.382716049382716,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:15:00+00:00","state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
     }
   }
 ]

@@ -1887,6 +1887,18 @@
       "state": "ok",
       "at": "2026-01-10T10:47:40\u002B00:00",
       "reason": null
+    },
+    "pitchDeg": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:47:40\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:46:40\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:47:40\u002B00:00",
+      "reason": null
     }
   },
   "recorder": {

@@ -106,7 +106,8 @@
     "atcOnline": true,
     "atcMessages": true,
     "offVatsim": true,
-    "away": true
+    "away": true,
+    "wrongAltimeter": true
   },
   "flows": {
     "vamsysVatsim": [

@@ -24,17 +24,35 @@ assert.equal(read(`assets/${filler}`), readFileSync(new URL('filler.js', import.
 assert.doesNotMatch(read(`assets/${helper}`), /\/\*PAGE\*\//, 'the helper knows what the styles ask for');
 assert.doesNotMatch(read(`assets/${style}`), /@layer|@container|:(?:has|is|where)\(|[\s;{(,](?:min|max|clamp|env|color-mix|light-dark)\(/, 'the styles are converted');
 
-// The typeface: every file the styles ask for is here, as it is in the repository, with its licence. Only the tablet's version has it.
+// The typeface: every file the styles ask for is here, as it is in the repository, with its licence. Beside it the tablet's
+// version and today's may hold Line's typeface: its four files and their licence, and no other. A face draws only its own family.
+const FONT = /\.(woff2?|ttf|otf|ttc|eot|txt)$/i, line = new URL('../../../design-system/line/fonts/', import.meta.url);
+const five = ['B612-Bold.ttf', 'B612-Regular.ttf', 'B612Mono-Bold.ttf', 'B612Mono-Regular.ttf', 'OFL.txt'];
+const allOrNone = (found, where) => assert.deepEqual(found.sort(), found.length ? five : [], `Line's typeface in ${where}: all five or none`);
+const faces = (css) => css.split(/@font-face/i).slice(1).map((rest) => rest.slice(0, rest.indexOf('}'))).map((face) => ({
+  family: /font-family:\s*["']?([\w ]*)/i.exec(face)?.[1] ?? '', local: /local\(/i.test(face), urls: [...face.matchAll(/url\(\s*["']?([^"')]*)/gi)].map(([, url]) => url),
+}));
+const strange = (css, here) => faces(css).filter(({ family, local, urls }) => local || !urls.length || !urls.every((url) => here.includes(url) && url.split('/').pop().startsWith(`${family.replaceAll(' ', '')}-`)));
 const fonts = new URL('../../../design-system/fonts/', import.meta.url), own = (name) => name.replace(/-[\w-]{8}(\.\w+)$/, '$1');
 const asked = [...read(`assets/${style}`).matchAll(/url\(\s*["']?([^"')]*)/g)].map(([, url]) => url);
 assert.deepEqual(asked.filter((url) => !files.some((f) => url === `/tablet/assets/${f}`)), [], 'the styles ask only for files of the tablet\'s version');
-const typeface = files.filter((f) => /\.(woff2|ttf|txt)$/.test(f));
-assert.deepEqual(typeface.map(own).sort(), readdirSync(fonts).filter((f) => /\.(woff2|ttf|txt)$/.test(f)).sort(), 'the font files and their licence');
-for (const f of typeface) assert.ok(readFileSync(new URL(`assets/${f}`, at)).equals(readFileSync(new URL(own(f), fonts))), `${f} as it is in the repository`);
+const typeface = files.filter((f) => FONT.test(f)), bytes = (f) => readFileSync(new URL(`assets/${f}`, at));
+assert.deepEqual(readdirSync(at, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => FONT.test(f) && !typeface.includes(f.replace('assets/', ''))), [], 'every font file lies beside the styles');
+// The two licences have one name: Line's is the one with the text of Line's folder.
+const lines = typeface.filter((f) => (own(f) === 'OFL.txt' ? bytes(f).equals(readFileSync(new URL('OFL.txt', line))) : five.includes(own(f)))), todays = typeface.filter((f) => !lines.includes(f));
+allOrNone(lines.map(own), 'the tablet\'s version');
+assert.deepEqual(todays.map(own).sort(), readdirSync(fonts).filter((f) => /\.(woff2|ttf|txt)$/.test(f)).sort(), 'the font files and their licence');
+for (const f of typeface) assert.ok(bytes(f).equals(readFileSync(new URL(own(f), lines.includes(f) ? line : fonts))), `${f} as it is in the repository`);
+assert.deepEqual(strange(read(`assets/${style}`), typeface.map((f) => `/tablet/assets/${f}`)), [], 'each face of the tablet\'s version has the files of its own family');
 assert.deepEqual(typeface.filter((f) => !f.endsWith('.txt') && !asked.includes(`/tablet/assets/${f}`)), [], 'the styles ask for every font file');
 assert.doesNotMatch(read(`assets/${script}`), /★/, 'the font has no star');
-const dist = new URL('../', at), today = readdirSync(dist, { recursive: true }).filter((f) => !/^tablet\b/.test(f));
-assert.deepEqual(today.filter((f) => /\.(woff2?|ttf|otf)$/.test(f) || f.endsWith('.css') && /@font-face/.test(readFileSync(new URL(f.replaceAll('\\', '/'), dist), 'utf8'))), [], 'today\'s version loads no font');
+const dist = new URL('../', at), today = readdirSync(dist, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => !/^tablet\//.test(f));
+const ours = today.filter((f) => FONT.test(f)), css = today.filter((f) => f.endsWith('.css')).map((f) => readFileSync(new URL(f, dist), 'utf8')).join('\n');
+allOrNone(ours.map((f) => own(f).replace(/^assets\//, '')), 'today\'s version');
+assert.doesNotMatch(css, /@import/i, 'today\'s styles fetch no other style');
+for (const f of ours) assert.ok(readFileSync(new URL(f, dist)).equals(readFileSync(new URL(own(f).replace(/^assets\//, ''), line))), `${f} as it is in the repository`);
+assert.deepEqual(strange(css, ours.map((f) => `/${f}`)), [], 'each face of today\'s version has the files of Line\'s typeface');
+assert.deepEqual(ours.filter((f) => !f.endsWith('.txt') && !faces(css).some(({ urls }) => urls.includes(`/${f}`))), [], 'today\'s styles ask for every font file');
 
 // The program serves only plain names under /tablet/.
 assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-9._\\/-]+$/.test(f)), [], 'names of plain letters, digits, ".", "_" and "-"');
