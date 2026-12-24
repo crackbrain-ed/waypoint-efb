@@ -14,7 +14,7 @@ const { headOf } = await source('/src/stage/head.ts') as typeof import('../../st
 const { valueProps } = await source('/src/pages/fly/FlyPage.tsx') as typeof import('./FlyPage.tsx');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/cruise.tsx');
-const file = new URL('../../ui/gallery/cruise.json', import.meta.url);
+const file = new URL('../../../../../design-system/line/scenes/cruise.json', import.meta.url);
 
 function dataOf([s, lost]: [Snapshot, boolean]) {
   const m = stageModel(s, { lost });

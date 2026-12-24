@@ -9,7 +9,7 @@ import { AppShell } from '../../shell/AppShell.tsx';
 import { Header } from '../../shell/Header.tsx';
 import { NavRail, type Place } from '../../shell/NavRail.tsx';
 import { NetState, type NetStateProps } from '../../shell/NetState.tsx';
-import cruise from '../cruise.json';
+import cruise from '../../../../../../design-system/line/scenes/cruise.json';
 import { measure } from '../line.tsx';
 import { PLANE } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
