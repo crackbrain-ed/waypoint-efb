@@ -1,17 +1,17 @@
 namespace WayPoint.Core.Sim;
 
-/// <summary>Which of the new reads were proven on a real sim. One that was not gives nothing.</summary>
-public sealed record ProvenReads(bool Altimeter, bool Pitch, bool Time);
+/// <summary>Which of the later reads are on. One that is off gives nothing.</summary>
+public sealed record OpenReads(bool Altimeter, bool Pitch, bool Time);
 
 /// <summary>
 /// Turns single values into one sample a second. A value is never carried into a later round, and a round that
 /// is not ended within 2 s is dropped.
 /// </summary>
 /// <param name="declared">The plugins' variables. No round waits for them: the last value read goes with each sample.</param>
-/// <param name="proven">The program's own gates when left out.</param>
-public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = null, ProvenReads? proven = null)
+/// <param name="open">The program's own gates when left out.</param>
+public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = null, OpenReads? open = null)
 {
-    private readonly ProvenReads _proven = proven ?? new(SimVariables.AltimeterProven, SimVariables.PitchProven, SimVariables.TimeProven);
+    private readonly OpenReads _open = open ?? new(SimVariables.AltimeterRead, SimVariables.PitchRead, SimVariables.TimeRead);
     private readonly Dictionary<string, DeclaredVariable> _known = (declared ?? []).ToDictionary(v => v.Key);
     private readonly Dictionary<string, (double Value, DateTimeOffset At)> _declared = [];
 
@@ -154,10 +154,10 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
             TemperatureC = SimVariables.WeatherProven ? _optional.GetValueOrDefault(SimField.Temperature) : null,
             VisibilityM = SimVariables.WeatherProven ? _optional.GetValueOrDefault(SimField.Visibility) : null,
             SeaLevelPressureHpa = SimVariables.WeatherProven ? _optional.GetValueOrDefault(SimField.SeaLevelPressure) : null,
-            AltimeterHpa = _proven.Altimeter ? Dated(SimField.Altimeter) : null,
+            AltimeterHpa = _open.Altimeter ? Dated(SimField.Altimeter) : null,
             // Taken from 0, so level flight is 0 and not -0.
-            PitchDeg = _proven.Pitch ? 0 - Dated(SimField.Pitch) : null,
-            SimTimeUtc = _proven.Time ? TimeOf(Dated(SimField.TimeOfDay), Dated(SimField.DayOfMonth), Dated(SimField.MonthOfYear), Dated(SimField.Year), Dated(SimField.AbsoluteTime)) : null,
+            PitchDeg = _open.Pitch ? 0 - Dated(SimField.Pitch) : null,
+            SimTimeUtc = _open.Time ? TimeOf(Dated(SimField.TimeOfDay), Dated(SimField.DayOfMonth), Dated(SimField.MonthOfYear), Dated(SimField.Year), Dated(SimField.AbsoluteTime)) : null,
             OnGround = B(SimField.OnGround),
             ParkingBrakeSet = (_brake is { } stock && stock.Value == 1 && at - stock.At <= BrakeFresh) || own.Any(d => d.Value == _known[d.Key].SetsBrakeAt) ? true : null,
             TouchdownVelocityFps = N(SimField.TouchdownVelocity),

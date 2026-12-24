@@ -1,8 +1,8 @@
 {
   "note": "The landmark of each city drawing in ../skylines.js (400 x 120 units): x of its middle, y of its top. A drawing without an entry uses its middle.",
   "sofia": { "x": 261, "y": 44 },
-  "frankfurt": { "x": 246, "y": 8 },
-  "cologne": { "x": 281, "y": 8 },
+  "frankfurt": { "x": 246, "y": 6 },
+  "cologne": { "x": 282, "y": 8 },
   "athens": { "x": 291, "y": 39 },
   "airfield": { "x": 330, "y": 30 }
 }
