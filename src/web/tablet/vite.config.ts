@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { convert } from './convert.mjs';
+import { withoutStartPicture } from './startPicture.mjs';
 
 const FONTS = new URL('../../../design-system/fonts/', import.meta.url);
 const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
@@ -38,10 +39,16 @@ const tabletPage = (): Plugin => ({
   },
 });
 
+/** The start picture stays out: the tablet's page is opened many times in a flight. It goes before the build reads the page. */
+const noStartPicture = (): Plugin => ({
+  name: 'no-start-picture',
+  transformIndexHtml: { order: 'pre', handler: withoutStartPicture },
+});
+
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   base: '/tablet/',
-  plugins: [react(), tabletPage()],
+  plugins: [react(), noStartPicture(), tabletPage()],
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,

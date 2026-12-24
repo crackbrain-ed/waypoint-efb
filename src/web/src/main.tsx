@@ -11,10 +11,13 @@ import '../../../design-system/insights.css';
 import { App } from './App.tsx';
 import { tellFields } from './finger.ts';
 import { watchFrames } from './putAway.ts';
+import { startPicture } from './startPicture.ts';
 
 if (__TABLET__) {
   watchFrames(window);
   tellFields(window);
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+// The tablet's version has no start picture.
+const endStart = __TABLET__ ? undefined : startPicture(window);
+createRoot(document.getElementById('root')!).render(<App onDrawn={endStart} />);

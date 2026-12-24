@@ -97,6 +97,8 @@ async function connect(url) {
     });
     await send('Page.navigate', { url });
     await Promise.race([loaded, sleep(20000)]);
+    // The start picture lies over the page for its first two seconds, and nothing under it can be pressed.
+    await until(`!document.getElementById('start')`, 'the start picture to go');
   };
   const shot = async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64');
   /** Waits until the expression is true, or throws with the label. */
