@@ -7,5 +7,6 @@
   { "says": "{network}?", "reads": "VATSIM?" },
   { "says": "On {network}", "reads": "On VATSIM" },
   { "says": "{network} lost", "reads": "VATSIM lost" },
-  "Not online yet"
+  "Not online yet",
+  "Not online"
 ]

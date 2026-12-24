@@ -277,7 +277,7 @@ States: sky, picture with the sky over it, flat. Where: all pages.
 
 The four places: Fly, Flows, Logbook and Settings. Use it once per page. Not for parts inside a page; those are Tabs. The page gives it wayPoint's mark.
 
-States: here, elsewhere, at the bottom on a phone. Where: all pages.
+States: here, elsewhere, locked, at the bottom on a phone with More at its end. Where: all pages.
 
 ### Header
 
@@ -293,7 +293,7 @@ States: not yet, connecting, online, lost, away, offline, can't tell. Where: Fly
 
 ### LockCard
 
-The lock screen, with the PIN and how many things wait. Use it when wayPoint is locked. It shows nothing of the flight.
+The lock screen, with the PIN, the time and how many things wait. The places stand there too, and none can be pressed. Use it when wayPoint is locked. It shows nothing of the flight.
 
 States: locked, wrong PIN, wait. Where: lock screen.
 
