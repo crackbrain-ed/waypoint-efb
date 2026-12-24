@@ -14,15 +14,22 @@ public sealed class PluginOffFlightTests
 {
     private static readonly string[] Apps = ["gsx", "any2gsx", "activeSky", "vpilot", "pegasus"];
     private static readonly string[] All = ["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", .. Apps];
-    public static TheoryData<string> Every => [.. All];
+    /// <summary>Those without a step of the flight.</summary>
+    private static readonly string[] Quiet = ["fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky"];
 
     private static SetupSettings ByItself => PinnedRun.Everything with
     {
         HandleTracker = true, SubmitReport = true, FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true,
     };
 
-    private static SetupSettings Without(string id) => Apps.Contains(id)
-        ? ByItself with { Tools = ByItself.Tools.ToDictionary(t => t.Key, t => t.Key != id) } : ByItself with { PluginsOff = [id] };
+    private static SetupSettings Without(params string[] ids) => ByItself with
+    {
+        Tools = ByItself.Tools.ToDictionary(t => t.Key, t => !ids.Contains(t.Key)), PluginsOff = ids.Except(Apps).ToList() is { Count: > 0 } off ? off : null,
+    };
+
+    /// <summary>With a key for the real flights, so that their source is asked too. It is invented.</summary>
+    private static Task<PinnedRun> Start(SetupSettings settings, PinnedHands hands) =>
+        PinnedRun.Start(settings, new MemoryKeys(WayPoint.Core.Plugins.SecretKey.Parse(PinnedSetupTests.Key)), hands);
 
     /// <summary>The steps that would be done with this plugin.</summary>
     private static string[] Steps(string id) => id switch
@@ -39,7 +46,20 @@ public sealed class PluginOffFlightTests
 
     private static IReadOnlyList<string> HostsOf(PinnedRun run, string id) => run.Plugins[0].Find(id)!.Manifest!.Sites.SelectMany(s => s.Hosts).Distinct().ToList();
 
-    private static int AskedAt(PinnedRun run, IReadOnlyList<string> hosts) => run.Outside.Sent.Count(s => hosts.Any(h => s.Contains($"//{h}", StringComparison.Ordinal)));
+    /// <summary>What was asked, opened, started, pressed or shown of one plugin in a flight: the same count for all on and for each off.</summary>
+    private static int Used(PinnedRun run, string id, IEnumerable<string> asked, IEnumerable<string> states)
+    {
+        var hosts = HostsOf(run, id);
+        var name = run.Plugins[0].Find(id)!.Name;
+        return run.Outside.Sent.Count(s => hosts.Any(h => s.Contains($"//{h}", StringComparison.Ordinal)))
+            + run.Programs.Started.Count(p => p == id) + run.Local.Count(p => p == id)
+            + asked.Count(a => Doing(id).Any(d => a.StartsWith(d, StringComparison.Ordinal)))
+            + run.Pages.Windows.Count(w => w.Request.Title.Contains(name, StringComparison.Ordinal))
+            + (Shows(id) is { } shown ? states.Count(s => s.Contains(shown, StringComparison.Ordinal)) : 0);
+    }
+
+    /// <summary>What stands in the state only with this plugin, for those that ask nobody.</summary>
+    private static string? Shows(string id) => id switch { "charts" => "navigraph", "gsx" => " in GSX", _ => null };
 
     /// <summary>wayPoint is at work on this step, or about to be. An activity may say that the step is the pilot's.</summary>
     private static bool ByWayPoint(JsonNode ask) => ask["countdown"] is not null || ask["activity"] is { } activity && activity["at"]!.GetValue<string>() != "yours" || ask["window"]?.GetValue<string>() is "working" or "waiting";
@@ -77,107 +97,184 @@ public sealed class PluginOffFlightTests
         }
     }
 
-    /// <summary>So that the counts of the others mean something: with all on, each of these is asked, started and at work.</summary>
-    [Fact]
-    public async Task With_all_on_every_service_is_asked_and_every_step_is_wayPoints()
+    /// <summary>One flight to the end, with what was asked of the programs and pages, the states on the way, and the pilot's press to compare.</summary>
+    private static async Task<(List<string> Asked, List<string> States)> Whole(PinnedRun run, PinnedHands hands, int until, Action<int, JsonNode> look)
     {
-        var hands = new PinnedHands("handled");
-        await using var run = await PinnedRun.Start(ByItself, hands: hands);
-        HashSet<string> worked = [];
-        await Fly(run, 2880, async second =>
-        {
-            if (!LookedAt(second)) return;
-            foreach (var ask in (await run.State())["flight"]?["asks"]?.AsArray() ?? []) if (ByWayPoint(ask!)) worked.Add(ask!["id"]!.GetValue<string>());
-        });
-        Assert.All(new[] { "simbrief", "vatsim", "adsblol", "forecast" }, id => Assert.True(AskedAt(run, HostsOf(run, id)) > 0, id));
-        Assert.All(new[] { "activeSky", "vpilot", "pegasus" }, id => Assert.Contains(id, run.Programs.Started));
-        Assert.Superset(new HashSet<string> { "submitFiling", "connect", "refreshPegasus" }, worked);
-        Assert.Null((await run.State())["needs"]);
-    }
-
-    /// <summary>Risks 4 and 10.</summary>
-    [Theory]
-    [MemberData(nameof(Every))]
-    public async Task Off_before_the_flight_it_is_asked_nothing_and_its_steps_are_the_pilots(string id)
-    {
-        var hands = new PinnedHands("handled");
-        await using var run = await PinnedRun.Start(Without(id), hands: hands);
-        var hosts = HostsOf(run, id);
-        List<string> asked = [];
-        await Fly(run, 2880, async second =>
+        List<string> asked = [], states = [];
+        await Fly(run, until, async second =>
         {
             asked.AddRange(hands.Asked());
             if (!LookedAt(second)) return;
             var state = await run.State();
-            // A client that was not ticked is not started; whether wayPoint connects it is a switch of its own.
-            if (id != "vpilot")
-                foreach (var ask in (state["flight"]?["asks"]?.AsArray() ?? []).Where(a => Steps(id).Contains(a!["id"]!.GetValue<string>())))
-                    Assert.False(ByWayPoint(ask!), $"{second}: {ask!.ToJsonString()}");
-            Assert.False(state["plugins"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == id)!["on"]!.GetValue<bool>());
+            states.Add(state.ToJsonString());
+            look(second, state);
         });
-        Assert.Equal(0, AskedAt(run, hosts));
-        Assert.DoesNotContain(id, run.Programs.Started);
-        if (id != "vpilot") Assert.DoesNotContain(asked, a => Doing(id).Any(d => a.StartsWith(d, StringComparison.Ordinal)));
-        if (id == "vamsys") Assert.DoesNotContain("pegasus", run.Programs.Started);
-        if (id == "vatsim") Assert.DoesNotContain("vpilot", run.Programs.Started);
-        if (id == "charts") Assert.DoesNotContain("navigraph", (await run.State()).ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        await run.Refused($"/api/flights/{run.FlightId}/real/compare");
         // The flight goes on without it, and can be ended.
         Assert.NotNull((await run.State())["flight"]);
+        return (asked, states);
     }
 
-    /// <summary>Risks 3 and 9: in the countdowns of the client and the tracker, and with the filing sent and not answered yet.</summary>
+    private static IEnumerable<JsonNode> AsksOf(JsonNode state) => (state["flight"]?["asks"]?.AsArray() ?? []).Select(a => a!);
+
+    private static JsonNode UseOf(JsonNode state, string id) => state["plugins"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == id)!;
+
+    /// <summary>The source without a key is asked only where there is no key: it has a flight of its own, on and off.</summary>
     [Theory]
-    [MemberData(nameof(Moments))]
-    public async Task Switched_off_in_the_flight_nothing_is_done_to_anyone_and_on_again_no_step_comes_back(string id, int at, int until)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_free_source_is_asked_without_a_key_and_not_while_it_is_off(bool off)
     {
         var hands = new PinnedHands("handled");
-        await using var run = await PinnedRun.Start(ByItself with { BookForMe = false, MakePlan = false }, hands: hands);
-        foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
-        List<string> after = [];
-        await Fly(run, until, async second =>
-        {
-            if (second < at)
-            {
-                hands.Asked();
-                return;
-            }
-            if (second > at)
-            {
-                after.AddRange(hands.Asked());
-                return;
-            }
-            hands.Asked();
-            var before = await run.State();
-            if (at == Counting) Assert.Superset(new HashSet<string> { "connect", "refreshPegasus" }, before["flight"]!["asks"]!.AsArray().Where(a => ByWayPoint(a!)).Select(a => a!["id"]!.GetValue<string>()).ToHashSet());
-            var (closed, requests, clicks) = (run.Programs.Closed.Count, run.Outside.Asked.Count, hands.Pages.Windows.Sum(w => w.Clicks));
-            await Switch(run, id, false);
-            var off = await run.State();
-            foreach (var ask in off["flight"]!["asks"]!.AsArray().Where(a => Steps(id).Contains(a!["id"]!.GetValue<string>()) && a["id"]!.GetValue<string>() != "submitFiling"))
-                Assert.False(ByWayPoint(ask!), ask!.ToJsonString());
-            await Switch(run, id, true);
-            // By the switch alone, before any second passes: nobody was asked, pressed, disconnected or closed.
-            Assert.Empty(hands.Asked());
-            Assert.Equal((closed, requests, clicks), (run.Programs.Closed.Count, run.Outside.Asked.Count, hands.Pages.Windows.Sum(w => w.Clicks)));
-            Assert.Equal(before["flight"]!["status"]!.GetValue<string>(), (await run.State())["flight"]!["status"]!.GetValue<string>());
-        });
-        Assert.DoesNotContain(after, a => Doing(id).Any(d => a.StartsWith(d, StringComparison.Ordinal)));
-        Assert.True(hands.Pages.Windows.Sum(w => w.Clicks) <= 1);
-        Assert.Empty(run.Programs.Closed);
+        await using var run = await PinnedRun.Start(off ? Without("adsblol") : ByItself, hands: hands);
+        var (asked, states) = await Whole(run, hands, 60, (_, _) => { });
+        Assert.Equal(!off, Used(run, "adsblol", asked, states) > 0);
     }
 
-    private const int Counting = 20, Filing = 7;
-
-    public static TheoryData<string, int, int> Moments
+    /// <summary>A profile that is built in has a switch too: off, the type is read as one that none of them knows.</summary>
+    [Fact]
+    public async Task With_its_profile_off_a_type_is_read_by_the_general_reading()
     {
-        get
+        var its = Support.Aircraft.Facts("A320", null).Matched[0].Profile.Id;
+        Assert.Equal("1+F", await FlapAt("A320", null));
+        var general = await FlapAt("XTWN", null);
+        Assert.NotEqual("1+F", general);
+        Assert.Equal(general, await FlapAt("A320", its));
+
+        static async Task<string?> FlapAt(string type, string? off)
         {
-            TheoryData<string, int, int> all = [];
-            // The whole flight for those that have a step at its end.
-            foreach (var id in All) all.Add(id, Counting, Doing(id).Length > 0 ? 2900 : 60);
-            foreach (var id in All) all.Add(id, Filing, 60);
-            return all;
+            await using var run = await PinnedRun.Start(PinnedRun.Everything with { PluginsOff = off is null ? null : [off] });
+            string? name = null;
+            await PinnedFlightTests.Fly(run, Tools.JustFly, Support.Example(), type, 300, async second =>
+            {
+                if (second == 300) name = (await run.State())["values"]!["flapName"]?["value"]?.GetValue<string>();
+            });
+            return name;
         }
     }
+
+    /// <summary>
+    /// So that a count of nothing means something: with all on, each is used, by the same count, and the steps are wayPoint's. The source
+    /// without a key has its own flight above.
+    /// </summary>
+    [Fact]
+    public async Task With_all_on_every_plugin_is_used_and_every_step_is_wayPoints()
+    {
+        var hands = new PinnedHands("handled");
+        await using var run = await Start(ByItself, hands);
+        HashSet<string> worked = [];
+        var (asked, states) = await Whole(run, hands, 2880, (_, state) => worked.UnionWith(AsksOf(state).Where(ByWayPoint).Select(a => a["id"]!.GetValue<string>())));
+        Assert.Empty(All.Except(["adsblol"]).Where(id => Used(run, id, asked, states) == 0));
+        Assert.Superset(new HashSet<string> { "submitFiling", "connect", "refreshPegasus" }, worked);
+        Assert.Null((await run.State())["needs"]);
+    }
+
+    /// <summary>Risks 4 and 10, for those without a step of the flight: all in one flight, each looked at by itself.</summary>
+    [Fact]
+    public async Task Off_before_the_flight_those_without_a_step_are_asked_nothing_each()
+    {
+        var hands = new PinnedHands("handled");
+        await using var run = await Start(Without(Quiet), hands);
+        var (asked, states) = await Whole(run, hands, 2880, (_, state) => Assert.All(Quiet, id => Assert.False(UseOf(state, id)["on"]!.GetValue<bool>())));
+        Assert.All(Quiet, id => Assert.Equal((id, 0), (id, Used(run, id, asked, states))));
+        // The others are used as ever.
+        Assert.All(All.Except(Quiet), id => Assert.True(Used(run, id, asked, states) > 0, id));
+    }
+
+    /// <summary>Risks 4 and 10, and what the pages say to it: no sentence has wayPoint do what the plugin was for.</summary>
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("simbrief")]
+    [InlineData("vatsim")]
+    [InlineData("vpilot")]
+    [InlineData("pegasus")]
+    public async Task Off_before_the_flight_it_is_asked_nothing_and_its_steps_are_the_pilots(string id)
+    {
+        var hands = new PinnedHands("handled");
+        await using var run = await Start(Without(id), hands);
+        var (asked, states) = await Whole(run, hands, 2880, (second, state) =>
+        {
+            var use = UseOf(state, id);
+            Assert.False(use["on"]!.GetValue<bool>());
+            Assert.Equal(Apps.Contains(id), use["unticked"]?.GetValue<bool>() == true);
+            // A client that was not ticked is not started; whether wayPoint connects it is a switch of its own.
+            if (id == "vpilot") return;
+            foreach (var ask in AsksOf(state))
+            {
+                var its = ask["id"]!.GetValue<string>();
+                // With the planner off wayPoint still books. Only the plan is the pilot's.
+                if (Steps(id).Contains(its) && !(id == "simbrief" && ProgramList.BooksWithoutPlanner)) Assert.False(ByWayPoint(ask), $"{second}: {ask.ToJsonString()}");
+                if (ask["closedAt"] is null) Assert.Empty(SwitchedOffWords.Promised(id, ask["line"]!.GetValue<string>()));
+            }
+        });
+        if (id == "vpilot") Assert.DoesNotContain(id, run.Programs.Started);
+        else Assert.Equal(0, Used(run, id, asked, states));
+        if (id == "vamsys") Assert.DoesNotContain("pegasus", run.Programs.Started);
+        if (id == "vatsim") Assert.DoesNotContain("vpilot", run.Programs.Started);
+    }
+
+    /// <summary>
+    /// Risks 3 and 9: in the countdowns of the client and the tracker, and with the filing sent and not answered yet. By the switches alone
+    /// nobody is asked, pressed, disconnected or closed.
+    /// </summary>
+    private static async Task Switched(string[] ids, int at, int until)
+    {
+        var hands = new PinnedHands("handled");
+        await using var run = await Start(ByItself with { BookForMe = false, MakePlan = false }, hands);
+        foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
+        List<string> after = [];
+        var switched = 0;
+        await Fly(run, until, async second =>
+        {
+            if (second > at) after.AddRange(hands.Asked());
+            else hands.Asked();
+            if (second != at) return;
+            var before = await run.State();
+            if (at == Counting) Assert.Superset(new HashSet<string> { "connect", "refreshPegasus" }, AsksOf(before).Where(ByWayPoint).Select(a => a["id"]!.GetValue<string>()).ToHashSet());
+            foreach (var id in ids)
+            {
+                var did = Did();
+                await Switch(run, id, false);
+                var off = await run.State();
+                Assert.False(UseOf(off, id)["on"]!.GetValue<bool>());
+                foreach (var ask in AsksOf(off).Where(a => Steps(id).Contains(a["id"]!.GetValue<string>()) && a["id"]!.GetValue<string>() != "submitFiling"))
+                    Assert.False(ByWayPoint(ask), ask.ToJsonString());
+                await Switch(run, id, true);
+                Assert.True(UseOf(await run.State(), id)["on"]!.GetValue<bool>());
+                Assert.Empty(hands.Asked());
+                Assert.Equal((id, did), (id, Did()));
+                switched++;
+            }
+            Assert.Equal(before["flight"]!["status"]!.GetValue<string>(), (await run.State())["flight"]!["status"]!.GetValue<string>());
+        });
+        Assert.Equal(ids.Length, switched);
+        Assert.DoesNotContain(after, a => ids.SelectMany(Doing).Any(d => a.StartsWith(d, StringComparison.Ordinal)));
+        Assert.True(hands.Pages.Windows.Sum(w => w.Clicks) <= 1);
+        Assert.Empty(run.Programs.Closed);
+
+        (int, int, int, int, int) Did() => (run.Programs.Closed.Count, run.Programs.Started.Count, run.Outside.Asked.Count, run.Pages.Windows.Count, hands.Pages.Windows.Sum(w => w.Clicks));
+    }
+
+    [Fact]
+    public Task Those_without_a_step_switched_off_in_the_flight_do_nothing_to_anyone() => Switched([.. Quiet, "simbrief"], Counting, 60);
+
+    /// <summary>The whole flight, as each has a step at its end that must not come back.</summary>
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("vatsim")]
+    [InlineData("vpilot")]
+    [InlineData("pegasus")]
+    public Task Switched_off_in_a_countdown_and_on_again_no_step_comes_back(string id) => Switched([id], Counting, 2900);
+
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("vatsim")]
+    [InlineData("vpilot")]
+    [InlineData("pegasus")]
+    [InlineData("simbrief")]
+    public Task Switched_off_with_the_filing_sent_nothing_is_done_to_anyone(string id) => Switched([id], Filing, 60);
+
+    private const int Counting = 20, Filing = 7;
 
     private static async Task Switch(PinnedRun run, string id, bool on)
     {

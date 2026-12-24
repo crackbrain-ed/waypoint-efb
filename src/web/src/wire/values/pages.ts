@@ -37,7 +37,7 @@ export const pages = {
   // A program has its tick. Every other plugin says whether it is off, and holds the press where this page may make it.
   'plg.use': { shows: 'The switch of a row', reads: ['plugins.ticked', 'plugins.off', 'plugins.use'], shape: ['text'], missing: { says: 'on' }, pace: 'press', until: 'F7' },
   'plg.version': { shows: "The plugin's version, and the program's own", reads: [], shape: ['text'], missing: 'hide', pace: 'open', newInCore: [{ source: 'Plugin.version', task: 'C12' }], until: 'F7' },
-  'plg.off': { shows: '"plugin off" at a step, a value or a list', reads: ['live.pluginsOn', 'live.pluginReasons', 'live.pluginLines', 'plugins.whenOff'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', until: 'F7' },
+  'plg.off': { shows: '"plugin off" at a step, a value or a list', reads: ['live.pluginsOn', 'live.pluginReasons', 'live.pluginTicks', 'live.pluginLines', 'plugins.whenOff'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', until: 'F7' },
   'plg.need': { shows: 'The plugin this flight needs, which is off', reads: ['live.needs'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', until: 'F7' },
 
   'first.steps': { shows: 'The stops and their fields', reads: ['setup.scenarios', 'setup.tools', 'setup.plannerName', 'setup.networkId', 'setup.airlineSite'], shape: ['setup.steps', 'setup.doneRows'], missing: 'never', pace: 'press', until: 'F4' },

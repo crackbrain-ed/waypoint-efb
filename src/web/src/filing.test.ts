@@ -259,3 +259,17 @@ test('with the socket lost no countdown is offered and Stop can not be pressed',
   assert.equal(page.button('Stop').disabled, true);
   page.unmount();
 });
+
+test('with the network off the pilot says that the filing and the connection are done: nothing promises that wayPoint sees them', () => {
+  const s = load('vamsys-submit');
+  Object.assign(s.flight!.asks!.find((a) => a.id === 'submitFiling')!, { kind: 'done', canDone: true });
+  let page = render(s);
+  assert.deepEqual(labels(page), ['File it myself', 'Skip filing', 'Done']);
+  assert.ok(!/wayPoint will see it/.test(page.text('.ol-step__now')));
+  page.unmount();
+  const c = load('vatsim-connect');
+  Object.assign(c.flight!.asks!.find((a) => a.id === 'connect')!, { kind: 'done', canDone: true });
+  page = render(c);
+  assert.deepEqual(labels(page), ['Not this time', 'Done']);
+  page.unmount();
+});

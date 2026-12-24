@@ -26,6 +26,7 @@ export const live = {
   appNotices: (s: Snapshot) => s.appNotices,
   pluginsOn: (s: Snapshot) => s.plugins?.map((p) => p.on),
   pluginReasons: (s: Snapshot) => s.plugins?.map((p) => p.reason),
+  pluginTicks: (s: Snapshot) => s.plugins?.map((p) => !p.unticked),
   pluginLines: (s: Snapshot) => s.plugins?.map((p) => p.line),
   needs: (s: Snapshot) => s.needs,
   firstAppNotice: (s: Snapshot) => s.appNotices?.[0]?.key,

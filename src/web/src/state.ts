@@ -420,7 +420,11 @@ export interface Plugin {
   settings?: PluginSetting[];
 }
 /** How one plugin stands with the pilot's switches (WayPoint.Core/Setup/ProgramList.cs). */
-export interface PluginUse { id: string; on: boolean; reason?: string; line?: string }
+export interface PluginUse {
+  id: string; on: boolean; reason?: string; line?: string;
+  /** A program that is off by its missing tick alone: wayPoint doesn't start it. A network's client can still be connected once it runs. */
+  unticked?: boolean;
+}
 /** "Where do I find it?" of one plugin: text, and a link that may lead to its own hosts only. */
 export interface CatalogueHelp { steps: string[]; cant: string; link?: string; words?: string; hosts?: string[] }
 /** What the page draws every tool from (WayPoint.Core/Plugins/CataloguePage.cs). All of it is text. */

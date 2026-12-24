@@ -120,7 +120,7 @@ const arrived = (types = pageTypes, live = liveValues()) =>
   [...new Set(comings.filter(([, c]) => come(c.source, types, live)).map(([id, c]) => `${id}: ${c.source} (${c.task}) is there: take the mark off and name the reader`))];
 
 test('a source marked as still to come is not there yet', () => {
-  assert.ok(comings.length > 0);
+  assert.ok(comings.length >= 10, `${comings.length} marks`);
   assert.deepEqual(arrived(), []);
 });
 
