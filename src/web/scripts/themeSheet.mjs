@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tokens } from '../../../design-system/line/tools/css.mjs';
 import { typeStyles } from '../../../design-system/line/tools/type.mjs';
 import { skyAcross, skyAt } from '../src/sky.ts';
+import { HIGH, shapesOf, WIDE } from '../src/ui/weather/shapes.ts';
 
 const line = fileURLToPath(new URL('../../../design-system/line/', import.meta.url));
 const read = (path) => readFileSync(join(line, path), 'utf8');
@@ -48,7 +49,7 @@ export const JOBS = {
   },
   'Drawings behind the words': {
     'city-far': 'the houses far away', 'city-mass': 'the houses in front', 'city-landmark': 'the building you know the city by',
-    cloud: 'cloud', storm: 'the cloud of a thunderstorm', rain: 'the strokes of rain', snow: 'the dots of snow', fog: 'the band of fog', star: 'stars at night; none in Light',
+    cloud: 'cloud', storm: 'the cloud of a thunderstorm', bolt: 'its bolt', rain: 'the strokes of rain', snow: 'the dots of snow', fog: 'fog over the ground', star: 'stars at night; none in Light',
   },
   'Charts, the globe and codes': {
     chart: 'the figures of a chart', 'chart-newest': 'the newest one', 'chart-band': 'the band to aim for', 'chart-grid': 'the lines of a scale',
@@ -144,26 +145,18 @@ ${flightLine()}
 <div class="wl-theme-sheet__ends"><div><p>XEXA</p><p class="wl-theme-sheet__muted">Wind 240° 8 kt, few clouds</p></div><div><p>XEXB</p><p class="wl-theme-sheet__muted">Wind 190° 12 kt, rain</p></div></div>
 </div></section>`;
 
-const SOFT = [20, 15, 11, 7, 4, 1], CLOUD = 'M24 58C10 58 8 42 22 40C22 28 38 24 46 32C52 14 82 12 88 28C98 20 114 26 114 38C130 36 134 58 118 58Z';
-/** One band: the same short line in many widths, so its edge is soft all round. */
-const FOG = Array.from({ length: 16 }, (_, i) => 48 - i * 3);
-const soft = (kind, where) => `<g transform="${where}">${SOFT.map((n) => `<path class="wl-conditions__${kind}" stroke-width="${n}" d="${CLOUD}"/>`).join('')}</g>`;
-/** One condition as a still picture, in the tones and strengths of the page's own drawing. */
-function condition(kind) {
-  let shapes = '';
-  if (kind === 'fog') shapes = FOG.map((wide) => `<path class="wl-conditions__fog" stroke-width="${wide}" d="M26 84H214"/>`).join('');
-  else {
-    shapes = soft('cloud', 'translate(104 -2) scale(1 .85)') + soft(kind === 'storm' ? 'storm' : 'cloud', 'scale(1.25 1)');
-    if (kind !== 'cloud') for (let i = 0; i < 18; i++) {
-      const x = 28 + i * 11.5, y = 74 + (i * 29) % 40;
-      shapes += kind === 'snow' ? `<circle class="wl-conditions__snow" cx="${x}" cy="${y + 2}" r="3"/>` : `<line class="wl-conditions__rain" x1="${x}" x2="${x - 5}" y1="${y}" y2="${y + 14}"/>`;
-    }
-  }
-  return `<svg class="wl-conditions" viewBox="0 0 240 124" aria-hidden="true">${shapes}</svg>`;
+/** One report as a still picture: the same shapes the page draws. */
+function condition(report) {
+  const shape = ({ draw: tag, part, at }) => `<${tag} class="wl-conditions__${part}" ${Object.entries(at).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`;
+  return `<svg class="wl-conditions" viewBox="0 0 ${WIDE} ${HIGH}" aria-hidden="true">${shapesOf(report).map((g) => `<g>${g.shapes.map(shape).join('')}</g>`).join('')}</svg>`;
 }
-const WEATHER = [['cloud', 'Cloud'], ['rain', 'Rain'], ['snow', 'Snow'], ['fog', 'Fog'], ['storm', 'Thunderstorm']];
-const weather = (theme) => [[-30, 'At night'], [0, 'The sun on the horizon'], [40, 'By day']].map(([sun, when]) => `<div class="wl-theme-sheet__weather">${ground(theme, [sun, sun, sun])}<div class="wl-theme-sheet__on"><p>${when}</p><div class="wl-theme-sheet__conditions">${WEATHER.map(([kind, word]) =>
-  `<div class="wl-theme-sheet__condition">${condition(kind)}<p>${word}<br><span class="wl-theme-sheet__muted">Wind 190° 12 kt</span></p></div>`).join('')}</div></div></div>`).join('\n');
+const layer = (cover, baseFt) => [{ cover, baseFt }];
+const WEATHER = [
+  ['Cloud', { clouds: layer('broken', 4000) }], ['Rain', { clouds: layer('overcast', 1800), precip: { kind: 'rain', strength: 'plain' } }], ['Snow', { clouds: layer('overcast', 1800), precip: { kind: 'snow', strength: 'plain' } }],
+  ['Fog', { fog: 'fog' }], ['Thunderstorm', { clouds: layer('broken', 2500), precip: { kind: 'rain', strength: 'heavy' }, storm: true }],
+];
+const weather = (theme) => [[-30, 'At night'], [0, 'The sun on the horizon'], [40, 'By day']].map(([sun, when]) => `<div class="wl-theme-sheet__weather">${ground(theme, [sun, sun, sun])}<div class="wl-theme-sheet__on"><p>${when}</p><div class="wl-theme-sheet__conditions">${WEATHER.map(([word, report]) =>
+  `<div class="wl-theme-sheet__condition">${condition(report)}<p>${word}<br><span class="wl-theme-sheet__muted">Wind 190° 12 kt</span></p></div>`).join('')}</div></div></div>`).join('\n');
 
 const part = (title, says, inside, kind) => `<section class="wl-theme-sheet__part"><h2 class="wl-theme-sheet__title">${title}</h2><p class="wl-theme-sheet__muted">${says}</p>\n<div class="wl-theme-sheet__${kind}">\n${inside}\n</div></section>`;
 

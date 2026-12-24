@@ -42,6 +42,7 @@ export function check(files, rules) {
         if (/^@media/.test(a)) for (const [, w] of a.matchAll(/(-?[\d.]+[a-z]+)/g)) if (!rules.widths.values.includes(w)) say("raw size or time " + w + " in " + a);
       }
       if (frames && !frames.startsWith("@keyframes wl-" + name)) say("keyframes " + frames);
+      if (frames) for (const [p] of decls) if (!/^(transform|opacity)$/.test(p)) say("TR3 moves " + p);
       if (!frames && !face && kind !== "tokens") for (const s of list(sel)) selector(s, decls);
       decls.forEach(([p, v], i) => declaration(r, p, v, decls, i));
     }
@@ -105,6 +106,7 @@ export function check(files, rules) {
         for (const s of list(sel)) if (!stopped(all, r, s, "animation")) say("TR3 not stopped in still mode: " + s);
       }
       if (/^transition/.test(p) && v !== "none") {
+        if (rules.weather.includes(name) && list(v).some((x) => !/^(transform|opacity)\b/.test(x))) say("TR3 moves " + v);
         if (/(^|[\s,])all\b/.test(v)) say("a transition of everything");
         const zero = list(v).every((x) => {
           const t = [...x.matchAll(/var\((--wl-motion-[\w-]+)\)|(?<![\w-])[\d.]+m?s\b/g)].filter((m) => m[1] !== "--wl-motion-ease");

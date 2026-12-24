@@ -1,21 +1,31 @@
 /* Conditions: A drawing of the reported weather.
    Use it behind an airport's words. Not when nothing is reported.
-   States: cloud, rain, snow, storm, fog, still.
+   States: cloud by amount and height, rain, snow, storm, fog, still.
    Where: Fly. */
 @layer wl-components {
-  /* soft without a filter: the same outline several times, each a little wider and faint; together never stronger than the tone. Fog is one line in many widths, a band with soft, round ends */
-  .wl-conditions { overflow: visible; }
-  .wl-conditions__cloud { fill: var(--wl-color-cloud); stroke: var(--wl-color-cloud); stroke-linejoin: round; opacity: .28; }
-  .wl-conditions__storm { fill: var(--wl-color-storm); stroke: var(--wl-color-storm); stroke-linejoin: round; opacity: .28; }
-  .wl-conditions__fog { fill: none; stroke: var(--wl-color-fog); stroke-linecap: round; opacity: .09; }
-  .wl-conditions__rain { stroke: var(--wl-color-rain); stroke-width: var(--wl-size-stroke); stroke-linecap: round; }
+  /* Soft without a filter: the same flat oval many times, each a little smaller and very faint; together never stronger than the tone. */
+  .wl-conditions { overflow: visible; width: 100%; height: 100%; animation: wl-conditions-in var(--wl-motion-long) var(--wl-motion-ease); pointer-events: none; }
+  .wl-conditions[data-side] { position: absolute; bottom: 0; width: var(--wl-size-sky); height: var(--wl-size-sky-h); }
+  .wl-conditions[data-side="left"] { left: calc(var(--wl-size-axis-window) - var(--wl-size-sky) / 2); }
+  .wl-conditions[data-side="right"] { right: calc(var(--wl-size-axis) - var(--wl-size-sky) / 2); }
+  .wl-conditions__cloud { fill: var(--wl-color-cloud); }
+  .wl-conditions__storm { fill: var(--wl-color-storm); }
+  .wl-conditions__bolt { fill: var(--wl-color-bolt); }
+  .wl-conditions__fog { fill: var(--wl-color-fog); }
+  .wl-conditions__rain { stroke: var(--wl-color-rain); stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; }
   .wl-conditions__snow { fill: var(--wl-color-snow); }
+  /* At most four things move in one picture: the clouds, the fog and two halves of what falls. */
   .wl-conditions[data-move="on"] .wl-conditions__drift { animation: wl-conditions-drift var(--wl-motion-drift) ease-in-out infinite alternate; }
-  .wl-conditions[data-move="on"] .wl-conditions__rain { animation: wl-conditions-fall var(--wl-motion-fall) linear infinite; }
-  .wl-conditions[data-move="on"] .wl-conditions__snow { animation: wl-conditions-fall var(--wl-motion-drift) linear infinite; }
+  .wl-conditions[data-move="on"] .wl-conditions__back { animation: wl-conditions-back var(--wl-motion-drift) ease-in-out infinite alternate; }
+  .wl-conditions[data-move="on"] .wl-conditions__fall { animation: wl-conditions-fall var(--wl-motion-fall) linear infinite; }
+  .wl-conditions[data-move="on"] .wl-conditions__late { animation: wl-conditions-fall var(--wl-motion-fall) linear calc(var(--wl-motion-fall) / -2) infinite; }
+  [data-wl-motion="still"] .wl-conditions { animation: none; }
   [data-wl-motion="still"] .wl-conditions .wl-conditions__drift { animation: none; }
-  [data-wl-motion="still"] .wl-conditions .wl-conditions__rain { animation: none; }
-  [data-wl-motion="still"] .wl-conditions .wl-conditions__snow { animation: none; }
+  [data-wl-motion="still"] .wl-conditions .wl-conditions__back { animation: none; }
+  [data-wl-motion="still"] .wl-conditions .wl-conditions__fall { animation: none; }
+  [data-wl-motion="still"] .wl-conditions .wl-conditions__late { animation: none; }
+  @keyframes wl-conditions-in { from { opacity: 0; } }
   @keyframes wl-conditions-drift { to { transform: translateX(3%); } }
-  @keyframes wl-conditions-fall { 0% { opacity: 0; transform: translateY(-20%); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(20%); } }
+  @keyframes wl-conditions-back { to { transform: translateX(-3%); } }
+  @keyframes wl-conditions-fall { 0% { opacity: 0; transform: translateY(-5%); } 30% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(5%); } }
 }

@@ -349,7 +349,7 @@ States: dots to a stop, rings at a stop, route being drawn, still. Where: Fly.
 
 An arrow that points where the wind blows to. Use it beside the wind in figures, or in the sky. Not without a reported or planned wind.
 
-States: one to four heads by strength, planned as dots. Where: Fly.
+States: one to four heads by strength, gusts, planned as dots, old. Where: Fly.
 
 ### Stretch
 
@@ -367,13 +367,13 @@ States: normal, under 3 minutes. Where: Fly.
 
 One airport's weather, time, runway and ATIS. Use one per airport, at the foot of the page. Not for a value already shown at the top.
 
-States: brief, METAR, old, one or two columns. Where: Fly.
+States: brief, METAR, no report, old, one or two columns. Where: Fly.
 
 ### Conditions
 
 A drawing of the reported weather. Use it behind an airport's words. Not when nothing is reported.
 
-States: cloud, rain, snow, storm, fog, still. Where: Fly.
+States: cloud by amount and height, rain, snow, storm, fog, still. Where: Fly.
 
 ### CityBackdrop
 

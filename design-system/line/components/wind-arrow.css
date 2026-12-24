@@ -1,11 +1,13 @@
 /* WindArrow: An arrow that points where the wind blows to.
    Use it beside the wind in figures, or in the sky. Not without a reported or planned wind.
-   States: one to four heads by strength, planned as dots.
+   States: one to four heads by strength, gusts, planned as dots, old.
    Where: Fly. */
 @layer wl-components {
   .wl-wind-arrow { display: block; flex: none; width: var(--wl-size-icon-s); height: var(--wl-size-icon-s); fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
-  .wl-wind-arrow--sky { color: var(--wl-color-accent); opacity: .5; }
-  .wl-wind-arrow[data-plan="true"] { stroke-dasharray: 1 4; }
+  .wl-wind-arrow--sky { color: var(--wl-color-accent); overflow: visible; opacity: .42; }
+  .wl-wind-arrow[data-old="true"] { color: var(--wl-color-muted); }
+  .wl-wind-arrow--sky[data-old="true"] { opacity: .28; }
+  .wl-wind-arrow[data-plan="true"] .wl-wind-arrow__shaft { stroke-dasharray: .1 3.4; }
   .wl-wind-arrow[data-move="on"] .wl-wind-arrow__body { animation: wl-wind-arrow var(--wl-motion-drift) linear infinite; }
   [data-wl-motion="still"] .wl-wind-arrow .wl-wind-arrow__body { animation: none; }
   @keyframes wl-wind-arrow { 0% { opacity: 0; transform: translateX(-30%); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateX(30%); } }
