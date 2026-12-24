@@ -8,4 +8,6 @@
   .wl-pin-field__input { width: var(--wl-size-pin); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); font: var(--wl-type-title); text-align: center; letter-spacing: var(--wl-spacing-pin); }
   .wl-pin-field__input:focus { border-color: var(--wl-color-accent); }
   .wl-pin-field__error { color: var(--wl-color-danger); }
+  /* The tablet has no keyboard. */
+  .wl-pin-field__keys { display: grid; grid-template-columns: repeat(3, minmax(var(--wl-size-rail), 1fr)); gap: var(--wl-space-2); }
 }

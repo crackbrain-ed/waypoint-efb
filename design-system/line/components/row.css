@@ -9,6 +9,7 @@
   .wl-row__state { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-row__state[data-tone="caution"] { color: var(--wl-color-caution); }
   .wl-row__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-row__note[data-tone="caution"] { color: var(--wl-color-caution); }
   .wl-row__version { color: var(--wl-color-muted); font: var(--wl-type-label); white-space: nowrap; }
   @media (max-width: 700px) {
     .wl-row--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; }

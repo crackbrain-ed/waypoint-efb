@@ -4,9 +4,13 @@
    Where: Settings. */
 @layer wl-components {
   .wl-picture-choice { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--wl-space-4); }
-  .wl-picture-choice__option { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-picture-choice__place { min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-picture-choice__option { display: block; width: 100%; min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* 16 by 10: half the height above and half below the middle, as shares of the width, less the border. */
   .wl-picture-choice__picture { position: relative; display: grid; place-items: center; align-content: center; height: 0; padding: calc(31.25% - var(--wl-size-hair)) 0; margin-bottom: var(--wl-space-2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel) center / cover no-repeat; }
+  .wl-picture-choice__image { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--wl-radius-m); object-fit: cover; }
+  .wl-picture-choice__name { display: block; overflow-wrap: break-word; }
+  .wl-picture-choice__picture .wl-picture-choice__name { max-width: 100%; padding: 0 var(--wl-space-2); text-align: center; }
   .wl-picture-choice__check { position: absolute; right: var(--wl-space-2); top: var(--wl-space-2); display: none; padding: var(--wl-size-stroke); border-radius: var(--wl-radius-round); background: var(--wl-color-accent); color: var(--wl-color-on-accent); }
   .wl-picture-choice__option[aria-checked="true"] { color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
   .wl-picture-choice__option[aria-checked="true"] .wl-picture-choice__picture { outline: var(--wl-size-stroke) solid var(--wl-color-accent); outline-offset: var(--wl-size-stroke); }

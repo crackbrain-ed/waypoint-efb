@@ -10,4 +10,6 @@
   .wl-text-field__input::placeholder { color: var(--wl-color-muted); }
   .wl-text-field[data-state="refused"] .wl-text-field__input { border: var(--wl-size-stroke) solid var(--wl-color-danger); }
   .wl-text-field__error { color: var(--wl-color-danger); }
+  .wl-text-field__note { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-text-field__error:empty, .wl-text-field__note:empty { display: none; }
 }
