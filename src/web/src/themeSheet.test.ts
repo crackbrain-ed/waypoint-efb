@@ -27,6 +27,31 @@ test('every colour token has its job, and every job a token', () => {
   assert.deepEqual(names(set.light).filter((name) => !names(set.pc).includes(name)), []);
 });
 
+/** What of a value is a colour of its own: any function but var and what counts or measures, and in a property that takes a colour any word but these. */
+function ownColour(name: string, value: string) {
+  const bare = value.replace(/var\(--wl-[\w-]+\)/g, '');
+  const found = [...(bare.match(/#[0-9a-f]{3,}/gi) ?? []), ...(bare.match(/[\w-]+(?=\()/g) ?? []).filter((f) => !/^(calc|repeat|minmax|translateX|nth-child)$/.test(f))];
+  if (/color|^(fill|stroke|background|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?|outline)$/.test(name)) found.push(...(bare.match(/[a-z]{2,}/gi) ?? []).filter((word) => !/^(none|solid|px)$/.test(word)));
+  return found;
+}
+
+test('a colour written out in the sheet\'s style is found, in whatever way it is written', () => {
+  for (const [name, value] of [['color', 'red'], ['fill', 'hsl(20 50% 50%)'], ['stroke', 'oklch(.7 .1 60)'], ['color', '#fff'], ['border', 'var(--wl-size-hair) solid teal'], ['border-top', '0 solid Red'], ['background', 'color-mix(in srgb, red, blue)'], ['--x', 'rgb(1 2 3)'], ['color', 'currentColor']]) assert.notDeepEqual(ownColour(name, value), [], `${name}: ${value}`);
+  for (const [name, value] of [['color', 'var(--wl-color-text)'], ['fill', 'none'], ['border', 'var(--wl-size-hair) solid var(--wl-color-edge)'], ['margin', '0 calc(var(--wl-space-3) * -1)'], ['display', 'grid']]) assert.deepEqual(ownColour(name, value), [], `${name}: ${value}`);
+});
+
+test('the line on a sheet looks as the line itself: the same colour, thickness, dots and strength', () => {
+  const looks = (css: string, block: string, kind: string) => Object.fromEntries((parse(css) as { rules: { sel: string; decls: [string, string][] }[] }).rules
+    .filter((r) => r.sel === `.${block}` || r.sel === `.${block}--${kind}`).flatMap((r) => r.decls));
+  const own = readFileSync(new URL('../scripts/themeSheet.css', import.meta.url), 'utf8');
+  for (const kind of ['flown', 'away', 'ahead', 'none', 'unknown']) {
+    const real = looks(read('components/line.css'), 'wl-line__path', kind);
+    assert.ok(real.stroke, kind);
+    assert.deepEqual(looks(own, 'wl-theme-sheet__path', kind), real, kind);
+  }
+  assert.deepEqual(looks(own, 'wl-theme-sheet__path', 'caution'), looks(read('components/stretch.css'), 'wl-stretch__path', 'warning'));
+});
+
 test('a sheet is no second copy of the parts: it shows them by their own classes, and its style gives none a look', () => {
   for (const { theme, document } of pages) {
     const used = [...new Set([...document.querySelectorAll('[class]')].flatMap((e) => [...e.classList]))];
@@ -38,7 +63,8 @@ test('a sheet is no second copy of the parts: it shows them by their own classes
   for (const { sel, decls } of rules) {
     for (const [, name] of sel.matchAll(/\.([\w-]+)/g)) assert.match(name, /^wl-theme-sheet(__|--|$)/);
     for (const [name, value] of decls) {
-      assert.doesNotMatch(value, /#[0-9a-f]{3}|rgb|gradient\(|url\(|radius-round/i, `${sel} ${name}`);
+      assert.deepEqual(ownColour(name, value), [], `${sel} ${name}`);
+      assert.doesNotMatch(value, /gradient\(|url\(|radius-round/i, `${sel} ${name}`);
       assert.doesNotMatch(name, /shadow|filter|animation|transition|^background/, sel);
     }
   }

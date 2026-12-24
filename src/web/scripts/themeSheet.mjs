@@ -48,7 +48,7 @@ export const JOBS = {
   },
   'Drawings behind the words': {
     'city-far': 'the houses far away', 'city-mass': 'the houses in front', 'city-landmark': 'the building you know the city by',
-    cloud: 'cloud', storm: 'the cloud of a thunderstorm', rain: 'the strokes of rain', snow: 'the dots of snow', fog: 'the bands of fog', star: 'stars at night; none in Light',
+    cloud: 'cloud', storm: 'the cloud of a thunderstorm', rain: 'the strokes of rain', snow: 'the dots of snow', fog: 'the band of fog', star: 'stars at night; none in Light',
   },
   'Charts, the globe and codes': {
     chart: 'the figures of a chart', 'chart-newest': 'the newest one', 'chart-band': 'the band to aim for', 'chart-grid': 'the lines of a scale',
@@ -95,31 +95,29 @@ function type() {
 
 const grounds = () => ['ground', 'panel', 'raised', 'picked'].map((name) => `<div class="wl-theme-sheet__ground" style="background: var(--wl-color-${name})"><p>Text on ${name}</p><p class="wl-theme-sheet__muted">Muted text on ${name}</p></div>`).join('\n');
 
-/** The four colours with a meaning, each as a tag, a sentence and a mark. Red and green have no tag among the parts: the tag's frame, in their colour. */
+/** The four colours with a meaning, each as a sign beside a sentence. The words of a sentence have a colour only where the part gives them one. */
 const MEANINGS = [
-  ['ok', 'Online', 'Online as XAMPLE1.', 'check'], ['caution', 'Moderate', 'Moderate turbulence in 40 NM.', 'turbulence'],
-  ['danger', 'Failed', 'The example app didn\'t start.', 'failed'], ['accent', 'Filing', 'Filing the flight plan.', 'plane'],
+  ['ok', 'plain', 'Online as XAMPLE1.', 'check'], ['caution', 'caution', 'Moderate turbulence in 40 NM.', 'turbulence'],
+  ['danger', 'failed', 'The example app didn\'t start.', 'failed'], ['accent', 'plain', 'Filing the flight plan.', 'plane'],
 ];
-const meanings = () => MEANINGS.map(([name, word, sentence, sign]) => {
-  const tag = name === 'caution' ? `<span class="wl-tag" data-tone="caution">${word}</span>` : `<span class="wl-tag" style="border-color: var(--wl-color-${name}); color: var(--wl-color-${name})">${word}</span>`;
-  const tone = { caution: 'caution', danger: 'failed' }[name];
-  return `<div class="wl-theme-sheet__meaning"><p class="wl-theme-sheet__muted">${name}</p><p>${tag}</p><p style="color: var(--wl-color-${name})">${icon(sign)}</p><p class="wl-sentence"${tone ? ` data-tone="${tone}"` : ` style="color: var(--wl-color-${name})"`}><span class="wl-sentence__words">${sentence}</span></p></div>`;
-}).join('\n');
+const meanings = () => MEANINGS.map(([name, tone, sentence, sign]) => `<div class="wl-theme-sheet__meaning"><p class="wl-theme-sheet__muted">${name}</p><p class="wl-sentence" data-tone="${tone}"><span style="color: var(--wl-color-${name})">${icon(sign)}</span><span class="wl-sentence__words">${sentence}</span></p></div>`).join('\n');
 
 const BUTTONS = `<p><button class="wl-button" type="button">Dispatch</button></p>
 <p><button class="wl-button wl-button--quiet" type="button">Stay online</button></p>
 <p><button class="wl-button wl-button--link" type="button">Open the notice</button></p>
 <p><button class="wl-button" type="button" disabled>Not yet</button></p>
-<p><span class="wl-tag" data-tone="turn">Your turn</span> <span class="wl-tag">plan</span> <span class="wl-tag" data-tone="muted">can't tell</span></p>`;
+<p><span class="wl-tag" data-tone="turn">Your turn</span> <span class="wl-tag">plan</span> <span class="wl-tag" data-tone="caution">Moderate</span> <span class="wl-tag" data-tone="muted">can't tell</span></p>`;
 
+/** The heights of the sun the strip shows, from the first to the last whole degree. */
+const FROM = -30, TO = 60;
 /** One column for each whole degree, so what is seen is what the page draws, not a gradient of its own. */
 function strip(theme) {
-  const degrees = Array.from({ length: 91 }, (_, i) => i - 30), said = [-18, -9, -4, 0, 5, 12, 40];
+  const degrees = Array.from({ length: TO - FROM + 1 }, (_, i) => FROM + i), stops = JSON.parse(read('sky.json'))[theme];
   const row = (what) => `<div class="wl-theme-sheet__strip">${degrees.map((sun) => `<i style="background: ${css(skyAt(theme, sun)[what])}"></i>`).join('')}</div>`;
-  const at = (sun) => ((sun + 30.5) / 91 * 100).toFixed(2);
+  const at = (sun) => ((sun - FROM + 0.5) / degrees.length * 100).toFixed(2);
   return `<p class="wl-theme-sheet__muted">The sky</p>${row('sky')}<p class="wl-theme-sheet__muted">The tone over it, from the top</p>${row('ground')}
-<div class="wl-theme-sheet__scale">${said.map((sun) => `<span style="left: ${at(sun)}%">${sun}°</span>`).join('')}</div>
-<div class="wl-theme-sheet__stops">${said.slice(0, 6).map((sun) => `<p>${sun}° <span class="wl-theme-sheet__muted">${hex(skyAt(theme, sun).sky)}</span></p>`).join('')}</div>`;
+<div class="wl-theme-sheet__scale">${stops.map(({ sun }) => `<span style="left: ${at(sun)}%">${sun}°</span>`).join('')}</div>
+<div class="wl-theme-sheet__stops">${stops.map(({ sun, sky }) => `<p>${sun}° <span class="wl-theme-sheet__muted">${hex(sky)}</span></p>`).join('')}</div>`;
 }
 
 /** The line in its looks, with tokens only: the part itself is a component. Places are shares of the width. */
@@ -147,11 +145,13 @@ ${flightLine()}
 </div></section>`;
 
 const SOFT = [20, 15, 11, 7, 4, 1], CLOUD = 'M24 58C10 58 8 42 22 40C22 28 38 24 46 32C52 14 82 12 88 28C98 20 114 26 114 38C130 36 134 58 118 58Z';
+/** One band: the same short line in many widths, so its edge is soft all round. */
+const FOG = Array.from({ length: 16 }, (_, i) => 48 - i * 3);
 const soft = (kind, where) => `<g transform="${where}">${SOFT.map((n) => `<path class="wl-conditions__${kind}" stroke-width="${n}" d="${CLOUD}"/>`).join('')}</g>`;
 /** One condition as a still picture, in the tones and strengths of the page's own drawing. */
 function condition(kind) {
   let shapes = '';
-  if (kind === 'fog') shapes = [[4, 178, 34], [52, 238, 56], [0, 200, 78], [66, 232, 98]].flatMap(([from, to, y]) => SOFT.map((_, i) => `<path class="wl-conditions__fog" stroke-width="${3 + i * 3}" d="M${from + 9 + i * 9} ${y}H${to - 9 - i * 9}"/>`)).join('');
+  if (kind === 'fog') shapes = FOG.map((wide) => `<path class="wl-conditions__fog" stroke-width="${wide}" d="M26 84H214"/>`).join('');
   else {
     shapes = soft('cloud', 'translate(104 -2) scale(1 .85)') + soft(kind === 'storm' ? 'storm' : 'cloud', 'scale(1.25 1)');
     if (kind !== 'cloud') for (let i = 0; i < 18; i++) {
@@ -179,7 +179,7 @@ export function sheet(theme) {
 ${readFileSync(new URL('themeSheet.css', import.meta.url), 'utf8').replaceAll('\r\n', '\n')}</style></head>
 <body class="wl-root"><main class="wl-theme-sheet">
 <h1 class="wl-theme-sheet__head">${name}</h1>
-${part('The sky by the sun\'s height', 'From 30° under the horizon to 60° above it. The six figures are the stops; between them the colour is mixed evenly.', strip(theme), 'sky')}
+${part('The sky by the sun\'s height', `From ${-FROM}° under the horizon to ${TO}° above it. The figures under it are the stops; between them the colour is mixed evenly.`, strip(theme), 'sky')}
 ${part('Words, grounds and meanings', 'Every colour with a meaning also has a word or a sign.', `<div class="wl-theme-sheet__grounds">${grounds()}</div>\n<div>${meanings()}</div>\n<div class="wl-theme-sheet__buttons">${BUTTONS}</div>`, 'parts')}
 ${part('Text', 'One typeface, B612, regular and bold.', type(), 'types')}
 ${part('Colours and their jobs', 'Every colour of the theme.', colours(theme), 'colours')}
