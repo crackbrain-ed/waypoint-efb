@@ -9,13 +9,13 @@ export function Opens({ now = true, press = 'button', typed, children }: { now?:
       const button = document.querySelector<HTMLElement>(`.g-opens ${press}`);
       button?.focus();
       button?.click();
-      if (typed) requestAnimationFrame(write);
+      if (typed) setTimeout(write, 0);
     };
     const write = () => {
       const field = document.querySelector<HTMLInputElement>('body > .wl-root input')!;
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, typed);
       field.dispatchEvent(new Event('input', { bubbles: true }));
-      requestAnimationFrame(() => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+      setTimeout(() => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })), 0);
     };
     // The panel closes in a moment: looked for until then, so that it is open again in the next picture.
     const soon = () => { for (let ms = 0; ms < 30; ms += 2) setTimeout(open, ms); };

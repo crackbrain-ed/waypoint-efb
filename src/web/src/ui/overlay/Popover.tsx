@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom';
 import { usePhone } from '../lib/phone.ts';
 import { BottomSheet } from './BottomSheet.tsx';
-import { put } from './place.ts';
+import { onSize, put, viewNow } from './place.ts';
 import { Scrim } from './Scrim.tsx';
 import { over, useOverlay, type Overlay } from './useOverlay.ts';
 
@@ -34,16 +34,14 @@ function Panel({ anchor, onClose, title, heading = false, narrow = false, list =
   useOverlay({ box, scrim, anchor, onClose, first, place, light: true, leaves: list });
   useEffect(() => {
     // It is not moved along: what moves its opener closes it. A new height alone, as of a keyboard, places it again.
-    const wide = window.innerWidth, seen = window.visualViewport;
+    const { width } = viewNow();
     const scrolled = (e: Event) => { if (e.target instanceof Node && !box.current!.contains(e.target) && e.target.contains(anchor.current)) latest.current(); };
-    const resized = () => { if (window.innerWidth !== wide) latest.current(); else place(); };
+    const resized = () => { if (viewNow().width !== width) latest.current(); else place(); };
+    const quiet = onSize(resized);
     document.addEventListener('scroll', scrolled, true);
-    window.addEventListener('resize', resized);
-    seen?.addEventListener('resize', resized);
     return () => {
       document.removeEventListener('scroll', scrolled, true);
-      window.removeEventListener('resize', resized);
-      seen?.removeEventListener('resize', resized);
+      quiet();
     };
   }, []);
   // A press beside it only closes it. On what opens another list it opens that one, so going from value to value takes one press each.

@@ -21,6 +21,14 @@ Its style and its words are in `design-system/line` already; the README there sa
 - A component has no words of its own, labels for a screen reader included: they come by props. Only the scenes have sample texts.
 - No product's name, also not in a comment or a scene. Invented data only: XEXA to XEXF, Example Air, XAMPLE1.
 
+## What lies over the page
+
+- Facts or a short list beside the button that opens them: `<Popover anchor={button} open={open} onClose={close} title="Fuel" close="Close">...</Popover>`. At phone width it is a `BottomSheet` by itself. A list to choose from is a `SelectBox`, a question a `Dialog`, things to do a `Menu` in a narrow `Popover`.
+- `overlay/useOverlay.ts` does the rest for all of them: the top layer, the focus, Escape for the uppermost only, the wheel. `overlay/layer.ts` is the one file that puts something into the top layer.
+- A caution on the page stays readable: panels and sheets go round a `Sentence` with the tone caution or failed.
+- In a test look for it in `document`: it is drawn at the end of the page (`src/testing/over.ts`).
+- A scene that opens something begins with a view where it is closed: the list of all scenes draws the first one.
+
 ## Scenes
 
 A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.

@@ -30,11 +30,25 @@ export function place(opener: Rect, box: Size, view: Size, cautions: Rect[] = []
   return { left: Math.round(left), top: Math.round(top), height: Math.floor(height) };
 }
 
+/** What a phone's keyboard makes smaller. The tablet's browser has none. */
+const inSight = () => (__TABLET__ ? undefined : window.visualViewport);
+
+/** Tells when the window or what of it is in sight gets another size. Gives what ends that. */
+export function onSize(told: () => void): () => void {
+  const seen = inSight();
+  window.addEventListener('resize', told);
+  seen?.addEventListener('resize', told);
+  return () => {
+    window.removeEventListener('resize', told);
+    seen?.removeEventListener('resize', told);
+  };
+}
+
 /** What of the window is in sight: less than all of it while a phone's keyboard is up. */
 export function viewNow(): Size & { under: number } {
-  const root = document.documentElement, whole = root.clientHeight || window.innerHeight, seen = window.visualViewport;
+  const root = document.documentElement, whole = root.clientHeight || window.innerHeight, seen = inSight();
   const height = seen ? Math.min(whole, Math.round(seen.offsetTop + seen.height)) : whole;
-  return { width: root.clientWidth || window.innerWidth, height, under: whole - height };
+  return { width: root.clientWidth, height, under: whole - height };
 }
 
 /** The cautions and failures the page says just now. */

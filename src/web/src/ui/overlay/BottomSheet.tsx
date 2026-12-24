@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
-import { putSheet } from './place.ts';
+import { onSize, putSheet } from './place.ts';
 import { Scrim } from './Scrim.tsx';
 import { over, useOverlay, type Overlay } from './useOverlay.ts';
 
@@ -19,16 +19,8 @@ function Sheet({ onClose, title, close, list = false, children, anchor, first, l
   const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null), id = useId();
   const place = () => putSheet(box.current!, scrim.current!);
   useOverlay({ box, scrim, onClose, light, anchor, first, place });
-  useEffect(() => {
-    // A phone's keyboard comes up after the sheet.
-    const seen = window.visualViewport;
-    window.addEventListener('resize', place);
-    seen?.addEventListener('resize', place);
-    return () => {
-      window.removeEventListener('resize', place);
-      seen?.removeEventListener('resize', place);
-    };
-  }, []);
+  // A phone's keyboard comes up after the sheet.
+  useEffect(() => onSize(place), []);
   return over(
     <>
       <Scrim ref={scrim} dim onPress={onClose} />

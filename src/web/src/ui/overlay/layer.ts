@@ -9,7 +9,7 @@ const messages = new Set<OnTop>();
 
 /** Shows the box over everything. Gives what takes it out again. */
 export function onTop(box: HTMLElement, message = false): () => void {
-  if (!canShow(box)) return () => {};
+  if (__TABLET__ || !canShow(box)) return () => {};
   box.setAttribute('popover', 'manual');
   try { box.showPopover(); } catch (_) {
     // Refused: it is drawn in the page.

@@ -91,10 +91,9 @@ test('a page that scrolls under it or a window of another width closes it; its o
   tell(place, 'scroll');
   assert.ok(none('.wl-popover'));
   press('one');
-  const wide = window.innerWidth;
-  Object.assign(window, { innerWidth: wide - 100 });
+  Object.defineProperty(window.document.documentElement, 'clientWidth', { value: 900, configurable: true });
   tell(window, 'resize');
-  Object.assign(window, { innerWidth: wide });
+  delete (window.document.documentElement as any).clientWidth;
   assert.ok(none('.wl-popover'));
   end();
 });
