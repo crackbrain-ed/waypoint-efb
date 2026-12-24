@@ -144,6 +144,18 @@ public sealed class AtcAheadTests
     }
 
     [Fact]
+    public void A_sector_flown_twice_has_two_spans()
+    {
+        var back = Plan with { Destination = new("XEXB", 0.9, 0.3), Fixes = [Plan.Fixes[0], new("XAAAC", 0.5, 1.5, null, null, null)] };
+        var spans = Cut(0.1, ["XEXX_CTR"], plan: back).View.Spans;
+        Assert.Equal(["XEXX_CTR", "noneSeen", "XEXX_CTR"], spans.Select(s => s.Callsign ?? s.Kind));
+        Assert.Equal([true, false, false], spans.Select(s => s.Here));
+        Assert.Equal((spans[0].ToNm, spans[1].ToNm), (spans[1].FromNm, spans[2].FromNm));
+        Assert.InRange(spans[1].FromNm, 54, 56);
+        Assert.InRange(spans[1].ToNm, 112, 118);
+    }
+
+    [Fact]
     public void Off_the_route_there_are_no_spans_and_beside_it_the_aircraft_is_not_in_the_one_of_the_route()
     {
         Assert.Equal(("cantTell", 0), (Cut(0.5, ["XEXX_CTR"], lat: 1.5).View.State, Cut(0.5, ["XEXX_CTR"], lat: 1.5).View.Spans.Count));

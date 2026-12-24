@@ -83,6 +83,36 @@ public sealed class SectorsTests
         Assert.False(outline.Holds(5, 15));
     }
 
+    private static AtcSpan First(string callsign, double lat, double lon) => new AtcAhead([Placed(Sectors.Shipped(), callsign, "134.350", 5)!],
+        Plans.Read("matching.json").Plan with
+        {
+            Origin = new("XEXA", lat, lon), Destination = new("XEXB", lat + 0.5, lon),
+            Fixes = [new("XAAAB", lat + 0.1, lon, null, null, null), new("XAAAC", lat + 0.4, lon, null, null, null)],
+        }, lat, lon, 360, false, Sectors.Shipped().Areas).View.Spans[0];
+
+    /// <summary>Its region is that of its airport's code, never of the letters its callsign happens to begin with.</summary>
+    [Theory]
+    // LAL is KLAL in Florida, and LA is Albania.
+    [InlineData("LAL_APP", 28, -82, "unknown")]
+    [InlineData("LAL_APP", 41, 19.9, "noneSeen")]
+    [InlineData("EDQQ_APP", 50, 9, "unknown")]
+    [InlineData("EDQQ_APP", 41, 19.9, "noneSeen")]
+    [InlineData("EDQQ_CTR", 50, 9, "unknown")]
+    // The second letter of an Australian code says nothing of where it is.
+    [InlineData("YSQQ_APP", -33.9, 151, "unknown")]
+    [InlineData("YSQQ_APP", 41, 19.9, "noneSeen")]
+    // No region: it may be anywhere.
+    [InlineData("LAQ9_APP", 28, -82, "unknown")]
+    [InlineData("LAQQQ_APP", 28, -82, "unknown")]
+    [InlineData("LAQ_CTR", 28, -82, "unknown")]
+    [InlineData("CHQQ_CTR", 28, -82, "unknown")]
+    [InlineData("QQQQ_APP", 28, -82, "unknown")]
+    public void A_station_without_an_outline_makes_its_own_region_unknown(string callsign, double lat, double lon, string kind)
+    {
+        Assert.Empty(Placed(Sectors.Shipped(), callsign, "134.350", 5)!.Outlines);
+        Assert.Equal(kind, First(callsign, lat, lon).Kind);
+    }
+
     [Fact]
     public void The_outlines_that_come_with_wayPoint_place_real_stations()
     {

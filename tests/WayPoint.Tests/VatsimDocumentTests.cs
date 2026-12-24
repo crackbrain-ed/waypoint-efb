@@ -71,6 +71,22 @@ public sealed class VatsimDocumentTests
         Assert.Empty(feed.Prefiles);
     }
 
+    /// <summary>Who is online is taken as before; only that nobody else is can't be said.</summary>
+    [Theory]
+    [InlineData("""[{"callsign":"XEXA_TWR","frequency":"120.500","facility":4}]""", 1, true)]
+    [InlineData("""[{"callsign":"XEXA_TWR","frequency":"120.500","facility":4},{"callsign":"XEXB_OBS","facility":0},{"frequency":"199.998"}]""", 1, true)]
+    [InlineData("""[{"callsign":"XEXA_TWR","frequency":"120.500","facility":4},{"callsign":"XEXX_CTR","facility":6}]""", 1, false)]
+    [InlineData("""[{"callsign":"XEXA_TWR","frequency":"120.500","facility":4},{"frequency":"128.000"}]""", 1, false)]
+    [InlineData("""[7]""", 0, false)]
+    [InlineData("""{}""", 0, false)]
+    [InlineData("null", 0, false)]
+    [InlineData(null, 0, false)]
+    public void A_controller_that_can_t_be_read_leaves_no_area_where_nobody_is_online(string? controllers, int read, bool areas)
+    {
+        var feed = Plugins.VatsimPlugged.Feed($$"""{"general":{},"pilots":[]{{(controllers is null ? "" : $",\"controllers\":{controllers}")}},"prefiles":[]}""");
+        Assert.Equal((read, read, PlacesTold.Known, areas), (feed.Controllers.Count, feed.Atc.Count, feed.Places, feed.Areas.Count > 0));
+    }
+
     /// <summary>A plan filed without an alternate has none, also without the field, as in 1.0.12.</summary>
     [Theory]
     [InlineData("\"NAME\":\"XEXC\",", "XEXC")]

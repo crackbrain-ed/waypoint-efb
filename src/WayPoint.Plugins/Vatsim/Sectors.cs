@@ -22,7 +22,7 @@ public sealed class Sectors
 
     /// <summary>By callsign prefix and suffix; the suffix is empty where the outline is for any.</summary>
     private readonly Dictionary<(string Prefix, string Suffix), (string Name, ImmutableList<Outline> Outlines)> _centres = [], _approaches = [];
-    /// <summary>The centres' outlines by the two letters their names begin with.</summary>
+    /// <summary>The centres' outlines by the two letters their names begin with, and by the one of <see cref="OneLetter"/>.</summary>
     private readonly Dictionary<string, ImmutableList<Outline>> _near;
     private readonly Dictionary<string, string> _airports;
 
@@ -41,6 +41,7 @@ public sealed class Sectors
         }
         Areas = [.. firs];
         _near = firs.GroupBy(f => f.Id[..2]).ToDictionary(g => g.Key, g => g.ToImmutableList(), StringComparer.Ordinal);
+        foreach (var letter in OneLetter) _near[$"{letter}"] = [.. firs.Where(f => f.Id[0] == letter)];
         foreach (var uir in document.Uirs)
             _centres.TryAdd((uir.Prefix, ""), (uir.Name, [.. uir.Firs.Where(byId.ContainsKey).Select(id => byId[id])]));
         foreach (var tracon in document.Tracons)
@@ -72,9 +73,23 @@ public sealed class Sectors
         for (var length = parts.Length - 1; length > 0; length--)
             foreach (var suffix in suffixes)
                 if (from.TryGetValue((string.Join('_', parts.Take(length)), suffix), out var found))
-                    return new(station.Name, found.Name, airport, found.Outlines, found.Outlines.IsEmpty ? Near(parts[0]) : []);
-        return new(station.Name, null, airport, [], Near(parts[0]));
+                    return new(station.Name, found.Name, airport, found.Outlines, found.Outlines.IsEmpty ? Near(centre ? null : airport, parts[0]) : []);
+        return new(station.Name, null, airport, [], Near(centre ? null : airport, parts[0]));
     }
 
-    private ImmutableList<Outline> Near(string prefix) => prefix.Length >= 2 ? _near.GetValueOrDefault(prefix[..2]) ?? [] : [];
+    /// <summary>
+    /// The United States, Canada and Australia: their codes share one letter only, and the second says nothing of where a centre's
+    /// outline is.
+    /// </summary>
+    private const string OneLetter = "KCY";
+
+    /// <summary>The areas of the region an ICAO code names. Empty for any other callsign: its letters say nothing of where it is.</summary>
+    /// <param name="airport">The one it serves, if it is one's.</param>
+    private ImmutableList<Outline> Near(string? airport, string prefix)
+    {
+        var code = airport ?? prefix;
+        // A code from the file may hold digits; one that is only the callsign's has to look like one.
+        if (code == prefix && !(code.Length == 4 && code.All(char.IsAsciiLetterUpper) && (code[0] != 'C' || code[1] is 'Y' or 'Z'))) return [];
+        return _near.GetValueOrDefault(OneLetter.Contains(code[0]) ? code[..1] : code[..2]) ?? [];
+    }
 }
