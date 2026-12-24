@@ -105,6 +105,20 @@ test('the line has no words of its own: every text and every label is one it was
   for (const text of texts) assert.equal(text.replace(/«[^»]*»/g, '').replace(/[, ]/g, ''), '', text);
 });
 
+test('a warning and its word are drawn over the weather, the wind and the stars behind the line', async () => {
+  const [Conditions, WindArrow, SunMark] = await Promise.all([part('weather/Conditions'), part('line/WindArrow'), part('weather/SunMark')]);
+  const children = () => [
+    h(SunMark, { key: 1, width: 1192, height: 384, stars: 1, kind: 'sunset', time: 'Sunset 10:21Z', at: { x: 600, y: 200 } }), h(WindArrow, { key: 2, toDeg: 90, kt: 40, sky: { x: 600, y: 40 } }),
+    h(Conditions, { key: 3, fog: 'fog', storm: true, clouds: [{ cover: 'overcast', baseFt: 200 }], precip: { kind: 'rain', strength: 'heavy' }, at: { x: 600, y: 300 } }),
+  ];
+  const { place, find } = draw(line(STAGES.cruise.model, { children })), all = [...place.querySelectorAll('*')];
+  const behind = Math.max(...[...place.querySelectorAll('.wl-conditions *, .wl-wind-arrow *, .wl-sun-mark__stars *')].map((e) => all.indexOf(e)));
+  assert.ok(behind > 100, 'all of it is drawn');
+  assert.ok(all.indexOf(find('.wl-stretch__path')) > behind);
+  const words = [...place.querySelectorAll('.wl-stretch text')];
+  assert.ok(words.length > 0 && words.every((w) => all.indexOf(w) > behind));
+});
+
 test('a warning is drawn over every other part of the line and over the sector marks', () => {
   const { place } = draw(line(STAGES.cruise.model)), all = [...place.querySelectorAll('.wl-line > *')], last = (selector: string) => all.findLastIndex((e) => e.matches(selector));
   const wave = last('.wl-stretch[data-kind="turbulence"]');

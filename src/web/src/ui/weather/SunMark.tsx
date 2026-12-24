@@ -1,0 +1,38 @@
+import { signAt } from '../line/sign.ts';
+
+export interface SunMarkProps {
+  /** Its room: the line's own. */
+  width: number;
+  height: number;
+  /** Where the sun rises or sets, on the line. None: no mark. */
+  at?: { x: number; y: number } | null;
+  kind?: 'sunset' | 'sunrise';
+  /** "Sunset 10:21Z". It is also what a screen reader hears. */
+  time?: string | null;
+  /** How far it is night, 0 to 1. */
+  stars?: number;
+}
+
+const STARS = 46;
+/** The mark hangs so far under the line, clear of the names of the stops above it. */
+const UNDER = 108;
+/** The same stars each time, over the upper half of the room, never in rows. */
+const sky = Array.from({ length: STARS }, (_, i) => ({ x: (i * 0.618) % 1, y: 0.03 + 0.5 * ((i * 0.377) % 1), r: 0.7 + ((i * 7) % 8) / 10 }));
+
+/** Sunset or sunrise by the line, and the stars of the night. Drawn inside the line's picture, under everything on it. */
+export function SunMark({ width, height, at, kind, time, stars = 0 }: SunMarkProps) {
+  const night = Number.isFinite(stars) ? Math.min(1, Math.max(0, stars)) : 0;
+  const y = at ? Math.min(at.y + UNDER, height - 26) : 0, mark = at && kind && time && at.x > 48 && at.x < width - 48;
+  return (
+    <>
+      {night > 0 && <g className="wl-sun-mark__stars" style={{ opacity: night }} aria-hidden="true">{sky.map((s, i) => <circle key={i} className="wl-sun-mark__star" cx={Math.round(s.x * width)} cy={Math.round(s.y * height)} r={s.r} />)}</g>}
+      {mark && (
+        <g className="wl-sun-mark" data-kind={kind}>
+          <g className="wl-sun-mark__sign">{signAt(kind === 'sunset' ? 'moon' : 'sun', at.x - 9, y - 26)}</g>
+          <line className="wl-sun-mark__line" x1={at.x - 16} x2={at.x + 16} y1={y} y2={y} />
+          <text className="wl-sun-mark__time" x={at.x} y={y + 19}>{time}</text>
+        </g>
+      )}
+    </>
+  );
+}

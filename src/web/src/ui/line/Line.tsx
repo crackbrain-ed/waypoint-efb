@@ -86,7 +86,8 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
   const view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units), { x, y } = view;
   const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, all.aircraft, all.stops), words: all.stretches.get(i), i }));
   const on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = model.heights.length ? Math.max(0, 1 - (view.ground - y(now.at)) / 24) : Number(aircraft.gear);
-  const wide = view.small ? view.width * 0.1 : size.axis, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
+  // On a phone one airport is shown, so the route ends at the edge of the page.
+  const end = view.width - (view.small ? view.width * 0.1 : size.axis), foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
   // The route stands under the steps, or is not drawn.
   const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 8) * 2);
   return (
@@ -95,7 +96,7 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
         {children?.(view)}
         {lines.map(({ kind, from, to, i }) => { const d = LOOKS[kind] && track(view, from, to); return d ? <path key={i} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} d={d} /> : null; })}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
-        {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: wide, y: foot }} to={{ x: view.width - wide, y: foot }} />}
+        {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: size.axis, y: foot }} to={{ x: end, y: foot }} />}
         {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
         {all.stops.map((s) => <LineNode key={s.stop.id} {...s} />)}
         {lines.map(({ kind, words, i }) => words && LOOKS[kind] && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
