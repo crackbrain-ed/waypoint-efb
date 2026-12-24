@@ -73,7 +73,7 @@ export const pages = {
   // Route and body are the row's own, as the core gave them: today for the pilot's aircraft profiles, with C11 for every plugin but an app.
   'plg.use.plugin': {
     on: "Switch of a plugin's row", does: 'wayPoint may use it, or not', who: 'pc', with: 'setup', kind: 'switch',
-    send: ({ use, on }: { use: PluginRoute; on: boolean }) => postPlugin(use.route, { ...use.with, [use.field ?? 'value']: on }), until: 'F7',
+    send: ({ use: { route, with: more, field }, on }: { use: PluginRoute; on: boolean }) => postPlugin(route, { ...more, [field ?? 'value']: on }), until: 'F7',
   },
   // Not in the map: the press beside the pilot's own aircraft profiles, a plugin's setting that opens a window.
   'plg.folder': { on: '"Open the folder" of the aircraft profiles', does: "show the folder in Windows", who: 'pc', opens: 'yes', send: () => postPlugin(ownFolder, { key: 'open' }), until: 'F7' },
