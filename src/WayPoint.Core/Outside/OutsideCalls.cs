@@ -27,7 +27,7 @@ public sealed record OutsideHold(OutsideWhy Why, DateTimeOffset At, TimeSpan In,
         $"{name} asked wayPoint to wait. It {(tries ? "tries" : "can ask")} again at {OutsideCalls.Clock(at, now)}.");
 
     /// <summary>No plugin in use declares the site, so there is no limit to keep to. That lasts until wayPoint restarts; the hour is only for those who look again.</summary>
-    internal static OutsideHold NotDeclared(DateTimeOffset now) => new(OutsideWhy.NotDeclared, now.AddHours(1), TimeSpan.FromHours(1),
+    public static OutsideHold NotDeclared(DateTimeOffset now) => new(OutsideWhy.NotDeclared, now.AddHours(1), TimeSpan.FromHours(1),
         "wayPoint did not ask this service: its plugin is not in use.");
 
     /// <summary>How long it still is, never too short.</summary>
@@ -49,6 +49,15 @@ public readonly record struct OutsideTurn(TimeSpan Wait, OutsideHold? Hold)
 public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string> log, OutsideSites sites)
 {
     public OutsideSites Sites => sites;
+
+    /// <summary>
+    /// Whether the plugin with this id may be used at all, asked before each call and each page of a site of its own. This gate's own
+    /// limits come after it, and hold as ever.
+    /// </summary>
+    public Func<string, bool> MayUse { get; set; } = _ => true;
+
+    /// <summary>The plugin of this site is not to be used: nothing is asked there, and no turn is taken. Null while it may be.</summary>
+    internal OutsideHold? KeptOut(string site) => sites.Find(site)?.Plugin is { } plugin && !MayUse(plugin) ? OutsideHold.NotDeclared(clock.GetUtcNow()) : null;
 
     public const string FileName = "outside-calls.json";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -127,6 +136,7 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     /// <param name="pressed">For a press that reads again: even a short gap is not waited out, so presses never queue up.</param>
     public OutsideHold? Until(string site, int keep = 0, bool pressed = false)
     {
+        if (KeptOut(site) is { } off) return off;
         lock (_gate)
         {
             var now = clock.GetUtcNow();
@@ -240,9 +250,19 @@ public sealed class OutsideHandler(OutsideCalls calls, TimeProvider clock, HttpM
         await _one[site].WaitAsync(ct);
         try
         {
+            if (calls.KeptOut(site) is { } off) throw new OutsideLimitException(off);
             var turn = calls.Take(site);
             if (turn.Hold is { } no) throw new OutsideLimitException(no);
-            if (turn.Wait > TimeSpan.Zero) await Task.Delay(turn.Wait, clock, ct);
+            if (turn.Wait > TimeSpan.Zero)
+            {
+                await Task.Delay(turn.Wait, clock, ct);
+                // Switched off while it waited: it does not go out, and was no turn.
+                if (calls.KeptOut(site) is { } meanwhile)
+                {
+                    calls.GiveBack(site);
+                    throw new OutsideLimitException(meanwhile);
+                }
+            }
             var response = await base.SendAsync(request, ct);
             var after = response.Headers.RetryAfter;
             var asked = after?.Delta ?? (after?.Date is { } at && at > clock.GetUtcNow() ? at - clock.GetUtcNow() : null);

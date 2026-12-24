@@ -363,8 +363,9 @@ public sealed partial class FlightSession
         if (!open && (!Code.IsMatch(from) || (to is not null && !Code.IsMatch(to)) || (planned && to is null)))
             return CommandResult.BadCode;
         if (planned && !airline && from == to) return CommandResult.SameAirports;
-        // One that is not here can't be set up: the flight goes on, and asks the pilot for what it would have done.
-        if (Lacks(on.Planner) || Lacks(on.Network) || Lacks(on.Airline)) return CommandResult.SetupNeeded;
+        // One that is not here can't be set up: the flight goes on, and asks the pilot for what it would have done. So with one switched off.
+        bool SetupLacks(string? plugin) => Lacks(plugin) && !KeptOut(plugin);
+        if (SetupLacks(on.Planner) || SetupLacks(on.Network) || SetupLacks(on.Airline)) return CommandResult.SetupNeeded;
         FlightPick? pick = null;
         if (planned && !open)
         {
@@ -1439,7 +1440,7 @@ public sealed partial class FlightSession
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
-            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
+            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, StillConnected = _stillConnected,
         };

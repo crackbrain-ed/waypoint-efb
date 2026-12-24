@@ -56,7 +56,7 @@ public sealed partial class FlightSession
     private SetupSettings Settings => _setup?.Invoke() ?? SetupSettings.Empty;
 
     private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
-        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) };
+        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) && !KeptOut(id) };
 
     /// <summary>Goes up whenever an answer still under way stops being wanted.</summary>
     public int Generation => _generation;
@@ -233,7 +233,7 @@ public sealed partial class FlightSession
 
     // A planner that is not here is read all the same, for nobody: the answer then says that nothing came from it.
     private ReadTicket? Ticket(ReadReason reason) =>
-        _flight is { Status: FlightStatus.Open } flight && Plan is { } plan && (Lacks(On.Planner) ? null : Its(On.Planner).Pilot ?? Setup.PlannerId.None) is { } identity
+        _flight is { Status: FlightStatus.Open } flight && Plan is { } plan && !KeptOut(On.Planner) && (Lacks(On.Planner) ? null : Its(On.Planner).Pilot ?? Setup.PlannerId.None) is { } identity
             ? new(flight.Id, _generation, reason, plan.ReadContext, identity, plan.ReadId) { Planner = On.Planner }
             : null;
 

@@ -192,6 +192,8 @@ public sealed partial class PlanFlow
 
     private string? ChartsOf(PlanSummary plan)
     {
+        // Switched off, there is no link anywhere, also not the one made before.
+        if (_charts is { Plugin.Off: not null }) return null;
         if (_chartsLink is { } made && ReferenceEquals(made.Plan, plan)) return made.Link;
         var link = ChartsLink.Of(plan, _charts, out var settled);
         if (settled) _chartsLink = (plan, link);

@@ -56,7 +56,7 @@ public sealed partial class FlightSession
     public string TrackerName => Tracker?.Called ?? "your tracker";
 
     /// <summary>"wayPoint handles it" is on, and the pilot did not take the tracker's tick away in this flight.</summary>
-    private bool HandlesTracker => Its(On.Tracker).On(SettingUse.Handle) && !TakenOff(On.Tracker!);
+    private bool HandlesTracker => Does(On.Tracker, SettingUse.Handle);
 
     /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
     private TrackerHandling? Handled()

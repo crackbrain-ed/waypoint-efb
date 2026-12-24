@@ -30,7 +30,7 @@ public sealed partial class FlightSession
     /// </summary>
     public NetworkTicket? NetworkRequest() =>
         _flight is { Status: FlightStatus.Open or FlightStatus.Completed } flight && flight.Id != _doneId && !ReportOnly
-        && Network is { } network && Plan is { } plan && Member is { } id && On.Network is { } on
+        && Network is { } network && Plan is { } plan && Member is { } id && On.Network is { } on && !KeptOut(on)
         && (flight.Status != FlightStatus.Completed || network.BoundTo(id))
             ? new(flight.Id, _generation, on, id,
                 network.CheckPending || (plan.StateOf(AskId.SubmitFiling) == "open" && (!Moved(flight) || AwaitsProof(flight))))

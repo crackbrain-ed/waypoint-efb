@@ -52,9 +52,17 @@ public sealed record CataloguePlugin(string Id, string Name, PluginGroup? Group,
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Ticked { get; init; }
 
+    /// <summary>While it is off: what the pilot goes without, in one line. Left out while it is on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WhenOff { get; init; }
+
     /// <summary>True for a file of the pilot's own; left out for all that is built in.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Yours { get; init; }
+
+    /// <summary>True while a switch of the pilot's keeps it out, also where the state says something worse; left out while it is on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? IsOff { get; init; }
 
     /// <summary>What switches it on and off, where the page that asked may do that; else left out.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -103,9 +111,15 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
         var (m, trouble) = (plugin.Manifest, plugin.Trouble);
         var program = m is { Kind: PluginKind.App } ? facts?.Program(m.Id) : null;
         var settings = m is null || facts is null ? [] : m.Settings.Select(s => Shown(m, s, facts, mayUse)).OfType<CatalogueSetting>().ToList();
+        var (off, needs) = (plugin.Off, plugin.Needs);
+        var state = trouble is not null ? PluginState.Failed : program is { Found: false } ? PluginState.NotFound : off is not null ? PluginState.Off : StateOf(program, settings);
+        // A program is switched by its tick, and one that has failed can be switched off too.
+        var use = m is { Kind: not PluginKind.App } && facts?.Version is { } version && mayUse(SettingsRoute)
+            ? new CatalogueRoute(SettingsRoute.Replace("{id}", m.Id), "value", ImmutableDictionary<string, string>.Empty.Add("key", UseKey).Add("version", version)) : null;
         return new(plugin.Id, plugin.Name, m is null ? null : GroupOf(m.Kind), m?.Icon, m?.Tint, m?.Benefit,
-            trouble is null ? StateOf(program, settings) : PluginState.Failed, trouble)
+            state, trouble ?? (state == PluginState.Off ? needs : null))
         {
+            Use = use, WhenOff = off is not null || program is { Ticked: false } ? plugin.WhenOff : null, IsOff = off is not null || program is { Ticked: false } ? true : null,
             Ticked = program?.Ticked, Settings = settings.Count > 0 ? settings : null,
         };
     }

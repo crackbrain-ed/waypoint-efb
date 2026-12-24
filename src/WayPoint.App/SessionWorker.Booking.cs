@@ -44,7 +44,7 @@ public sealed partial class SessionWorker
     /// </summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync() => Command((s, _) =>
     {
-        if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline) return CommandResult.SetupNeeded;
+        if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline || KeptOut(PilotsAirline)) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
         if (Jumpseating) return CommandResult.Jumpseating;
         if (plans.Booking is not { } window)
@@ -98,7 +98,12 @@ public sealed partial class SessionWorker
     private void BookingJobs()
     {
         if (_bookingJob is not { } job || _plans is not { Booking: { } window } plans) return;
-        if ((job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId))
+        // The airline switched off: a press that went to the page is still read to its answer, and all else of the job ends.
+        var off = KeptOut(job.Airline);
+        var back = off && _bookingYes is not null && window.TakeBack();
+        if (off && !back && _session.BookingSent(job.FlightId) && _session.BookingWanted(job.FlightId)
+            && string.Equals(SiteOf(job.Airline)?.Host, job.Host, StringComparison.OrdinalIgnoreCase)) return;
+        if (!off && (job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId))
             && string.Equals(SiteOf(job.Airline)?.Host, job.Host, StringComparison.OrdinalIgnoreCase)
             && (job.ByHand || plans.Setup.Of(job.Airline).On(SettingUse.Book)))
         {
@@ -111,7 +116,7 @@ public sealed partial class SessionWorker
             return;
         }
         // Allowed and not made: certain only while the window can still take it back, so before it goes.
-        if (_bookingYes is { } allowed && window.TakeBack())
+        if (_bookingYes is { } allowed && (back || window.TakeBack()))
         {
             plans.Outside?.GiveBack(allowed.Site);
             _session.BookingNotMade(allowed.FlightId, _source.Clock.GetUtcNow());

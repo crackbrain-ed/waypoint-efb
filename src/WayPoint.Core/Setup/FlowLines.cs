@@ -52,9 +52,9 @@ public static class FlowLines
         string GroupOf(string id) => known.Find(id)?.Group ?? "own";
         PluginEntry? Entry(string id) => programs.Plugins.FirstOrDefault(p => p.Id == id);
         string Name(string? id) => id is null ? "" : Entry(id)?.Name ?? id;
-        PluginValues Its(string? id) => s.Of(programs.Declared(id));
+        PluginValues Its(string? id) => programs.Of(s, id);
         // The switch of what a program's plugin does itself: with the plugin not in use that is the pilot's, whatever is saved.
-        bool Works(string id) => Entry(id) is { Failed: null };
+        bool Works(string id) => Entry(id) is { Usable: true };
         bool Does(string id, SettingUse use) => Works(id) && Its(id).On(use);
 
         void App(PilotApp a, string does, string? place = null) =>
@@ -74,7 +74,7 @@ public static class FlowLines
         // The service with this id, by what is saved of it. One that is not in use does nothing, and there is nothing to switch.
         void Service(string id, string does, bool byWayPoint, FlowControl? control) =>
             lines.Add(Works(id) ? new(id, Name(id), does, byWayPoint, Its(id).Lacks ? "notSetUp" : "account", control)
-                : new(id, Name(id), Entry(id)?.Trouble ?? "Its plugin is missing", false, "missing", null) { PluginOut = true });
+                : new(id, Name(id), Entry(id) is { } entry ? entry.NotUsed! : "Its plugin is missing", false, "missing", null) { PluginOut = true });
 
         FlowControl? Switch(string kind, string id, SettingUse use, bool enabled = true) =>
             programs.Declared(id)?.Settings.Any(x => x.Use == use) == true ? new(kind, Its(id).On(use), enabled) : null;

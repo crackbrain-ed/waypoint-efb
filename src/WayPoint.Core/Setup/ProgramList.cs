@@ -35,6 +35,13 @@ public sealed record KnownProgram(string Id, string Name, string Process)
     public IReadOnlyList<string> ByHand { get; init; } = [];
 }
 
+/// <summary>Whether the pilot lets wayPoint use a plugin.</summary>
+/// <param name="Reason">Why it can't work although its own switch is on, such as "needs Example".</param>
+/// <param name="Line">While it is off: what the pilot goes without.</param>
+public sealed record PluginUse(string Id, bool On,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Reason,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Line);
+
 /// <summary>
 /// The programs wayPoint works with. The sim is the core's own; every other is there because its plugin declared it, under the
 /// plugin's id. What is not on this list is not looked for, started or closed.
@@ -100,6 +107,29 @@ public sealed class ProgramList
 
     /// <summary>What this plugin declares; null when there is none of this id, or it was refused.</summary>
     public PluginManifest? Declared(string? id) => id is null ? null : Plugins.FirstOrDefault(p => p.Id == id)?.Manifest;
+
+    /// <summary>A switch of the pilot's keeps this plugin out now. One that is not here is kept out by none.</summary>
+    public bool KeptOut(string? id) => id is not null && Plugins.FirstOrDefault(p => p.Id == id)?.Off is not null;
+
+    /// <summary>How each plugin stands with the pilot's switches: off by its own, or because of another, and what is gone then.</summary>
+    public IReadOnlyList<PluginUse> Uses(SetupSettings settings) => [.. Plugins.Where(p => p.Manifest is not null).Select(p =>
+    {
+        var (off, needs) = (p.Off, p.Needs);
+        var on = off is null && settings.HasOn(p.Manifest!);
+        return new PluginUse(p.Id, on, needs ?? (settings.HasOn(p.Manifest!) ? off : null), on ? null : p.WhenOff);
+    })];
+
+    /// <summary>By way to fly, the plugins a flight of it needs and can't have now; null while none is off.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs()
+    {
+        var lacks = Scenarios.Ids.Select(id => (Id: id, On: Scenarios.Of(id)))
+            .Select(w => (w.Id, Off: (IReadOnlyList<string>)[.. new[] { w.On.Airline, w.On.Planner, w.On.Network }.OfType<string>().Where(KeptOut)]))
+            .Where(w => w.Off.Count > 0).ToDictionary(w => w.Id, w => w.Off);
+        return lacks.Count > 0 ? lacks : null;
+    }
+
+    /// <summary>What is saved of this plugin. While it is kept out no switch lets wayPoint do anything there.</summary>
+    public PluginValues Of(SetupSettings settings, string? id) => new(settings, Declared(id), used: !KeptOut(id));
 
     /// <summary>By airline whether the plan comes with a booking there, as it said of itself; none of one that said nothing.</summary>
     public IReadOnlyDictionary<string, bool> PlansOfBookings { get; init; } = new Dictionary<string, bool>();

@@ -19,7 +19,7 @@ public sealed partial class SessionWorker
     /// <summary>After each work item: a plan looked up for another pilot is not shown.</summary>
     private void ForgetLook()
     {
-        if (_plans is not { } plans || _lookedFor is not { } id || plans.Setup.Of(plans.Setup.Pilots.Planner).Pilot == id) return;
+        if (_plans is not { } plans || _lookedFor is not { } id || (plans.Setup.Of(plans.Setup.Pilots.Planner).Pilot == id && !KeptOut(plans.Setup.Pilots.Planner))) return;
         _lookedFor = null;
         _session.PlanLooked(null, null);
     }
@@ -50,6 +50,11 @@ public sealed partial class SessionWorker
         // A press while the last one is being answered is that press.
         if (_look is { IsCompleted: false }) return CommandResult.Ok;
         if (AtWork(s) is var busy and not CommandResult.Ok) return busy;
+        if (KeptOut(plans.Setup.Pilots.Planner))
+        {
+            held = OutsideHold.NotDeclared(plans.Clock.GetUtcNow());
+            return CommandResult.ReadRefused;
+        }
         held = plans.Outside?.Until(plans.Reader.SiteOf(null), pressed: true);
         if (held is not null) return CommandResult.ReadRefused;
         _lookedFor = id;
@@ -113,7 +118,7 @@ internal static class PlannerRoutes
             return Told(await setup.PilotAsync(planner, value, body.Version, reason, CancellationToken.None));
         }) { Field = "value", With = System.Collections.Immutable.ImmutableDictionary<string, string>.Empty.Add("from", "connections") };
         yield return new(id, "skip", RouteMethod.Post, async (HttpRequest request) =>
-            await SetupAnswers.Applied(parts, setup, await setup.SkipPilotAsync(planner, (await Body<SkipBody>(request))?.Version)));
+            await SetupAnswers.Applied(parts, setup, await setup.SkipPilotAsync(planner, (await Body<SkipBody>(request))?.Version))) { Saves = true };
         yield return new(id, "makePlan", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(planner, SettingUse.MakePlan, on, shown))) { Field = "on" };
         yield return new(id, "browser", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(planner, SettingUse.InBrowser, on, shown))) { Field = "on" };
     }

@@ -271,6 +271,8 @@ public sealed record Services(
         var keys = new SecretSlots(o.DataFolder, new DpapiProtector(), log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, pc,
             PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version).WithKeys(m => keys.OfAirline(plugins, m)), own, pipe, windows), scenarios: ways, known: KnownApps);
+        // Beside the guard of each plugin: a request on its way through several questions stops here too.
+        calls.MayUse = plugins.MayUse;
         var flights = new RealHttp(PluginOutside.ClientOf(calls), version, log: log);
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);
@@ -287,7 +289,7 @@ public sealed record Services(
         var sources = new WindowsAppSources(o.Sim);
         var ownProfiles = new OwnProfiles(o.DataFolder, plugins);
         return new(
-            new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. ownProfiles.Variables]), TimeProvider.System, new SimLinkTiming(), log),
+            new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. ownProfiles.Variables]), TimeProvider.System, new SimLinkTiming(), log) { Counts = plugins.Reads },
             reads, loopback,
             detector, processes, shell, settings,
             networks, new AskConnector(),

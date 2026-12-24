@@ -114,6 +114,9 @@ internal sealed class PinnedRun : IAsyncDisposable
             },
         };
         var setup = new SetupService(services.Settings, reader, detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
+        // As in Program: the one gate in front of the plugins and of what they ask outside.
+        services.Plugins.SwitchedOn = plugins.SwitchedOn = setup.SwitchedOn;
+        calls.MayUse = plugins.MayUse;
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
             ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;

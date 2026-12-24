@@ -105,6 +105,8 @@ internal static class Program
             };
             var setup = new SetupService(services.Settings, reader, services.Detector)
                 { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
+            // Before anything of a plugin is asked: the one gate goes by the pilot's switches.
+            services.Plugins.SwitchedOn = setup.SwitchedOn;
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
                 () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
 

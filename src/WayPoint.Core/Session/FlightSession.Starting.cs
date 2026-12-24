@@ -38,6 +38,7 @@ public sealed partial class FlightSession
         if (!_programs.Has(id))
             return s.Apps?.Any(a => a.Id == id && a.On && _programs.Order.InFlight(a)) == true ? null : "off";
         if (!s.StartTools) return "off";
+        if (KeptOut(id) && s.Tools.GetValueOrDefault(id)) return "off";
         if (s.DontStart?.Contains(id) == true || !s.Tools.GetValueOrDefault(id)) return "unticked";
         return _found.GetValueOrDefault(id) ? null : "noFile";
     }
@@ -342,8 +343,23 @@ public sealed partial class FlightSession
     public void TicksTaken(IReadOnlyList<string> tools, DateTimeOffset now)
     {
         Plan?.TicksTaken(tools);
+        TakeOff([.. tools.Where(t => _programs.Trackers.Contains(t) || _programs.Clients.Contains(t))], now);
+    }
+
+    /// <summary>
+    /// The pilot switched these plugins off, or what they can't do without. Beside what a tick taken away does, the steps of the
+    /// flight at its airline, its planner and its network are the pilot's for the rest of it. Nothing is cancelled, closed or sent.
+    /// </summary>
+    public void SwitchedOff(IReadOnlyList<string> plugins, DateTimeOffset now)
+    {
+        Plan?.TicksTaken(plugins);
+        TakeOff([.. plugins.Where(p => _programs.Trackers.Contains(p) || _programs.Clients.Contains(p) || p == On.Airline || p == On.Planner || p == On.Network)], now);
+    }
+
+    private void TakeOff(IReadOnlyList<string> tools, DateTimeOffset now)
+    {
         if (_flight is not { Start: not null, Status: not FlightStatus.Incomplete } flight || flight.Id == _doneId) return;
-        var taken = tools.Where(t => _programs.Trackers.Contains(t) || _programs.Clients.Contains(t)).Except(flight.State.TakenOff ?? []).ToList();
+        var taken = tools.Except(flight.State.TakenOff ?? []).ToList();
         if (taken.Count == 0) return;
         flight.State.TakenOff = [.. flight.State.TakenOff ?? [], .. taken];
         var plan = Plan?.FlightId == flight.Id ? Plan : null;

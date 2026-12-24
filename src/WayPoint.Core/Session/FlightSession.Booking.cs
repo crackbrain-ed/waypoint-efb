@@ -70,18 +70,21 @@ public sealed partial class FlightSession
     /// loading the aircraft after Start raises the generation and must not close the window.
     /// </summary>
     public bool BookingWanted(string id) =>
-        BookingAskOpen(id) && !_rowsUnread && AirlineAt is not null && _flight!.State.Booking?.Number is null;
+        BookingAskOpen(id) && !_rowsUnread && AirlineAt is not null && _flight!.State.Booking?.Number is null && (!KeptOut(AirlineId) || BookingSent(id));
+
+    /// <summary>The one press was made, and whether it booked is not known yet: that is still read once the airline is switched off.</summary>
+    public bool BookingSent(string id) => _flight is { } flight && flight.Id == id && flight.State.Booking is { PressedAt: not null, RetryAt: null, Number: null };
 
     /// <summary>The airline of the flight held, else the pilot's, by what its plugin declared.</summary>
     public FlightAirline Site => FlightAirline.Of(_plugins, AirlineId);
 
     /// <summary>wayPoint books at the flight's airline.</summary>
-    private bool BooksForMe => Its(On.Airline).On(Plugins.Contracts.SettingUse.Book);
+    private bool BooksForMe => Does(On.Airline, Plugins.Contracts.SettingUse.Book);
 
     /// <summary>The job for the window; null when none is wanted or the flight has no pick.</summary>
     public BookingJob? BookingJobFor(string id, IBookingJobTold told)
     {
-        if (!BookingWanted(id) || AirlineAt is not { } site) return null;
+        if (!BookingWanted(id) || KeptOut(AirlineId) || AirlineAt is not { } site) return null;
         // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on the airline's page.
         if (!BooksForMe || ValuesToBook() is not { } values)
             return new(id, BookingSite.For(site, AirlineId), BookingValues.None, false, told) { ByHand = true };

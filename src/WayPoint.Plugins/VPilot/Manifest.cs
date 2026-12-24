@@ -10,6 +10,7 @@ public sealed partial class VPilotPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("vpilot", "vPilot", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "headset", "indigo",
         "Started for you after MSFS is ready.")
     {
+        WhenOff = "Not started for you. Connecting has its own switch.",
         Capabilities =
         [
             Capability.InstallRead, Capability.PluginFile, Capability.PipeOwn, Capability.ProgramStart, Capability.ProgramClose, Capability.Connect,

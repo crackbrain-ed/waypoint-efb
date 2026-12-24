@@ -7,6 +7,7 @@ public sealed partial class VamsysPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "ticket", "plum",
         "Your airline's booking page.")
     {
+        WhenOff = "Not offered under \"Fly with\". No booking, no report and no airline events.",
         Capabilities = [Capability.PageWindow, Capability.Book, Capability.Jumpseat, Capability.SwitchAirline],
         // It publishes no limit; these are wayPoint's own, modest choice (integrations.md 26).
         Sites =

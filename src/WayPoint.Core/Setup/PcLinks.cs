@@ -53,7 +53,7 @@ public static class PcLinks
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri is not { Scheme: "https", IsDefaultPort: true, UserInfo: "" }) return null;
         // The airline's own events are on the site the pilot saved, or on a host the airline in use declares for its links.
         if (name == AirlineEvent)
-            return airline?.Covers(uri) == true || (plugins?.Filler<IAirline>(plugins.Scenarios.Pilots.Airline) is { Plugin: { Failed: null, Manifest: { } used } } && PluginLink.Of(used, address!) is not null) ? uri : null;
+            return airline?.Covers(uri) == true || (plugins?.Filler<IAirline>(plugins.Scenarios.Pilots.Airline) is { Plugin: { Usable: true, Manifest: { } used } } && PluginLink.Of(used, address!) is not null) ? uri : null;
         var pilots = plugins?.Scenarios.Pilots;
         PluginManifest? Its(string? id) => id is null ? null : plugins?.Find(id)?.Manifest;
         IReadOnlyList<string> hosts = name switch
