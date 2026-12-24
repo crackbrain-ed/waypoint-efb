@@ -5,12 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0A0B0D" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- start picture -->
+    <link rel="stylesheet" href="/start.css" />
+    <script src="/start.js"></script>
+    <!-- /start picture -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/waypoint-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>wayPoint</title>
   </head>
   <body>
+    <!-- start picture -->
+    <div id="start">
+      <!-- The wayPoint mark, the same drawing as design-system/brand/mark.svg. -->
+      <svg class="start-symbols" width="0" height="0" aria-hidden="true">
+        <defs>
+          <linearGradient id="start-mark-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9D8FF"/><stop offset="1" stop-color="#5FAEF0"/></linearGradient>
+          <linearGradient id="start-mark-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FAEF0"/><stop offset="1" stop-color="#1F7BCB"/></linearGradient>
+          <linearGradient id="start-mark-c" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2C86D3"/><stop offset="1" stop-color="#0B66B8"/></linearGradient>
+          <linearGradient id="start-mark-d" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0A4F8F"/><stop offset="1" stop-color="#0B66B8"/></linearGradient>
+          <mask id="start-mark-m"><rect width="256" height="256" fill="#fff"/><circle cx="128" cy="128" r="30" fill="#000"/></mask>
+        </defs>
+        <symbol id="start-mark" viewBox="0 0 256 256">
+          <g mask="url(#start-mark-m)">
+            <path d="M128 8 128 128 8 128Z" fill="url(#start-mark-a)"/>
+            <path d="M128 8 248 128 128 128Z" fill="url(#start-mark-b)"/>
+            <path d="M8 128 128 128 128 248Z" fill="url(#start-mark-c)"/>
+            <path d="M248 128 128 128 128 248Z" fill="url(#start-mark-d)"/>
+          </g>
+        </symbol>
+      </svg>
+
+      <div class="start-now" role="status" aria-label="wayPoint is starting">
+        <!-- The drawing: four points on a line that ends in the mark. -->
+        <svg class="start-drawing" viewBox="0 0 800 260" aria-hidden="true">
+          <path class="start-line" d="M60 78L220 176L380 78L540 176L700 130" pathLength="1"/>
+          <g class="start-point start-point-1"><path d="M60 67l11 11l-11 11l-11 -11z"/><text x="60" y="54">Dispatch</text></g>
+          <g class="start-point start-point-2"><path d="M220 165l11 11l-11 11l-11 -11z"/><text class="start-low" x="220" y="212">Orchestrate</text></g>
+          <g class="start-point start-point-3"><path d="M380 67l11 11l-11 11l-11 -11z"/><text x="380" y="54">Operate</text></g>
+          <g class="start-point start-point-4"><path d="M540 165l11 11l-11 11l-11 -11z"/><text class="start-low" x="540" y="212">Insights</text></g>
+          <g class="start-end"><circle cx="700" cy="130" r="46"/><use href="#start-mark" x="664" y="94" width="72" height="72"/></g>
+          <text class="start-name start-low" x="700" y="212">wayPoint</text>
+        </svg>
+        <!-- The still mark, in its place on a phone and in still mode. -->
+        <div class="start-still" aria-hidden="true">
+          <svg width="72" height="72"><use href="#start-mark"/></svg>
+          <p>wayPoint is starting</p>
+        </div>
+      </div>
+
+      <!-- Shown when the page's own script has not come. -->
+      <p class="start-late" role="alert">wayPoint isn't answering. Close it and start it again.</p>
+    </div>
+    <!-- /start picture -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
