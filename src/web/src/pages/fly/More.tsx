@@ -11,6 +11,7 @@ import { Popover } from '../../ui/overlay/Popover.tsx';
 import type { NavRailProps } from '../../ui/shell/NavRail.tsx';
 import type { Actions } from '../../wire/actions.ts';
 import type { PressId } from '../../wire/presses/index.ts';
+import { Counting } from '../around/Counting.tsx';
 import { OutLink, useOutside } from '../outside.tsx';
 import type { Told } from '../registry.ts';
 
@@ -25,7 +26,7 @@ export interface MoreProps {
   onEnding: (next: Ending) => void;
   setupVersion: () => Promise<string>;
 }
-type View = 'menu' | 'asks' | 'record' | 'values';
+type View = 'menu' | 'asks' | 'record';
 
 const WORDS = [{ id: 'text', text: 'Text' }, { id: 'figures', text: 'Figures' }] as const;
 
@@ -60,7 +61,6 @@ function Menu({ more, pinSet, lost, actions, setupVersion, onFlows, onEnding, on
       <div className="wl-menu wl-page-around__entries">
         {more.asks && <Entry icon="list" press="more.asks" onPress={() => onView('asks')}>Asks and steps in this flight{more.count && <span className="wl-menu__note">{more.count.n} {more.count.words}</span>}</Entry>}
         {more.record && <Entry icon="stages" press="more.record" onPress={() => onView('record')}>Flight record</Entry>}
-        {more.values && <Entry icon="gauge" press="more.values" onPress={() => onView('values')}>Values now</Entry>}
         {charts && <OutLink className="wl-menu__item" href={charts.href} press="more.charts" onGo={onClose} onOpen={() => void outside('more.charts', { flight: charts.flight })}><Icon name="map" /><span>Charts</span><Icon name="external" size={18} /></OutLink>}
         {more.flows && <Entry icon="flows" press="more.flows" onPress={then(onFlows)}>Change the start order in Flows</Entry>}
         {pinSet && <Entry icon="lock" press="more.lock" onPress={then(() => void actions.press('more.lock'))}>Lock</Entry>}
@@ -78,10 +78,10 @@ function Menu({ more, pinSet, lost, actions, setupVersion, onFlows, onEnding, on
 export function useMoreEntry({ told, lost, ...rest }: MoreProps): { button: ReactNode; bar: NavRailProps['more']; panel: ReactNode } | null {
   const names = useTools(), more = useMemo(() => told && moreOf(told, lost), [told, lost, names]);
   const [view, setView] = useState<View | null>(null), opener = useRef<HTMLElement>(null), close = () => setView(null);
-  // A countdown that begins needs its button on the page, which an open panel would cover.
+  // A countdown that begins is seen first: the panel, which may be scrolled, makes room for the page. Opened again, it has the button too.
   const counts = !!told && !!countdownOf(told, lost);
   useEffect(() => { if (counts) close(); }, [counts]);
-  const list: List | null | undefined = view === 'asks' ? more?.asks : view === 'record' ? more?.record : view === 'values' ? more?.values : null;
+  const list: List | null | undefined = view === 'asks' ? more?.asks : view === 'record' ? more?.record : null;
   const gone = view !== null && (!more || (view !== 'menu' && !list));
   useEffect(() => { if (gone) close(); }, [gone]);
   if (!more) return null;
@@ -89,10 +89,11 @@ export function useMoreEntry({ told, lost, ...rest }: MoreProps): { button: Reac
   const count = more.count && <span className="wl-page-around__count">{more.count.n}<span className="wl-said"> {more.count.words}</span></span>;
   return {
     button: <button type="button" className="wl-button wl-button--quiet" data-press="more.open" aria-haspopup="dialog" aria-expanded={open} onClick={(e) => onPress(e.currentTarget)}>More{count && <>{' '}{count}</>}</button>,
-    bar: { text: 'More', press: 'more.open', onPress, open },
+    bar: { text: 'More', press: 'more.open', onPress, open, count: more.count ?? undefined },
     panel: open && (
       <Popover key={view} anchor={opener} open onClose={close} title={list?.title ?? 'More'} heading close="Close">
-        {list ? <>{list.why && <p className="wl-page-around__why">{list.why}</p>}<MoreList rows={list.rows} /></>
+        {told && counts && <div className="wl-page-around__first"><Counting told={told} lost={lost} actions={rest.actions} /></div>}
+        {list ? <>{list.why && <p className="wl-page-around__why">{list.why}</p>}<MoreList rows={list.rows} names={view === 'asks'} /></>
           : <Menu more={more} lost={lost} {...rest} onView={setView} onClose={close} />}
       </Popover>
     ),

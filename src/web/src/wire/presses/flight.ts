@@ -82,7 +82,6 @@ export const flight = {
   'more.open': { on: '"More", at the end of the head and of the bottom bar', does: 'open or close what is one press away around the flight', who: 'all' },
   'more.asks': { on: '"Asks and steps in this flight"', does: 'open their list', who: 'all' },
   'more.record': { on: '"Flight record"', does: 'open the list of the stages', who: 'all' },
-  'more.values': { on: '"Values now"', does: "open the stage's list, where no value on the screen carries it", who: 'all', until: 'E1' },
   'more.flows': { on: '"Change the start order in Flows"', does: 'go to Flows', who: 'all' },
   'more.keep': { on: 'Button "Keep the flight" in both dialogs', does: 'close the dialog', who: 'all' },
   'pc.open': { on: 'Button "Open on the PC" in the question of the tablet', does: 'let the press go out', who: 'all' },

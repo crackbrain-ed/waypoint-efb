@@ -1,9 +1,9 @@
 // What lies over every page: a message, the question before the flight is dropped or ended, the report, and in the tablet the question
 // before anything opens on the PC. wayPoint files no report by itself and cancels nothing in another system.
-import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { askWith } from '../../onThePc.ts';
 import { reportLink, reportText, reportWords, type ReportFact, type ReportKind } from '../../report.ts';
-import { countdownOf, questionOf, stillAsked, type Ending } from '../../stage/dialogs.ts';
+import { questionOf, sameFlight, stillAsked, type Ending } from '../../stage/dialogs.ts';
 import { useTools } from '../../tools.ts';
 import type { ReportDraft } from '../../useReport.ts';
 import { ToastContext } from '../../useToast.ts';
@@ -15,40 +15,37 @@ import { TextField } from '../../ui/form/TextField.tsx';
 import { Dialog } from '../../ui/overlay/Dialog.tsx';
 import { Toast } from '../../ui/overlay/Toast.tsx';
 import type { Actions } from '../../wire/actions.ts';
-import type { SentId } from '../../wire/presses/index.ts';
 import { useOutside } from '../outside.tsx';
-import type { AroundProps, Over, Told } from '../registry.ts';
+import { Counting } from './Counting.tsx';
+import type { AroundProps, Over } from '../registry.ts';
 
-/** A countdown goes on under a dialog, which has the page behind it out of reach: its button stands here too. */
-function Counting({ told, lost, actions }: { told: Told; lost: boolean; actions: Actions }) {
-  const shown = countdownOf(told, lost), refusal = useSyncExternalStore(actions.subscribe, () => (shown ? actions.refusal(shown.press) : null));
-  if (!shown) return null;
-  // The model names a press of the maps with what it is sent with.
-  const press = actions.press as (id: SentId, args: unknown) => Promise<unknown>;
-  return (
-    <div className="wl-page-around__counting">
-      <Sentence tone="caution" icon="needs-you" second={shown.second}>{shown.text}</Sentence>
-      <Button kind="quiet" press={shown.press} onPress={() => void press(shown.press, shown.args)}>{shown.label}</Button>
-      {refusal && <Sentence tone="failed" icon="needs-you">{refusal.says}</Sentence>}
-    </div>
-  );
-}
-
-/** What goes and what stays is said before the press. The press itself is a quiet button, and no Enter meant for the page reaches it. */
+/**
+ * What goes and what stays is said before the press. The press itself is a quiet button, and no Enter meant for the page reaches it. It goes
+ * with its question, but not while a press is on its way or was refused: "This flight has left the blocks" comes when it can't be asked any more.
+ */
 function End({ told, lost, actions, ending, onClose }: Pick<AroundProps, 'told' | 'lost' | 'actions'> & { ending: Ending; onClose: () => void }) {
   const [busy, setBusy] = useState(false), [refused, setRefused] = useState<string | null>(null);
   const { title, text, limits, keep, go } = questionOf(told, ending), id = ending.kind === 'cancel' ? 'more.cancel' : 'more.end';
+  const asked = stillAsked(told, ending), over = !asked && !busy && refused === null, here = useRef(false), show = useContext(ToastContext);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  useEffect(() => { if (over) onClose(); }, [over]);
   const send = async () => {
     setBusy(true);
     setRefused(null);
     const went = await actions.press(id, { flight: ending.flight });
+    if (!here.current) {
+      // Its flight is gone, and the dialog with it: the words are still told.
+      if (went.end === 'refused') show({ title: went.says, body: went.fix ?? '', icon: 'needs-you' });
+      return;
+    }
     setBusy(false);
     if (went.end === 'done') onClose();
     else if (went.end === 'refused') setRefused([went.says, went.fix].filter(Boolean).join(' '));
   };
+  if (over) return null;
   return (
     <Dialog title={title} onClose={busy ? undefined : onClose} actions={[
-      { text: go, press: id, danger: true, busy, disabled: lost, onPress: () => void send() },
+      { text: go, press: id, danger: true, busy, disabled: lost || !asked, onPress: () => void send() },
       { text: keep, press: 'more.keep', main: true, disabled: busy, onPress: onClose },
     ]}>
       <Counting told={told} lost={lost} actions={actions} />
@@ -138,7 +135,7 @@ function useFacts(actions: Actions, kind: ReportKind, last: boolean, opening: Re
 
 /**
  * Report a problem, or suggest an improvement: what the pilot writes, what wayPoint adds, and the link that opens GitHub filled in. The pilot
- * presses Submit there. Only a button closes it, as something may be typed; what was typed is kept until Done.
+ * presses Submit there. Escape and a press beside it close it like Close: what was typed is kept until Done.
  */
 function Report({ kind, last, draft, told, lost, actions, onKeep, onClose }: NonNullable<Over['report']> & Pick<AroundProps, 'told' | 'lost' | 'actions'> & { onKeep: (draft: ReportDraft) => void; onClose: (done: boolean) => void }) {
   const [typed, setTyped] = useState(draft), [pressed, setPressed] = useState(false), [copied, setCopied] = useState(false), [refused, setRefused] = useState(false);
@@ -181,7 +178,7 @@ function Report({ kind, last, draft, told, lost, actions, onKeep, onClose }: Non
   };
   const close = { text: 'Close', press: 'report.close', onPress: () => onClose(false) };
   return (
-    <Dialog title={reportWords[kind].heading} actions={[
+    <Dialog title={reportWords[kind].heading} onClose={close.onPress} actions={[
       close, { text: pressed ? 'Open again' : 'Open on GitHub', press: 'report.site', icon: 'external', href, main: !pressed, disabled: !ready, onPress: opened },
       ...(pressed ? [{ text: 'Done', press: 'report.close', main: true, onPress: () => onClose(true) }] : []),
     ]}>
@@ -261,8 +258,8 @@ function OnThePc() {
 
 export default function Dialogs({ told, lost, actions, over }: AroundProps) {
   useTools();
-  const { message, report, ending, onEnding } = over, asks = ending && stillAsked(told, ending) ? ending : null, gone = ending !== null && !asks;
-  // Its flight is over, or has left the blocks: the question does not come back with the next one.
+  const { message, report, ending, onEnding } = over, asks = ending && sameFlight(told, ending) ? ending : null, gone = ending !== null && !asks;
+  // The question does not come back with the next flight.
   useEffect(() => { if (gone) onEnding(null); }, [gone]);
   let open: ReactNode = null;
   if (report) open = __TABLET__ ? <ReportOnThePc key={report.kind} kind={report.kind} actions={actions} onClose={() => over.onReportClose(false)} />

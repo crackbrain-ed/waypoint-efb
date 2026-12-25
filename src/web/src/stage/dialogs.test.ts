@@ -50,6 +50,14 @@ test('one way out of a flight at a time, and none once it is over', () => {
   assert.equal(moreOf(load('vatsim-cruise'), true).ending, null, 'not while the core is lost');
 });
 
+test('a closed ask says whether it was done or skipped, and when', () => {
+  const s = load('vatsim-cruise'), [first, second, third] = s.flight!.asks!;
+  Object.assign(first, { state: 'skipped', closedAt: '2026-01-10T10:01:00Z' });
+  Object.assign(second, { state: 'done', closedAt: '2026-01-10T10:02:00Z' });
+  Object.assign(third, { state: 'seen', closedAt: '2026-01-10T10:03:00Z' });
+  assert.deepEqual(moreOf(s, false).asks!.rows.slice(0, 3).map((r) => r.text), ['Skipped 10:01Z', 'Done 10:02Z', 'Seen by wayPoint 10:03Z']);
+});
+
 test('the countdown names its press and what it is sent with', () => {
   const s = load('closing-countdown'), count = countdownOf(s, false)!;
   assert.equal(count.press, 'close.keep');

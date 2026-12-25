@@ -114,10 +114,19 @@ test('Charts is a link of the web, and nothing else is one', async () => {
   bad.end();
 });
 
-test('Values now is there only where no value of the screen carries the list', async () => {
-  const { page, end } = await openLine(load('vatsim-cruise'));
+test('the asks that wait are counted on More, on a phone too', async () => {
+  const { page, end } = await openLine(load('plan-make'));
+  for (const at of ['.wl-page-around__count', '.wl-nav-rail__count']) assert.equal(page.find(at).textContent, '2 more for you');
+  end();
+});
+
+test('a countdown that runs has its button in More and in its lists', async () => {
+  const { page, end } = await openLine(load('closing-countdown'));
   openMore(page);
-  assert.ok(!entries().includes('Values now'));
+  const button = () => panel()!.querySelectorAll('.wl-page-around__counting [data-press="close.keep"]').length;
+  assert.equal(button(), 1);
+  pressThere('more.record');
+  assert.equal(button(), 1);
   end();
 });
 

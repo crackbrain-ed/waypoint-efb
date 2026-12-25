@@ -455,7 +455,8 @@
     "div",
     {
      "class": "wl-more-list",
-     "data-scroll": ""
+     "data-scroll": "",
+     "data-names": "true"
     },
     [
      [
@@ -1243,6 +1244,329 @@
         {},
         [
          "Cancel this flight"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ "counting": {
+  "kind": "panel",
+  "title": "Flight record",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-page-around__counting"
+    },
+    [
+     [
+      "p",
+      {
+       "class": "wl-sentence",
+       "data-tone": "caution"
+      },
+      [
+       [
+        "span",
+        {
+         "class": "wl-said",
+         "role": "status",
+         "aria-live": "polite"
+        },
+        [
+         "MSFS closed. Closing your apps in 30 s"
+        ]
+       ],
+       [
+        "span",
+        {
+         "class": "wl-said",
+         "role": "alert",
+         "aria-live": "assertive"
+        },
+        []
+       ],
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-needs-you",
+           "xlink:href": "#wl-i-needs-you"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {
+         "class": "wl-sentence__words"
+        },
+        [
+         "MSFS closed. Closing your apps in 30 s"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-button wl-button--quiet",
+       "data-press": "close.keep"
+      },
+      [
+       "Keep them open"
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Prepare"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Time not recorded"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Taxi out"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Off blocks 10:03Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Climb"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Take-off 10:07Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Cruise"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Top of climb 10:19Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Descent"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Top of descent 10:29Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Approach"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Below 3,000 ft 10:41Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Taxi in"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Landing 10:44Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "On stand"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Since 10:47Z",
+           " ",
+           [
+            "span",
+            {
+             "class": "wl-tag",
+             "data-tone": "plain"
+            },
+            [
+             "Now"
+            ]
+           ]
+          ]
+         ]
         ]
        ]
       ]

@@ -98,6 +98,46 @@ test('the core refuses: its words stand in the dialog, which stays', async () =>
   end();
 });
 
+test('a refused cancel is told, also when the flight has left the blocks meanwhile', async () => {
+  const no = [{ error: { code: 'x', message: 'This flight has left the blocks.' }, fix: 'End it instead.' }, 409] as const;
+  const s = load('starting-tools'), left = { ...s, flight: { ...s.flight!, canCancel: false } } as Snapshot;
+  for (const first of ['answer', 'snapshot']) {
+    const { page, sent, end } = await asked(s, 'more.cancel');
+    press(answer('more.cancel'));
+    if (first === 'snapshot') page.update(left);
+    await sent[0].answer(...no);
+    if (first === 'answer') page.update(left);
+    assert.match(dialog()!.querySelector('[role="alert"]')!.textContent!, /This flight has left the blocks\. End it instead\./, first);
+    assert.equal(answer('more.cancel').disabled, true);
+    press(answer('more.keep'));
+    assert.ok(!dialog());
+    end();
+  }
+  // The flight itself is gone: the message has the words.
+  const { page, sent, end } = await asked(s, 'more.cancel');
+  press(answer('more.cancel'));
+  page.update({ ...s, flight: null } as Snapshot);
+  assert.ok(!dialog());
+  await sent[0].answer(...no);
+  assert.match(toast()!, /This flight has left the blocks\./);
+  end();
+});
+
+test('risk 1: the second tap of two never gives the dangerous answer', async (t) => {
+  const { sent, end } = await asked(load('starting-tools'), 'more.cancel');
+  const tap = (detail: number) => act(() => { answer('more.cancel').dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail })); });
+  tap(1);
+  tap(2);
+  assert.deepEqual(sent, [], 'right after it opened');
+  const now = performance.now();
+  t.mock.method(performance, 'now', () => now + 600);
+  tap(2);
+  assert.deepEqual(sent, [], 'the second of two');
+  tap(1);
+  assert.equal(sent.length, 1);
+  end();
+});
+
 test('what goes and what stays is said as today', async () => {
   const cancel = await asked(load('starting-tools'), 'more.cancel');
   assert.match(said(), /a booking, plan or filing already made elsewhere\. wayPoint cancels nothing in any other system\./);
@@ -185,17 +225,18 @@ test('risk 2: a fact that is taken out is in no link and in no copy, and can be 
   end();
 });
 
-test('the report: Escape and a press beside it leave what was typed; Close keeps it, Done drops it', async () => {
+test('E11a.4: Escape, a press beside the report and Close close it and keep what was typed; Done drops it', async () => {
   const { page, opener, end } = await reportRead();
   fill();
-  key('Escape');
-  press(document.querySelector('.wl-scrim')!);
-  assert.ok(dialog(), 'only a button closes it');
-  press(answer('report.close'));
-  assert.ok(focused() === opener, 'the focus goes back');
-  page.click(opener);
-  await tick();
-  assert.equal(dialog()!.querySelector('input')!.value, 'The line stops');
+  for (const away of [() => key('Escape'), () => press(document.querySelector('.wl-scrim')!), () => press(answer('report.close'))]) {
+    away();
+    assert.ok(!dialog());
+    assert.ok(focused() === opener, 'the focus goes back');
+    page.click(opener);
+    await tick();
+    assert.equal(dialog()!.querySelector('input')!.value, 'The line stops');
+    assert.equal(dialog()!.querySelector('textarea')!.value, 'After take-off the line did not move.');
+  }
   await reads.at(-1)!.answer(facts);
   press(answer('report.site'));
   press(answer('report.close', 1));
@@ -282,6 +323,8 @@ test('the scenes of the gallery are what the page draws', async () => {
   openMore(open.page); pressThere('more.record'); view('record'); open.end();
   open = await openLine(load('plan-make'));
   openMore(open.page); view('before'); open.end();
+  open = await openLine(load('closing-countdown'));
+  openMore(open.page); pressThere('more.record'); view('counting'); open.end();
   open = await asked(load('vatsim-cruise'), 'more.end'); view('end'); open.end();
   open = await asked(load('starting-tools'), 'more.cancel'); view('cancel');
   press(answer('more.cancel'));
