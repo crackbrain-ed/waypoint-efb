@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot, Value } from '../../state.ts';
-import { close, document, media, render, source, type Page } from '../../testing/dom.ts';
+import { act, close, document, media, pageTools, render, source, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
+import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load } from '../../testing/snapshots.ts';
+import { stageViews } from '../../testing/stageViews.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
@@ -239,6 +241,27 @@ test('an aircraft that cannot be placed any more stands where it was last, and d
   await tick();
   assert.equal(at(), was);
   assert.equal(page.find('.wl-aircraft').dataset.dim, 'true');
+  end();
+});
+
+test('risk 5: a product\'s name is text on the page, whatever is in it', async () => {
+  const bad = structuredClone(wholeCatalogue()), id = bad.page!.about.find((a) => a.role === 'handling')!.id;
+  for (const one of [...bad.plugins, ...bad.page!.tiles, ...bad.page!.about]) if (one.id === id) Object.assign(one, { name: '<img onerror=alert(1)>', called: '<img onerror=alert(1)>' });
+  const { page, end } = await openLine(stageViews.stages.stand()[0]);
+  act(() => pageTools.learn(bad));
+  assert.match(page.find('[data-v="say.text"]').parentElement!.textContent!, /If <img onerror=alert\(1\)> asks/);
+  assert.equal(document.querySelectorAll('img[onerror]').length, 0);
+  act(() => pageTools.learn(wholeCatalogue()));
+  end();
+});
+
+test('risk 2: a caution lies over the wind arrows and the marks of the line', async () => {
+  const { page, end } = await openLine(stageViews.stages.warned()[0]);
+  const svg = page.find('svg.wl-line'), nodes = [...svg.querySelectorAll('*')], first = (of: string) => nodes.findIndex((n) => n.matches(of)), last = (of: string) => nodes.findLastIndex((n) => n.matches(of));
+  const caution = first('.wl-stretch[data-kind="turbulence"]');
+  assert.ok(caution > 0 && last('.wl-wind-arrow') >= 0 && last('.wl-line__point') >= 0);
+  assert.ok(caution > last('.wl-wind-arrow *') && caution > last('.wl-line__point'), 'drawn after them');
+  assert.ok([...svg.querySelectorAll('text')].some((t) => t.textContent === 'turbulence'));
   end();
 });
 

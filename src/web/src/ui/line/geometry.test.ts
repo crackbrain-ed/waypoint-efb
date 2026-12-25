@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
-import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, HIT, lifted } from './geometry.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
@@ -188,4 +189,24 @@ test('a warning is a wave that begins and ends on the line; the line itself is n
   assert.equal(wave[0], flat[0]);
   assert.equal(wave.at(-1), flat[0]);
   assert.equal(track(v, 20, 30), '');
+});
+
+test('a warning\'s wave begins at the nose: at every width, for the A320, the shortest and the longest aircraft drawn', () => {
+  const folder = new URL('../../../../../design-system/wallpapers/aircraft/', import.meta.url);
+  const units = (name: string) => Number(/viewBox="-?[\d.]+ -?[\d.]+ ([\d.]+) /.exec(readFileSync(new URL(name, folder), 'utf8'))![1]);
+  const lengths = readdirSync(folder).filter((f) => /^[a-z0-9]+\.svg$/.test(f)).map(units).sort((a, b) => a - b), types = [units('a320.svg'), lengths[0], lengths.at(-1)!];
+  assert.ok(types[1] < types[0] && types[0] < types[2]);
+  for (const size of ROOMS) for (const length of types) for (let at = 5; at < 7.9; at += 0.1) for (const kind of ['turbulence', 'storms'] as const) {
+    const p: LinePicture = { ...flight(at, [4, 11.9, 0.75]), stretches: [{ from: 5.4, to: 7.9, kind, label: 'turbulence' }] }, now = drawnOf(p), v = viewOf(p, now, size), all = layoutOf(p, now, v, null, length), plane = all.aircraft!;
+    const drawn = besideAircraft(stretchNow(p.stretches[0], at, at), at, v, plane, all.stops), left = Math.min(...[...track(v, drawn.from, drawn.to, true).matchAll(/[ML]([\d.-]+) /g)].map((m) => Number(m[1])));
+    assert.ok(left >= plane.right - 0.1, `${size.width}, ${length} long, at ${at.toFixed(1)}: ${left} is left of the nose, ${plane.right}`);
+    for (const w of all.stretches.values()) assert.ok(!meet({ left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 }, plane), `the word is over the aircraft at ${size.width}`);
+  }
+});
+
+test('two stops closer than a finger is wide have their buttons one above the other, the lower in rank over the line', () => {
+  for (const size of ROOMS) for (const stage of Object.values(STAGES)) {
+    const { stops } = laid(stage.model, size).all, up = lifted(stops), tops = stops.map((s, i) => ({ x: s.x, top: up[i] ? -HIT / 2 : 0 }));
+    tops.forEach((a, i) => { const b = tops[i + 1]; if (b && b.x - a.x < HIT / 2) assert.notEqual(a.top, b.top, `${stops[i].stop.id} beside ${stops[i + 1].stop.id} at ${size.width}`); });
+  }
 });

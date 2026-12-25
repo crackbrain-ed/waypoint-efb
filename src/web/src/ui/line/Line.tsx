@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
-import { besideAircraft, between, drawnOf, glides, hitsOf, isWarning, lastLine, layoutOf, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -90,7 +90,7 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
   const end = view.width - (view.small ? view.width * 0.1 : size.axis), foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
   // The route stands under the steps, or is not drawn.
   const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 8) * 2);
-  const pressed = all.stops.filter((s) => s.stop.press), hits = hitsOf(pressed.map((s) => s.x));
+  const pressed = all.stops.filter((s) => s.stop.press), up = lifted(pressed);
   return (
     <>
       <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
@@ -111,7 +111,7 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
       </svg>
       {pressed.map(({ stop, x: left, y: top }, i) => (
         <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
-          style={{ left, top, width: hits[i], marginLeft: -hits[i] / 2 }} onClick={(e) => stop.press!.run(e.currentTarget)} />
+          style={{ left, top: up[i] ? top - HIT / 2 : top, zIndex: up[i] ? 0 : 1 }} onClick={(e) => stop.press!.run(e.currentTarget)} />
       ))}
       {steps && all.steps && (
         <div className="wl-line__steps" style={{ top: all.steps.top, maxWidth: all.steps.width, ...(all.steps.flip ? { right: view.width - all.steps.left - all.steps.width } : { left: all.steps.left }) }}>

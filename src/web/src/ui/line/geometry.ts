@@ -377,9 +377,10 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, points, stretches, away };
 }
 
-/** How wide the button over each of them is, for places from left to right: a finger's width, and where two stand close, no wider than leaves each its own. */
-export const HIT = 44, HIT_LEAST = 24;
-export const hitsOf = (xs: readonly number[]) => xs.map((x, i) => clamp(Math.min(x - (xs[i - 1] ?? -Infinity), (xs[i + 1] ?? Infinity) - x), HIT_LEAST, HIT));
+/** A finger's width: the button over a stop. */
+export const HIT = 44;
+/** Whether the button of a stop stands over the line, for stops from left to right: where two are closer than a finger is wide, the lower one in rank makes room. */
+export const lifted = (stops: readonly PlacedStop[]): boolean[] => stops.map(({ x, stop }, i) => [stops[i - 1], stops[i + 1]].some((n) => n && Math.abs(n.x - x) < HIT && rank(n.stop) > rank(stop)));
 
 /** The aircraft's length in pixels for a drawing so many units long. */
 export const planeLength = (v: { width: number }, units: number) => usual(v.width) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);
