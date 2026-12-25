@@ -1,6 +1,7 @@
 // The words over a picture, by the pixels of a real browser: every page of the gallery's scene "behind" is drawn over each of the shipped pictures and
 // over hard ones of a pilot's own, at the slider's highest value, with the light the page itself measures. Then the words are hidden, and every pixel that
-// was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. It also looks for an edge in the fade.
+// was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. It also looks for an edge in the fade, and
+// changes, moves and scrolls the words: in the first frame after each change the fade has to be behind them, and nothing is asked for while nothing changes.
 //
 //   npm run test:behind                        all of it, some minutes
 //   npm run test:behind -- cruise white        only the pages and pictures with these names
@@ -60,7 +61,7 @@ function leastOf({ at: [left, top, right, bottom], colour: [r, g, b, a], grounds
   return least;
 }
 
-let edge, taken = 0, failed = 0, looked = 0, lowest = { words: Infinity, signs: Infinity }, step = 0, longest = 0;
+let edge, taken = 0, failed = 0, looked = 0, lowest = { words: Infinity, signs: Infinity }, step = 0, longest = 0, slowest = [0, 0];
 const fail = (what) => { failed++; if (failed <= 60) console.log(`FAIL ${what}`); };
 try {
   edge = await startEdge({ args: ['--disable-gpu', '--disable-lcd-text', '--force-color-profile=srgb'] });
@@ -84,6 +85,10 @@ try {
       const where = `${name} over ${picture}, ${theme}, ${width}x${height}`;
       await page.size(width, height, width <= 700);
       await page.evaluate(frames);
+      (await page.evaluate('window.behind.cost()')).forEach((ms, i) => { slowest[i] = Math.max(slowest[i], ms); });
+      // What a change does is the same over every picture: over a white and a black one, and those that are named.
+      if (/^(white|black)$/.test(picture) || only.includes(picture)) for (const what of await page.evaluate('window.behind.changes()')) fail(`${where}: ${what}`);
+      if (await page.evaluate('window.behind.moves()')) fail(`${where}: the ground moves`);
       const read = await page.evaluate('window.behind.words()'), [most, limit] = await page.evaluate('window.behind.step()');
       step = Math.max(step, most);
       if (most > limit) fail(`${where}: the fade has an edge, ${most.toFixed(2)} %`);
@@ -108,5 +113,5 @@ try {
   server.closeAllConnections();
   server.close();
 }
-console.log(`${taken} pages, ${looked} words and signs; the least: words ${lowest.words.toFixed(2)}, signs ${lowest.signs.toFixed(2)} to 1; the largest step of the fade ${step.toFixed(2)} %; measuring a picture held the page for ${longest.toFixed(0)} ms at the most; ${failed ? `${failed} failed` : 'no fault'}`);
+console.log(`${taken} pages, ${looked} words and signs; the least: words ${lowest.words.toFixed(2)}, signs ${lowest.signs.toFixed(2)} to 1; the largest step of the fade ${step.toFixed(2)} %; a look at the page took ${slowest[0].toFixed(1)} ms at the most and a new fade ${slowest[1].toFixed(1)}; measuring a picture held the page for ${longest.toFixed(0)} ms at the most; ${failed ? `${failed} failed` : 'no fault'}`);
 if (failed) process.exitCode = 1;

@@ -11,7 +11,7 @@
   .wl-line__path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .wl-line__path--flown { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-line); }
   .wl-line__path--away { stroke: var(--wl-color-edge-strong); stroke-width: var(--wl-size-line); }
-  .wl-line__path--ahead { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-stroke); opacity: .7; }
+  .wl-line__path--ahead { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-stroke); opacity: var(--wl-line-ahead, .7); }
   .wl-line__path--none { stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 8; opacity: .8; }
   .wl-line__path--unknown { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 8; }
   /* A stretch whose ATC has changed: once, and not when the page opens. */

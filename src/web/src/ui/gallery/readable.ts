@@ -1,6 +1,7 @@
 // Whether the words of a drawn page can be read on what is really behind them: a ground of their own, or the page's sky.
 type Colour = [red: number, green: number, blue: number, share: number];
 const LEAST = 4.5;
+interface Place { left: number; top: number; right: number; bottom: number }
 
 /** "rgb(1, 2, 3)" and "rgba(1, 2, 3, 0.5)" as the browser gives them; null for anything else. */
 export function colourOf(text: string): Colour | null {
@@ -41,7 +42,7 @@ function picture(image: HTMLImageElement): Colour[] {
 }
 
 /** How far a picture is faded behind a place, 0 to 1, as it is drawn: the least of the fade's points in it and right around it. */
-function fade(): (at: DOMRect) => number {
+function fade(): (at: Place) => number {
   const canvas = document.querySelector<HTMLCanvasElement>('.wl-sky-ground__fade');
   if (!canvas) return () => 0;
   const { width, height } = canvas, points = canvas.getContext('2d')!.getImageData(0, 0, width, height).data, box = canvas.getBoundingClientRect(), x = width / box.width, y = height / box.height;
@@ -55,7 +56,7 @@ function fade(): (at: DOMRect) => number {
 }
 
 /** The colours that can lie behind a word at its place: the three of the sky with the tone over them, and under them what is left of the picture's two ends. */
-function sky(): (at: DOMRect) => Colour[] {
+function sky(): (at: Place) => Colour[] {
   const ground = document.querySelector<HTMLElement>('.wl-sky-ground'), image = ground?.querySelector('img');
   const own = (part: string) => ground && colourOf(ground.style.getPropertyValue(`--wl-sky-ground-${part}`)), flat = ground && colourOf(getComputedStyle(ground).backgroundColor), tone = own('tone');
   const skies = ['left', 'middle', 'right'].map(own).filter((c) => c !== null), veil = image ? Number(ground!.style.getPropertyValue('--wl-sky-ground-veil')) : 1;
@@ -81,9 +82,20 @@ function behind(one: Element, skies: () => Colour[]): Colour[] {
   return solid.map((from) => grounds.reduceRight((under, c) => over(c, under), from));
 }
 
+/** What is seen of a place: the rest is cut off by the window or by what the word stands in, as the other figures of a reel. Null where nothing is. */
+function seenOf(one: Element, { left, top, right, bottom }: Place): Place | null {
+  const cut = { left: Math.max(0, left), top: Math.max(0, top), right: Math.min(innerWidth, right), bottom: Math.min(innerHeight, bottom) };
+  for (let at = one.parentElement; at; at = at.parentElement) {
+    if (at instanceof SVGElement || getComputedStyle(at).overflowX === 'visible') continue;
+    const b = at.getBoundingClientRect();
+    [cut.left, cut.top, cut.right, cut.bottom] = [Math.max(cut.left, b.left), Math.max(cut.top, b.top), Math.min(cut.right, b.right), Math.min(cut.bottom, b.bottom)];
+  }
+  return cut.right > cut.left && cut.bottom > cut.top ? cut : null;
+}
+
 /** A sentence for each word with less than 4.5 to 1 to what is behind it. Drawings behind a word (clouds, rain, a city, the line, a chart) are not counted. What can't be pressed now and what only a screen reader hears are left out. */
 export function readable(): string[] {
-  const skies = sky(), wrong = new Set<string>();
+  const skies = sky(), wrong = new Set<string>(), faded = document.querySelector('.wl-sky-ground__fade') !== null;
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = words.nextNode(); node; node = words.nextNode()) {
     const one = node.parentElement!, text = node.textContent!.trim();
@@ -92,7 +104,9 @@ export function readable(): string[] {
     if (!colour) { wrong.add(`the colour of "${text}" can't be read`); continue; }
     const range = document.createRange();
     range.selectNodeContents(node);
-    const here = () => skies(drawn ? one.getBoundingClientRect() : range.getBoundingClientRect()), grounds = drawn ? here() : behind(one, here);
+    const place = drawn ? one.getBoundingClientRect() : range.getBoundingClientRect(), at = faded ? seenOf(one, place) : place;
+    if (!at) continue;
+    const here = () => skies(at), grounds = drawn ? here() : behind(one, here);
     let share = colour[3];
     for (let at: Element | null = one; at; at = at.parentElement) share *= Number(getComputedStyle(at).opacity || 1);
     const least = Math.min(...grounds.map((ground) => contrast(over([colour[0], colour[1], colour[2], share], ground), ground)));
@@ -132,15 +146,10 @@ export function groundsOf(): Read[] {
       if (c?.[3] === 1) return;
       if (c?.[3]) grounds.push(c);
     }
-    let cut = { left: Math.max(0, box.left), top: Math.max(0, box.top), right: Math.min(innerWidth, box.right), bottom: Math.min(innerHeight, box.bottom) }, share = colour?.[3] ?? 1;
-    for (let at: Element | null = one; at; at = at.parentElement) {
-      const style = getComputedStyle(at);
-      share *= Number(style.opacity || 1);
-      if (at === one || at instanceof SVGElement || style.overflowX === 'visible') continue;
-      const b = at.getBoundingClientRect();
-      cut = { left: Math.max(cut.left, b.left), top: Math.max(cut.top, b.top), right: Math.min(cut.right, b.right), bottom: Math.min(cut.bottom, b.bottom) };
-    }
-    if (colour && cut.right > cut.left && cut.bottom > cut.top) all.push({ what: text, at: [cut.left, cut.top, cut.right, cut.bottom], colour: [colour[0], colour[1], colour[2], share], least, grounds });
+    let share = colour?.[3] ?? 1;
+    for (let at: Element | null = one; at; at = at.parentElement) share *= Number(getComputedStyle(at).opacity || 1);
+    const cut = seenOf(one, box);
+    if (colour && cut) all.push({ what: text, at: [cut.left, cut.top, cut.right, cut.bottom], colour: [colour[0], colour[1], colour[2], share], least, grounds });
   };
   const left = '.wl-said, script, style, template, :disabled, [aria-disabled="true"], .wl-app-shell__pictures, .wl-conditions, .wl-sun-mark__stars', nodes = document.createTreeWalker(shell, NodeFilter.SHOW_TEXT);
   for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {

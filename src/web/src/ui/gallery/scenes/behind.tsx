@@ -34,12 +34,15 @@ export const kept: Record<string, [number, number][]> = {
 export const stillElsewhere = true;
 const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark');
 
-export function OverPicture({ page, src, most, words, tint }: { page: string; src: string; most: number; words: number; tint?: [number, number, number] | null }) {
-  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, tint }}><Ground.Provider value={<Sky lights={['day']} />}>{pages[page]()}</Ground.Provider></Over.Provider>;
+/** As the page sets it over a picture. */
+export const AHEAD = { dark: 0.7, light: 0.8 };
+
+export function OverPicture({ page, src, most, words, tint, ahead }: { ahead: number; page: string; src: string; most: number; words: number; tint?: [number, number, number] | null }) {
+  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, tint }}><Ground.Provider value={<Sky lights={['day']} />}><div style={{ ['--wl-line-ahead' as string]: ahead }}>{pages[page]()}</div></Ground.Provider></Over.Provider>;
 }
 export default function Scene({ view = views[0] }: { view?: string }) {
   const [page, picture] = view.split('-'), now = useSyncExternalStore(() => () => {}, theme);
-  return <OverPicture page={page} src={PICTURES[picture]} most={MOST} words={BEHIND[picture][now]} />;
+  return <OverPicture page={page} src={PICTURES[picture]} most={MOST} words={BEHIND[picture][now]} ahead={AHEAD[now]} />;
 }
 /** Every word can be read on what is really behind it, the drawn fade included, and the fade has no edge. */
 export function check(view = views[0]): string[] {

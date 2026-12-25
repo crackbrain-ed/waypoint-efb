@@ -2,7 +2,7 @@
 // (PageSky.tsx) draws it. What Settings has under a slider is drawn here before it is saved.
 import { createContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { compose, shippedWallpapers } from '../components/Wallpaper.tsx';
-import { behindOf, MOST_SHOWN, PANEL, showLimit, shownOf, tintOf, type Colour, type Ends } from '../stage/behind.ts';
+import { behindOf, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, tintOf, type Colour, type Ends } from '../stage/behind.ts';
 import { canFade } from '../ui/lib/fade.ts';
 import type { Theme } from '../ui/base/theme.ts';
 import { aircraftFor } from '../wallpaperAircraft.ts';
@@ -77,6 +77,13 @@ export function Behind({ told, pictures, children }: { told: Told; pictures: Pic
     style.setProperty('--wl-color-box', boxes);
     return () => { style.removeProperty('--wl-color-box'); };
   }, [boxes]);
+  const ahead = drawn && LINE_AHEAD[theme];
+  useLayoutEffect(() => {
+    if (ahead === null) return;
+    const { style } = document.documentElement;
+    style.setProperty('--wl-line-ahead', String(ahead));
+    return () => { style.removeProperty('--wl-line-ahead'); };
+  }, [ahead]);
   return (
     <BehindContext.Provider value={useMemo(() => ({ drawn, light, thumb, draft, setDraft }), [drawn, light, thumb, draft])}>{children}</BehindContext.Provider>
   );

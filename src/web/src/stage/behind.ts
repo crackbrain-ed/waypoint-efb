@@ -20,6 +20,8 @@ export const WORDS: Record<Theme, Record<string, Colour>> = {
   dark: { text: [241, 244, 248], muted: [163, 172, 184], accent: [140, 203, 255], caution: [240, 180, 90], danger: [255, 147, 133], ok: [127, 217, 154] },
   light: { text: [17, 22, 28], muted: [56, 65, 75], accent: [10, 87, 156], caution: [122, 67, 0], danger: [168, 31, 23], ok: [18, 97, 58] },
 };
+/** How strong the line ahead is drawn over a picture. In Light it is a little stronger than over the sky alone, where it has just the 3 to 1 a line needs. */
+export const LINE_AHEAD: Record<Theme, number> = { dark: 0.7, light: 0.8 };
 /** The accents over a picture: the page of today's own. The theme's is none: the sky as it is. */
 export const TINTS: Record<Exclude<WallpaperTint, 'theme'>, Record<Theme, Colour>> = {
   blue: { dark: [18, 49, 92], light: [214, 228, 247] }, green: { dark: [18, 63, 58], light: [211, 235, 228] },

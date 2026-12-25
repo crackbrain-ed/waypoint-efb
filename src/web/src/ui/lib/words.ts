@@ -3,14 +3,16 @@
 
 export interface Area { left: number; top: number; right: number; bottom: number }
 
-/** Only heard, never seen; the drawn sky, stars and weather, which have no words of their own; and all of them the walk leaves out. */
-const UNSEEN = '.wl-said, .wl-app-shell__pictures, .wl-sun-mark__stars, .wl-conditions, defs, style, script, template';
+/** What is only heard; the drawn sky, stars and weather, which have no words of their own; and what runs along the line or around the aircraft, which count themselves. */
+const UNSEEN = '.wl-said, .wl-app-shell__pictures, .wl-sun-mark__stars, .wl-conditions, .wl-line-activity__dot, .wl-line-activity__ring, defs, style, script, template';
 /** The one drawing as wide as the page. It is taken part by part; any other drawing counts whole. */
 const LINE = '.wl-line', ALONG = '.wl-line__path, .wl-stretch__path, .wl-line-activity__route', WHOLE = 'text, .wl-aircraft';
 /** What draws by itself: what stands in it is no text of the page. */
 const DRAWN = /^(svg|canvas|img|input|textarea|select|video)$/i;
 /** So far apart are the points a long line is taken by. */
 const STEP = 12;
+/** What stands on the line glides from one reading to the next. It has so much more room around it, and as long as nothing has moved by more it is not measured again. */
+const GLIDE = 8, NEAR = 6;
 
 /** How far something can be moved by scrolling, and what cuts it off. */
 interface Room { cut: Area; up: number; down: number; left: number; right: number }
@@ -38,11 +40,12 @@ export function wordsIn(root: Element, beside: Element): Area[] {
     const at = { left: Math.max(cut.left, left - by.left), top: Math.max(cut.top, top - by.up), right: Math.min(cut.right, right + by.right), bottom: Math.min(cut.bottom, bottom + by.down) };
     if (at.right > at.left && at.bottom > at.top) found.push(at);
   };
+  const near = ({ left, top, right, bottom }: Area, room: Room) => { if (right > left || bottom > top) add({ left: left - GLIDE, top: top - GLIDE, right: right + GLIDE, bottom: bottom + GLIDE }, room); };
   const along = (path: SVGPathElement, room: Room) => {
     const from = path.ownerSVGElement!.getBoundingClientRect(), points = pointsOf(path);
     for (let i = 1; i < points.length; i++) {
       const [[ax, ay], [bx, by]] = [points[i - 1], points[i]];
-      add({ left: from.left + Math.min(ax, bx) - 1, top: from.top + Math.min(ay, by) - 1, right: from.left + Math.max(ax, bx) + 1, bottom: from.top + Math.max(ay, by) + 1 }, room);
+      near({ left: from.left + Math.min(ax, bx), top: from.top + Math.min(ay, by), right: from.left + Math.max(ax, bx), bottom: from.top + Math.max(ay, by) }, room);
     }
   };
   const line = (at: Element, room: Room) => {
@@ -50,7 +53,7 @@ export function wordsIn(root: Element, beside: Element): Area[] {
       if (part.matches(UNSEEN)) continue;
       if (part.matches(ALONG)) along(part as SVGPathElement, room);
       else if (part.tagName === 'g' && !part.matches(WHOLE)) line(part, room);
-      else add(part.getBoundingClientRect(), room);
+      else near(part.getBoundingClientRect(), room);
     }
   };
   /** What an element gives to all in it: where it cuts it off, and how far it scrolls it. */
@@ -85,28 +88,44 @@ export function wordsIn(root: Element, beside: Element): Area[] {
   return found;
 }
 
+/** Where the parts of the line stand. */
+const standing = (root: Element) => [...root.querySelectorAll(`${LINE} > *`)].filter((part) => !part.matches(UNSEEN)).map((part) => part.getBoundingClientRect());
+const moved = (was: DOMRect[], now: DOMRect[]) => was.length !== now.length || now.some((at, i) => (['left', 'top', 'right', 'bottom'] as const).some((side) => Math.abs(at[side] - was[i][side]) > NEAR));
+
 /**
  * Calls `changed` when what stands in `root` may stand elsewhere: when the page is opened, after any change of it, when a typeface has come, and when the
  * window is another size. The browser's own observer of sizes tells it: once in a frame, laid out already, and before anything is drawn. What `beside`
  * holds is not looked at. The answer ends it.
  */
 export function watchWords(root: Element, beside: Element, changed: () => void): () => void {
-  let asked = false;
-  const sizes = new ResizeObserver(() => { asked = false; changed(); });
+  /** `glides`: since the last look nothing but the drawing of the line has changed. */
+  let asked = false, glides = false, size = '', stood: DOMRect[] = [];
+  const sizes = new ResizeObserver(() => {
+    const { width, height } = beside.getBoundingClientRect(), now = `${width} ${height}`, places = standing(root), small = glides && now === size && !moved(stood, places);
+    asked = glides = false;
+    if (small) return;
+    [size, stood] = [now, places];
+    changed();
+  });
   sizes.observe(beside);
-  const ask = () => {
+  const ask = (gliding = false) => {
+    glides = gliding && (glides || !asked);
     if (asked) return;
     asked = true;
     // Looked at anew, it is told of in this frame, whatever its size.
     sizes.unobserve(beside);
     sizes.observe(beside);
   };
-  const changes = new MutationObserver((all) => { if (all.some((one) => !beside.contains(one.target))) ask(); });
+  const changes = new MutationObserver((all) => {
+    const own = all.filter((one) => !beside.contains(one.target));
+    if (own.length) ask(own.every((one) => one.type === 'attributes' && (one.target as Element).closest(LINE) !== null));
+  });
   changes.observe(root, { subtree: true, childList: true, characterData: true, attributes: true });
-  document.fonts?.addEventListener('loadingdone', ask);
+  const typeface = () => ask();
+  document.fonts?.addEventListener('loadingdone', typeface);
   return () => {
     sizes.disconnect();
     changes.disconnect();
-    document.fonts?.removeEventListener('loadingdone', ask);
+    document.fonts?.removeEventListener('loadingdone', typeface);
   };
 }
