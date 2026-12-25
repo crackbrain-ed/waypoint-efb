@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
 import { LeadValue } from '../base/LeadValue.tsx';
 import { MoreList, type MoreRow } from '../base/MoreList.tsx';
@@ -6,7 +6,9 @@ import { Sentence, type SentenceProps } from '../base/Sentence.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
 import type { LinePicture } from '../line/geometry.ts';
-import { Line } from '../line/Line.tsx';
+import { Line, type LineProps } from '../line/Line.tsx';
+import { usePhone } from '../lib/phone.ts';
+import type { StepsUnderProps } from '../line/StepsUnder.tsx';
 import { Menu } from '../overlay/Menu.tsx';
 import { Popover } from '../overlay/Popover.tsx';
 import { AppShell } from '../shell/AppShell.tsx';
@@ -27,9 +29,14 @@ export interface Drawn {
   header: { callsign?: string; from: string; to: string; meta: string; clock: string; old: boolean };
   net: NetStateProps;
   sentence: (Omit<SentenceProps, 'children'> & { words: string }) | null;
-  lead?: ValueProps;
+  lead?: ValueProps & { word?: boolean };
+  /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
+  act?: string;
+  steps?: Record<'wide' | 'phone', UnderStop | null>;
+  moves?: { kind: 'run' | 'ask'; from: number; to: number; doneAt: number | null; work: boolean } | null;
+  route?: number;
   values: ValueProps[];
-  buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled: boolean }[];
+  buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
   atc: ValueProps | null;
   next: ValueProps['next'] | null;
   /** A controller waits: rings leave the aircraft. */
@@ -47,16 +54,31 @@ export interface Drawn {
   list: string[];
 }
 
+type StepOf = StepsUnderProps['steps'][number];
+type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: (Omit<StepOf, 'press'> & { press?: { press: string; label: string; icon?: string | null; disabled: boolean } })[] };
+const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps' };
+function hung(under: UnderStop | null | undefined): LineProps['steps'] {
+  if (!under) return null;
+  const { all, steps, ...rest } = under;
+  return { ...rest, words: stepWords, steps: steps.map(({ press, ...s }) => ({ ...s, ...(press && { press: { id: press.press, label: press.label, icon: press.icon ?? undefined, disabled: press.disabled, run: () => {} } }) })), ...(all && { onAll: () => {} }) };
+}
+
+/** Two that open something stand in one pair. */
+function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode): ReactNode[] {
+  const two = all.filter(opens), at = all.findIndex(opens);
+  return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
+}
+
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
 
 export function StagePage({ drawn }: { drawn: Drawn }) {
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, moves, route } = drawn, phone = usePhone();
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
   return (
-    <div className="wl-root">
+    <div className="wl-root" data-act={act}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
         header={<Header {...header} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
@@ -65,8 +87,8 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
-          actions: buttons.length > 0 && buttons.map(({ label, ...b }) => <Button key={b.kind} {...b} onPress={() => {}}>{label}</Button>),
-          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : null}>{(place) => <WindArrows winds={line.winds} view={place} move />}</Line>,
+          actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, ({ label, ...b }) => <Button key={b.press} {...b} onPress={() => {}}>{label}</Button>),
+          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'])} route={route}>{(place) => <WindArrows winds={line.winds} view={place} move />}</Line>,
         }} />
       <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={clear && open.id === lead?.wire && <Button kind="quiet" press={clear.press} onPress={() => {}}>{clear.label}</Button>} />}</Popover>
       <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
