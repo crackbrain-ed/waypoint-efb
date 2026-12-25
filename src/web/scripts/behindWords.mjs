@@ -118,7 +118,7 @@ try {
   const chosen = (names) => { const some = names.filter((n) => only.includes(Array.isArray(n) ? n[0] : n)); return some.length ? some : names; };
   // An accent changes the sky and not the picture: over a white and a black one, and two that ship.
   const accents = await page.evaluate('window.behind.accents'), TINTED = ['white', 'black', 'golden-coast', 'winter-dawn'];
-  // The other parts of the Logbook have the words and signs of the pages before: over the hard pictures and three that ship.
+  // The page before a flight and the other parts of the Logbook have the words and signs of the pages before: over the hard pictures and three that ship.
   const parts = await page.evaluate('window.behind.parts'), FOR_PARTS = ['white', 'black', 'checkered', 'golden-coast', 'winter-dawn', 'night-approach'];
   // The quiet parts: over a picture that ships, a bright one and a dark one.
   const PALE = ['white', 'black', 'golden-coast'];

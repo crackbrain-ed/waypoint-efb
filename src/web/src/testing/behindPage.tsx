@@ -17,6 +17,7 @@ import dark from '../ui/gallery/pictures/dark.svg?no-inline';
 import evening from '../ui/gallery/pictures/evening.svg?no-inline';
 import morning from '../ui/gallery/pictures/morning.svg?no-inline';
 import Away from '../ui/gallery/scenes/away.tsx';
+import Before from '../ui/gallery/scenes/before.tsx';
 import Debrief from '../ui/gallery/scenes/debrief.tsx';
 import Starting from '../ui/gallery/scenes/starting.tsx';
 import Flows from '../ui/gallery/scenes/flows.tsx';
@@ -42,8 +43,8 @@ import { partsOf, pictureLight } from '../wire/pictureLight.ts';
 // More pages than the gallery keeps: a time away, one with two questions at once, the apps being started, the tag of a wrong altimeter setting, a flight that was interrupted, Flows, and those that are some screens long.
 Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" />, debrief: () => <Debrief view="done" />,
   starting: () => <Starting view="many" />, failed: () => <Starting view="twelveFailed" />, altimeter: () => <Stages view="altimeter" />, inches: () => <Stages view="inches" />, resume: () => <Resume view="interrupted" />, flows: () => <Flows view="apps" /> });
-/** The other parts of the Logbook: over some of the pictures only. */
-const parts = { form: () => <Form />, you: () => <You />, aircraft: () => <Aircraft />, airports: () => <Airports />, evenings: () => <Evenings />, last20: () => <Last20 />, passport: () => <Passport />, approach: () => <Approach /> };
+/** The page before a flight and the other parts of the Logbook: over some of the pictures only. */
+const parts = { blank: () => <Before view="first" />, ready: () => <Before view="ready" />, own: () => <Before view="own" />, off: () => <Before view="off" />, form: () => <Form />, you: () => <You />, aircraft: () => <Aircraft />, airports: () => <Airports />, evenings: () => <Evenings />, last20: () => <Last20 />, passport: () => <Passport />, approach: () => <Approach /> };
 Object.assign(pages, parts);
 /** What Behind.tsx says is behind the page, handed to a scene of the gallery. */
 let given: BehindNow['drawn'] = null;

@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { Button } from '../../base/Button.tsx';
 import { Greeting } from '../../base/Greeting.tsx';
 import { Icon } from '../../base/Icon.tsx';
@@ -20,6 +21,7 @@ import { SkyGround, type SkyColour } from '../../shell/SkyGround.tsx';
 import { Between } from '../../weather/Between.tsx';
 import { keptSizes } from '../keptSizes.ts';
 import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
+import { Over } from '../over.ts';
 import { Opens } from '../Opens.tsx';
 import { AIRLINER } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
@@ -53,11 +55,11 @@ function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { bo
 export default function Scene({ view = 'first' }: { view?: string }) {
   const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
   const sky = skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true);
-  const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
+  const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} second={sentence.second}>{sentence.text}</Sentence>;
   const drawn = (
     <div className="wl-root">
-      <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} /> : undefined}
+      <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} {...over} /> : undefined}
         header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
         stage={{
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
