@@ -61,7 +61,8 @@ const before = ({ told, lost = false, keeps = {}, css }) => `(() => {
   window.open = () => null;
   addEventListener('click', (e) => { if (e.target.closest?.('a[href]:not([href^="#"])')) e.preventDefault(); }, true);
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() } });
-  document.addEventListener('DOMContentLoaded', () => { const style = document.createElement('style'); style.textContent = ${JSON.stringify(css)}; document.head.append(style); });
+  // The tablet's page takes no style element.
+  document.addEventListener('DOMContentLoaded', () => { const sheet = new CSSStyleSheet(); sheet.replaceSync(${JSON.stringify(css)}); document.adoptedStyleSheets.push(sheet); });
 })();`;
 const FLAT = '.wl-sky-ground__sky { background: var(--wl-color-ground) !important; } .wl-sky-ground__top { background: none !important; }';
 const styles = ({ flat, hides, whole }) => ['* { caret-color: transparent !important; }', flat && FLAT, hides && `${hides} { display: none !important; }`,
@@ -103,6 +104,8 @@ const OVER = '.wl-popover, .wl-bottom-sheet, .wl-dialog';
 /** Opens the page of `held` in the program at `url`, as wide as the window is now. */
 export async function openHeld(page, url, held, now) {
   Object.assign(now, { answers: { lock: { locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, here: 'pc', ...held.lock }, ...held.answers }, count: new Map(), asking: new Map(), named: !held.told });
+  // A picture the browser still has would not be asked for.
+  await page.send('Network.setCacheDisabled', { cacheDisabled: Object.keys(now.answers).some((a) => a.startsWith('/')) });
   const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ ...held, css: styles(held) }) });
   try {
     await page.go(`${url}${held.tablet ? 'tablet/' : ''}?look=line${held.at ?? ''}`);

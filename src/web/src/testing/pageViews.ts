@@ -97,7 +97,7 @@ const down = (views: Views, all: Record<string, [view: string, to: Held['to']]>)
 
 const debrief = ({ told, debrief: d, own }: DebriefView): Held => (own
   ? { told, until: '.wl-app-shell__below', answers: { 'flights/': d } }
-  : { ...book('Flights', { told, insights: twenty({}), history: historyAt() }, { presses: ['[data-press="log.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
+  : { ...book('Flights', { told, insights: twenty({}), history: historyAt() }, { flat: undefined, presses: ['[data-press="log.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
 const debriefs = each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make()));
 
 /** The questions before the one of the view are gone through without an answer. */
