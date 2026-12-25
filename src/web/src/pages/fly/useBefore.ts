@@ -17,7 +17,7 @@ const NEED = '[data-need="true"]';
 const boxAt = (press: string) => document.querySelector<HTMLElement>(`.wl-select-box[data-press="${press}"]`);
 
 export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions'>) {
-  const { draft, change, reads } = useContext(StartContext) ?? noStart, go = useContext(PlacesContext), place = __TABLET__ ? 'device' : here, press = actions.press;
+  const { draft, change, reads, flownOn } = useContext(StartContext) ?? noStart, go = useContext(PlacesContext), place = __TABLET__ ? 'device' : here, press = actions.press;
   const calls = useRef(reads);
   calls.current = reads;
   const lists = useMemo(() => {
@@ -52,6 +52,12 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   const [asked, setAsked] = useState<string | null>(null);
   const looking = useSyncExternalStore(actions.subscribe, () => actions.running().some((r) => r.id === 'fly.sessions'));
   const form: Form = formOf({ s: told, fly, lost, name, asked, place: names, far });
+
+  useEffect(() => {
+    if (!flownOn?.current) return;
+    flownOn.current = false;
+    document.querySelector<HTMLElement>('.wl-where-to__field, #fly-to')?.focus();
+  }, [flownOn]);
 
   // After a choice the focus goes to the box that is missing now, else it stays at the one that was pressed.
   const next = useRef<{ press: string; opens?: true } | null>(null);

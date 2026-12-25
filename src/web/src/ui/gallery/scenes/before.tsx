@@ -1,4 +1,3 @@
-import { useLayoutEffect } from 'react';
 import { Button } from '../../base/Button.tsx';
 import { Greeting } from '../../base/Greeting.tsx';
 import { Icon } from '../../base/Icon.tsx';
@@ -21,6 +20,7 @@ import { SkyGround, type SkyColour } from '../../shell/SkyGround.tsx';
 import { Between } from '../../weather/Between.tsx';
 import { keptSizes } from '../keptSizes.ts';
 import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
+import { Opens } from '../Opens.tsx';
 import { AIRLINER } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
 import scenes from '../../../../../../design-system/line/scenes/before.json';
@@ -53,9 +53,9 @@ function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { bo
 export default function Scene({ view = 'first' }: { view?: string }) {
   const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
   const sky = skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true);
-  useLayoutEffect(() => { if (open) document.querySelector<HTMLElement>(`.wl-select-box[data-press="${open}"]`)?.click(); }, [open]);
+  const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} second={sentence.second}>{sentence.text}</Sentence>;
-  return (
+  const drawn = (
     <div className="wl-root">
       <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} /> : undefined}
         header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
@@ -63,10 +63,10 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
             ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" onCode={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
             : <ValueGrid lead={<LeadValue word wire="pre.to" figure={`${form.from ?? ''} to ${form.to}`.trim()} />} />}</>,
-          sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : said),
-          actions: (dispatch || way) && <>
+          sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : said),
+          actions: (dispatch || way) && !alone && <>
             {dispatch && <Button kind={dispatch.opens ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>}
-            {way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>}
+            {on}
           </>,
           boxes: <>
             {form.boxes.map((box) => <Drawing key={box.id} box={box} />)}
@@ -90,11 +90,15 @@ export default function Scene({ view = 'first' }: { view?: string }) {
         }} />
     </div>
   );
+  return open ? <Opens press={`.wl-select-box[data-press="${open}"]`}>{drawn}</Opens> : drawn;
 }
 
-/** Nothing leaves its place, and Dispatch can be reached without scrolling wherever it stands. */
+/** Nothing leaves its place, and Dispatch can be reached without scrolling wherever it stands. A list lies over the places while it is open, and the ten fields of an own route scroll on a phone. */
 export function check(): string[] {
-  const wrong = shell('booking', false), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  const listed = !!document.querySelector('[role="listbox"]'), phone = innerWidth <= 700;
+  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !(phone && w.endsWith('px are cut off'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
+  if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
   if (send && (send.bottom > innerHeight || send.right > innerWidth || send.top < 0)) wrong.push(`Dispatch is out of the window: ${send.top} to ${send.bottom}`);
   return wrong;
 }

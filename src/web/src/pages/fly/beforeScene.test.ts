@@ -43,7 +43,7 @@ async function dataOf(view: BeforeView) {
     airports: around.foot.map((a) => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })),
   }).replaceAll('"url":"https://', '"url":"'));
 }
-const plain = (all: Element[]) => all.map((e) => e.outerHTML).join('').replace(/ (id|for|aria-(labelledby|describedby|controls|activedescendant))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/<path d="M[^"]*"/g, '<path d="M"').split(/(?=<)/);
+const plain = (all: Element[]) => all.map((e) => e.outerHTML).join('').replace(/<\w+[^>]*>/g, (tag) => { const [name, ...rest] = tag.slice(1, -1).match(/[^\s="]+(="[^"]*")?/g)!; return `<${[name, ...rest.sort()].join(' ')}>`; }).replace(/ (id|for|aria-(labelledby|describedby|controls|activedescendant))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/<path d="M[^"]*"/g, '<path d="M"').split(/(?=<)/);
 
 test('the scene has the data of the page, and draws what the page draws', async () => {
   const now = Object.fromEntries(await (async () => { const all: [string, unknown][] = []; for (const name of views as Name[]) all.push([name, await dataOf(beforeViews[name]())]); return all; })());

@@ -9,6 +9,8 @@ export interface StartView {
   change: (next: (now: StartDraft) => StartDraft) => void;
   /** What the core holds already. Neither asks a service for anything. */
   reads: Pick<ListCalls, 'view' | 'profiles'>;
+  /** "Fly on from here" led here: the cursor goes to where to. The page that has done so takes it back. */
+  flownOn?: { current: boolean };
 }
 export const StartContext = createContext<StartView | null>(null);
 export const noStart: StartView = { draft: emptyDraft, change: () => {}, reads: { view: () => Promise.reject(new CoreError('')) } };

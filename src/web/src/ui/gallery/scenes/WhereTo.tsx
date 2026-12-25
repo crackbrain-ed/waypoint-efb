@@ -4,7 +4,7 @@ import { State } from '../State.tsx';
 const words = { before: 'XEXA to', hint: 'where?', label: 'Where to', press: 'example', onCode: () => {} };
 export default function Scene() {
   return (
-    <div className="g-states">
+    <div className="g-states g-states--one">
       <State name="empty"><WhereTo {...words} /></State>
       <State name="with airports to press"><WhereTo {...words} ideas={{ label: 'Example Air flies from here to', codes: ['XEXB', 'XEXC', 'XEXD'], name: (code) => `Fly to ${code}` }} /></State>
       <State name="without a start"><WhereTo {...words} before="To" /></State>

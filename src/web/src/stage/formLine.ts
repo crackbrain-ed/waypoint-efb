@@ -38,7 +38,7 @@ function lineBefore({ s, kind, online, scenario, type, hhmm, planMade, apps }: L
   });
   const start = stopAt[first[kind]] - AHEAD[kind];
   return {
-    nodes: [...nodes, { id: 'off', at: 0, icon: 'off-blocks', label: 'Off blocks', note: kind === 'free' || !hhmm ? null : `${hhmm}Z`, time: null, state: 'ahead', above: false }], start, heights: [], stretches: [], marks: [], away: null, own: null, winds: [],
+    nodes: [...nodes, { id: 'off', at: 0, icon: 'off-blocks', label: 'Off blocks', note: kind === 'free' || !hhmm ? null : `${hhmm}Z`, time: null, state: 'ahead', above: false }], start, heights: [], stretches: [{ from: start, to: 0, kind: 'aheadUnknown', label: null }], marks: [], away: null, own: null, winds: [],
     aircraft: { at: start, placed: true, pitch: 0, type, gear: true, dim: false }, camera: CAMERA,
   };
 }

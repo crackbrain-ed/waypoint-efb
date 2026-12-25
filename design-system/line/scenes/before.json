@@ -280,7 +280,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -713,7 +720,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -1148,7 +1162,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -1555,7 +1576,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -1988,7 +2016,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -2399,7 +2434,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -2909,7 +2951,14 @@
    ],
    "start": -10,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -10,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -3310,7 +3359,14 @@
    ],
    "start": -10,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -10,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -3631,7 +3687,14 @@
    ],
    "start": -6,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -6,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -4066,7 +4129,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,
@@ -4473,7 +4543,14 @@
    ],
    "start": -11.4,
    "heights": [],
-   "stretches": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
    "marks": [],
    "away": null,
    "own": null,

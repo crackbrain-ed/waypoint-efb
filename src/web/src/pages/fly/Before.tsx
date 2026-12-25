@@ -56,6 +56,8 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
   const drawing = useAircraftDrawing(type), key = JSON.stringify(foot);
   const airports = useMemo(() => foot.map((a): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), [key]);
   const { shown, phone } = useShown(airports, true), said = sentence && !form.greets && drawSentence(sentence, lost);
+  // The way to fly there all the same stands with the sentence that names it, beside the large field there is no room on a tablet.
+  const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={() => held.press(way.press)}>{way.text}</Button>;
   const lead: ReactNode = form.first
     ? <WhereTo key={fly.scenario} before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" onCode={held.where} onChange={held.unasked}
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
@@ -65,10 +67,10 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
       <AppShell title="Fly" place={place} nav={nav} sky={heights ? <SkyOf heights={heights} /> : undefined} header={<Head told={told} lost={lost} chosen={head} net={net && <NetState {...net} />} />}
         stage={{
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{lead}</>,
-          sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : said),
-          actions: (dispatch || way) && <>
+          sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : said),
+          actions: (dispatch || way) && !alone && <>
             {dispatch && <Button kind={dispatch.opens ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={held.dispatch}>Dispatch</Button>}
-            {way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={() => held.press(way.press)}>{way.text}</Button>}
+            {on}
           </>,
           boxes: <>
             {form.boxes.map((box) => <Box key={box.id} box={box} held={held} />)}
