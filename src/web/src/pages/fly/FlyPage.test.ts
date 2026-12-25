@@ -6,7 +6,7 @@ import { act, close, document, media, pageTools, render, source, window, type Pa
 import { openLine, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
-import { load } from '../../testing/snapshots.ts';
+import { load, ofToday } from '../../testing/snapshots.ts';
 import { calling, stageViews } from '../../testing/stageViews.ts';
 
 after(close);
@@ -168,9 +168,9 @@ test('while the core\'s refusal stands in the sentence, each old value has its a
 });
 
 test('the sim\'s state stands beside every page of today in the new frame', async () => {
-  for (const [state, says] of [['paused', 'Paused'], ['running', 'Running'], ['off', 'Off']] as const) {
-    // The page before a flight has its own form; a callsign that is still connected has the page of today until E9b.
-    const s = Object.assign(load('start-empty'), { stillConnected: 'XAMPLE1' });
+  for (const [state, says] of [['paused', 'Paused'], ['running', 'Running'], ['off', 'connected']] as const) {
+    // In a flight a sim that is off is "Not connected".
+    const s = ofToday();
     s.sim.state = state;
     const { page, end } = await openLine(s);
     assert.equal(page.text('.wl-page-around__nav [data-v="sim.state"]').replace(/.* /, ''), says);
@@ -344,12 +344,10 @@ test('risk 4: the lost connection stands in the sentence and beside the callsign
 });
 
 test('what is not built here yet is the page of today in the new frame', async () => {
-  for (const name of ['start-recent', 'start-empty'] as const) {
-    const { page, end } = await openLine(Object.assign(load(name), { stillConnected: 'XAMPLE1' }));
-    assert.equal(page.all('.wl-page-around__today .wp-app').length, 1, name);
-    assert.equal(page.all('.wl-nav-rail').length, 1, name);
-    end();
-  }
+  const { page, end } = await openLine(ofToday());
+  assert.equal(page.all('.wl-page-around__today .wp-app').length, 1);
+  assert.equal(page.all('.wl-nav-rail').length, 1);
+  end();
 });
 
 test('risk 2: the page stands still where the address or the setting says so, and nothing of it is kept', async () => {

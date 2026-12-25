@@ -93,8 +93,8 @@ const beforeOne = (view: BeforeView): Held => {
   const says = beforeGets(view), typed = view.where ?? '', told: Snapshot = { ...view.snapshot, lists: { version: 'v1', at: null } };
   return {
     told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
-    answers: { 'airline/': view.lists!, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
-    presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
+    answers: { 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
+    presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
   };
 };
 
@@ -183,7 +183,8 @@ export const pageViews: Record<string, Views> = {
   'cruise-list': { stage: listOf(stages.cruise.flying, valueList('air.togo')), wind: listOf(stages.cruise.flying, valueList('air.wind')) },
   'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]') },
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
-  before: each(beforeViews as Record<string, () => BeforeView>, (make) => beforeOne(make())),
+  // The last flights are under the first screen: their picture is of the page scrolled to its end.
+  before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
   debrief: debriefs,
   'debrief-whole': each(some(debriefs, ['done', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
   logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {

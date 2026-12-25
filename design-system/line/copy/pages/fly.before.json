@@ -10,8 +10,9 @@
   "where?",
   "Where to",
   "Fly to {airport}",
-  "{from} to {to}",
   "Dispatch",
   "Network",
-  "Looking whether you are signed in"
+  "Looking whether you are signed in",
+  "Recent flights",
+  "All flights"
 ]

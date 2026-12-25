@@ -2,13 +2,16 @@
 import type { Scene } from '../coverage.ts';
 import { document } from '../dom.ts';
 import { tick } from '../line.ts';
-import { airlineLists, before, beforeViews, switchedOff, type BeforeView } from '../beforeViews.ts';
+import { airlineLists, before, beforeViews, events, switchedOff, type BeforeView } from '../beforeViews.ts';
 import { openBefore } from '../openBefore.ts';
 import { entry } from '../start.ts';
 
 const booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' }, registration: 'XX-AAA' };
 const views: Record<string, () => BeforeView> = {
   ...beforeViews,
+  'the flight file can not be read': () => { const view = before('vamsysVatsim'); view.snapshot.recent = null as never; return view; },
+  'no booking by wayPoint': () => before('vamsysVatsim', null, {}, { bookForMe: false }),
+  'an event at the flight': () => ({ ...before('vamsysVatsim', booked), events: events() }),
   'the lists can not be read': () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'unreadable', readAt: null, flights: [], fleet: null }) }),
   'the lists are read': () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'reading', flights: [], fleet: null }) }),
   'another airline is set': () => ({ ...before('vamsysVatsim'), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at: 'working', name: 'Sample Wings' }, list: [{ id: 'a1', name: 'Example Air' }, { id: 'a2', name: 'Sample Wings' }] } }) }),

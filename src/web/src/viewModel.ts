@@ -439,6 +439,8 @@ export function networkOf(id: string | null | undefined): string {
   return !id || scenarioTable.some((s) => s.id === id) ? nameOf('network') : 'the network';
 }
 export const hasPlan = (id: string | null | undefined) => scenarioOf(id)?.hasPlan ?? false;
+/** Whether this page knows how a way is flown. One of its own it does; one of a plugin only where a plan is made for it. Another one would look like a free flight. */
+export const knowsWay = (id: string | null | undefined) => scenarioTable.some((s) => s.id === id) || hasPlan(id);
 export const isAirline = (id: string | null | undefined) => scenarioOf(id)?.airline ?? false;
 export const isOnline = (id: string | null | undefined) => scenarioOf(id)?.online ?? false;
 

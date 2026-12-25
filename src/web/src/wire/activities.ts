@@ -82,7 +82,7 @@ export const activities = {
     done: ['done', 'alreadyThere'], yours: ['signedOut', 'chooseAirline', 'robotCheck'],
     failed: ['noAnswer', 'notDone', 'refused', 'unknown', 'noAirport', 'notOffered', 'several', 'noButton', 'unknownPage', 'notLoaded', 'notSaved', 'notPressed'],
     stopped: ['otherAirline', 'openedAnew', 'elsewhere', 'bookingOpen', 'limited', 'noWindow'],
-    reads: ['live.jumpseat', 'live.jumpseatAt'], asks: ['jumpseat'], moves: { dots: 'Book' }, until: 'E9b',
+    reads: ['live.jumpseat', 'live.jumpseatAt'], asks: ['jumpseat'], moves: { dots: 'Book' },
   },
   // Two states more than in the map: changed, where the flight or the ID is another than the form was filled in for; inBrowser, where the
   // page is in the pilot's own browser and the pilot makes the plan there.

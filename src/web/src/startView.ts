@@ -3,7 +3,6 @@
 import { createContext } from 'react';
 import { CoreError, type ListCalls } from './answer.ts';
 import { emptyDraft, type StartDraft } from './startFields.ts';
-import type { Fly } from './useFly.ts';
 
 export interface StartView {
   draft: StartDraft;
@@ -14,8 +13,6 @@ export interface StartView {
   flownOn?: { current: boolean };
 }
 export const StartContext = createContext<StartView | null>(null);
-/** The form as the new page holds it, for the page of today that stands in for a case: the two are one form, so nothing is read, asked or sent twice. */
-export const HeldFly = createContext<Fly | null>(null);
 export const noStart: StartView = { draft: emptyDraft, change: () => {}, reads: { view: () => Promise.reject(new CoreError('')) } };
 
 /** How a press ended, as wire/actions.ts tells it. */

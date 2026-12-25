@@ -307,7 +307,7 @@ test('another airline is set by its own press, by the airline that is chosen', a
   b.end();
 });
 
-test('the page of today stands in for each case that is not built here yet', async () => {
+test('the page of today stands in for no case any more: each has its sentence and a way on', async () => {
   const views: Record<string, () => BeforeView> = {
     'no account': () => before('vamsysVatsim', null, {}, { airline: 'none' as never }),
     'the pilot books alone': () => before('vamsysVatsim', null, {}, { bookForMe: false, airlineTerms: false } as never),
@@ -317,8 +317,8 @@ test('the page of today stands in for each case that is not built here yet', asy
   for (const [name, view] of Object.entries(views)) {
     const b = await openLine(view().snapshot, { gets: { '/api/airline/lists': () => view().lists }, lists: { view: async () => view().lists! } });
     for (let i = 0; i < 6; i++) await tick();
-    assert.equal(b.page.all('.wl-page-around__today').length, 1, name);
-    assert.ok(b.page.all('.wl-page-around__today button').length > 3, name);
+    assert.equal(b.page.all('.wl-page-around__today').length, 0, name);
+    assert.ok(b.page.all('.wl-app-shell__side button').length > 0 && b.page.text('.wl-sentence__words').length > 5, name);
     b.end();
   }
 });
@@ -478,7 +478,7 @@ test('risk 3: letters in where to hold Dispatch back also after a choice in From
   }
 });
 
-test('risk 3: letters in where to stay in the field, and hold Dispatch back, when the page of today stood in between', async () => {
+test('risk 3: letters in where to stay in the field, and hold Dispatch back, when a case stood in between', async () => {
   const view = before('justFly'), b = await openBefore(view);
   write(field(b), 'RO');
   await tick();
@@ -511,13 +511,16 @@ test('risk 3: on every way in and out of where to, Dispatch is on only for an em
     'another way and back': async (b) => { await b.take('fly.pick.way', 'My own route'); await b.take('fly.pick.way', 'Free flight'); },
     'the airline and back': async (b) => { await b.take('fly.pick.way', 'Example Air'); await b.take('fly.pick.way', 'Free flight'); },
     'another airline and back': async (b) => { await b.take('fly.pick.way', 'Sample Wings'); await b.take('fly.pick.way', 'Free flight'); },
-    'the page of today': between,
+    'a case in between': between,
   };
-  for (const [first, one] of Object.entries(steps)) for (const [second, two] of Object.entries(then)) {
-    const b = await openBefore({ ...view, lists: sw('done') }), at = `${first}, ${second}`;
+  // Also from the ways of the airline: the pilot goes on to a free flight, and what they typed before must not come with them unseen.
+  for (const start of [null, 'vamsysVatsim', 'vamsysOffline'] as const) for (const [first, one] of Object.entries(steps)) for (const [second, two] of Object.entries(then)) {
+    const from = start ? before(start) : view, b = await openBefore({ ...from, lists: sw('done') }), at = `${start}, ${first}, ${second}`;
     names = heldNames();
+    if (start) { await type(b, 'RO'); await b.take('fly.pick.way', 'Free flight'); await names.steady(); holds(b, at); if (!field(b)) await b.take('fly.pick.from', 'XEXA'); }
+    if (!field(b)) assert.fail(`${at}: no field`);
     await one(b);
-    holds(b, first);
+    holds(b, at);
     await two(b);
     await names.steady();
     holds(b, at);
@@ -568,14 +571,15 @@ test('while a typed airport is looked up Dispatch waits and the page says so; a 
   }
 });
 
-/** The page with a report that was not seen as sent, or without: the page of today stands in, or the form. */
+/** The page with a report that was not seen as sent, or without. */
 const unsent = (view: BeforeView, on: boolean) => Object.assign(structuredClone(view.snapshot), { lists: { version: 'v1', at: 'ready' }, unsentReport: on ? 'XAMPLE1' : undefined });
 const todays = (b: Open) => b.page.all('.wl-page-around__today .wp-app').length;
 
-test('the form and the page of today that stands in for a case are one form: one look at the sign-in, one reading, the same draft', async () => {
+test('a case comes and goes on one form: one look at the sign-in, one reading, the same draft', async () => {
   Object.defineProperty(document, 'hasFocus', { value: () => true, configurable: true });
   const view = whole('vamsysVatsim'), b = await openBefore({ ...view, snapshot: unsent(view, true) });
-  assert.equal(todays(b), 1);
+  assert.equal(todays(b), 0);
+  assert.match(b.said(), /The report for XAMPLE1 was not seen as sent\./);
   assert.deepEqual([urls(b, '/api/sessions/check'), urls(b, '/api/airline/read')], [1, 1]);
   b.page.update(unsent(view, false));
   await tick(); await tick();
@@ -585,27 +589,28 @@ test('the form and the page of today that stands in for a case are one form: one
   assert.deepEqual(net(b), ['VATSIM'], 'as on the page of today, which has the network of who has one');
   b.page.update(unsent(view, true));
   await tick(); await tick();
-  assert.equal(todays(b), 1);
-  assert.match(b.page.find('.wl-page-around__today').textContent!, /NetworkVATSIM/);
+  assert.match(b.said(), /The report for XAMPLE1 was not seen as sent\./);
+  assert.deepEqual(net(b), ['VATSIM']);
   assert.deepEqual([urls(b, '/api/sessions/check'), urls(b, '/api/airline/read')], [1, 1]);
   b.end();
 });
 
 test('while a Dispatch runs the page does not change, and a second one can not be pressed', async () => {
   for (const first of [false, true]) {
-    const view = whole('simbriefOffline'), b = await openBefore({ ...view, snapshot: unsent(view, first) }), go = () => b.page.all<HTMLButtonElement>('button').filter((e) => /^Dispatch/.test(e.textContent!.trim()));
+    const view = whole('simbriefOffline'), b = await openBefore({ ...view, snapshot: unsent(view, first) }), go = () => b.page.all<HTMLButtonElement>('button').filter((e) => /^(Dispatch|Starting)/.test(e.textContent!.trim()));
     b.page.click(go()[0]);
     await tick();
     assert.equal(b.starts().length, 1);
     b.page.update(unsent(view, !first));
     await tick(); await tick();
-    assert.equal(todays(b), first ? 1 : 0, 'the page it was pressed on');
+    // The words of the case may come and go; what is sent does not change.
+    assert.equal(todays(b), 0);
     for (const again of go()) b.page.click(again);
     await tick();
     assert.equal(b.starts().length, 1);
     await b.sent.find((x) => x.url === '/api/flights')!.answer({ error: { message: 'Not now.', code: 'x' } }, 409);
     await tick(); await tick();
-    assert.equal(todays(b), first ? 0 : 1, 'refused: now it does');
+    assert.equal(/not seen as sent/.test(b.said()), !first);
     assert.match(document.body.textContent!, /Not now\./);
     b.end();
   }

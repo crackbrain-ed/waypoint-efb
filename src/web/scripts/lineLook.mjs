@@ -20,8 +20,8 @@ import { fed, startProgram } from './views.mjs';
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
 /** So many pixels may be the edges of a line that has just drawn itself. */
 const EDGES = 100;
-/** Where the page of today still stands, alone and in the new frame. Before a flight the new look has a page of its own, but not while a callsign is still connected. Another example goes here; once there is none, the half in the new frame goes. */
-const TODAY = { told: 'start-recent.json', with: (s) => ({ ...s, stillConnected: 'XAMPLE1' }) };
+/** Where the page of today still stands, alone and in the new frame. A flight with the countdown to its report has no page of its own yet. Another example goes here; once there is none, the half in the new frame goes. */
+const TODAY = { told: 'vatsim-cruise.json', with: (s) => ({ ...s, pegasus: { flightId: s.flight.id, step: 'complete', round: 1, secondsLeft: 8 } }) };
 const args = process.argv.slice(2), outAt = args.indexOf('--out'), keep = outAt >= 0;
 const only = args.includes('--only') ? args.slice(args.indexOf('--only') + 1, keep && outAt > args.indexOf('--only') ? outAt : undefined).flatMap((a) => a.split(',')).filter((a) => !a.startsWith('--')) : [];
 const shots = fileURLToPath(new URL('../gallery-shots/', import.meta.url));

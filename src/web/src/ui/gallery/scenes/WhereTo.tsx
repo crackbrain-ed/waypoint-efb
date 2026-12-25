@@ -1,7 +1,7 @@
 import { WhereTo } from '../../form/WhereTo.tsx';
 import { State } from '../State.tsx';
 
-const words = { before: 'XEXA to', hint: 'where?', label: 'Where to', press: 'example', value: '', onCode: () => {} };
+const words = { before: 'XEXA to', hint: 'where?', label: 'Where to', press: 'example', value: '', onCode: () => {}, onChange: () => {} };
 export default function Scene() {
   return (
     <div className="g-states g-states--one">
