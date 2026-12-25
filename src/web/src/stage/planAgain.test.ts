@@ -5,6 +5,7 @@ import { passShown } from '../flyModel.ts';
 import type { Snapshot } from '../state.ts';
 import { load, names, planNames, vatsimNames } from '../testing/snapshots.ts';
 import { stageModel } from './model.ts';
+import { planFacts } from './planFacts.ts';
 
 Object.assign(globalThis, { __TABLET__: false });
 /** The presses in the lists that can be opened: behind the values, and behind the stops that are in the picture. */
@@ -48,4 +49,16 @@ test('a read that failed says so beside the plan', () => {
   const m = stageModel(s, { lost: false });
   assert.ok(m.built);
   assert.deepEqual(m.values[0].more.rows.filter((r) => r.wire === 'more.planStatus'), [{ wire: 'more.planStatus', label: 'Read last', text: "SimBrief didn't answer." }]);
+});
+
+test('risk 2: the passengers and the flight time are the plan\'s and say so, from the plan on and without a handling program', () => {
+  const s = load('plan-loading'), facts = () => planFacts(s).filter((r) => ['more.pax', 'more.flightTime'].includes(r.wire));
+  assert.deepEqual(facts(), [{ wire: 'more.flightTime', label: 'Flight time', text: '35 min', tag: 'plan' }, { wire: 'more.pax', label: 'Passengers', text: '120', tag: 'plan' }]);
+  s.flight!.plan!.paxCount = 0;
+  assert.equal(facts()[1].text, '0', 'an empty flight is told as one');
+  Object.assign(s.flight!.plan!, { paxCount: null });
+  Object.assign(s.flight!.plan!.times, { takeOff: s.flight!.plan!.times.landing });
+  assert.deepEqual(facts(), []);
+  // Every row of the plan has its tag.
+  assert.ok(planFacts(load('plan-ready')).every((r) => r.tag === 'plan'));
 });

@@ -114,6 +114,7 @@ export const live = {
   planType: (s: Snapshot) => s.flight?.plan?.aircraftIcao,
   planRegistration: (s: Snapshot) => s.flight?.plan?.registration,
   planCharts: (s: Snapshot) => s.flight?.plan?.charts,
+  planPassengers: (s: Snapshot) => s.flight?.plan?.paxCount,
   planOfp: (s: Snapshot) => s.flight?.plan?.ofp,
   planFixes: (s: Snapshot) => s.flight?.plan?.fixes,
   planFixPlaces: (s: Snapshot) => s.flight?.plan?.fixes.map((f) => f.lat),

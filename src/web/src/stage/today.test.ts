@@ -65,8 +65,12 @@ function today(s: Snapshot, lost: boolean): Item[] {
 }
 
 /** Its head and its middle, as components/BoardingPass.tsx draws them. */
-function passOf({ times: { takeOff, landing } }: NonNullable<NonNullable<Snapshot['flight']>['plan']>): Item[] {
-  return takeOff && landing ? [{ key: 'pass time', text: durationText(Date.parse(landing) - Date.parse(takeOff)), read: true, whole: true, plan: true }] : [];
+function passOf({ paxCount, times: { takeOff, landing } }: NonNullable<NonNullable<Snapshot['flight']>['plan']>): Item[] {
+  const item = { read: true, whole: true, plan: true } as const;
+  return [
+    ...(takeOff && landing ? [{ ...item, key: 'pass time', text: durationText(Date.parse(landing) - Date.parse(takeOff)) }] : []),
+    ...(paxCount == null ? [] : [{ ...item, key: 'pass aboard', text: `Passengers ${paxCount}` }]),
+  ];
 }
 
 type Drawing = StageDrawing & { stage: Parameters<typeof footOf>[1] };

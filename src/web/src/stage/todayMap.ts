@@ -66,6 +66,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
   prepare: {
     ...everywhere, ...brief, ...departure, ...report,
     'pass again': { wires: ['dis.read'], at: 'press' }, 'pass time': { wires: ['more.flightTime'], at: 'list' },
+    'pass aboard': { wires: ['more.pax'], at: 'list' },
     'link ofp': { wires: ['out.ofp'], at: 'link' }, 'link ofp foot': { wires: ['out.ofp'], at: 'link' },
     'value windHere': { wires: ['more.wind.sim'], at: 'list' },
     'under windHere': { wires: ['more.wind.sim'], at: 'list' },
