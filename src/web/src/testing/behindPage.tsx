@@ -14,13 +14,15 @@ import evening from '../ui/gallery/pictures/evening.svg?no-inline';
 import morning from '../ui/gallery/pictures/morning.svg?no-inline';
 import Away from '../ui/gallery/scenes/away.tsx';
 import Debrief from '../ui/gallery/scenes/debrief.tsx';
+import Starting from '../ui/gallery/scenes/starting.tsx';
 import { OverPicture, pages } from '../ui/gallery/scenes/behind.tsx';
 import { CELL, sharesOf } from '../ui/lib/fade.ts';
 import type { LimitsUnder } from '../ui/shell/SkyGround.tsx';
 import { partsOf, pictureLight } from '../wire/pictureLight.ts';
 
-// More pages than the gallery keeps: a time away, one with two questions at once, and the debrief, which is some screens long.
-Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" />, debrief: () => <Debrief view="done" /> });
+// More pages than the gallery keeps: a time away, one with two questions at once, the apps being started, and the debrief, which is some screens long.
+Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" />, debrief: () => <Debrief view="done" />,
+  starting: () => <Starting view="many" />, failed: () => <Starting view="twelveFailed" /> });
 const root = createRoot(document.getElementById('gallery')!), pause = (ms: number) => new Promise((ok) => { setTimeout(ok, ms); });
 let limits: LimitsUnder | null = null;
 let longest = 0, here = '';
