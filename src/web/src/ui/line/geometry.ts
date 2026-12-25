@@ -51,6 +51,8 @@ export interface Box { left: number; right: number; top: number; bottom: number 
 
 /** Under this width the line is drawn for a phone. */
 const SMALL = 600;
+/** From one line of words to the next. */
+const LINE = 17;
 const MARK = 15, DOT = 5, TEXT = 7.1, PITCH_DOWN = -5, PITCH_UP = 12;
 /**
  * The aircraft's length on the line: the same share of every width, so that the line beside it is seen on a phone too, and never too
@@ -180,7 +182,8 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hang
   const height01 = heightOf(p.heights), room = Math.max(0, height - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
   const inFlight = OVER + climb + (room - climb) / 2;
   let ground = (small ? 44 : 58) * (1 - flying) + inFlight * flying, tall = climb;
-  if (hanging) {
+  // Before the flight the steps hang from the line's band into the space under it, so the line stays where it is.
+  if (hanging && flying > 0) {
     const { at, below } = hangsAt(p, now, hanging), over = ground - height01(at) * tall + below + hanging.height + EDGE - height;
     if (over > 0) {
       const highest = ground - tall - over;
@@ -238,7 +241,7 @@ export function besideAircraft(s: LineStretch, at: number, v: View, aircraft: Bo
 export interface Words { x: number; y: number; text: string; anchor: 'start' | 'middle' | 'end' }
 export interface PlacedStop { stop: LineStop; last: string; x: number; y: number; look: 'full' | 'words' | 'dot'; wordsX: number; wordY: number; timeY: number }
 export interface PlacedPoint { mark: LineMark; x: number; y: number; words: Words | null }
-export interface PlacedSector { mark: LineMark; x: number; y: number; words: Words; sign: { x: number; y: number } | null; frequency: string | null; likely: string | null }
+export interface PlacedSector { mark: LineMark; x: number; y: number; words: Words; sign: { x: number; y: number } | null; frequency: string | null; likely: string | null; /** Its frequency stands in a line of its own under the name. */ two: boolean }
 export interface Layout {
   aircraft: Box | null;
   steps: { left: number; top: number; width: number; flip: boolean } | null;
@@ -358,15 +361,17 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const x = v.x(mark.at), y = v.y(mark.at), sign = mark.station ? 24 : 0;
     if (x < v.inn || x > v.end) continue;
     const full = [mark.label, mark.frequency].filter(Boolean).join(', ');
-    // On a phone the frequency gives way first: the next one stands with the values.
-    for (const [text, frequency] of v.small && mark.frequency ? [[full, mark.frequency], [mark.label, null]] as const : [[full, mark.frequency ?? null]] as const) {
-      const said = text + (mark.likely ? `, ${p.words.likely}` : ''), more = wide(said) - wide(text) + sign;
-      const found = ([['start', -16], ['end', -16], ['start', 26], ['end', 26]] as const).map(([anchor, dy]): Words => ({ x: x + (anchor === 'start' ? 8 : -8), y: y + dy, text, anchor }))
-        .find((w) => free(boxOf(w, more)) && !crossed(boxOf(w, more)));
+    // On a phone the frequency goes under the name where one line has no room for both. The name alone is the last way.
+    const likely = mark.likely ? p.words.likely : null, rest = [mark.frequency, likely].filter(Boolean).join(', '), whole = [full, likely].filter(Boolean).join(', ');
+    const ways = [{ said: whole, frequency: mark.frequency ?? null, two: false }, ...(v.small && mark.frequency ? [{ said: mark.label.length > rest.length ? mark.label : rest, frequency: mark.frequency, two: true }, { said: [mark.label, likely].filter(Boolean).join(', '), frequency: null, two: false }] : [])];
+    for (const { said, frequency, two } of ways) {
+      const more = two ? LINE : 0, boxAt = (w: Words): Box => { const b = boxOf(w, sign); return { ...b, bottom: b.bottom + more }; };
+      const found = ([['start', -16], ['end', -16], ['start', 26], ['end', 26]] as const).map(([anchor, dy]): Words => ({ x: x + (anchor === 'start' ? 8 : -8), y: y + dy - (dy < 0 ? more : 0), text: said, anchor }))
+        .find((w) => free(boxAt(w)) && !crossed(boxAt(w)));
       if (!found) continue;
-      const box = boxOf(found, more);
+      const box = boxAt(found);
       taken.push(box);
-      sectors.push({ mark, x, y, words: { ...found, x: box.left + sign, anchor: 'start' }, sign: sign ? { x: box.left, y: found.y - 14 } : null, frequency, likely: mark.likely ? p.words.likely : null });
+      sectors.push({ mark, x, y, words: { ...found, text: two ? mark.label : full, x: box.left + sign, anchor: 'start' }, sign: sign ? { x: box.left, y: found.y - 14 } : null, frequency, likely, two });
       break;
     }
   }

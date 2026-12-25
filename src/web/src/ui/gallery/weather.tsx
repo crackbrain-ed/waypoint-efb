@@ -55,7 +55,7 @@ export const CONDITIONS: Record<string, Weather> = {
 const NEAR = 2;
 const boxOf = (e: Element | null | undefined) => e?.getBoundingClientRect();
 const cross = (a: DOMRect, b: DOMRect, by = 0) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > by && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > by;
-/** The landmarks, the weather's heads and the ends of the route stand on the two axes, the middle is free, and the columns of both airports are the same. */
+/** The landmarks, the weather's heads and the ends of the route stand on the two axes (on a phone the route spans the window), the middle is free, and the columns of both airports are the same. */
 export function measureFoot(landmarks: { left: number; right: number }): string[] {
   const wrong: string[] = [], one = innerWidth <= 700, token = (name: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
   const area = { left: one ? 0 : token('--wl-size-rail'), right: innerWidth }, axis = token('--wl-size-axis'), axes = { left: area.left + axis, right: area.right - axis };
@@ -69,8 +69,8 @@ export function measureFoot(landmarks: { left: number; right: number }): string[
   const arc = document.querySelector<SVGPathElement>('.wl-app-shell__pictures .wl-line-activity__route');
   if (arc) {
     const { x: from } = arc.getPointAtLength(0), { x: to } = arc.getPointAtLength(arc.getTotalLength()), { left } = arc.ownerSVGElement!.getBoundingClientRect();
-    near('the start of the route', left + from, axes.left);
-    if (!one) near('the end of the route', left + to, axes.right);
+    near('the start of the route', left + from, one ? innerWidth * 0.1 : axes.left);
+    near('the end of the route', left + to, one ? innerWidth * 0.9 : axes.right);
   }
   const middle = boxOf(document.querySelector('.wl-between'));
   // With one airport there is no middle: distance and time stand over its words, and the city is behind both.

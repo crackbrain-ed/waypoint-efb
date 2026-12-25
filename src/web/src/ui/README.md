@@ -63,9 +63,18 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 
 ## Scenes
 
-A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large or alike, for all views or by the name of a view, `smooth` for the views that are only a sky and may show no band, `stillAlike` for a chart whose still picture is the same and not kept, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
+A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large or alike, for all views or by the name of a view, `smooth` for the views that are only a sky and may show no band, `stillAlike` for a chart whose still picture is the same and not kept, `stillElsewhere` for a page whose moving part has its still picture in a scene of its own, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
 
 To look at them: `npm run dev`, then `/gallery.html`. `?scene=Button&view=long&theme=light&still` shows one.
+
+### The theme set
+
+`gallery/scenes/themes/` holds the whole pages: the stages of a flight, Flows, Logbook and Settings, each at sunset (`low`), by `day` and at `night`. Every theme is looked at on them before it ships.
+
+- They stand in `Page` (`gallery/page.tsx`), the shell with its bands. A scene sets no size: what doesn't fit shows as a fault. `themes.test.ts` holds that.
+- `readable()` (`gallery/readable.ts`) measures every word against what is behind it: its own ground, or the sky at its height with a picture under it. Under 4.5 to 1 is a fault. It does not count what is drawn behind a word: clouds, rain, a city, the line, a chart. Those are looked at in the pictures.
+- Kept are the sunset at 1280 x 800 and 390 x 844 in every theme, and the open list. The rest is measured in every run and not kept: it shows nothing new.
+- A new theme goes into `tokens.css` and into the run; the test then asks for its pictures.
 
 ## Pictures
 

@@ -28,7 +28,8 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
         stage={{
           sentence: sentence.drawn,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
-          atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call next={atc.next ?? undefined} more={more.of(atc.value)} />,
+          atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call more={more.of(atc.value)} />,
+          next: atc?.next && <Value wire="atc.next" next={atc.next} />,
           actions: pressed.length > 0 && pressed,
           // The type's own drawing is there in a moment; another one is never shown before it.
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={picture.list} drawing={plane} still={still}

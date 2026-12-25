@@ -83,13 +83,13 @@ function listOf(s: Snapshot, page: Page, { all, airport, online }: ReturnType<ty
   ];
 }
 
-export interface StageAtc { value: StageValue; /** The station after it. */ next: { wire: string; figure: string; icon?: string; text: string } | null }
+export interface StageAtc { value: StageValue; /** The station after it. */ next: { figure: string; icon?: string; text: string } | null }
 
 /** The station to call, large, and the next one under it. Null for a flight that is not flown on the network. */
 export function atcOf(s: Snapshot, page: Page): StageAtc | null {
   if (!flownOnline(s)) return null;
   const all = stationsOf(s), { main, after } = all, more: StageList = { title: 'ATC', rows: listOf(s, page, all) };
-  const next = after && { wire: 'atc.next', figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: after.note === 'next' ? 'Tower, next' : [after.name, after.note].filter(Boolean).join(', ') };
+  const next = after && { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: after.note === 'next' ? 'Tower, next' : [after.name, after.note].filter(Boolean).join(', ') };
   if (!main) return { value: { ...instead(s, page, all), label: '', figure: null, state: 'sign', more }, next };
   return {
     value: { wire: main.wire, label: main.wire === 'atc.here' ? `${main.name}, likely` : main.name, ...(main.kind && { icon: stationSign[main.kind] }), figure: main.frequency, code: true, ...(page.lost ? { state: 'stale' as const, at: live.onlineReadAt(s) ?? null } : { state: 'ok' as const }), more },

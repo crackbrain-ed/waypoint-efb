@@ -30,6 +30,7 @@ export interface Drawn {
   values: ValueProps[];
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled: boolean }[];
   atc: ValueProps | null;
+  next: ValueProps['next'] | null;
   /** A controller waits: rings leave the aircraft. */
   calls: boolean;
   /** The press under the list of the large value. */
@@ -49,7 +50,7 @@ export interface Drawn {
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href } : { onPress: () => {} }) });
 
 export function StagePage({ drawn }: { drawn: Drawn }) {
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, calls, clear, outs, menu, lists, stops, line, label, list } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
@@ -62,6 +63,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
+          next: next && <Value wire="atc.next" next={next} />,
           actions: buttons.length > 0 && buttons.map(({ label, ...b }) => <Button key={b.kind} {...b} onPress={() => {}}>{label}</Button>),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : null}>{(place) => <WindArrows winds={line.winds} view={place} move />}</Line>,
         }} />

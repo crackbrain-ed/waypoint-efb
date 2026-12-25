@@ -52,13 +52,13 @@ function Drawn({ children }: { children: ReactNode }) {
 declare global {
   interface Window {
     /** For scripts/gallery.mjs. */
-    gallery?: { ready: boolean; scenes: { name: string; views: string[]; sizes: [number, number][]; keys: Record<string, string[]>; smooth: string[]; kept?: Scene['kept']; stillAlike?: boolean }[]; look: (width: number, height: number) => string[] };
+    gallery?: { ready: boolean; scenes: { name: string; views: string[]; sizes: [number, number][]; keys: Record<string, string[]>; smooth: string[]; kept?: Scene['kept']; stillAlike?: boolean; stillElsewhere?: boolean }[]; look: (width: number, height: number) => string[] };
   }
 }
 const scene = name !== null && Object.hasOwn(scenes, name) ? scenes[name] : undefined;
 window.gallery = {
   ready: false,
-  scenes: Object.entries(scenes).map(([n, { views = [''], sizes = [], keys = {}, smooth = [], kept, stillAlike }]) => ({ name: n, views, sizes, keys, smooth, kept, stillAlike })),
+  scenes: Object.entries(scenes).map(([n, { views = [''], sizes = [], keys = {}, smooth = [], kept, stillAlike, stillElsewhere }]) => ({ name: n, views, sizes, keys, smooth, kept, stillAlike, stillElsewhere })),
   look: (width, height) => (scene ? look(name!, scene, view, width, height) : [`there is no scene ${name}`]),
 };
 createRoot(document.getElementById('gallery')!).render(<Drawn>{scene ? <div className="g-scene"><scene.default view={view} /></div> : <Index />}</Drawn>);

@@ -10,6 +10,6 @@
   .wl-sentence[data-tone="turn"] { display: grid; grid-template-columns: auto auto minmax(0, 1fr); }
   .wl-sentence[data-tone="caution"] { color: var(--wl-color-caution); }
   .wl-sentence[data-tone="failed"] { color: var(--wl-color-danger); }
-  .wl-sentence--ask { font: var(--wl-type-title); }
+  .wl-sentence--ask { margin-bottom: var(--wl-space-2); font: var(--wl-type-title); }
   @media (max-width: 700px) { .wl-sentence { align-items: flex-start; } .wl-sentence[data-tone="turn"] .wl-sentence__words { grid-column: 1 / -1; } .wl-sentence[data-tone="working"] { align-items: center; } }
 }

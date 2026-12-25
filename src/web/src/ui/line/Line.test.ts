@@ -174,3 +174,16 @@ test('what else stands on the line gets its places, under everything', () => {
   assert.equal(find('.wl-line').firstElementChild!.id, 'light');
   assert.ok(Number(find('#light').getAttribute('cx')) > 0);
 });
+
+test('what is drawn under the line is told where the steps stand, and nothing without steps', () => {
+  for (const name of ['book', 'done']) {
+    const { model, steps } = STAGES[name];
+    let at: { left: number; right: number; top: number } | null | undefined;
+    const { find, again } = draw(line(model, { steps, children: (_: unknown, place: typeof at) => { at = place; return null; } })), drawn = find('.wl-line__steps').style;
+    assert.ok(Math.abs(at!.top - parseFloat(drawn.top)) < 0.01, name);
+    if (drawn.left) assert.ok(Math.abs(at!.left - parseFloat(drawn.left)) < 0.01, name); else assert.ok(Math.abs(at!.right - (room.width - parseFloat(drawn.right))) < 0.01, name);
+    assert.ok(at!.right > at!.left && at!.left >= 0 && at!.right <= room.width, name);
+    again(line(model, { children: (_: unknown, place: typeof at) => { at = place; return null; } }));
+    assert.equal(at, null);
+  }
+});

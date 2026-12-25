@@ -25,7 +25,7 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, share: sentence.share, work: !lost },
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     buttons: (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }),
-    atc: atc && { ...valueProps(atc.value, s.now, lost), next: atc.next ?? undefined, more: { press: 'more.value', open: false } }, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
+    atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: picture.list,
   }));

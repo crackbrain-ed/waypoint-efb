@@ -9,6 +9,8 @@ export interface SunMarkProps {
   kind?: 'sunset' | 'sunrise';
   /** "Sunset 10:21Z". It is also what a screen reader hears. */
   time?: string | null;
+  /** Nothing of the mark stands lower than this: the small steps begin there. Where they begin too near to the line there is no mark. */
+  floor?: number;
   /** How far it is night, 0 to 1. */
   stars?: number;
 }
@@ -16,13 +18,17 @@ export interface SunMarkProps {
 const STARS = 46;
 /** The mark hangs so far under the line, clear of the names of the stops above it. */
 const UNDER = 108;
+/** Nearer than this its sign would touch the line or the aircraft. */
+const NEAR = 44;
+/** Half of the mark's words. They stand clear of the ends of the line, where it fades: 64 px, on a phone 32. */
+const HALF = 46, SMALL = 600;
 /** The same stars each time, over the upper half of the room, never in rows: the two steps have nothing to do with each other (0.618 with 0.377 drew lines). */
 const sky = Array.from({ length: STARS }, (_, i) => ({ x: (i * 0.7549) % 1, y: 0.03 + 0.5 * ((i * 0.5698) % 1), r: 0.7 + ((i * 7) % 8) / 10 }));
 
 /** Sunset or sunrise by the line, and the stars of the night. Drawn inside the line's picture, under everything on it. */
-export function SunMark({ width, height, at, kind, time, stars = 0 }: SunMarkProps) {
+export function SunMark({ width, height, at, kind, time, floor, stars = 0 }: SunMarkProps) {
   const night = Number.isFinite(stars) ? Math.min(1, Math.max(0, stars)) : 0;
-  const y = at ? Math.min(at.y + UNDER, height - 26) : 0, mark = at && kind && time && at.x > 48 && at.x < width - 48;
+  const y = at ? Math.min(at.y + UNDER, height - 26, (floor ?? height) - 26) : 0, edge = (width < SMALL ? 32 : 64) + HALF, mark = at && kind && time && (floor === undefined || floor - 26 >= at.y + NEAR) && at.x > edge && at.x < width - edge;
   return (
     <>
       {night > 0 && <g className="wl-sun-mark__stars" style={{ opacity: night }} aria-hidden="true">{sky.map((s, i) => <circle key={i} className="wl-sun-mark__star" cx={Math.round(s.x * width)} cy={Math.round(s.y * height)} r={s.r} />)}</g>}
