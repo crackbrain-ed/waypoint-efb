@@ -16,10 +16,13 @@ export const pieceWord = ({ kind, step }: Pick<Piece, 'kind' | 'step'>) => (kind
 const lasted = (minutes: number) => (Math.round(minutes) < 1 ? 'under 1 min' : blockText(minutes));
 
 const SHARES = [['tool', 'waiting for a tool'], ['pilot', 'of your own time'], ['waypoint', "of wayPoint's own steps"], ['unknown', 'not told apart']] as const;
-const sharesOf = ({ pieces }: Evening) => SHARES.flatMap(([kind, text]) => {
-  const minutes = Math.round(pieces.filter((p) => p.kind === kind).reduce((n, p) => n + p.to - p.from, 0));
-  return minutes ? [`${formatNumber(minutes)} min ${text}`] : [];
-}).join(', ');
+/** In whole minutes that add up to the evening: what rounding down leaves goes to the shares that lost the most. */
+function sharesOf({ pieces }: Evening): string {
+  const all = SHARES.map(([kind, text]) => { const exact = pieces.filter((p) => p.kind === kind).reduce((n, p) => n + p.to - p.from, 0); return { text, exact, minutes: Math.floor(exact) }; });
+  const left = Math.round(all.reduce((n, s) => n + s.exact, 0)) - all.reduce((n, s) => n + s.minutes, 0);
+  for (const share of [...all].sort((a, b) => (b.exact - b.minutes) - (a.exact - a.minutes)).slice(0, left)) share.minutes++;
+  return all.filter((s) => s.minutes).map((s) => `${formatNumber(s.minutes)} min ${s.text}`).join(', ');
+}
 
 function lastOf({ evenings: { last }, today }: Insights) {
   if (!last) return { says: [words.none], line: null };
@@ -59,13 +62,14 @@ function barsOf(view: Insights) {
 }
 
 function topOf(view: Insights) {
-  const { median } = view.evenings, first = view.flights >= 20 ? view.home.form.pushback.first10 : null, left = untold(median);
+  const { median, bars } = view.evenings, first = view.flights >= 20 ? view.home.form.pushback.first10 : null, left = median.of - median.counted;
   if (!isReady(view)) return { title: 'From Dispatch to pushback', say: null, note: null };
   // The unit stands in the heading: it is left out only where both are minutes.
   const short = first !== null && Math.round(first) < 60 && Math.round(median.value!) < 60;
   return {
     title: `${blockText(median.value!)} from Dispatch to pushback`, say: first === null ? null : `Your first ten evenings took about ${short ? Math.round(first) : blockText(first)}.`,
-    note: `Your median over ${plural(median.counted, 'flight')}${left && `, ${left}`}.`,
+    // The core takes the median of the evenings that the chart shows, not of all.
+    note: `Your median over your last ${bars.length} evenings.${left ? ` ${plural(left, 'flight')} without a value.` : ''}`,
   };
 }
 

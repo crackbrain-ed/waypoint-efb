@@ -44,7 +44,7 @@
     "top": {
      "title": "30 min from Dispatch to pushback",
      "say": "Your first ten evenings took about 34.",
-     "note": "Your median over 39 flights, 1 without a value."
+     "note": "Your median over your last 20 evenings. 1 flight without a value."
     },
     "last": {
      "says": [
@@ -385,7 +385,7 @@
     "top": {
      "title": "1 h 04 min from Dispatch to pushback",
      "say": null,
-     "note": "Your median over 10 flights, 1 without a value."
+     "note": "Your median over your last 10 evenings. 1 flight without a value."
     },
     "last": {
      "says": [
@@ -645,7 +645,7 @@
     "top": {
      "title": "38 min from Dispatch to pushback",
      "say": "Your first ten evenings took about 36.",
-     "note": "Your median over 39 flights, 1 without a value."
+     "note": "Your median over your last 20 evenings. 1 flight without a value."
     },
     "last": {
      "says": [

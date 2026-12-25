@@ -12,7 +12,7 @@ const { PIECE_WORDS } = await source('/src/insights.ts') as typeof import('../..
 const of = (view: Insights) => eveningsOf(view)!;
 
 test('H9.2: the median leads, and the first ten stand beside it only from twenty flights on', () => {
-  assert.deepEqual(of(full()).top, { title: '30 min from Dispatch to pushback', say: 'Your first ten evenings took about 34.', note: 'Your median over 39 flights, 1 without a value.' });
+  assert.deepEqual(of(full()).top, { title: '30 min from Dispatch to pushback', say: 'Your first ten evenings took about 34.', note: 'Your median over your last 20 evenings. 1 flight without a value.' });
   const view = full();
   view.flights = 19;
   assert.equal(of(view).top.say, null);
@@ -26,7 +26,7 @@ test('H9.2: the median leads, and the first ten stand beside it only from twenty
   view.home.form.pushback.first10 = 41;
   assert.deepEqual([of(view).top.title, of(view).top.say], ['1 h 00 min from Dispatch to pushback', 'Your first ten evenings took about 41 min.']);
   view.evenings.median = { value: 30, counted: 20, of: 20 };
-  assert.equal(of(view).top.note, 'Your median over 20 flights.');
+  assert.equal(of(view).top.note, 'Your median over your last 20 evenings.');
 });
 
 test('no median and no chart before the fifth flight and two evenings', () => {
@@ -116,4 +116,13 @@ test('how each part is measured is said with the words of today', () => {
   assert.match(last.how.measure.method, /^From pressing Start to off blocks, split by what was stored: .* What can't be told apart is called that\. 1 flight can't be read and is left out\. Method /);
   assert.match(bars.how.measure.method, /^Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5\./);
   assert.match(caught.how.measure.method, /^A check that found a difference before pushback, and each newer plan that was read\./);
+});
+
+test('the shares of an evening add up to its minutes', () => {
+  const view = full(), last = view.evenings.last!, kinds = ['tool', 'pilot', 'waypoint', 'unknown'] as const;
+  let at = 0;
+  last.pieces = [10.4, 6.4, 5.4, 1.4].map((long, i) => ({ ...last.pieces[0], kind: kinds[i], step: null, from: at, to: (at += long) }));
+  last.minutes = at;
+  const shares = [...of(view).last.says[1].split(': ')[1].matchAll(/(\d+) min/g)].map((m) => +m[1]);
+  assert.equal(shares.reduce((a, b) => a + b, 0), 24);
 });
