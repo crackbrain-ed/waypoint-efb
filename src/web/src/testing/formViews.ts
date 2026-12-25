@@ -50,3 +50,9 @@ export const formViews = {
 } satisfies Record<string, () => Insights>;
 /** The goals of another window, which a refusal shows. */
 export const newer = (view: Insights): Coaching => ({ ...view.coaching, version: 'v2', goals: [goal('descent', met), goal('pushback', met)] });
+/** What the core says to goals that were changed in another window meanwhile. */
+export const REFUSED = 'Your goals have changed since this page showed them. Nothing was saved: check them and try again.';
+/** The sheet as a pilot brings it there. */
+export const sheets: Record<string, { view: () => Insights; first?: 'rate'; band?: string; stale?: true }> = {
+  sheet: { view: formViews.full }, 'sheet with a band': { view: formViews['less good'], band: '150-300' }, 'sheet refused': { view: formViews.full, first: 'rate', stale: true },
+};

@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { drawnEvenings, said } from '../../testing/eveningsScene.ts';
-import { eveningsViews, openEvenings } from '../../testing/eveningsViews.ts';
+import { eveningsViews } from '../../testing/eveningsViews.ts';
+import { openEvenings } from '../../testing/openBook.ts';
 
 after(close);
 

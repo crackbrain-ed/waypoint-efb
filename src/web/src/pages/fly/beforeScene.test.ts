@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { StartDraft } from '../../startFields.ts';
-import { beforeViews, beforeGets, openBefore, PLACES, type BeforeView } from '../../testing/beforeViews.ts';
+import { beforeViews, beforeGets, PLACES, type BeforeView } from '../../testing/beforeViews.ts';
+import { openBefore } from '../../testing/openBefore.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { tick } from '../../testing/line.ts';
 

@@ -3,7 +3,7 @@
 import { after, test } from 'node:test';
 import { hold, load, openLine, shownNow, tick, type Shown } from '../../testing/aroundViews.ts';
 import { act, close, document, source } from '../../testing/dom.ts';
-import { openStanding, standing } from '../../testing/standing.ts';
+import { interruptedViews, openStanding, standing } from '../../testing/standing.ts';
 import { interruptedOf } from '../../stage/interrupted.ts';
 import { headOf } from '../../stage/head.ts';
 
@@ -40,8 +40,8 @@ test('the lines and the clock: the scenes are what the page draws', async (t) =>
 
 test('an interrupted flight: the scenes are what the page draws', async () => {
   const now: Record<string, unknown> = {};
-  for (const [name, snapshot, lost, press] of [['interrupted', 'interrupted-sim-closed', false], ['restart', 'interrupted-restart', false], ['known', 'interrupted-sim-closed', false, 'more.value'], ['end', 'interrupted-restart', false, 'int.ask'], ['waiting', 'resume-waiting', false], ['silent', 'interrupted-sim-closed', true]] as const) {
-    const s = load(snapshot), d = interruptedOf(s, { lost })!, { callsign, from, to, free, meta, clock } = headOf(s), { page, end } = await openLine(s, { lost });
+  for (const [name, { told, lost = false, opens: press }] of Object.entries(interruptedViews) as [string, { told: Parameters<typeof load>[0]; lost?: boolean; opens?: string }][]) {
+    const s = load(told), d = interruptedOf(s, { lost })!, { callsign, from, to, free, meta, clock } = headOf(s), { page, end } = await openLine(s, { lost });
     let panel: Shown | undefined;
     if (press) { act(() => page.find(`[data-press="${press}"]`).click()); await tick(); panel = shownNow(); }
     now[name] = {

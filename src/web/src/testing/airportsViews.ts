@@ -2,12 +2,7 @@
 // between invented airports, and what each view leaves out.
 import type { AirportStats, Figure, Insights, LogRow, RouteStats } from '../state.ts';
 import type { AirportInfo } from '../airports.ts';
-import { act, source } from './dom.ts';
-import { openLogbook, settle } from './logbook.ts';
-import { historyAt } from './logbookViews.ts';
-import { load, loadInsights } from './snapshots.ts';
-
-const { airportNames } = await source('/src/airports.ts') as typeof import('../airports.ts');
+import { loadInsights } from './snapshots.ts';
 
 const middle = (values: number[]) => { const v = [...values].sort((a, b) => a - b); return v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null; };
 export const told = (values: (number | null)[]): Figure => { const some = values.filter((v) => v !== null); return { value: middle(some), counted: some.length, of: values.length }; };
@@ -82,16 +77,3 @@ export const airportsViews = {
   'airport only left': () => ({ view: airportsViews['one flight']().view, code: 'XEXA' }),
   'airport only filed': () => ({ view: full(), code: 'XEXF' }),
 } satisfies Record<string, () => AirportsCase>;
-
-/** The page open on Airports, or on one airport by the arrow of its row. */
-export async function openAirports({ view, code }: AirportsCase, options: Parameters<typeof openLogbook>[2] = {}) {
-  const line = await openLogbook({ told: load('vatsim-cruise'), insights: view, history: historyAt() }, 'Airports', options), { page } = line;
-  act(() => directory.forEach((a) => airportNames.put(a)));
-  if (code !== undefined) {
-    if (page.all('[data-press="ap.all"]').length) page.click(page.find('[data-press="ap.all"]'));
-    page.click(page.find(`[data-press="ap.open"][aria-label="Open ${code}"]`));
-    for (let i = 0; i < 3; i++) await settle();
-    for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#one-airport').length;) await settle();
-  }
-  return line;
-}

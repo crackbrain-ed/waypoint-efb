@@ -1,0 +1,250 @@
+// The pages of the new look as `npm run test:line` opens them in the real program, by the scene and the view of the gallery whose kept pictures they
+// are held against. The data are those the scene was made from: they stand in the files of the views, and each scene's own test holds it to them.
+//
+// A new page: write its scene as every scene, then add one line to `pageViews` here: the snapshot, what the core answers when the page asks, and
+// what is pressed. pageViews.test.ts names every scene with kept pictures that is missing. `npm run test:line -- --only <scene>` runs it alone.
+import { readFileSync } from 'node:fs';
+import type { LockState } from '../answer.ts';
+import type { Snapshot } from '../state.ts';
+import { aircraftViews } from './aircraftViews.ts';
+import { airportsViews, directory } from './airportsViews.ts';
+import { approachViews } from './approachViews.ts';
+import { beforeGets, beforeViews, type BeforeView } from './beforeViews.ts';
+import { debriefViews, drawnViews, type DebriefView } from './debriefViews.ts';
+import { eveningsViews } from './eveningsViews.ts';
+import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
+import { flowsViews, type FlowsView } from './flowsViews.ts';
+import { formViews, newer, REFUSED, sheets } from './formViews.ts';
+import type { Modes } from './footViews.ts';
+import { homeViews } from './homeViews.ts';
+import { last20Views } from './last20Views.ts';
+import { airports, atFoot, historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
+import { lookViews, told as withLook, wall, type LookView } from './lookViews.ts';
+import { moreViews, REPORTED, type MoreView } from './moreViews.ts';
+import { passportViews } from './passportViews.ts';
+import { catalogueFor } from './plugins.ts';
+import { settingsViews, type SettingsView } from './settingsViews.ts';
+import { load, loadSetup } from './snapshots.ts';
+import { stageViews } from './stageViews.ts';
+import { interruptedViews, standing, type Standing } from './standingViews.ts';
+import { youViews } from './youViews.ts';
+
+/** What is done on the page once it is there: a press by its selector, or by its words among several; in a row of Settings by the row's key. Or something is typed, or a file of so many bytes is put in, or it is only waited for. */
+export type Press = string | { press: string; text?: string; row?: string; type?: string; bytes?: number } | { wait: string; text?: string };
+/** An answer that is no plain data: refused, a picture of the gallery, or none at all. `Turns`: another one each time. */
+export type Answer = { refuse: object; status: number } | { picture: string } | { turns: unknown[] } | 'waits' | 'gone' | object;
+export interface Held {
+  /** Null: the core has told nothing yet. */
+  told: Snapshot | null;
+  /** The core tells this once and is not heard again. */
+  lost?: boolean;
+  lock?: Partial<LockState>;
+  /** What stands in the address behind `?look=line`. */
+  at?: string;
+  /** What the core answers, by the beginning of the address without `/api/`: the longest that fits. `/assets/name-*.svg` is a file of the page. What is not here the program answers itself, on its example flight; nothing else can be sent. */
+  answers?: Record<string, Answer>;
+  /** This browser's own choices. */
+  keeps?: Record<string, string>;
+  /** The page is there when this is. */
+  until?: string;
+  /** Pressed once. */
+  presses?: Press[];
+  /** Opens what lies over the page: pressed again where a window of another width has closed it. `anew`: on a page opened anew, for what a press has changed. */
+  opens?: Press[];
+  anew?: true;
+  /** Where the page is scrolled to: its lower end, or what this finds, so many pixels under the upper edge; by a heading's words in Settings. `once`: a narrower window leaves it where it then is. */
+  to?: 'foot' | { at?: string; heading?: string; gap: number; once?: boolean };
+  /** Only these parts are held: what is behind them is not the scene's. */
+  only?: string;
+  /** Of those parts, one that always stands: without it the picture fails, also when a list beside it is right. */
+  needs?: string;
+  /** Parts of the page the scene does not have: they are not drawn. */
+  hides?: string;
+  /** The scene has the flat ground of the theme where the page has the sky of the hour. The sky is held in the scenes of the flight. */
+  flat?: true;
+  /** The picture of the gallery that stands for each picture to choose from. */
+  tiles?: string[];
+  /** Words that change with each release, and what the scene has for them. */
+  says?: [string, string][];
+  /** The version of the page for the tablet in the sim. */
+  tablet?: true;
+  /** One tall window for the whole page. */
+  whole?: true;
+}
+type Views = Record<string, () => Held>;
+const each = <T>(views: Record<string, T>, held: (view: T, name: string) => Held): Views => Object.fromEntries(Object.entries(views).map(([name, view]) => [name, () => held(view, name)]));
+const some = (views: Views, names: readonly string[]): Views => Object.fromEntries(names.map((name) => [name, views[name]]));
+const OPEN = '.wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-toast', more = '.wl-header__more button';
+const namesOf = (all: { icao: string }[]) => Object.fromEntries(all.map((a) => [a.icao, a]));
+
+/** A stage of a flight. How each airport is told is this browser's own choice. */
+const stage = (make: () => [Snapshot, boolean, Modes?]) => (): Held => {
+  const [told, lost, modes = {}] = make();
+  // A line that lost the core before it was drawn has no part that has just changed: the page is left and opened again.
+  return { told, lost, until: '.wl-line', presses: lost ? [place('Settings'), { wait: '.wl-page-settings' }, place('Fly'), { wait: '.wl-line' }] : undefined, keeps: { 'wl-weather-from': modes.from ?? 'brief', 'wl-weather-to': modes.to ?? 'brief' } };
+};
+const stages = Object.fromEntries(Object.entries(stageViews).map(([scene, views]) => [scene, Object.fromEntries(Object.entries(views).map(([view, make]) => [view, stage(make)]))])) as Record<keyof typeof stageViews, Views>;
+const listOf = (view: () => Held, press: string): (() => Held) => () => ({ ...view(), opens: [press] });
+const valueList = (wire: string) => `[data-press="more.value"][data-v="${wire}"]`;
+
+/** The page before a flight. */
+const beforeOne = (view: BeforeView): Held => {
+  // A core that can read the airline's lists, as the page is drawn in its tests.
+  const says = beforeGets(view), typed = view.where ?? '', told: Snapshot = { ...view.snapshot, lists: { version: 'v1', at: null } };
+  return {
+    told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
+    answers: { 'airline/': view.lists!, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
+    presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
+  };
+};
+
+/** The Logbook on one of its tabs, by the tab's name in the address. */
+const book = (tab: string, { told, insights, history }: LogbookView, held: Partial<Held> = {}, more: Record<string, Answer> = {}): Held => ({
+  told, at: `&p=logbook&tab=${tab}`, flat: true, until: '[role="tabpanel"] > :not(:empty)', ...held,
+  answers: { history, insights: insights === 'reading' ? 'waits' : 'refused' in insights ? { refuse: { error: { code: 'x', message: insights.refused } }, status: 500 } : insights, 'airports/names': namesOf(airports), ...more },
+});
+const flown = (insights: LogbookView['insights']): LogbookView => ({ told: load('vatsim-cruise'), insights, history: historyAt() });
+/** The scene has some of the parts of Insights, by the ids of their headings. */
+const parts = (...ids: string[]) => ({ until: `#${ids[0]}`, hides: `.wl-page-logbook__part > :not(.wl-page-logbook), .wl-page-logbook > :not(:has(${ids.map((id) => `#${id}`).join(', ')}))` });
+/** The whole page from further down. */
+const down = (views: Views, all: Record<string, [view: string, to: Held['to']]>): Views => ({ ...views, ...Object.fromEntries(Object.entries(all).map(([name, [view, to]]) => [name, () => ({ ...views[view](), to })])) });
+
+const debrief = ({ told, debrief: d, own }: DebriefView): Held => (own
+  ? { told, until: '.wl-app-shell__below', answers: { 'flights/': d } }
+  : { ...book('Flights', { told, insights: twenty({}), history: historyAt() }, { flat: undefined, presses: ['[data-press="log.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
+const debriefs = each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make()));
+
+/** The questions before the one of the view are gone through without an answer. */
+const first = ({ snapshot, view, catalogue, device, at, app }: FirstView): Held => {
+  const now = { ...view, version: 'v1' }, all = Object.values(QUESTION), past = all.slice(1, Object.keys(QUESTION).indexOf(at) + 1);
+  return {
+    told: snapshot, flat: true, lock: { here: device ? 'device' : 'pc', pinSet: false }, until: '.wl-page-first__question',
+    answers: { 'setup/tools': { ...ticked(now), scenarios: now.scenarios }, setup: at === 'apps' ? now : { ...ticked(now), version: 'v1' }, 'plugins?with=page': catalogue, 'insights/history': historyAt(), insights: { imported: null, now: '2026-01-10T10:00:00Z' } },
+    presses: [...past.flatMap((text): Press[] => ['.wl-page-first__next button', { wait: '.wl-page-first__title', text }]), ...(app ? [`[data-opens="${app}"]`] : [])],
+  };
+};
+
+const flows = ({ snapshot, view, catalogue, device, scenario, step, app, found }: FlowsView): Held => ({
+  told: { ...snapshot, setup: { ...snapshot.setup, featured: scenario } }, flat: true, lock: { here: device ? 'device' : 'pc' }, until: '.wl-nav-rail',
+  answers: { 'setup': view, 'plugins?with=page': catalogue, ...(found && { 'apps/choices?from=installed': { apps: found } }) },
+  presses: [place('Flows'), ...(step ? [`[data-step="${step}"] [data-press="flows.step.open"]`] : [{ wait: '.wl-step-list__step' }]), ...(app ? [`[data-opens="${app}"]`] : []), ...(found ? ['[data-press="flows.add.open"]'] : [])],
+  to: step || app ? { at: app ? `[data-opens="${app}"]` : `[data-step="${step}"]`, gap: 24, once: true } : undefined,
+});
+function place(name: string): Press { return { press: '.wl-nav-rail__place', text: name }; }
+
+const { VERSION, BUILD } = Object.fromEntries([...readFileSync(new URL('../version.ts', import.meta.url), 'utf8').matchAll(/const (\w+) = '?([^';]+)/g)].map(([, name, value]) => [name, value]));
+/** The rows of Settings, with the example pictures of the gallery for those that ship. */
+const settings = ({ snapshot, view, catalogue, device, opens, to, others }: SettingsView): Held => ({
+  told: snapshot, flat: true, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet }, until: '.wl-nav-rail',
+  answers: { 'settings/phone': others.phone, 'settings/pin': others.pin, backup: others.backup, tablet: others.tablet, reset: others.reset, setup: view, 'plugins?with=page': catalogue },
+  presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...opens.map(([row, press, text]) => ({ press: `[data-press="${press}"]`, ...(press !== 'acct.where' && { row }), text }))],
+  // The lines about wayPoint itself have a scene of their own (standing).
+  hides: '.wl-banner', to: to === undefined ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1']],
+});
+/** The picture of the gallery for each of those to choose from: `picture` for the chosen one, the four in turn for the others. */
+const TURNS = ['bright', 'dark', 'evening', 'morning'];
+const look = ({ look: chosen, picture, device, says, waits = [] }: LookView): Held => {
+  const snapshot = withLook(load('vatsim-cruise'), chosen), view = { ...loadSetup('done'), callMe: device ? undefined : null, chartsButton: true, wallpaper: wall(chosen) } as ReturnType<typeof loadSetup>;
+  const pictures = Object.fromEntries((chosen.own ?? []).flatMap((id, i): [string, Answer][] => {
+    const shown = id === chosen.picture ? picture! : TURNS[(i + 2) % 4];
+    return waits.includes(id) ? [[`wallpapers/${id}`, 'waits']] : [[`wallpapers/${id}`, { picture: shown }]];
+  }));
+  // The scene has a picture of the gallery for one that ships, and no aircraft in it.
+  const ships = chosen.picture && picture && !chosen.own ? { [`/assets/${chosen.picture}-*.svg`]: { picture }, [`/assets/${chosen.picture}-*.js`]: 'gone' as const } : {};
+  return {
+    told: snapshot, lock: { here: device ? 'device' : 'pc' }, until: '.wl-nav-rail', answers: { ...ships, ...pictures, setup: view, 'plugins?with=page': catalogueFor(view, snapshot.sessions, device) },
+    presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...(says ? [{ press: 'input[type="file"]', bytes: 21 * 1024 * 1024 }] : [])], tiles: TURNS,
+    hides: '.wl-page-settings > :not(:first-child), .wl-app-shell .wl-banner',
+  };
+};
+
+const REPORT = [place('Settings'), { press: '[data-press="report.open"]', text: 'Report a problem' }];
+const report = (...then: Press[]): (() => Held) => () => ({
+  told: load('start-empty'), flat: true, hides: 'main > *', until: '.wl-nav-rail', only: OPEN, answers: { 'report/facts': JSON.parse(readFileSync(new URL('../../../../tests/fixtures/report/facts.json', import.meta.url), 'utf8')) },
+  presses: [...REPORT, { wait: '[data-press="report.remove"]' }, { press: '.wl-dialog input', type: REPORTED.title }, { press: '.wl-dialog textarea', type: REPORTED.text }, ...then],
+});
+const over = ({ told, pinSet, then = [], refusal }: MoreView): Held => ({
+  told: told(), flat: true, hides: 'main > *, .wl-app-shell .wl-banner', lock: { pinSet }, until: '.wl-nav-rail', only: OPEN, answers: refusal ? { 'flights/': { refuse: refusal, status: 409 } } : undefined,
+  opens: [more, ...then.map((id) => `:is(.wl-popover, .wl-bottom-sheet, .wl-dialog) [data-press="${id}"]`)],
+});
+
+/** Any page has the lines in the head they share; what is new about wayPoint only the page before a flight says whole. */
+const line = ({ told, lost, place: here = 'pc', opens }: Standing): Held => ({
+  ...beforeOne({ ...beforeViews.first(), snapshot: told }), flat: true, hides: 'main > *', lost, lock: { here }, until: '.wl-header', only: `.wl-app-shell .wl-banner, ${OPEN}`, needs: opens === 'head.time' ? undefined : '.wl-app-shell .wl-banner', opens: opens ? [`[data-press="${opens}"]`] : undefined, says: [[VERSION, '1.1.0']],
+});
+
+export const pageViews: Record<string, Views> = {
+  ...stages,
+  'cruise-list': { stage: listOf(stages.cruise.flying, valueList('air.togo')), wind: listOf(stages.cruise.flying, valueList('air.wind')) },
+  'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]') },
+  'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
+  // The last flights are under the first screen: their picture is of the page scrolled to its end.
+  before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
+  debrief: debriefs,
+  'debrief-whole': each(some(debriefs, ['done', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
+  logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {
+    const view = make();
+    return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });
+  }),
+  insights: each(homeViews as Record<string, () => LogbookView>, (make) => book('Insights', make())),
+  'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
+  'insights-form': {
+    ...each(formViews, (make) => book('Insights', flown(make()), parts('form', 'focus', 'next'))),
+    beside: () => book('Insights', flown(formViews.full()), parts('form', 'focus', 'next', 'last-20')),
+    ...each(sheets, ({ view, first: goal, band, stale }) => {
+      const pick = (press: string, text: string): Press[] => [`[data-press="${press}"]`, { press: '[role="option"]', text }], now = view();
+      return { ...book('Insights', flown(now), {
+        ...parts('form', 'focus', 'next'), opens: ['[data-press="ins.focus.change"]', ...(goal ? pick('ins.goals.first', 'Landing rate in a band') : []), ...(band ? pick('ins.goals.band', `${band.replace('-', ' to ')} ft/min`) : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: ':is(.wl-popover, .wl-bottom-sheet) .wl-sentence' }] : [])], ...(stale && { anew: true }),
+      }, stale && { 'insights/goals': { refuse: { error: { code: 'coaching-changed', message: REFUSED } }, status: 409 }, insights: { turns: [now, { ...now, coaching: newer(now) }] } }) };
+    }),
+  },
+  'insights-passport': each(passportViews, (make) => book('Insights', flown(make()), parts('passport', 'rhythm'))),
+  'insights-approach': down(each(approachViews as Record<string, () => ReturnType<(typeof approachViews)['ten']>>, (make) => {
+    const { insights, approaches } = make();
+    return book('Approach', flown(insights), { until: '#approach' }, { 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
+  }), { foot: ['ten', 'foot'] }),
+  'insights-you': down(each(youViews, (make) => book('You', flown(make()))), { charts: ['full', { at: '#calendar', gap: 0 }], foot: ['full', { at: '#muted', gap: 0 }] }),
+  'insights-aircraft': down(each(aircraftViews as Record<string, () => { insights: ReturnType<typeof aircraftViews.full>['insights']; code?: string }>, (make) => {
+    const { insights, code } = make(), row = insights.types.findIndex((t) => t.key === code);
+    return book(code ? `Aircraft&key=${code}` : 'Aircraft', flown(insights), code === '' ? { presses: [`:nth-child(${row + 1} of :has([data-press="ac.open"])) [data-press="ac.open"]`] } : {});
+  }), { foot: ['full', 'foot'], 'type foot': ['type', 'foot'] }),
+  'insights-airports': down(each(airportsViews as Record<string, () => { view: ReturnType<typeof airportsViews.full>['view']; code?: string }>, (make) => {
+    const { view, code } = make();
+    return { ...book(code ? `Airports&key=${code}` : 'Airports', flown(view), {}), answers: { history: historyAt(), insights: view, 'airports/names': namesOf(directory) } };
+  }), { foot: ['full', 'foot'], 'airport foot': ['airport', 'foot'] }),
+  'insights-evenings': down(each(eveningsViews, (make) => book('Evenings', flown(make()))), { foot: ['full', 'foot'] }),
+  first: each(firstViews, (make) => first(make())),
+  flows: each(flowsViews, (make) => flows(make())),
+  settings: each(settingsViews, (make) => settings(make())),
+  look: each(lookViews, look),
+  around: { ...each(moreViews, over), report: report(), opened: report('.wl-dialog [data-press="report.site"]'), toast: report('.wl-dialog [data-press="report.site"]', '.wl-dialog [data-press="report.copy"]', '.wl-dialog__actions [data-press="report.close"]'),
+    // The tablet asks before it opens a window on the PC, and its report is written there.
+    question: () => ({ ...over({ told: () => load('vatsim-cruise'), pinSet: true, then: ['more.charts'] }), lock: { here: 'device', pinSet: true }, tablet: true }),
+    'report-tablet': () => ({ ...report()(), lock: { here: 'device' }, tablet: true, presses: [...REPORT, { wait: '.wl-dialog' }] }),
+  },
+  standing: each(standing, line),
+  resume: each(interruptedViews as Record<string, { told: Parameters<typeof load>[0]; lost?: boolean; opens?: string }>, ({ told, lost, opens }) => ({
+    told: load(told), lost, flat: true, until: '.wl-line', opens: opens ? [`[data-press="${opens}"]`] : undefined,
+    // Behind its question the scene has no buttons.
+    ...(opens === 'int.ask' && { only: OPEN }),
+  })),
+  'no-answer': { '': () => ({ told: null, flat: true, answers: { lock: 'gone' }, until: '.wl-sentence' }) },
+};
+
+/** Scenes, a folder of them, or views of one, that have kept pictures and are not held against the program, each with its reason. */
+export const notHeld: Record<string, string | Record<string, string>> = {
+  themes: 'Sample pages put together to look at a theme: the program has none of them. Its own pages are held in their own scenes, in every theme of the run.',
+  weather: 'Every kind of weather on one sample flight, which no core tells at once. What the program draws of it is held in light, foot and stages.',
+  'start-picture': 'The picture before the page is there, which no style of a page reaches. npm run test:start holds the built one.',
+  around: { closed: 'Only the frame before anything is open; it is held around every page.' },
+};
+
+/** The kept pictures of a scene by its views, from the names of their files. The still ones are the gallery's own: here the page moves. */
+export function keptOf(files: readonly string[]): Map<string, { name: string; size: [number, number]; theme: string }[]> {
+  const all = new Map<string, { name: string; size: [number, number]; theme: string }[]>();
+  for (const file of files) {
+    const [, view = '', width, height, theme] = /^(?:(.*)-)?(\d+)x(\d+)-(dark|light)\.png$/.exec(file) ?? [];
+    if (theme) all.set(view, [...all.get(view) ?? [], { name: file.slice(0, -4), size: [Number(width), Number(height)], theme }]);
+  }
+  return all;
+}

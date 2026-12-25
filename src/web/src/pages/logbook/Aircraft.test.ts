@@ -1,7 +1,8 @@
 // The tab Aircraft and the page of one type in the page (H7): the ways in and out, the drawings, and what stands there with few flights or none.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import { aircraftViews, openAircraft } from '../../testing/aircraftViews.ts';
+import { aircraftViews } from '../../testing/aircraftViews.ts';
+import { openAircraft } from '../../testing/openBook.ts';
 import { act, close, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
 import { loadDebrief, loadInsights } from '../../testing/snapshots.ts';

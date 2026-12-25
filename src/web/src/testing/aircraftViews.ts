@@ -1,9 +1,7 @@
 // What the tab Aircraft and the page of one type are drawn from in their tests, their scene and the check of the maps: invented flights on
 // types with a limit of their own and with the general one. The cards are worked out from the flights as the core does it.
 import type { Figure, Insights, LandingLimit, LogRow, TypeCard } from '../state.ts';
-import { openLogbook, settle } from './logbook.ts';
-import { historyAt } from './logbookViews.ts';
-import { load, loadDebrief, loadInsights } from './snapshots.ts';
+import { loadDebrief, loadInsights } from './snapshots.ts';
 
 const middle = (values: number[]) => { const v = [...values].sort((a, b) => a - b); return v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null; };
 const told = (values: (number | null)[], of: (some: number[]) => number | null): Figure => { const some = values.filter((v) => v !== null); return { value: some.length ? of(some) : null, counted: some.length, of: values.length }; };
@@ -77,13 +75,3 @@ export const aircraftViews = {
   'type flown four times': () => ({ insights: loadInsights('four'), code: 'XTWN' }),
   'type not told': () => ({ insights: known(), code: '' }),
 } satisfies Record<string, () => AircraftView>;
-
-/** The Logbook on the tab, or on the page of the type. */
-export async function openAircraft({ insights, code }: AircraftView, options = {}) {
-  const line = await openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, 'Aircraft', options), { page } = line;
-  // A drawing is a file of its own.
-  const drawn = async () => { for (const end = Date.now() + 20_000; Date.now() < end && page.all('.wl-page-insights-aircraft__plane:empty').length;) await settle(); };
-  await drawn();
-  if (code !== undefined) { const row = page.all('[data-press="ac.open"]')[insights.types.findIndex((t) => t.key === code)] as HTMLElement; row.focus(); page.click(row); for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#one-type').length;) await settle(); await drawn(); }
-  return line;
-}

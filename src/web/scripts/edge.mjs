@@ -100,12 +100,12 @@ async function connect(url) {
     // The start picture lies over the page for its first two seconds, and nothing under it can be pressed.
     await until(`!document.getElementById('start')`, 'the start picture to go');
   };
-  const shot = async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64');
+  const shot = async (optimizeForSpeed = false) => Buffer.from((await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed })).data, 'base64');
   /** Waits until the expression is true, or throws with the label. */
-  const until = async (expression, label, ms = 15000) => {
-    for (let t = 0; t < ms; t += 100) {
+  const until = async (expression, label, ms = 15000, every = 100) => {
+    for (let t = 0; t < ms; t += every) {
       if (await evaluate(expression)) return;
-      await sleep(100);
+      await sleep(every);
     }
     throw new Error(`timed out: ${label}`);
   };

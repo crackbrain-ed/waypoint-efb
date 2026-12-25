@@ -1,9 +1,7 @@
 // What the tab Evenings is drawn from in its tests, its scene and the check of the maps: invented evenings, with their median as the core
 // works it out.
 import type { CaughtItem, Evening, Insights, Piece } from '../state.ts';
-import { openLogbook } from './logbook.ts';
-import { historyAt } from './logbookViews.ts';
-import { load, loadInsights } from './snapshots.ts';
+import { loadInsights } from './snapshots.ts';
 
 const MINUTES = [38, 35, 41, 33, 36, 30, 34, 29, 31, 35, 28, 27, 30, 26, 28, 25, 24, 27, 23, 24];
 const middle = (values: number[]) => { const v = [...values].sort((a, b) => a - b); return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; };
@@ -46,6 +44,3 @@ export const eveningsViews = {
   none: () => loadInsights('none'),
   imported: () => loadInsights('imported'),
 } satisfies Record<string, () => Insights>;
-
-/** The Logbook on the tab. */
-export const openEvenings = (insights: Insights, options: Parameters<typeof openLogbook>[2] = {}) => openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, 'Evenings', options);

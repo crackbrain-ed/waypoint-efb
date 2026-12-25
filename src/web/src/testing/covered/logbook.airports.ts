@@ -1,5 +1,6 @@
 // Airports and one airport for the check of the maps, on the PC and on a phone.
-import { airportsViews, openAirports } from '../airportsViews.ts';
+import { airportsViews } from '../airportsViews.ts';
+import { openAirports } from '../openBook.ts';
 import type { Scene } from '../coverage.ts';
 
 export default async function logbookAirports(): Promise<Scene[]> {

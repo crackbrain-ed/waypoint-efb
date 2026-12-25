@@ -1,7 +1,18 @@
 // Settings, Look, by the views of its gallery scene: which picture of the gallery stands for the one that is chosen, and its light, as the page
 // measures it there (the scene checks every word against the picture itself).
 import type { Ends } from '../stage/behind.ts';
-import { own, type Look } from './look.ts';
+import type { SetupView, Snapshot, Wallpaper } from '../state.ts';
+
+export type Look = Partial<SetupView['wallpaper']>;
+/** The id of an own picture. */
+export const own = (n: number) => `own-${n}`;
+export const wall = (more: Look): SetupView['wallpaper'] => ({ picture: null, strength: 45, tint: 'theme', plainInFlight: false, showAircraft: true, own: [], panelOpacity: 100, showTips: true, reduceMotion: false, ...more });
+/** What the core sends with this setup. `flying`: between off blocks and on blocks. */
+export function told(snapshot: Snapshot, look: Look, flying = false): Snapshot {
+  const now = wall(look), { picture, strength, tint, showAircraft, panelOpacity, showTips, reduceMotion } = now;
+  const shown: Wallpaper | undefined = picture === null || (now.plainInFlight && flying) ? undefined : { id: picture, own: now.own.includes(picture), strength, tint, showAircraft };
+  return { ...snapshot, wallpaper: shown, look: { panelOpacity, showTips, reduceMotion } };
+}
 
 /** The pictures of the gallery (ui/gallery/pictures) and their ends. */
 export const LIGHT: Record<string, Ends> = {
