@@ -7,27 +7,27 @@ const GROUND = { says: 'the ground tone' } as const;
 const NONE = { sign: 'No report' } as const;
 
 export const weather = {
-  'wx.name': { shows: 'Airport code and name', reads: ['live.weatherIcao', 'airports.name'], page: "the draft's airports, before a flight", shape: ['airports.airportLine'], missing: { says: 'the code only' }, pace: 'once', until: 'E6' },
-  'wx.brief': { shows: 'Wind, runway, visibility, cloud and QNH, with icons and words', reads: ['live.weatherFrom', 'live.weatherTo', 'live.weatherReport', 'live.weatherWhy'], shape: ['weatherWords.weatherCard'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s', until: 'E12' },
-  'wx.metar': { shows: 'The original text', reads: ['live.weatherText'], shape: ['text'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s', until: 'E12' },
-  'wx.source': { shows: 'Source and age', reads: ['live.weatherSource', 'live.weatherAt', 'live.weatherReadAt', 'live.weatherLetter'], shape: ['weatherWords.sourceWords', 'wire/format.ts'], missing: 'hide', pace: '15 s', until: 'E12' },
-  'wx.differs': { shows: 'The sim differs from the report', reads: ['live.weatherDiffers'], shape: ['weatherWords.differsWords'], missing: 'hide', pace: '15 s', until: 'E12' },
+  'wx.name': { shows: 'Airport code and name', reads: ['live.weatherIcao', 'airports.name'], page: "the draft's airports, before a flight", shape: ['airports.airportLine'], missing: { says: 'the code only' }, pace: 'once' },
+  'wx.brief': { shows: 'Wind, runway, visibility, cloud and QNH, with icons and words', reads: ['live.weatherFrom', 'live.weatherTo', 'live.weatherReport', 'live.weatherWhy', 'live.brief'], shape: ['stage/weather.ts'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s' },
+  'wx.metar': { shows: 'The original text', reads: ['live.weatherText'], shape: ['text'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s' },
+  'wx.source': { shows: 'Source and age', reads: ['live.weatherSource', 'live.weatherAt', 'live.weatherReadAt', 'live.weatherLetter'], shape: ['stage/weather.ts', 'wire/names.ts', 'wire/format.ts'], missing: 'hide', pace: '15 s' },
+  'wx.differs': { shows: 'The sim differs from the report', reads: ['live.weatherDiffers'], shape: ['weatherWords.differsWords'], missing: 'hide', pace: '15 s' },
   'wx.light.dep': {
     shows: "The light at the departure, at the planned off blocks; from off blocks on at the sim's time", reads: ['live.planOffBlocks', 'lists.departs', 'airports.lat', 'airports.lon', 'live.simTime'], page: "the draft's time, before a plan",
-    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute', until: 'E6',
+    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute',
   },
   'wx.light.arr': {
     shows: 'The light at the arrival, at the planned landing', reads: ['live.planLanding', 'live.landingAbout', 'lists.arrives', 'airports.lat', 'airports.lon', 'live.simTime'],
-    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute', until: 'E6',
+    shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute',
   },
-  'wx.clear': { shows: 'Clear sky: the light and nothing over it', reads: ['live.noClouds', 'live.clouds', 'live.weatherUnread'], shape: ['stage/weather.ts'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
-  'wx.cloud': { shows: 'Cloud by its cover, at its height above the field', reads: ['live.clouds'], shape: ['stage/weather.ts', 'weatherWords.cloudWords'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
-  'wx.rain': { shows: 'Rain, drizzle, showers; light or heavy', reads: ['live.weatherCodes'], shape: ['stage/weather.ts', 'weatherWords.codeWords'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
-  'wx.snow': { shows: 'Snow and snow grains', reads: ['live.weatherCodes'], shape: ['stage/weather.ts', 'weatherWords.codeWords'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
-  'wx.fog': { shows: 'Fog, mist, haze, low visibility', reads: ['live.weatherCodes', 'live.visibility', 'live.visibilityLowest'], shape: ['stage/weather.ts', 'weatherWords.visibilityWords'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
-  'wx.storm': { shows: 'Thunderstorm', reads: ['live.weatherCodes', 'live.cloudKinds'], shape: ['stage/weather.ts', 'weatherWords.codeWords'], missing: NOTHING, stale: NOTHING, pace: '15 s', until: 'E6' },
-  'wx.wind': { shows: 'Wind at the airport: an arrow, and a second mark for gusts', reads: ['live.wind', 'live.windKt', 'live.windGust', 'live.windVariable'], shape: ['stage/wind.ts', 'weatherWords.windWords'], missing: { says: 'no arrow, the words say it' }, stale: NOTHING, pace: '15 s', until: 'E6' },
-  'wx.city': { shows: 'City picture behind the airport', reads: ['live.weatherIcao'], shape: ['skyline.skylineOf'], missing: { says: 'the airfield drawing' }, pace: 'once', until: 'E6' },
+  'wx.clear': { shows: 'Clear sky: the light and nothing over it', reads: ['live.noClouds', 'live.clouds', 'live.weatherUnread'], shape: ['stage/weather.ts'], missing: NOTHING, stale: NOTHING, pace: '15 s' },
+  'wx.cloud': { shows: 'Cloud by its cover, at its height above the field', reads: ['live.clouds'], shape: ['stage/weather.ts', 'weatherWords.cloudWords'], missing: NOTHING, stale: NOTHING, pace: '15 s' },
+  'wx.rain': { shows: 'Rain, drizzle, showers; light or heavy', reads: ['live.weatherCodes'], shape: ['stage/weather.ts', 'weatherWords.codeWords'], missing: NOTHING, stale: NOTHING, pace: '15 s' },
+  'wx.snow': { shows: 'Snow and snow grains', reads: ['live.weatherCodes'], shape: ['stage/weather.ts', 'weatherWords.codeWords'], missing: NOTHING, stale: NOTHING, pace: '15 s' },
+  'wx.fog': { shows: 'Fog, mist, haze, low visibility', reads: ['live.weatherCodes', 'live.visibility', 'live.visibilityLowest'], shape: ['stage/weather.ts', 'weatherWords.visibilityWords'], missing: NOTHING, stale: NOTHING, pace: '15 s' },
+  'wx.storm': { shows: 'Thunderstorm', reads: ['live.weatherCodes', 'live.cloudKinds'], shape: ['stage/weather.ts', 'weatherWords.codeWords'], missing: NOTHING, stale: NOTHING, pace: '15 s' },
+  'wx.wind': { shows: 'Wind at the airport: an arrow, and a second mark for gusts', reads: ['live.wind', 'live.windKt', 'live.windGust', 'live.windVariable'], shape: ['stage/weather.ts'], missing: { says: 'no arrow, the words say it' }, stale: NOTHING, pace: '15 s' },
+  'wx.city': { shows: 'City picture behind the airport', reads: ['live.weatherIcao'], shape: ['skyline.skylineOf'], missing: { says: 'the airfield drawing' }, pace: 'once' },
 
   'foot.local': {
     shows: 'Local time at the airport', reads: ['live.now', 'live.zoneFrom', 'live.zoneTo'], shape: ['wire/zone.ts'], missing: { says: 'Zulu only' }, pace: 'minute', until: 'E12',
@@ -47,8 +47,8 @@ export const weather = {
 
   'sky.page': {
     shows: 'The one sky behind the whole page', reads: ['live.planFixes', 'live.planFixPlaces', 'live.planFixMinutes', 'airports.lat', 'airports.lon', 'live.simTime'], shape: ['stage/sun.ts', 'stage/light.ts', 'stage/sky.ts'],
-    missing: { says: 'the flat ground tone' }, pace: 'minute', until: 'E6',
+    missing: { says: 'the flat ground tone' }, pace: 'minute',
   },
-  'sky.mark': { shows: 'Sunset or sunrise on the route, with its UTC time', reads: ['live.planFixPlaces', 'live.planFixMinutes', 'live.planTakeOff', 'live.simTime'], shape: ['stage/sun.ts'], missing: { says: 'no mark' }, pace: 'once', until: 'E6' },
-  'sky.other': { shows: 'The same sky on the other pages', reads: ['live.now', 'airports.lat', 'airports.lon'], page: 'the last known place', shape: ['stage/light.ts'], missing: { says: 'the flat ground tone' }, pace: 'snap', until: 'E6' },
+  'sky.mark': { shows: 'Sunset or sunrise on the route, with its UTC time', reads: ['live.planFixPlaces', 'live.planFixMinutes', 'live.planTakeOff', 'live.simTime'], shape: ['stage/sun.ts'], missing: { says: 'no mark' }, pace: 'once' },
+  'sky.other': { shows: 'The same sky on the other pages', reads: ['live.now', 'airports.lat', 'airports.lon'], page: 'the last known place', shape: ['stage/light.ts'], missing: { says: 'the flat ground tone' }, pace: 'snap', until: 'F2' },
 } as const satisfies Record<string, ValueRow>;

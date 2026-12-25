@@ -14,15 +14,15 @@ export const pictureFresh = 90;
 /** Under this many metres one sees badly, and under the second hardly. */
 export const LOW = 5000, HIDDEN = 1000;
 
-type Cover = 'few' | 'scattered' | 'broken' | 'overcast' | 'VV';
+type Cover = 'few' | 'scattered' | 'broken' | 'overcast' | 'hidden';
 export interface Picture {
-  clouds?: { cover: Cover; baseFt: number | null }[];
+  clouds?: { cover: Exclude<Cover, 'hidden'> | 'VV'; baseFt: number | null }[];
   precip?: { kind: 'rain' | 'snow'; strength: 'light' | 'plain' | 'heavy' };
   fog?: 'mist' | 'fog';
   storm?: true;
 }
-const covers = new Map<string, Cover>([['FEW', 'few'], ['SCT', 'scattered'], ['BKN', 'broken'], ['OVC', 'overcast'], ['VV', 'VV']]);
-const coverWords: Record<Cover, string> = { few: 'few clouds', scattered: 'scattered clouds', broken: 'broken cloud', overcast: 'overcast', VV: 'sky hidden' };
+const covers = new Map(Object.entries<Cover>({ FEW: 'few', SCT: 'scattered', BKN: 'broken', OVC: 'overcast', VV: 'hidden' }));
+const coverWords: Record<Cover, string> = { few: 'few clouds', scattered: 'scattered clouds', broken: 'broken cloud', overcast: 'overcast', hidden: 'sky hidden' };
 const rank = [...covers.values()];
 
 /** When the report was made, else when it was read; null where neither can be told. */
@@ -47,17 +47,19 @@ export const isClear = (w: AirportWeather): boolean => {
 const seen = (r: WeatherReport) => Math.min(...[r.visibilityM, r.lowestM].map((m) => m ?? Infinity));
 
 /** On the ground or in patches: nothing falls, and the fog is not whole. */
-const SHALLOW: readonly string[] = ['DR', 'BL', 'MI', 'BC', 'PR'];
+const SHALLOW = /^(DR|BL|MI|BC|PR)$/;
+/** What falls, and what one sees badly through. */
+const RAIN = /^(RA|DZ)$/, SNOW = /^(SN|SG)$/, FOG = /^FG$/, MIST = /^(FG|BR|HZ)$/;
 
 /** What is drawn. Without a report, with an old one and with a code nobody knows: nothing of it. */
 export function pictureOf(w: AirportWeather | null | undefined, now: string): Picture {
   const r = w?.report;
   if (!w || !r || isOld(w, now)) return {};
-  const codes = codesOf(r), has = (...what: string[]) => codes.find((c) => !SHALLOW.includes(c.how) && what.some((x) => c.what.includes(x)));
-  const clouds = r.clouds.flatMap(({ cover, baseFt }) => { const known = covers.get(cover); return known ? [{ cover: known, baseFt }] : []; });
-  const rain = has('RA', 'DZ'), falls = rain ?? has('SN', 'SG'), sees = seen(r);
-  const patches = codes.some((c) => c.what.some((x) => ['FG', 'BR', 'HZ'].includes(x)));
-  const fog = has('FG') || sees < HIDDEN ? 'fog' : patches || sees < LOW ? 'mist' : null, storm = codes.some((c) => c.how === 'TS') || r.clouds.some((c) => c.kind === 'CB');
+  const codes = codesOf(r), has = (what: RegExp) => codes.find((c) => !SHALLOW.test(c.how) && c.what.some((x) => what.test(x)));
+  const clouds = r.clouds.flatMap(({ cover, baseFt }) => { const known = covers.get(cover); return known ? [{ cover: known === 'hidden' ? cover as 'VV' : known, baseFt }] : []; });
+  const rain = has(RAIN), falls = rain ?? has(SNOW), sees = seen(r);
+  const patches = codes.some((c) => c.what.some((x) => MIST.test(x)));
+  const fog = has(FOG) || sees < HIDDEN ? 'fog' : patches || sees < LOW ? 'mist' : null, storm = codes.some((c) => c.how === 'TS') || r.clouds.some((c) => c.kind === 'CB');
   return {
     ...(clouds.length && { clouds }), ...(fog && { fog }), ...(storm && { storm }),
     ...(falls && { precip: { kind: rain ? 'rain' : 'snow', strength: falls.sign === '-' ? 'light' : falls.sign === '+' ? 'heavy' : 'plain' } }),
@@ -68,8 +70,8 @@ export function pictureOf(w: AirportWeather | null | undefined, now: string): Pi
 export function wordOf(w: AirportWeather, dark: boolean): { word: string | null; icon: string | null } {
   const r = w.report;
   if (!r) return { word: null, icon: null };
-  const said = r.weather.map((code) => (codeWords(code) ?? code).replace(/^a /, '')), codes = codesOf(r), any = (...what: string[]) => codes.some((c) => what.some((x) => c.what.includes(x)));
-  const icon = codes.some((c) => c.how === 'TS') ? 'weather-storm' : any('SN', 'SG') ? 'weather-snow' : any('RA', 'DZ') ? 'weather-rain' : any('FG', 'BR', 'HZ') ? 'weather-fog' : null;
+  const said = r.weather.map((code) => (codeWords(code) ?? code).replace(/^a /, '')), codes = codesOf(r), any = (what: RegExp) => codes.some((c) => c.what.some((x) => what.test(x)));
+  const icon = codes.some((c) => c.how === 'TS') ? 'weather-storm' : any(SNOW) ? 'weather-snow' : any(RAIN) ? 'weather-rain' : any(MIST) ? 'weather-fog' : null;
   if (said.length) return { word: said.slice(0, 2).join(', '), icon: icon ?? 'cloud' };
   if (seen(r) < LOW) return { word: 'low visibility', icon: 'weather-fog' };
   const most = Math.max(-1, ...r.clouds.map((c) => rank.indexOf(covers.get(c.cover)!)));
@@ -99,8 +101,8 @@ function sightCell(key: string, r: WeatherReport): Cell[] {
 function cloudCell(key: string, w: AirportWeather, r: WeatherReport): Cell[] {
   const known = r.clouds.filter((c) => covers.has(c.cover)).sort((a, b) => (a.baseFt ?? 0) - (b.baseFt ?? 0)), one = known.find((c) => rank.indexOf(covers.get(c.cover)!) > 1) ?? known[0];
   if (!one) return isClear(w) || r.noClouds ? [{ key, icon: 'cloud', label: 'Cloud', text: r.noClouds && !isClear(w) ? 'none that matters' : 'clear' }] : [];
-  const cover = covers.get(one.cover)!, word = cover === 'VV' ? 'sky hidden' : cover;
-  return [{ key, icon: 'cloud', label: 'Cloud', text: one.baseFt === null ? word : `${word}, ${formatNumber(one.baseFt)} ft` }];
+  const cover = covers.get(one.cover)!, word = cover === 'hidden' ? 'sky hidden' : cover, storm = r.clouds.some((c) => c.kind === 'CB') && !codesOf(r).some((c) => c.how === 'TS');
+  return [{ key, icon: 'cloud', label: 'Cloud', text: one.baseFt === null ? word : `${word}, ${formatNumber(one.baseFt)} ft`, ...(storm && { muted: 'storm cloud' }) }];
 }
 
 export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string }[] }

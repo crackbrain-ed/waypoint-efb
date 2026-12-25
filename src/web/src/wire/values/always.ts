@@ -42,7 +42,6 @@ export const always = {
   'line.light': {
     shows: 'The light along the line, and sunset or sunrise with its UTC time', reads: ['live.planFixes', 'live.planFixPlaces', 'live.planFixMinutes', 'live.takeOffAt', 'live.planTakeOff', 'live.simTime'],
     shape: ['stage/sun.ts', 'stage/light.ts'], missing: { says: "the light at the aircraft's airport, or the ground tone without a mark" }, pace: 'once',
-    until: 'E6',
   },
 
   'sim.state': { shows: 'The sim and what it does, beside a page of today', reads: ['live.sim', 'live.simLoading', 'live.stageReason'], shape: ['viewModel.navFoot'], missing: 'never', pace: 'snap' },

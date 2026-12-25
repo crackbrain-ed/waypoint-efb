@@ -78,6 +78,9 @@ test('the cells say wind, visibility, cloud, runway and QNH, and leave out what 
   const s = load('vatsim-cruise'), words = (end: 'from' | 'to') => airportAt(s, end, null, null, false)!.cells.map((c) => c.text);
   assert.deepEqual(words('from'), ['250° 8 kt', 'over 10 km', 'broken, 2,500 ft', '16, ILS', 'QNH 1012']);
   assert.deepEqual(words('to'), ['220° 12 kt, gusts 22', 'over 10 km', 'broken, 3,000 ft', '34, ILS', 'QNH 1012']);
+  // The bolt in the picture stands in the words, once.
+  const bolt = (r: Partial<WeatherReport>) => at(w({ clouds: [{ cover: 'SCT', baseFt: 1800, kind: 'CB' }], ...r })).cells[0].muted;
+  assert.deepEqual([bolt({}), bolt({ weather: ['TS'] })], ['storm cloud', undefined]);
   assert.deepEqual(at(w({})).cells.map((c) => c.key), ['arr.runway']);
 });
 
