@@ -174,7 +174,7 @@ test('E2.1: every value of a flight has its missing and its stale case, as its r
     ...Object.keys(load('vatsim-cruise').values).map((name) => (s: Snapshot) => { if (name in s.values) set(s, name, { state: 'unavailable', value: 77777, reason: 'notReported' }); }),
     (s) => { for (const name of ['pressureAltitude', 'altitude']) set(s, name, { state: 'unavailable', value: 77777, reason: 'notReported' }); },
     (s) => { s.flight!.place = null; }, (s) => { s.flight!.plan = null; s.flight!.place = null; }, (s) => { s.flight!.network = null; s.flight!.weather = null; if (s.flight!.plan) Object.assign(s.flight!.plan, { originRunway: null, destinationRunway: null }); },
-    (s) => { s.flight!.loading = null; }, (s) => { Object.assign(s.flight!.figures, { touchdown: null, landedAt: null, takeOffAt: null }); }, (s) => { if (s.flight!.plan) for (const k of Object.keys(s.flight!.plan.times)) Object.assign(s.flight!.plan.times, { [k]: null }); },
+    (s) => { s.flight!.loading = null; }, (s) => { s.flight!.altimeter = undefined; }, (s) => { Object.assign(s.flight!.figures, { touchdown: null, landedAt: null, takeOffAt: null }); }, (s) => { if (s.flight!.plan) for (const k of Object.keys(s.flight!.plan.times)) Object.assign(s.flight!.plan.times, { [k]: null }); },
   ];
   for (const name of stagesOf) {
     const base = draw(load(name)).values.filter((v) => v.state !== 'sign');

@@ -5,6 +5,7 @@ import { hasPlan } from '../viewModel.ts';
 import { degreesText, durationText, formatAge, formatNumber } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { altimeter } from './altimeter.ts';
 import { drawingOf } from './drawing.ts';
 import { taxiPlace } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
@@ -38,7 +39,7 @@ export function taxiOut(s: Snapshot, page: Page): StageDrawing {
       ...(off ? [simRow(s, page, 'more.taxi', 'Taxi time', durationText(runsUntil(s) - Date.parse(off)))] : []), ...flaps(s, page), ...(name ? [] : runwayAside(s, page, 'from')),
       ...planRow('more.cruise', 'Cruise level', levelText(plan?.initialAltitudeFt)), ...planRow('more.fuel.tow', 'Take-off fuel', planKilos(plan?.takeoffFuelKg)), ...planRow('more.first', 'First waypoint', firstPoint(s)),
     ] },
-    values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), squawk(s), untilGate(s, page, 'to', 'txo.toff', { title: 'Take-off', rows: ofPlan(s) })],
+    values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), altimeter(s, page), squawk(s), untilGate(s, page, 'to', 'txo.toff', { title: 'Take-off', rows: ofPlan(s) })],
     place, shape: { camera: [-1.2, 3.2], own: 'taxiOut', ground: true, along: runwayDeg(name) },
   });
 }

@@ -65,7 +65,6 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
 const elsewhere = (s: Snapshot): boolean => [
   // Without a start and before anything moves there is no page of a flight.
   live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s)),
-  !!live.altimeter(s)?.wrong,
   // The countdown to the report is the end's.
   !!live.trackerCountdown(s) && !trackerSteps.includes(live.trackerStep(s)!),
 ].some(Boolean);

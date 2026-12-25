@@ -8,6 +8,7 @@ import { hasPlan, reasonText } from '../viewModel.ts';
 import { degreesText, durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { altimeterRows } from './altimeter.ts';
 import type { StageButton } from './buttons.ts';
 import { readText } from './old.ts';
 import { offPlan, ON_PLAN, type Page } from './values.ts';
@@ -36,7 +37,7 @@ export const ownList = {
     title: 'To go', rows: [ofPlace(s, page), measured("Computed by wayPoint on the plan's route: the distance between the plan's points from where you are.")],
   }),
   level: (s: Snapshot, page: Page, read: Read, high: boolean, down: boolean): StageList => ({
-    title: 'Level', rows: [...againstPlan(s, page), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
+    title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
   }),
   airspeed: (s: Snapshot, _: Page, read: Read, mach: boolean): StageList => ({
     title: 'IAS', rows: [ofSim(s, read), measured(mach ? 'Indicated airspeed and Mach number as the sim reads them.' : 'Indicated airspeed as the sim reads it.')],

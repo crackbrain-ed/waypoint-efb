@@ -1759,10 +1759,21 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
@@ -2892,10 +2903,21 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
@@ -3976,10 +3998,21 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
@@ -5121,10 +5154,21 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
@@ -6306,10 +6350,21 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
@@ -7446,10 +7501,21 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
