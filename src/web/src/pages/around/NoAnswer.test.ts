@@ -78,7 +78,7 @@ test('E2.10: the start page and the first questions say once that the settings c
 });
 
 test('E2.10: a flight on a page of today, and one that was interrupted, say it once over the head, and a stage of its own has it as the sentence alone', async () => {
-  for (const [name, inLine] of [['vatsim-on-stand', 1], ['starting-tools', 0], ['interrupted-restart', 1], ['resume-waiting', 1], ['vatsim-cruise', 0]] as const) {
+  for (const [name, inLine] of [['vatsim-on-stand', 0], ['starting-tools', 0], ['interrupted-restart', 1], ['resume-waiting', 1], ['vatsim-cruise', 0]] as const) {
     const { page, end } = await openLine(settingsGone(load(name)));
     assert.equal(page.all('[data-v="set.unread"]').length, inLine, name);
     assert.equal(document.body.textContent!.split("Your settings can't be read").length - 1 >= 1, true, name);

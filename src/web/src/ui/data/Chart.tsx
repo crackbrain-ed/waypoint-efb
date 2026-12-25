@@ -1,6 +1,7 @@
 import { Fragment, useId, useMemo, useRef, useState, type DOMAttributes, type ReactNode } from 'react';
-import { curve, freeRoom, linePath, NARROW, runs, slotAt, wordWidth, yAt, type Box, type Point, type Scale } from '../lib/chart.ts';
+import { curve, freeRoom, linePath, NARROW, runs, slotAt, usual, wordWidth, yAt, type Box, type Point, type Scale } from '../lib/chart.ts';
 import { alongAt, wayOf } from '../lib/pick.ts';
+import { useSame } from '../lib/same.ts';
 import { useWidth } from '../lib/width.ts';
 import { isStill } from '../line/lineClock.ts';
 
@@ -61,14 +62,6 @@ export interface ChartProps<D> {
 export const DRAG = 8;
 /** Before it has a width it is drawn as on a tablet. */
 const USUAL = 700;
-const usual = (width: number) => (width < NARROW ? 180 : 220);
-
-/** The former object as long as the values are the same. */
-function useSame<D>(data: D): D {
-  const kept = useRef(data);
-  if (kept.current !== data && JSON.stringify(kept.current) !== JSON.stringify(data)) kept.current = data;
-  return kept.current;
-}
 
 /** The frame of every chart: it measures, draws once for each change of its data or its width, and gives the drawing its name, its table, its key and its keys. */
 export function Chart<D>({ label: named, data: given, draw, table, short, under: below, edges, height: high = usual, empty, signs: told = [], pick, turn }: ChartProps<D>) {

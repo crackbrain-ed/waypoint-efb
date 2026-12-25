@@ -1,0 +1,240 @@
+// The page of a debrief under jsdom: what it says, what its presses send, and what a stored flight does not have.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { act, close, document, media, pageTools, window, type Page } from '../../testing/dom.ts';
+import { openDebrief } from '../../testing/debrief.ts';
+import { debriefViews, whole } from '../../testing/debriefViews.ts';
+import { openLine, tick } from '../../testing/line.ts';
+import { settle } from '../../testing/logbook.ts';
+import { wholeCatalogue } from '../../testing/plugins.ts';
+import { load, loadDebrief } from '../../testing/snapshots.ts';
+
+after(close);
+const press = (page: Page, id: string) => page.all(`[data-press="${id}"]`);
+const say = (page: Page) => page.find('[data-v="deb.say"] .wl-sentence').textContent!;
+const key = (target: Element, name: string) => act(() => { target.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })); });
+const refuse = (message: string, code: string) => ({ error: { message, code } });
+
+test('risk 7: every value of the debrief stands on the page', async () => {
+  const { page, end } = await openDebrief(debriefViews.done());
+  for (const id of ['land', 'stable', 'air', 'block', 'report', 'say', 'scores', 'touch', 'approach', 'path', 'table', 'real', 'times', 'fuel', 'evening']) assert.ok(page.all(`[data-v="deb.${id}"]`).length > 0, id);
+  assert.equal(page.all('.wl-page-around__today, .wl-debrief-bar').length, 0);
+  assert.equal(page.all('.wl-button[data-kind="filled"]').length <= 1, true);
+  end();
+  const first = await openDebrief(debriefViews.first());
+  assert.ok(first.page.all('[data-v="deb.first"]').length > 0);
+  first.end();
+});
+
+test('Done closes the flight; with the report open it asks first and takes the focus to the question', async () => {
+  const done = await openDebrief(debriefViews.done());
+  done.page.click(press(done.page, 'deb.done')[0]);
+  await tick();
+  assert.deepEqual(done.sent.map((s) => s.url.split('/').at(-1)), ['done']);
+  done.end();
+
+  const { page, sent, end } = await openDebrief(debriefViews['your turn']());
+  page.click(press(page, 'deb.done')[0]);
+  await tick();
+  assert.equal(sent.length, 0, 'the question sends nothing');
+  assert.match(say(page), /^The Pegasus report for XAMPLE1 is not sent yet\./);
+  assert.ok(document.activeElement === page.find('[data-v="deb.say"]'));
+  const finish = press(page, 'deb.done')[0];
+  assert.equal(finish.textContent, 'Finish without it');
+  page.click(finish);
+  await tick();
+  assert.deepEqual(sent.map((s) => s.body), [{ without: true }]);
+  end();
+});
+
+test('a refusal because the report is open becomes the question; any other is said', async () => {
+  const { page, sent, end } = await openDebrief(debriefViews.done());
+  page.click(press(page, 'deb.done')[0]);
+  await tick();
+  await sent[0].answer(refuse('No room on the disk.', 'disk'), 409);
+  assert.match(say(page), /No room on the disk\./);
+  page.click(press(page, 'deb.done')[0]);
+  await tick();
+  await sent[1].answer(refuse('The report is open.', 'report-open'), 409);
+  assert.doesNotMatch(say(page), /The report is open/);
+  end();
+});
+
+test('risk 5: "Leave it to me" is on the page while it counts, and carries the round', async () => {
+  const { page, sent, end } = await openDebrief(debriefViews.counting());
+  assert.equal(press(page, 'deb.leave').length, 1);
+  page.click(press(page, 'deb.leave')[0]);
+  await tick();
+  assert.equal(sent.length, 1);
+  assert.match(JSON.stringify([sent[0].url, sent[0].body]), /leave.*"round":\d+/);
+  end();
+  const next = await openDebrief(debriefViews.disconnecting());
+  next.page.click(press(next.page, 'dis.stop')[0]);
+  await tick();
+  assert.match(JSON.stringify(next.sent.map((s) => s.body)), /"round":3/);
+  next.end();
+});
+
+test('risk 4: "Fly on from here" tells the core whether it may disconnect', async () => {
+  for (const off of [false, true]) {
+    const view = debriefViews.done();
+    if (off) view.told.flight!.disconnectsOnNext = true;
+    const { page, sent, end } = await openDebrief(view);
+    assert.equal(/also disconnects XAMPLE1 from VATSIM/.test(say(page)), off);
+    page.click(press(page, 'deb.flyOn')[0]);
+    await tick();
+    assert.match(JSON.stringify(sent[0].body), new RegExp(`"disconnect":${off}`));
+    end();
+  }
+});
+
+test('risk 6: a stored flight has nothing that sends or ends anything; Back returns to where it was opened', async () => {
+  const { page, sent, end } = await openDebrief(debriefViews.stored());
+  for (const id of ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker']) assert.equal(press(page, id).length, 0, id);
+  assert.equal(page.find('.wl-nav-rail__place[aria-current]').textContent, 'Logbook');
+  page.click(press(page, 'deb.back')[0]);
+  await settle(); await settle();
+  assert.ok(press(page, 'log.open').length > 0);
+  assert.equal(sent.length, 0);
+  end();
+});
+
+test('risk 7: a note is muted from its menu, and the message says where it comes back', async () => {
+  let reads = 0;
+  const view = debriefViews.done(), { page, sent, end } = await openDebrief(view, { debrief: async () => { reads++; return whole(); } });
+  page.click(press(page, 'deb.muteMenu')[0]);
+  const [month, good] = [...document.querySelectorAll('[data-press="deb.mute"]')];
+  assert.deepEqual([month.textContent, good.textContent], ['Mute for 30 days', 'Mute for good']);
+  page.click(good);
+  await tick();
+  assert.match(JSON.stringify(sent[0].body), /"forGood":true/);
+  const before = reads;
+  await sent[0].answer({});
+  await settle();
+  assert.match(document.body.textContent!, /For good\. Turn them on again under You\./);
+  assert.equal(reads, before + 1, 'the notes are read again');
+  end();
+});
+
+test('the reading of the profile goes in steps and leaves with Escape', async () => {
+  const { page, end } = await openDebrief(debriefViews.done()), chart = press(page, 'deb.read')[0];
+  const now = () => chart.getAttribute('aria-valuetext');
+  const none = now();
+  key(chart, 'ArrowRight');
+  assert.notEqual(now(), none);
+  key(chart, 'Escape');
+  assert.equal(now(), none);
+  end();
+});
+
+test('a recording that can\'t be read says why, and the flight can still be closed', async () => {
+  const { page, end } = await openDebrief(debriefViews.done(), { debrief: () => Promise.reject(new Error('No answer.')) });
+  await settle();
+  assert.match(say(page), /The debrief can't be read\..*No answer\./);
+  assert.equal(press(page, 'deb.done').length, 1);
+  end();
+});
+
+test('risk 2: nothing recorded is told as that, and never as 0', async () => {
+  const { page, end } = await openDebrief({ ...debriefViews.unrecorded(), debrief: loadDebrief('cant-tell') });
+  assert.match(say(page), /^The landing was not recorded\./);
+  assert.match(page.find('[data-v="deb.touch"]').textContent!, /Not recorded/);
+  for (const figure of page.all('.wl-value__figure, .wl-lead-value__figure')) assert.doesNotMatch(figure.textContent!, /^0(\s|$)/);
+  end();
+});
+
+test('risk 8: with a catalogue without a tracker no sentence of the page names one', async () => {
+  const { page, end } = await openDebrief(debriefViews['your turn']()), text = () => press(page, 'fly.openTracker')[0].textContent;
+  assert.equal(text(), 'Open Pegasus');
+  try {
+    act(() => pageTools.learn(null));
+    assert.equal(text(), 'Open the tracker');
+  } finally { act(() => pageTools.learn(wholeCatalogue())); }
+  end();
+});
+
+test("the pilot's own word stands in the list of the report; on a phone it asks once more", async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { page, sent, end } = await openDebrief(debriefViews['your turn']()), skip = () => [...document.querySelectorAll<HTMLElement>('[data-press="dis.skip"]')][0];
+    page.click(page.find('[data-press="more.value"][data-v="deb.report"]'));
+    page.click(skip());
+    await tick();
+    assert.equal(sent.length, phone ? 0 : 1);
+    if (phone) {
+      assert.match(document.body.textContent!, /It can't be taken back\./);
+      page.click(skip());
+      await tick();
+    }
+    assert.match(sent[0].url, /completePegasus.*skip/);
+    end();
+  }
+  media.phone = false;
+});
+
+test('risk 6: a recent flight on the page before a flight opens the same page, and Back returns there', async () => {
+  const { page, sent, end } = await openLine(load('start-recent'), { debrief: async () => whole() });
+  page.click(page.button('Fly'));
+  await settle();
+  page.click(page.all('.fx-recent__item')[0]);
+  for (let i = 0; i < 100 && !press(page, 'deb.back').length; i++) await settle();
+  for (const id of ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop']) assert.equal(press(page, id).length, 0, id);
+  page.click(press(page, 'deb.back')[0]);
+  await settle();
+  assert.ok(page.all('.fx-recent__item').length > 0);
+  assert.equal(sent.length, 0);
+  end();
+});
+
+/** What only the flight just ended has. */
+const OWN = ['deb.flyOn', 'deb.done'];
+test('the flight that has just ended is the own one also after a restart: the question stands there with its presses', async () => {
+  const view = debriefViews['your turn']();
+  view.told.flight!.report = { canSend: true, mayBeSent: false, afterRestart: true };
+  const { page, sent, end } = await openLine(view.told, { debrief: async () => whole() });
+  for (let i = 0; i < 100 && !page.all('[data-v="deb.say"]').length; i++) await settle();
+  assert.match(say(page), /^The Pegasus report for XAMPLE1 is not sent yet\./);
+  assert.deepEqual([press(page, 'deb.back').length, press(page, 'deb.reportSend').length, press(page, 'deb.done').length], [0, 1, 1]);
+  assert.equal(page.find('.wl-nav-rail__place[aria-current]').textContent, 'Fly');
+  page.click(press(page, 'deb.reportSend')[0]);
+  await tick();
+  assert.equal(sent.length, 1);
+  end();
+});
+
+test('a Windows notification opens the flight just ended with its presses, and an older one without', async () => {
+  const on: ((e: { data: unknown }) => void)[] = [], before = Object.getOwnPropertyDescriptor(globalThis, 'chrome');
+  Object.assign(globalThis, { chrome: { webview: { addEventListener: (_: string, f: (e: { data: unknown }) => void) => { on.push(f); }, removeEventListener: () => {} } } });
+  try {
+    const view = debriefViews.counting(), { page, end } = await openLine(view.told, { debrief: async () => whole() });
+    const told = async (id: string) => { act(() => { for (const f of on) f({ data: { open: 'debrief', id } }); }); for (let i = 0; i < 5; i++) await settle(); };
+    await told(view.told.flight!.id);
+    assert.equal(press(page, 'deb.back').length, 0);
+    for (const id of [...OWN, 'deb.leave']) assert.equal(press(page, id).length, 1, id);
+    assert.equal(page.all('.wl-banner [data-press="deb.leave"]').length, 0, 'the countdown stands once, at the flight');
+    await told('an-older-one');
+    assert.equal(press(page, 'deb.back').length, 1);
+    for (const id of OWN) assert.equal(press(page, id).length, 0, id);
+    end();
+  } finally { if (before) Object.defineProperty(globalThis, 'chrome', before); else delete (globalThis as { chrome?: unknown }).chrome; }
+});
+
+test('risk 5: two countdowns at once stand with a press each, and each sends its own', async () => {
+  for (const [id, path, round] of [['deb.leave', /leave/, /"round":\d+/], ['dis.stop', /vpilot\/stop$/, /"round":3/]] as const) {
+    const { page, sent, end } = await openDebrief(debriefViews.both());
+    assert.equal(page.all('.wl-app-shell__ask').length, 2);
+    const own = press(page, id);
+    assert.equal(own.length, 1, id);
+    page.click(own[0]);
+    await tick();
+    assert.match(sent[0].url, path);
+    assert.match(JSON.stringify(sent[0].body), round);
+    end();
+  }
+});
+
+test('a time away lies on the line of the debrief', async () => {
+  const { page, end } = await openDebrief(debriefViews.stored());
+  assert.equal(page.all('.wl-app-shell__line .wl-line__path--away').length, 1);
+  end();
+});

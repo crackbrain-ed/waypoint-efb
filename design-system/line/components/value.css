@@ -14,6 +14,8 @@
   /* A label longer than its place ends in dots; its list holds it in full. */
   .wl-value__label, .wl-value__figure, .wl-value__under, .wl-value__next { max-width: 100%; }
   .wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .wl-value__under[data-whole] { white-space: normal; }
+  .wl-value__under[data-whole] .wl-value__name { overflow: visible; }
   .wl-value__tag, .wl-value__arrow, .wl-value__opens { flex: none; }
   /* A tag never makes the label's line higher, so all the labels of a row stand on one line. */
   .wl-value__tag { display: flex; margin-block: calc(var(--wl-size-stroke) * -1); }

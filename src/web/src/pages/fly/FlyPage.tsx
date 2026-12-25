@@ -1,7 +1,9 @@
 // The page of a flight. It draws what the stage model gives and knows nothing of the flight itself. A stage that is not built yet has the
 // page of today in the new frame.
-import { useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
+import { DebriefContext } from '../../debriefPage.ts';
 import type { ScreenStage } from '../../flightScreen.ts';
+import { ownEnded } from '../../stage/debrief/flight.ts';
 import { nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -10,6 +12,7 @@ import { Line } from '../../ui/line/Line.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { useTools } from '../../tools.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
+import { Debrief } from '../debrief/Debrief.tsx';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
 import { activities } from '../../wire/activities.ts';
@@ -50,5 +53,8 @@ export default function FlyPage(props: PageProps) {
   // The names in its sentences come with the catalogue, after the first picture.
   const names = useTools(), model = useMemo(() => stageModel(told, { lost, last: last.current, front: front.ask, later: front.later, acts: activities }), [told, lost, last, front.ask, front.later, names]);
   useEffect(() => { last.current = remember(told, model, last.current); }, [told, model, last]);
+  // The flight that has just ended: its debrief stands on the same line.
+  const opened = useContext(DebriefContext), ended = ownEnded(told);
+  if (opened && ended) return <Debrief {...props} from={opened} flight={ended} own key={ended} />;
   return model.built ? <Stage {...props} drawing={model} /> : today;
 }

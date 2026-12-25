@@ -146,6 +146,8 @@ export const live = {
   startingWhy: (s: Snapshot) => s.flight?.starting?.tools.map((t) => t.why),
   trackerIdle: (s: Snapshot) => s.flight?.pegasusNotStarted,
   report: (s: Snapshot) => s.flight?.report,
+  closed: (s: Snapshot) => s.flight?.closed,
+  disconnectsOnNext: (s: Snapshot) => s.flight?.disconnectsOnNext,
   realFlight: (s: Snapshot) => s.flight?.twin,
 
   loading: (s: Snapshot) => s.flight?.loading,
