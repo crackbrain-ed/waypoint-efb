@@ -89,7 +89,7 @@ test('a switch of the window or of a notification goes through its route with th
 test('risk 3 and 9: a phone changes only the notifications, reads no reset and no tablet, and says where the rest is changed', async () => {
   const { page, holds, has, on, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
-  assert.deepEqual([...new Set(own)].sort(), ['set.copy', 'set.notify', 'set.notify.samples', 'set.page', 'set.report', 'set.toLogbook', 'set.today']);
+  assert.deepEqual([...new Set(own)].sort(), ['set.copy', 'set.notify', 'set.notify.samples', 'set.page', 'set.toLogbook', 'set.today']);
   assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
   assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, true, 'true']);
   for (const key of ['window-onTop', 'window-keepAwake', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);

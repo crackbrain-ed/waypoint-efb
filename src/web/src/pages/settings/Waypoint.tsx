@@ -26,7 +26,7 @@ export function Waypoint(group: GroupProps) {
   const press = (_: string, id: string, args: Record<string, unknown>) => {
     switch (id) {
       case 'update.press': return void update(args.press as ArgsOf<'update.press'>[0]['press']);
-      case 'set.report': return report(args.kind as Parameters<typeof report>[0]);
+      case 'report.open': return report(args.kind as Parameters<typeof report>[0]);
       case 'set.reset.read': return read();
       case 'set.reset.open':
         // What it takes may have changed since the page was opened.

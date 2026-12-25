@@ -76,3 +76,22 @@ export function readable(): string[] {
   }
   return [...wrong];
 }
+
+/** The arrows of the wind in a light sky: 3 to 1 at the least, at their full strength. In a dark one they are fainter, as drawn there. */
+export function arrowsSeen(): string[] {
+  const words = [...document.querySelectorAll('.wl-line text')].map((t) => ({ said: t.textContent, at: t.getBoundingClientRect() }));
+  const crossed = [...document.querySelectorAll('.wl-wind-arrow--sky')].flatMap((arrow) => {
+    const { left, right, top, bottom } = arrow.getBoundingClientRect(), y = (top + bottom) / 2;
+    return words.filter(({ at }) => at.left < right && at.right > left && at.top < y + 5 && at.bottom > y - 5).map(({ said }) => `an arrow of the wind crosses "${said}"`);
+  });
+  return [...crossed, ...faint()];
+}
+function faint(): string[] {
+  if (document.documentElement.getAttribute('data-wl-theme') !== 'light') return [];
+  const skies = sky();
+  return [...document.querySelectorAll('.wl-wind-arrow--sky')].flatMap((arrow) => {
+    const style = getComputedStyle(arrow), [r, g, b] = colourOf(style.color)!, { top, bottom } = arrow.getBoundingClientRect();
+    const least = Math.min(...skies((top + bottom) / 2).map((ground) => contrast(over([r, g, b, Number(style.opacity)], ground), ground)));
+    return least < 3 ? [`an arrow of the wind has ${least.toFixed(2)} to 1 to the sky`] : [];
+  });
+}

@@ -12,9 +12,16 @@ const drawnIn = (markup: string, mark: string) => [...markup.matchAll(new RegExp
 /** The line is one drawing and writes no ids, and neither does the sentence: what is found in them stands for their rows. */
 const onTheLine: Record<string, RegExp> = {
   'say.text': /class="wl-sentence"/,
+  // The row of its own is the same drawing: the frame gives it one in a narrow window.
+  'atc.row': /wl-app-shell__side--atc/, 'atc.line': /wl-line__path--(ahead|none)"/, 'atc.mark': /class="wl-sector-mark"/,
+  'out.charts.show': /data-press="out\.charts"/, 'out.radar.show': /data-press="net\.track"/,
   'line.position': /class="wl-aircraft"[^>]* transform="translate\(\d/, 'line.pitch': /class="wl-aircraft"[^>]* rotate\(/, 'line.aircraft': /<g class="wl-aircraft"[^>]*><path d="M/,
   'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i,
   'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
+  // The light, and the weather behind the words of an airport: what is drawn there is the row.
+  'sky.page': /class="wl-sky-ground" style=/, 'wx.light.dep': /class="wl-sky-ground" style=/, 'wx.light.arr': /class="wl-sky-ground" style=/, 'line.light': /class="wl-sun-mark"/, 'sky.mark': /class="wl-sun-mark"/,
+  'wx.name': /class="wl-weather-block__name"/, 'wx.metar': /class="wl-weather-block__metar"/, 'wx.differs': /class="wl-weather-block__differs"/, 'wx.wind': /class="wl-weather-block__sign"><svg class="wl-wind-arrow"/, 'wx.clear': /wl-weather-block__name">[A-Z]{4}<\/span>, clear</,
+  'wx.cloud': /class="wl-conditions__cloud"/, 'wx.rain': /class="wl-conditions__rain"/, 'wx.snow': /class="wl-conditions__snow"/, 'wx.fog': /class="wl-conditions__fog"/, 'wx.storm': /class="wl-conditions__storm"/, 'wx.city': /href="#sky-/,
 };
 /** A control whose press is on its way shows it itself. */
 const onThePress = /data-press="[^"]+"[^>]* aria-busy="true"/;

@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '../testing/coverage.ts';
+import { airportViews } from '../testing/airportViews.ts';
 import { stageViews } from '../testing/stageViews.ts';
 import { close, document, media } from '../testing/dom.ts';
 import { openLine } from '../testing/line.ts';
 import { allOpen, openSettings, tick } from '../testing/settings.ts';
 import { settingsViews } from '../testing/settingsViews.ts';
 import type { Snapshot } from '../state.ts';
-import { answers, sentByAll, type Answer } from '../testing/wire.ts';
+import { answers, file, sentByAll, type Answer } from '../testing/wire.ts';
 import { activities, type ActivityRow } from './activities.ts';
 import { may } from './place.ts';
 import { presses, rowOf, type PressId } from './presses/index.ts';
@@ -26,6 +27,8 @@ const scenes: Scene[] = [];
 const flights: [string, unknown][] = [
   ...answers().live.filter(([n]) => /(cruise|vatsim-(taxi-out|climb|descent|approach|taxi-in))\.json$/.test(n)), ['a cruise off its route', stageViews.cruise.offroute()[0]],
   ['at the stand', stageViews.stages.stand()[0]], ['at the stand without a report', noReport(stageViews.stages.stand()[0])], ['a landing with its G', stageViews.stages.taxiIn()[0]],
+  ...Object.entries(airportViews).map(([name, make]): [string, unknown] => [`the light or the weather: ${name}`, make()]),
+  ...Object.entries(stageViews.atc).map(([name, view]): [string, unknown] => [`ATC: ${name}`, view()[0]]),
 ];
 for (const [name, answer] of flights) for (const place of ['pc', 'device'] as const) {
   const { page, end } = await openLine(answer as Snapshot, { lock: { here: place } });
@@ -46,6 +49,20 @@ for (const [name, answer] of flights) for (const place of ['pc', 'device'] as co
     scenes.push({ name: `${name} on ${place}, a stop`, place, markup: document.querySelector('.wl-popover')!.outerHTML });
     page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   });
+  // The list behind an airport's name, and the report as it was sent.
+  page.click(page.find('[data-press="wx.more"]'));
+  scenes.push({ name: `${name} on ${place}, the list of an airport`, place, markup: document.querySelector('.wl-popover')!.outerHTML });
+  page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  if (page.all('[data-press="wx.side"][value="metar"]').length) {
+    page.click(page.find('[data-press="wx.side"][value="metar"]'));
+    scenes.push({ name: `${name} on ${place}, as it was sent`, place, markup: page.app.outerHTML });
+    page.click(page.find('[data-press="wx.side"][value="brief"]'));
+  }
+  for (const opens of page.all('[data-press="net.menu"]').slice(0, 1)) {
+    page.click(opens);
+    scenes.push({ name: `${name} on ${place}, the menu of the online state`, place, markup: document.querySelector('.wl-popover')!.outerHTML });
+    page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  }
   if (place === 'pc' && page.all('[data-press="away.leave"]').length) {
     page.click(page.button('Step away'));
     scenes.push({ name: `${name}, a press on its way`, place, markup: page.app.outerHTML });
@@ -57,6 +74,12 @@ for (const place of ['pc', 'device'] as const) {
   const { page, end } = await openLine(answers().live.find(([n]) => /\/on-stand\.json$/.test(n))![1] as Snapshot, { lock: { here: place } });
   scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
+}
+// What lies over the page: the data of its gallery scenes, which their tests hold to the page (pages/around/Dialogs.test.ts, aroundTablet.test.ts).
+for (const [name, place] of [['around', 'pc'], ['around-tablet', 'device']] as const) {
+  for (const [view, shown] of Object.entries(JSON.parse(file(`design-system/line/scenes/${name}.json`)) as object)) {
+    scenes.push({ name: `${name}, ${view}`, place, markup: JSON.stringify(shown).replace(/"(data-(?:v|press|act))":/g, '$1=').replace(/"press":/g, 'data-press=') });
+  }
 }
 // A page with parts of its own names its scenes in a file of its own, src/testing/covered/<name>.ts.
 for (const file of readdirSync(new URL('../testing/covered/', import.meta.url)).sort()) scenes.push(...await ((await import(`../testing/covered/${file}`)) as { default: () => Promise<Scene[]> }).default());

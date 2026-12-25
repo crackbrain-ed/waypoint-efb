@@ -33,7 +33,7 @@ export const flying = {
   'air.flaps': { shows: 'Flaps, in the list of the stage', reads: ['live.flaps', 'live.flapName', 'live.flapPositions'], shape: ['openLeg.flapsText'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'air.next': { shows: 'The next points of the plan, each with its distance and level', reads: ['live.nextPoint', 'live.upcoming'], shape: ['stage/more.ts', 'stage/linePlace.ts'], missing: 'hide', pace: 'snap' },
   'air.turb': { shows: 'The stretch of turbulence, and its sentence', reads: ['live.warning', 'live.sectorWarnings'], shape: ['brief.warningSay', 'sectorWeather.warningLine'], missing: { says: 'nothing drawn' }, pace: 'step' },
-  'air.storms': { shows: 'The stretch of storms, with its word', reads: ['live.warningKind', 'live.sectorWarnings'], shape: ['brief.warningSay', 'stage/linePlace.ts'], missing: { says: 'nothing drawn' }, pace: 'step', until: 'E6' },
+  'air.storms': { shows: 'The stretch of storms, with its word', reads: ['live.warningKind', 'live.sectorWarnings'], shape: ['brief.warningSay', 'stage/linePlace.ts'], missing: { says: 'nothing drawn' }, pace: 'step' },
   'air.windahead': { shows: 'The wind ahead, marked as the plan', reads: ['live.sectorWinds'], shape: ['stage/wind.ts'], missing: { says: 'none ahead' }, pace: 'step' },
   'air.descent': { shows: 'Whether the descent is as planned', reads: ['live.plannedLevel', 'live.pressureAltitude', 'live.altitude'], shape: ['stage/values.ts', 'stage/descent.ts'], missing: { says: 'no sentence' }, pace: 'snap' },
   'air.wrongalt': { shows: 'What to set on the altimeter', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { says: 'no warning' }, stale: { says: 'no warning' }, pace: 'snap', until: 'E4' },
@@ -70,5 +70,5 @@ export const flying = {
   'txi.onb': { shows: 'On blocks in so many minutes', reads: ['live.planOnBlocks', 'live.now'], shape: ['stage/minutes.ts'], missing: 'hide', pace: 'snap' },
   'txi.land': { shows: 'Touchdown: G with its word, the landing rate beside it', reads: ['live.touchdownG', 'live.touchdownWord', 'live.touchdownRate'], shape: ['stage/taxi.ts'], missing: 'hide', pace: 'once' },
   'txi.fuel': { shows: "The fuel left by the plan, marked as the plan's; none in a free flight", reads: ['live.planLandingFuel'], shape: ['stage/taxi.ts'], missing: FUEL, pace: 'once' },
-  'txi.freq': { shows: "The tower's or the ground's frequency", reads: ['live.stationsFrom', 'live.stationsTo', 'live.atcHere'], shape: ['openLeg.atcBox'], missing: { sign: "Can't see ATC" }, stale: { sign: "Can't see ATC" }, pace: '15 s', until: 'E3' },
+  'txi.freq': { shows: "The tower's or the ground's frequency", reads: ['live.stationsFrom', 'live.stationsTo', 'live.atcHere'], shape: ['stage/atc.ts'], missing: { sign: "Can't see ATC" }, stale: { sign: "Can't see ATC" }, pace: '15 s' },
 } as const satisfies Record<string, ValueRow>;

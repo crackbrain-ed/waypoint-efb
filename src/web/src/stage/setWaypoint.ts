@@ -63,7 +63,7 @@ function resetRows({ where, reset, why }: WaypointTold): SettingRow[] {
 export function waypointRows(told: WaypointTold, about: { links: OutLink[]; legal: string }): SettingRow[] {
   return [
     versionRow(told),
-    { key: 'waypoint-report', label: 'Problems and ideas', control: { kind: 'button', press: 'set.report', args: { kind: 'problem' }, text: 'Report a problem' }, links: [{ press: 'set.report', args: { kind: 'idea' }, text: 'Suggest an improvement' }] },
+    { key: 'waypoint-report', label: 'Problems and ideas', control: { kind: 'button', press: 'report.open', args: { kind: 'problem' }, text: 'Report a problem' }, links: [{ press: 'report.open', args: { kind: 'idea' }, text: 'Suggest an improvement' }] },
     ...resetRows(told),
     { key: 'waypoint-pages', label: '', outs: about.links },
     { key: 'waypoint-legal', label: '', text: about.legal },

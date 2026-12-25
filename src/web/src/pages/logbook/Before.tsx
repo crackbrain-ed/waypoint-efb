@@ -13,3 +13,9 @@ export function Before({ today, calls, tabs, panel, label }: { today: Book['toda
     </div>
   );
 }
+
+/** What is left of today's part under a new one: without its frame, and without the sections in `gone`. */
+export function Rest({ today, calls, gone }: { today: Book['today']; calls: () => Partial<InsightsCalls>; gone: readonly string[] }) {
+  const [own] = useState(calls);
+  return <div className="wl-page-logbook__rest" data-gone={gone.join(' ')}>{today(own)}</div>;
+}

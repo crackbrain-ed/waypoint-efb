@@ -655,6 +655,7 @@
    {
     "key": "tablet-app",
     "label": "In the sim's tablet",
+    "wide": true,
     "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
     "control": {
      "kind": "button",
@@ -714,7 +715,7 @@
     "label": "Problems and ideas",
     "control": {
      "kind": "button",
-     "press": "set.report",
+     "press": "report.open",
      "args": {
       "kind": "problem"
      },
@@ -722,7 +723,7 @@
     },
     "links": [
      {
-      "press": "set.report",
+      "press": "report.open",
       "args": {
        "kind": "idea"
       },
@@ -1989,7 +1990,7 @@
     "label": "Problems and ideas",
     "control": {
      "kind": "button",
-     "press": "set.report",
+     "press": "report.open",
      "args": {
       "kind": "problem"
      },
@@ -1997,7 +1998,7 @@
     },
     "links": [
      {
-      "press": "set.report",
+      "press": "report.open",
       "args": {
        "kind": "idea"
       },
@@ -3243,7 +3244,7 @@
     "label": "Problems and ideas",
     "control": {
      "kind": "button",
-     "press": "set.report",
+     "press": "report.open",
      "args": {
       "kind": "problem"
      },
@@ -3251,7 +3252,7 @@
     },
     "links": [
      {
-      "press": "set.report",
+      "press": "report.open",
       "args": {
        "kind": "idea"
       },
@@ -3637,6 +3638,7 @@
    {
     "key": "tablet-app",
     "label": "In the sim's tablet",
+    "wide": true,
     "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
     "control": {
      "kind": "button",
@@ -3824,6 +3826,7 @@
    {
     "key": "tablet-app",
     "label": "In the sim's tablet",
+    "wide": true,
     "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
     "control": {
      "kind": "button",
@@ -3954,6 +3957,7 @@
    {
     "key": "tablet-app",
     "label": "In the sim's tablet",
+    "wide": true,
     "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
     "control": {
      "kind": "button",
@@ -4013,6 +4017,7 @@
    {
     "key": "tablet-app",
     "label": "In the sim's tablet",
+    "wide": true,
     "note": "Windows did not let wayPoint write there: Access is denied.",
     "more": "Remove it here before you uninstall wayPoint.",
     "control": {
@@ -4134,7 +4139,7 @@
     "label": "Problems and ideas",
     "control": {
      "kind": "button",
-     "press": "set.report",
+     "press": "report.open",
      "args": {
       "kind": "problem"
      },
@@ -4142,7 +4147,7 @@
     },
     "links": [
      {
-      "press": "set.report",
+      "press": "report.open",
       "args": {
        "kind": "idea"
       },
@@ -4655,7 +4660,7 @@
     "label": "Problems and ideas",
     "control": {
      "kind": "button",
-     "press": "set.report",
+     "press": "report.open",
      "args": {
       "kind": "problem"
      },
@@ -4663,7 +4668,7 @@
     },
     "links": [
      {
-      "press": "set.report",
+      "press": "report.open",
       "args": {
        "kind": "idea"
       },
@@ -5189,7 +5194,7 @@
     "label": "Problems and ideas",
     "control": {
      "kind": "button",
-     "press": "set.report",
+     "press": "report.open",
      "args": {
       "kind": "problem"
      },
@@ -5197,7 +5202,7 @@
     },
     "links": [
      {
-      "press": "set.report",
+      "press": "report.open",
       "args": {
        "kind": "idea"
       },
@@ -5315,7 +5320,7 @@
     "label": "Problems and ideas",
     "control": {
      "kind": "button",
-     "press": "set.report",
+     "press": "report.open",
      "args": {
       "kind": "problem"
      },
@@ -5323,7 +5328,7 @@
     },
     "links": [
      {
-      "press": "set.report",
+      "press": "report.open",
       "args": {
        "kind": "idea"
       },

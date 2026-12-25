@@ -1,3 +1,4 @@
+import { meet, type Box } from './geometry.ts';
 import type { CSSProperties } from 'react';
 
 export interface WindArrowProps {
@@ -30,7 +31,7 @@ export const phaseOf = (nth: number) => Math.round(((0.35 + nth * 0.618) % 1) * 
 export function WindArrow({ toDeg, kt, gustKt, plan = false, old = false, move = false, label, sky }: WindArrowProps) {
   const heads = headsOf(kt);
   if (!heads || !Number.isFinite(toDeg)) return null;
-  const long = sky ? 26 + Math.min(kt, 80) * 0.5 : 18, head = sky ? 5 : 4.5, box = sky ? long + 2 * head : 24, tip = long / 2;
+  const long = sky ? longOf(kt) : 18, head = sky ? 5 : 4.5, box = sky ? long + 2 * head : 24, tip = long / 2;
   const at = sky ? { x: sky.x - box / 2, y: sky.y - box / 2, width: box, height: box } : {};
   return (
     <svg className={`wl-wind-arrow${sky ? ' wl-wind-arrow--sky' : ''}`} viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} {...at}
@@ -54,8 +55,13 @@ const APART = 110, HIGH = 0.17, DEEP = 0.2;
 /** So far over the line at the least, clear of the two lines of words over a stop. */
 const CLEAR = 72;
 
-/** The winds over the line, drawn under it: some arrows over each part, as many as there is room for, and none where nobody knows the wind. */
-export function WindArrows({ winds, view, move }: { winds: readonly WindOver[]; view: { width: number; height: number; inn: number; end: number; x: (at: number) => number; y: (at: number) => number }; move: boolean }) {
+/** An arrow's length in the sky. */
+const longOf = (kt: number) => 26 + Math.min(kt, 80) * 0.5;
+/** Half of the room an arrow takes, with the way it drifts to each side and a little air. */
+const WAY = 0.8, TALL = 9;
+
+/** The winds over the line, drawn under it: some arrows over each part, as many as there is room for, clear of the words of the line (`taken`), and none where nobody knows the wind. */
+export function WindArrows({ winds, view, move, taken = [] }: { taken?: readonly Box[]; winds: readonly WindOver[]; view: { width: number; height: number; inn: number; end: number; x: (at: number) => number; y: (at: number) => number }; move: boolean }) {
   const places = winds.flatMap((w) => {
     const left = Math.max(view.inn, view.x(w.from)), right = Math.min(view.end, view.x(w.to)), count = right - left < 1 ? 0 : Math.max(1, Math.floor((right - left) / APART));
     return Array.from({ length: count }, (_, i) => {
@@ -63,7 +69,13 @@ export function WindArrows({ winds, view, move }: { winds: readonly WindOver[]; 
       return { w, x, most: view.y(over) - CLEAR };
     });
   });
-  return places.map(({ w, x, most }, nth) => (
-    <WindArrow key={nth} toDeg={w.kt > 0 ? 270 : 90} kt={Math.abs(w.kt)} plan={w.plan} old={w.old} move={move && !w.old} label={w.label} sky={{ x, y: Math.max(8, Math.min(most, view.height * (HIGH + DEEP * ((nth * 0.618) % 1)))), nth }} />
-  ));
+  return places.map(({ w, x, most }, nth) => {
+    const half = longOf(Math.abs(w.kt)) * WAY, wanted = Math.max(8, Math.min(most, view.height * (HIGH + DEEP * ((nth * 0.618) % 1))));
+    const clear = (y: number) => !taken.some((b) => meet(b, { left: x - half, right: x + half, top: y - TALL, bottom: y + TALL }));
+    // Its own height, else the nearest one that is clear of the words; with none it is left out.
+    const y = [0, -12, 12, -24, 24, -36, 36, -48, 48, -60, -72].map((by) => wanted + by).find((at) => at >= 8 && at <= Math.max(8, most) && clear(at));
+    return y === undefined ? null : (
+    <WindArrow key={nth} toDeg={w.kt > 0 ? 270 : 90} kt={Math.abs(w.kt)} plan={w.plan} old={w.old} move={move && !w.old} label={w.label} sky={{ x, y, nth }} />
+    );
+  });
 }

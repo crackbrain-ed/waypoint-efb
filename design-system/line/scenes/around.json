@@ -1,0 +1,3206 @@
+{
+ "more": {
+  "kind": "panel",
+  "title": "More",
+  "inside": [
+   [
+    "p",
+    {
+     "class": "wl-page-around__whole"
+    },
+    [
+     [
+      "b",
+      {},
+      [
+       "WWW88WW"
+      ]
+     ],
+     " ",
+     [
+      "span",
+      {},
+      [
+       "XEXA",
+       " to ",
+       "XEXB"
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flight"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.example"
+          },
+          [
+           "Example flight"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flown with"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.scenario"
+          },
+          [
+           "SimBrief and VATSIM"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Airline"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.airline"
+          },
+          [
+           "XMP"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Registration"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.registration"
+          },
+          [
+           "XX-EXA"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__brief"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-row"
+      },
+      [
+       [
+        "span",
+        {
+         "class": "wl-row__text"
+        },
+        [
+         [
+          "span",
+          {
+           "class": "wl-row__name",
+           "id": "i0"
+          },
+          [
+           "Briefing"
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-row__note",
+           "id": "i1",
+           "role": "status",
+           "data-tone": "caution"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-choice wl-choice--small",
+         "role": "radiogroup",
+         "aria-labelledby": "i0",
+         "aria-describedby": "i2"
+        },
+        [
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "true",
+           "tabindex": "0",
+           "data-press": "more.figures"
+          },
+          [
+           "Text"
+          ]
+         ],
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "false",
+           "tabindex": "-1",
+           "data-press": "more.figures"
+          },
+          [
+           "Figures"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.asks"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-list",
+           "xlink:href": "#wl-i-list"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Asks and steps in this flight"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.record"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stages",
+           "xlink:href": "#wl-i-stages"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Flight record"
+        ]
+       ]
+      ]
+     ],
+     [
+      "a",
+      {
+       "class": "wl-menu__item",
+       "href": "#",
+       "target": "_blank",
+       "rel": "noreferrer",
+       "data-press": "more.charts"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-map",
+           "xlink:href": "#wl-i-map"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Charts"
+        ]
+       ],
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-external",
+           "xlink:href": "#wl-i-external"
+          },
+          []
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.lock"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-lock",
+           "xlink:href": "#wl-i-lock"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Lock"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.end"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stopped",
+           "xlink:href": "#wl-i-stopped"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "End this flight"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ "asks": {
+  "kind": "panel",
+  "title": "Asks and steps in this flight",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": "",
+     "data-names": "true"
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Generate the plan"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.ask"
+          },
+          [
+           "Seen by wayPoint 10:00Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Submit the filing"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.ask"
+          },
+          [
+           "Seen by wayPoint 10:00Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Load the XTWN at XEXA"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.ask"
+          },
+          [
+           "Seen by wayPoint 10:00Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Connect to VATSIM in vPilot"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.ask"
+          },
+          [
+           "Seen by wayPoint 10:02Z"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ "record": {
+  "kind": "panel",
+  "title": "Flight record",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Prepare"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Time not recorded"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Taxi out"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Off blocks 10:03Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Climb"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Take-off 10:07Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Cruise"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Since 10:19Z",
+           " ",
+           [
+            "span",
+            {
+             "class": "wl-tag",
+             "data-tone": "plain"
+            },
+            [
+             "Now"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Descent"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Top of descent, plan 10:28Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Approach"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Taxi in"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Landing, plan 10:43Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "On stand"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "On blocks, plan 10:47Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Debrief"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          []
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ "before": {
+  "kind": "panel",
+  "title": "More",
+  "inside": [
+   [
+    "p",
+    {
+     "class": "wl-page-around__whole"
+    },
+    [
+     [
+      "b",
+      {},
+      [
+       "XMP123"
+      ]
+     ],
+     " ",
+     [
+      "span",
+      {},
+      [
+       "XEXA",
+       " to ",
+       "XEXB"
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flight"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.example"
+          },
+          [
+           "Example flight"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flown with"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.scenario"
+          },
+          [
+           "SimBrief offline"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Airline"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.airline"
+          },
+          [
+           "XMP"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Registration"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.registration"
+          },
+          [
+           "X-EXMP"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__brief"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-row"
+      },
+      [
+       [
+        "span",
+        {
+         "class": "wl-row__text"
+        },
+        [
+         [
+          "span",
+          {
+           "class": "wl-row__name",
+           "id": "i0"
+          },
+          [
+           "Briefing"
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-row__note",
+           "id": "i1",
+           "role": "status",
+           "data-tone": "caution"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-choice wl-choice--small",
+         "role": "radiogroup",
+         "aria-labelledby": "i0",
+         "aria-describedby": "i2"
+        },
+        [
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "true",
+           "tabindex": "0",
+           "data-press": "more.figures"
+          },
+          [
+           "Text"
+          ]
+         ],
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "false",
+           "tabindex": "-1",
+           "data-press": "more.figures"
+          },
+          [
+           "Figures"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.asks"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-list",
+           "xlink:href": "#wl-i-list"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Asks and steps in this flight",
+         [
+          "span",
+          {
+           "class": "wl-menu__note"
+          },
+          [
+           "2",
+           " ",
+           "more for you"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.record"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stages",
+           "xlink:href": "#wl-i-stages"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Flight record"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.flows"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-flows",
+           "xlink:href": "#wl-i-flows"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Change the start order in Flows"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.cancel"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-x",
+           "xlink:href": "#wl-i-x"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Cancel this flight"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ "counting": {
+  "kind": "panel",
+  "title": "Flight record",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-page-around__first"
+    },
+    [
+     [
+      "div",
+      {
+       "class": "wl-page-around__counting"
+      },
+      [
+       [
+        "p",
+        {
+         "class": "wl-sentence",
+         "data-tone": "caution"
+        },
+        [
+         [
+          "span",
+          {
+           "class": "wl-said",
+           "role": "status",
+           "aria-live": "polite"
+          },
+          [
+           "MSFS closed. Closing your apps in 30 s"
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-said",
+           "role": "alert",
+           "aria-live": "assertive"
+          },
+          []
+         ],
+         [
+          "svg",
+          {
+           "class": "wl-icon",
+           "viewBox": "0 0 24 24",
+           "aria-hidden": "true"
+          },
+          [
+           [
+            "use",
+            {
+             "href": "#wl-i-needs-you",
+             "xlink:href": "#wl-i-needs-you"
+            },
+            []
+           ]
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-sentence__words"
+          },
+          [
+           "MSFS closed. Closing your apps in 30 s"
+          ]
+         ]
+        ]
+       ],
+       [
+        "button",
+        {
+         "type": "button",
+         "class": "wl-button wl-button--quiet",
+         "data-press": "close.keep"
+        },
+        [
+         "Keep them open"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Prepare"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Time not recorded"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Taxi out"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Off blocks 10:03Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Climb"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Take-off 10:07Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Cruise"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Top of climb 10:19Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Descent"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Top of descent 10:29Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Approach"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Below 3,000 ft 10:41Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Taxi in"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Landing 10:44Z"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "On stand"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.record"
+          },
+          [
+           "Since 10:47Z",
+           " ",
+           [
+            "span",
+            {
+             "class": "wl-tag",
+             "data-tone": "plain"
+            },
+            [
+             "Now"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ "end": {
+  "kind": "dialog",
+  "title": "End this flight?",
+  "inside": [
+   [
+    "p",
+    {},
+    [
+     "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards."
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__limits"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit",
+       "data-v": "more.kept"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-record",
+           "xlink:href": "#wl-i-record"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Kept:"
+          ]
+         ],
+         " ",
+         "track, times and stages since 10:00Z."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stopped",
+           "xlink:href": "#wl-i-stopped"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Lost:"
+          ]
+         ],
+         " ",
+         "the rest of the flight, its landing and its debrief."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-info",
+           "xlink:href": "#wl-i-info"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Stays as it is:"
+          ]
+         ],
+         " ",
+         "MSFS, vPilot and Pegasus. wayPoint presses nothing there: disconnect and end the flight there yourself."
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "answers": [
+   {
+    "text": "End this flight",
+    "press": "more.end"
+   },
+   {
+    "text": "Keep the flight",
+    "press": "more.keep",
+    "main": true
+   }
+  ]
+ },
+ "cancel": {
+  "kind": "dialog",
+  "title": "Cancel this flight?",
+  "inside": [
+   [
+    "p",
+    {},
+    [
+     "wayPoint discards this flight and what it recorded. It won't be in Recent flights."
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__limits"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-record",
+           "xlink:href": "#wl-i-record"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Kept:"
+          ]
+         ],
+         " ",
+         "what you picked and typed on Fly."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stopped",
+           "xlink:href": "#wl-i-stopped"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Starting stops:"
+          ]
+         ],
+         " ",
+         "no app that still waits is started. What already runs is left alone."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-info",
+           "xlink:href": "#wl-i-info"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Stays as it is:"
+          ]
+         ],
+         " ",
+         "a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-route",
+           "xlink:href": "#wl-i-route"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "wayPoint won't use that plan or booking for another flight."
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "answers": [
+   {
+    "text": "Cancel this flight",
+    "press": "more.cancel"
+   },
+   {
+    "text": "Keep the flight",
+    "press": "more.keep",
+    "main": true
+   }
+  ]
+ },
+ "refused": {
+  "kind": "dialog",
+  "title": "Cancel this flight?",
+  "inside": [
+   [
+    "p",
+    {},
+    [
+     "wayPoint discards this flight and what it recorded. It won't be in Recent flights."
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__limits"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-record",
+           "xlink:href": "#wl-i-record"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Kept:"
+          ]
+         ],
+         " ",
+         "what you picked and typed on Fly."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stopped",
+           "xlink:href": "#wl-i-stopped"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Starting stops:"
+          ]
+         ],
+         " ",
+         "no app that still waits is started. What already runs is left alone."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-info",
+           "xlink:href": "#wl-i-info"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Stays as it is:"
+          ]
+         ],
+         " ",
+         "a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-route",
+           "xlink:href": "#wl-i-route"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "wayPoint won't use that plan or booking for another flight."
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-page-around__refused"
+    },
+    [
+     [
+      "p",
+      {
+       "class": "wl-sentence",
+       "data-tone": "failed"
+      },
+      [
+       [
+        "span",
+        {
+         "class": "wl-said",
+         "role": "status",
+         "aria-live": "polite"
+        },
+        []
+       ],
+       [
+        "span",
+        {
+         "class": "wl-said",
+         "role": "alert",
+         "aria-live": "assertive"
+        },
+        [
+         "This flight has left the blocks. End it instead."
+        ]
+       ],
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-needs-you",
+           "xlink:href": "#wl-i-needs-you"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {
+         "class": "wl-sentence__words"
+        },
+        [
+         "This flight has left the blocks. End it instead."
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "answers": [
+   {
+    "text": "Cancel this flight",
+    "press": "more.cancel"
+   },
+   {
+    "text": "Keep the flight",
+    "press": "more.keep",
+    "main": true
+   }
+  ]
+ },
+ "report": {
+  "kind": "dialog",
+  "title": "Report a problem",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-page-around__report"
+    },
+    [
+     [
+      "div",
+      {
+       "class": "wl-text-field"
+      },
+      [
+       [
+        "label",
+        {
+         "class": "wl-text-field__label",
+         "for": "i0"
+        },
+        [
+         "Title"
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-text-field__line"
+        },
+        [
+         [
+          "input",
+          {
+           "class": "wl-text-field__input",
+           "id": "i0",
+           "placeholder": "In a few words",
+           "maxlength": "100",
+           "autocomplete": "off",
+           "autocapitalize": "off",
+           "spellcheck": "false",
+           "data-press": "report.text",
+           "type": "text",
+           "value": "The line stops"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {
+         "class": "wl-text-field__error",
+         "id": "i1",
+         "role": "status"
+        },
+        []
+       ],
+       [
+        "span",
+        {
+         "class": "wl-text-field__note",
+         "id": "i2",
+         "role": "status"
+        },
+        []
+       ]
+      ]
+     ],
+     [
+      "div",
+      {
+       "class": "wl-text-field"
+      },
+      [
+       [
+        "label",
+        {
+         "class": "wl-text-field__label",
+         "for": "i3"
+        },
+        [
+         "What happened"
+        ]
+       ],
+       [
+        "textarea",
+        {
+         "class": "wl-text-field__input wl-page-around__long",
+         "id": "i3",
+         "rows": "5",
+         "maxlength": "1000",
+         "data-press": "report.text",
+         "value": "After take-off the line did not move."
+        },
+        []
+       ]
+      ]
+     ],
+     [
+      "div",
+      {
+       "class": "wl-text-field"
+      },
+      [
+       [
+        "label",
+        {
+         "class": "wl-text-field__label",
+         "for": "i4"
+        },
+        [
+         "What you did before"
+        ]
+       ],
+       [
+        "textarea",
+        {
+         "class": "wl-text-field__input wl-page-around__long",
+         "id": "i4",
+         "rows": "3",
+         "maxlength": "600",
+         "placeholder": "Optional",
+         "data-press": "report.text",
+         "value": ""
+        },
+        []
+       ]
+      ]
+     ],
+     [
+      "section",
+      {
+       "class": "wl-page-around__facts",
+       "aria-labelledby": "i5"
+      },
+      [
+       [
+        "h3",
+        {
+         "class": "wl-page-around__name",
+         "id": "i5"
+        },
+        [
+         "Added for you"
+        ]
+       ],
+       [
+        "p",
+        {},
+        [
+         "Sent word for word. Remove what you don't want."
+        ]
+       ],
+       [
+        "ul",
+        {},
+        [
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "wayPoint"
+              ]
+             ],
+             " ",
+             "1.0.8 (installer)"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "wayPoint"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Windows"
+              ]
+             ],
+             " ",
+             "10.0.26100"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Windows"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Flight"
+              ]
+             ],
+             " ",
+             "vamsysVatsim, prepare, replay"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Flight"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Step"
+              ]
+             ],
+             " ",
+             "makePlan, current, window stopped, can retry"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Step"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Shown"
+              ]
+             ],
+             " ",
+             "Book the flight | vAMSYS lists more than one flight … to …. Press Choose the flight and open the one you want; wayPoint goes on from its form."
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Shown"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Sim"
+              ]
+             ],
+             " ",
+             "running, flight loaded no, main menu yes, loading no"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Sim"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Tools"
+              ]
+             ],
+             " ",
+             "msfs2024 running, vpilot notRunning"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Tools"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Sign-ins"
+              ]
+             ],
+             " ",
+             "simbrief signedIn, vamsys signedIn, vatsim signedOut"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Sign-ins"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Recording"
+              ]
+             ],
+             " ",
+             "recording"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Recording"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Seen from"
+              ]
+             ],
+             " ",
+             "PC"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Seen from"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Log"
+              ]
+             ],
+             " ",
+             "09:58:12 Reading VATSIM failed: HttpRequestException"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Log"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         [
+          "li",
+          {
+           "class": "wl-page-around__added"
+          },
+          [
+           [
+            "span",
+            {
+             "class": "wl-page-around__fact",
+             "data-v": "report.fact"
+            },
+            [
+             [
+              "b",
+              {
+               "class": "wl-page-around__name"
+              },
+              [
+               "Log"
+              ]
+             ],
+             " ",
+             "10:01:40 Session error: System.InvalidOperationException: …\nat WayPoint.App.SessionWorker.Loop() in …\nat WayPoint.Core.Session.FlightSession.Snapshot(DateTimeOffset …)"
+            ]
+           ],
+           [
+            "button",
+            {
+             "type": "button",
+             "class": "wl-button wl-button--link",
+             "data-press": "report.remove"
+            },
+            [
+             [
+              "span",
+              {
+               "aria-hidden": "true"
+              },
+              [
+               "Remove"
+              ]
+             ],
+             [
+              "span",
+              {
+               "class": "wl-said"
+              },
+              [
+               "Remove ",
+               "Log"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "p",
+      {},
+      [
+       "You need a GitHub account. Issues are public: anyone can read them."
+      ]
+     ],
+     [
+      "p",
+      {},
+      [
+       "A screenshot helps. Drag it into GitHub's page yourself, and check it shows nothing private."
+      ]
+     ],
+     [
+      "div",
+      {},
+      [
+       [
+        "button",
+        {
+         "type": "button",
+         "class": "wl-button wl-button--link",
+         "data-press": "report.copy"
+        },
+        [
+         [
+          "svg",
+          {
+           "class": "wl-icon wl-icon--s",
+           "viewBox": "0 0 24 24",
+           "aria-hidden": "true"
+          },
+          [
+           [
+            "use",
+            {
+             "href": "#wl-i-copy",
+             "xlink:href": "#wl-i-copy"
+            },
+            []
+           ]
+          ]
+         ],
+         "Copy the details"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "answers": [
+   {
+    "text": "Close",
+    "press": "report.close"
+   },
+   {
+    "text": "Open on GitHub",
+    "press": "report.site",
+    "icon": "external",
+    "main": true,
+    "leads": true
+   }
+  ]
+ },
+ "opened": {
+  "kind": "dialog",
+  "title": "Report a problem",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-page-around__report"
+    },
+    [
+     [
+      "div",
+      {
+       "role": "status"
+      },
+      [
+       [
+        "p",
+        {},
+        [
+         "GitHub opened in your browser. Press Submit there."
+        ]
+       ],
+       [
+        "p",
+        {},
+        [
+         "Nothing there? Copy the details and paste them."
+        ]
+       ]
+      ]
+     ],
+     [
+      "div",
+      {},
+      [
+       [
+        "button",
+        {
+         "type": "button",
+         "class": "wl-button wl-button--link",
+         "data-press": "report.copy"
+        },
+        [
+         [
+          "svg",
+          {
+           "class": "wl-icon wl-icon--s",
+           "viewBox": "0 0 24 24",
+           "aria-hidden": "true"
+          },
+          [
+           [
+            "use",
+            {
+             "href": "#wl-i-copy",
+             "xlink:href": "#wl-i-copy"
+            },
+            []
+           ]
+          ]
+         ],
+         "Copy the details"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "answers": [
+   {
+    "text": "Close",
+    "press": "report.close"
+   },
+   {
+    "text": "Open again",
+    "press": "report.site",
+    "icon": "external",
+    "leads": true
+   },
+   {
+    "text": "Done",
+    "press": "report.close",
+    "main": true
+   }
+  ]
+ },
+ "toast": {
+  "kind": "toast",
+  "title": "Copied",
+  "inside": []
+ }
+}

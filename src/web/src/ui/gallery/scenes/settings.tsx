@@ -7,6 +7,7 @@ import { AppShell } from '../../shell/AppShell.tsx';
 import { Header, type HeaderProps } from '../../shell/Header.tsx';
 import { NavRail, type Place } from '../../shell/NavRail.tsx';
 import settings from '../../../../../../design-system/line/scenes/settings.json';
+import { moreInBar, moreInHead } from '../more.tsx';
 import { check as rows } from './Row.tsx';
 
 /**
@@ -48,7 +49,7 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
   }, [to]);
   return (
     <div className="wl-root">
-      <AppShell title={title} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" />} header={<Header {...header} />}>
+      <AppShell title={title} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} more={moreInHead} />}>
         <div className="wl-page-settings">
           <RowGroup title="Look"><Row label="Wallpaper, tips and movement" note="Also the colours over the wallpaper, and the Charts button."><Button kind="link" press="set.today" onPress={() => {}}>The other settings, as today</Button></Row></RowGroup>
           <div data-v="set.rows"><RowGroup title="Window">{draw(own)}</RowGroup></div>

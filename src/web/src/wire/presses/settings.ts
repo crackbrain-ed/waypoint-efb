@@ -21,7 +21,6 @@ export const settings = {
   'set.reset.open': { on: '"Reset", "Erase"', does: 'open the question', who: 'pc' },
   'set.reset.keep': { on: '"Keep everything"', does: 'close the question', who: 'pc' },
   'set.reset.copy': { on: 'Switch "Save a copy first"', does: 'with a copy or without', who: 'pc', kind: 'switch' },
-  'set.report': { on: '"Report a problem", "Suggest an improvement"', does: 'open the report', who: 'all' },
   'set.toLogbook': { on: '"Open the Logbook" at the history', does: 'open the Logbook', who: 'all' },
   'set.page': { on: 'The links at the end', does: "open wayPoint's own pages and those of its data, outside wayPoint", who: 'all', opens: 'yes', leads: ({ page }: { page: PcPage }) => page },
 } as const satisfies Record<string, PressRow>;

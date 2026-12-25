@@ -33,7 +33,10 @@ test('risk 5: every tab opens, a new one as a page of its own and any other as t
     assert.equal(place(page), name);
     const own = built.includes(name === 'Insights' ? 'home' : name.toLowerCase());
     assert.equal(page.all('.wl-page-logbook__before').length, own ? 0 : 1, name);
-    assert.equal(page.all('.wl-app-shell').length, own ? 1 : 0, name);
+    // Insights is new above and today's below, until each of its sections has its own: then the two stand beside each other in one frame.
+    const both = page.all('.wl-page-logbook__both').length;
+    assert.equal(both, name === 'Insights' ? 1 : 0, name);
+    assert.equal(page.all('.wl-app-shell').length, own && !both ? 1 : 0, name);
     assert.equal(page.all('.wl-nav-rail').length, 1, name);
     assert.ok(page.text('[role="tabpanel"]').length > 40, name);
     // The two sets of styles do not touch each other.

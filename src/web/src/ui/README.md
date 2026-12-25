@@ -13,7 +13,7 @@ Nothing is listed anywhere: every file is found by its name, so two people can a
 | `ui/gallery/scenes/Example.tsx` | Its scene: every state, with long text too |
 | `gallery-shots/Example/` | Its pictures, made by the run below |
 
-Its style and its words are in `design-system/line` already; the README there says how to change them. A helper that draws nothing goes into `ui/lib/`.
+Its style and its words are in `design-system/line` already; the README there says how to change them. A helper that draws nothing goes into `ui/lib/`. The one exception is `lib/airports.tsx`: it puts the parts of a flight's two airports together (foot, city, weather, light under the line), so that the page and the gallery draw the same; it is no component of its own.
 
 - A press takes `press`, its id, and writes it as `data-press`. A value takes `wire` and writes it as `data-v`.
 - A state is an attribute (`aria-*`, `data-state`), and has a word, a shape or a thickness beside its colour.

@@ -23,7 +23,8 @@ test('risk 5 and 10: the tablet has no field for a key and no switch of a servic
   assert.equal(page.all('a[data-press="acct.find"]').length, 0, 'its own browser follows no link: the PC opens it');
   assert.ok(page.all('button[data-press="acct.find"]').length > 0);
   await press('account-vatsim-signIn', 'acct.sign');
-  assert.deepEqual([sent.length, !!document.querySelector('#pc-question')], [0, true]);
+  assert.equal(sent.length, 0);
+  assert.match(document.querySelector('.wl-dialog')!.textContent!, /Open on the PC\?/);
   end();
 });
 
@@ -31,7 +32,7 @@ test('risk 3 and 9: the tablet changes the notifications only, and asks the core
   const snapshot = load('start-empty'), view = loadSetup('vamsys-done');
   const { page, holds, row, end } = await openSettings({ snapshot, holds: core(view, catalogueFor(view, snapshot.sessions)), lock: { here: 'pc' } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
-  assert.deepEqual([...new Set(own)].sort(), ['set.notify', 'set.notify.samples', 'set.page', 'set.report', 'set.toLogbook', 'set.today']);
+  assert.deepEqual([...new Set(own)].sort(), ['set.notify', 'set.notify.samples', 'set.page', 'set.toLogbook', 'set.today']);
   for (const key of ['window-onTop', 'window-keepAwake', 'phone-on', 'pin', 'tablet-app', 'backup-on', 'waypoint-version', 'reset']) assert.match(row(key).textContent!, /Change this on the PC\.$/, key);
   assert.deepEqual([...new Set(holds.reads)].sort(), ['plugins', 'setup']);
   assert.equal(page.all('a[data-press="set.page"]').length, 0, 'its own browser follows no link: the PC opens it');
