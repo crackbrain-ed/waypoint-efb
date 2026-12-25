@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LockState } from '../answer.ts';
+import { waits, waitWords } from '../lockWords.ts';
 import { formatTime } from '../viewModel.ts';
 import { Mark } from './Mark.tsx';
 import { NavRail } from './NavRail.tsx';
 import { codeOf, wordsOf } from './PinFields.tsx';
-
-/** Up to 120 s in seconds, above that in whole minutes rounded up. */
-export const waitWords = (seconds: number) => `Wait ${seconds > 120 ? `${Math.ceil(seconds / 60)} min` : `${seconds} s`}, then try again.`;
-
-const waits = (n: number, what: string) => `${n} ${what}${n === 1 ? ' is' : 's are'} waiting`;
 
 /** The tablet's keys for the PIN. A press that comes before the last one is drawn still counts. */
 const PinKeys = ({ disabled, press }: { disabled: boolean; press: (next: (pin: string) => string) => void }) => (
