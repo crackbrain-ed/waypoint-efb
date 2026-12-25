@@ -5,24 +5,33 @@
 //   npm run test:tablet-finger -- --only stage,flows    these places (the names of scripts/views.mjs)
 //   npm run test:tablet-finger -- --shots <folder>      with a picture of each
 //
+//   npm run test:tablet-finger -- --look line           the new pages (the names of scripts/linePlaces.mjs), with the same rules
+//
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sleep, startEdge } from './edge.mjs';
-import { measure } from './measure.mjs';
+import { linePlaces, SEARCH } from './linePlaces.mjs';
+import { measured } from './measure.mjs';
+import { tryPlanted } from './planted.mjs';
 import { chosen, startProgram } from './views.mjs';
+import { lookOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
-const only = opt('only')?.split(',');
+const only = opt('only')?.split(','), look = lookOf(args), line = look === 'line';
 const shots = opt('shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
 
 // Controls smaller than --hit-min, each with its reason.
-const SMALL = {
+const SMALL = line ? {} : {
   '.wp-events__spot': 'an airport on the map; its button in the list beside it does the same',
 };
+/** What a run reads by its names. The pages of today write "Changes saved." and such for a screen reader alone, and so do the new ones. */
+const HERE = line
+  ? { all: '#root *, body > .wl-root *', unread: '.wl-said', main: 'main', toast: '.wl-toast', still: /^(stages|stages-list|cruise|dispatch|starting|light)\// }
+  : { all: '#root *', unread: '.wp-visually-hidden', main: '.wp-app__main', toast: '.wp-toast__title', still: /^stage-/ };
 
 /** In the page: every control in sight with its box; what a style puts over it to be pressed counts. */
 function controls(small) {
@@ -53,11 +62,11 @@ function controls(small) {
 }
 
 /** In the page: words and controls that no scrolling brings into sight. */
-function lost() {
+function lost({ all, unread }) {
   const out = new Set();
   const label = (el) => `${el.tagName.toLowerCase()}${[...el.classList].map((c) => `.${c}`).join('')} "${(el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32)}"`;
-  for (const el of document.querySelectorAll('#root *')) {
-    if (el.ownerSVGElement || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || el.closest('.wp-visually-hidden, [aria-hidden="true"]')) continue;
+  for (const el of document.querySelectorAll(all)) {
+    if (el.ownerSVGElement || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || el.closest(`${unread}, [aria-hidden="true"]`)) continue;
     if (!el.matches('button, a, input, select, textarea, svg') && ![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
     let { top, bottom } = el.getBoundingClientRect();
     if (bottom - top <= 1) continue;
@@ -90,11 +99,38 @@ function titles() {
   }
   return list;
 }
+/**
+ * In the page: the new pages have no titles at all, as there is no place for the words of one under a finger. So a title is a fault itself, and so is a
+ * control that can be pressed and not be seen. Beside them, each kind of control to hold the mouse over.
+ */
+function hoverable() {
+  const label = (el) => `${el.tagName.toLowerCase()}${[...el.classList].map((c) => `.${c}`).join('')} "${(el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32)}"`;
+  const problems = [], kinds = [], layer = [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.checkVisibility()).at(-1);
+  for (const el of document.querySelectorAll('[title], svg title')) problems.push(`${label(el.tagName === 'title' ? el.parentElement : el)} has a title: ${el.title || el.textContent}`);
+  for (const el of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex="0"], [role=button], [role=slider]')) {
+    if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('[inert]') || (layer && !layer.contains(el))) continue;
+    let clear = 1;
+    for (let e = el; e; e = e.parentElement) clear *= Number(getComputedStyle(e).opacity);
+    // A tick is drawn by its label, over the box that is pressed.
+    if (clear < 0.05 && !(el.matches('input') && el.closest('label'))) problems.push(`${label(el)} can be pressed and not be seen`);
+    if (el.disabled) continue;
+    const kind = `${el.tagName.toLowerCase()}${[...el.classList].map((c) => `.${c}`).join('')} in ${el.parentElement.classList[0] ?? el.parentElement.tagName.toLowerCase()}`;
+    if (kinds.some((k) => k.kind === kind)) continue;
+    kinds.push({ kind });
+    el.dataset.kind = kind;
+  }
+  return { problems, kinds: kinds.map((k) => k.kind) };
+}
+/** In the page: every word and drawing that can be seen, to hold two moments beside each other. */
+function visible() {
+  return [...document.querySelectorAll('body *')].filter((e) => !e.ownerSVGElement && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+    .flatMap((e) => (e.localName === 'svg' ? ['a drawing'] : e.matches('button, a, input') ? [e.textContent.trim() || e.localName] : [...e.childNodes].filter((n) => n.nodeType === 3 && n.nodeValue.trim()).map((n) => n.nodeValue.trim())));
+}
 const endless = `document.getAnimations().filter((a) => a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName + ' on ' + a.effect.target.className)`;
 
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
-const tablet = `${program.url}tablet/`;
+const tablet = `${program.url}tablet/${line ? SEARCH : ''}`;
 let passed = 0, failed = 0, count = 0;
 const say = (ok, name, problems = []) => {
   if (ok) passed++; else failed++;
@@ -102,12 +138,14 @@ const say = (ok, name, problems = []) => {
   for (const p of problems.slice(0, 12)) console.log(`  ${p}`);
   if (problems.length > 12) console.log(`  … ${problems.length - 12} more`);
 };
-const drawn = `!!document.querySelector('main h1')`;
+const drawn = line ? `!!document.querySelector('.wl-nav-rail__place:enabled')` : `!!document.querySelector('main h1')`;
 const open = async (reach) => {
   page.url = tablet;
-  await page.go(tablet);
-  await page.until(drawn, 'the page');
-  await sleep(300);
+  if (!line) {
+    await page.go(tablet);
+    await page.until(drawn, 'the page');
+    await sleep(300);
+  }
   await reach(page);
   await sleep(300);
 };
@@ -121,10 +159,29 @@ const middle = async (selector) => {
   return page.evaluate(`(() => { const r = ${el}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 };
 
+/** What the mouse alone brings into sight, over each kind of control that no place before had. */
+async function hover(seen) {
+  const { problems, kinds } = await page.evaluate(`(${hoverable})()`);
+  for (const kind of kinds.filter((k) => !seen.has(k))) {
+    const [x, y] = await middle(`[data-kind="${kind}"]`);
+    await mouse('mouseMoved', 1, 1);
+    const before = await page.evaluate(`(${visible})()`);
+    await mouse('mouseMoved', x, y);
+    await sleep(120);
+    const now = await page.evaluate(`(${visible})()`);
+    for (const one of before) { const at = now.indexOf(one); if (at >= 0) now.splice(at, 1); }
+    if (now.length) problems.push(`${kind} shows only under a mouse: ${now.join(' | ').slice(0, 120)}`);
+    seen.add(kind);
+  }
+  await mouse('mouseMoved', 1, 1);
+  return problems;
+}
+
 const excused = new Set(), told = new Map();
 try {
   await page.size(...OWN, false);
-  for (const [name, reach] of chosen(only, true)) {
+  const { places, wrongs = [], again: reopen = async () => {}, one } = line ? await linePlaces(page, program, { only, tablet: true }) : { places: chosen(only, true) }, hovered = new Set();
+  for (const [name, reach] of places) {
     try {
       await open(reach);
       const problems = [];
@@ -133,43 +190,48 @@ try {
       do {
         const moving = await page.evaluate(endless);
         if (moving.length) { problems.push(...moving.map((m) => `moves without end: ${m}`)); break; }
-        if (name.startsWith('stage-')) await sleep(500);
-      } while (name.startsWith('stage-') && Date.now() - from < 10000);
+        if (HERE.still.test(name)) await sleep(500);
+      } while (HERE.still.test(name) && Date.now() - from < 10000);
       const sizes = await page.evaluate(`(${controls})(${JSON.stringify(SMALL)})`);
       count += sizes.count;
       sizes.excused.forEach((s) => excused.add(s));
       problems.push(...sizes.small);
-      if (shots) writeFileSync(join(shots, `${name}.png`), await page.shot());
+      if (shots) writeFileSync(join(shots, `${name.replaceAll('/', '-')}.png`), await page.shot());
       for (const [w, h] of [OWN, ...OTHERS]) {
         await page.size(w, h, false);
         await sleep(150);
-        let found = await page.evaluate(`(${measure})(600)`);
-        // The ask floats over a page that scrolls: what comes clear of it at the end is not covered.
-        if (found.some((p) => p.includes(' overlaps '))) {
-          await page.evaluate(`(() => { const m = document.querySelector('.wp-app__main'); m.scrollTop = m.scrollHeight; })()`);
-          const end = await page.evaluate(`(${measure})(600)`);
-          found = [...found.filter((p) => !p.includes(' overlaps ')), ...end.filter((p) => p.includes(' overlaps '))];
-          await page.evaluate(`document.querySelector('.wp-app__main').scrollTop = 0`);
-        }
-        for (const p of [...found, ...await page.evaluate(`(${lost})()`)]) problems.push(`${w} x ${h}: ${p}`);
-        if (shots && w === 700) writeFileSync(join(shots, `${name}-700.png`), await page.shot());
+        await reopen();
+        const found = await measured(page, 600, look, HERE.main);
+        for (const p of [...found, ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`)]) problems.push(`${w} x ${h}: ${p}`);
+        if (shots && w === 700) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-700.png`), await page.shot());
       }
       await page.size(...OWN, false);
       await sleep(150);
-      for (const t of (await page.evaluate(`(${titles})()`)).filter((x) => !told.has(x.kind))) {
+      if (line) { await reopen(); problems.push(...await hover(hovered), ...wrongs.splice(0)); }
+      for (const t of (line ? [] : await page.evaluate(`(${titles})()`)).filter((x) => !told.has(x.kind))) {
         told.set(t.kind, t.button ? t.opens ? 'its press opens the same' : 'its press does the same' : 'told by a press');
         if (t.button) continue;
         if (!await page.evaluate(`!!document.querySelector('[data-pressed="${t.kind}"]')`)) { await open(reach); await page.evaluate(`(${titles})()`); }
         await pressAt(await middle(`[data-pressed="${t.kind}"]`));
-        const words = await page.evaluate(`document.querySelector('.wp-toast__title')?.textContent ?? ''`);
+        const words = await page.evaluate(`document.querySelector('${HERE.toast}')?.textContent ?? ''`);
         if (words.toLowerCase() !== t.words.toLowerCase()) problems.push(`${t.kind}: a press told "${words}", its title is "${t.words}"`);
       }
       say(!problems.length, `${name}, ${sizes.count} controls`, [...new Set(problems)]);
     } catch (e) { say(false, name, [e.message]); }
   }
-  console.log(`${count} controls; titles:`);
+  console.log(line ? `${count} controls, ${hovered.size} kinds of them with the mouse held over` : `${count} controls; titles:`);
   for (const [kind, how] of told) console.log(`  ${kind}: ${how}`);
   if (!only) say(Object.keys(SMALL).every((s) => excused.has(s)), 'every excuse for a small control is still needed', Object.keys(SMALL).filter((s) => !excused.has(s)));
+
+  if (line) {
+    const reach = one('before/ready'), all = async () => [
+      ...(await page.evaluate(endless)).map((m) => `moves without end: ${m}`), ...(await page.evaluate(`(${controls})({})`)).small,
+      ...await measured(page, 600, look, HERE.main), ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`), ...await hover(new Set()),
+    ];
+    await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
+    // From here on the program answers by itself.
+    await page.send('Fetch.disable');
+  }
 
   // Put away: no frame comes any more, and the script lives on.
   const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
@@ -201,17 +263,17 @@ try {
   say(again.open === 1 && again.sockets === later.sockets + 1 && again.asked.slice(later.asked.length).filter((u) => u === '/api/lock').length === 1, 'back in sight: one read and one connection', [JSON.stringify(again)]);
 
   // The words to the frame's parent, with a marker typed as a VATSIM ID. tabletLock.mjs does the same with the PIN.
-  await page.go(program.url);
+  await page.go(`${program.url}${line ? SEARCH : ''}`);
   await page.until(drawn, 'the page');
   await page.evaluate(`(() => {
     window.heard = [];
     addEventListener('message', (e) => heard.push(e.source === document.querySelector('iframe').contentWindow ? e.data : 'from elsewhere'));
     document.body.innerHTML = '<iframe style="position:fixed;left:0;top:0;width:100%;height:100%;border:0"></iframe>';
-    document.querySelector('iframe').src = '/tablet/';
+    document.querySelector('iframe').src = '/tablet/${line ? SEARCH : ''}';
   })()`);
   const inside = `document.querySelector('iframe').contentDocument`;
   const heard = () => page.evaluate('heard.join(" ")');
-  await page.until(`!!${inside}.querySelector('main h1') && !!${inside}.querySelector('.wp-nav-rail button, .wp-nav-rail a')`, 'the page in the frame');
+  await page.until(line ? `!!${inside}.querySelector('.wl-nav-rail__place:enabled')` : `!!${inside}.querySelector('main h1') && !!${inside}.querySelector('.wp-nav-rail button, .wp-nav-rail a')`, 'the page in the frame');
   const go = (words) => page.until(`(() => { const e = [...${inside}.querySelectorAll('button, a, [role="tab"]')].find((b) => b.textContent.trim() === '${words}' || b.getAttribute('aria-label') === '${words}'); if (e) e.click(); return !!e; })()`, words);
   const type = async (selector, text) => {
     await page.until(`!!${inside}.querySelector('${selector}')`, selector);
@@ -219,21 +281,37 @@ try {
     await page.send('Input.insertText', { text });
     await sleep(200);
   };
-  await go('Flows');
-  await go('VATSIM account');
-  await go('Change VATSIM');
-  await type('#vatsim-in', '73519264');
+  // The new pages have the fields of an account under its row in Settings.
+  const press = (what) => page.until(`(() => { const e = ${inside}.querySelector('${what}'); e?.click(); return !!e; })()`, what), FIELD = 'input[data-press="acct.save"]', ROW = '[data-press="acct.open"]';
+  if (line) {
+    await go('Settings');
+    // The first account with a field.
+    await page.until(`!!${inside}.querySelector('${ROW}')`, 'the accounts');
+    for (let i = 0, there = false; !there; i++) {
+      if (!await page.evaluate(`(() => { const e = ${inside}.querySelectorAll('${ROW}')[${i}]; e?.click(); return !!e; })()`)) throw new Error('no account has a field');
+      await sleep(200);
+      there = await page.evaluate(`!!${inside}.querySelector('${FIELD}')`);
+    }
+  } else {
+    await go('Flows');
+    await go('VATSIM account');
+    await go('Change VATSIM');
+  }
+  await type(line ? FIELD : '#vatsim-in', '73519264');
   const typing = await heard();
   // The sheet is closed with the field in it.
-  await go('Close account');
+  if (line) await press(`${ROW}[aria-expanded="true"]`); else await go('Close account');
   await sleep(500);
   const all = await heard();
   say(typing === 'nofield field' && all === 'nofield field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, all]);
 
   // The page loads anew with a field open: its last word comes without a sender, its first one from the frame.
-  await go('VATSIM account');
-  await go('Change VATSIM');
-  await type('#vatsim-in', '7');
+  if (line) await press(ROW);
+  else {
+    await go('VATSIM account');
+    await go('Change VATSIM');
+  }
+  await type(line ? FIELD : '#vatsim-in', '7');
   await page.evaluate(`document.querySelector('iframe').contentWindow.location.reload()`);
   await sleep(1500);
   const reloaded = await heard();

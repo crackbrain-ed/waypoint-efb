@@ -33,7 +33,9 @@ export async function guard(page, own, now, wrong) {
       now.asking.delete(params.requestId);
     }
     if (method !== 'Fetch.requestPaused') return;
-    const { requestId, request, networkId } = params, said = answerTo(request, own, now.answers, now.count), to = (how, more = {}) => page.send(`Fetch.${how}`, { requestId, ...more }).catch(() => {});
+    // `through`: the program itself answers, on its example flight: a whole page (true), or these addresses.
+    const { requestId, request, networkId } = params, mine = request.url.startsWith(own) && (now.through === true || now.through?.includes(new URL(request.url).pathname));
+    const said = mine ? null : answerTo(request, own, now.answers, now.count), to = (how, more = {}) => page.send(`Fetch.${how}`, { requestId, ...more }).catch(() => {});
     if (!said?.waits && networkId) now.asking.set(networkId, request.url);
     if (!said) return void to('continueRequest');
     if (said.wrong) wrong(said.wrong);
@@ -46,7 +48,7 @@ export async function guard(page, own, now, wrong) {
 }
 
 /** In the page, before anything of it runs: what the core tells comes at once; no link and no window leads anywhere; nothing blinks. */
-const before = ({ told, lost = false, keeps = {}, css }) => `(() => {
+const before = ({ told, lost = false, keeps = {}, leaves = false, css }) => `(() => {
   const told = ${JSON.stringify(JSON.stringify(told))}, lost = ${lost};
   window.heldOpened = 0;
   window.WebSocket = class {
@@ -58,9 +60,12 @@ const before = ({ told, lost = false, keeps = {}, css }) => `(() => {
     close() {}
   };
   for (const [key, value] of Object.entries(${JSON.stringify(keeps)})) localStorage.setItem(key, value);
-  window.open = () => null;
-  addEventListener('click', (e) => { if (e.target.closest?.('a[href]:not([href^="#"])')) e.preventDefault(); }, true);
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() } });
+  if (!${leaves}) {
+    window.open = () => null;
+    addEventListener('click', (e) => { if (e.target.closest?.('a[href]:not([href^="#"])')) e.preventDefault(); }, true);
+  }
+  // A browser without one has none here either.
+  if (navigator.clipboard) Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() } });
   // The tablet's page takes no style element.
   document.addEventListener('DOMContentLoaded', () => { const sheet = new CSSStyleSheet(); sheet.replaceSync(${JSON.stringify(css)}); document.adoptedStyleSheets.push(sheet); });
 })();`;
