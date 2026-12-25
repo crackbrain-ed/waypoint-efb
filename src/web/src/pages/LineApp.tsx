@@ -108,7 +108,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   const inFrame = (what: ReactNode) => <Today nav={nav} head={told && <><SettingsLine told={told} lost={lost} place={placeOf(lock)} page={page} /><Head told={told} lost={lost} /></>} sim={told && <Sim told={told} />}>{what}</Today>;
   if (!told) return lost ? <NoAnswer place={placeOf(lock)} /> : inFrame(children);
   const common = { told, lost, place: placeOf(lock), actions, still };
-  const props: PageProps = { ...common, nav, last, front, today: inFrame(children) };
+  const props: PageProps = { ...common, nav, last, front, onEnding, today: inFrame(children) };
   return (
     <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
       {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={props.today} /> : props.today}

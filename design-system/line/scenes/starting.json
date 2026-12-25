@@ -124,8 +124,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -138,6 +147,12 @@
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -264,7 +279,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -273,6 +300,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -384,7 +421,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -584,6 +622,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -1117,8 +1160,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -1153,6 +1205,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -1284,7 +1342,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -1293,6 +1363,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -1404,7 +1484,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -1609,6 +1690,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -2148,8 +2234,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -2162,6 +2257,12 @@
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -2288,7 +2389,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -2297,6 +2410,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -2408,7 +2531,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -2608,6 +2732,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -3146,6 +3275,12 @@
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -3562,8 +3697,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -3576,6 +3720,12 @@
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -3774,7 +3924,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -3783,6 +3945,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -3894,7 +4066,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -4166,6 +4339,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -4705,8 +4883,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -4741,6 +4928,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -4944,7 +5137,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -4953,6 +5158,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -5064,7 +5279,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -5341,6 +5557,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -5889,8 +6110,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -5903,6 +6133,12 @@
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -6101,7 +6337,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -6110,6 +6358,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -6221,7 +6479,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -6493,6 +6752,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -7047,6 +7311,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -7472,6 +7742,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -7886,8 +8162,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -7922,6 +8207,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -8057,7 +8348,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -8066,6 +8369,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -8177,7 +8490,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -8382,6 +8696,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -8913,8 +9232,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -8949,6 +9277,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -9084,7 +9418,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -9093,6 +9439,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -9204,7 +9560,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -9415,6 +9772,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -9937,8 +10299,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -9973,6 +10344,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -10104,7 +10481,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -10113,6 +10502,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -10224,7 +10623,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -10429,6 +10829,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
@@ -10943,7 +11348,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -10964,6 +11373,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -11043,7 +11458,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -11052,6 +11478,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -11417,6 +11853,12 @@
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -11779,8 +12221,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -11794,7 +12245,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -11813,6 +12268,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -11870,7 +12331,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -11879,12 +12352,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -11994,7 +12493,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -12762,6 +13262,11 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
     ]
    },
@@ -12914,7 +13419,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -13654,7 +14160,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -13668,7 +14178,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "Offline"
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -13680,6 +14194,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -13708,7 +14228,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -13717,12 +14248,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -13836,6 +14393,11 @@
       "wire": "dis.apps.row",
       "label": "Order",
       "text": "In flow order. wayPoint never starts GSX or Any2GSX."
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    }
@@ -14171,7 +14733,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -14185,10 +14751,20 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "Offline"
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -14217,7 +14793,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -14226,12 +14813,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -14632,9 +15245,18 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
     "unit": "Z",
-    "old": "read 10:00Z"
+    "old": "read 10:00Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -14760,7 +15382,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -14769,6 +15403,16 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -14880,7 +15524,8 @@
      {
       "wire": "dis.dep",
       "label": "Off blocks",
-      "text": "11:00Z"
+      "text": "10:03Z",
+      "tag": "plan"
      },
      {
       "wire": "dis.facts",
@@ -15080,6 +15725,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XAMPLE1."
      }
     ]
    }
