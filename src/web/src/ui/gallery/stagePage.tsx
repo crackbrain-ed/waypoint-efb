@@ -104,9 +104,9 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           next: next && <Value wire="atc.next" next={next} />,
           actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'])} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
-          ...(shown.length > 0 && !(phone && steps && (questions || (atc && buttons.some((b) => b.kind === 'filled')))) && {
+          ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
-            pictures: <Pictures airports={shown} phone={phone} still={false} />,
+            pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} />,
           }),
         }} />
       <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={clear && open.id === lead?.wire && <Button kind="quiet" press={clear.press} onPress={() => {}}>{clear.label}</Button>} />}</Popover>

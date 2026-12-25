@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
-import { besideAircraft, between, drawnOf, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, between, drawnOf, EDGE, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -73,8 +73,10 @@ export function Line(props: LineProps) {
     sizes?.observe(place.current!);
     return () => { window.removeEventListener('resize', measure); sizes?.disconnect(); };
   }, []);
+  // So high that the small steps end in it: what stands under the line begins after them.
+  const least = props.steps && size.width > 0 ? leastFor(props, size.width) : undefined;
   return (
-    <div className="wl-line__room" ref={place} data-wl-motion={still ? 'still' : undefined}>
+    <div className="wl-line__room" ref={place} style={{ minHeight: least }} data-wl-motion={still ? 'still' : undefined}>
       {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}
       <div className="wl-said wl-line__said">
         <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
@@ -82,6 +84,22 @@ export function Line(props: LineProps) {
       </div>
     </div>
   );
+}
+
+/** So much the line has over it, for the aircraft. */
+const HEADROOM = 44;
+/** The least height that has room for the small steps, without the press that is among the buttons over the line as well. It does not depend on the height there is. */
+function leastFor({ model, steps, drawing = null }: LineProps, width: number): number {
+  const hanging = { under: steps!.under, ...stepsSize({ ...steps!, steps: steps!.steps.map(({ press, ...s }) => s) }) }, now = drawnOf(model);
+  let height = 0;
+  for (let pass = 0; pass < 8; pass++) {
+    // The line is lifted for the steps where it has to be, but not so far that the aircraft on it is cut off.
+    const view = viewOf(model, now, { width, height }, hanging), low = Math.max(0, Math.min(HEADROOM, viewOf(model, now, { width, height }).ground) - view.ground);
+    const at = layoutOf(model, now, view, hanging, unitsOf(drawing) || undefined).steps, need = at ? Math.ceil(at.top + low + hanging.height + EDGE) : 0;
+    if (need <= height) break;
+    height = need;
+  }
+  return height;
 }
 
 /** A stop as words: its name, its last line, where it stands. */

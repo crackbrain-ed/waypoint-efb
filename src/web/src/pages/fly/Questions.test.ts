@@ -5,6 +5,7 @@ import { onStandAsks } from '../../asks.ts';
 import { askRows } from '../../stage/asks.ts';
 import type { PlanAsk, Snapshot } from '../../state.ts';
 import { close, document, media, render } from '../../testing/dom.ts';
+import { dispatchViews } from '../../testing/dispatchViews.ts';
 import { load, openLine, tick } from '../../testing/aroundViews.ts';
 
 after(close);
@@ -53,7 +54,7 @@ async function online(page: Awaited<ReturnType<typeof openLine>>['page']) {
   const hosts: [string, HTMLElement, HTMLElement][] = groups.length
     ? groups.map((g) => [g.dataset.ask!, g, g]) : [['one', document.querySelector<HTMLElement>('.wl-app-shell__said')!, document.querySelector<HTMLElement>('.wl-app-shell__side')!]];
   for (const [key, said, host] of hosts) {
-    const words = plain(said.querySelector('.wl-sentence')!.textContent!), presses = all(host, 'button:not([data-press="dis.ways"], [data-press="dis.values"], [data-press^="more."], [data-press^="atc."])').map(label);
+    const words = plain(said.querySelector('.wl-sentence')!.textContent!), presses = all(host, 'button:not([data-press="dis.ways"], [data-press="dis.values"], [data-press^="more."])').filter((b) => groups.length > 0 || !b.dataset.press?.startsWith('atc.')).map(label);
     for (const menu of all(host, '[data-press="dis.ways"]')) {
       page.click(menu);
       await tick();
@@ -67,6 +68,32 @@ async function online(page: Awaited<ReturnType<typeof openLine>>['page']) {
   }
   return seen;
 }
+
+const calling = (s: Snapshot): Snapshot => {
+  s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXA_TWR', frequency: '120.500', at: s.now, text: 'XAMPLE1, contact me please.' }];
+  return s;
+};
+const steps = ['failed', 'notPressed', 'alreadyConnected', 'stopped', 'file', 'fill', 'taken', 'conn'] as const;
+
+test('a step in every tone with a controller who wants to talk, and with a lost connection: both have their words, and each its own presses', async () => {
+  for (const name of steps) for (const [with_, change, says] of [
+    ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /connection lost\. ?Check vPilot and connect again/],
+  ] as const) {
+    const of = `${name} with ${with_}`, alone = await openLine(dispatchViews[name]()[0]), before = (await online(alone.page)).one;
+    alone.end();
+    const { page, sent, end } = await openLine(change(dispatchViews[name]()[0])), now = await online(page), keys = Object.keys(now), step = keys.find((k) => k !== 'stage')!;
+    assert.equal(keys.length, 2, of);
+    assert.match(now.stage.words, says, of);
+    assert.deepEqual(now.stage.presses, with_ === 'a call' ? ['Clear'] : [], of);
+    assert.equal(now[step].words, before.words, of);
+    assert.deepEqual(now[step].presses, before.presses, of);
+    // What failed is first; a call comes before what wayPoint does by itself.
+    const tone = document.querySelector<HTMLElement>(`.wl-app-shell__ask[data-ask="${step}"] .wl-sentence`)!.dataset.tone;
+    assert.equal(keys[0], tone === 'failed' || (with_ !== 'a call' && tone === 'turn') ? step : 'stage', of);
+    assert.equal(sent.length, 0, of);
+    end();
+  }
+});
 
 test('every ask with every countdown and every difference: each has its words, its own presses beside them, and all that today\'s page offers', async () => {
   let walked = 0, together = 0;

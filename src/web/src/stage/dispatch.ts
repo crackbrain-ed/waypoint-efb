@@ -11,7 +11,7 @@ import type { StopId } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { row, type StageList, type StageRow } from './more.ts';
 import { planTag } from './runway.ts';
-import { mostUrgent, withPause, type StageSentence } from './sentence.ts';
+import { asUrgent, mostUrgent, withPause, type StageSentence } from './sentence.ts';
 import { stepOf, words, type SmallStep, type StageStep } from './step.ts';
 import type { Page, StageValue } from './values.ts';
 
@@ -99,29 +99,31 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
   return led(s, page, { ...drawing, atc: stop === 'connect' ? drawing.atc : null }, step, last);
 }
 
-const urgent = ['failed', 'turn'];
 /** One button and one more as a link. The others are in the menu beside them. */
 function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, last: number | null): StageDrawing {
   const here = d.line.aircraft.at, whole = { ...d, route: here < 0 ? routeOf(s, step) : null };
   if (!step) return whole;
-  const mine = asked(step, page, last, here), said = step.sentence && withPause(s, page, step.sentence), first = d.sentence && (page.lost || urgent.includes(d.sentence.tone));
-  const { filled, quiet, link } = d.buttons, says = page.lost ? d.sentence : first ? mostUrgent(d.sentence, said) : mostUrgent(said, d.sentence);
-  // Where the stage says or asks something as well, the words of the step stay with its presses.
-  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), both = !!said && !!d.sentence && answers && (says === d.sentence || !!filled), beside = step.also ?? [];
+  const mine = asked(step, page, last, here), said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
+  // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way.
+  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
+  const both = !!said && !!d.sentence && asks && (answers || !page.lost);
   if (both || beside.length > 0) {
-    const stage: StageQuestion[] = both ? [{ key: 'stage', sentence: d.sentence!, filled, quiet: null, ways: link ? [link] : [], copies: [], wrong: false }] : [];
-    const questions = [...stage, ...[step, ...beside].flatMap((x, i): StageQuestion[] => {
+    const questions = [step, ...beside].flatMap((x, i): StageQuestion[] => {
       // The pause is said once.
       const sentence = i === 0 && !both ? said : x.sentence;
       return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.ways, copies: x.copies, wrong: x.look === 'failed' || x.look === 'stopped' }] : [];
-    })];
+    });
+    if (both) {
+      const own = d.sentence!, less = page.lost ? 0 : questions.findIndex((q) => asUrgent(own, q.sentence));
+      questions.splice(less < 0 ? questions.length : less, 0, { key: 'stage', sentence: own, filled, quiet: null, ways: link ? [link] : [], copies: [], wrong: false });
+    }
     return { ...whole, sentence: questions[0].sentence, activity: step.activity, step: { ...mine, ways: [], copies: [], wrong: false, questions }, buttons: { filled: null, quiet, link: both ? null : link } };
   }
   const own = filled && step.filled ? [step.filled] : [], all = [...own, ...step.ways], [one] = all;
   // Alone it is a link. Where a report can be written there is a menu already.
   const alone = all.length === 1 && !link && !mine.wrong;
   return {
-    ...whole, sentence: says, activity: step.activity, step: { ...mine, ways: alone ? [] : all },
+    ...whole, sentence: page.lost ? d.sentence : mostUrgent(said, d.sentence), activity: step.activity, step: { ...mine, ways: alone ? [] : all },
     buttons: { filled: filled ?? step.filled, quiet: step.quiet ?? quiet, link: link ?? (alone ? one : null) },
   };
 }

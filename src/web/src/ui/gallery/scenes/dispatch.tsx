@@ -4,10 +4,18 @@ import { checkStage, StagePage, type Drawn } from '../stagePage.tsx';
 
 /** The stops before the flight: at work, the pilot's turn, failed and stopped, and the values to copy. */
 const all = dispatch as unknown as Record<string, Drawn>;
-export const views = ['book', 'plan', 'wait', 'fill', 'file', 'sent', 'conn', 'taken', 'inBrowser', 'changed', 'notPressed', 'alreadyConnected', 'failed', 'stopped', 'count', 'counts', 'filed', 'place', 'three', 'talks', 'asks', 'lost'];
+export const views = ['book', 'plan', 'wait', 'fill', 'file', 'sent', 'conn', 'taken', 'inBrowser', 'changed', 'notPressed', 'alreadyConnected', 'failed', 'stopped', 'count', 'counts', 'filed', 'place', 'three', 'talks', 'failedTalks', 'off', 'longAtis', 'shear', 'asks', 'lost'];
 export const kept = keptSizes.dispatch;
 
 export default function Scene({ view = 'book' }: { view?: string }) {
   return <StagePage drawn={all[view]} />;
 }
-export const check = checkStage;
+/** The low windows. There, and with several questions, the stage scrolls: nothing lies over something else, and the last word is reached. */
+export const sizes: [number, number][] = [[360, 640], [1024, 500]];
+export function check(): string[] {
+  const wrong = checkStage(), stage = document.querySelector('.wl-app-shell__stage')!, last = document.querySelector('.wl-app-shell__foot') ?? document.querySelector('.wl-app-shell__line')!;
+  stage.scrollTop = 1e6;
+  if (last.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom + 0.5) wrong.push('the end is not reached');
+  stage.scrollTop = 0;
+  return wrong.filter((w) => !/^\d+ px are cut off$/.test(w));
+}

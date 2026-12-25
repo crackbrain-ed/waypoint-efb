@@ -151,7 +151,9 @@ export interface View extends Size {
   plane: number;
 }
 
-const FADE = 64, FADE_SMALL = 32, EDGE = 6;
+const FADE = 64, FADE_SMALL = 32;
+/** Between what stands on the line and the edge of its room. */
+export const EDGE = 6;
 /** How far a stop's words reach to each side. */
 const half = (n: LineStop, words: LineWords) => Math.max(MARK, Math.max(wide(n.label), wide(lastLine(n, words))) / 2);
 export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : n.time ?? n.note ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));

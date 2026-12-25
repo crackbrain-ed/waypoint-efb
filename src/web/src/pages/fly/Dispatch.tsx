@@ -22,7 +22,7 @@ import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
 import { OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import { drawSentence } from '../stageParts.tsx';
-import { fills, panels, panelsOf, stepWords, underStop, type Panel } from './steps.ts';
+import { panels, panelsOf, stepWords, underStop, type Panel } from './steps.ts';
 
 type Kind = 'filled' | 'quiet' | 'link';
 /** What is open, and for which question. */
@@ -32,14 +32,14 @@ type Asked = Omit<StageQuestion, 'sentence'> & { text: string; link: StageButton
 const ONE = 'one';
 
 export interface Asks {
+  /** On a phone several questions, or one with ATC over it, leave no sky free of words: the drawings behind the weather step aside, its words stay. */
+  full: boolean;
   buttons: ReactNode[];
   /** Several that stand at once, each with its sentence and its presses. */
   questions: Bands['asks'];
   press: (kind: Kind, button: StageButton) => ReactNode;
   steps: LineProps['steps'];
   activity: LineProps['activity'];
-  /** On a phone a question with ATC over it takes the whole page: the weather is back with the answer. */
-  fills: boolean;
   /** Under the list of a stop. */
   underList: (list: StageList) => ReactNode;
   panels: ReactNode;
@@ -111,7 +111,7 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    fills: fills({ phone, asked: !!step, called: !!atc, filled: !!buttons.filled, several: many }), buttons: drawn, questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    full: phone && !!step && (many || !!atc), buttons: drawn, questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) ? (

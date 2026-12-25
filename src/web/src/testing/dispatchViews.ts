@@ -1,5 +1,6 @@
 // Dispatch as the page is given it at each of its stops, by the views of its gallery scene.
 import type { PlanAsk, Snapshot } from '../state.ts';
+import { LONG, type Modes } from './footViews.ts';
 import { load } from './snapshots.ts';
 
 type Name = Parameters<typeof load>[0];
@@ -24,6 +25,7 @@ const talking = (s: Snapshot): Snapshot => {
   s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXA_TWR', frequency: '120.500', at: new Date(Date.parse(s.now) - 20000).toISOString(), text: 'XAMPLE1, contact me on 120.500 please.' }];
   return s;
 };
+const failed = (): Snapshot => rests('vatsim-file-working', 'pageChanged', 'wayPoint did not file: the page is not the form it knows. Press Look at the form to check it and file it there.', { open: 'Look at the form' });
 export const dispatchViews = {
   book: () => [after('vamsys-window-working', 1), false], plan: () => [after('plan-window-working', 4), false], wait: () => [after('plan-window-pressed', 13), false],
   fill: () => [after('vatsim-file-working', 6), false], file: () => [human(), false], sent: () => [after('vatsim-file-pressed', 12), false], conn: () => [after('vatsim-connect-sent', 3), false],
@@ -34,10 +36,15 @@ export const dispatchViews = {
   changed: () => [rests('plan-window-working', 'changed', 'This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.', { open: 'Fill in SimBrief' }), false],
   notPressed: () => [rests('vamsys-window-working', 'notPressed', 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.', { canRetry: true }), false],
   alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); }), false],
-  failed: () => [rests('vatsim-file-working', 'pageChanged', 'wayPoint did not file: the page is not the form it knows. Press Look at the form to check it and file it there.', { open: 'Look at the form' }), false],
+  failed: () => [failed(), false],
   stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed. Press Open vAMSYS again to go on.", { open: 'Open vAMSYS again' }), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.
   count: () => [counting(load('vatsim-submit')), false], counts: () => [counting(load('vatsim-connect-countdown')), false], filed: () => [load('vatsim-differs'), false], place: () => [load('plan-wrong-airport'), false],
   three: () => [counting(load('vatsim-differs')), false], talks: () => [talking(load('vatsim-connect')), false],
+  // A step that failed while a controller wants to talk, and a connection that was lost while something is asked.
+  failedTalks: () => [talking(failed()), false], off: () => { const s = load('vatsim-connect'); s.flight!.offSince = s.now; return [s, false]; },
+  // A foot with much to say under the small steps: a very long ATIS as it was sent, and wind shear.
+  longAtis: () => { const s = after('vatsim-file-working', 6); s.flight!.weather!.departure!.text = LONG; return [s, false, { from: 'metar' }]; },
+  shear: () => { const s = after('vatsim-file-working', 6); s.flight!.weather!.departure!.report!.windShear = ['16']; return [s, false]; },
   asks: () => [load('vamsys-window-stopped'), false], lost: () => [after('vatsim-file-working', 6), true],
-} satisfies Record<string, () => [Snapshot, boolean]>;
+} satisfies Record<string, () => [Snapshot, boolean, Modes?]>;
