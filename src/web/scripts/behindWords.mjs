@@ -87,8 +87,9 @@ function paler(places, [was, wasGround, now, ground], per) {
     const at = Math.floor(y / BLOCK) * wide + Math.floor(x / BLOCK), one = blocks.get(at) ?? blocks.set(at, { n: 0, a: 0, b: 0, contrast: 0 }).get(at);
     one.n++; one.a += a; one.b += b; one.contrast = Math.max(one.contrast, contrast);
   }
-  for (const [at, { n, a, b, contrast }] of blocks) {
-    const less = (a - b) / n;
+  for (const [at, { n, a, b, contrast: own }] of blocks) {
+    // Where a block cuts off no more than the soft rim of a ring, a few pixels, the ring itself is in the block beside it: that one has to have the 3 to 1.
+    const less = (a - b) / n, contrast = n < BLOCK ? Math.max(own, ...[-wide, -1, 1, wide].map((by) => blocks.get(at + by)?.contrast ?? 0)) : own;
     if (n < 6 || contrast >= 3 || less <= LESS) continue;
     const x = (at % wide) * BLOCK + BLOCK / 2, y = Math.floor(at / wide) * BLOCK + BLOCK / 2, size = ({ at: [l, t, r, b] }) => (r - l) * (b - t);
     const what = places.filter(({ at: [l, t, r, b] }) => x > l - BLOCK / 2 && x < r + BLOCK / 2 && y > t - BLOCK / 2 && y < b + BLOCK / 2).sort((p, q) => size(p) - size(q))[0]?.what ?? 'something', had = out.get(what);

@@ -5,6 +5,7 @@ import { act, createElement as h, draw, part, window } from '../../testing/ui.ts
 import { skyAcross, type Heights } from '../../sky.ts';
 
 const SkyGround = await part('shell/SkyGround');
+const Conditions = await part('weather/Conditions');
 const css = readFileSync(new URL('../../../../../design-system/line/components/sky-ground.css', import.meta.url), 'utf8');
 /** What the page will give it for three heights of the sun. */
 const of = (heights: Heights) => { const s = skyAcross('dark', heights)!; return { colors: [s.left, s.middle, s.right], ground: s.tone }; };
@@ -119,6 +120,28 @@ test('F8: a picture with its limits is faded; without them, or in a browser that
     told.at(-1)!(800, 600);
     assert.deepEqual([veilOf(find('.wl-sky-ground')), place.querySelectorAll('canvas').length], ['0.95', 0], 'a canvas that can\'t be drawn on: faint everywhere');
   } finally { end(); }
+});
+
+test('the fade is drawn once more when weather comes, goes or stands elsewhere, and not when it moves by a pixel', async () => {
+  const { told, put, end } = fading(), later = () => new Promise((ok) => { setTimeout(ok, 0); });
+  const proto = window.Element.prototype, had = proto.getBoundingClientRect, page = (x: number | null) => h('div', null, h(SkyGround, props), x !== null && h(Conditions, { storm: true, clouds: [{ cover: 'broken', baseFt: 2500 }], at: { x, y: 500 } }));
+  const props = { ...of([40, 40, 40]), picture: '/a', veil: 0.4, limits: () => ({ ...limits(0.3)(), weather: { shares: [0.1], least: 0.1, even: 0.1 } }) };
+  // Its groups stand where the drawing is said to be, 100 by 80 large.
+  proto.getBoundingClientRect = function () { const all = this.closest('svg'); return all ? new window.DOMRect(Number(all.getAttribute('x')), 300, 100, 80) : new window.DOMRect(0, 0, 0, 0); };
+  try {
+    const { again } = draw(page(null));
+    told.at(-1)!(800, 600);
+    const faded = (x: number, y: number) => put.at(-1)![(Math.floor(y / 8) * 100 + Math.floor(x / 8)) * 4 + 3], plain = faded(250, 340);
+    const to = async (x: number | null, drawings: number) => { again(page(x)); await later(); assert.equal(put.length, drawings, `${x}`); };
+    // The drawing begins 240 to the left of its middle.
+    await to(442, 2);
+    assert.ok(faded(250, 340) > plain && faded(20, 20) === plain);
+    await to(443, 2);
+    await to(840, 3);
+    assert.ok(faded(250, 340) === plain && faded(650, 340) > plain);
+    await to(null, 4);
+    assert.equal(faded(650, 340), plain);
+  } finally { proto.getBoundingClientRect = had; end(); }
 });
 
 test('without a sky the fade has the flat ground of the theme that is on, also right after the theme was changed', async () => {

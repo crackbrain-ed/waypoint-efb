@@ -24,6 +24,8 @@ export const WORDS: Record<Theme, Record<string, Colour>> = {
 export const LINE_AHEAD: Record<Theme, number> = { dark: 0.7, light: 0.8 };
 /** The rings and dots of the line. They are no words: 3 to 1. */
 export const EDGE: Record<Theme, Colour> = { dark: [132, 143, 156], light: [108, 118, 131] };
+/** Where the weather is drawn in Dark, a picture shows only as much as a ring of this colour allows: on a lighter ground clouds and a bolt would be lost, and words on them don't let them be lighter. In Light the rings themselves hold it. A little darker than the rings once were: with their colour one cloud was already lost. */
+export const WEATHER_RING: Colour = [121, 132, 145];
 /** The accents over a picture: the page of today's own. The theme's is none: the sky as it is. */
 export const TINTS: Record<Exclude<WallpaperTint, 'theme'>, Record<Theme, Colour>> = {
   blue: { dark: [18, 49, 92], light: [214, 228, 247] }, green: { dark: [18, 63, 58], light: [211, 235, 228] },
@@ -41,7 +43,7 @@ export function contrast(a: Colour, b: Colour): number {
 }
 /** What a word needs to what is behind it: 4.5 to 1, and a little for the whole steps a screen draws in. */
 const LEAST = 4.55, LEAST_SIGN = 3.05;
-const signsRead = (theme: Theme, ground: Colour) => contrast(EDGE[theme], ground) >= LEAST_SIGN && contrast(mix(ground, WORDS[theme].accent, LINE_AHEAD[theme]), ground) >= LEAST_SIGN;
+const signsRead = (theme: Theme, ground: Colour, ring: Colour) => contrast(ring, ground) >= LEAST_SIGN && contrast(mix(ground, WORDS[theme].accent, LINE_AHEAD[theme]), ground) >= LEAST_SIGN;
 
 /** The veils that are hardest to read on. A word of the dark theme is lighter than its ground, so only a veil that no other one is lighter than in every colour counts; in the light theme the other way round. */
 const kept = new Map<string, readonly Colour[]>();
@@ -58,9 +60,9 @@ function hardest(theme: Theme, tint: Colour | null): readonly Colour[] {
 }
 
 /** The highest share of a picture, 0 to 60, at which every word can still be read on it. While its light is not known it is taken for the worst there is: white in Dark, black in Light. */
-export function showLimit(ends: Ends | null, theme: Theme, tint: Colour | null = null, veils = hardest(theme, tint), signs = false): number {
+export function showLimit(ends: Ends | null, theme: Theme, tint: Colour | null = null, veils = hardest(theme, tint), ring: Colour | null = null): number {
   const parts: Ends = ends ?? [theme === 'dark' ? [255, 255, 255] : [0, 0, 0]], words = Object.values(WORDS[theme]);
-  const read = (share: number) => parts.every((part) => veils.every((veil) => { const ground = mix(veil, part, share / 100); return words.every((word) => contrast(word, ground) >= LEAST) && (!signs || signsRead(theme, ground)); }));
+  const read = (share: number) => parts.every((part) => veils.every((veil) => { const ground = mix(veil, part, share / 100); return words.every((word) => contrast(word, ground) >= LEAST) && (!ring || signsRead(theme, ground, ring)); }));
   let share = 0;
   // Halved each time: more of a picture that is hard to read on is never easier.
   for (let step = 32; step; step >>= 1) if (share + step <= MOST_SHOWN && read(share + step)) share += step;
@@ -81,13 +83,13 @@ function veilsOf(sky: SkyNow | null, theme: Theme, tint: Colour | null): readonl
 /** How much of each part of a picture may show behind words and signs under this sky, and how much everywhere, each 0 to 0.6. `even` is what one strength for the whole page would be, under every sky there can be. */
 export function limitsOf({ least, most, ...rest }: PartsOf, ends: Ends | null, theme: Theme, tint: Colour | null = null, sky: SkyNow | null = null) {
   const bands = veilsOf(sky, theme, tint), hard = theme === 'dark' ? most : least, to = (v: number) => (theme === 'dark' ? Math.min(255, Math.ceil(v / ALIKE) * ALIKE) : Math.floor(v / ALIKE) * ALIKE);
-  const shares = bands.flatMap((veils) => { const had = new Map<number, number>(); return Array.from({ length: rest.cols * rest.rows }, (_, i) => {
+  const even = showLimit(ends, theme, tint) / 100, under = (ring: Colour) => ({ even, least: showLimit(ends, theme, tint, bands.flat(), ring) / 100, shares: bands.flatMap((veils) => { const had = new Map<number, number>(); return Array.from({ length: rest.cols * rest.rows }, (_, i) => {
     const colour = [0, 1, 2].map((c) => to(hard[i * 3 + c])) as unknown as Colour, key = colour[0] * 65536 + colour[1] * 256 + colour[2];
     let share = had.get(key);
-    if (share === undefined) had.set(key, share = showLimit([colour], theme, tint, veils, true) / 100);
+    if (share === undefined) had.set(key, share = showLimit([colour], theme, tint, veils, ring) / 100);
     return share;
-  }); });
-  return { ...rest, bands: bands.length, shares, least: showLimit(ends, theme, tint, bands.flat(), true) / 100, even: showLimit(ends, theme, tint) / 100 };
+  }); }) });
+  return { ...rest, bands: bands.length, ...under(EDGE[theme]), ...(theme === 'dark' && { weather: under(WEATHER_RING) }) };
 }
 
 /** What is drawn of a saved strength. One that shows more than the words allow is drawn at the limit; what is saved stays. */

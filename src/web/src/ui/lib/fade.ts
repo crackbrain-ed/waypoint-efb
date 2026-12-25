@@ -2,6 +2,8 @@
 // No word has a patch of its own. Each part of the picture shows as much as a word on it allows, whether one stands there or not, and what is hard to read
 // on makes it fainter far around. So words may stand, move and scroll anywhere, and nothing has to be looked up while they do.
 
+import type { Box } from './weatherAt.ts';
+
 /** All that says how the fade looks. */
 export const FADE = {
   /** At the top of the page there is so much of what may show, 1 for all of it (but no less than one strength for the whole page would show), and from `from` to `to` all of it comes: shares of the page's height. */
@@ -10,6 +12,8 @@ export const FADE = {
   calm: 0.05, calmLeast: 40,
   /** No place shows more than so much above the faintest one of the page: dark ground beside bright lamps would stand out as a patch. */
   apart: 0.15,
+  /** From the drawn weather, where a little less shows, it becomes as much as elsewhere over so many pixels. */
+  weather: 64,
 };
 /** The fade is worked out in squares of so many pixels, and the browser draws it soft between them. */
 export const CELL = 8;
@@ -25,6 +29,8 @@ export interface Limits {
   even: number;
   /** The size of the picture, and of one part. */
   wide: number; high: number; side: number;
+  /** The same where the weather is drawn, if that needs a darker ground than words and signs do. */
+  weather?: Pick<Limits, 'shares' | 'least' | 'even'>;
 }
 /** How much of the picture shows in each square of the page, across from the top. */
 export interface Shares { cols: number; rows: number; all: Float32Array }
@@ -74,14 +80,21 @@ export function calmOf(allowed: Float32Array, cols: number, rows: number): Float
   return now;
 }
 
-/** How much of the picture shows in each square: `share`, as the slider says, wherever the words allow it, and what they allow elsewhere. */
-export function sharesOf(limits: Limits, share: number, width: number, height: number): Shares {
+/** How much of the picture shows in each square: `share`, as the slider says, wherever the words allow it, and what they allow elsewhere. In the boxes it is what the drawn weather allows, and softly more around them. */
+export function sharesOf(limits: Limits, share: number, width: number, height: number, boxes: readonly Box[] = []): Shares {
   const cols = Math.max(1, Math.ceil(width / CELL)), rows = Math.max(1, Math.ceil(height / CELL)), all = calmOf(allowedOf(cols, rows, limits, width, height), cols, rows);
   let low = 1;
   for (const v of all) low = Math.min(low, v);
   for (let row = 0, i = 0; row < rows; row++) {
     const comes = FADE.top + (1 - FADE.top) * soft(((row + 0.5) / rows - FADE.from) / (FADE.to - FADE.from));
     for (let col = 0; col < cols; col++, i++) all[i] = Math.min(share, Math.max(Math.min(all[i], low + FADE.apart) * comes, Math.min(limits.even, all[i])));
+  }
+  if (limits.weather && boxes.length) {
+    const less = sharesOf({ ...limits, ...limits.weather, weather: undefined }, share, width, height).all;
+    for (let row = 0, i = 0; row < rows; row++) for (let col = 0; col < cols; col++, i++) {
+      const x = ((col + 0.5) * width) / cols, y = ((row + 0.5) * height) / rows, far = Math.min(...boxes.map((b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom))));
+      all[i] -= Math.max(0, all[i] - less[i]) * soft(1 - far / FADE.weather);
+    }
   }
   return { cols, rows, all };
 }

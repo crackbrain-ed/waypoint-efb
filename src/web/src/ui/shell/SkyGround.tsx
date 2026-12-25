@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from '
 import { canFade, pointsOf, sharesOf, type Colour, type Limits } from '../lib/fade.ts';
 import { ownPicture } from '../lib/ownPicture.ts';
 import { usePhone } from '../lib/phone.ts';
+import { onWeather, weatherBoxes } from '../lib/weatherAt.ts';
 
 /** Red, green and blue, each a whole number from 0 to 255. */
 export type SkyColour = readonly [number, number, number];
@@ -38,7 +39,7 @@ const shareOf = (veil: number) => (Number.isFinite(veil) ? Math.min(1, Math.max(
  */
 function Fade({ sky, tone, limits, share, onFail }: { sky: readonly Colour[] | null; tone: Colour | null; limits: Limits; share: number; onFail: () => void }) {
   // On a phone the sky has one colour across, as in its style.
-  const phone = usePhone(), at = useRef<HTMLCanvasElement>(null), seen = useRef<[width: number, height: number] | null>(null), draw = useRef(() => {});
+  const phone = usePhone(), at = useRef<HTMLCanvasElement>(null), seen = useRef<[width: number, height: number] | null>(null), draw = useRef(() => {}), weather = useRef('');
   draw.current = () => {
     const canvas = at.current!;
     if (!seen.current) return;
@@ -47,7 +48,8 @@ function Fade({ sky, tone, limits, share, onFail }: { sky: readonly Colour[] | n
     if (!pen) return onFail();
     const flat = (getComputedStyle(canvas.parentElement!).backgroundColor.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number);
     const over = sky && tone ? { across: phone ? [sky[1]] : sky, tone } : { across: [flat], tone: flat };
-    const shares = sharesOf(limits, share, ...seen.current), { cols, rows } = shares;
+    const boxes = limits.weather ? weatherBoxes(canvas.parentElement!) : [], shares = sharesOf(limits, share, ...seen.current, boxes), { cols, rows } = shares;
+    weather.current = JSON.stringify(boxes);
     if (canvas.width !== cols || canvas.height !== rows) [canvas.width, canvas.height] = [cols, rows];
     const points = pen.createImageData(cols, rows);
     points.data.set(pointsOf(shares, over, share));
@@ -64,6 +66,9 @@ function Fade({ sky, tone, limits, share, onFail }: { sky: readonly Colour[] | n
     return () => sizes.disconnect();
   }, []);
   useLayoutEffect(() => draw.current(), [sky?.join(), tone?.join(), limits, share, phone]);
+  // The weather came, went or stands elsewhere.
+  const held = !!limits.weather;
+  useLayoutEffect(() => (held ? onWeather(() => { if (JSON.stringify(weatherBoxes(at.current!.parentElement!)) !== weather.current) draw.current(); }) : undefined), [held]);
   // Without a sky the colour is the theme's flat ground, and that changes with nothing else of what is given here.
   useLayoutEffect(() => {
     const watch = new window.MutationObserver(() => draw.current());

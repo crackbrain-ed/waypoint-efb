@@ -6,7 +6,7 @@ import type { WallpaperTint } from '../state.ts';
 import { endsOf } from '../wire/pictureLight.ts';
 import { toneAt } from '../ui/gallery/readable.ts';
 import { sharesOf } from '../ui/lib/fade.ts';
-import { contrast, EDGE, GROUND, limitsOf, LEAST_SHOWN, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
+import { contrast, EDGE, GROUND, limitsOf, LEAST_SHOWN, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WEATHER_RING, WORDS, type Colour, type Theme } from './behind.ts';
 import { SOFT } from '../ui/lib/soft.ts';
 
 const TINT = Number(/TINT = ([\d.]+)/.exec(readFileSync(new URL('../ui/shell/SkyGround.tsx', import.meta.url), 'utf8'))![1]);
@@ -184,4 +184,14 @@ test('every mark drawn on the ground takes the colour of the rings over a pictur
   const OPENS = /^\.wl-(bottom-sheet|dialog|popover|select-box__(swatch|search|read)|toast)/;
   assert.deepEqual(plain.filter((selector) => !OPENS.test(selector)), []);
   assert.ok(plain.length > 4);
+});
+
+test('where the weather is drawn in Dark a picture shows no more than its own ring colour allows', () => {
+  for (const tint of tints) for (const sun of [-18, -4, 0, 12]) {
+    const colour = tintOf(tint, 'dark'), at = skyAt('dark', sun)!, sky = { colors: [at.sky, at.sky, at.sky] as [Colour, Colour, Colour], ground: at.ground }, colours: Colour[] = [[255, 255, 255], [0, 0, 0], ...Array.from({ length: 14 }, any)];
+    const parts = { cols: 4, rows: 4, side: 10, wide: 40, high: 40, least: colours.flat(), most: colours.flat() }, { shares, weather } = limitsOf(parts, endsOf(points(...colours)), 'dark', colour, sky), over = (c: Colour) => (colour ? mix(c, colour, TINT) : c);
+    weather!.shares.forEach((share, i) => assert.ok(share <= shares[i]));
+    colours.forEach((part, i) => assert.ok(contrast(WEATHER_RING, mix(over(at.ground), part, weather!.shares[(shares.length / 16 - 1) * 16 + i])) >= 3, `${tint}, ${sun}, ${part}`));
+    assert.equal(limitsOf(parts, endsOf(points(...colours)), 'light', null, null).weather, undefined);
+  }
 });

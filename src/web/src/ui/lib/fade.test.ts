@@ -103,3 +103,18 @@ test('F8.9: in the sim\'s tablet, and in a browser that does not tell of sizes, 
   world.__TABLET__ = false;
   delete world.ResizeObserver;
 });
+
+test('where the weather is drawn no more shows than it allows, softly more around it, and elsewhere as much as without it', () => {
+  const box = { left: 320, top: 240, right: 480, bottom: 400 }, limits = { ...picture([], 64, 40, 0.12, 0.05, 0.12), weather: { shares: new Float32Array(64 * 40).fill(0.08), least: 0.08, even: 0.05 } };
+  for (const slider of [0.05, 0.1, MOST]) {
+    const { cols, all } = sharesOf(limits, slider, 800, 800, [box]), plain = sharesOf(limits, slider, 800, 800).all, less = sharesOf({ ...limits, ...limits.weather, weather: undefined }, slider, 800, 800).all;
+    all.forEach((v, i) => {
+      const x = ((i % cols) + 0.5) * CELL, y = (Math.floor(i / cols) + 0.5) * CELL, far = Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
+      assert.ok(v <= plain[i] + 1e-6 && v >= Math.min(plain[i], less[i]) - 1e-6);
+      if (!far) assert.ok(v <= less[i] + 1e-6);
+      if (far >= FADE.weather) assert.equal(v, plain[i]);
+      if (i % cols) assert.ok(Math.abs(v - all[i - 1]) * 100 / CELL < 1.5);
+    });
+  }
+  assert.deepEqual(sharesOf({ ...limits, weather: undefined }, MOST, 800, 800, [box]).all, sharesOf(limits, MOST, 800, 800).all, 'in Light the weather asks for nothing');
+});

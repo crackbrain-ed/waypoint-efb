@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { weatherShown } from '../lib/weatherAt.ts';
 import { HIGH, shapesOf, WIDE, type Weather } from './shapes.ts';
 
 export interface ConditionsProps extends Weather {
@@ -14,10 +15,12 @@ export interface ConditionsProps extends Weather {
 export function Conditions({ clouds, precip, fog, storm, side, at, move = false }: ConditionsProps) {
   // One text for one weather: a new report that says the same draws nothing anew, another one fades in once.
   const said = JSON.stringify([clouds, precip, fog, storm]), groups = useMemo(() => shapesOf({ clouds, precip, fog, storm }), [said]);
+  const { x = 0, y = 0, scale = 1 } = at ?? {}, drawing = useRef<SVGSVGElement>(null);
+  // Over a picture the ground behind it stays darker.
+  useLayoutEffect(() => (drawing.current ? weatherShown(drawing.current) : undefined), [said, side, x, y, scale]);
   if (!groups.length) return null;
-  const { x = 0, y = 0, scale = 1 } = at ?? {};
   return (
-    <svg key={said} className="wl-conditions" viewBox={`0 0 ${WIDE} ${HIGH}`} preserveAspectRatio="xMidYMax meet" data-side={side} data-move={move ? 'on' : undefined} aria-hidden="true"
+    <svg key={said} ref={drawing} className="wl-conditions" viewBox={`0 0 ${WIDE} ${HIGH}`} preserveAspectRatio="xMidYMax meet" data-side={side} data-move={move ? 'on' : undefined} aria-hidden="true"
       {...(at && { x: x - (WIDE * scale) / 2, y: y - HIGH * scale, width: WIDE * scale, height: HIGH * scale })}>
       {groups.map((g) => (
         <g key={g.move} className={`wl-conditions__${g.move}`}>
