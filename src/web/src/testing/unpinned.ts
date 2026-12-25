@@ -14,7 +14,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.figuresBrief': [S, 'SetupBrief.BriefFigures'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'],
   'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
   'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],
-  'live.listsAirline': [S, 'ListsStamp.Airline'],
+  'live.listsAirline': [S, 'ListsStamp.Airline'], 'live.listsAt': [S, 'ListsStamp.At'],
   'live.scenarios': [S, 'SetupBrief.Scenarios'],
   'live.offerFlown': [OFFER, 'StartOffer.Flown'], 'live.offerCallsign': [OFFER, 'StartOffer.Callsign'], 'live.offerPlan': [OFFER, 'StartOffer.Plan'],
   'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],
@@ -32,7 +32,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.transitionLevel': [REPORT, 'WeatherReport.TransitionLevel'],
   'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
-  'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
+  'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.trafficLeft': [SETUP, 'RealAccountView.Left'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
   // Pinned as nothing: no fixture holds a name.
   'setup.callMe': [SETUP, 'SetupView.CallMe'],
   'live.pluginReasons': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Reason'], 'live.pluginLines': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Line'],

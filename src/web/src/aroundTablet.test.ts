@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
 process.env.WAYPOINT_PAGE = 'tablet';
-const { hold, key, load, openLine, openMore, pressThere, shownNow, tick } = await import('./testing/aroundViews.ts');
+const { hold, key, load, openLine, openMore, pressThere, shownNow, tick, todaysSettings } = await import('./testing/aroundViews.ts');
 const { act, close, document } = await import('./testing/dom.ts');
 const { presses } = await import('./wire/presses/index.ts');
 after(close);
@@ -64,7 +64,7 @@ test('risk 4: every press that opens a window or leads out asks first', async ()
   assert.ok(rows.length >= 5, 'the marked presses are found');
   for (const [id, row] of rows) {
     if (row.who === 'pc') continue;
-    void (actions.press as (id: string, args: unknown) => Promise<unknown>)(id, { flight: 'x', kind: 'problem', page: 'x', id: 'x', name: 'x', leg: 'x', ask: 'x', field: 'x', from: 'XEXA', to: 'XEXB' });
+    void (actions.press as (id: string, args: unknown) => Promise<unknown>)(id, { flight: 'x', kind: 'problem', page: 'x', id: 'x', name: 'x', leg: 'x', ask: 'x', field: 'x', from: 'XEXA', to: 'XEXB', save: { route: '/api/sessions/vatsim/sign-in' } });
     await tick();
     if (sent.length) assert.fail(`${id} was sent without a question`);
     assert.ok(dialog(), id);
@@ -79,6 +79,7 @@ test('the report of the tablet: the empty form, after the question', async () =>
   const { page, sent, end } = await openLine(load('start-empty'), { lock: { here: 'device' } });
   page.click(page.all('.wl-nav-rail__place').find((e) => e.textContent === 'Settings')!);
   await tick();
+  await todaysSettings(page);
   page.click(page.all('.wp-tab').find((a) => a.textContent!.trim() === 'About')!);
   page.click(page.button('Report a problem'));
   await tick();

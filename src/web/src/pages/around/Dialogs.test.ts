@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { ReportFact } from '../../report.ts';
 import type { Snapshot } from '../../state.ts';
-import { focused, hold, key, load, openLine, openMore, pressThere, shownNow, tick, wide, type Shown } from '../../testing/aroundViews.ts';
+import { focused, hold, key, load, openLine, openMore, pressThere, shownNow, tick, todaysSettings, wide, type Shown } from '../../testing/aroundViews.ts';
 import { act, clipboard, close, document, media, window, type Page } from '../../testing/dom.ts';
 
 after(close);
@@ -37,12 +37,13 @@ const answersReads = () => {
     ? new Promise<Response>((ok) => { reads.push({ url, answer: async (body, status = 200) => { ok(Response.json(body, { status })); await tick(); } }); })
     : was(url, init))) as typeof fetch;
 };
-/** The report of the page: Settings is still today's, and its button opens the new dialog. */
+/** The report of the page: its button is in today's Settings until F3, and opens the new dialog. */
 async function reportRead(name?: string, read: ReportFact[] | null = facts, s?: Snapshot) {
   const opened = await openLine(s ?? load('start-empty'));
   answersReads();
   opened.page.click(opened.page.all('.wl-nav-rail__place').find((e) => e.textContent === 'Settings')!);
   await tick();
+  await todaysSettings(opened.page);
   opened.page.click(opened.page.all('.wp-tab').find((a) => a.textContent!.trim() === 'About')!);
   const opener = opened.page.button(name ?? 'Report a problem');
   opener.focus();
@@ -113,13 +114,24 @@ test('a refused cancel is told, also when the flight has left the blocks meanwhi
     assert.ok(!dialog());
     end();
   }
-  // The flight itself is gone: the message has the words.
+  // The flight itself is gone: the message has the words, whichever came first.
+  for (const first of ['answer', 'snapshot']) {
+    const { page, sent, end } = await asked(s, 'more.cancel');
+    press(answer('more.cancel'));
+    if (first === 'answer') await sent[0].answer(...no);
+    page.update({ ...s, flight: null } as Snapshot);
+    assert.ok(!dialog());
+    if (first === 'snapshot') await sent[0].answer(...no);
+    assert.match(toast()!, /This flight has left the blocks\./, first);
+    end();
+  }
+  // Read in the dialog and closed there, they are not told again.
   const { page, sent, end } = await asked(s, 'more.cancel');
   press(answer('more.cancel'));
-  page.update({ ...s, flight: null } as Snapshot);
-  assert.ok(!dialog());
   await sent[0].answer(...no);
-  assert.match(toast()!, /This flight has left the blocks\./);
+  press(answer('more.keep'));
+  page.update({ ...s, flight: null } as Snapshot);
+  assert.ok(!toast());
   end();
 });
 

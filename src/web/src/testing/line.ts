@@ -18,13 +18,16 @@ export async function shown(page: Page) {
 
 export interface Sent { url: string; body: unknown; answer: (body: unknown, status?: number) => Promise<void> }
 
-/** The page with the new look, on the PC unless `lock` says otherwise. What it sends waits in `sent` for an answer. */
-export async function openLine(first: Snapshot, { lock: more = {}, still = true, ...options }: Omit<Options, 'line' | 'actions' | 'lock'> & { lock?: Partial<LockState>; still?: boolean } = {}) {
+/** The page with the new look, on the PC unless `lock` says otherwise. What it sends waits in `sent` for an answer; what it reads is answered by `gets`, else never. */
+export async function openLine(first: Snapshot, { lock: more = {}, still = true, gets = {}, ...options }: Omit<Options, 'line' | 'actions' | 'lock'> & { lock?: Partial<LockState>; still?: boolean; gets?: Record<string, () => unknown> } = {}) {
   const sent: Sent[] = [];
   const lock: LockState = { locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, here: 'pc', ...more };
   Object.assign(globalThis, { fetch: (url: string, init?: RequestInit) => {
     if (url === '/api/lock') return Promise.resolve(Response.json(lock));
-    if (init?.method !== 'POST') return new Promise<Response>(() => {});
+    if (init?.method !== 'POST') {
+      const read = gets[url]?.();
+      return read === undefined ? new Promise<Response>(() => {}) : Promise.resolve(read).then((now) => (now instanceof Response ? now : Response.json(now)));
+    }
     return new Promise<Response>((ok) => {
       sent.push({ url, body: typeof init.body === 'string' ? JSON.parse(init.body) : null, answer: async (body, status = 200) => { ok(Response.json(body, { status })); await tick(); } });
     });

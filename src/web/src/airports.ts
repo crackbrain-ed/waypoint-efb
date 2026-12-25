@@ -85,6 +85,8 @@ export class AirportNames {
     this.timer = null;
     const codes = [...this.wanted].slice(0, 200);
     for (const c of codes) this.wanted.delete(c);
+    // The core answers 200 at once: a long logbook's others go in the next batch.
+    if (this.wanted.size) this.timer = setTimeout(() => void this.flush(), this.wait);
     if (!codes.length) return;
     try {
       const found = await this.fetch(codes);

@@ -193,7 +193,7 @@ States: chosen, not chosen, being read, not to be shown, no room for another. Wh
 
 A label on the left and one control on the right. Use it for one setting or one plugin. Not with two controls.
 
-States: plain, with a note, with sign and version, with a caution, refused. Where: Settings.
+States: plain, with a note, with sign and version, with a caution, refused, leading on, open with rows of its own. Where: Settings.
 
 ### RowGroup
 
@@ -218,6 +218,12 @@ States: empty, typed, wrong, wait, with the tablet's own keys. Where: lock scree
 The places inside one page. Use them to move between parts of a page. Not to change a setting.
 
 States: chosen, not chosen, scrolling on a phone. Where: Logbook.
+
+### SettingRows
+
+Settings drawn from what the page says of each. Use it where the settings come from the core and the page can't know them. Not for a setting of the page's own; that is a Row.
+
+States: a switch, a press, a field, a box, open with rows under it, steps to read, being saved, saved, refused. Where: Settings.
 
 ### SelectBox
 

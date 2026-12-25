@@ -1,0 +1,125 @@
+import { useState, type ReactNode } from 'react';
+import { AppIcon } from '../base/AppIcon.tsx';
+import { Button } from '../base/Button.tsx';
+import { Icon } from '../base/Icon.tsx';
+import { Row } from './Row.tsx';
+import { SelectBox } from './SelectBox.tsx';
+import { Switch } from './Switch.tsx';
+import { TextField } from './TextField.tsx';
+
+/** A press, with what the page needs to make it. `name`: what a screen reader says in place of the text. `opens`: whether what it opens is open. */
+export interface SettingPress { press: string; args: Record<string, unknown>; text: string; name?: string; opens?: boolean }
+export type SettingControl =
+  | { kind: 'switch'; press: string; args: Record<string, unknown>; name: string; on: boolean }
+  | ({ kind: 'button'; quiet?: boolean } & SettingPress)
+  /** `check` gives what is sent, or why it is not. */
+  | { kind: 'field'; press: string; args: Record<string, unknown>; type: 'text' | 'number' | 'secret'; value: string; hint?: string; text: string; name: string; check?: (typed: string) => { value: string | number } | { says: string } }
+  | { kind: 'box'; press: string; args: Record<string, unknown>; value: string | null; hint: string; options: readonly { id: string; text: string }[]; close: string; none: string };
+
+export interface Setting {
+  /** Its own on the page. The label can take the focus under it. */
+  key: string;
+  label: string;
+  sign?: { icon: string } | { app: string };
+  detail?: string;
+  state?: string;
+  tone?: 'caution';
+  links?: readonly SettingPress[];
+  note?: string;
+  /** A second line under the note. */
+  more?: string;
+  version?: string;
+  wide?: boolean;
+  still?: boolean;
+  control?: SettingControl;
+  /** Steps that are read, not set: a press that opens them, and a link to where they are done. */
+  steps?: { press: SettingPress; list: readonly string[]; cant: string; link: { url: string; words: string } | null };
+  /** The rows that are open under it. */
+  under?: readonly Setting[];
+}
+
+export interface SettingRowsProps {
+  rows: readonly Setting[];
+  /** The rows whose change is being saved, by their key. */
+  busy?: ReadonlySet<string>;
+  /** Why a change was not made, at its row. */
+  said?: { key: string; text: string } | null;
+  /** The row that was saved last, and the one whose change was taken back: what was typed there stays. */
+  done?: string | null;
+  kept?: string | null;
+  words: { saving: string; saved: string };
+  onPress: (key: string, press: string, args: Record<string, unknown>, value?: string | number | boolean) => void;
+  /** The link under the steps, where the page draws it another way. */
+  link?: (link: { url: string; words: string }, args: Record<string, unknown>) => ReactNode;
+  /** The ids of the values in the wiring: the switch and the versions of a row. */
+  wires?: { control: string; version: string };
+}
+
+type Of<Kind extends SettingControl['kind']> = Extract<SettingControl, { kind: Kind }>;
+type One = Omit<SettingRowsProps, 'rows'> & { row: Setting };
+
+function Field({ row, control, busy, kept, said, done, words, onPress }: One & { control: Of<'field'> }) {
+  const [wrong, setWrong] = useState<string | null>(null), works = busy?.has(row.key) ?? false, told = said?.key === row.key ? said.text : undefined;
+  return (
+    <TextField kind={control.type} value={control.value} hint={control.hint} press={control.press} save={{ text: control.text, name: control.name }} busy={works} once kept={kept === row.key}
+      error={wrong ?? told} note={works ? words.saving : done === row.key && !wrong ? words.saved : undefined} disabled={row.still} onType={() => setWrong(null)}
+      onSave={(typed) => {
+        const now = control.check?.(typed) ?? { value: typed };
+        if ('says' in now) return setWrong(now.says);
+        setWrong(null);
+        onPress(row.key, control.press, control.args, now.value);
+      }} />
+  );
+}
+
+function Control(p: One & { control: SettingControl }) {
+  const { row, control, busy, onPress, words, wires } = p, works = busy?.has(row.key) ?? false;
+  switch (control.kind) {
+    case 'switch': {
+      const drawn = <Switch on={control.on} press={control.press} label={control.name} busy={works} note={works ? words.saving : undefined} disabled={row.still} onPress={(on) => onPress(row.key, control.press, control.args, on)} />;
+      return wires ? <span className="wl-setting-rows__switch" data-v={wires.control}>{drawn}</span> : drawn;
+    }
+    case 'button': return <Button kind={control.quiet ? 'quiet' : 'link'} press={control.press} name={control.name} opens={control.opens} busy={works} disabled={row.still} onPress={() => onPress(row.key, control.press, control.args)}>{control.text}</Button>;
+    case 'field': return <Field {...p} control={control} />;
+    case 'box': {
+      const now = control.options.find((o) => o.id === control.value);
+      return <SelectBox label={row.label} value={now && { id: now.id, text: now.text }} placeholder={control.hint} options={control.options} words={{ close: control.close, reading: words.saving, none: control.none, most: '', count: String }}
+        press={control.press} disabled={row.still || works} onPick={(id) => onPress(row.key, control.press, control.args, id)} />;
+    }
+  }
+}
+
+function Steps({ row: { key }, steps: { press, list, cant, link }, onPress, link: other }: One & { steps: NonNullable<Setting['steps']> }) {
+  return (
+    <li className="wl-setting-rows__steps">
+      <Button kind="link" press={press.press} name={press.name} opens={press.opens} onPress={() => onPress(key, press.press, press.args)}>{press.text}</Button>
+      {press.opens && (
+        <div>
+          <ol className="wl-setting-rows__list">{list.map((one) => <li className="wl-setting-rows__step" key={one}>{one}</li>)}</ol>
+          {link && other?.(link, press.args)}
+          <p className="wl-setting-rows__step">{cant}</p>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function One(p: One) {
+  const { row, said, busy, onPress, wires } = p, { control, under } = row, version = (text: string | undefined) => (text && wires ? <span data-v={wires.version}>{text}</span> : text);
+  if (row.steps) return <Steps {...p} steps={row.steps} />;
+  // A field says by itself why it was refused.
+  const says = said?.key === row.key && control?.kind !== 'field' ? said.text : undefined;
+  return (
+    <Row at={row.key} label={row.label} sign={row.sign && ('app' in row.sign ? <AppIcon id={row.sign.app} /> : <Icon name={row.sign.icon} />)} detail={version(row.detail)} state={row.state} tone={row.tone} version={version(row.version)}
+      leads={row.links?.length ? row.links.map((l) => <Button key={l.press + l.text} kind="link" beside press={l.press} name={l.name} opens={l.opens} disabled={busy?.has(row.key) && l.opens === undefined} onPress={() => onPress(row.key, l.press, l.args)}>{l.text}</Button>) : undefined}
+      note={row.note} consequence={row.more} says={says} wide={row.wide}
+      under={under?.length ? <SettingRows {...p} rows={under} wires={undefined} /> : undefined}>
+      {control && <Control {...p} control={control} />}
+    </Row>
+  );
+}
+
+/** Settings drawn from what the page says of each: the label, its one control, and the rows that open under it. */
+export function SettingRows({ rows, ...rest }: SettingRowsProps) {
+  return <>{rows.map((row) => <One key={row.key} {...rest} row={row} />)}</>;
+}

@@ -1,6 +1,6 @@
 // The presses before a flight: the form, the airline's lists, the events.
 import {
-  getDebrief, listCalls, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
+  listCalls, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
 } from '../../answer.ts';
 import { searchAirports } from '../../airports.ts';
 import type { PcPage } from '../../onThePc.ts';
@@ -24,9 +24,9 @@ export const fly = {
   },
   'fly.lists.show': { on: "The button that opens the airline's site", does: "show wayPoint's airline window", who: 'all', opens: 'yes', send: () => lists.show(), until: 'E9b' },
   'fly.airline.open': { on: "The link that changes it at the airline's site", does: 'open the site for the pilot; never a cancel', who: 'all', opens: 'yes', snapshot: true, send: () => lists.open(), until: 'E9b' },
-  'fly.airline.choose': { on: 'Option "Another airline"', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose(), until: 'E9a' },
+  'fly.airline.choose': { on: 'Option "Another airline"', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose() },
   // The map has no window here. The core marks the route as one that opens a window, so the tablet asks.
-  'fly.airline.switch': { on: 'Option in "Fly with"', does: 'switch the airline', who: 'all', kind: 'box', opens: 'yes', works: 'act.switch', send: ({ id, name }: { id: string; name: string }) => lists.switchAirline(id, name), until: 'E9a' },
+  'fly.airline.switch': { on: 'Option in "Fly with"', does: 'switch the airline', who: 'all', kind: 'box', opens: 'yes', works: 'act.switch', send: ({ id, name }: { id: string; name: string }) => lists.switchAirline(id, name) },
   // As fly.airline.switch. "It did not go through" opens nothing.
   'fly.jumpseat': { on: 'Button "Jumpseat"', does: 'move by jumpseat', who: 'all', opens: 'may', works: 'act.jumpseat', send: ({ icao, notThrough }: { icao: string; notThrough: boolean }) => lists.jumpseat(icao, notThrough), until: 'E9b' },
   'fly.profiles.read': { on: 'Link "Read again" in the profile list', does: "read the planner's profiles", who: 'all', send: ({ type, registration }: { type: string; registration: string }) => lists.readProfiles(type, registration), until: 'E9a' },
@@ -42,8 +42,4 @@ export const fly = {
   'evt.pick': { on: 'An airport on the globe or in a row', does: 'show its events and turn the globe', who: 'all', until: 'E13' },
   'evt.flights': { on: '"Flights to" an airport', does: 'back to the first screen with the airport chosen', who: 'all', until: 'E13' },
   'evt.site': { on: "An event's name", does: "open the event's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ page }: Page) => page, until: 'E13' },
-
-  'ins.last.open': { on: '"Open debrief"', does: "open the last flight's debrief", who: 'all', newest: true, each: ({ flight }: { flight: string }) => flight, send: ({ flight }: { flight: string }) => getDebrief(flight), until: 'H1' },
-  'ins.20.pick': { on: 'A chosen flight', does: 'open its debrief', who: 'all', newest: true, each: ({ flight }: { flight: string }) => flight, send: ({ flight }: { flight: string }) => getDebrief(flight), until: 'H2' },
-  'log.open': { on: 'A flight row', does: 'open its debrief', who: 'all', newest: true, each: ({ flight }: { flight: string }) => flight, send: ({ flight }: { flight: string }) => getDebrief(flight), until: 'F2' },
 } as const satisfies Record<string, PressRow>;

@@ -1,6 +1,6 @@
 // What lies over every page: a message, the question before the flight is dropped or ended, the report, and in the tablet the question
 // before anything opens on the PC. wayPoint files no report by itself and cancels nothing in another system.
-import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { type ContextType, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { askWith } from '../../onThePc.ts';
 import { reportLink, reportText, reportWords, type ReportFact, type ReportKind } from '../../report.ts';
 import { questionOf, sameFlight, stillAsked, type Ending } from '../../stage/dialogs.ts';
@@ -19,11 +19,13 @@ import { useOutside } from '../outside.tsx';
 import { Counting } from './Counting.tsx';
 import type { AroundProps, Over } from '../registry.ts';
 
+type Refusal = Parameters<ContextType<typeof ToastContext>>[0];
+
 /**
  * What goes and what stays is said before the press. The press itself is a quiet button, and no Enter meant for the page reaches it. It goes
  * with its question, but not while a press is on its way or was refused: "This flight has left the blocks" comes when it can't be asked any more.
  */
-function End({ told, lost, actions, ending, onClose }: Pick<AroundProps, 'told' | 'lost' | 'actions'> & { ending: Ending; onClose: () => void }) {
+function End({ told, lost, actions, ending, onClose, onRefused }: Pick<AroundProps, 'told' | 'lost' | 'actions'> & { ending: Ending; onClose: () => void; onRefused: (says: Refusal | null) => void }) {
   const [busy, setBusy] = useState(false), [refused, setRefused] = useState<string | null>(null);
   const { title, text, limits, keep, go } = questionOf(told, ending), id = ending.kind === 'cancel' ? 'more.cancel' : 'more.end';
   const asked = stillAsked(told, ending), over = !asked && !busy && refused === null, here = useRef(false), show = useContext(ToastContext);
@@ -32,6 +34,7 @@ function End({ told, lost, actions, ending, onClose }: Pick<AroundProps, 'told' 
   const send = async () => {
     setBusy(true);
     setRefused(null);
+    onRefused(null);
     const went = await actions.press(id, { flight: ending.flight });
     if (!here.current) {
       // Its flight is gone, and the dialog with it: the words are still told.
@@ -40,7 +43,10 @@ function End({ told, lost, actions, ending, onClose }: Pick<AroundProps, 'told' 
     }
     setBusy(false);
     if (went.end === 'done') onClose();
-    else if (went.end === 'refused') setRefused([went.says, went.fix].filter(Boolean).join(' '));
+    else if (went.end === 'refused') {
+      setRefused([went.says, went.fix].filter(Boolean).join(' '));
+      onRefused({ title: went.says, body: went.fix ?? '', icon: 'needs-you' });
+    }
   };
   if (over) return null;
   return (
@@ -260,13 +266,20 @@ export default function Dialogs({ told, lost, actions, over }: AroundProps) {
   useTools();
   const { message, report, ending, onEnding } = over, asks = ending && sameFlight(told, ending) ? ending : null, gone = ending !== null && !asks;
   // The question does not come back with the next flight.
-  useEffect(() => { if (gone) onEnding(null); }, [gone]);
+  // A refusal that stood in it is told as a message, or its words would go with the flight.
+  const refused = useRef<Refusal | null>(null), show = useContext(ToastContext);
+  useEffect(() => {
+    if (!gone) return;
+    if (refused.current) show(refused.current);
+    refused.current = null;
+    onEnding(null);
+  }, [gone]);
   let open: ReactNode = null;
   if (report) open = __TABLET__ ? <ReportOnThePc key={report.kind} kind={report.kind} actions={actions} onClose={() => over.onReportClose(false)} />
     : <Report key={`${report.kind} ${report.last}`} {...report} told={told} lost={lost} actions={actions} onKeep={over.onReportKeep} onClose={over.onReportClose} />;
   return (
     <>
-      {asks && <End key={asks.kind} told={told} lost={lost} actions={actions} ending={asks} onClose={() => onEnding(null)} />}
+      {asks && <End key={asks.kind} told={told} lost={lost} actions={actions} ending={asks} onRefused={(says) => { refused.current = says; }} onClose={() => { refused.current = null; onEnding(null); }} />}
       {open}
       {__TABLET__ && <OnThePc />}
       <Toast text={message?.title ?? null} icon={message?.icon} second={message?.body || undefined} close="Dismiss" onDismiss={over.onMessageGone} />

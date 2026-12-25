@@ -74,3 +74,11 @@ export function key(name: string) {
   act(() => { goes = on.dispatchEvent(event); });
   if (goes && name === 'Enter' && on.tagName === 'BUTTON') act(() => on.click());
 }
+
+/** Today's Settings, behind its button on the new page, until its last group is built (F3). */
+export async function todaysSettings(page: Page) {
+  const button = () => page.all('[data-press="set.today"]')[0];
+  for (let i = 0; i < 100 && !button(); i++) await tick();
+  page.click(button());
+  for (let i = 0; i < 100 && !page.all('.wp-tab').length; i++) await tick();
+}

@@ -22,12 +22,16 @@ export function Sim({ told }: { told: Told }) {
   return <div className="wl-page-around__sim" data-v="sim.state">{icon && <Icon name={icon} size={18} />}<span>{name}</span> <span className="wl-page-around__sim-state">{state}</span></div>;
 }
 
+/** The way back to the new page, where that page has opened the page of today itself. */
+export const BackContext = createContext<ReactNode>(null);
+
 /** The page of today keeps its own styles, so it stands beside the parts of the new frame and never in them. */
 export function Today({ nav, head, sim, children }: { nav: ReactNode; head: ReactNode; sim?: ReactNode; children: ReactNode }) {
+  const back = useContext(BackContext);
   return (
     <div className="wl-page-around">
       <div className="wl-root wl-page-around__nav">{nav}{sim}</div>
-      <div className="wl-root wl-page-around__head">{head}</div>
+      <div className="wl-root wl-page-around__head">{head}{back && <div className="wl-page-around__back">{back}</div>}</div>
       <div className="wl-page-around__today">{children}</div>
     </div>
   );
