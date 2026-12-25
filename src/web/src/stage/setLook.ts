@@ -104,7 +104,7 @@ export function lookRows(told: LookTold): SettingRow[] {
     { key: PICTURES, label: 'Behind the page', wire: 'set.bg.picture', pictures: pictures(told) },
     ...behind(told),
     { key: 'look-motion', label: 'Movement', note: "Less shows the same states without anything moving. Windows' own setting counts too.", wide: true, wire: 'set.motion', control: { kind: 'choice', press: 'set.look.motion', args: {}, value: setup.lessMotion(view) ? 'less' : 'full', options: [{ id: 'full', text: 'Full' }, { id: 'less', text: 'Less' }] } },
-    { ...switchRow({ key: 'look-tips', label: 'Show tips', note: 'The explanations under Phone and tablet.', on: setup.tips(view), press: 'set.look.tips' }), wire: 'set.tips' },
+    { ...switchRow({ key: 'look-tips', label: 'Show tips', note: 'The explanations under the controls and in their lists, on every page.', on: setup.tips(view), press: 'set.look.tips' }), wire: 'set.tips' },
     charts(told),
   ]);
 }
