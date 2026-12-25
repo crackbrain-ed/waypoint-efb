@@ -61,9 +61,14 @@ test('every part moves once and ends in time; no address, no class of a design s
 /** What of a start.js could reach out, run text or read more than it says. */
 const reaches = (text: string) => text.match(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import|eval|Function|innerHTML|outerHTML|insertAdjacentHTML|write|createElement|localStorage|cookie|indexedDB|navigator|lock)\b|https?:|\/api|["'`]\/\//g) ?? [];
 
-test('start.js reads three things, calls nothing, and is small and plain', () => {
-  assert.deepEqual(reaches(script), []);
-  for (const planted of ['fetch("/x")', 'eval(a)', 'root.innerHTML = a', 'if (lock.here) x()', 'x.src = "//example.invalid/a.js"', 'new XMLHttpRequest()']) assert.notDeepEqual(reaches(script + planted), [], planted);
+test('start.js reads four things, calls nothing, and is small and plain', () => {
+  // The browser's name is the one thing it reads of the navigator, once, and only to compare it.
+  const named = "navigator.userAgent === 'wayPoint-window'";
+  assert.equal(script.split(named).length, 2);
+  assert.match(read('src/WayPoint.App/DesktopWindow.cs'), /const string UserAgent = "wayPoint-window";/);
+  const rest = script.replace(named, 'false');
+  assert.deepEqual(reaches(rest), []);
+  for (const planted of ['navigator.language', 'fetch("/x")', 'eval(a)', 'root.innerHTML = a', 'if (lock.here) x()', 'x.src = "//example.invalid/a.js"', 'new XMLHttpRequest()']) assert.notDeepEqual(reaches(rest + planted), [], planted);
   assert.ok(Buffer.byteLength(script) < 1024, `${Buffer.byteLength(script)} bytes`);
   const markup = html.length - withoutStartPicture(html).length;
   assert.ok(markup + script.length < 6 * 1024, `${markup + script.length} bytes with the markup`);
@@ -100,7 +105,7 @@ test('the tablet\'s page is the page without the picture', () => {
 });
 
 /** The page as start.js leaves it, with its clock in the test's hand. */
-function started({ width = 1280, query = '', seen = false, storage = true, less = false } = {}) {
+function started({ width = 1280, query = '', seen = false, storage = true, less = false, browser = '' } = {}) {
   const { window } = new JSDOM(html, { url: `http://127.0.0.1/${query}`, runScripts: 'outside-only', pretendToBeVisual: true });
   let now = 0, next = 0;
   const waiting = new Map<number, { at: number; run: () => void }>();
@@ -108,7 +113,9 @@ function started({ width = 1280, query = '', seen = false, storage = true, less 
     innerWidth: width, matchMedia: () => ({ matches: less }),
     setTimeout: (run: () => void, ms: number) => { waiting.set(++next, { at: now + ms, run }); return next; },
     clearTimeout: (id: number) => waiting.delete(id),
+    requestAnimationFrame: (run: () => void) => { waiting.set(++next, { at: now + 16, run }); return next; },
   });
+  if (browser) Object.defineProperty(window.navigator, 'userAgent', { value: browser });
   Object.defineProperty(window.performance, 'now', { value: () => now });
   if (seen) window.sessionStorage.setItem('wl-started', '1');
   if (!storage) Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('refused'); } });
@@ -144,6 +151,53 @@ test('start.js: a PC draws, a phone and still mode get the mark, a second load n
   assert.equal(started({ seen: true }).state(), 'off');
   assert.equal(started({ seen: true, width: 390 }).state(), 'off');
   assert.equal(started({ storage: false }).state(), null, 'nothing is kept, and it still starts');
+});
+
+test('the program\'s own window has a splash of its own: no picture here, and the sentence at 5 s stays', () => {
+  const browser = 'wayPoint-window';
+  assert.equal(started({ browser }).state(), 'off');
+  assert.equal(started({ browser, query: '?motion=still' }).state(), 'off');
+  for (const other of ['wayPoint-window2', 'Mozilla/5.0 wayPoint-window', 'waypoint-window']) assert.equal(started({ browser: other }).state(), null, other);
+  const s = started({ browser }), end = s.takeOver();
+  assert.equal(s.there(), false);
+  assert.equal(s.root.hasAttribute('data-drawn'), false);
+  end();
+  assert.equal(s.root.hasAttribute('data-drawn'), false, 'not before its frame');
+  s.pass(40);
+  assert.equal(s.root.hasAttribute('data-drawn'), true);
+  const never = started({ browser });
+  never.pass(4999);
+  assert.equal(never.state(), 'off');
+  never.pass(5000);
+  assert.equal(never.state(), 'late');
+});
+
+test('the root says that the page is drawn, with a picture, after it and without one', () => {
+  const s = started(), end = s.takeOver();
+  assert.equal(s.root.hasAttribute('data-drawn'), false);
+  end();
+  s.pass(40);
+  assert.equal(s.root.hasAttribute('data-drawn'), true);
+  const long = started(), late = long.takeOver();
+  long.pass(9000);
+  assert.equal(long.root.hasAttribute('data-drawn'), false, 'the picture is gone, the page has still drawn nothing');
+  late();
+  long.pass(9040);
+  assert.equal(long.root.hasAttribute('data-drawn'), true);
+  const bare = new JSDOM('<div id="root"></div>').window;
+  Object.assign(bare, { requestAnimationFrame: (run: () => void) => run() });
+  startPicture(bare as unknown as Window & typeof globalThis)();
+  assert.equal(bare.document.documentElement.hasAttribute('data-drawn'), true);
+});
+
+test('the root says it without a frame too, a moment later', () => {
+  const s = started();
+  Object.assign(s.window, { requestAnimationFrame: () => 0 });
+  s.takeOver()();
+  s.pass(149);
+  assert.equal(s.root.hasAttribute('data-drawn'), false);
+  s.pass(150);
+  assert.equal(s.root.hasAttribute('data-drawn'), true);
 });
 
 test('a page that never comes: the sentence at 5 s, and the next load is a first one again', () => {
@@ -218,7 +272,7 @@ test('with less movement, still, on a phone and on a second load it goes without
 });
 
 test('a page without the picture, and a browser that keeps nothing, work the same', () => {
-  const bare = new JSDOM('<div id="root"></div>').window;
+  const bare = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true }).window;
   startPicture(bare as unknown as Window & typeof globalThis)();
   const s = started({ storage: false }), end = s.takeOver();
   end();

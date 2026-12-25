@@ -86,6 +86,8 @@ Taken over as they are, where they are: the aircraft (`../wallpapers/aircraft`),
 
 What shows while wayPoint starts is not a component of Line: it must be on screen before any style or script of the page. Its markup stands in `src/web/index.html` between two comments, its style in `src/web/public/start.css`, the choice before the first paint in `public/start.js` and its end in `src/web/src/startPicture.ts`. It uses no class and no token of this folder. Its few colours are written out, and `startPicture.test.ts` holds them against `tokens.css` and its grounds against the program's window. Its words are in B612: the head asks for the two files of `fonts/` before the styles, at the address the page's own faces use, so nothing loads twice and no word changes its typeface. The gallery takes the markup from `index.html`, never a copy. The tablet's version has none. `npm run test:start` looks at it in a browser.
 
+On the PC the program shows the same picture in a small window of its own, before there is a page (`src/WayPoint.App/SplashDrawing.cs` and `Splash.cs`), so `start.js` keeps this one away in the program's window. A change of a point, a word, a time or a colour here is one there too: `SplashDrawingTests` reads `index.html` and `start.css` and fails when the two differ.
+
 ## Not here yet
 
 - Behaviour. Focus, keys, placing and the live line belong to the React components in `src/web/src/ui`, which follow one after another. This folder holds only the looks.
