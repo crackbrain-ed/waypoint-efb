@@ -361,12 +361,13 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const x = v.x(mark.at), y = v.y(mark.at), sign = mark.station ? 24 : 0;
     if (x < v.inn || x > v.end) continue;
     const full = [mark.label, mark.frequency].filter(Boolean).join(', ');
-    // The frequency goes under the name where one line has no room for both. On a phone the name alone is the last way.
-    const likely = mark.likely ? p.words.likely : null, rest = [mark.frequency, likely].filter(Boolean).join(', '), whole = [full, likely].filter(Boolean).join(', ');
-    const ways = [{ said: whole, frequency: mark.frequency ?? null, two: false }, ...(mark.frequency ? [{ said: mark.label.length > rest.length ? mark.label : rest, frequency: mark.frequency, two: true }] : []), ...(v.small && mark.frequency ? [{ said: [mark.label, likely].filter(Boolean).join(', '), frequency: null, two: false }] : [])];
-    for (const { said, frequency, two } of ways) {
+    // The frequency goes under the name where one line has no room for both. On a phone the name alone is the last way; before the take-off, where the line is short and has room under it, its words go further from it first.
+    const likely = mark.likely ? p.words.likely : null, rest = [mark.frequency, likely].filter(Boolean).join(', '), near = [-16, 26], far = [36, 46, 56, 66, -26, -36, -46, -56];
+    const one = { said: [full, likely].filter(Boolean).join(', '), frequency: mark.frequency ?? null, two: false, at: near }, both = { said: mark.label.length > rest.length ? mark.label : rest, frequency: mark.frequency ?? null, two: true, at: near };
+    const ways = !mark.frequency ? [one] : !v.small ? [one, both] : [one, both, ...(now.at < 1 ? [{ ...one, at: far }, { ...both, at: far }] : []), { said: [mark.label, likely].filter(Boolean).join(', '), frequency: null, two: false, at: near }];
+    for (const { said, frequency, two, at } of ways) {
       const more = two ? LINE : 0, boxAt = (w: Words): Box => { const b = boxOf(w, sign); return { ...b, bottom: b.bottom + more }; };
-      const found = ([['start', -16], ['end', -16], ['start', 26], ['end', 26]] as const).map(([anchor, dy]): Words => ({ x: x + (anchor === 'start' ? 8 : -8), y: y + dy - (dy < 0 ? more : 0), text: said, anchor }))
+      const found = at.flatMap((dy) => (at === far ? ['start', 'end', 'middle'] as const : ['start', 'end'] as const).map((anchor): Words => ({ x: x + (anchor === 'start' ? 8 : anchor === 'end' ? -8 : 0), y: y + dy - (dy < 0 ? more : 0), text: said, anchor })))
         .find((w) => free(boxAt(w)) && !crossed(boxAt(w)));
       if (!found) continue;
       const box = boxAt(found);

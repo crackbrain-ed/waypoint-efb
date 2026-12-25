@@ -29,11 +29,11 @@ export interface Told {
 }
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
-  const line = lineOf(s, page, place, shape), call = callOf(s), gone = dropped(s), atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
-  // The frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
+  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), call = gone ? null : told, atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   const values = call ? [call.value, ...own.filter((v) => v !== fuel)] : own;
   const list: StageList = { title: stage.title, rows: [
-    ...(call?.rows ?? []), ...droppedRows(s), ...(call || gone ? atc?.value.more.rows ?? [] : []), ...(call && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...stage.rows,
+    ...(told?.rows ?? []), ...droppedRows(s), ...(call || gone ? atc?.value.more.rows ?? [] : []), ...(call && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...stage.rows,
   ] };
   const there = inOrder(s, page, list, ...values);
   return {
@@ -41,7 +41,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     buttons: { filled: reconnect(s, page), quiet: stepAway(s, page), link: stayOff(s, page) },
     list, stops: stopsOf(s, page, line.nodes, line.aircraft.at), line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
-    atc: atc && !call && !gone ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: call && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, ways: waysOf(s, page),
+    atc: atc && !call && !gone ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, ways: waysOf(s, page),
   };
 }
 /** In the air nothing is left to read only where the sim gives nothing at all. */

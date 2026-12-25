@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot, Value } from '../../state.ts';
-import { act, close, document, media, pageTools, render, source, type Page } from '../../testing/dom.ts';
+import { act, close, document, media, pageTools, render, source, window, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load } from '../../testing/snapshots.ts';
-import { stageViews } from '../../testing/stageViews.ts';
+import { calling, stageViews } from '../../testing/stageViews.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
@@ -26,14 +26,14 @@ test('cruise: the sentence, the values, the line and the button', async () => {
   assert.equal(page.all('.wp-app, .wp-wallpaper').length, 0);
   assert.equal(page.find('.wl-lead-value').dataset.v, 'air.togo');
   assert.equal(page.text('.wl-lead-value__name'), 'To go');
-  assert.deepEqual(page.all('.wl-value .wl-value__label .wl-value__name').map((e) => e.textContent), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel, plan', 'Landing']);
+  assert.deepEqual(page.all('.wl-value .wl-value__label .wl-value__name').map((e) => e.textContent), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel, plan', 'Landing', 'Montevideo, likely']);
   assert.match(page.text('.wl-sentence__words'), /^Severe turbulence near XAAAC/);
   assert.equal(page.text('.wl-header__route'), 'XEXA to XEXB');
   assert.equal(page.find('svg.wl-line').getAttribute('aria-label'), 'The flight from XEXA to XEXB as one line, 107 nm to go');
   assert.ok(page.all('.wl-aircraft path').length > 0);
   // Each value opens its list, and says so; none is open.
   const values = page.all('.wl-lead-value, .wl-value');
-  assert.deepEqual([values.length, values.filter((e) => e.matches('button[aria-haspopup="dialog"][aria-expanded="false"]')).length, page.all('.wl-value__opens, .wl-lead-value__opens').length], [7, 7, 7]);
+  assert.deepEqual([values.length, values.filter((e) => e.matches('button[aria-haspopup="dialog"][aria-expanded="false"]')).length, page.all('.wl-value__opens, .wl-lead-value__opens').length], [8, 8, 8]);
   assert.equal(document.querySelector('.wl-more-list'), null);
   end();
 });
@@ -146,7 +146,7 @@ test('paused: the page says it once with the age of all, and a value that was ol
   assert.equal(page.find('.wl-sentence').dataset.tone, 'caution', 'the warning keeps its place');
   assert.match(page.text('.wl-sentence__words'), /^Severe turbulence near XAAAC\. Sim paused\. The values are 2 min old\.$/);
   const values = page.all('.wl-lead-value, .wl-value');
-  assert.deepEqual([values.length, values.filter((e) => e.dataset.state === 'stale').length, values.filter((e) => /old/.test(e.textContent!)).length], [7, 7, 0]);
+  assert.deepEqual([values.length, values.filter((e) => e.dataset.state === 'stale').length, values.filter((e) => /old/.test(e.textContent!)).length], [8, 7, 0]);
   const calm = structuredClone(s);
   calm.flight!.warning = null;
   calm.values.indicatedSpeed!.at = at(900);
@@ -262,6 +262,92 @@ test('risk 2: a caution lies over the wind arrows and the marks of the line', as
   assert.ok(caution > 0 && last('.wl-wind-arrow') >= 0 && last('.wl-line__point') >= 0);
   assert.ok(caution > last('.wl-wind-arrow *') && caution > last('.wl-line__point'), 'drawn after them');
   assert.ok([...svg.querySelectorAll('text')].some((t) => t.textContent === 'turbulence'));
+  end();
+});
+
+const key = (k: string, from: Element = document.activeElement!) => act(() => { from.dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); });
+const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+
+test('risk 10: the online state opens its menu, arrows and Enter use it, and Escape gives the focus back', async () => {
+  const { page, sent, end } = await openLine(stageViews.cruise.flying()[0]), state = page.find('[data-press="net.menu"]');
+  state.focus();
+  page.click(state);
+  assert.equal(state.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(menuItems().map((e) => e.dataset.press), ['net.track', 'out.charts', 'away.leave']);
+  key('ArrowDown');
+  const second = document.activeElement;
+  key('ArrowUp');
+  assert.ok(menuItems().includes(document.activeElement as HTMLElement) && document.activeElement !== second);
+  page.key('Escape');
+  assert.deepEqual([menuItems().length, document.activeElement], [0, state]);
+  page.click(state);
+  page.click(menuItems()[0]);
+  await tick();
+  assert.match(sent[0].url, /\/network\/track$/);
+  end();
+});
+
+test('risk 9: nothing is opened without a press, Charts is a plain link, and what the core refuses is said', async () => {
+  const { page, sent, end } = await openLine(stageViews.cruise.flying()[0]);
+  await tick();
+  assert.deepEqual(sent, []);
+  const [charts, radar] = page.all('.wl-header__outs > *');
+  assert.ok(charts.matches('a[href^="https://"][data-press="out.charts"]') && radar.matches('button[data-press="net.track"]'));
+  page.click(radar);
+  await tick();
+  assert.deepEqual(sent.map((x) => x.url.replace(/.*flights\/[^/]+/, '')), ['/network/track']);
+  await sent[0].answer({ error: { message: 'The network does not show you online.', code: 'x' } }, 409);
+  assert.equal(page.text('.wl-sentence__words'), 'The network does not show you online.');
+  end();
+});
+
+test('risk 3: a name and a message with markup stand as they were typed', async () => {
+  const bad = '<script>alert(1)</script>', s = calling(stageViews.cruise.flying()[0], { text: bad });
+  s.flight!.atc!.here[0].name = bad;
+  const { page, end } = await openLine(s);
+  assert.equal(page.text('.wl-sentence__words'), `${bad} wants to talk to you.`);
+  page.click(valueOf(page, 'atc.calls'));
+  assert.ok(panel()!.textContent!.includes(bad));
+  assert.equal(document.querySelectorAll('.wl-root script').length, 0);
+  end();
+});
+
+test('a call: rings leave the aircraft, not in still mode, and Clear sends once and takes it away', async () => {
+  const { page, sent, end } = await openLine(calling(stageViews.cruise.flying()[0]));
+  assert.ok(page.find('.wl-tag').textContent === 'Your turn' && page.all('.wl-app-shell__side--atc .wl-value').length === 0);
+  assert.equal(page.all('.wl-line-activity').length, 1);
+  page.click(valueOf(page, 'atc.calls'));
+  page.click(panel()!.querySelector<HTMLElement>('[data-press="atc.clear"]')!);
+  await tick();
+  assert.equal(sent.length, 1);
+  page.update(stageViews.cruise.flying()[0]);
+  await tick();
+  assert.deepEqual([page.all('.wl-line-activity').length, page.find('.wl-lead-value').dataset.v], [0, 'air.togo']);
+  end();
+  const quiet = await openLine(calling(stageViews.cruise.flying()[0]), { still: true });
+  assert.equal(quiet.page.all('.wl-line-activity__ring').length, 0);
+  quiet.end();
+});
+
+test('risk 4: the lost connection stands in the sentence and beside the callsign, and Connect again asks the core once', async () => {
+  const { page, sent, end } = await openLine(stageViews.atc.dropped()[0]);
+  assert.deepEqual([page.find('.wl-sentence').dataset.tone, page.text('.wl-sentence__words')], ['caution', 'VATSIM connection lost.']);
+  assert.match(page.find('.wl-net-state').outerHTML, /data-state="lost"/);
+  page.click(page.button('Connect again'));
+  await tick();
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].url, /\/away\//);
+  end();
+});
+
+test('a stretch that changes with the feed fades in once, and none does when the page opens', async () => {
+  const s = stageViews.cruise.flying()[0], { page, end } = await openLine(s);
+  assert.equal(page.all('.wl-line__path[data-new]').length, 0);
+  const nearer = structuredClone(s);
+  Object.assign(nearer.flight!.atc!.spans[1], { kind: 'station', callsign: 'XEXD_CTR', name: 'Example Radar', frequency: '133.100' });
+  page.update(nearer);
+  await tick();
+  assert.equal(page.all('.wl-line__path--none').length, 0);
   end();
 });
 
