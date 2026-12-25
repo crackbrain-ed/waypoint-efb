@@ -24,15 +24,17 @@ export interface RowProps {
   at?: string;
   /** Its own rows, while it is open. */
   under?: ReactNode;
+  /** The id of its value in the wiring. */
+  wire?: string;
   /** On a phone the control stands under the label: for a Choice, a Slider or a TextField. */
   wide?: boolean;
 }
 
 /** A label and one control, in a list. */
-export function Row({ label, children, note, consequence, says, sign, detail, state, tone, leads, version, at, under, wide = false }: RowProps) {
+export function Row({ label, children, note, consequence, says, sign, detail, state, tone, leads, version, at, under, wire, wide = false }: RowProps) {
   const own = useId(), id = at ?? own, notes = [[note, 'note'], [consequence, 'consequence'], [says, 'says']].filter(([text]) => text).map(([, end]) => id + end).join(' ');
   return (
-    <li className={['wl-row', sign && 'wl-row--sign', wide && 'wl-row--stack'].filter(Boolean).join(' ')}>
+    <li className={['wl-row', sign && 'wl-row--sign', wide && 'wl-row--stack'].filter(Boolean).join(' ')} data-v={wire}>
       {sign}
       <span className="wl-row__text">
         <span className="wl-row__name" id={id} tabIndex={at ? -1 : undefined}>{label}</span>

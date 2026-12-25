@@ -211,13 +211,15 @@ test('Step away goes through the presses to the core once, and its ask is shown'
   page.click(page.button('Step away'));
   await tick();
   assert.equal(sent.length, 1, 'a second press sends nothing');
-  // The core's ask has no place in the new drawing yet: the page of today shows it, in the new frame.
+  // The core's ask comes into the same drawing.
   const asks = structuredClone(s);
-  asks.flight!.asks = [{ ...structuredClone(load('vatsim-connect').flight!.asks![0]), state: 'current' }];
+  asks.flight!.asks = [{ ...structuredClone(load('vatsim-connect').flight!.asks!.find((a) => a.id === 'connect')!), state: 'current' }];
   await sent[0].answer(asks);
   page.update(asks);
   await tick();
-  assert.equal(page.all('.wl-page-around__today .wp-app').length, 1);
+  assert.equal(page.all('.wl-page-around__today .wp-app').length, 0);
+  assert.equal(page.text('.wl-sentence .wl-tag'), 'Your turn');
+  assert.match(page.text('.wl-sentence__words'), /then press Connect\.$/);
   end();
 });
 

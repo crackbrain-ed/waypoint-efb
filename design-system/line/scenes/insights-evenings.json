@@ -1,0 +1,1278 @@
+{
+ "words": {
+  "last": "Last evening",
+  "caught": "What the checks caught",
+  "none": "No flight with a Start and a pushback yet."
+ },
+ "lineWords": {
+  "head": [
+   "Part",
+   "Time"
+  ],
+  "signs": {
+   "waypoint": "A wayPoint step",
+   "tool": "Waiting for a tool",
+   "pilot": "Your own time",
+   "unknown": "Not told apart",
+   "mark": "A newer plan read"
+  }
+ },
+ "barWords": {
+  "head": [
+   "Evening",
+   "Dispatch to pushback"
+  ],
+  "bar": "An evening",
+  "line": "Your usual: the rolling median, last 5",
+  "none": "Not yet: it needs five evenings"
+ },
+ "measured": {
+  "link": "How measured",
+  "close": "Close",
+  "words": {
+   "source": "Source",
+   "age": "Age",
+   "method": "Method"
+  }
+ },
+ "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+ "start": "No flights yet. Start one.",
+ "drawn": {
+  "full": {
+   "left": null,
+   "tab": {
+    "top": {
+     "title": "30 min from Dispatch to pushback",
+     "say": "Your first ten evenings took about 34.",
+     "note": "Your median over your last 20 evenings. 1 flight without a value."
+    },
+    "last": {
+     "says": [
+      "Last night, from Start at 18:08Z to pushback at 18:32Z.",
+      "24 min: 11 min waiting for a tool, 6 min of your own time, 6 min of wayPoint's own steps, 1 min not told apart."
+     ],
+     "line": {
+      "label": "Timeline from Start at 18:08Z to pushback at 18:32Z: 11 min waiting for a tool, 6 min of your own time, 6 min of wayPoint's own steps, 1 min not told apart.",
+      "pieces": [
+       {
+        "word": "Book",
+        "minutes": 2,
+        "figure": "2 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "Plan",
+        "minutes": 3,
+        "figure": "3 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "File",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 4,
+        "figure": "4 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Your own time",
+        "minutes": 6,
+        "figure": "6 min",
+        "kind": "pilot"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 7,
+        "figure": "7 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Not told apart",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "unknown"
+       }
+      ],
+      "marks": []
+     },
+     "how": {
+      "title": "Evening timeline",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "bars": {
+     "title": "Your last 20 evenings",
+     "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
+     "chart": {
+      "label": "Minutes from Dispatch to pushback for 20 evenings, as bars, with the rolling median. The rolling median is now 24 min.",
+      "columns": [
+       {
+        "id": "e0",
+        "name": "6 Oct 2025",
+        "foot": "6 Oct 2025",
+        "value": 38,
+        "figure": "38 min",
+        "line": null
+       },
+       {
+        "id": "e1",
+        "name": "11 Oct 2025",
+        "value": 35,
+        "figure": "35 min",
+        "line": null
+       },
+       {
+        "id": "e2",
+        "name": "16 Oct 2025",
+        "value": 41,
+        "figure": "41 min",
+        "line": null
+       },
+       {
+        "id": "e3",
+        "name": "21 Oct 2025",
+        "value": 33,
+        "figure": "33 min",
+        "line": null
+       },
+       {
+        "id": "e4",
+        "name": "26 Oct 2025",
+        "value": 36,
+        "figure": "36 min",
+        "line": {
+         "value": 36,
+         "figure": "36 min"
+        }
+       },
+       {
+        "id": "e5",
+        "name": "31 Oct 2025",
+        "value": 30,
+        "figure": "30 min",
+        "line": {
+         "value": 35,
+         "figure": "35 min"
+        }
+       },
+       {
+        "id": "e6",
+        "name": "5 Nov 2025",
+        "value": 34,
+        "figure": "34 min",
+        "line": {
+         "value": 34,
+         "figure": "34 min"
+        }
+       },
+       {
+        "id": "e7",
+        "name": "10 Nov 2025",
+        "value": 29,
+        "figure": "29 min",
+        "line": {
+         "value": 33,
+         "figure": "33 min"
+        }
+       },
+       {
+        "id": "e8",
+        "name": "15 Nov 2025",
+        "value": 31,
+        "figure": "31 min",
+        "line": {
+         "value": 31,
+         "figure": "31 min"
+        }
+       },
+       {
+        "id": "e9",
+        "name": "20 Nov 2025",
+        "value": 35,
+        "figure": "35 min",
+        "line": {
+         "value": 31,
+         "figure": "31 min"
+        }
+       },
+       {
+        "id": "e10",
+        "name": "25 Nov 2025",
+        "value": 28,
+        "figure": "28 min",
+        "line": {
+         "value": 31,
+         "figure": "31 min"
+        }
+       },
+       {
+        "id": "e11",
+        "name": "30 Nov 2025",
+        "value": 27,
+        "figure": "27 min",
+        "line": {
+         "value": 29,
+         "figure": "29 min"
+        }
+       },
+       {
+        "id": "e12",
+        "name": "5 Dec 2025",
+        "value": 30,
+        "figure": "30 min",
+        "line": {
+         "value": 30,
+         "figure": "30 min"
+        }
+       },
+       {
+        "id": "e13",
+        "name": "10 Dec 2025",
+        "value": 26,
+        "figure": "26 min",
+        "line": {
+         "value": 28,
+         "figure": "28 min"
+        }
+       },
+       {
+        "id": "e14",
+        "name": "15 Dec 2025",
+        "value": 28,
+        "figure": "28 min",
+        "line": {
+         "value": 28,
+         "figure": "28 min"
+        }
+       },
+       {
+        "id": "e15",
+        "name": "20 Dec 2025",
+        "value": 25,
+        "figure": "25 min",
+        "line": {
+         "value": 27,
+         "figure": "27 min"
+        }
+       },
+       {
+        "id": "e16",
+        "name": "25 Dec 2025",
+        "value": 24,
+        "figure": "24 min",
+        "line": {
+         "value": 26,
+         "figure": "26 min"
+        }
+       },
+       {
+        "id": "e17",
+        "name": "30 Dec 2025",
+        "value": 27,
+        "figure": "27 min",
+        "line": {
+         "value": 26,
+         "figure": "26 min"
+        }
+       },
+       {
+        "id": "e18",
+        "name": "4 Jan",
+        "value": 23,
+        "figure": "23 min",
+        "line": {
+         "value": 25,
+         "figure": "25 min"
+        }
+       },
+       {
+        "id": "e19",
+        "name": "9 Jan",
+        "foot": "9 Jan",
+        "value": 24,
+        "figure": "24 min",
+        "line": {
+         "value": 24,
+         "figure": "24 min"
+        }
+       }
+      ],
+      "marked": {
+       "id": "e19",
+       "text": "Last night"
+      },
+      "ticks": [
+       {
+        "at": 0,
+        "text": "0"
+       },
+       {
+        "at": 15,
+        "text": "15 min"
+       },
+       {
+        "at": 30,
+        "text": "30 min"
+       },
+       {
+        "at": 45,
+        "text": "45 min"
+       }
+      ]
+     },
+     "how": {
+      "title": "Dispatch to pushback",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "caught": {
+     "sub": "Last 30 days: 4 catches on 3 evenings.",
+     "items": [
+      {
+       "title": "The callsign differed",
+       "detail": "Filed as XAMPLE1, connected as XAMPLE2",
+       "badge": "Fixed",
+       "when": "7 Jan"
+      },
+      {
+       "title": "A newer plan was read",
+       "detail": "",
+       "badge": "Read again",
+       "when": "2 Jan"
+      },
+      {
+       "title": "The aircraft was not at the departure airport",
+       "detail": "",
+       "badge": "Still so at pushback",
+       "when": "2 Jan"
+      },
+      {
+       "title": "The aircraft differed from the plan",
+       "detail": "XTWN in the plan, XPRP in the sim",
+       "badge": "Still so at pushback",
+       "when": "20 Dec 2025"
+      }
+     ],
+     "how": {
+      "title": "Caught",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    }
+   }
+  },
+  "new plans": {
+   "left": null,
+   "tab": {
+    "top": {
+     "title": "1 h 04 min from Dispatch to pushback",
+     "say": null,
+     "note": "Your median over your last 10 evenings. 1 flight without a value."
+    },
+    "last": {
+     "says": [
+      "Last night, from Start at 18:08Z to pushback at 19:33Z.",
+      "1 h 25 min: 40 min waiting for a tool, 32 min of your own time, 9 min of wayPoint's own steps, 4 min not told apart."
+     ],
+     "line": {
+      "label": "Timeline from Start at 18:08Z to pushback at 19:33Z: 40 min waiting for a tool, 32 min of your own time, 9 min of wayPoint's own steps, 4 min not told apart.",
+      "pieces": [
+       {
+        "word": "Not told apart",
+        "minutes": 0.4,
+        "figure": "under 1 min",
+        "kind": "unknown"
+       },
+       {
+        "word": "Plan",
+        "minutes": 6,
+        "figure": "6 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 21,
+        "figure": "21 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Plan",
+        "minutes": 3,
+        "figure": "3 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "Your own time",
+        "minutes": 32,
+        "figure": "32 min",
+        "kind": "pilot"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 18.6,
+        "figure": "19 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Not told apart",
+        "minutes": 4,
+        "figure": "4 min",
+        "kind": "unknown"
+       }
+      ],
+      "marks": [
+       {
+        "at": 27,
+        "word": "A newer plan read",
+        "figure": "after 27 min"
+       },
+       {
+        "at": 58,
+        "word": "A newer plan read",
+        "figure": "after 58 min"
+       }
+      ]
+     },
+     "how": {
+      "title": "Evening timeline",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "bars": {
+     "title": "Your last 10 evenings",
+     "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
+     "chart": {
+      "label": "Minutes from Dispatch to pushback for 10 evenings, as bars, with the rolling median. The rolling median is now 1 h 14 min.",
+      "columns": [
+       {
+        "id": "e0",
+        "name": "25 Nov 2025",
+        "foot": "25 Nov 2025",
+        "value": 42,
+        "figure": "42 min",
+        "line": null
+       },
+       {
+        "id": "e1",
+        "name": "30 Nov 2025",
+        "foot": "30 Nov 2025",
+        "value": 55,
+        "figure": "55 min",
+        "line": null
+       },
+       {
+        "id": "e2",
+        "name": "5 Dec 2025",
+        "foot": "5 Dec 2025",
+        "value": 48,
+        "figure": "48 min",
+        "line": null
+       },
+       {
+        "id": "e3",
+        "name": "10 Dec 2025",
+        "foot": "10 Dec 2025",
+        "value": 62,
+        "figure": "1 h 02 min",
+        "line": null
+       },
+       {
+        "id": "e4",
+        "name": "15 Dec 2025",
+        "foot": "15 Dec 2025",
+        "value": 71,
+        "figure": "1 h 11 min",
+        "line": {
+         "value": 55,
+         "figure": "55 min"
+        }
+       },
+       {
+        "id": "e5",
+        "name": "20 Dec 2025",
+        "foot": "20 Dec 2025",
+        "value": 180,
+        "figure": "3 h 00 min",
+        "line": {
+         "value": 62,
+         "figure": "1 h 02 min"
+        }
+       },
+       {
+        "id": "e6",
+        "name": "25 Dec 2025",
+        "foot": "25 Dec 2025",
+        "value": 58,
+        "figure": "58 min",
+        "line": {
+         "value": 62,
+         "figure": "1 h 02 min"
+        }
+       },
+       {
+        "id": "e7",
+        "name": "30 Dec 2025",
+        "foot": "30 Dec 2025",
+        "value": 66,
+        "figure": "1 h 06 min",
+        "line": {
+         "value": 66,
+         "figure": "1 h 06 min"
+        }
+       },
+       {
+        "id": "e8",
+        "name": "4 Jan",
+        "foot": "4 Jan",
+        "value": 74,
+        "figure": "1 h 14 min",
+        "line": {
+         "value": 71,
+         "figure": "1 h 11 min"
+        }
+       },
+       {
+        "id": "e9",
+        "name": "9 Jan",
+        "foot": "9 Jan",
+        "value": 85,
+        "figure": "1 h 25 min",
+        "line": {
+         "value": 74,
+         "figure": "1 h 14 min"
+        }
+       }
+      ],
+      "marked": {
+       "id": "e9",
+       "text": "Last night"
+      },
+      "ticks": [
+       {
+        "at": 0,
+        "text": "0"
+       },
+       {
+        "at": 60,
+        "text": "1 h"
+       },
+       {
+        "at": 120,
+        "text": "2 h"
+       },
+       {
+        "at": 180,
+        "text": "3 h"
+       }
+      ]
+     },
+     "how": {
+      "title": "Dispatch to pushback",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "caught": {
+     "sub": "Last 30 days: 4 catches on 3 evenings.",
+     "items": [
+      {
+       "title": "The callsign differed",
+       "detail": "Filed as XAMPLE1, connected as XAMPLE2",
+       "badge": "Fixed",
+       "when": "7 Jan"
+      },
+      {
+       "title": "A newer plan was read",
+       "detail": "",
+       "badge": "Read again",
+       "when": "2 Jan"
+      },
+      {
+       "title": "The aircraft was not at the departure airport",
+       "detail": "",
+       "badge": "Still so at pushback",
+       "when": "2 Jan"
+      },
+      {
+       "title": "The aircraft differed from the plan",
+       "detail": "XTWN in the plan, XPRP in the sim",
+       "badge": "Still so at pushback",
+       "when": "20 Dec 2025"
+      }
+     ],
+     "how": {
+      "title": "Caught",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    }
+   }
+  },
+  "without names": {
+   "left": null,
+   "tab": {
+    "top": {
+     "title": "38 min from Dispatch to pushback",
+     "say": "Your first ten evenings took about 36.",
+     "note": "Your median over your last 20 evenings. 1 flight without a value."
+    },
+    "last": {
+     "says": [
+      "Last night, from Start at 20:25Z to pushback at 21:03Z.",
+      "38 min: 25 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart."
+     ],
+     "line": {
+      "label": "Timeline from Start at 20:25Z to pushback at 21:03Z: 25 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
+      "pieces": [
+       {
+        "word": "Not told apart",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "unknown"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "tool"
+       },
+       {
+        "word": "A wayPoint step",
+        "minutes": 3,
+        "figure": "3 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 4,
+        "figure": "4 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Your own time",
+        "minutes": 6,
+        "figure": "6 min",
+        "kind": "pilot"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 19.916666666666664,
+        "figure": "20 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Not told apart",
+        "minutes": 3.06666666666667,
+        "figure": "3 min",
+        "kind": "unknown"
+       }
+      ],
+      "marks": []
+     },
+     "how": {
+      "title": "Evening timeline",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "bars": {
+     "title": "Your last 20 evenings",
+     "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
+     "chart": {
+      "label": "Minutes from Dispatch to pushback for 20 evenings, as bars, with the rolling median. The rolling median is now 38 min.",
+      "columns": [
+       {
+        "id": "e0",
+        "name": "18 Oct 2025",
+        "foot": "18 Oct 2025",
+        "value": 30.983333333333334,
+        "figure": "31 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e1",
+        "name": "25 Oct 2025",
+        "value": 33.983333333333334,
+        "figure": "34 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e2",
+        "name": "1 Nov 2025",
+        "value": 40.983333333333334,
+        "figure": "41 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e3",
+        "name": "8 Nov 2025",
+        "value": 27.983333333333334,
+        "figure": "28 min",
+        "line": {
+         "value": 33.983333333333334,
+         "figure": "34 min"
+        }
+       },
+       {
+        "id": "e4",
+        "name": "14 Nov 2025",
+        "value": 51.983333333333334,
+        "figure": "52 min",
+        "line": {
+         "value": 33.983333333333334,
+         "figure": "34 min"
+        }
+       },
+       {
+        "id": "e5",
+        "name": "21 Nov 2025",
+        "value": 37.983333333333334,
+        "figure": "38 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e6",
+        "name": "27 Nov 2025",
+        "value": 46.983333333333334,
+        "figure": "47 min",
+        "line": {
+         "value": 40.983333333333334,
+         "figure": "41 min"
+        }
+       },
+       {
+        "id": "e7",
+        "name": "3 Dec 2025",
+        "value": 30.983333333333334,
+        "figure": "31 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e8",
+        "name": "8 Dec 2025",
+        "value": 33.983333333333334,
+        "figure": "34 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e9",
+        "name": "14 Dec 2025",
+        "value": 40.983333333333334,
+        "figure": "41 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e10",
+        "name": "19 Dec 2025",
+        "value": 27.983333333333334,
+        "figure": "28 min",
+        "line": {
+         "value": 33.983333333333334,
+         "figure": "34 min"
+        }
+       },
+       {
+        "id": "e11",
+        "name": "22 Dec 2025",
+        "value": 51.983333333333334,
+        "figure": "52 min",
+        "line": {
+         "value": 33.983333333333334,
+         "figure": "34 min"
+        }
+       },
+       {
+        "id": "e12",
+        "name": "25 Dec 2025",
+        "value": 37.983333333333334,
+        "figure": "38 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e13",
+        "name": "25 Dec 2025",
+        "value": 46.983333333333334,
+        "figure": "47 min",
+        "line": {
+         "value": 40.983333333333334,
+         "figure": "41 min"
+        }
+       },
+       {
+        "id": "e14",
+        "name": "28 Dec 2025",
+        "value": 30.983333333333334,
+        "figure": "31 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e15",
+        "name": "31 Dec 2025",
+        "value": 33.983333333333334,
+        "figure": "34 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e16",
+        "name": "2 Jan",
+        "value": 40.983333333333334,
+        "figure": "41 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       },
+       {
+        "id": "e17",
+        "name": "5 Jan",
+        "value": 27.983333333333334,
+        "figure": "28 min",
+        "line": {
+         "value": 33.983333333333334,
+         "figure": "34 min"
+        }
+       },
+       {
+        "id": "e18",
+        "name": "7 Jan",
+        "value": 51.983333333333334,
+        "figure": "52 min",
+        "line": {
+         "value": 33.983333333333334,
+         "figure": "34 min"
+        }
+       },
+       {
+        "id": "e19",
+        "name": "9 Jan",
+        "foot": "9 Jan",
+        "value": 37.983333333333334,
+        "figure": "38 min",
+        "line": {
+         "value": 37.983333333333334,
+         "figure": "38 min"
+        }
+       }
+      ],
+      "marked": {
+       "id": "e19",
+       "text": "Last night"
+      },
+      "ticks": [
+       {
+        "at": 0,
+        "text": "0"
+       },
+       {
+        "at": 15,
+        "text": "15 min"
+       },
+       {
+        "at": 30,
+        "text": "30 min"
+       },
+       {
+        "at": 45,
+        "text": "45 min"
+       },
+       {
+        "at": 60,
+        "text": "60 min"
+       }
+      ]
+     },
+     "how": {
+      "title": "Dispatch to pushback",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "caught": {
+     "sub": "Last 30 days: 5 catches on 4 evenings.",
+     "items": [
+      {
+       "title": "The callsign differed",
+       "detail": "Example: the callsign differs",
+       "badge": "Still so at pushback",
+       "when": "7 Jan"
+      },
+      {
+       "title": "The filing differed from the plan",
+       "detail": "Example: the filing differs",
+       "badge": "Still so at pushback",
+       "when": "2 Jan"
+      },
+      {
+       "title": "A newer plan was read",
+       "detail": "",
+       "badge": "Read again",
+       "when": "2 Jan"
+      },
+      {
+       "title": "The callsign differed",
+       "detail": "Example: the callsign differs",
+       "badge": "Still so at pushback",
+       "when": "28 Dec 2025"
+      },
+      {
+       "title": "The callsign differed",
+       "detail": "Example: the callsign differs",
+       "badge": "Still so at pushback",
+       "when": "14 Dec 2025"
+      }
+     ],
+     "how": {
+      "title": "Caught",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    }
+   }
+  },
+  "four": {
+   "left": null,
+   "tab": {
+    "top": {
+     "title": "From Dispatch to pushback",
+     "say": null,
+     "note": null
+    },
+    "last": {
+     "says": [
+      "10 Jun 2025, from Start at 16:11Z to pushback at 17:03Z.",
+      "52 min: 39 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart."
+     ],
+     "line": {
+      "label": "Timeline from Start at 16:11Z to pushback at 17:03Z: 39 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
+      "pieces": [
+       {
+        "word": "Not told apart",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "unknown"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Plan",
+        "minutes": 3,
+        "figure": "3 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 4,
+        "figure": "4 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Your own time",
+        "minutes": 6,
+        "figure": "6 min",
+        "kind": "pilot"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 33.916666666666664,
+        "figure": "34 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Not told apart",
+        "minutes": 3.06666666666667,
+        "figure": "3 min",
+        "kind": "unknown"
+       }
+      ],
+      "marks": []
+     },
+     "how": {
+      "title": "Evening timeline",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 10 Jun 2025",
+       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "bars": {
+     "title": "Your evenings",
+     "chart": null,
+     "sub": "A trend starts with your fifth flight and two evenings that can be told.",
+     "how": {
+      "title": "Dispatch to pushback",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 10 Jun 2025",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "caught": {
+     "sub": "Last 30 days: nothing to report.",
+     "items": [],
+     "how": {
+      "title": "Caught",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 10 Jun 2025",
+       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    }
+   }
+  },
+  "one": {
+   "left": null,
+   "tab": {
+    "top": {
+     "title": "From Dispatch to pushback",
+     "say": null,
+     "note": null
+    },
+    "last": {
+     "says": [
+      "Last night, from Start at 17:29Z to pushback at 18:03Z.",
+      "34 min: 22 min waiting for a tool, 5 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart."
+     ],
+     "line": {
+      "label": "Timeline from Start at 17:29Z to pushback at 18:03Z: 22 min waiting for a tool, 5 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
+      "pieces": [
+       {
+        "word": "Not told apart",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "unknown"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 1,
+        "figure": "1 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Plan",
+        "minutes": 3,
+        "figure": "3 min",
+        "kind": "waypoint"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 4,
+        "figure": "4 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Your own time",
+        "minutes": 3,
+        "figure": "3 min",
+        "kind": "pilot"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 4,
+        "figure": "4 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Your own time",
+        "minutes": 2,
+        "figure": "2 min",
+        "kind": "pilot"
+       },
+       {
+        "word": "Waiting for a tool",
+        "minutes": 12.916666666666668,
+        "figure": "13 min",
+        "kind": "tool"
+       },
+       {
+        "word": "Not told apart",
+        "minutes": 3.0666666666666664,
+        "figure": "3 min",
+        "kind": "unknown"
+       }
+      ],
+      "marks": []
+     },
+     "how": {
+      "title": "Evening timeline",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "bars": {
+     "title": "Your evenings",
+     "chart": null,
+     "sub": "A trend starts with your fifth flight and two evenings that can be told.",
+     "how": {
+      "title": "Dispatch to pushback",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "caught": {
+     "sub": "Last 30 days: nothing to report.",
+     "items": [],
+     "how": {
+      "title": "Caught",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    }
+   }
+  },
+  "no evening": {
+   "left": null,
+   "tab": {
+    "top": {
+     "title": "From Dispatch to pushback",
+     "say": null,
+     "note": null
+    },
+    "last": {
+     "says": [
+      "No flight with a Start and a pushback yet."
+     ],
+     "line": null,
+     "how": {
+      "title": "Evening timeline",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "bars": {
+     "title": "Your evenings",
+     "chart": null,
+     "sub": "A trend starts with your fifth flight and two evenings that can be told. 7 without a value.",
+     "how": {
+      "title": "Dispatch to pushback",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    },
+    "caught": {
+     "sub": "Last 30 days: nothing to report.",
+     "items": [],
+     "how": {
+      "title": "Caught",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     }
+    }
+   }
+  },
+  "none": {
+   "left": null,
+   "tab": null
+  },
+  "imported": {
+   "left": null,
+   "tab": null
+  }
+ }
+}

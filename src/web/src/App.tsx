@@ -397,7 +397,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
   const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
+    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (

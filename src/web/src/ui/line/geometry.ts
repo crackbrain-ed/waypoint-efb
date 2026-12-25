@@ -12,6 +12,8 @@ export interface LineStop {
   note?: string | null;
   /** Its words stand above the line. */
   above?: boolean;
+  /** The step is the pilot's own: its mark is dotted. */
+  yours?: boolean;
   /** Makes it a button. It is given itself, so that what it opens can stand beside it; `open`: whether that is there now. */
   press?: { id: string; open?: boolean; run: (from: HTMLElement) => void };
 }
@@ -149,7 +151,9 @@ export interface View extends Size {
   plane: number;
 }
 
-const FADE = 64, FADE_SMALL = 32, EDGE = 6;
+const FADE = 64, FADE_SMALL = 32;
+/** Between what stands on the line and the edge of its room. */
+export const EDGE = 6;
 /** How far a stop's words reach to each side. */
 const half = (n: LineStop, words: LineWords) => Math.max(MARK, Math.max(wide(n.label), wide(lastLine(n, words))) / 2);
 export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : n.time ?? n.note ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));
@@ -255,8 +259,8 @@ export interface Layout {
   taken: Box[];
 }
 
-/** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, and the taxis last. */
-const RANK: Record<string, number> = { ld: 7, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1 };
+/** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, before the flight Connect, and the taxis last. */
+const RANK: Record<string, number> = { ld: 7, connect: 6.5, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1 };
 const rank = (n: LineStop) => (n.state === 'failed' || n.state === 'turn' ? 11 : n.state === 'working' ? 10 : n.state === 'at' ? 9 : (RANK[n.id] ?? 3) + (n.press ? 0.5 : 0));
 
 const boxOf = ({ x, y, text, anchor }: Words, more = 0): Box => {
@@ -312,7 +316,9 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const under = aircraft && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
     const k = half(n, p.words), last = lastLine(n, p.words), wordsX = clamp(x, Math.min(x, v.inn + k), Math.max(x, v.end - k)), dot = { stop: n, last, x, y, look: 'dot' as const, wordsX, wordY: 0, timeY: 0 };
     // On a phone the neighbours of the stop at work give way.
-    const gives = v.small && busy && busy !== n && now.at < -0.7 && Math.abs(x - v.x(busy.at)) < 96;
+    const gives = v.small && !!busy && busy !== n && now.at < -0.7 && Math.abs(x - v.x(busy.at)) < 96
+      // Before the flight Connect is the one named after File: Start, right before it, is a point there.
+      || (v.small && r < 9 && n.id === 'start' && stops.some((s) => s.stop.id === 'connect' && s.look === 'full'));
     const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
     for (const above of gives ? [] : r < 4 ? [!!n.above] : [!!n.above, !n.above]) {
       const wordY = y + (above ? -40 : 38), timeY = y + (above ? -23 : 56), words: Box = { left: wordsX - k - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
@@ -397,7 +403,11 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
 /** A finger's width: the button over a stop. */
 export const HIT = 44;
 /** Whether the button of a stop stands over the line, for stops from left to right: where two are closer than a finger is wide, the lower one in rank makes room. */
-export const lifted = (stops: readonly PlacedStop[]): boolean[] => stops.map(({ x, stop }, i) => [stops[i - 1], stops[i + 1]].some((n) => n && Math.abs(n.x - x) < HIT && rank(n.stop) > rank(stop)));
+export function lifted(stops: readonly PlacedStop[]): boolean[] {
+  // Connect has the name before Off blocks, and its button makes room for it: Off blocks has the taxi close on its other side.
+  const order = (n: LineStop) => (n.id === 'connect' && rank(n) < 9 ? 5.5 : rank(n));
+  return stops.map(({ x, stop }, i) => [stops[i - 1], stops[i + 1]].some((n) => n && Math.abs(n.x - x) < HIT && order(n.stop) > order(stop)));
+}
 
 /** The aircraft's length in pixels for a drawing so many units long. */
 export const planeLength = (v: { width: number }, units: number) => usual(v.width) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);

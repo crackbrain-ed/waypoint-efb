@@ -297,7 +297,7 @@ test('risk 2: names, labels, help, values and refusals are text', async () => {
   await act(async () => { await sent[0].answer(refuse(`No ${TAG}`), 409); });
   await tick();
   for (const words of ['Name', 'Who', 'Help', 'me', 'No']) assert.ok(page.text().includes(`${words} ${TAG}`), words);
-  assert.equal(page.all('.wl-page-settings img').length, 0);
+  assert.equal(page.all('.wl-page-settings img:not(.wl-picture-choice__image)').length, 0);
   end();
 });
 

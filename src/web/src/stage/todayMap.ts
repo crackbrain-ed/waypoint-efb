@@ -63,14 +63,14 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'drawing fuel': { wires: ['std.fuel'], at: 'screen' },
     'drawing cargo': { wires: ['std.cargo'], at: 'screen' },
     'say stand': { wires: ['say.text'], at: 'screen' },
-    // The plan and its checks are the steps before the flight.
-    'value cruiseLevel': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
-    'value blockFuel': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
-    'row trip': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
-    'row landingFuel': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
-    'row alternate': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
-    'row first': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
-    'row checks': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
+    // The plan and its checks: the list of the stage, and that of the Plan stop.
+    'value cruiseLevel': { wires: ['more.cruise'], at: 'list' },
+    'value blockFuel': { wires: ['more.fuel.block'], at: 'list' },
+    'row trip': { wires: ['more.fuel.trip'], at: 'list' },
+    'row landingFuel': { wires: ['more.fuel.landing'], at: 'list' },
+    'row alternate': { wires: ['more.alternate'], at: 'list' },
+    'row first': { wires: ['more.first'], at: 'list' },
+    'row checks': { wires: ['more.checks'], at: 'list' },
   },
   taxiOut: {
     ...everywhere, ...departure, ...report, ...reportWind, ...runwayDrawn,

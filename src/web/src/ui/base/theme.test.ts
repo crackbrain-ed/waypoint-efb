@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { setTheme, themeChoice } from './theme.ts';
+import { followTheme, setTheme, themeChoice } from './theme.ts';
 
 const world = globalThis as unknown as { window?: unknown; __TABLET__: boolean };
 world.__TABLET__ = false;
@@ -74,4 +74,17 @@ test('still mode is set in the tablet\'s version, whatever the theme, and never 
   const { set, root } = page();
   setTheme(root, 'light');
   assert.equal('data-wl-motion' in set, false);
+});
+
+test('another choice is on at once, and the one before it no longer follows Windows', () => {
+  const pc = windows(true), { set, root } = page(), told = new Set<() => void>();
+  let kept: string | null = null;
+  const stop = followTheme(root, () => kept, (tell) => { told.add(tell); return () => told.delete(tell); }), choose = (to: string | null) => { kept = to; told.forEach((t) => t()); };
+  assert.equal(set['data-wl-theme'], 'light');
+  choose('dark');
+  assert.deepEqual([set['data-wl-theme'], pc.heard.size], ['dark', 0]);
+  choose('windows');
+  assert.deepEqual([set['data-wl-theme'], pc.heard.size], ['light', 1]);
+  stop();
+  assert.deepEqual([told.size, pc.heard.size], [0, 0]);
 });

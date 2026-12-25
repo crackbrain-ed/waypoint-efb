@@ -7,6 +7,7 @@ import type { ActivityId } from '../../wire/rows.ts';
 import { live } from '../../wire/select.ts';
 import { callsignOf } from '../../flightPage.ts';
 import type { ActivityMap, Step, StepState } from '../activity.ts';
+import { askRows, askSays, lookOf, type AskCase, type AskPress } from '../asks.ts';
 import type { StageButton } from '../buttons.ts';
 import type { StageSentence } from '../sentence.ts';
 
@@ -21,30 +22,25 @@ export interface Left {
   /** The countdown's own press: it is on the screen for as long as it counts. */
   stop: StageButton | null;
   /** Still open: its name, and what the pilot can say of it. */
-  ask: { id: string; title: string; line: string; presses: StageButton[] } | null;
+  ask: { id: string; title: string; line: string; presses: AskPress[] } | null;
+  /** The tracker's window, where the core says what to do there. */
+  opens?: AskPress | null;
 }
 
 const openAsk = (s: Snapshot, id: PlanAsk['id']) => live.asks(s)?.find((a) => a.id === id && (a.state === 'current' || a.state === 'waiting')) ?? null;
 const closedAsk = (s: Snapshot, id: PlanAsk['id']) => live.asks(s)?.find((a) => a.id === id && ['seen', 'done', 'skipped'].includes(a.state)) ?? null;
-/** wayPoint is at it where the ask's window says so, whatever the name of the state. */
-const works = (a: PlanAsk) => a.window === 'working';
 const steps = (...all: [name: string, state: StepState][]): Step[] => all.map(([name, state]) => ({ name, state }));
 const counted = (text: string, seconds: number): StageSentence => ({ tone: 'working', icon: 'timer', text: `${text} in ${seconds} s.` });
 const tones = { work: 'working', turn: 'turn', failed: 'failed', stopped: 'caution', done: 'plain' } as const;
 const icons = { work: null, turn: null, failed: 'failed', stopped: 'needs-you', done: null } as const;
 const told = (state: Left['state'], text: string): StageSentence => ({ tone: tones[state], icon: icons[state], text });
 
-/** Where it stands by the map of the activities. A state the map does not know is at work, by the rule of all steps. */
-function stands(a: PlanAsk, row: ActivityMap): Left['state'] {
-  const at = a.activity?.at;
-  if (works(a)) return 'work';
-  if (!at || row.yours.includes(at)) return 'turn';
-  return row.failed.includes(at) ? 'failed' : row.stopped.includes(at) ? 'stopped' : 'work';
+/** The ask as every ask is told: how it stands, what it says and its presses. The pilot's own word is named, "Done" alone is the page's. */
+function askedOf(s: Snapshot, lost: boolean, ask: PlanAsk, row: ActivityMap, done: string) {
+  const flight = live.flightId(s)!, state = lookOf(s, ask, row), c: AskCase = { s, ask, flight, lost, works: state === 'work' }, { filled, ways } = askRows[ask.id].presses(c), says = askSays(c, askRows[ask.id], filled?.label);
+  const presses = [filled, ...ways].filter((p): p is AskPress => !!p && ['dis.done', 'dis.skip'].includes(p.press)).map((p) => (p.press === 'dis.done' ? { ...p, label: done } : p));
+  return { state, sentence: { ...told(state, says.text), ...(says.second && { second: says.second }) }, opens: filled?.press === 'fly.openTracker' ? filled : null, ask: { id: ask.id, title: ask.title, line: ask.line, presses } satisfies Left['ask'] };
 }
-const says = (s: Snapshot, lost: boolean, a: PlanAsk, done: string): Left['ask'] => {
-  const flight = live.flightId(s)!, press = (id: string, label: string, icon: string): StageButton => ({ press: id, label, icon, args: { flight, ask: a.id }, disabled: lost });
-  return { id: a.id, title: a.title, line: a.line, presses: [...(a.canDone ? [press('dis.done', done, 'check')] : []), press('dis.skip', 'Not this time', 'skipped')] };
-};
 
 const titles = { complete: 'Completing your flight in {tracker}', submit: 'Sending your report in {tracker}' } as const;
 const SENT = 'Report sent';
@@ -52,7 +48,7 @@ const SENT = 'Report sent';
 export function reportOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
   const act = 'act.report', open = openAsk(s, ASK.complete), first = say('Complete the flight in {tracker}'), either = say('Press in {tracker}');
   if (!open) return closedAsk(s, ASK.complete)?.state === 'seen' ? { act, state: 'done', sentence: null, steps: steps([SENT, 'done']), stop: null, ask: null } : null;
-  const ask = says(s, lost, open, "It's sent"), count = lost ? null : live.trackerCountdown(s), step = count?.step === 'complete' || count?.step === 'submit' ? count.step : null;
+  const { state, sentence, opens, ask } = askedOf(s, lost, open, maps[act], "It's sent"), count = lost ? null : live.trackerCountdown(s), step = count?.step === 'complete' || count?.step === 'submit' ? count.step : null;
   if (count && step) {
     return {
       act, state: 'work', sentence: counted(say(titles[step]), count.secondsLeft), ask,
@@ -61,26 +57,24 @@ export function reportOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
       stop: { press: 'deb.leave', label: 'Leave it to me', icon: 'hand', args: { flight: count.flightId, round: count.round }, disabled: false },
     };
   }
-  const state = stands(open, maps[act]);
   return {
-    act, state, stop: null, ask, sentence: told(state, open.line),
+    act, state, stop: null, ask, opens, sentence,
     // While nothing of the tracker is read the core's title is all there is: both presses are the pilot's.
-    steps: open.activity || works(open) ? steps([either, state], [SENT, 'toCome']) : steps([first, 'turn'], ['Submit', 'toCome'], [SENT, 'toCome']),
+    steps: open.activity || state === 'work' ? steps([either, state], [SENT, 'toCome']) : steps([first, 'turn'], ['Submit', 'toCome'], [SENT, 'toCome']),
   };
 }
 
 export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
   const act = 'act.disconnect', open = openAsk(s, 'disconnect'), off = say('Off {network}'), callsign = callsignOf(s), name = callsign ? `Disconnecting ${callsign}` : 'Disconnecting';
   if (!open) return closedAsk(s, 'disconnect')?.state === 'seen' ? { act, state: 'done', sentence: null, steps: steps([off, 'done']), stop: null, ask: null } : null;
-  const ask = says(s, lost, open, "I've disconnected"), flight = live.flightId(s)!;
+  const { state, sentence, ask } = askedOf(s, lost, open, maps[act], "I've disconnected"), flight = live.flightId(s)!;
   if (open.countdown && !lost) {
     return {
       act, state: 'work', sentence: counted(name, open.countdown.secondsLeft), steps: steps([name, 'work'], [off, 'toCome']), ask,
       stop: { press: 'dis.stop', label: 'Stop', icon: 'stopped', args: { flight, round: open.countdown.round }, disabled: false },
     };
   }
-  const state = stands(open, maps[act]);
-  return { act, state, sentence: told(state, open.line), steps: steps([state === 'turn' ? say('Disconnect in {client}') : name, state], [off, 'toCome']), stop: null, ask };
+  return { act, state, sentence, steps: steps([state === 'turn' ? say('Disconnect in {client}') : name, state], [off, 'toCome']), stop: null, ask };
 }
 
 /** The report in a word or two for its place among the values, and how it came to that. Null: this flight has no report. */

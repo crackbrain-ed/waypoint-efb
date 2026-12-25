@@ -16,6 +16,7 @@ import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { answers, file, pageFiles } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
+import { live } from './select.ts';
 import { activities } from './activities.ts';
 import { calledFor, say } from './names.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
@@ -75,9 +76,13 @@ test('every sentence of the maps with a name in it is in the inventory', () => {
 
 const here: Page = { lost: false }, gone: Page = { lost: true };
 type Built = Extract<StageModel, { built: true }>;
+/** A step of Dispatch goes over any stage: its words are in a file of their own. What the core says itself, as the line of an ask, is no text of the pages. */
+const coreSays = (s: Snapshot): string => JSON.stringify([s.flight?.asks, s.flight?.planRead, s.flight?.filing, s.pegasus, live.trackerIdle(s)]).toLowerCase();
+const ofCore = (text: string, s: Snapshot, listed: (one: string) => boolean) => text.split(/(?<=\.) /).every((one) => listed(one) || coreSays(s).includes(JSON.stringify(one.replace(/\.$/, '')).slice(1, -1).toLowerCase()));
 /** Every word of a drawing, those too that come from a file of today. A figure without a word is none. */
 const drawn = (m: Built): string[] => [
-  m.sentence?.text, m.sentence?.second, m.sentence?.tag, m.net.text,
+  m.sentence?.text, m.sentence?.second, ...(m.step ? [...m.step.steps.map((x) => x.name), ...m.step.ways.map((w) => w.label), ...m.step.copies.map((c) => c.name),
+    ...(m.step.questions ?? []).flatMap((q) => [q.sentence.text, q.sentence.second, q.sentence.tag, q.filled?.label, q.quiet?.label, ...q.ways.map((w) => w.label), ...q.copies.map((c) => c.name)])] : []), m.sentence?.tag, m.net.text,
   m.atc?.value.sign, /^.*, next$|(?<=, ).*$/.exec(m.atc?.next?.text ?? '')?.[0], m.clear?.label, ...m.ways.menu.flatMap((w) => [w.text, w.opens]), ...m.ways.outs.map((w) => w.text),
   ...m.values.flatMap((v) => [v.label, v.unit, v.sign, v.tag?.text, v.under?.text, /\p{Ll}{3}/u.test(v.figure ?? '') ? v.figure : null]),
   ...[m.buttons.filled, m.buttons.quiet, m.buttons.link].map((b) => b?.label),
@@ -87,9 +92,11 @@ const drawn = (m: Built): string[] => [
 
 /** An entry as a pattern: what is filled in may be anything that is there. */
 const pattern = (says: string) => new RegExp(`^${say(says).split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
-const unlisted = (m: Built, copies: Copy[]): string[] => {
-  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
-  return drawn(m).filter((text) => !there.some((p) => p.test(text)));
+const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
+  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || c.name === 'dispatch')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
+  // The last line of a stop is the name of the program.
+  const names = Object.values(UNTIL_TOLD) as string[], listed = (text: string) => there.some((p) => p.test(text));
+  return drawn(m).filter((text) => !names.includes(text) && !listed(text) && !(s && ofCore(text, s, listed)));
 };
 
 const builtAnswers = (): [string, Snapshot][] => answers().live.map(([name, s]): [string, Snapshot] => [name, s as Snapshot]).filter(([, s]) => stageModel(s, here).built);
@@ -109,7 +116,7 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     const m = stageModel(s, page);
     if (!m.built) continue;
     seen++;
-    assert.deepEqual(unlisted(m, inventory()), [], name);
+    assert.deepEqual(unlisted(m, inventory(), s), [], name);
   }
   assert.ok(seen >= 40, `${seen}`);
 
@@ -182,8 +189,11 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
   let seen = 0;
   for (const { what, drawnBy } of signed) if (drawnBy) for (const [name, answer] of builtAnswers()) {
     const before = drawnBy(stageModel(answer, here) as Built);
-    // One that this flight does not have: the fuel of a free flight, the network of an offline one.
-    if (before.shown === '' && before.figure === null || before.shown === 'Offline') continue;
+    // One that this flight does not have: the fuel of a free flight, the network of an offline one. That the client connects is told by the client.
+    if (before.shown === '' && before.figure === null || before.shown === 'Offline' || before.shown === netWords.connecting) continue;
+    // The core itself says that it does not know this one: the sign is right.
+    const { altimeter, atc, network } = answer.flight!, unknown = { 'Altimeter setting': !altimeter, 'ATC that': network?.state === 'unknown' || atc?.spans[0]?.kind === 'unknown', 'Network state': network?.state === 'unknown' }[what];
+    if (unknown && signFault(signOf(what), before) === null) continue;
     assert.ok(signFault(signOf(what), before), `${name}: ${what} is read there`);
     for (const change of unread[what]) {
       const s = structuredClone(answer);

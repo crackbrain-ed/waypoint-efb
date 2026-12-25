@@ -9,7 +9,10 @@ import type { Page } from './values.ts';
 
 const order = ['failed', 'turn', 'caution', 'working', 'plain'] as const;
 export type Tone = (typeof order)[number];
-export interface StageSentence { tone: Tone; icon: string | null; text: string; second?: string; tag?: string; /** How much is done, 0 to 1, for the ring of what is at work. */ share?: number }
+export interface StageSentence { tone: Tone; icon: string | null; text: string; second?: string; tag?: string; /** How much is done, 0 to 1, for the ring of what is at work. */ share?: number; /** How long it has been at work. */ time?: string }
+
+/** Whether the first is at least as urgent. */
+export const asUrgent = (a: StageSentence, b: StageSentence): boolean => order.indexOf(a.tone) <= order.indexOf(b.tone);
 
 /** Of two that are as urgent, the first given. */
 export function mostUrgent(...said: (StageSentence | null)[]): StageSentence | null {

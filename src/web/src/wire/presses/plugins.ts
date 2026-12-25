@@ -66,7 +66,4 @@ export const plugins = {
   },
   'hist.question.leave': { on: 'The same dialog: Don\'t change the ID', does: 'close it; nothing is changed', who: 'all' },
   'hist.question.skip': { ...ofSetup, on: 'The same dialog, with the ID left out', does: 'answer with the ID taken away', send: ({ version, history }: Shown & { history: HistoryChoice }) => postSetup(version, `${SITE.network}/skip`, { history }) },
-  // Until the last group of Settings is built.
-  'set.today': { on: '"The other settings, as today"', does: "open today's Settings in the new frame", who: 'all' },
-  'set.back': { on: '"Back to the new Settings" over today\'s page', does: 'open the new rows again, and read both anew', who: 'all' },
 } as const satisfies Record<string, PressRow>;

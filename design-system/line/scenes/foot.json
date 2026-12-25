@@ -62,19 +62,47 @@
     "rows": []
    }
   },
-  "stops": {},
+  "stops": {
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     }
+    ]
+   }
+  },
   "line": {
-   "nodes": [],
-   "start": -2,
+   "nodes": [
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "done",
+     "above": false
+    }
+   ],
+   "start": -6,
    "own": null,
    "heights": [],
    "marks": [],
    "winds": [],
    "stretches": [
     {
-     "from": -2,
+     "from": -6,
      "to": -0.7,
      "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -0.7,
+     "to": 0,
+     "kind": "aheadUnknown",
      "label": null
     }
    ],
@@ -394,6 +422,54 @@
     "title": "At the stand",
     "rows": [
      {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "4 of 4 match",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
@@ -632,10 +708,181 @@
       "text": "10:47Z"
      }
     ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "4 of 4 match",
+      "tag": "plan"
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "charts": true
+   },
+   "file": {
+    "title": "File",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "dis.filing",
+      "label": "Flight plan",
+      "text": "VATSIM has it, filed 10:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Callsign",
+      "text": "XMP123"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Route",
+      "text": "XAAAA to XAAAF",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Against the plan",
+      "text": "The same"
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     }
+    ]
+   },
+   "connect": {
+    "title": "Connect",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "dis.conn",
+      "label": "Callsign",
+      "text": "XAMPLE1"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Type",
+      "text": "XTWN"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "filed",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
     {
      "id": "off",
      "at": 0,
@@ -717,7 +964,7 @@
      "state": "ahead"
     }
    ],
-   "start": -2,
+   "start": -10,
    "own": null,
    "heights": [
     [
@@ -786,7 +1033,7 @@
    "winds": [],
    "stretches": [
     {
-     "from": -2,
+     "from": -10,
      "to": -0.7,
      "kind": "flown",
      "label": null
@@ -850,6 +1097,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
   "list": [
+   "The aircraft is between Connect and Off blocks",
    "No ATC seen online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing"

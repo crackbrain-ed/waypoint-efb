@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { SkyGround } from './SkyGround.tsx';
 
 /** What a stage of a flight puts into the bands. It has no say in their order or size: those are the shell's. */
 export interface Stage {
@@ -6,6 +7,8 @@ export interface Stage {
   values?: ReactNode;
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
+  /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[] }[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -22,6 +25,8 @@ export interface Stage {
   foot?: ReactNode;
   /** Distance and time between the two airports. */
   between?: ReactNode;
+  /** Small steps hang from the line, or several questions stand over it: a phone and a low window give them the room. */
+  tight?: boolean;
   /** The drawings behind the foot. They go on behind the rail, to the window's edge. */
   pictures?: ReactNode;
   /** Rows under the line, for one whole flight that is over: the stage scrolls to them. */
@@ -37,19 +42,29 @@ export type AppShellProps = {
   header: ReactNode;
   /** Something about wayPoint itself, over the header. */
   banner?: ReactNode;
-  /** The one ground behind everything; without it the flat tone. */
+  /** The one ground behind everything. Without it that of the page's `Ground`, else the flat tone. */
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
-function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, set, line, before, foot, between, pictures, below } }: { title: ReactNode; stage: Stage }) {
+function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, between, tight, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
   return (
-    <main className="wl-app-shell__stage" data-before={before || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined}>
+    <main className="wl-app-shell__stage" data-before={before || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
         {title}
         <div className="wl-app-shell__now">
-          {sentence && <div className="wl-app-shell__said">{sentence}</div>}
+          {(sentence || asks.length > 0) && (
+            <div className="wl-app-shell__said">
+              {sentence}
+              {asks.map((a) => (
+                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
+                  {a.sentence}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
+                </div>
+              ))}
+            </div>
+          )}
           {values && <div className="wl-app-shell__values">{values}</div>}
         </div>
         {(boxes || set) && <div className="wl-app-shell__form">{boxes && <div className="wl-app-shell__boxes">{boxes}</div>}{set}</div>}
@@ -65,12 +80,15 @@ function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, se
   );
 }
 
+/** What is behind every frame that names no sky of its own. */
+export const Ground = createContext<ReactNode>(null);
+
 /** The frame of every page. It fills the window; only the page inside it scrolls. */
 export function AppShell({ title, place, nav, header, banner, sky, stage, children }: AppShellProps) {
-  const heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
+  const ground = useContext(Ground), heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
   return (
     <div className="wl-app-shell" data-place={place}>
-      {sky ?? <div className="wl-sky-ground" data-sky="none" aria-hidden="true" />}
+      {sky ?? ground ?? <SkyGround />}
       <div className="wl-app-shell__nav">{nav}</div>
       <div className="wl-app-shell__main">
         <div className="wl-app-shell__head">{banner}{header}</div>

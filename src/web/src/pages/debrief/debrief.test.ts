@@ -1,7 +1,7 @@
 // The page of a debrief under jsdom: what it says, what its presses send, and what a stored flight does not have.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { act, close, document, pageTools, window, type Page } from '../../testing/dom.ts';
+import { act, close, document, media, pageTools, window, type Page } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews, whole } from '../../testing/debriefViews.ts';
 import { tick } from '../../testing/line.ts';
@@ -151,4 +151,23 @@ test('risk 8: with a catalogue without a tracker no sentence of the page names o
     assert.equal(text(), 'Open the tracker');
   } finally { act(() => pageTools.learn(wholeCatalogue())); }
   end();
+});
+
+test("the pilot's own word stands in the list of the report; on a phone it asks once more", async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { page, sent, end } = await openDebrief(debriefViews['your turn']()), skip = () => [...document.querySelectorAll<HTMLElement>('[data-press="dis.skip"]')][0];
+    page.click(page.find('[data-press="more.value"][data-v="deb.report"]'));
+    page.click(skip());
+    await tick();
+    assert.equal(sent.length, phone ? 0 : 1);
+    if (phone) {
+      assert.match(document.body.textContent!, /It can't be taken back\./);
+      page.click(skip());
+      await tick();
+    }
+    assert.match(sent[0].url, /completePegasus.*skip/);
+    end();
+  }
+  media.phone = false;
 });

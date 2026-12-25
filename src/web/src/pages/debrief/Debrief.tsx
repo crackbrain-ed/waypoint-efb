@@ -16,9 +16,9 @@ import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
 import { Line } from '../../ui/line/Line.tsx';
-import type { StepsWords } from '../../ui/line/StepsUnder.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { DebriefRows } from '../../ui/lib/debrief.tsx';
+import { usePhone } from '../../ui/lib/phone.ts';
 import { ToastContext } from '../../useToast.ts';
 import type { Actions } from '../../wire/actions.ts';
 import { activities as maps } from '../../wire/activities.ts';
@@ -27,12 +27,10 @@ import type { SentId } from '../../wire/presses/index.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
+import { stepWords } from '../fly/steps.ts';
 import type { PageProps } from '../registry.ts';
 import { useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
 
-export const stepWords: StepsWords = {
-  states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps',
-};
 export const BACK = 'Back';
 /** The steps of the report and of the disconnect hang under the landing. */
 const HANGS = 'ld';
@@ -107,7 +105,10 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   // The pilot's own word on an ask that is open stands in the list of the report, or of the large value.
   const holder = values.find((v) => v.wire === 'deb.report') ?? values[0], words = top.open.flatMap((o) => o.presses);
   const listed = useMemo(() => ({ list: top.list, stops: top.stops, values: values.map((v) => ({ ...v, lead: v === holder ? true as const : undefined })) }), [top]);
-  const more = useMore(listed, words.length > 0 && <>{words.map((b) => button({ ...b }, 'quiet'))}</>);
+  // On a phone the presses lie under the thumb: one that can't be taken back asks once more.
+  const phone = usePhone(), [sure, setSure] = useState<string | null>(null), asksOnce = words.find((b) => b.press === sure);
+  const more = useMore(listed, words.length > 0 && (asksOnce ? <div className="wl-page-around__sure"><p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button>{button(asksOnce, 'quiet')}</div>
+    : <>{words.map((b) => (phone && b.again ? <Button kind="quiet" icon={b.icon ?? undefined} press={b.press} disabled={b.disabled} onPress={() => setSure(b.press)} key={b.press}>{b.label}</Button> : button(b, 'quiet')))}</>));
   const drawing = { ...top, atc: null, calls: false, clear: null, activity: null, stage: 'onStand' as const };
   const online = useNet(drawing, place, actions), around = useAround({ told: top.told, lost, still }, drawing), plane = useAircraftDrawing(picture.model.aircraft.type), { nodes } = picture.model;
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost), more: more.of(v) })), lead = props.find((p) => p.lead);

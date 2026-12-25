@@ -7,7 +7,7 @@ export interface Step {
   state: StepState;
   /** Why it failed, or what the pilot has to do. */
   words?: string;
-  press?: { id: string; label: string; icon?: string; run: () => void };
+  press?: { id: string; label: string; icon?: string; run: () => void; disabled?: boolean; busy?: boolean };
 }
 /** The list has no words of its own. */
 export interface StepsWords {
@@ -36,10 +36,10 @@ const SEEN: readonly StepState[] = ['failed', 'stopped'];
 
 const ROW = 28, PRESS = 52, LETTER = 8.6, TICK = 28;
 /** How high and wide the list is at most, before it is drawn. */
-export function stepsSize({ steps, words, before, after }: Pick<StepsUnderProps, 'steps' | 'words' | 'before' | 'after'>): { height: number; width: number } {
+export function stepsSize({ steps, words, before, after, onAll }: Pick<StepsUnderProps, 'steps' | 'words' | 'before' | 'after' | 'onAll'>): { height: number; width: number } {
   const own = (s: Step) => ROW + (s.words ? 20 : 0) + (s.press ? PRESS : 0), said = (s: Step) => s.name.length + (SEEN.includes(s.state) ? words.states[s.state].length + 2 : s.state === 'turn' ? words.turn.length + 3 : 0);
   return {
-    height: Math.max(44, steps.reduce((sum, s) => sum + own(s), 0) + (before ? ROW : 0) + (after ? ROW : 0)),
+    height: Math.max(onAll ? 44 : 0, steps.reduce((sum, s) => sum + own(s), 0) + (before ? ROW : 0) + (after ? ROW : 0)),
     width: TICK + Math.max(...steps.map((s) => Math.max(said(s) * LETTER, (s.words?.length ?? 0) * LETTER, s.press ? s.press.label.length * 10 + 70 : 0)), (before?.length ?? 0) * LETTER, (after?.length ?? 0) * LETTER, 0),
   };
 }
@@ -48,7 +48,7 @@ export function stepsSize({ steps, words, before, after }: Pick<StepsUnderProps,
 export function StepsUnder({ steps, words, before, after, work, onAll, left = false }: StepsUnderProps) {
   const now = steps.find((s) => s.state === 'work') ?? steps.find((s) => s.state === 'turn' || s.state === 'failed');
   return (
-    <div className="wl-steps-under__whole" onClick={onAll && (() => onAll())}>
+    <div className={`wl-steps-under__whole${onAll ? ' wl-steps-under__whole--press' : ''}`} onClick={onAll && (() => onAll())}>
       {/* The press of the keyboard and the screen reader; the finger may press anywhere on the list. */}
       {onAll && <button type="button" className="wl-steps-under__all" data-press="steps.all" aria-label={words.all} />}
       <ol className={left ? 'wl-steps-under wl-steps-under--left' : 'wl-steps-under'} data-work={work ? 'on' : 'off'}>
@@ -59,7 +59,7 @@ export function StepsUnder({ steps, words, before, after, work, onAll, left = fa
             <div className="wl-steps-under__words">
               <p className="wl-steps-under__name">{s.state === 'turn' && <span className="wl-steps-under__turn"><Tag tone="turn">{words.turn}</Tag> </span>}<span className="wl-steps-under__cut">{s.name}</span>{SEEN.includes(s.state) ? <span className="wl-steps-under__state">, {words.states[s.state]}</span> : s.state !== 'turn' && <span className="wl-said">, {words.states[s.state]}</span>}</p>
               {s.words && <p className="wl-steps-under__why">{s.words}</p>}
-              {s.press && <div className="wl-steps-under__press" onClick={(e) => e.stopPropagation()}><Button kind="quiet" icon={s.press.icon} press={s.press.id} onPress={s.press.run}>{s.press.label}</Button></div>}
+              {s.press && <div className="wl-steps-under__press" onClick={(e) => e.stopPropagation()}><Button kind="quiet" icon={s.press.icon} press={s.press.id} disabled={s.press.disabled} busy={s.press.busy} onPress={s.press.run}>{s.press.label}</Button></div>}
             </div>
           </li>
         ))}

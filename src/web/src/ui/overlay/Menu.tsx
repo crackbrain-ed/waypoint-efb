@@ -39,9 +39,9 @@ export function Menu({ label, items, onClose }: MenuProps) {
       {items.map((item, i) => {
         const common = { className: 'wl-menu__item', role: 'menuitem', tabIndex: -1, 'data-press': item.press, 'data-first': i === 0 || undefined } as const;
         // Only an address of the web, and in the tablet nothing follows a link.
-        if ('href' in item) return !__TABLET__ && /^https:\/\//i.test(item.href) && <a key={item.text} {...common} href={item.href} target="_blank" rel="noreferrer" onClick={onClose}>{inside(item)}</a>;
+        if ('href' in item) return !__TABLET__ && /^https:\/\//i.test(item.href) && <a key={`${item.press} ${item.text}`} {...common} href={item.href} target="_blank" rel="noreferrer" onClick={onClose}>{inside(item)}</a>;
         return (
-          <button type="button" key={item.text} {...common} aria-disabled={item.disabled || undefined} onClick={() => {
+          <button type="button" key={`${item.press} ${item.text}`} {...common} aria-disabled={item.disabled || undefined} onClick={() => {
             if (item.disabled) return;
             onClose();
             item.onPress();

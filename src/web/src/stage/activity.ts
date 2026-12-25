@@ -1,12 +1,16 @@
 // An action wayPoint does itself, as its small steps, by the core's word only: a row of the map of the activities and the core's state
 // give what is done, at work and to come. A state the row does not know is "at work", with no step done.
+import type { ActivityId } from '../wire/rows.ts';
 
 /** What is needed of a row of the map (wire/activities.ts). */
 export interface ActivityMap {
   steps: readonly { name: string; at: readonly string[]; by?: string }[];
   done: readonly string[]; yours: readonly string[]; failed: readonly string[]; stopped: readonly string[]; aside?: readonly string[];
   moves: { dots: string } | { rings: string } | 'the ring on the control' | 'nothing';
+  does?: string;
 }
+/** The map, which the page hands in: a stage knows no file of the maps. */
+export type Activities = Readonly<Partial<Record<ActivityId, ActivityMap>>>;
 export type StepState = 'toCome' | 'work' | 'done' | 'turn' | 'failed' | 'stopped';
 export interface Step { name: string; state: StepState }
 export interface Activity {

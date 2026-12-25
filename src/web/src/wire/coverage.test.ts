@@ -108,8 +108,6 @@ for (const place of ['pc', 'device'] as const) {
   await tick();
   add('the question of the history');
   page.click([...document.querySelectorAll<HTMLElement>('.wl-dialog button')].at(0)!);
-  page.click(page.button('The other settings, as today'));
-  add("today's page with the way back");
   end();
 }
 const unread = await openSettings({ holds: { ...settingsViews.accounts(), reads: [], fails: { setup: Response.json({ error: { code: 'x', message: 'The file is locked.' } }, { status: 500 }) } } });

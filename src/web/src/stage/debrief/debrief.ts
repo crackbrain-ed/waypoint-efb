@@ -113,7 +113,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
 
   const may = own ? live.report(s) : null, sending = !!may?.canSend && sent, asking = !!may && !sending && (asked || may.afterRestart), counts = first?.stop ?? null;
   const press = (id: string, label: string, icon: string | null, args: object = {}): StageButton => ({ press: id, label, icon, args: { flight, ...args }, disabled: lost });
-  const opens = say('Open {tracker}'), openTracker = press('fly.openTracker', opens, 'external'), finish = press('deb.done', 'Finish without it', null, { without: true });
+  const openTracker = report?.opens ?? press('fly.openTracker', say('Open {tracker}'), 'external'), finish = press('deb.done', 'Finish without it', null, { without: true });
   const off = own && live.disconnectsOnNext(s) && callsign ? callsign : null, on = press('deb.flyOn', 'Fly on from here', 'route-plane', { disconnect: off !== null }), done = press('deb.done', 'Done', 'check');
   // Where the report waits for the pilot, or nobody can tell how it stands, the tracker is what they need next.
   const trackers = !asking && !counts && (report?.state === 'turn' || report?.state === 'stopped' || report?.state === 'failed');
