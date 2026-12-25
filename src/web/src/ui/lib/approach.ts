@@ -40,7 +40,7 @@ export interface ApproachWords<R extends string = string, D extends FlownApproac
   cantTellOf: (what: 'flaps' | 'gear', reason: R) => string;
 }
 
-const FROM_NM = 10;
+export const FROM_NM = 10;
 /** A flap segment narrower than this, in percent, has no room for its name. */
 const NAMED_FROM = 15;
 
@@ -62,6 +62,8 @@ export interface ApproachDrawing {
   height: string;
   speed: string;
   sink: string;
+  /** The same three lines in percent, null where one breaks. */
+  lines: Record<'height' | 'speed' | 'sink', ({ x: number; y: number } | null)[]>;
   ticks: Text[];
   lanes: Text[];
   dots: { x: number; y: number; gate: boolean }[];
@@ -71,7 +73,8 @@ export interface ApproachDrawing {
   gates: { x: number; label: string }[];
 }
 
-const across = (distanceNm: number) => Math.min(100, Math.max(0, ((FROM_NM - distanceNm) / FROM_NM) * 100));
+/** How far along the axis a distance stands, in percent from 10 nm to the runway. */
+export const across = (distanceNm: number) => Math.min(100, Math.max(0, ((FROM_NM - distanceNm) / FROM_NM) * 100));
 const round = (n: number) => Math.round(n * 100) / 100;
 const up = (value: number, step: number) => Math.ceil(value / step) * step;
 
@@ -88,6 +91,7 @@ function runs(points: ApproachPoint[], key: Key, y: (value: number) => number): 
   return found.filter((run) => run.length > 0);
 }
 
+const spots = (found: [number, number][][]) => found.flatMap((run) => [null, ...run.map(([x, y]) => ({ x: round(x / 10), y }))]);
 const line = (found: [number, number][][]) => found.map((run) => `M${run.map(([x, y]) => `${x} ${y}`).join('L')}`).join('');
 
 export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D, words: ApproachWords<R, D>): ApproachDrawing {
@@ -181,7 +185,8 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
     const y = round(heightY(gate.feet));
     dots.push({ x, y, gate: true });
     const said = words.path(d, gate);
-    if (said) notes.push({ x, y, dy: -8, ...beside(i), text: said.charAt(0).toLowerCase() + said.slice(1), lane: words.lanes.path, gate: label(gate) });
+    // At the first gate the path still comes down from the left: under it there is room.
+    if (said) notes.push({ x, y, dy: i === 0 ? 16 : -8, ...beside(i), text: said.charAt(0).toLowerCase() + said.slice(1), lane: words.lanes.path, gate: label(gate) });
   });
   marks.forEach(({ gate, point, x }, i) => {
     if (point.speedKt === null) return;
@@ -212,15 +217,16 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
   }
   ticks.push({ x: 100, y: CONFIG + 6, dy: 16, anchor: 'end', text: words.touchdown });
 
-  const flown = runs(points, 'heightFt', heightY);
+  const flown = runs(points, 'heightFt', heightY), speed = runs(points, 'speedKt', speedY), sink = runs(points, 'sinkFpm', sinkY);
   return {
     label: words.label,
     axis,
     grid,
     area: flown.map((run) => `M${run[0][0]} ${PATH.zero}${run.map(([x, y]) => `L${x} ${y}`).join('')}V${PATH.zero}Z`).join(''),
     height: line(flown),
-    speed: line(runs(points, 'speedKt', speedY)),
-    sink: line(runs(points, 'sinkFpm', sinkY)),
+    speed: line(speed),
+    sink: line(sink),
+    lines: { height: spots(flown), speed: spots(speed), sink: spots(sink) },
     ticks,
     lanes: [
       { x: 0.4, y: PATH.title, dy: -16, text: words.lanes.path },
@@ -234,4 +240,70 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
     gear,
     gates,
   };
+}
+
+// ---- Several approaches on one axis: how far off a 3 degree path and how much faster than at the touchdown each was, and
+// where the flaps and the gear went. What was not recorded stays null.
+
+/** An approach as the core gives it. */
+export interface Flown { touchdownSpeedKt: number | null; points: readonly ApproachPoint[] }
+/** One value of a lane. */
+export interface LanePoint { nm: number; value: number | null }
+
+/** Feet a 3 degree path climbs in a nautical mile. */
+export const FT_PER_NM = Math.tan((3 * Math.PI) / 180) * 6076.12;
+/** Where a gate at this height stands on that path. */
+export const gateNm = (feet: number) => feet / FT_PER_NM;
+
+/** Feet over the path, to the touchdown point; below it is negative. */
+export const offPath = (p: ApproachPoint) => (p.heightFt === null ? null : p.heightFt - p.distanceNm * FT_PER_NM);
+export const pathOf = (a: Pick<Flown, 'points'>): LanePoint[] => a.points.map((p) => ({ nm: p.distanceNm, value: offPath(p) }));
+
+/** Knots over the pilot's own touchdown speed, which is 0 at the runway by its meaning. Without that speed there is nothing to hold the others against: no points. */
+export function speedOf({ touchdownSpeedKt: own, points }: Flown): LanePoint[] {
+  if (own === null || !points.some((p) => p.speedKt !== null)) return [];
+  return [...points.filter((p) => p.distanceNm > 0).map((p) => ({ nm: p.distanceNm, value: p.speedKt === null ? null : p.speedKt - own })), { nm: 0, value: 0 }];
+}
+
+/** How far off the path it was at a gate: where it goes below that height for good, not where it was level at it. Null when no point is near enough to tell. */
+export function atGate({ points }: Pick<Flown, 'points'>, feet: number): { nm: number; off: number } | null {
+  const last = points.filter((p) => p.heightFt !== null && p.heightFt >= feet).at(-1);
+  return last && Math.abs(last.heightFt! - feet) <= feet / 10 ? { nm: last.distanceNm, off: offPath(last)! } : null;
+}
+
+/** `x` and `width` in percent of the axis. */
+export interface Segment { x: number; width: number; position: number }
+
+/** Where the flap handle stood, from the first point that tells it. */
+export function flapSegments(points: readonly ApproachPoint[]): Segment[] {
+  const found: Segment[] = [];
+  points.forEach((p, i) => {
+    if (p.flaps === null) return;
+    const x = across(p.distanceNm), end = across(points[Math.min(i + 1, points.length - 1)].distanceNm);
+    const last = found.at(-1);
+    if (last && last.position === p.flaps && Math.abs(last.x + last.width - x) < 0.01) last.width = end - last.x;
+    else found.push({ x, width: end - x, position: p.flaps });
+  });
+  return found.filter((s) => s.width > 0).map((s) => ({ ...s, x: round(s.x), width: round(s.width) }));
+}
+
+/** The distance at which `told` turned true and stayed so; null when it never did, or was true from the first point. */
+function since(points: readonly ApproachPoint[], value: (p: ApproachPoint) => boolean | null): number | null {
+  let from: number | null = null, before: boolean | null = null;
+  for (const p of points) {
+    const now = value(p);
+    // A change inside a gap was not seen: its distance is not told.
+    if (now === null) { before = null; continue; }
+    if (now && before === false) from = p.distanceNm;
+    if (!now || before === null) from = null;
+    before = now;
+  }
+  return from;
+}
+
+export const gearAt = (a: Pick<Flown, 'points'>) => since(a.points, (p) => p.gearDown);
+/** Where the flaps reached the position of the landing. */
+export function flapsAt(a: Pick<Flown, 'points'>): number | null {
+  const last = a.points.filter((p) => p.flaps !== null).at(-1)?.flaps;
+  return last === undefined ? null : since(a.points, (p) => (p.flaps === null ? null : p.flaps === last));
 }

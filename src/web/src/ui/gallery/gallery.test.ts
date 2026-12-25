@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
-import { banded, decode, difference, differs, encode, inside, jumps, PIXELS, renewed } from '../../../scripts/pictures.mjs';
+import { banded, decode, difference, differs, encode, inside, isKept, jumps, PIXELS, renewed } from '../../../scripts/pictures.mjs';
 
 const web = fileURLToPath(new URL('../../../', import.meta.url));
 const under = (folder: string, end: string) => (readdirSync(join(web, folder), { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith(end));
@@ -75,6 +75,11 @@ test('a picture is read as it was written; only shades beside the main colours a
   assert.throws(() => decode(Buffer.from('not a picture')), /not a PNG/);
 });
 
+test('a scene says which sizes are kept, for all of its views or for each', () => {
+  const both = ['1392x814-dark', '390x844-light'], seen = (kept: unknown, view = 'a') => both.map((size) => isKept(kept, view, size));
+  assert.deepEqual([seen(undefined), seen([[390, 844]]), seen({ a: [[1392, 814]] }), seen({ a: [[1392, 814]] }, 'b'), seen({ a: [] })], [[true, true], [false, true], [true, false], [true, true], [false, false]]);
+});
+
 test('a sky is kept without its grain, by 2 at most, and everything on it as it is', () => {
   const width = 240, height = 200, data = Buffer.alloc(width * height * 4, 255);
   /** Uneven, and the same each time. */
@@ -108,6 +113,7 @@ test('an update keeps every change, also one the run lets pass, and leaves the s
   assert.equal(renewed(kept, picture(40)), null);
   assert.ok(decode(renewed(kept, now)!).data.equals(now.data));
   assert.ok(renewed(null, now));
+  assert.ok(renewed(null, now, true)!.equals(encode(now)), 'a drawing of few colours is no sky');
 });
 
 test('the start picture of the gallery is the markup of index.html, not a copy', () => {

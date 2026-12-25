@@ -1,5 +1,10 @@
 // An invented recorded flight for the scenes and the tests of the charts. Data only.
-import type { ApproachPoint, ApproachWords, FlownApproach } from '../lib/approach.ts';
+import { atGate, type ApproachPoint, type ApproachWords, type FlownApproach } from '../lib/approach.ts';
+import { daysOf, type DayAt } from '../lib/days.ts';
+import type { ApproachLanesProps, LaneApproach } from '../data/ApproachLanes.tsx';
+import type { DayGridProps, FlownDay } from '../data/DayGrid.tsx';
+import type { EveningPiece } from '../data/EveningLine.tsx';
+import type { StripType } from '../data/TypeStrips.tsx';
 import type { HeightAt, ProfileChartProps } from '../data/ProfileChart.tsx';
 import type { Gate } from '../data/GateDots.tsx';
 import type { Told, TrendKey, TrendPoint } from '../data/TrendLine.tsx';
@@ -129,3 +134,57 @@ export const APPROACH_WORDS: ApproachWords = {
   cantTell: (reason) => `Not drawn: ${why(reason)}`, cantTellOf: (what, reason) => `Not drawn, the ${what}: ${why(reason)}`,
 };
 export const APPROACH_TABLE = { legend: { flown: 'Flown', atGate: 'At a gate', gate: 'Gate' }, gearDown: 'Gear down', head: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'] as const, gear: { down: 'down', up: 'up' }, none: 'Not recorded' };
+
+// ---- The last approaches over each other
+
+/** Ten approaches, the newest first: it comes in a little high and slows down late. */
+export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => ({
+  id: `a${n}`, touchdownSpeedKt: 136,
+  points: Array.from({ length: 41 }, (_, i): ApproachPoint => {
+    const nm = 10 - i / 4, off = n ? wave(n, nm) * 48 * Math.min(1, nm / 5) : 62 * Math.min(1, nm / 4), fast = n ? Math.max(0, (nm - 4.2 - wave(n, 1) * 0.7) * 8.4) : Math.max(0, (nm - 1.7) * 6);
+    return { distanceNm: nm, heightFt: Math.round(nm * 318.44 + off), speedKt: Math.round(136 + fast + (nm > 0 && nm < 4 ? wave(n, nm * 3) : 0)), sinkFpm: 720, flaps: nm > 8.6 ? 1 : nm > 5.1 ? 2 : nm > 3.7 ? 3 : 4, gearDown: nm < 7.7 };
+  }),
+}));
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${Math.abs(Math.round(n))}`;
+export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
+  label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 nm.',
+  height: { name: 'Height against a 3 degree path', scale: { from: -200, to: 200 }, zone: { from: -60, to: 60 }, side: [{ at: 175, text: '+200 ft' }, { at: 0, text: 'on path' }, { at: -175, text: '-200 ft' }], why: 'Not drawn for last night: no height was recorded.' },
+  speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -10, to: 10 }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }], say: { nm: 5.4, text: 'still slowing' }, why: 'Not drawn for last night: the touchdown speed was not recorded.' },
+  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 nm', 'runway'],
+  config: { flaps: 'flaps', gear: 'gear', step: (n) => ({ text: n === 4 ? 'Flaps full' : `Flaps ${n}`, short: n === 4 ? 'full' : `${n}` }), gearDown: 'gear down', usual: { nm: 4.5, text: 'your usual landing flaps' } },
+  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} nm`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  signs: { newest: 'last night', before: 'your 9 before', zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'usual landing flaps' }, empty: 'Your approaches show here after your first landing.',
+};
+/** The words at the 1,000 ft gate, as the page makes them. */
+export const above = (a: LaneApproach) => { const at = atGate(a, 1000); return at && { nm: at.nm, text: `about ${Math.round(Math.abs(at.off) / 10) * 10} ft ${at.off > 0 ? 'above' : 'below'}` }; };
+
+// ---- The days, the types, the evening and the airports
+
+const CALENDAR = { weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+const some = (n: number, one: string) => (n ? [`${n} ${one}${n > 1 ? 's' : ''}`] : []);
+const flownDay = ({ date, week, day }: DayAt): FlownDay[] => {
+  const on = (day > 3 && (week * 7 + day * 5) % 11 < (day === 4 ? 6 : 3)) || (week * 3 + day) % 23 === 0, old = week < 24;
+  if (!on) return [];
+  const flights = old && week % 3 ? 0 : 1 + (week % 4 === 1 ? 1 : 0), imported = old && week % 3 !== 1 ? 1 + (day === 4 && week % 4 === 0 ? 1 : 0) : flights ? 0 : 1;
+  return [{ date, flights, imported, name: `${+date.slice(8)} ${CALENDAR.months[+date.slice(5, 7) - 1]}`, held: [...some(flights, 'flight'), ...some(imported, 'imported session')].join(', ') }];
+};
+/** A year of days up to 10 January. */
+export const year: Omit<DayGridProps, 'label'> = { from: '2025-01-11', to: '2026-01-10', ...CALENDAR, days: daysOf('2025-01-11', '2026-01-10').flatMap(flownDay), head: ['Day', 'Flown'], signs: { flown: 'a day you flew', imported: 'an imported session', both: 'both on one day', more: 'two or more' } };
+
+const strip = (id: string, name: string, usual: number, count: number, limit: number, firm: readonly number[] = []): StripType => {
+  const values = [...Array.from({ length: count - firm.length }, (_, i) => +Math.min(1.5, Math.max(1.06, usual + wave(i + usual * 90, 4) * 0.22)).toFixed(2)), ...firm];
+  return { id, name, landings: values.map((value) => ({ value, inBand: value <= 1.5, figure: `${value.toFixed(2)} G` })), median: { value: middle(values), figure: `${middle(values).toFixed(2)} G` }, limit: { at: limit, text: `hard ${limit}`, short: `${limit}` } };
+};
+export const types = [strip('jet', 'Example Twinjet', 1.29, 34, 2.2, [1.57, 1.71]), strip('prop', 'Example Prop', 1.24, 9, 2.2), strip('tri', 'Example Trijet', 1.36, 5, 1.8, [1.84])];
+export const STRIPS = {
+  label: 'G at touchdown of every landing by aircraft type: soft, good, firm, and from where it is hard', scale: { from: 1, to: 2.4 }, band: { from: 1.2, to: 1.5 }, zones: ['soft', 'good', 'firm', 'hard'] as const,
+  head: ['Type', 'Your typical landing', 'Hard from', 'Every landing'] as const, none: 'Not recorded', signs: { in: 'soft or good', out: 'firm or hard', median: 'your typical landing' }, empty: 'Your first landing shows here.',
+};
+
+const piece = (word: string, minutes: number, kind: EveningPiece['kind'] = 'waypoint'): EveningPiece => ({ word, minutes, figure: `${minutes} min`, kind });
+export const evening = [piece('Book', 2), piece('Plan', 3), piece('File', 1), piece('Start', 4), piece('Connect', 2, 'tool'), piece('Board', 12, 'pilot')];
+export const EVENING = {
+  label: 'From Start at 18:08Z to pushback at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight with a Start and a pushback yet.',
+  signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
+};
+export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXE', 'athens', '8 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));

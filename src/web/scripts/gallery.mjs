@@ -15,7 +15,7 @@ import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { sleep, startEdge } from './edge.mjs';
-import { banded, decode, difference, differs, encode, inside, jumps, PIXELS, renewed } from './pictures.mjs';
+import { banded, decode, difference, differs, encode, inside, isKept, jumps, PIXELS, renewed } from './pictures.mjs';
 
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
 /** So many pixels may differ at the edges of a line that has just drawn itself (`stillAlike`). */
@@ -157,8 +157,7 @@ try {
       for (const view of scene.views) for (const theme of ['dark', 'light']) {
         const moving = await pictures(scene, view, theme), still = await pictures(scene, view, theme, moving);
         for (const [size, picture] of moving) {
-          const kept = Array.isArray(scene.kept) ? scene.kept : scene.kept?.[view];
-          if (kept && !kept.some((s) => size.startsWith(`${s.join('x')}-`))) continue;
+          if (!isKept(scene.kept, view, size)) continue;
           const file = `${view ? `${view}-` : ''}${size}`;
           hold(`${file}.png`, picture);
           // The still picture is kept only where it is another one; without one it has to be the same as the moving one.
