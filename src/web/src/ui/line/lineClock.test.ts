@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import '../../testing/ui.ts';
-import { FRAMES, GLIDE, LADDER, LATE, LONG, makeClock, makeLadder, onceAFrame } from './lineClock.ts';
+import { FRAMES, GLIDE, LADDER, LATE, LONG, inStep, makeClock, makeLadder, onceAFrame } from './lineClock.ts';
 
 /** A page whose frames the test gives, one after another. */
 function page({ hidden = false, still = false, moving = false } = {}) {
@@ -113,9 +113,9 @@ test('on any screen it draws at most 30 times a second, and the way still ends a
     let now = 0;
     p.clock.run(() => at.push(now), 3000);
     while (p.waits) { now += 1000 / hz; p.tick(1000 / hz); }
-    // Of any second.
+    // 30 beats a second. A second that begins just after a late frame can hold the end of one beat more.
     const most = Math.max(...at.map((from) => at.filter((t) => t >= from && t < from + 999).length));
-    assert.ok(most <= FRAMES && at.length / 3 >= 20, `${hz} Hz: ${most} in a second, ${at.length} in all`);
+    assert.ok(at.length <= FRAMES * 3 && most <= FRAMES + 1 && at.length / 3 >= 20, `${hz} Hz: ${most} in a second, ${at.length} in all`);
     assert.ok(now < 3000 + 100);
   }
 });
@@ -192,4 +192,36 @@ test('risk 1: it looks only with a reading, only while something moves, seen, an
   const p = page({ moving: true });
   for (let s = 0; s < 10; s++) { p.clock.look(); p.all(); p.pass(1000 - 80); }
   assert.ok(p.asked <= 25, `${p.asked} frames in 10 seconds`);
+});
+
+test('all that moves by a style goes in the steps of the clock, also a figure that is about to roll', () => {
+  const TICK = 1000 / FRAMES, timeline = { currentTime: 1010 }, of = (startTime: number | null, iterations: number, more = {}) => ({ playState: 'running', startTime, timeline, effect: { getComputedTiming: () => ({ iterations }) }, ...more });
+  const rain = of(1040, Infinity), dots = of(null, Infinity), figure = of(null, 1, { transitionProperty: 'transform' }), color = of(1041, 1, { transitionProperty: 'color' }), held = of(1042, Infinity, { playState: 'paused' }), done = of(TICK * 31, Infinity);
+  (document as unknown as { getAnimations?: unknown }).getAnimations = () => [rain, dots, figure, color, held, done];
+  try { inStep(); } finally { delete (document as unknown as { getAnimations?: unknown }).getAnimations; }
+  assert.deepEqual([rain, dots, figure, color, held, done].map((a) => a.startTime), [TICK * 31, TICK * 30, TICK * 30, 1041, 1042, TICK * 31]);
+});
+
+test('the clock draws at the same moments, on whatever screen', () => {
+  for (const hz of [60, 75, 144]) {
+    const p = page(), at: number[] = [];
+    let now = 1000;
+    p.clock.run(() => { at.push(now); }, 400);
+    for (let i = 0; i < hz; i++) { now += 1000 / hz; p.tick(1000 / hz); }
+    assert.ok(at.length >= 10, `${at.length}`);
+    assert.equal(new Set(at.map((t) => Math.floor((t * FRAMES) / 1000))).size, at.length, `${hz} Hz`);
+  }
+});
+
+test('in the tablet, which is always still, there is neither a clock nor a ladder', () => {
+  const world = globalThis as { __TABLET__?: boolean };
+  world.__TABLET__ = true;
+  try {
+    const ladder = makeLadder(), drawn: number[] = [];
+    const clock = makeClock({ ask: () => { throw new Error('asked for a frame'); }, drop: () => {}, hidden: () => false, still: () => false, moving: () => true, onHidden: () => {} }, ladder);
+    clock.run((way) => drawn.push(way));
+    clock.look();
+    for (let t = 0; t < 9; t++) ladder.took(LATE * 3, t * 1000);
+    assert.deepEqual([drawn, clock.moves(), ladder.step(), ladder.stands('weather')], [[1], false, 0, false]);
+  } finally { world.__TABLET__ = false; }
 });

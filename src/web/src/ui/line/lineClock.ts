@@ -22,6 +22,8 @@ export interface Ladder {
   onStep: (changed: () => void) => () => void;
 }
 export function makeLadder(): Ladder {
+  // The tablet is always still: it has no ladder and no clock, so its script is no longer for them.
+  if (__TABLET__) return { step: () => 0, stands: () => false, took() {}, reset() {}, onStep: () => () => {} };
   let step = 0, since: number | null = null, last = 0;
   const told = new Set<() => void>(), to = (next: number) => { since = null; if (next !== step) { step = next; for (const tell of [...told]) tell(); } };
   return {
@@ -64,10 +66,13 @@ export interface LineClock {
 
 /** As --wl-motion-long. */
 export const GLIDE = 420;
-/** The frames of one look; the time between two draws is a little less than its share, as a screen is never exact. */
-const FEW = 5, BETWEEN = 1000 / FRAMES - 4;
+/** The frames of one look. */
+const FEW = 5;
+/** What moves goes in steps of this many milliseconds, or of a few of them, all at the same moments: `tick` counts them. */
+const TICK = 1000 / FRAMES, tick = (now: number) => Math.floor(now / TICK);
 
 export function makeClock(page: ClockPage, ladder: Ladder = makeLadder()): LineClock {
+  if (__TABLET__) return { moves: () => false, run(draw) { draw(1); return () => {}; }, stands: ladder.stands, look() {} };
   const running = new Set<Movement>();
   let asked: number | null = null, looks = 0, looked = -Infinity, drawn = -Infinity;
   /** The first and the last frame of those that follow each other, and how many came after the first. */
@@ -89,7 +94,7 @@ export function makeClock(page: ClockPage, ladder: Ladder = makeLadder()): LineC
     // A movement that goes on without a pause is told of all the same.
     if (after > 0 && now - first >= 1000) { say(); after = 0; first = now; }
     if (running.size && !moves()) land();
-    const due = now - drawn >= BETWEEN;
+    const due = tick(now) > tick(drawn);
     if (due && running.size) drawn = now;
     for (const m of [...running]) {
       m.began ??= now;
@@ -153,14 +158,15 @@ export function onFront(changed: () => void) {
     document.removeEventListener('visibilitychange', changed);
   };
 }
-/** What a style repeats, goes in steps of this many milliseconds, or of a few of them. */
-const TICK = 1000 / FRAMES;
-/** Puts all that repeats into the same steps, each by less than one of them: two that began at another moment would be drawn twice as often. */
+/** Puts all that repeats, and the figures that roll, into the same steps as the clock, each by less than one of them: two that began at another moment would be drawn twice as often. */
 export function inStep() {
+  if (__TABLET__) return;
   for (const a of document.getAnimations?.() ?? []) {
-    if (a.playState !== 'running' || typeof a.startTime !== 'number' || a.effect?.getComputedTiming().iterations !== Infinity) continue;
-    const at = Math.round(a.startTime / TICK) * TICK;
-    if (Math.abs(at - a.startTime) > 0.01) a.startTime = at;
+    // One that is about to begin has no time of its own yet: it gets one here.
+    const began = a.startTime ?? a.timeline?.currentTime;
+    if (a.playState !== 'running' || typeof began !== 'number' || (a.effect?.getComputedTiming().iterations !== Infinity && (a as CSSTransition).transitionProperty !== 'transform')) continue;
+    const at = Math.round(began / TICK) * TICK;
+    if (a.startTime === null || Math.abs(at - began) > 0.01) a.startTime = at;
   }
 }
 

@@ -86,7 +86,11 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
     if ((flight !== null && was.flight !== null && flight !== was.flight) || (was.asked && !asked)) ladder.reset();
   }, [flight, asked]);
   useEffect(() => { inStep(); lineClock.look(); }, [told]);
-  useEffect(() => { document.addEventListener('animationstart', inStep); return () => document.removeEventListener('animationstart', inStep); }, []);
+  useEffect(() => {
+    const starts = ['animationstart', 'transitionstart'];
+    for (const s of starts) document.addEventListener(s, inStep);
+    return () => { for (const s of starts) document.removeEventListener(s, inStep); };
+  }, []);
   // What was refused on another page is over.
   const shown = useRef(page);
   useEffect(() => {
