@@ -148,6 +148,15 @@ public sealed class ImportedHistoryTests
     }
 
     [Fact]
+    public void An_imported_session_never_counts_for_the_run()
+    {
+        var sessions = new[] { Off.AddDays(1).AddHours(5), Off.AddDays(20) }.Select(at => Session(at, from: "XEXC", to: "XEXD")).ToArray();
+        Assert.Null(View(Books.Rows(2), null, sessions).Home.Run);
+        var view = View(Books.Rows(3), null, sessions);
+        Assert.Equal((2, new RunView(3, 3)), (view.Imported!.Sessions, view.Home.Run));
+    }
+
+    [Fact]
     public void Nothing_else_of_the_view_changes()
     {
         var rows = Books.Rows(25);

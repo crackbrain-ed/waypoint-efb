@@ -1,5 +1,5 @@
 // The words of the Insights pages. A value that can't be told says so; nothing is compared with anyone else.
-import type { CaughtItem, Figure, GoalChoice, Insights, InsightMilestone, MuteTopic, StableShare } from './state.ts';
+import type { CaughtItem, Figure, GoalChoice, Insights, InsightMilestone, MuteTopic, Piece, StableShare } from './state.ts';
 import { formatNumber, shortDate } from './viewModel.ts';
 
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -95,6 +95,12 @@ export const caughtText = (item: CaughtItem) => ({
 });
 
 export const MUTE_LABELS: Record<MuteTopic, string> = { slowEarlier: 'Approach speed notes', descentLate: 'Descent timing notes' };
+
+/** The pieces by their kind alone: two steps of wayPoint's own side by side are one piece here. */
+export const byKind = (pieces: Piece[]) => pieces.reduce<Pick<Piece, 'kind' | 'from' | 'to'>[]>((all, { kind, from, to }) => {
+  const last = all.at(-1);
+  return last?.kind === kind ? [...all.slice(0, -1), { ...last, to }] : [...all, { kind, from, to }];
+}, []);
 
 export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for a tool', pilot: 'Your own time', unknown: 'Not told apart' } as const;
 
