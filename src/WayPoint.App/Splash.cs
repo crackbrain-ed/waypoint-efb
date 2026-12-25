@@ -123,7 +123,8 @@ internal sealed class Splash : ISplash, IDisposable
             form.Refresh();
             lock (_gate)
             {
-                if (_over) return;
+                // Too late: from its longest time on wayPoint's window is shown, and nothing comes over it.
+                if (_over || Since >= Longest) return;
                 Volatile.Write(ref _painted, Stopwatch.GetTimestamp());
                 _window = form.Handle;
                 UnseenWindows.Cloak(form.Handle, false);
@@ -143,13 +144,31 @@ internal sealed class Splash : ISplash, IDisposable
         if (!told) _log($"The start picture ended early: {e.GetType().Name}");
     }
 
-    private static Seen Ask(string dataFolder, int port)
+    /// <summary>What this PC says at the start, only read.</summary>
+    /// <param name="Dark">Windows' own theme for programs.</param>
+    /// <param name="Animated">Windows' own "Animation effects".</param>
+    /// <param name="Front">The window in front; null when there is none.</param>
+    /// <param name="PortTaken">Another program holds wayPoint's port.</param>
+    internal sealed record Pc(bool Dark, bool Animated, Front? Front, bool PortTaken);
+
+    /// <param name="Ours">It belongs to this program.</param>
+    internal sealed record Front(Rectangle Area, string Name, int Style, bool Ours);
+
+    /// <summary>
+    /// What the page drew last goes before Windows' theme; less movement holds when either asks for it. None at all beside a
+    /// taken port, or over another program that fills the splash's screen, as a sim does.
+    /// </summary>
+    /// <param name="screen">All of the screen the splash would stand on.</param>
+    internal static Seen Decide(SavedWindow? saved, Rectangle place, Rectangle screen, Pc pc) => new(place,
+        saved?.Theme is { } theme ? theme == "dark" : pc.Dark,
+        saved?.LessMovement == true || !pc.Animated,
+        pc.PortTaken || pc.Front is { Ours: false } front && Fills(screen, front.Area, front.Name, front.Style));
+
+    internal static Seen Ask(string dataFolder, int port)
     {
         var saved = new WindowFile(dataFolder, _ => { }).Load();
         var place = DesktopWindow.SplashPlace(saved);
-        var dark = saved?.Theme is { } theme ? theme == "dark" : DesktopWindow.WindowsIsDark();
-        return new(place, dark, saved?.LessMovement == true || !Animated(),
-            Taken(port) || Covered(Screen.FromRectangle(place).Bounds));
+        return Decide(saved, place, Screen.FromRectangle(place).Bounds, new(DesktopWindow.WindowsIsDark(), Animated(), InFront(), Taken(port)));
     }
 
     private static bool Taken(int port)
@@ -161,21 +180,20 @@ internal sealed class Splash : ISplash, IDisposable
     /// <summary>Windows' own "Animation effects". What can't be read counts as on, as in the browser.</summary>
     private static bool Animated() => !SystemParametersInfo(0x1042, 0, out var on, 0) || on != 0;
 
-    /// <summary>
-    /// Whether the window in front belongs to another program and fills the screen, as a sim does. The desktop fills it too
-    /// and is none; so does a maximised window over a taskbar that hides itself, which has a caption.
-    /// </summary>
-    private static bool Covered(Rectangle screen)
+    private static Front? InFront()
     {
         var front = GetForegroundWindow();
-        if (front == IntPtr.Zero || front == GetShellWindow()) return false;
+        if (front == IntPtr.Zero || front == GetShellWindow() || !GetWindowRect(front, out var area)) return null;
         _ = GetWindowThreadProcessId(front, out var process);
-        if (process == (uint)Environment.ProcessId || !GetWindowRect(front, out var area)) return false;
         var name = new StringBuilder(64);
         _ = GetClassName(front, name, name.Capacity);
-        return Fills(screen, Rectangle.FromLTRB(area.Left, area.Top, area.Right, area.Bottom), name.ToString(), GetWindowLong(front, -16));
+        return new(Rectangle.FromLTRB(area.Left, area.Top, area.Right, area.Bottom), name.ToString(), GetWindowLong(front, -16), process == (uint)Environment.ProcessId);
     }
 
+    /// <summary>
+    /// Whether a window fills the screen as a sim does. The desktop fills it too and is none; so does a maximised window over a
+    /// taskbar that hides itself, which has a caption.
+    /// </summary>
     internal static bool Fills(Rectangle screen, Rectangle window, string name, int style) =>
         name is not ("Progman" or "WorkerW") && (style & 0x00C00000) != 0x00C00000 && window.Contains(screen);
 

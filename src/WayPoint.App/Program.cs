@@ -299,16 +299,9 @@ internal static class Program
         };
     }
 
-    private static int Fail(int code, string message, FileLog? log)
+    private static int Fail(int code, string message, FileLog? log) => StartFailure.Tell(code, message, log is null ? null : log.Write, _splash, text =>
     {
-        _splash?.End();
-        log?.Write(message);
-        if (Console.IsErrorRedirected) Console.Error.WriteLine(message);
-        else
-        {
-            Console.Error.WriteLine(message);
-            MessageBox.Show(message, "wayPoint", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-        return code;
-    }
+        Console.Error.WriteLine(text);
+        if (!Console.IsErrorRedirected) MessageBox.Show(text, "wayPoint", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    });
 }

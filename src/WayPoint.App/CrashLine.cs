@@ -10,18 +10,24 @@ internal static class CrashLine
     public static void Watch(Action<string> log, Action? first = null)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-        {
-            Try(() => first?.Invoke());
-            Try(() => log($"Crashed: {e.ExceptionObject}"));
-        };
+            Written(e.ExceptionObject, log, first);
         // An exception on the windows' thread never gets there: Windows Forms catches it and asks the pilot.
         Application.ThreadException += (_, e) =>
-        {
-            Try(() => first?.Invoke());
-            Try(() => log($"Crashed: {e.Exception}"));
-            Ask(e.Exception);
-            Try(() => log(LastRun.WentOn));
-        };
+            Caught(e.Exception, log, first, Ask);
+    }
+
+    /// <param name="ask">Shows the dialog and returns when the program goes on.</param>
+    internal static void Caught(Exception exception, Action<string> log, Action? first, Action<Exception> ask)
+    {
+        Written(exception, log, first);
+        ask(exception);
+        Try(() => log(LastRun.WentOn));
+    }
+
+    internal static void Written(object exception, Action<string> log, Action? first)
+    {
+        Try(() => first?.Invoke());
+        Try(() => log($"Crashed: {exception}"));
     }
 
     /// <summary>

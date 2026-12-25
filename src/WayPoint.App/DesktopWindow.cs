@@ -515,6 +515,8 @@ public sealed class DesktopWindow : IDisposable
     // For the tests only, on the UI thread unless said otherwise.
     internal IntPtr Handle => _form is { IsDisposed: false, IsHandleCreated: true } form ? form.Handle : IntPtr.Zero;
     internal bool FullScreen => _form?.Full == true;
+    internal bool SaysStarting => _form?.SaysStarting == true;
+    internal bool HasBrowser => _controller is not null;
     internal void ToggleFullScreen() => _form?.ToggleFull();
     internal BarColours.Set? BarInUse => _form?.Colours;
     internal Color? BrowserColour => _controller?.DefaultBackgroundColor;
@@ -614,6 +616,9 @@ public sealed class DesktopWindow : IDisposable
                 Invalidate();
             }
         }
+
+        /// <summary>The window is there to be seen and has nothing else to show.</summary>
+        public bool SaysStarting => _waits && !_quiet;
 
         /// <summary>The window is on its way from the size it was shown with to its own: the page is not told of the steps.</summary>
         public bool Settling { get; private set; }
@@ -847,7 +852,7 @@ public sealed class DesktopWindow : IDisposable
         /// <summary>Not while the window waits unseen, and not in a test run: the font is loaded only for a pilot who reads it.</summary>
         private void PaintWaits(Graphics graphics)
         {
-            if (!_waits || _quiet || UnseenWindows.On) return;
+            if (!SaysStarting || UnseenWindows.On) return;
             using var font = new SplashFont();
             SplashDrawing.DrawStarting(graphics, PageArea, DeviceDpi, _colours == BarColours.Dark ? SplashDrawing.Dark : SplashDrawing.Light, font);
         }

@@ -243,6 +243,145 @@ public sealed class SplashTests : IDisposable
         Assert.Empty(_log);
     }
 
+    private static readonly Rectangle Screen = new(0, 0, 1920, 1080);
+    private static readonly Splash.Front Sim = new(Screen, "SimClass", 0, false);
+    private static SavedWindow Saved(string? theme, bool less) => new(0, 0, 1280, 800, false, false, false, theme, less);
+
+    [Theory]
+    [InlineData("dark", false, true)]
+    [InlineData("light", true, false)]
+    [InlineData(null, true, true)]
+    [InlineData(null, false, false)]
+    public void The_theme_is_the_pages_last_one_and_else_windows(string? kept, bool windows, bool dark)
+    {
+        Assert.Equal(dark, Splash.Decide(Saved(kept, false), Place, Screen, new(windows, true, null, false)).Dark);
+        if (kept is null) Assert.Equal(dark, Splash.Decide(null, Place, Screen, new(windows, true, null, false)).Dark);
+    }
+
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    public void It_is_still_when_the_pilot_or_windows_asks_for_less_movement(bool kept, bool animated, bool still) =>
+        Assert.Equal(still, Splash.Decide(Saved("dark", kept), Place, Screen, new(true, animated, null, false)).Still);
+
+    [Fact]
+    public void There_is_none_over_another_program_that_fills_the_screen_or_beside_a_taken_port()
+    {
+        bool Refused(Splash.Front? front, bool taken = false) => Splash.Decide(null, Place, Screen, new(true, true, front, taken)).Refused;
+        Assert.False(Refused(null));
+        Assert.True(Refused(Sim));
+        Assert.False(Refused(Sim with { Ours = true }));
+        Assert.False(Refused(Sim with { Area = new(100, 100, 800, 600) }));
+        Assert.False(Refused(Sim with { Area = new(1920, 0, 1920, 1080) }));
+        Assert.False(Refused(Sim with { Name = "Progman" }));
+        Assert.True(Refused(null, taken: true));
+        Assert.Equal(Place, Splash.Decide(null, Place, Screen, new(true, true, null, false)).Place);
+    }
+
+    [Fact]
+    public void What_it_asks_comes_from_the_kept_file_from_windows_and_from_the_ports()
+    {
+        var file = new WindowFile(_rig.Folder, _ => { });
+        Assert.Equal(DesktopWindow.WindowsIsDark(), Splash.Ask(_rig.Folder, 0).Dark);
+        foreach (var theme in new[] { "dark", "light" })
+        {
+            file.Save(Saved(theme, true));
+            var seen = Splash.Ask(_rig.Folder, 0);
+            Assert.Equal((theme == "dark", true), (seen.Dark, seen.Still));
+            Assert.Equal(DesktopWindow.SplashPlace(file.Load()), seen.Place);
+        }
+        using var other = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        other.Start();
+        Assert.True(Splash.Ask(_rig.Folder, ((System.Net.IPEndPoint)other.LocalEndpoint).Port).Refused);
+        // Windows' animation setting is this PC's: with nothing kept it alone decides.
+        file.Save(Saved("dark", false));
+        Assert.Equal(!Animations(), Splash.Ask(_rig.Folder, 0).Still);
+    }
+
+    private static bool Animations()
+    {
+        Assert.True(SystemParametersInfo(0x1042, 0, out var on, 0));
+        return on != 0;
+    }
+
+    [Fact]
+    public void A_start_that_fails_ends_it_before_the_message()
+    {
+        var splash = new StandIn();
+        var told = new List<string>();
+        Assert.Equal(3, StartFailure.Tell(3, "example", line => told.Add($"log {line} {splash.Ends}"), splash, text => told.Add($"show {text} {splash.Ends}")));
+        Assert.Equal(["log example 1", "show example 1"], told);
+        told.Clear();
+        Assert.Equal(2, StartFailure.Tell(2, "example", null, null, told.Add));
+        Assert.Equal(["example"], told);
+        var program = File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "Program.cs"));
+        Assert.Contains("StartFailure.Tell(code, message, log is null ? null : log.Write, _splash, text =>", program);
+        Assert.Contains("using var splash = _splash = Splash.Begin(", program);
+        // No message of the start's own beside it.
+        Assert.Single(program.Split("MessageBox.Show(").Skip(1));
+    }
+
+    [Fact]
+    public void A_crash_ends_it_before_the_line_and_the_dialog()
+    {
+        var splash = new StandIn();
+        var told = new List<string>();
+        CrashLine.Caught(new InvalidOperationException("example"), line => told.Add($"log {splash.Ends} {line.Split(':')[0]}"), splash.End, _ => told.Add($"ask {splash.Ends}"));
+        Assert.Equal(["log 1 Crashed", "ask 1", $"log 1 {WayPoint.Core.Report.LastRun.WentOn}"], told);
+        told.Clear();
+        CrashLine.Written("example", told.Add, () => throw new InvalidOperationException("the splash itself"));
+        Assert.Equal(["Crashed: example"], told);
+        Assert.Contains("CrashLine.Watch(log.Write, () => _splash?.End());", File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "Program.cs")));
+    }
+
+    [RuntimeFact]
+    public async Task One_whose_first_frame_comes_after_its_longest_time_is_never_seen()
+    {
+        var seen = false;
+        _splash = Splash.Begin(new Splash.Look(() =>
+        {
+            Thread.Sleep(Splash.Longest + TimeSpan.FromMilliseconds(200));
+            return new(Place, true, false, false);
+        }, SplashDrawing.Draw) { Shown = () => seen = true }, _log.Add);
+        await DesktopRig.Until(() => !_splash.Standing, "its time");
+        await Task.Delay(1500);
+        Assert.False(seen);
+        Assert.Empty(Shown());
+        Assert.Empty(_log);
+    }
+
+    [RuntimeFact]
+    public async Task A_window_that_comes_without_the_splash_says_it_is_starting_until_its_browser_is_there()
+    {
+        await using var pages = await LocalPages.Start();
+        var window = Behind(new StandIn { Stands = false }, pages.Origin);
+        // Asked in one turn of its thread, so neither changes between the two.
+        (bool Says, bool Browser, bool There) Now() => _rig.On(() => (window.SaysStarting, window.HasBrowser, window.Handle != IntPtr.Zero));
+        window.Open();
+        var before = false;
+        await DesktopRig.Until(() =>
+        {
+            var now = Now();
+            if (!now.There) return false;
+            Assert.NotEqual(now.Says, now.Browser);
+            before |= now.Says;
+            return now.Browser;
+        }, "the browser");
+        Assert.True(before);
+        Assert.False(Now().Says);
+        End();
+
+        // While the splash stands it says nothing: nobody sees it.
+        var splash = new StandIn();
+        window = Behind(splash, pages.Origin);
+        window.Open();
+        await DesktopRig.Until(() => Now().There, "the window");
+        Assert.False(Now().Says);
+        End();
+    }
+
     [Theory]
     [InlineData("SimClass", 0, 0, 0, 1920, 1080, true)]
     [InlineData("SimClass", 0, -10, -10, 1940, 1100, true)]
@@ -509,7 +648,7 @@ public sealed class SplashTests : IDisposable
         // Both places that load it are behind the switch: the splash's thread, and the sentence of a window without a page.
         var source = File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "DesktopWindow.cs"));
         Assert.Equal(2, source.Split("new SplashFont(").Length);
-        Assert.Contains("if (!_waits || _quiet || UnseenWindows.On) return;", source);
+        Assert.Contains("if (!SaysStarting || UnseenWindows.On) return;", source);
     }
 
     private static string Root()
@@ -525,6 +664,7 @@ public sealed class SplashTests : IDisposable
     private delegate void Heard(IntPtr hook, uint what, IntPtr window, int thing, int child, uint thread, uint time);
     [DllImport("user32.dll")] private static extern IntPtr SetWinEventHook(uint from, uint to, IntPtr module, Heard heard, int process, uint thread, uint how);
     [DllImport("user32.dll")] private static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")] private static extern bool SystemParametersInfo(uint action, uint with, out int value, uint how);
     [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr window, IntPtr to, uint how);
     [DllImport("user32.dll", EntryPoint = "GetForegroundWindow")] private static extern IntPtr Foreground();
     [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();

@@ -267,6 +267,34 @@ public sealed class SplashDrawingTests : IDisposable
         Assert.Equal(tops.Order().Distinct(), tops);
     }
 
+    [Theory]
+    [InlineData(96)]
+    [InlineData(144)]
+    [InlineData(192)]
+    public void The_sentence_of_a_window_without_a_page_stands_in_the_middle_of_its_area(int dpi)
+    {
+        foreach (var colours in new[] { SplashDrawing.Dark, SplashDrawing.Light })
+        {
+            var area = new Rectangle(0, 36 * dpi / 96, 1024, 600);
+            using var picture = new Bitmap(1024, area.Bottom);
+            using (var graphics = Graphics.FromImage(picture))
+            {
+                graphics.Clear(colours.Ground);
+                SplashDrawing.DrawStarting(graphics, area, dpi, colours, _font);
+            }
+            var ground = colours.Ground.ToArgb();
+            var seen = Pixels(picture).Select((c, i) => (Colour: c, At: new Point(i % picture.Width, i / picture.Width))).Where(p => p.Colour != ground).ToList();
+            Assert.Contains(seen, p => p.Colour == colours.Word.ToArgb());
+            var (left, right, top, bottom) = (seen.Min(p => p.At.X), seen.Max(p => p.At.X), seen.Min(p => p.At.Y), seen.Max(p => p.At.Y));
+            var scale = dpi / 96f;
+            Assert.InRange((left + right) / 2f - 512, -3 * scale, 3 * scale);
+            Assert.InRange((top + bottom) / 2f - (area.Y + 300), -5 * scale, 5 * scale);
+            // The width of the very sentence in B612.
+            using var words = _font.Outline("wayPoint is starting", FontStyle.Regular, 16 * scale, 0, 0);
+            Assert.InRange(right - left + 1 - words.GetBounds().Width, -2, 3);
+        }
+    }
+
     [Fact]
     public void The_line_grows_with_the_time_and_never_past_its_end()
     {
