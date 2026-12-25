@@ -1,26 +1,22 @@
-// The sky of a page. A page gives it to its frame: <AppShell sky={<PageSky told={told} last={last} />}>. The page of a flight has its own light.
-import { useSyncExternalStore, type RefObject } from 'react';
+// The sky of a page, over the picture behind it where the pilot chose one. Every frame has it by itself (LineApp.tsx); the page of a flight gives its own light.
+import { useContext, type RefObject } from 'react';
 import { useAirport, type AirportInfo } from '../airports.ts';
 import { skyAcross } from '../sky.ts';
+import { GROUND } from '../stage/behind.ts';
 import { endsOf, type Heights } from '../stage/light.ts';
 import { stageModel } from '../stage/model.ts';
 import { skyAirports, skyElsewhere } from '../stage/sky.ts';
 import type { LastPlace } from '../stage/values.ts';
-import type { Theme } from '../ui/base/theme.ts';
 import { SkyGround } from '../ui/shell/SkyGround.tsx';
+import { BehindContext, useTheme } from './Behind.tsx';
 import type { Told } from './registry.ts';
-
-const themeNow = (): Theme => (document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark');
-function onTheme(told: () => void) {
-  const watch = new window.MutationObserver(told);
-  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-wl-theme'] });
-  return () => watch.disconnect();
-}
 
 /** The sky for three heights of the sun. Where one isn't known it is the flat ground tone. */
 export function SkyOf({ heights }: { heights: Heights }) {
-  const sky = skyAcross(useSyncExternalStore(onTheme, themeNow), heights);
-  return <SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />;
+  const theme = useTheme(), { drawn } = useContext(BehindContext), sky = skyAcross(theme, heights), flat = GROUND[theme];
+  // An accent is mixed into the flat ground too, where no sky is known.
+  const colors = sky ? [sky.left, sky.middle, sky.right] as const : drawn?.tint ? [flat, flat, flat] as const : null;
+  return <SkyGround colors={colors} ground={sky?.tone ?? (colors && flat)} picture={drawn?.src} veil={drawn?.veil} tint={drawn?.tint} />;
 }
 
 /** The two airports of the flight, or the last one's departure, with their names and places as soon as the core has told them. */

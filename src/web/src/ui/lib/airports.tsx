@@ -49,9 +49,9 @@ export function Foot({ airports, phone, modes, wire, of }: { airports: readonly 
   </>;
 }
 
-/** Behind the foot: the city, and the weather of an airport the aircraft stands at. */
-export const Pictures = ({ airports, phone, still }: { airports: readonly Airport[]; phone: boolean; still: boolean }): ReactNode => <>
-  {airports.map((a) => <CityBackdrop key={a.end} id={a.drawing} side={phone ? 'left' : sideOf(a)} strength={a.city} />)}
+/** Behind the foot: the city, and the weather of an airport the aircraft stands at. `bare`: a picture is behind the page, and no city is drawn over it. */
+export const Pictures = ({ airports, phone, still, bare = false }: { airports: readonly Airport[]; phone: boolean; still: boolean; bare?: boolean }): ReactNode => <>
+  {!bare && airports.map((a) => <CityBackdrop key={a.end} id={a.drawing} side={phone ? 'left' : sideOf(a)} strength={a.city} />)}
   {airports.map((a) => a.onLine === null && <Conditions key={a.end} {...a.picture} side={phone ? 'left' : sideOf(a)} move={!still} />)}
 </>;
 

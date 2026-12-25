@@ -40,8 +40,8 @@ function sky(): (y: number) => Colour[] {
   if (!tone || skies.length < 3) return () => [flat ?? [0, 0, 0, 1]];
   const under = image ? picture(image) : [];
   return (y) => {
-    const top: Colour = [tone[0], tone[1], tone[2], toneAt(y / innerHeight) * veil];
-    return skies.flatMap((c) => (under.length ? under.map((from) => over([c[0], c[1], c[2], veil], from)) : [c])).map((c) => over(top, c));
+    const top: Colour = [tone[0], tone[1], tone[2], toneAt(y / innerHeight)];
+    return skies.map((c) => over(top, c)).flatMap((c) => (under.length ? under.map((from) => over([c[0], c[1], c[2], veil], from)) : [c]));
   };
 }
 

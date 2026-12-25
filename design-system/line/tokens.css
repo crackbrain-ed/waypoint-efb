@@ -11,6 +11,7 @@
     color-scheme: dark;
     --wl-color-ground: var(--wl-raw-ink-950);
     --wl-color-panel: var(--wl-raw-ink-900);
+    --wl-color-box: var(--wl-color-panel); /* the ground of a box in a form; over a picture the page writes how solid it is */
     --wl-color-raised: var(--wl-raw-ink-850);
     --wl-color-picked: var(--wl-raw-ink-700);
     --wl-color-rule: var(--wl-raw-ink-800);
@@ -93,6 +94,7 @@
     color-scheme: light;
     --wl-color-ground: var(--wl-raw-paper-50);
     --wl-color-panel: var(--wl-raw-paper-0);
+    --wl-color-box: var(--wl-color-panel);
     --wl-color-raised: var(--wl-raw-paper-100);
     --wl-color-picked: var(--wl-raw-paper-200);
     --wl-color-rule: var(--wl-raw-paper-300);

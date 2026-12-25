@@ -25,8 +25,17 @@ export interface RowPress { press: string; args: Record<string, unknown>; text: 
 export type RowControl =
   | { kind: 'switch'; press: string; args: Record<string, unknown>; name: string; on: boolean }
   | ({ kind: 'button'; quiet?: boolean } & RowPress)
-  | { kind: 'field'; press: string; args: Record<string, unknown>; type: 'text' | 'number' | 'secret'; value: string; hint?: string; text: string; name: string; check: (typed: string) => Checked }
-  | { kind: 'box'; press: string; args: Record<string, unknown>; value: string | null; hint: string; explain?: string; options: { id: string; text: string }[]; close: string; none: string };
+  | { kind: 'field'; press: string; args: Record<string, unknown>; type: 'text' | 'number' | 'secret'; value: string; hint?: string; /** So many signs at most. */ most?: number; text: string; name: string; check: (typed: string) => Checked }
+  | { kind: 'box'; press: string; args: Record<string, unknown>; value: string | null; hint: string; explain?: string; options: { id: string; text: string; swatch?: string }[]; close: string; none: string }
+  | { kind: 'choice'; press: string; args: Record<string, unknown>; value: string; options: [RowOption, RowOption] | [RowOption, RowOption, RowOption] }
+  /** `limit`: the id of its highest value in the maps. `closed`: it stands at its end and can't be moved. */
+  | { kind: 'slider'; press: string; args: Record<string, unknown>; value: number; min: number; max: number; step?: number; unit: string; limit?: string; closed?: boolean };
+interface RowOption { id: string; text: string }
+/** The pictures to choose from, in place of a row. */
+export interface RowPictures {
+  press: string; label: string; value: string; options: { id: string; name: string; icon?: string; src?: string; loading?: boolean; removable?: boolean }[];
+  add?: { text: string; press: string; busy?: boolean; disabled?: boolean }; full?: string; remove?: { text: string; press: string }; busy?: string; note?: string;
+}
 
 export interface SettingRow {
   /** Its own on the page: what is open, what is saved and where the focus goes are known by it. */
@@ -42,6 +51,8 @@ export interface SettingRow {
   more?: string;
   version?: string;
   wide?: boolean;
+  /** The id of its value in the maps. */
+  wire?: string;
   /** Nothing can be pressed in it now. */
   still?: boolean;
   control?: RowControl;
@@ -51,6 +62,7 @@ export interface SettingRow {
   pins?: PinFields;
   code?: { text: string; label: string };
   outs?: OutLink[];
+  pictures?: RowPictures;
   text?: string;
   samples?: { app: string; title: string; body: string; when: string; buttons: string[]; label: string }[];
   under?: SettingRow[];
