@@ -1,0 +1,40 @@
+/* The tab Airports and the page of one airport: the globe with the rows beside it, the city, and the taxi times. */
+@layer wl-pages {
+  .wl-page-insights-airports__title:focus-visible { outline: none; }
+  .wl-page-insights-airports__title { font: var(--wl-type-title); }
+  .wl-page-insights-airports__say { font: var(--wl-type-lead); }
+  .wl-page-insights-airports__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-8); }
+  /* The row turns the globe, the arrow at its end opens the airport: two presses, each with room for a finger. */
+  .wl-page-insights-airports__row { display: grid; grid-template-columns: minmax(0, 1fr) var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-page-insights-airports__pick, .wl-page-insights-airports__route { display: grid; grid-template-columns: minmax(0, 1fr) var(--wl-size-cell-first) var(--wl-size-cell-second); align-items: start; gap: 0 var(--wl-space-2); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; font: var(--wl-type-control); text-align: left; overflow-wrap: break-word; }
+  .wl-page-insights-airports__route { border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-page-insights-airports__pick:hover, .wl-page-insights-airports__open:hover { background: var(--wl-color-raised); }
+  .wl-page-insights-airports__open { display: grid; place-items: center; min-height: var(--wl-size-hit); }
+  .wl-page-insights-airports__code, .wl-page-insights-airports__figure { font: var(--wl-type-control-strong); }
+  .wl-page-insights-airports__pick[aria-pressed="true"] .wl-page-insights-airports__code { border-bottom: var(--wl-size-stroke) solid var(--wl-color-text); }
+  .wl-page-insights-airports__cell { text-align: right; }
+  /* "No recorded visit" has no landing beside it and takes its room. */
+  .wl-page-insights-airports__cell[data-alone] { grid-column: 2 / 4; }
+  .wl-page-insights-airports__filed { grid-column: 1 / -1; }
+  /* The names of a route have the room under its codes and its flights; the time and the plan stand beside both. */
+  .wl-page-insights-airports__names { grid-column: 1 / 3; grid-row: 2; }
+  .wl-page-insights-airports__route > :nth-child(3) { grid-column: 3; grid-row: 1 / 3; }
+  .wl-page-insights-airports__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  /* The city stands behind the airport's words, on the line under them. */
+  .wl-page-insights-airports__place { --color-skyline-sky-top: transparent; --color-skyline-sky-bottom: transparent; --color-skyline-disc: transparent; --color-skyline-accent: transparent; --color-skyline-far: var(--wl-color-city-far); --color-skyline-mass: var(--wl-color-city-mass); --color-skyline-landmark: var(--wl-color-city-landmark); position: relative; display: grid; align-content: end; min-height: var(--wl-size-stops); padding-bottom: var(--wl-space-3); border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); }
+  .wl-page-insights-airports__place > :not(svg) { position: relative; }
+  .wl-page-insights-airports__city { position: absolute; right: 0; bottom: 0; width: var(--wl-size-list); max-width: 100%; }
+  .wl-page-insights-airports__values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: var(--wl-space-4) var(--wl-space-8); padding-top: var(--wl-space-4); }
+  .wl-page-insights-airports__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-6) var(--wl-space-12); }
+  .wl-page-insights-airports__way { font: var(--wl-type-control-strong); }
+  @media (max-width: 1000px) {
+    .wl-page-insights-airports__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* No room beside the words: the city stands under them. */
+    .wl-page-insights-airports__place { min-height: 0; padding-bottom: 0; }
+    .wl-page-insights-airports__city { position: static; order: 1; justify-self: end; }
+  }
+  @media (max-width: 700px) {
+    .wl-page-insights-airports__pick, .wl-page-insights-airports__route { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .wl-page-insights-airports__ways { grid-template-columns: minmax(0, 1fr); }
+  }
+}
