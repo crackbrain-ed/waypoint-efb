@@ -10,7 +10,7 @@
   .wl-page-insights-airports__pick:hover, .wl-page-insights-airports__open:hover { background: var(--wl-color-raised); }
   .wl-page-insights-airports__open { display: grid; place-items: center; min-height: var(--wl-size-hit); }
   .wl-page-insights-airports__code, .wl-page-insights-airports__figure { font: var(--wl-type-control-strong); }
-  .wl-page-insights-airports__pick[aria-pressed="true"] .wl-page-insights-airports__code { text-decoration: underline; text-decoration-thickness: var(--wl-size-stroke); text-underline-offset: var(--wl-space-1); }
+  .wl-page-insights-airports__pick[aria-pressed="true"] .wl-page-insights-airports__code { border-bottom: var(--wl-size-stroke) solid var(--wl-color-text); }
   .wl-page-insights-airports__cell { text-align: right; }
   /* "No recorded visit" has no landing beside it and takes its room. */
   .wl-page-insights-airports__cell[data-alone] { grid-column: 2 / 4; }
@@ -26,12 +26,14 @@
   .wl-page-insights-airports__values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: var(--wl-space-4) var(--wl-space-8); padding-top: var(--wl-space-4); }
   .wl-page-insights-airports__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-6) var(--wl-space-12); }
   .wl-page-insights-airports__way { font: var(--wl-type-control-strong); }
-  @media (max-width: 1000px) { .wl-page-insights-airports__values { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 700px) {
-    .wl-page-insights-airports__pick, .wl-page-insights-airports__route { grid-template-columns: minmax(0, 1fr) auto auto; }
+  @media (max-width: 1000px) {
+    .wl-page-insights-airports__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* No room beside the words: the city stands under them. */
     .wl-page-insights-airports__place { min-height: 0; padding-bottom: 0; }
-    .wl-page-insights-airports__city { position: static; order: 1; }
+    .wl-page-insights-airports__city { position: static; order: 1; justify-self: end; }
+  }
+  @media (max-width: 700px) {
+    .wl-page-insights-airports__pick, .wl-page-insights-airports__route { grid-template-columns: minmax(0, 1fr) auto auto; }
     .wl-page-insights-airports__ways { grid-template-columns: minmax(0, 1fr); }
   }
 }
