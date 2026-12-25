@@ -427,6 +427,44 @@ test('only an airport the directory holds is taken: ROME is none, and nothing go
   }
 });
 
+test('while a typed airport is looked up Dispatch waits and the page says so; a free flight never starts without it', async () => {
+  for (const [ends, says] of [['XEXF', null], ['ROME', /wayPoint knows no airport ROME\./], ['late', /wayPoint could not look up XEXH\./]] as const) {
+    const code = ends === 'late' ? 'XEXH' : ends, b = await openBefore(before('justFly')), field = b.of('fly.pick.where') as HTMLInputElement;
+    assert.ok(!dispatch(b).disabled, 'where to may stay empty');
+    for (const typed of ['X', 'XEX']) {
+      write(field, typed);
+      assert.match(b.said(), /Type all four letters, or leave it empty\./);
+      assert.ok(dispatch(b).disabled);
+      b.page.click(dispatch(b));
+    }
+    write(field, '');
+    assert.ok(!dispatch(b).disabled);
+    // The answer is held back.
+    const real = globalThis.fetch;
+    let answer: (r: Response) => void = () => {}, refuse: (e: Error) => void = () => {};
+    globalThis.fetch = ((url: string, init?: RequestInit) => (String(url).startsWith('/api/airports/names') ? new Promise<Response>((ok, no) => { answer = ok; refuse = no; }) : real(url, init))) as typeof fetch;
+    try {
+      write(field, code);
+      await tick();
+      assert.match(b.said(), new RegExp(`Looking up ${code}`));
+      assert.ok(dispatch(b).disabled);
+      b.page.click(dispatch(b));
+      await tick();
+      assert.equal(b.starts().length, 0);
+      if (ends === 'late') refuse(new Error('lost'));
+      else answer(new Response(JSON.stringify(ends === 'XEXF' ? { XEXF: { icao: 'XEXF', name: 'Testfield', lat: 0, lon: 0 } } : {})));
+      await tick(); await tick(); await tick();
+    } finally { globalThis.fetch = real; }
+    if (says) assert.match(b.said(), says);
+    else {
+      b.page.click(dispatch(b));
+      await tick();
+      assert.deepEqual(b.starts().map((x) => x.to), ['XEXF']);
+    }
+    b.end();
+  }
+});
+
 /** The page with a report that was not seen as sent, or without: the page of today stands in, or the form. */
 const unsent = (view: BeforeView, on: boolean) => Object.assign(structuredClone(view.snapshot), { lists: { version: 'v1', at: 'ready' }, unsentReport: on ? 'XAMPLE1' : undefined });
 const todays = (b: Open) => b.page.all('.wl-page-around__today .wp-app').length;

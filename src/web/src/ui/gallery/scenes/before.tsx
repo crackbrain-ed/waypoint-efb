@@ -76,7 +76,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           set: (
             <div className="wl-page-before__under">
               {set && <div className="wl-page-before__set"><SetBy by={set.by} facts={set.facts.map((f) => ({ ...f, wire: 'pre.set' }))} /></div>}
-              {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
+              {form.nothingSet && <p className="wl-page-before__line"><span className="wl-page-before__text">{form.nothingSet}</span></p>}
               {form.lines.map(({ key, text, wire, work, tone, links }) => (
                 <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
                   {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span className="wl-page-before__text" role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
@@ -102,6 +102,7 @@ export function check(): string[] {
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
   const way = document.querySelector('.wl-page-before__way .wl-select-box__value');
   if (way && way.scrollWidth > way.clientWidth + 1) wrong.push('the way to fly is cut');
+  for (const link of document.querySelectorAll('.wl-page-before__line button')) { const text = document.createRange(); text.selectNodeContents(link); if (new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size > 1) wrong.push(`${link.textContent} is broken into lines`); }
   if (send && (send.bottom > innerHeight || send.right > innerWidth || send.top < 0)) wrong.push(`Dispatch is out of the window: ${send.top} to ${send.bottom}`);
   return wrong;
 }

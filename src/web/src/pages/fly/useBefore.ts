@@ -111,7 +111,8 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   const picks: Record<BoxId, (id: string) => void> = {
     way, flight: pickFlight, craft, from, to, dep: time, type: (id) => fly.setPlanned({ simType: id }), call: (id) => fly.setTyped({ callsign: id }), prof: fly.pickProfile,
   };
-  const unasked = () => { typedTurn.current++; setAsked(null); setUnknown(null); };
+  // Only a free flight could start without an airport, so only there the first letters hold Dispatch back.
+  const unasked = (typed = '') => { typedTurn.current++; setAsked(null); setUnknown(typed && fly.kind === 'free' ? { code: typed, why: 'short' } : null); };
   const pick = (box: Form['boxes'][number], id: string) => { typedTurn.current++; setUnknown(null); next.current = { press: box.press }; picks[box.id](id); };
   const take = (box: Form['boxes'][number], text: string) => {
     if (!box.free) return;
@@ -126,8 +127,9 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     const mine = typedTurn.current, rows = fly.airline ? flightsTo(fly, code) : [], flown = fly.airline ? null : fly.offer?.flown?.find((r) => r.from === fly.from && r.to === code);
     if (!rows.length && !offered) {
       // As on the page of today, only an airport the directory holds.
-      const take = () => { if (fly.airline) setAsked(code); else { next.current = { press: 'fly.pick.to' }; fly.typeTo(code); } };
+      const take = () => { setUnknown(null); if (fly.airline) setAsked(code); else { next.current = { press: 'fly.pick.to' }; fly.typeTo(code); } };
       const then = (does: () => void) => () => { if (mine === typedTurn.current) does(); };
+      setUnknown({ code, why: 'looking' });
       return void lookUpAirport(code).then((found) => then(found ? take : () => setUnknown({ code, why: 'none' }))(), then(() => setUnknown({ code, why: 'noAnswer' })));
     }
     if (!fly.airline) { next.current = { press: 'fly.pick.to' }; return flown ? fly.pickFlown(flown) : fly.typeTo(code); }

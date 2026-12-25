@@ -39,8 +39,8 @@ export interface FormTold {
   name: string | null;
   /** The airport that was typed for a flight of the airline. */
   asked: string | null;
-  /** Four letters that were typed for where to and are no airport wayPoint knows, or that it could not look up. */
-  unknown: { code: string; why: 'none' | 'noAnswer' } | null;
+  /** What was typed for where to and is no airport yet: not all letters of it, still being looked up, not known, or not looked up. Nothing starts with it. */
+  unknown: { code: string; why: 'short' | 'looking' | 'none' | 'noAnswer' } | null;
   place: (code: string) => PlaceNames;
   far: (from: string, to: string) => number | null;
 }
@@ -355,6 +355,8 @@ export function formOf(told: FormTold): Form {
       : needs ? caution(needs.text)
         : turn?.tone === 'working' ? { tone: 'working', icon: null, text: turn.text } : null;
   const step: StageSentence | null = none ? caution(`${airlineOf(f)} has no flight ${f.leaves ? `from ${f.leaves} ` : ''}to ${asked}.`, [f.lists.view?.cut && 'The list is longer than wayPoint keeps.', own ? say('Take one of these, or fly it with {planner}.') : 'Take one of these.'].filter(Boolean).join(' '))
+    : unknown?.why === 'looking' ? { tone: 'working', icon: null, text: `Looking up ${unknown.code}` }
+    : unknown?.why === 'short' ? plain('Type all four letters, or leave it empty.')
     : unknown ? caution(unknown.why === 'none' ? `wayPoint knows no airport ${unknown.code}.` : `wayPoint could not look up ${unknown.code}.`, 'Type its four letters again, or choose it from a list.')
       : greets ? plain(greeting(name))
         : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))
@@ -369,14 +371,14 @@ export function formOf(told: FormTold): Form {
   const boxes = [wayBox(told), ...(off ? [] : f.airline ? [flightBox(told), craftBox(told), depBox(told)] : f.kind === 'free' ? [fromBox(told), toBox(told)] : [fromBox(told), toBox(told), craftBox(told), typeBox(told), depBox(told), callBox(told), profBox(told)])]
     .flatMap((b) => (b ? [{ ...b, ...(b.id === missing && !f.busy && { need: true as const }), ...((f.busy || b.disabled) && { disabled: true as const }) }] : []));
   const network = say('{network}'), ways = f.airline ? [...new Set(ordered(f.lists.view?.flights ?? []).map((r) => r.to))] : [...new Set((live.offerFlown(s) ?? []).filter((r) => r.from === f.from).map((r) => r.to))];
-  const ready = !missing && !needs && !none && !unknown && !f.disabled && (!f.airline || f.from.length === 4);
+  const waits = unknown?.why === 'looking' || unknown?.why === 'short', ready = !missing && !needs && !none && !unknown && !f.disabled && (!f.airline || f.from.length === 4);
   return {
     first, from: f.from || null, to: f.to || null, greets, sentence, boxes, missing,
     act: f.busy ? 'act.book' : turn?.tone === 'working' ? 'act.switch' : f.airline && !f.silent && (f.at === 'reading' || f.fleetReads) ? 'act.lists' : null,
     nets: f.kind === 'free' || off ? null : {
       options: [{ id: 'online', text: [...network].length > 12 ? 'Online' : network, icon: 'globe', ...(netOff(s, f.kind) && { disabled: true as const }) }, { id: 'offline', text: 'Offline', icon: 'power' }], value: f.online ? 'online' : 'offline', ...(f.busy && { disabled: true as const }),
     },
-    dispatch: needs || none || unknown || (first && missing) ? null : { opens: missing, busy: f.busy, disabled: !missing && !ready },
+    dispatch: needs || none || (unknown && !waits) || (first && missing) ? null : { opens: missing, busy: f.busy, disabled: !missing && !ready },
     way: needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', plugin: needs.plugin } : none && own ? { press: 'fly.ownRoute', text: say('Fly it with {planner}') } : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', plugin: other[0] } : null,
     more: leads && turn!.window ? [window] : [],
     set: setOf(f), nothingSet: f.kind === 'free' ? 'Nothing is booked, planned or filed.' : null,

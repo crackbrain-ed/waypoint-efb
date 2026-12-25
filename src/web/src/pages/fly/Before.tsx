@@ -82,7 +82,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             <div className="wl-page-before__under">
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
               {set && <div className="wl-page-before__set"><SetBy by={set.by} facts={set.facts.map((f) => ({ ...f, wire: 'pre.set' }))} /></div>}
-              {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
+              {form.nothingSet && <p className="wl-page-before__line"><span className="wl-page-before__text">{form.nothingSet}</span></p>}
               {form.lines.map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
             </div>
           ),

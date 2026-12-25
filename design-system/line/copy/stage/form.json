@@ -138,6 +138,8 @@
   "{reason} These are the flights from before.",
   "{airport} is {source}",
   "{from} and {to} are {source}",
+  "Looking up {code}",
+  "Type all four letters, or leave it empty.",
   "wayPoint knows no airport {code}.",
   "wayPoint could not look up {code}.",
   "Type its four letters again, or choose it from a list."

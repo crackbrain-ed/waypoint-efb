@@ -597,11 +597,13 @@ interface StartProps extends SetupCalls {
 /** The form is its own, or the one of the new page it stands in for. */
 export function StartScreen(props: StartProps) {
   const held = useContext(HeldFly);
-  return held ? <StartPage {...props} fly={held} /> : <OwnStart {...props} />;
+  return held ? <HeldStart {...props} fly={held} /> : <OwnStart {...props} />;
 }
-const OwnStart = (props: StartProps) => <StartPage {...props} fly={useFly(props)} />;
+// One component each, so that the form reads before the page does.
+const OwnStart = (props: StartProps) => useStartPage(props, useFly(props));
+const HeldStart = ({ fly, ...props }: StartProps & { fly: Fly }) => useStartPage(props, fly);
 
-function StartPage({ fly, snapshot, lost, onOpen, plan: planPost, draft, ...calls }: StartProps & { fly: Fly }) {
+function useStartPage({ snapshot, lost, onOpen, plan: planPost, draft, ...calls }: StartProps, fly: Fly) {
   const {
     go, setup, offer, scenario, kind, airline, online, lacks, identity, airlineOut, row, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, plan, airframe, typed, fields,
     typedType, byPlan, from, to, same, registration, type, callsign, departure, hhmm, chosen, missingSlot, bar, signedOut, disabled, busy, send, sign, wrong,
