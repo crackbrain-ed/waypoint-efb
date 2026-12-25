@@ -187,3 +187,17 @@ test('what is drawn under the line is told where the steps stand, and nothing wi
     assert.equal(at, null);
   }
 });
+
+test('E3.9: a stretch whose ATC changes with the feed is marked new once; none is when the line is first drawn or when nothing changed', () => {
+  const at = (kinds: ('aheadAtc' | 'aheadNoAtc' | 'aheadUnknown')[], now = 6) => { const m = cruise(now); return { ...m, stretches: kinds.map((kind, i) => ({ from: now + ((12 - now) * i) / kinds.length, to: now + ((12 - now) * (i + 1)) / kinds.length, kind, label: null })) }; };
+  const { place, again } = draw(line(at(['aheadAtc', 'aheadNoAtc', 'aheadAtc']), { still: true })), fresh = () => [...place.querySelectorAll('.wl-line__path[data-new]')];
+  assert.equal(fresh().length, 0);
+  again(line(at(['aheadAtc', 'aheadNoAtc', 'aheadAtc'], 6.5), { still: true }));
+  assert.equal(fresh().length, 0);
+  again(line(at(['aheadAtc', 'aheadAtc', 'aheadAtc'], 6.5), { still: true }));
+  const [one] = fresh();
+  assert.deepEqual([fresh().length, one.classList.contains('wl-line__path--ahead')], [1, true]);
+  // The next reading leaves it as it is, so it does not fade again; the first stretch goes when it is flown, and the others are the same.
+  again(line(at(['aheadAtc', 'aheadAtc'], 8), { still: true }));
+  assert.equal(fresh()[0], one);
+});

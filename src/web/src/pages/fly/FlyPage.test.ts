@@ -340,17 +340,6 @@ test('risk 4: the lost connection stands in the sentence and beside the callsign
   end();
 });
 
-test('a stretch that changes with the feed fades in once, and none does when the page opens', async () => {
-  const s = stageViews.cruise.flying()[0], { page, end } = await openLine(s);
-  assert.equal(page.all('.wl-line__path[data-new]').length, 0);
-  const nearer = structuredClone(s);
-  Object.assign(nearer.flight!.atc!.spans[1], { kind: 'station', callsign: 'XEXD_CTR', name: 'Example Radar', frequency: '133.100' });
-  page.update(nearer);
-  await tick();
-  assert.equal(page.all('.wl-line__path--none').length, 0);
-  end();
-});
-
 test('what is not built here yet is the page of today in the new frame', async () => {
   for (const name of ['on-stand', 'start-empty'] as const) {
     const { page, end } = await openLine(load(name));
