@@ -71,8 +71,11 @@ const labs = new Map(), lab = (d, i) => {
   }
   return is;
 };
-/** A quiet part may stand out from its ground by this much less than before, and not more; a part that keeps 3 to 1 is seen anyway. */
-const LESS = 2, BLOCK = 16;
+/**
+ * A quiet part may stand out from its ground by this much less than before, and not more. Three are seen anyway: a part that keeps 3 to 1, one that stands out
+ * by 12 and by 7 tenths of what it did, and the weather's drawings, which keep half: they lie over one another, so they can't be see-through.
+ */
+const LESS = 2, BLOCK = 16, seen = (what, was, now) => (now >= 12 && now >= 0.7 * was) || (what.startsWith('.wl-conditions') && now >= 0.5 * was);
 /** The parts that stand out less than before, in blocks of the page. Each picture of the page is taken with the parts and without them. */
 function paler(places, [was, wasGround, now, ground], per) {
   const { width, height } = now, wide = Math.ceil(width / BLOCK), blocks = new Map(), out = new Map();
@@ -88,7 +91,7 @@ function paler(places, [was, wasGround, now, ground], per) {
     if (n < 6 || contrast >= 3 || less <= LESS) continue;
     const x = (at % wide) * BLOCK + BLOCK / 2, y = Math.floor(at / wide) * BLOCK + BLOCK / 2, size = ({ at: [l, t, r, b] }) => (r - l) * (b - t);
     const what = places.filter(({ at: [l, t, r, b] }) => x > l - BLOCK / 2 && x < r + BLOCK / 2 && y > t - BLOCK / 2 && y < b + BLOCK / 2).sort((p, q) => size(p) - size(q))[0]?.what ?? 'something', had = out.get(what);
-    if (!had || less > had.less) out.set(what, { less, was: a / n, now: b / n });
+    if (!seen(what, a / n, b / n) && (!had || less > had.less)) out.set(what, { less, was: a / n, now: b / n });
   }
   return out;
 }

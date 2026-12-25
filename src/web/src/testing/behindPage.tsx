@@ -146,6 +146,8 @@ window.behind = {
     putPage(page);
     await Promise.all([...document.fonts].map((face) => face.load()));
     await pause(50);
+    // What comes in once has come.
+    await Promise.all(document.getAnimations().filter((one) => Number.isFinite(one.effect?.getComputedTiming().endTime)).map((one) => one.finished.catch(() => {})));
     if (given?.src !== src || given.veil !== 1 - MOST_SHOWN / 100) throw new Error(`${page}: another picture is behind it`);
     await document.querySelector<HTMLImageElement>('.wl-sky-ground__picture')!.decode();
     return { longest };
