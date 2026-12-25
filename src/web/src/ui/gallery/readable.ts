@@ -144,12 +144,14 @@ function faint(): string[] {
  */
 export function aircraftSeen(): string[] {
   const wrong: string[] = [];
+  // In a low window the page scrolls, and the line may begin under its edge.
+  const scrolls = (one: Element): boolean => { for (let at = one.parentElement; at; at = at.parentElement) if (at.scrollHeight > at.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(at).overflowY)) return true; return false; };
   const seen = (one: Element | undefined, room: Element) => {
     if (!one || !one.checkVisibility()) return false;
     const box = one.getBoundingClientRect(), { left, top, right, bottom } = room.getBoundingClientRect(), x = (box.left + box.right) / 2, y = (box.top + box.bottom) / 2;
     let share = 1;
     for (let at: Element | null = one; at; at = at.parentElement) share *= Number(getComputedStyle(at).opacity || 1);
-    return share >= 0.3 && box.width >= 20 && x > Math.max(0, left) && x < Math.min(innerWidth, right) && y > Math.max(0, top) && y < Math.min(innerHeight, bottom);
+    return share >= 0.3 && box.width >= 20 && x > Math.max(0, left) && x < Math.min(innerWidth, right) && y > top && y < bottom && (y < innerHeight || scrolls(room));
   };
   for (const route of document.querySelectorAll<SVGPathElement>('.wl-line-activity__route')) {
     if (!route.checkVisibility()) continue;
