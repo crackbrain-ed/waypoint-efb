@@ -2,7 +2,13 @@ import { useSyncExternalStore } from 'react';
 import { RowGroup } from '../../form/RowGroup.tsx';
 import { SettingRows, type Setting } from '../../form/SettingRows.tsx';
 import look from '../../../../../../design-system/line/scenes/look.json';
-import { checkPage, LIST, none, Page } from '../page.tsx';
+import { AppShell } from '../../shell/AppShell.tsx';
+import { Header } from '../../shell/Header.tsx';
+import { NavRail } from '../../shell/NavRail.tsx';
+import { PLACES } from '../frame.ts';
+import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
+import { checkPage, LIGHT, LIST, none } from '../page.tsx';
+import { Sky } from '../weather.tsx';
 import bright from '../pictures/bright.svg?no-inline';
 import dark from '../pictures/dark.svg?no-inline';
 import evening from '../pictures/evening.svg?no-inline';
@@ -27,9 +33,11 @@ export default function Scene({ view = 'sky' }: { view?: string }) {
   const { rows, behind, boxes, says } = all[view][useSyncExternalStore(() => () => {}, theme)], at = rows.find((r) => r.pictures)!.key;
   return (
     <div style={{ ['--wl-color-box' as string]: boxes ?? undefined }}>
-      <Page time="day" place="settings" clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} picture={behind ? { src: PICTURES[behind.picture], veil: behind.veil, tint: behind.tint } : undefined}>
+      <div className="wl-root"><AppShell place="pc" sky={<Sky lights={LIGHT.day} picture={behind ? PICTURES[behind.picture] : undefined} veil={behind?.veil} tint={behind?.tint} />}
+        nav={<NavRail places={PLACES} value="settings" onPick={none} press="example" label="Places" mark="wayPoint" more={moreInBar} />}
+        header={<Header callsign="XAMPLE1" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example flight, XTWN" clock="10:24Z" clockMore={clockInHead} more={moreInHead} />}>
         <RowGroup title="Look"><SettingRows rows={rows} said={says ? { key: at, text: says } : null} words={{ saving: LIST.reading, saved: LIST.reading }} onPress={none} /></RowGroup>
-      </Page>
+      </AppShell></div>
     </div>
   );
 }

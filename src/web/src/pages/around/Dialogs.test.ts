@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { ReportFact } from '../../report.ts';
 import type { Snapshot } from '../../state.ts';
-import { focused, hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, reportPress, tick, wide, type Shown } from '../../testing/aroundViews.ts';
+import { focused, hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, reportPress, tick, type Shown } from '../../testing/aroundViews.ts';
+import { moreViews, REPORTED } from '../../testing/moreViews.ts';
 import { act, clipboard, close, document, media, window, type Page } from '../../testing/dom.ts';
 
 after(close);
@@ -51,8 +52,8 @@ async function reportRead(name?: string, read: ReportFact[] | null = facts, s?: 
   return { ...opened, opener };
 }
 const fill = () => {
-  type(dialog()!.querySelector('input')!, 'The line stops');
-  type(dialog()!.querySelector('textarea')!, 'After take-off the line did not move.');
+  type(dialog()!.querySelector('input')!, REPORTED.title);
+  type(dialog()!.querySelector('textarea')!, REPORTED.text);
 };
 
 test('risk 1: one press never ends or drops a flight, and the press in the dialog is never the filled one', async () => {
@@ -326,25 +327,15 @@ test('on the PC and on a phone no press asks first', async () => {
 test('the scenes of the gallery are what the page draws', async () => {
   const now: Record<string, Shown> = {};
   const view = (name: string) => { now[name] = shownNow(); };
-  let open = await openLine(wide(), { lock: { pinSet: true } });
-  openMore(open.page); view('more');
-  pressThere('more.asks'); view('asks'); open.end();
-  open = await openLine(load('vatsim-cruise'));
-  openMore(open.page); pressThere('more.record'); view('record'); open.end();
-  open = await openLine(load('plan-make'));
-  openMore(open.page); view('before'); open.end();
-  open = await openLine(load('twin-adsblol'));
-  openMore(open.page); view('real'); open.end();
-  open = await openLine(refusedKey());
-  openMore(open.page); view('key'); open.end();
-  open = await openLine(load('closing-countdown'));
-  openMore(open.page); pressThere('more.record'); view('counting'); open.end();
-  open = await asked(load('vatsim-cruise'), 'more.end'); view('end'); open.end();
-  open = await asked(load('starting-tools'), 'more.cancel'); view('cancel');
-  press(answer('more.cancel'));
-  await open.sent[0].answer({ error: { code: 'x', message: 'This flight has left the blocks.' }, fix: 'End it instead.' }, 409);
-  view('refused'); open.end();
-  open = await reportRead(); fill(); view('report');
+  for (const [name, { told, pinSet = false, then = [], refusal }] of Object.entries(moreViews)) {
+    const { page, sent, end } = await openLine(told(), { lock: { pinSet } });
+    openMore(page);
+    then.forEach(pressThere);
+    if (refusal) await sent[0].answer(refusal, 409);
+    view(name);
+    end();
+  }
+  const open = await reportRead(); fill(); view('report');
   press(answer('report.site')); view('opened');
   press(answer('report.copy')); await tick(); press(answer('report.close', 1)); view('toast'); open.end();
   hold('around', now);

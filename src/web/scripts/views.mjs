@@ -20,9 +20,9 @@ const freePort = () => new Promise((ok) => {
 });
 
 const DRAWN = ['tokens.css', 'components.css', 'icons.js', 'skylines.js', 'wallpapers', 'fonts', 'line'].map((f) => `design-system/${f}`);
-/** The newest of the files a build is made of. The scripts of this folder and the tests are none of them. */
+/** The newest of the files a build is made of. The scripts of this folder, the tests and the kept pictures are none of them. */
 const newest = (...parts) => parts.flatMap((folder) => statSync(join(root, folder)).isFile() ? [join(root, folder)] : readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
-  .filter((f) => f.isFile() && !/[\\/](node_modules|dist|bin|obj|scripts|testing)([\\/]|$)/.test(f.parentPath) && !/\.(test\.m?[jt]s|md)$/.test(f.name))
+  .filter((f) => f.isFile() && !/[\\/](node_modules|dist|bin|obj|scripts|testing|gallery-shots)([\\/]|$)/.test(f.parentPath) && !/\.(test\.m?[jt]s|md)$/.test(f.name))
   .map((f) => join(f.parentPath, f.name))).reduce((last, file) => { const at = statSync(file).mtimeMs; return at > last.at ? { at, file } : last; }, { at: 0 });
 /** A check of an older program says nothing of today's: it stops, and names the file that is newer. */
 function current(folder) {
