@@ -301,6 +301,8 @@ export const plugins = {
   states: (c: PluginCatalogue) => c.plugins.map((p) => p.state),
   reasons: (c: PluginCatalogue) => c.plugins.map((p) => p.reason),
   ticked: (c: PluginCatalogue) => c.plugins.map((p) => p.ticked),
+  versions: (c: PluginCatalogue) => c.plugins.map((p) => p.version),
+  programVersions: (c: PluginCatalogue) => c.plugins.map((p) => p.programVersion),
   settings: (c: PluginCatalogue) => c.plugins.map((p) => p.settings),
   keptKeys: (c: PluginCatalogue) => c.page?.kept,
 };

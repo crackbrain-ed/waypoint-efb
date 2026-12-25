@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
@@ -29,7 +30,8 @@ public static class PcRegistry
 /// here can hold the Windows user name, so none is put in a view, an answer or a log.
 /// </summary>
 /// <param name="folders">Stands in for Windows' folders in a test.</param>
-public sealed class ProgramFinder(IPcRegistry registry, Func<Environment.SpecialFolder, string>? folders = null)
+/// <param name="product">Stands in for <see cref="ProductOf"/> in a test.</param>
+public sealed class ProgramFinder(IPcRegistry registry, Func<Environment.SpecialFolder, string>? folders = null, Func<string, string?>? product = null)
 {
     private const string UserList = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
     private static readonly string[] MachineLists =
@@ -50,6 +52,18 @@ public sealed class ProgramFinder(IPcRegistry registry, Func<Environment.Special
             [program.IconIsFile ? icon : null, .. program.Files.Select(f => Under(f.Root == FolderRoot.Install ? install : Named(f.Root), [.. f.Parts, program.Process + ".exe"]))],
             File.Exists);
     }
+
+    /// <summary>
+    /// The product version in the program's own file, read here and asked of nobody. Null when there is no such file, it can't be
+    /// read or says none: a program without a version is still found.
+    /// </summary>
+    public string? Version(ProgramAccess program)
+    {
+        try { return ProgramFile(program) is { } file ? VersionText.Of((product ?? ProductOf)(file)) : null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException or NotSupportedException) { return null; }
+    }
+
+    internal static string? ProductOf(string file) => FileVersionInfo.GetVersionInfo(file).ProductVersion;
 
     /// <summary>The folder of <see cref="ProgramAccess.Reads"/>, which need not be there; null when the program is not, unless it is read as it stands.</summary>
     public string? ReadFolder(ProgramAccess program) => ReadPlace(program)?.Folder;

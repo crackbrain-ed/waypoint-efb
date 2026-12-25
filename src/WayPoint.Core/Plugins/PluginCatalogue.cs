@@ -48,6 +48,14 @@ public sealed record CatalogueRoute(string Route,
 /// <param name="Reason">Why it failed or is not used, in plain words; else null.</param>
 public sealed record CataloguePlugin(string Id, string Name, PluginGroup? Group, string? Icon, string? Tint, string? Benefit, PluginState State, string? Reason)
 {
+    /// <summary>The plugin's own version, as it says it; left out where it says none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Version { get; init; }
+
+    /// <summary>The version of the program itself, as its file says it; left out when it is not found or says none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ProgramVersion { get; init; }
+
     /// <summary>Whether the pilot uses this program; left out where there is no such tick.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Ticked { get; init; }
@@ -107,6 +115,7 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
             trouble is null ? StateOf(program, settings) : PluginState.Failed, trouble)
         {
             Ticked = program?.Ticked, Settings = settings.Count > 0 ? settings : null,
+            Version = VersionText.Of(m?.Version), ProgramVersion = program is { Found: true } ? VersionText.Of(program.Version) : null,
         };
     }
 

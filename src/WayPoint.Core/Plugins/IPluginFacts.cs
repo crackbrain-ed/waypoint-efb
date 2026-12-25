@@ -18,7 +18,11 @@ public interface IPluginFacts
     SettingRoute? SignIn(string site);
 }
 
-public sealed record ProgramFacts(bool Found, bool Ticked);
+public sealed record ProgramFacts(bool Found, bool Ticked)
+{
+    /// <summary>The program's own version, as it was read when the program was last looked for.</summary>
+    public string? Version { get; init; }
+}
 
 /// <param name="Route">The route's pattern, as the server has it.</param>
 /// <param name="Field">The field of the body that takes the value; null for a press without one.</param>

@@ -36,7 +36,7 @@ export const pages = {
   'plg.rows': { shows: 'The plugins: name, what each gives, its state', reads: ['plugins.rows', 'plugins.states', 'plugins.reasons'], shape: ['stage/plugins.ts'], missing: { says: 'Failed, with its reason' }, pace: 'press', until: 'F7' },
   // The programs have their tick today. What C11 brings is the same press for every other plugin.
   'plg.use': { shows: 'The switch of a row', reads: ['plugins.ticked'], shape: ['text'], missing: { says: 'on' }, pace: 'press', newInCore: [{ source: 'catalogue.use', task: 'C11' }], until: 'F7' },
-  'plg.version': { shows: "The plugin's version, and the program's own", reads: [], shape: ['text'], missing: 'hide', pace: 'open', newInCore: [{ source: 'Plugin.version', task: 'C12' }], until: 'F7' },
+  'plg.version': { shows: "The plugin's version, and the program's own", reads: ['plugins.versions', 'plugins.programVersions'], shape: ['text'], missing: 'hide', pace: 'open', until: 'F7' },
   'plg.off': { shows: '"plugin off" at a step, a value or a list', reads: ['plugins.states'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', newInCore: [{ source: 'Snapshot.plugins', task: 'C11' }], until: 'F7' },
   'plg.need': { shows: 'The plugin this flight needs, which is off', reads: [], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', newInCore: [{ source: 'Snapshot.needs', task: 'C11' }], until: 'F7' },
 

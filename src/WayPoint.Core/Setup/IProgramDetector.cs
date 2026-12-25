@@ -1,7 +1,11 @@
 namespace WayPoint.Core.Setup;
 
 /// <param name="Via">How it was found, or null.</param>
-public sealed record DetectedTool(string Id, bool Found, string? Via);
+public sealed record DetectedTool(string Id, bool Found, string? Via)
+{
+    /// <summary>What its program file says of its own version, on one short line; null when it says none.</summary>
+    public string? Version { get; init; }
+}
 
 /// <summary>Read-only: which tools are on this PC.</summary>
 public interface IProgramDetector
@@ -32,9 +36,9 @@ public sealed class FixedProgramDetector(ProgramList programs) : IProgramDetecto
     public string? Executable(string tool) =>
         programs.Closable.Contains(tool) ? $@"C:\ExampleTools\{tool}\{programs.ProcessName(tool)}.exe" : null;
 
-    /// <summary>All of them, the sim as one of its two copies.</summary>
+    /// <summary>All of them, the sim as one of its two copies and the others with an invented version.</summary>
     public IReadOnlyList<DetectedTool> Detect() =>
-        programs.All.Select(p => new DetectedTool(p, true, p == ProgramList.Sim ? "Steam" : programs.Find(p)!.Via)).ToList();
+        programs.All.Select(p => new DetectedTool(p, true, p == ProgramList.Sim ? "Steam" : programs.Find(p)!.Via) { Version = p == ProgramList.Sim ? null : "1.2.3" }).ToList();
 }
 
 /// <summary>All running, unless a test says otherwise.</summary>
