@@ -650,6 +650,7 @@
       "flights",
       "imported sessions"
      ],
+     "keyless": true,
      "columns": [
       {
        "id": "d0",
@@ -2698,6 +2699,7 @@
       "Weekday",
       "Flights"
      ],
+     "keyless": true,
      "columns": [
       {
        "id": "d0",
@@ -4217,7 +4219,7 @@
      "label": "Landing, last 10",
      "figure": "195",
      "unit": "ft/min",
-     "note": "in your band, G not recorded, the median; it was 203 over your first 10, so it stayed about the same"
+     "note": "in your band; the median; it was 203 over your first 10, so it stayed about the same; G not recorded"
     },
     {
      "id": "stable",
@@ -4648,6 +4650,7 @@
       "Weekday",
       "Flights"
      ],
+     "keyless": true,
      "columns": [
       {
        "id": "d0",
@@ -6317,6 +6320,7 @@
       "Weekday",
       "Flights"
      ],
+     "keyless": true,
      "columns": [
       {
        "id": "d0",
@@ -6384,7 +6388,7 @@
    },
    "flown": {
     "landings": {
-     "sub": "G at touchdown, a dot for each.",
+     "sub": null,
      "chart": null,
      "empty": "A trend starts with your fifth flight and two landings that can be told.",
      "notes": [
@@ -6906,6 +6910,7 @@
       "Weekday",
       "Flights"
      ],
+     "keyless": true,
      "columns": [
       {
        "id": "d0",
@@ -6972,7 +6977,7 @@
    },
    "flown": {
     "landings": {
-     "sub": "G at touchdown, a dot for each.",
+     "sub": null,
      "chart": null,
      "empty": "A trend starts with your fifth flight and two landings that can be told.",
      "notes": [
@@ -7287,6 +7292,7 @@
       "Weekday",
       "Flights"
      ],
+     "keyless": true,
      "columns": [
       {
        "id": "d0",
@@ -7352,7 +7358,7 @@
    },
    "flown": {
     "landings": {
-     "sub": "G at touchdown, a dot for each.",
+     "sub": null,
      "chart": null,
      "empty": "A trend starts with your fifth flight and two landings that can be told.",
      "notes": [
@@ -7762,6 +7768,7 @@
       "flights",
       "imported sessions"
      ],
+     "keyless": true,
      "columns": [
       {
        "id": "d0",

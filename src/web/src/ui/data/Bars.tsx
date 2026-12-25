@@ -63,7 +63,7 @@ const table = ({ head, columns, series = [], line, none = '' }: Data) => ({
 function footed(columns: readonly BarColumn[], box: Box) {
   const n = columns.length, all = columns.map((c, i) => {
     const text = c.foot ?? '', half = wordWidth(text) / 2;
-    return { text, half, x: Math.max(half, Math.min(box.width - half, xAt(i, n, box))) };
+    return { text, half, x: Math.max(half + 2, Math.min(box.width - half - 2, xAt(i, n, box))) };
   });
   for (let step = 1; step < n; step++) {
     const some = all.filter((w, i) => w.text && (n - 1 - i) % step === 0);
