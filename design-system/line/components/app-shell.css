@@ -62,7 +62,7 @@
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
     /* With small steps under the line: the next frequency beside the call, and the presses beside each other where they have room. */
-    .wl-app-shell__stage[data-tight="true"] :is(.wl-app-shell__top, .wl-app-shell__now, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
+    .wl-app-shell__stage[data-tight="true"] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__foot { padding-bottom: var(--wl-space-1); }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__call { grid-auto-flow: column; justify-content: space-between; }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__side { flex-flow: row wrap; justify-content: center; }
