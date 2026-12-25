@@ -304,11 +304,11 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   const place = ({ n, r }: { n: LineStop; r: number }) => {
     const x = v.x(n.at), y = v.y(n.at);
     if (x < v.inn + DOT || x > v.end - DOT) return;
-    const under = aircraft && ax - long / 2 - MARK < x && x < ax + long / 2 + MARK && Math.abs(y - ay) < MARK * 2;
+    const under = aircraft && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
     const k = half(n, p.words), last = lastLine(n, p.words), wordsX = clamp(x, Math.min(x, v.inn + k), Math.max(x, v.end - k)), dot = { stop: n, last, x, y, look: 'dot' as const, wordsX, wordY: 0, timeY: 0 };
     // On a phone the neighbours of the stop at work give way.
     const gives = v.small && busy && busy !== n && now.at < -0.7 && Math.abs(x - v.x(busy.at)) < 96;
-    const mark: Box = { left: x - MARK, right: x + MARK, top: y - MARK - 1, bottom: y + MARK + 1 };
+    const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
     for (const above of gives ? [] : r < 4 ? [!!n.above] : [!!n.above, !n.above]) {
       const wordY = y + (above ? -40 : 38), timeY = y + (above ? -23 : 56), words: Box = { left: wordsX - k - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
       if (r < 9 && (!free(words) || (!under && !free(mark)))) continue;
