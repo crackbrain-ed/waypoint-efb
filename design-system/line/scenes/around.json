@@ -280,6 +280,41 @@
       {
        "type": "button",
        "class": "wl-menu__item",
+       "data-press": "more.apps"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-power",
+           "xlink:href": "#wl-i-power"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Apps"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
        "data-press": "more.record"
       },
       [
@@ -1131,6 +1166,41 @@
            "more for you"
           ]
          ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.apps"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-power",
+           "xlink:href": "#wl-i-power"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Apps"
         ]
        ]
       ]

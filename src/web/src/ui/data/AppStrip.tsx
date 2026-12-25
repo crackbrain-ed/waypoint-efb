@@ -1,7 +1,7 @@
 import { Drawing } from '../base/Icon.tsx';
 
-export type StripState = 'notRunning' | 'running' | 'failed';
-export interface StripApp { id: string; name: string; icon?: string; state: StripState }
+export type StripState = 'notRunning' | 'running' | 'failed' | 'unknown';
+export interface StripApp { id: string; name: string; icon?: string; state: StripState; /** Its state in its own words, in place of the general one. */ said?: string }
 export interface AppStripProps {
   apps: readonly StripApp[];
   /** What is said of an app behind its name. */
@@ -12,7 +12,7 @@ export interface AppStripProps {
   starting?: boolean;
 }
 
-const LOOKS = { notRunning: 'dim', running: 'lit', failed: 'failed' } as const;
+const LOOKS = { notRunning: 'dim', running: 'lit', failed: 'failed', unknown: 'dim' } as const;
 
 /** Those that are shown, in their own order. A failed one is always among them, before any other. */
 export function shownApps(apps: readonly StripApp[], max: number): StripApp[] {
@@ -20,11 +20,18 @@ export function shownApps(apps: readonly StripApp[], max: number): StripApp[] {
   return apps.filter((a) => failed.includes(a) || rest.includes(a));
 }
 
+const SIGN = 18, GAP = 8, FIGURE = 28;
+/** How much room the signs take, with the mark under each. */
+export const stripSize = (apps: readonly StripApp[], max = 6): { width: number; height: number } => {
+  const signs = Math.min(apps.length, max), more = apps.length > max;
+  return { width: signs * SIGN + (signs - 1) * GAP + (more ? GAP + FIGURE : 0), height: 26 };
+};
+
 /** The signs of the apps wayPoint starts, under their stop. On a phone it is there only when one has failed. */
 export function AppStrip({ apps, states, max = 6, starting = false }: AppStripProps) {
   if (starting || apps.length === 0) return null;
   const shown = shownApps(apps, max), left = apps.filter((a) => !shown.includes(a)), failed = (all: readonly StripApp[]) => all.some((a) => a.state === 'failed');
-  const said = (a: StripApp) => `${a.name}, ${states[a.state]}`;
+  const said = (a: StripApp) => `${a.name}, ${a.said ?? states[a.state]}`;
   return (
     <ul className="wl-app-strip" data-failed={failed(apps)}>
       {shown.map((a) => (

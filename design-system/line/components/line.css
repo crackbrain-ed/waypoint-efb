@@ -23,5 +23,6 @@
   .wl-line__word { fill: var(--wl-color-muted); text-anchor: middle; }
   .wl-line__press { position: absolute; width: var(--wl-size-hit); height: var(--wl-size-hit); margin: calc(var(--wl-size-hit) / -2) 0 0 calc(var(--wl-size-hit) / -2); }
   .wl-line__steps { position: absolute; }
+  .wl-line__apps { position: absolute; pointer-events: none; }
   @keyframes wl-line-new { from { opacity: 0; } }
 }

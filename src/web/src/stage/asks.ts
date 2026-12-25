@@ -5,15 +5,16 @@ import { askWorks, withoutPress } from '../dispatchRun.ts';
 import { ASK } from '../oldNames.ts';
 import { clock } from '../startFields.ts';
 import type { PlanAsk, Snapshot } from '../state.ts';
-import { withRole, type Role } from '../tools.ts';
+import { toolOfAsk, withRole, type Role } from '../tools.ts';
 import { isAirline, isOnline, shortDate } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
-import { calledFor, plain, say } from '../wire/names.ts';
+import { calledFor, calledOf, plain, say } from '../wire/names.ts';
 import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import type { ActivityMap } from './activity.ts';
 import type { StageButton } from './buttons.ts';
 import type { StopId } from './linePlace.ts';
+import { missingNames, restLabel, withoutLabel } from './starting.ts';
 
 /** `again`: it can't be taken back, so a phone asks once more. */
 export interface AskPress extends StageButton { again?: true }
@@ -106,9 +107,9 @@ function connectSays({ s, ask }: AskCase) {
 }
 
 /** One that has only the pilot's word, and the asks to start a program. */
-const own = (c: AskCase): AskPresses => {
+const own = (c: AskCase, leave?: string): AskPresses => {
   const { s, ask } = c, says = ask.canDone || unseen(ask) ? done(c) : null, rest = ask.inRest && live.starting(s)?.canRest ? press(c, 'dis.startRest', 'Start the rest', 'refresh') : null;
-  return c.works ? { ways: [skip(c)] } : { filled: says ?? rest, ways: [says && rest, skip(c)] };
+  return c.works ? { ways: [skip(c, leave)] } : { filled: says ?? rest, ways: [says && rest, skip(c, leave)] };
 };
 /** At the tracker: its window may be hidden, and only the pilot opens it. */
 const atTracker = (c: AskCase): AskPresses => {
@@ -117,15 +118,16 @@ const atTracker = (c: AskCase): AskPresses => {
 };
 const startRest = (c: AskCase): AskPresses => {
   const run = live.starting(c.s), many = (run?.missing.length ?? 0) > 1, runs = done(c, many ? 'They run already' : 'It runs already');
+  const names = run ? missingNames(run) : [], on = names.length ? skip(c, withoutLabel(names)) : skip(c);
   const single = many ? (live.asks(c.s) ?? []).filter((a) => a.inRest).map((a) => bring(c, a)) : [];
   if (c.works) return { ways: [skip(c)] };
-  return run?.canRest ? { filled: press(c, 'dis.startRest', 'Start the rest', 'refresh'), ways: [...single, runs, skip(c)] } : { filled: runs, ways: [...single, skip(c)] };
+  return run?.canRest ? { filled: press(c, 'dis.startRest', restLabel(run), 'refresh'), ways: [...single, runs, on] } : { filled: runs, ways: [...single, on] };
 };
 
-const starts = (icon = 'power'): AskRow => ({ stop: 'start', act: 'act.start', icon, presses: own });
+const starts = (icon = 'power'): AskRow => ({ stop: 'start', act: 'act.start', icon, presses: (c) => own(c, withoutLabel([calledOf(toolOfAsk(c.ask.id, scenario(c.s)))])) });
 const tracker = (stop: StopId | null, act: ActivityId): AskRow => ({ stop, act, icon: 'record', presses: atTracker });
 export const askRows: Record<PlanAsk['id'], AskRow> = {
-  jumpseat: { stop: 'book', act: 'act.jumpseat', icon: 'swap', presses: own },
+  jumpseat: { stop: 'book', act: 'act.jumpseat', icon: 'swap', presses: (c) => own(c) },
   // Its booking is the first half of it: the plan's stop has it once the flight is booked.
   makePlan: { stop: 'plan', act: 'act.plan', icon: 'route-plane', presses: makePlan },
   submitFiling: {
@@ -134,7 +136,7 @@ export const askRows: Record<PlanAsk['id'], AskRow> = {
       : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('Submit the filing at {network}.') }),
   },
   // The pilot's alone: wayPoint loads nothing into the aircraft.
-  loadAtOrigin: { stop: 'start', act: null, icon: 'plane', presses: own },
+  loadAtOrigin: { stop: 'start', act: null, icon: 'plane', presses: (c) => own(c) },
   connect: { stop: 'connect', act: 'act.connect', icon: 'headset', presses: connect, says: connectSays },
   startRest: { stop: 'start', act: 'act.start', icon: 'power', presses: startRest },
   startMsfs: starts(), [ASK.startWeather]: starts(), [ASK.startClient]: starts(), [ASK.startTracker]: starts(),

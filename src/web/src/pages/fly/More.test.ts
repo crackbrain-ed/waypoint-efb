@@ -14,7 +14,7 @@ const withPin = { lock: { pinSet: true } };
 test('E11a.1: More holds what is one press away, and the way out of the flight last', async () => {
   let open = await openLine(load('vatsim-cruise'), withPin);
   openMore(open.page);
-  assert.deepEqual(entries(), ['Asks and steps in this flight', 'Flight record', 'Charts', 'Lock', 'End this flight']);
+  assert.deepEqual(entries(), ['Asks and steps in this flight', 'Apps', 'Flight record', 'Charts', 'Lock', 'End this flight']);
   assert.deepEqual([...panel()!.querySelectorAll('[role="radio"]')].map((e) => [e.textContent, e.getAttribute('aria-checked')]), [['Text', 'true'], ['Figures', 'false']]);
   open.end();
   open = await openLine(load('starting-tools'));

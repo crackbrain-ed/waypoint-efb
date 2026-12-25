@@ -39,7 +39,7 @@ export function Sentence({ tone = 'plain', children, icon, app, second, tag, sha
       <span className="wl-said" role="status" aria-live="polite">{failed ? '' : said.words}</span>
       <span className="wl-said" role="alert" aria-live="assertive">{failed ? said.words : ''}</span>
       {tag && <><Tag tone={tone === 'turn' ? 'turn' : tone === 'caution' ? 'caution' : 'plain'}>{tag}</Tag> </>}
-      {tone === 'working' && icon ? <WorkingRing icon={icon} work={work} share={share} /> : app ? <AppIcon id={app} state={tone === 'failed' ? 'failed' : undefined} /> : icon && <Icon name={icon} />}
+      {tone === 'working' && icon ? <WorkingRing icon={icon} app={app} work={work} share={share} /> : app ? <AppIcon id={app} state={tone === 'failed' ? 'failed' : undefined} /> : icon && <Icon name={icon} />}
       <span className="wl-sentence__words">{children}{second && <> <span className="wl-sentence__second">{second}</span></>}</span>
       {time && <> <span className="wl-sentence__time">{time}</span></>}
     </p>

@@ -188,11 +188,9 @@ test('the most urgent is said', () => {
 });
 
 test('what has no place in the drawing yet goes to the page of today', () => {
-  const run = (name: 'starting-tools' | 'starting-stopped-halfway', change = {}) => (s: Snapshot) => { s.flight!.starting = { ...load(name).flight!.starting!, ...change }; };
   const cases: [string, (s: Snapshot) => void][] = [
     ['a wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setStandard'; }], ['another wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setQnh'; }],
     ['a countdown to a press', (s) => { s.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 }; }],
-    ['a run that is not through', run('starting-tools', { live: true })], ['a run that lacks one', run('starting-tools', { live: false, held: false, up: 1, of: 2 })],
     ['another stage', (s) => { s.stage.id = 'onStand'; }],
   ];
   for (const [name, change] of cases) {
