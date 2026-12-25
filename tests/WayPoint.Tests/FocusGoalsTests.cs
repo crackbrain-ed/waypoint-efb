@@ -102,7 +102,8 @@ public class FocusGoalsTests
         var view = View(rows, new CoachingRow("goal", "rate", Day0, null, 100, 250));
         var goal = view.Goals.Single();
         Assert.Equal(("rate", true, 100d, 250d), (goal.Id, goal.Chosen, goal.From, goal.To));
-        Assert.Equal((new[] { false, true, false, true, false }, 2, 0), (goal.Last.ToArray(), goal.Met, goal.Unjudged));
+        Assert.Equal([false, true, false, true, false], goal.Last);
+        Assert.Equal((2, 0), (goal.Met, goal.Unjudged));
         Assert.Equal(["stable", "touchdown", "rate", "descent", "pushback"], view.Choices);
         Assert.Contains(new(100, 250), view.Bands);
     }
