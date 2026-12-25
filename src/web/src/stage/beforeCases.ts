@@ -156,8 +156,10 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
   if (jumpseat?.holds) add(jumpseat);
   if (!account && f.airline) {
     const asks = ASKS[f.at] ?? (f.fleet && ASKS[f.fleet.at]), signedOut = f.airlineOut || f.at === 'signedOut' || f.fleet?.at === 'signedOut', { openBooking: open } = f, from = open?.from ?? null, to = open?.to ?? null;
-    if (f.listed && signedOut) add({ id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say('You are signed out of {airline}.')), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
-    else if (f.listed && asks) add({ id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
+    // A jumpseat that waits for the same answer has said so already, with its press.
+    const said = jumpseat?.holds ? live.jumpseat(s)?.at : null;
+    if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say('You are signed out of {airline}.')), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
+    else if (f.listed && asks) add(!(said && said in ASKS) && { id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
     if (open) {
       add({
         id: 'booked', wire: 'pre.case.booked', holds: true, bare: true, route: { from: from && to ? from : f.leaves, to: from && to }, press: { press: 'fly.airline.open', text: say('Change it in {airline}') }, links: [{ press: 'fly.lists.read', text: 'Read again' }],

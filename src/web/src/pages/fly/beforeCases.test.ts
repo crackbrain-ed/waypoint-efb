@@ -203,6 +203,16 @@ test('signed out by now: what became of the jumpseat is still said, and nothing 
   }
 });
 
+test('a jumpseat that waits for the pilot and a list that asks the same say it once, with one press', async () => {
+  for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) for (const list of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
+    const b = await openBefore(jumpsTo(at, {}, airlineLists({ at: list }))), under = text(b, '.wl-page-before__under'), same = at === list || (at !== 'signedOut' && list !== 'signedOut');
+    assert.equal(/You are signed out of|asks whether|asks which/.test(under), !same, `${at}, ${list}: ${under}`);
+    assert.equal(b.page.all('.wl-app-shell__side button, .wl-page-before__under button').filter((e) => /^fly\.(signIn|lists\.show)$/.test((e as HTMLElement).dataset.press!)).length, same ? 1 : 2, `${at}, ${list}`);
+    assert.ok(!dispatch(b), at);
+    b.end();
+  }
+});
+
 test('nothing hides behind a case that holds: a booking behind a sign-in or a question, the last flight behind an unknown way', async () => {
   const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' };
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
