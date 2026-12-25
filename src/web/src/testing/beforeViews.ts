@@ -18,6 +18,8 @@ export const events = (name = 'Example Focus Week'): EventsView => ({
   airline: { at: 'ready', readAt: NOW, events: [{ id: 'e1', name, kind: 'focus', points: 50, start: '2026-06-08T00:00:00Z', end: '2026-06-14T23:59:00Z', airports: ['XEXB'], connected: [], networks: [], flightTime: null, link: 'https://example.test/e1', vatsimRequired: false }] },
   network: [{ id: 7, type: 'Event', name: 'Example Evening', link: 'https://example.test/7', airports: ['XEXC'], routes: [], start: '2026-06-10T09:00:00Z', end: '2026-06-10T12:00:00Z', description: null }],
 });
+/** What the core has most evenings: no event, and who is online. It always answers, so every view has it. */
+export const quiet: EventsView = { now: NOW, places: {}, atc: { XEXA: ['TWR', 'APP'], XEXB: ['TWR'] }, networkAt: 'ready', networkReadAt: NOW, network: [], airline: { at: 'ready', readAt: NOW, events: [] } };
 export const flightRow = { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' };
 export function airlineLists(more: Partial<AirlineLists> = {}): AirlineLists {
   return {
@@ -31,6 +33,7 @@ export function airlineLists(more: Partial<AirlineLists> = {}): AirlineLists {
 }
 
 export interface BeforeView {
+  /** Without it the quiet evening. */
   events?: EventsView;
   snapshot: Snapshot; lists?: AirlineLists; setup: SetupView; device?: true;
   /** An airport typed in "where?". */
@@ -104,6 +107,7 @@ export const beforeViews = {
   ownFirst: () => before('simbriefOffline'),
   plan: () => before('simbriefVatsim', { to: 'XEXB', planId: 'p1' }, { plan: { id: 'p1', from: 'XEXA', to: 'XEXB', madeAt: '2026-06-10T09:12:00Z', callsign: 'XAMPLE1', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T10:15:00Z', blockMinutes: 41 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }),
   free: () => before('justFly'),
+  events: () => ({ ...before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), events: events() }),
   off: () => off(before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), ['vatsim']),
   device: () => ({ ...before('vamsysVatsim'), device: true as const }),
 } satisfies Record<string, () => BeforeView>;
@@ -111,6 +115,7 @@ export const beforeViews = {
 /** What the core answers to each read of the page. */
 export const beforeGets = (view: BeforeView) => new Proxy({} as Record<string, () => unknown>, { get: (_, url: string) => () => {
   if (url === '/api/airline/lists') return view.lists;
+  if (url === '/api/events') return view.events ?? quiet;
   if (url === '/api/setup') return view.setup;
   if (url.startsWith('/api/airports/names')) return Object.fromEntries(Object.entries(PLACES).filter(([code]) => url.includes(code)));
   if (url.startsWith('/api/airports')) return Object.values(PLACES).filter((p) => p.icao.startsWith(new URL(url, 'http://x.test').searchParams.get('q')!.toUpperCase()));

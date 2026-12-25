@@ -47,7 +47,7 @@ interface Drawn {
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[];
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['signedOut', 'asks', 'unsent', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'unknownWay', 'same', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'off', 'device'];
+export const views = ['signedOut', 'asks', 'unsent', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'unknownWay', 'same', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'off', 'device'];
 export const kept = keptSizes.before;
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
@@ -60,7 +60,15 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
   const sky = skies && skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = steps && steps[phone ? 'phone' : 'wide'];
   // The rows are under the first screen: their picture is of the page scrolled to its end.
-  useEffect(() => { if (view === 'recent') { const stage = document.querySelector('.wl-app-shell__stage')!; stage.scrollTop = stage.scrollHeight; } }, [view, phone]);
+  useEffect(() => {
+    if (view !== 'recent') return;
+    // The pictures are taken in one page of many sizes, and the form takes its height a moment later.
+    const stage = document.querySelector('.wl-app-shell__stage')!, down = () => { stage.scrollTop = stage.scrollHeight; }, sizes = new ResizeObserver(down);
+    down();
+    sizes.observe(stage);
+    for (const part of stage.children) sizes.observe(part);
+    return () => sizes.disconnect();
+  }, [view]);
   const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const drawn = (
@@ -94,7 +102,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
               ))}
             </div>
           ),
-          line: <Line model={line} label={label} list={list} drawing={AIRLINER} still activity={activity} steps={small} />, tight: !!small,
+          line: <Line model={line} label={label} list={list} drawing={AIRLINER} activity={activity} steps={small} />, tight: !!small,
           below: (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>

@@ -30,7 +30,7 @@ async function dataOf(view: BeforeView) {
   let held!: ReturnType<typeof useBefore>, draft: StartDraft = draftOf(s.offer);
   const root = createRoot(document.body.appendChild(document.createElement('div')));
   const Probe = () => { held = useBefore({ told: s as never, lost: false, place, actions }); return null; };
-  const show = () => root.render(createElement(StartContext.Provider, { value: { draft, change: (next) => { draft = next(draft); show(); }, reads: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never } } }, createElement(Probe)));
+  const show = () => root.render(createElement(StartContext.Provider, { value: { draft, change: (next) => { draft = next(draft); show(); }, reads: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never, events: async () => gets['/api/events']() as never } } }, createElement(Probe)));
   act(show);
   for (let i = 0; i < 6; i++) await tick();
   if (view.where) { act(() => { held.where(view.where!); }); for (let i = 0; i < 4; i++) await tick(); }
@@ -54,7 +54,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   for (const view of views as Name[]) {
-    const { page, end } = await openBefore(beforeViews[view]()), parts = ['.wl-app-shell__boxes', '.wl-app-shell__now', '.wl-app-shell__side', '.wl-app-shell__foot', '.wl-app-shell__below', '.wl-line__steps'];
+    const { page, end } = await openBefore(beforeViews[view](), { still: false }), parts = ['.wl-app-shell__boxes', '.wl-app-shell__now', '.wl-app-shell__side', '.wl-app-shell__foot', '.wl-app-shell__below', '.wl-line__steps', '.wl-line-activity'];
     const taken = (root: ParentNode) => parts.map((p) => plain([...root.querySelectorAll(p)]).filter((x) => !x.includes('value="')));
     const drawn = taken(page.find('.wl-app-shell'));
     end();
