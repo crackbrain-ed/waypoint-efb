@@ -29,7 +29,7 @@ import { Stops } from './Stops.tsx';
 type Send = Parameters<Held['save']>[1];
 /** What was typed or picked, over what was saved then. Another page's change of that takes it away; a refusal does not. */
 interface Draft<What> { now: What; over: string; kept?: boolean }
-const SAVE = 'first', DONE = 'first-done', BOOK = 'first-book', PIN = 'first-pin', DIGITS = 8;
+const DONE = 'first-done', BOOK = 'first-book', PIN = 'first-pin', DIGITS = 8;
 const keys = { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' };
 const fieldOf = (q: Question): FieldId | null => (q === 'name' || q === 'airline' || q === 'planner' || q === 'network' ? q : null);
 
@@ -45,10 +45,13 @@ export default function FirstStart(props: PageProps) {
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   const page: PageProps = __TABLET__ ? { ...props, place: 'device' } : props, { told, lost, nav, place, actions } = page, held = useHeld(page), send = actions.press;
   useTools();
+  const [chosen, setAt] = useState<Question>('apps');
+  // Why a save was refused stands at its own question alone. One that went while it was asked says it where the pilot lands.
+  const SAVE = `first ${chosen}`, LEAVE = `${DONE} ${chosen}`;
   const { view, catalogue, problem, busy, said } = held, { pinSet } = useContext(LockContext), here = place === 'pc';
-  const [chosen, setAt] = useState<Question>('apps'), [open, setOpen] = useState<string | null>(null), [typed, setTyped] = useState<Partial<Record<FieldId, Draft<string>>>>({}), [picked, setPicked] = useState<Draft<string[]> | null>(null);
+  const [open, setOpen] = useState<string | null>(null), [typed, setTyped] = useState<Partial<Record<FieldId, Draft<string>>>>({}), [picked, setPicked] = useState<Draft<string[]> | null>(null);
   const [wrong, setWrong] = useState<string | null>(null), [skips, setSkips] = useState(false), [badPin, setBadPin] = useState<ReturnType<typeof pinWrong>>(null);
-  const pins = [useRef<PinHandle>(null), useRef<PinHandle>(null)], id = useId(), title = useRef<HTMLHeadingElement>(null);
+  const pins = [useRef<PinHandle>(null), useRef<PinHandle>(null)], id = useId(), title = useRef<HTMLHeadingElement>(null), typing = useRef(false);
 
   // Nobody has chosen yet: before the first change of an app the found ones are ticked, as Next does it. The first start takes no tick away.
   const change: Held['save'] = (key, one) => held.save(key, async (now, history) => {
@@ -76,7 +79,14 @@ export default function FirstStart(props: PageProps) {
   const textOf = (now: SetupView, one: FieldId) => { const draft = typed[one], saved = savedIn(now, one); return draft && (draft.kept || draft.over === saved) ? draft.now : saved; };
   const waysNow = (now: SetupView) => (picked && (picked.kept || picked.over === waysIn(now).join()) ? picked.now : waysIn(now));
 
-  const go = (to: Question) => { setWrong(null); setBadPin(null); setOpen(null); setAt(to); };
+  // The field is drawn anew with what is saved: who saved it from the keyboard goes on in it.
+  useEffect(() => {
+    if (!typing.current || busy.size) return;
+    typing.current = false;
+    if (document.activeElement === document.body) document.querySelector<HTMLInputElement>('.wl-page-first .wl-text-field__input')?.focus();
+  });
+
+  const go = (to: Question) => { typing.current = false; setWrong(null); setBadPin(null); setOpen(null); setAt(to); };
   const goOn = (now: SetupView) => { const to = follows(now, at); if (to) go(to); };
   /** One change, and what became of it. The answer is there once the page has it. */
   const saved = async (key: string, one: Send): Promise<Outcome<unknown>> => {
@@ -93,6 +103,7 @@ export default function FirstStart(props: PageProps) {
     return out;
   };
   const saveField = async (one: FieldId, value: string) => {
+    typing.current = !!document.activeElement?.matches('.wl-page-first .wl-text-field__input');
     const out = await saved(SAVE, ({ view: { version } }, history) => {
       switch (one) {
         case 'name': return send('first.save.name', { version, value });
@@ -134,7 +145,7 @@ export default function FirstStart(props: PageProps) {
     setTyped((all) => ({ ...all, [field]: undefined }));
     goOn(now);
   };
-  const end = (later: boolean) => void saved(DONE, ({ view: { version } }) => send('first.done', { version, later }));
+  const end = (later: boolean) => void saved(LEAVE, ({ view: { version } }) => send('first.done', { version, later }));
   const finish = async () => {
     const [pin, repeat] = pins.map((one) => one.current?.read() ?? '');
     if (!pin && !repeat) return end(false);
@@ -161,12 +172,12 @@ export default function FirstStart(props: PageProps) {
     end(true);
   };
 
-  const works = [SAVE, DONE, BOOK, PIN].some((key) => busy.has(key)), again = (what: 'setup' | 'plugins', press: 'set.read' | 'plg.read') => <Button kind="quiet" press={press} onPress={() => held.read(what)}>Read again</Button>;
+  const works = [SAVE, LEAVE, BOOK, PIN].some((key) => busy.has(key)), again = (what: 'setup' | 'plugins', press: 'set.read' | 'plg.read') => <Button kind="quiet" press={press} onPress={() => held.read(what)}>Read again</Button>;
   const list = view && catalogue && at === 'apps' ? appsOf({ s: told, view, catalogue, lost, place, tablet: __TABLET__, open: apps.where }) : [];
-  const asked = view && askedOf(at, view, { apps: list.length, looking: apps.looking, pinSet, here });
+  const asked = view && askedOf(at, view, { apps: list.length, list: catalogue ? 'read' : problem.plugins || lost ? 'failed' : 'reading', looking: apps.looking, pinSet, here });
   const texts = (lines: readonly string[]) => lines.map((text) => <p className="wl-page-first__text" key={text}>{text}</p>);
   const under = view && at === 'ways' ? waysSay(waysNow(view)) : asked?.under ?? [];
-  const refused = said && ([DONE, BOOK].includes(said.key) || (said.key === SAVE && !field)) ? said.text : null;
+  const refused = said && (said.key === LEAVE || (said.key === SAVE && !field) || (said.key === BOOK && chosen === 'airline' && !field)) ? said.text : null;
 
   /** The switch of an app that is not ticked ticks it; every other one is that of Flows. */
   const turn: typeof apps.turn = (app, on) => (app.press === 'first.save.tools' ? void saved(appKey(app.id), ({ view: now }) => send('first.save.tools', { version: now.version, ticked: [...ticksOf(now), app.id] })) : apps.turn(app, on));
@@ -241,7 +252,7 @@ export default function FirstStart(props: PageProps) {
                   {skipPress && !(at === 'pin' && (pinSet || !here)) && <Button kind="link" press={skipPress} disabled={lost || works} onPress={() => void skip()}>Skip</Button>}
                   <div className="wl-page-first__later"><Button kind="link" press="first.done" disabled={lost || works} onPress={() => void later()}>Finish later</Button></div>
                 </div>
-                <Rows rows={whereOf(at, apps.where)} held={held} onPress={apps.press} />
+                <Rows rows={whereOf(at, apps.where, here && !pinSet)} held={held} onPress={apps.press} />
                 {under.length > 0 && <div>{texts(under)}</div>}
               </div>
             </>

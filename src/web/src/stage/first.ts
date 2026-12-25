@@ -1,7 +1,8 @@
 // The first start as data: its five stops, the questions at each of them, and the apps that were found. Every field and answer of the first
 // run before it has its place at one of the stops.
+import { PIN } from '../findHelp.ts';
 import { SCENARIO } from '../oldNames.ts';
-import { proofLine, waitingWords } from '../setup.ts';
+import { doneRows, proofLine, waitingWords } from '../setup.ts';
 import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
 import { roleOf, SIM, toolNames, toolOf, toolsOf, withRole, type Role } from '../tools.ts';
 import { hasPlan, isAirline, isOnline, scenarioName } from '../viewModel.ts';
@@ -90,24 +91,30 @@ export function appsOf(at: FirstTold): FlowApp[] {
 
 export interface Asked { title: string; says?: string; hint?: string; under: string[] }
 const without = (view: SetupView, needs: (id: string) => boolean) => `${waitingWords(setup.scenarios(view).filter(needs))} ask for it before the first flight. You can add it any time in Settings, under Accounts.`;
-const benefit = (role: Role) => { const text = roleOf(withRole(role)) === role ? toolOf(withRole(role)).benefit : ''; return text ? [text] : []; };
 
 const countOf = (apps: number) => (apps === 1 ? '1 app found' : `${apps} apps found`);
 
-export function askedOf(question: Question, view: SetupView, at: { apps: number; looking: boolean; pinSet: boolean; here: boolean }): Asked {
+/** What the account is for: it stands beside what Skip means. */
+const brings = (role: Role) => { const text = roleOf(withRole(role)) === role ? toolOf(withRole(role)).benefit : ''; return text ? [`What you get: ${text}`] : []; };
+/** Fuel and boarding, once there are an app for each and both are ticked. */
+const loaderOf = (view: SetupView) => { const row = doneRows(asFound(view)).find((r) => r.key === 'loading'); return row ? [`Fuel and boarding: ${row.meta}.`] : []; };
+
+/** `list`: whether the apps could be listed. Without a list nothing is said of how many there are. */
+export function askedOf(question: Question, view: SetupView, at: { apps: number; list: 'read' | 'reading' | 'failed'; looking: boolean; pinSet: boolean; here: boolean }): Asked {
   switch (question) {
-    case 'apps': return {
+    case 'apps': return at.list === 'reading' ? { title: 'Reading your apps', says: 'You can go on while wayPoint reads.', under: [] }
+      : at.list === 'failed' ? { title: "Can't tell which apps are here", says: 'You can go on. Flows has this list too.', under: [] } : {
       title: at.apps ? (at.looking ? `${countOf(at.apps)} so far` : countOf(at.apps)) : at.looking ? 'No app found yet' : 'No app found',
-      says: at.apps ? 'Which ones should wayPoint start for you?' : at.looking ? 'You can go on while wayPoint looks.' : at.here ? 'Add one here, or go on without it. Flows has this list too.' : 'Apps are added on the PC, in Flows.', under: [],
+      says: at.apps ? 'Which ones should wayPoint start for you?' : at.looking ? 'You can go on while wayPoint looks.' : at.here ? 'Add one here, or go on without it. Flows has this list too.' : 'Apps are added on the PC, in Flows.', under: loaderOf(view),
     };
     case 'name': return { title: 'What should wayPoint call you?', says: 'It says hello with it. It stays on this PC.', hint: 'a first name, or nothing', under: [] };
     case 'ways': return { title: 'How do you fly?', says: 'Pick any. wayPoint asks next only for what they need.', under: [] };
     case 'airline': return {
       title: "Your airline's site", says: say('Its address, from the address bar of your browser.'), hint: 'https://',
-      under: [...benefit('airline'), 'You sign in once, in a window of wayPoint. wayPoint never sees your password. If you fly for several airlines, Settings lists them once you are signed in.', without(view, isAirline)],
+      under: ['You sign in once, in a window of wayPoint. wayPoint never sees your password. If you fly for several airlines, Settings lists them once you are signed in.', ...brings('airline'), without(view, isAirline)],
     };
-    case 'planner': return { title: told('Your {planner} name'), says: 'Or the pilot ID of your account there. No password.', hint: 'as you sign in there', under: [...benefit('planner'), 'wayPoint reads your latest plan once, to show it is yours.', without(view, hasPlan)] };
-    case 'network': return { title: told('Your {network} ID'), says: say('The number you sign in to {network} with. No password.'), hint: 'a number', under: [...benefit('network'), 'wayPoint reads public data for it.', without(view, isOnline)] };
+    case 'planner': return { title: told('Your {planner} name'), says: 'Or the pilot ID of your account there. No password.', hint: 'as you sign in there', under: ['wayPoint reads your latest plan once, to show it is yours.', ...brings('planner'), without(view, hasPlan)] };
+    case 'network': return { title: told('Your {network} ID'), says: say('The number you sign in to {network} with. No password.'), hint: 'a number', under: ['wayPoint reads public data for it.', ...brings('network'), without(view, isOnline)] };
     case 'history': return { title: 'Your past flights', under: [] };
     case 'pin': return !at.here ? { title: 'A PIN', says: 'It is set on the PC, in Settings, under Phone and tablet.', under: [] }
       : at.pinSet ? { title: 'The PIN is on', says: 'Change it any time in Settings, under Phone and tablet.', under: [] }
@@ -118,8 +125,9 @@ export function askedOf(question: Question, view: SetupView, at: { apps: number;
 /** The core's own rule. */
 const isNetworkId = (typed: string) => /^[0-9]{1,10}$/.test(typed);
 const roles = { planner: 'planner', network: 'network', airline: 'airline' } as const;
-/** "Where do I find it?" for a field of a service. */
-export const whereOf = (question: Question, open: ReadonlySet<string>): SettingRow[] => (question in roles ? help(withRole(roles[question as keyof typeof roles]), `first-${question}`, { open }) : []);
+/** "Where do I find it?" for a field of a service, and for a new PIN. */
+export const whereOf = (question: Question, open: ReadonlySet<string>, asksPin: boolean): SettingRow[] => (question === 'pin' ? (asksPin ? help(PIN, 'first-pin', { open }, 'PIN') : [])
+  : question in roles ? help(withRole(roles[question as keyof typeof roles]), `first-${question}`, { open }) : []);
 
 /** What is saved for a field. */
 export const savedIn = (view: SetupView, field: FieldId): string => ({ name: setup.callMe, airline: setup.airlineSite, planner: setup.plannerName, network: setup.networkId })[field](view) ?? '';

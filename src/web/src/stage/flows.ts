@@ -119,12 +119,12 @@ const toAccount = (id: string, text: string): RowPress => ({ press: 'plg.toAccou
 const toPlugins = (id: string, text: string, name: string): RowPress => ({ press: 'plg.toPlugins', args: { plugin: id }, text, name: `${text}: ${name}` });
 
 /** "Where do I find it?" as a row that opens its steps. */
-export function help(id: string, key: string, told: Pick<FlowTold, 'open'>): SettingRow[] {
+export function help(id: string, key: string, told: Pick<FlowTold, 'open'>, name = nameOf(id)): SettingRow[] {
   const found = findHelp(id), at = `${key}-where`;
   if (!found) return [];
   const link = findLink(found);
   return [{ key: at, label: '', steps: {
-    press: { press: 'acct.where', args: { key: at }, text: 'Where do I find it?', name: `Where do I find it? ${nameOf(id)}`, opens: told.open.has(at) },
+    press: { press: 'acct.where', args: { key: at }, text: 'Where do I find it?', name: `Where do I find it? ${name}`, opens: told.open.has(at) },
     list: found.steps, cant: found.cant, link: link && { ...link, page: [`help-${id}`] },
   } }];
 }

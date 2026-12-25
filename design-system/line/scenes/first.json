@@ -658,8 +658,8 @@
    "says": "Its address, from the address bar of your browser.",
    "hint": "https://",
    "under": [
-    "Your airline's booking page.",
     "You sign in once, in a window of wayPoint. wayPoint never sees your password. If you fly for several airlines, Settings lists them once you are signed in.",
+    "What you get: Your airline's booking page.",
     "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
    ]
   },
@@ -747,8 +747,8 @@
    "says": "Or the pilot ID of your account there. No password.",
    "hint": "as you sign in there",
    "under": [
-    "The plan and its waypoints.",
     "wayPoint reads your latest plan once, to show it is yours.",
+    "What you get: The plan and its waypoints.",
     "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
    ]
   },
@@ -861,8 +861,8 @@
    "says": "The number you sign in to ExNet with. No password.",
    "hint": "a number",
    "under": [
-    "Who is online, and the filing check.",
     "wayPoint reads public data for it.",
+    "What you get: Who is online, and the filing check.",
     "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
    ]
   },
@@ -951,7 +951,29 @@
     "With a PIN, wayPoint asks for it when it starts and after it locks."
    ]
   },
-  "rows": [],
+  "rows": [
+   {
+    "key": "first-pin-where",
+    "label": "",
+    "steps": {
+     "press": {
+      "press": "acct.where",
+      "args": {
+       "key": "first-pin-where"
+      },
+      "text": "Where do I find it?",
+      "name": "Where do I find it? PIN",
+      "opens": false
+     },
+     "list": [
+      "You set the PIN here: 4 to 8 digits.",
+      "It is asked only by phones and tablets on your Wi-Fi, never on this PC."
+     ],
+     "cant": "Forgot it? Set a new one here; phones and tablets then sign in again.",
+     "link": null
+    }
+   }
+  ],
   "press": "first.done",
   "skip": "first.done",
   "pins": true

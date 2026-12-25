@@ -23,7 +23,7 @@ function dataOf({ snapshot: s, view, catalogue, device, at, app }: FirstView) {
   return JSON.parse(JSON.stringify({
     places, place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false }, line: F.lineSays(stops),
     stops: stops.map(({ id, icon, name, state, note, to }, i) => ({ id, icon, name, state, note: note ?? undefined, back: to ? F.stopSays(stops[i]) : undefined })),
-    asked: F.askedOf(at, view, { apps: apps?.length ?? 0, looking: false, pinSet: false, here: !device }), rows: F.whereOf(at, open), apps, app,
+    asked: F.askedOf(at, view, { apps: apps?.length ?? 0, list: 'read', looking: false, pinSet: false, here: !device }), rows: F.whereOf(at, open, !device), apps, app,
     press: at === 'apps' ? 'first.save.tools' : at === 'ways' ? 'first.save.scenarios' : at === 'pin' ? 'first.done' : 'first.next', skip: at === 'name' ? 'first.skip' : at === 'pin' ? 'first.done' : field ? `acct.skip.${field}` : undefined,
     ways: at === 'ways' ? F.waysOf().map((w) => ({ ...w, on: ways.includes(w.id) })) : undefined, notes: at === 'ways' ? F.waysSay(ways) : undefined,
     field: field ? { press: `first.save.${field}`, value, number: at === 'network' || undefined, note: proof?.text } : undefined, book: at === 'airline' ? { ...book, on: view.bookForMe === true } : undefined, pins: at === 'pin' || undefined,

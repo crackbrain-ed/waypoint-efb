@@ -1,7 +1,8 @@
 // The first start: every field and answer of the first run before it goes out by the same route, and every question has a way on.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { close, document, window, type Page } from '../../testing/dom.ts';
+import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
+import { wholeCatalogue } from '../../testing/plugins.ts';
 import { openFirst, openView, STALE, stops, tick } from '../../testing/firstLine.ts';
 import { firstViews, ticked, without } from '../../testing/firstViews.ts';
 import { row } from '../../testing/flowsLine.ts';
@@ -10,6 +11,9 @@ import { type } from '../../testing/flows.ts';
 import type { SetupView } from '../../state.ts';
 
 after(close);
+const { askedOf } = await source('/src/stage/first.ts') as typeof import('../../stage/first.ts');
+const { learn, roleOf } = await source('/src/tools.ts') as typeof import('../../tools.ts');
+const { nameOf } = await source('/src/wire/names.ts') as typeof import('../../wire/names.ts');
 const NAME = 'What should wayPoint call you?', WAYS = 'How do you fly?', AIRLINE = "Your airline's site", PLANNER = 'Your Example Plans name', NETWORK = 'Your ExNet ID', PIN = 'A PIN';
 const way = (page: Page, name: string) => { const all = page.all('.wl-row').filter((r) => r.querySelector('.wl-row__name')?.textContent === name); if (all.length !== 1) throw new Error(`${all.length} rows ${name}: ${page.all('.wl-row__name').map((l) => l.textContent).join(', ')}`); return all[0].querySelector<HTMLElement>('[role="switch"]')!; };
 const ways = (page: Page) => page.all('[data-press="first.way"]').map((s) => s.getAttribute('aria-checked') === 'true');
@@ -382,6 +386,89 @@ test('risk 4: the name goes only to its own route and is kept nowhere in the bro
   await next();
   assert.ok(!JSON.stringify(core.posts.slice(1)).includes('Example Filler'));
   end();
+});
+
+test('"Where do I find it?" stands at a new PIN on the PC, as it does today, and nowhere else at that question', async () => {
+  const { page, press, end } = await openView(firstViews.pin);
+  assert.ok(!page.text('.wl-page-first').includes('asked only by phones'));
+  await press(page.find('[data-press="acct.where"]'));
+  assert.match(page.text('.wl-page-first'), /It is asked only by phones and tablets on your Wi-Fi, never on this PC\./);
+  assert.match(page.text('.wl-page-first'), /Forgot it\?/);
+  end();
+  const on = await openView(() => ({ ...firstViews.pin(), at: 'apps', pinSet: true }));
+  await on.to('The PIN is on');
+  assert.equal(on.page.all('[data-press="acct.where"]').length, 0);
+  on.end();
+  const phone = await openView(() => ({ ...firstViews.device(), at: 'pin' }));
+  assert.equal(phone.page.all('[data-press="acct.where"]').length, 0);
+  phone.end();
+});
+
+test('a refusal stands at the question it came from, not at the next one and not at one before', async () => {
+  const name = await openView(firstViews.name);
+  name.core.refuses.name = { code: 'bad', message: 'That name did not work.' };
+  name.write('Example');
+  await name.next();
+  assert.match(name.words(), /That name did not work\./);
+  await name.press('Skip');
+  assert.equal(name.title(), WAYS);
+  assert.ok(!name.words().includes('did not work'));
+  name.end();
+  const planner = await openView(firstViews.planner);
+  planner.core.refuses.simbrief = { code: 'unknown', message: 'Nobody there has that name.' };
+  planner.write('nobody');
+  await planner.next();
+  await planner.press('Back to You');
+  assert.equal(planner.title(), NAME);
+  assert.ok(!planner.words().includes('Nobody there'));
+  planner.end();
+  const later = await openView(firstViews.apps);
+  later.core.refuses.done = { code: 'bad', message: 'The setup file is held.' };
+  await later.press('Finish later');
+  assert.match(later.words(), /The setup file is held\./);
+  await later.next();
+  assert.ok(later.title() === NAME && !later.words().includes('is held'));
+  later.end();
+});
+
+test('while the plugins are read, or cannot be, the page never says that no app was found', async () => {
+  let give!: (body: unknown) => void;
+  const told = firstViews.apps(), slow = await openFirst(told, { gets: { '/api/plugins?with=page': () => new Promise((ok) => { give = ok; }) } });
+  assert.deepEqual([slow.title(), slow.words().includes('Add one here')], ['Reading your apps', false]);
+  assert.equal(button(slow.page, 'Next')!.disabled, false);
+  give(told.catalogue);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(slow.title(), '7 apps found');
+  slow.end();
+  const failed = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => new Response('', { status: 500 }) } });
+  assert.equal(failed.title(), "Can't tell which apps are here");
+  assert.match(failed.words(), /The apps could not be read\./);
+  assert.ok(!/No app found|Add one here/.test(failed.words()));
+  failed.end();
+});
+
+test('after Enter has saved the planner name the field keeps the focus, and a second Enter goes on', async () => {
+  const { page, core, title, field, write, settle, end } = await openView(() => ({ ...firstViews.planner(), view: { ...firstViews.planner().view, simbrief: 'none', identifier: null, proof: null } as SetupView }));
+  const enter = async () => { act(() => { document.activeElement!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }); await settle(); };
+  act(() => field().focus());
+  write('example-pilot');
+  await enter();
+  assert.deepEqual([title(), core.posts.length], [PLANNER, 1]);
+  assert.ok(document.activeElement === field(), 'the focus is in the field');
+  await enter();
+  assert.equal(title(), NETWORK);
+  assert.ok(document.activeElement === page.find('.wl-page-first__title'));
+  end();
+});
+
+test('with an app for loading and one for the ground both ticked, it says which does fuel and boarding', () => {
+  learn(wholeCatalogue());
+  const view = firstViews.apps().view, found = (ids: string[]) => ({ ...view, detected: ids.map((id) => ({ id, found: true, via: null })) }) as SetupView, at = { apps: 2, list: 'read', looking: false, pinSet: false, here: true } as const;
+  const [loader, ground] = (['loading', 'handling'] as const).map((role) => wholeCatalogue().plugins.map((p) => p.id).find((id) => roleOf(id) === role)!);
+  assert.ok(loader && ground);
+  assert.deepEqual(askedOf('apps', found([loader, ground]), at).under, [`Fuel and boarding: ${nameOf(loader)} with ${nameOf(ground)}, the one loader found.`]);
+  assert.deepEqual(askedOf('apps', found([loader]), at).under, []);
+  assert.deepEqual(askedOf('apps', { ...found([loader, ground]), toolsChosen: true, tools: [{ id: loader, found: true, ticked: true }] } as SetupView, at).under, []);
 });
 
 test('"Where do I find it?" stands at each field of a service, closed until it is pressed', async () => {
