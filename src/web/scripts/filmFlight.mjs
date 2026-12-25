@@ -92,7 +92,7 @@ export function ready(small) {
   // The four apps that start later in the film.
   const four = ['msfs2024', 'activeSky', 'vpilot', 'pegasus'];
   for (const tool of answers.setup.tools) tool.ticked = four.includes(tool.id);
-  for (const tool of answers.setup.starting.tools) tool.start = four.includes(tool.id);
+  answers.setup.starting.tools = four.map((id) => ({ id, start: true }));
   if (small) answers.events = 'gone';
   Object.assign(lists.flights[0], { duration: '2:45' });
   Object.assign(lists.fleet.figures, { passengers: String(FLIGHT.passengers), level: String(FLIGHT.level), alternate: FLIGHT.alternate });
