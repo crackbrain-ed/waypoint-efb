@@ -127,7 +127,6 @@
        {
         "id": "e1",
         "name": "11 Oct 2025",
-        "foot": "11 Oct 2025",
         "value": 35,
         "figure": "35 min",
         "line": null
@@ -135,7 +134,6 @@
        {
         "id": "e2",
         "name": "16 Oct 2025",
-        "foot": "16 Oct 2025",
         "value": 41,
         "figure": "41 min",
         "line": null
@@ -143,7 +141,6 @@
        {
         "id": "e3",
         "name": "21 Oct 2025",
-        "foot": "21 Oct 2025",
         "value": 33,
         "figure": "33 min",
         "line": null
@@ -151,7 +148,6 @@
        {
         "id": "e4",
         "name": "26 Oct 2025",
-        "foot": "26 Oct 2025",
         "value": 36,
         "figure": "36 min",
         "line": {
@@ -162,7 +158,6 @@
        {
         "id": "e5",
         "name": "31 Oct 2025",
-        "foot": "31 Oct 2025",
         "value": 30,
         "figure": "30 min",
         "line": {
@@ -173,7 +168,6 @@
        {
         "id": "e6",
         "name": "5 Nov 2025",
-        "foot": "5 Nov 2025",
         "value": 34,
         "figure": "34 min",
         "line": {
@@ -184,7 +178,6 @@
        {
         "id": "e7",
         "name": "10 Nov 2025",
-        "foot": "10 Nov 2025",
         "value": 29,
         "figure": "29 min",
         "line": {
@@ -195,7 +188,6 @@
        {
         "id": "e8",
         "name": "15 Nov 2025",
-        "foot": "15 Nov 2025",
         "value": 31,
         "figure": "31 min",
         "line": {
@@ -206,7 +198,6 @@
        {
         "id": "e9",
         "name": "20 Nov 2025",
-        "foot": "20 Nov 2025",
         "value": 35,
         "figure": "35 min",
         "line": {
@@ -217,7 +208,6 @@
        {
         "id": "e10",
         "name": "25 Nov 2025",
-        "foot": "25 Nov 2025",
         "value": 28,
         "figure": "28 min",
         "line": {
@@ -228,7 +218,6 @@
        {
         "id": "e11",
         "name": "30 Nov 2025",
-        "foot": "30 Nov 2025",
         "value": 27,
         "figure": "27 min",
         "line": {
@@ -239,7 +228,6 @@
        {
         "id": "e12",
         "name": "5 Dec 2025",
-        "foot": "5 Dec 2025",
         "value": 30,
         "figure": "30 min",
         "line": {
@@ -250,7 +238,6 @@
        {
         "id": "e13",
         "name": "10 Dec 2025",
-        "foot": "10 Dec 2025",
         "value": 26,
         "figure": "26 min",
         "line": {
@@ -261,7 +248,6 @@
        {
         "id": "e14",
         "name": "15 Dec 2025",
-        "foot": "15 Dec 2025",
         "value": 28,
         "figure": "28 min",
         "line": {
@@ -272,7 +258,6 @@
        {
         "id": "e15",
         "name": "20 Dec 2025",
-        "foot": "20 Dec 2025",
         "value": 25,
         "figure": "25 min",
         "line": {
@@ -283,7 +268,6 @@
        {
         "id": "e16",
         "name": "25 Dec 2025",
-        "foot": "25 Dec 2025",
         "value": 24,
         "figure": "24 min",
         "line": {
@@ -294,7 +278,6 @@
        {
         "id": "e17",
         "name": "30 Dec 2025",
-        "foot": "30 Dec 2025",
         "value": 27,
         "figure": "27 min",
         "line": {
@@ -305,7 +288,6 @@
        {
         "id": "e18",
         "name": "4 Jan",
-        "foot": "4 Jan",
         "value": 23,
         "figure": "23 min",
         "line": {
@@ -398,13 +380,13 @@
     }
    }
   },
-  "long, with new plans": {
+  "new plans": {
    "left": null,
    "tab": {
     "top": {
      "title": "1 h 04 min from Dispatch to pushback",
-     "say": "Your first ten evenings took about 34 min.",
-     "note": "Your median over 39 flights, 1 without a value."
+     "say": null,
+     "note": "Your median over 10 flights, 1 without a value."
     },
     "last": {
      "says": [
@@ -751,7 +733,6 @@
        {
         "id": "e1",
         "name": "25 Oct 2025",
-        "foot": "25 Oct 2025",
         "value": 33.983333333333334,
         "figure": "34 min",
         "line": {
@@ -762,7 +743,6 @@
        {
         "id": "e2",
         "name": "1 Nov 2025",
-        "foot": "1 Nov 2025",
         "value": 40.983333333333334,
         "figure": "41 min",
         "line": {
@@ -773,7 +753,6 @@
        {
         "id": "e3",
         "name": "8 Nov 2025",
-        "foot": "8 Nov 2025",
         "value": 27.983333333333334,
         "figure": "28 min",
         "line": {
@@ -784,7 +763,6 @@
        {
         "id": "e4",
         "name": "14 Nov 2025",
-        "foot": "14 Nov 2025",
         "value": 51.983333333333334,
         "figure": "52 min",
         "line": {
@@ -795,7 +773,6 @@
        {
         "id": "e5",
         "name": "21 Nov 2025",
-        "foot": "21 Nov 2025",
         "value": 37.983333333333334,
         "figure": "38 min",
         "line": {
@@ -806,7 +783,6 @@
        {
         "id": "e6",
         "name": "27 Nov 2025",
-        "foot": "27 Nov 2025",
         "value": 46.983333333333334,
         "figure": "47 min",
         "line": {
@@ -817,7 +793,6 @@
        {
         "id": "e7",
         "name": "3 Dec 2025",
-        "foot": "3 Dec 2025",
         "value": 30.983333333333334,
         "figure": "31 min",
         "line": {
@@ -828,7 +803,6 @@
        {
         "id": "e8",
         "name": "8 Dec 2025",
-        "foot": "8 Dec 2025",
         "value": 33.983333333333334,
         "figure": "34 min",
         "line": {
@@ -839,7 +813,6 @@
        {
         "id": "e9",
         "name": "14 Dec 2025",
-        "foot": "14 Dec 2025",
         "value": 40.983333333333334,
         "figure": "41 min",
         "line": {
@@ -850,7 +823,6 @@
        {
         "id": "e10",
         "name": "19 Dec 2025",
-        "foot": "19 Dec 2025",
         "value": 27.983333333333334,
         "figure": "28 min",
         "line": {
@@ -861,7 +833,6 @@
        {
         "id": "e11",
         "name": "22 Dec 2025",
-        "foot": "22 Dec 2025",
         "value": 51.983333333333334,
         "figure": "52 min",
         "line": {
@@ -872,7 +843,6 @@
        {
         "id": "e12",
         "name": "25 Dec 2025",
-        "foot": "25 Dec 2025",
         "value": 37.983333333333334,
         "figure": "38 min",
         "line": {
@@ -883,7 +853,6 @@
        {
         "id": "e13",
         "name": "25 Dec 2025",
-        "foot": "25 Dec 2025",
         "value": 46.983333333333334,
         "figure": "47 min",
         "line": {
@@ -894,7 +863,6 @@
        {
         "id": "e14",
         "name": "28 Dec 2025",
-        "foot": "28 Dec 2025",
         "value": 30.983333333333334,
         "figure": "31 min",
         "line": {
@@ -905,7 +873,6 @@
        {
         "id": "e15",
         "name": "31 Dec 2025",
-        "foot": "31 Dec 2025",
         "value": 33.983333333333334,
         "figure": "34 min",
         "line": {
@@ -916,7 +883,6 @@
        {
         "id": "e16",
         "name": "2 Jan",
-        "foot": "2 Jan",
         "value": 40.983333333333334,
         "figure": "41 min",
         "line": {
@@ -927,7 +893,6 @@
        {
         "id": "e17",
         "name": "5 Jan",
-        "foot": "5 Jan",
         "value": 27.983333333333334,
         "figure": "28 min",
         "line": {
@@ -938,7 +903,6 @@
        {
         "id": "e18",
         "name": "7 Jan",
-        "foot": "7 Jan",
         "value": 51.983333333333334,
         "figure": "52 min",
         "line": {
@@ -1282,7 +1246,7 @@
      "title": "Your evenings",
      "sub": null,
      "chart": null,
-     "empty": "A trend starts with your fifth flight and two evenings that can be told. 40 without a value.",
+     "empty": "A trend starts with your fifth flight and two evenings that can be told. 7 without a value.",
      "how": {
       "title": "Dispatch to pushback",
       "measure": {

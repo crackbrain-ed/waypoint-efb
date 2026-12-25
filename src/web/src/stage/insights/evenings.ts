@@ -25,9 +25,9 @@ function lastOf({ evenings: { last }, today }: Insights) {
   if (!last) return { says: [words.none], line: null };
   const shares = sharesOf(last), way = `from Start at ${formatTime(last.start)} to pushback at ${formatTime(last.pushback)}`;
   return {
-    says: [`${dayName(last.date, today)}, ${way}.`, `${blockText(last.minutes)}${shares && `: ${shares}`}.`],
+    says: [`${dayName(last.date, today)}, ${way}.`, `${lasted(last.minutes)}${shares && `: ${shares}`}.`],
     line: {
-      label: `Timeline ${way}: ${shares || blockText(last.minutes)}.`,
+      label: `Timeline ${way}: ${shares || lasted(last.minutes)}.`,
       pieces: last.pieces.map((p) => ({ word: pieceWord(p), minutes: p.to - p.from, figure: lasted(p.to - p.from), kind: p.kind })),
       marks: last.newPlanAt.map((at) => ({ at, word: lineWords.signs.mark, figure: `after ${lasted(at)}` })),
     },
@@ -51,7 +51,7 @@ function barsOf(view: Insights) {
     title: `Your last ${bars.length} evenings`, sub: 'Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.', empty: null,
     chart: {
       label: `Minutes from Dispatch to pushback for ${plural(bars.length, 'evening')}, as bars, with the rolling median.${usual === null ? '' : ` The rolling median is now ${blockText(usual)}.`}`,
-      columns: bars.map((b, i) => ({ id: `e${i}`, name: dayText(b.date, today), foot: dayText(b.date, today), value: b.minutes, figure: blockText(b.minutes), line: b.median === null ? null : { value: b.median, figure: blockText(b.median) } })),
+      columns: bars.map((b, i) => ({ id: `e${i}`, name: dayText(b.date, today), foot: bars.length <= 12 || !i || i === bars.length - 1 ? dayText(b.date, today) : undefined, value: b.minutes, figure: blockText(b.minutes), line: b.median === null ? null : { value: b.median, figure: blockText(b.median) } })),
       ...(newest >= 0 && { marked: { id: `e${newest}`, text: dayName(bars[newest].date, today) } }),
       ticks: ticksOf(Math.max(...bars.map((b) => b.minutes))),
     },

@@ -41,7 +41,7 @@ export default function Evenings({ view, start }: TabProps) {
           {last.line && <div data-v="ev.last"><EveningLine {...lineWords} {...last.line} empty={words.none} /></div>}
         </Section>
         <Section id="evening-bars" title={bars.title} place="wide" how={bars.how} subs={bars.sub ? [bars.sub] : []}>
-          <div data-v="ev.bars">{bars.chart ? <Bars {...barWords} {...bars.chart} /> : <p className="wl-page-insights__empty">{bars.empty}</p>}</div>
+          <div data-v="ev.bars">{bars.chart ? <Bars {...barWords} {...bars.chart} /> : <p className="wl-page-insights__sub">{bars.empty}</p>}</div>
         </Section>
         <Section id="caught" title={words.caught} place="narrow" how={caught.how} subs={[caught.sub]}>
           <ul data-v="ev.caught">

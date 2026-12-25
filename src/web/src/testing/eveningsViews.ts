@@ -24,8 +24,11 @@ export function eveningsOfMinutes(minutes: readonly number[], last: Evening, cha
   const view = loadInsights('full'), bars = minutes.map((m, i) => ({
     date: new Date(TODAY - (1 + (minutes.length - 1 - i) * 5) * DAY).toISOString().slice(0, 10), minutes: m, median: i < 4 ? null : middle(minutes.slice(i - 4, i + 1)), latest: i === minutes.length - 1,
   }));
-  view.evenings = { last, bars, median: { value: middle([...minutes]), counted: 39, of: 40 }, caught: { catches: caught.length, days: 3, items: structuredClone(caught) } };
-  view.home.form.pushback = { ...view.home.form.pushback, first10: 34.4 };
+  // One flight more than evenings, and with the full twenty as many as the logbook has.
+  const of = minutes.length < 20 ? minutes.length + 1 : view.flights;
+  view.flights = of;
+  view.evenings = { last, bars, median: { value: middle([...minutes]), counted: of - 1, of }, caught: { catches: caught.length, days: 3, items: structuredClone(caught) } };
+  view.home.form.pushback = { ...view.home.form.pushback, first10: of < 20 ? null : 34.4 };
   change(view);
   return view;
 }
@@ -34,12 +37,12 @@ export const full = () => eveningsOfMinutes(MINUTES, NAMED);
 
 export const eveningsViews = {
   full,
-  'long, with new plans': () => eveningsOfMinutes([42, 55, 48, 62, 71, 180, 58, 66, 74, 85], evening([['unknown', 0.4], ['waypoint', 6, 'plan'], ['tool', 21], ['waypoint', 3, 'plan'], ['pilot', 32], ['tool', 18.6], ['unknown', 4]], [27, 58])),
+  'new plans': () => eveningsOfMinutes([42, 55, 48, 62, 71, 180, 58, 66, 74, 85], evening([['unknown', 0.4], ['waypoint', 6, 'plan'], ['tool', 21], ['waypoint', 3, 'plan'], ['pilot', 32], ['tool', 18.6], ['unknown', 4]], [27, 58])),
   // As an older recording has it: its steps have no name.
   'without names': () => { const view = loadInsights('full'); view.evenings.last!.pieces.forEach((p) => { p.step = null; }); return view; },
   four: () => loadInsights('four'),
   one: () => loadInsights('one'),
-  'no evening': () => eveningsOfMinutes([], NAMED, (view) => { view.evenings = { last: null, bars: [], median: { value: null, counted: 0, of: 40 }, caught: { catches: 0, days: 0, items: [] } }; }),
+  'no evening': () => eveningsOfMinutes([], NAMED, (view) => { view.flights = 7; view.evenings = { last: null, bars: [], median: { value: null, counted: 0, of: 7 }, caught: { catches: 0, days: 0, items: [] } }; }),
   none: () => loadInsights('none'),
   imported: () => loadInsights('imported'),
 } satisfies Record<string, () => Insights>;

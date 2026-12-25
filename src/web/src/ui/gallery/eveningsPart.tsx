@@ -41,7 +41,7 @@ export function EveningsPart({ data: { words, lineWords, barWords, measured, fir
           {top.note && <p className="wl-page-insights__sub">{top.note}</p>}
         </section>
         {section('evening', words.last, 'all', last.how, last.says, last.line && <div data-v="ev.last"><EveningLine {...lineWords} {...last.line} empty={words.none} /></div>)}
-        {section('evening-bars', bars.title, 'wide', bars.how, bars.sub ? [bars.sub] : [], <div data-v="ev.bars">{bars.chart ? <Bars {...barWords} {...bars.chart} /> : <p className="wl-page-insights__empty">{bars.empty}</p>}</div>)}
+        {section('evening-bars', bars.title, 'wide', bars.how, bars.sub ? [bars.sub] : [], <div data-v="ev.bars">{bars.chart ? <Bars {...barWords} {...bars.chart} /> : <p className="wl-page-insights__sub">{bars.empty}</p>}</div>)}
         {section('caught', words.caught, 'narrow', caught.how, [caught.sub], (
           <ul data-v="ev.caught">
             {caught.items.map((item, i) => (
