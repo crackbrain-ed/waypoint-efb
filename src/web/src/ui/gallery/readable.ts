@@ -76,3 +76,14 @@ export function readable(): string[] {
   }
   return [...wrong];
 }
+
+/** The arrows of the wind in a light sky: 3 to 1 at the least, at their full strength. In a dark one they are fainter, as drawn there. */
+export function arrowsSeen(): string[] {
+  if (document.documentElement.getAttribute('data-wl-theme') !== 'light') return [];
+  const skies = sky();
+  return [...document.querySelectorAll('.wl-wind-arrow--sky')].flatMap((arrow) => {
+    const style = getComputedStyle(arrow), [r, g, b] = colourOf(style.color)!, { top, bottom } = arrow.getBoundingClientRect();
+    const least = Math.min(...skies((top + bottom) / 2).map((ground) => contrast(over([r, g, b, Number(style.opacity)], ground), ground)));
+    return least < 3 ? [`an arrow of the wind has ${least.toFixed(2)} to 1 to the sky`] : [];
+  });
+}

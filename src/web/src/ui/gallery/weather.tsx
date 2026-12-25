@@ -75,10 +75,18 @@ export function measureFoot(landmarks: { left: number; right: number }): string[
   const middle = boxOf(document.querySelector('.wl-between'));
   // With one airport there is no middle: distance and time stand over its words, and the city is behind both.
   if (middle) for (const part of document.querySelectorAll(one ? '.wl-weather-block' : '.wl-city-backdrop, .wl-weather-block')) if (cross(boxOf(part)!, middle)) wrong.push(`${part.getAttribute('aria-label') ?? 'a city'} stands in the free middle`);
+  wrong.push(...footApart());
+  const columns = blocks.map((b) => [...b.querySelectorAll('.wl-weather-block__cells:not([data-closed])')].map((c) => getComputedStyle(c).gridTemplateColumns).join());
+  if (new Set(columns.filter(Boolean)).size > 1) wrong.push(`the columns of the two airports are not the same: ${columns.join(' and ')}`);
+  return wrong;
+}
+
+/** No words of the foot cover each other or leave the page, and none reaches into the line. */
+export function footApart(): string[] {
+  const wrong: string[] = [], area = { left: innerWidth <= 700 ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wl-size-rail')), right: innerWidth };
   const texts = [...document.querySelectorAll('.wl-weather-block__title, .wl-weather-block__age, .wl-weather-block .wl-choice, .wl-weather-block__time, .wl-weather-block__word, .wl-weather-block__words, .wl-weather-block__metar, .wl-weather-block__none, .wl-weather-block__event, .wl-between > *')].map((e) => ({ e, box: boxOf(e)! }));
   texts.forEach((a, i) => { for (const b of texts.slice(i + 1)) if (cross(a.box, b.box, 1)) wrong.push(`"${a.e.textContent}" and "${b.e.textContent}" cover each other`); });
   for (const { e, box } of texts) if (box.right > area.right || box.left < area.left) wrong.push(`"${e.textContent}" does not fit the page`);
-  const columns = blocks.map((b) => [...b.querySelectorAll('.wl-weather-block__cells:not([data-closed])')].map((c) => getComputedStyle(c).gridTemplateColumns).join());
-  if (new Set(columns.filter(Boolean)).size > 1) wrong.push(`the columns of the two airports are not the same: ${columns.join(' and ')}`);
+  for (const over of document.querySelectorAll('.wl-line text, .wl-aircraft')) for (const block of document.querySelectorAll('.wl-weather-block')) if (cross(boxOf(over)!, boxOf(block)!, 2)) wrong.push(`"${over.textContent || 'the aircraft'}" of the line stands on the weather`);
   return wrong;
 }

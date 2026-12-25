@@ -1,2 +1,2 @@
 /** The sizes a scene of a flight keeps its pictures at, where it is not all of them: for the gallery, and for the program held against it. */
-export const keptSizes: Record<string, [number, number][]> = { stages: [[1392, 814], [800, 1280], [390, 844]] };
+export const keptSizes: Record<string, [number, number][]> = { stages: [[1392, 814], [800, 1280], [390, 844]], light: [[1392, 814], [390, 844]] };
