@@ -21,7 +21,7 @@
   /* Several questions at once: each has its presses beside its words. None is out of reach in a low window. */
   .wl-app-shell__stage:has(.wl-app-shell__ask) { overflow: hidden auto; }
   .wl-app-shell__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
-  .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-3); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
   .wl-app-shell__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-3); }
   /* Two presses that open something stand beside each other on a phone. */
   .wl-app-shell__pair { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
