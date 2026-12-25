@@ -7,7 +7,8 @@ import { sleep } from './edge.mjs';
 export async function crowded(page, small) {
   let count = 0;
   const problems = [], stop = (id) => `document.querySelector('.wl-line__press[data-stop="${id}"]')`, over = `[...document.querySelectorAll('.wl-popover, .wl-bottom-sheet')].at(-1)`;
-  if (await page.evaluate(`!!${over}`)) return { count, problems };
+  // What lies over the page already covers its line.
+  if (await page.evaluate(`!!document.querySelector('.wl-popover, .wl-bottom-sheet, .wl-dialog')`)) return { count, problems };
   for (const crowd of await page.evaluate(`[...new Set([...document.querySelectorAll('.wl-line__press[data-crowd]')].map((e) => e.dataset.crowd))].map((c) => c.split(' '))`)) {
     count++;
     const names = await page.evaluate(`${JSON.stringify(crowd)}.map((id) => document.querySelector('.wl-line__press[data-stop="' + id + '"]').getAttribute('aria-label').split(',')[0])`);

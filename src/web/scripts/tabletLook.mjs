@@ -51,7 +51,9 @@ const touch = (faces) => `new MutationObserver((_, all) => {
   document.documentElement.appendChild(document.createElement('style')).textContent = ${JSON.stringify(faces + finger)};
   all.disconnect();
 }).observe(document, { childList: true });`;
-const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => \`\${f.family.replaceAll('"', '')} \${f.weight}\`).sort().join(', '))`;
+/** The new pages are in two weights; a page without a bold word, such as the one where nothing answers, has no use for the other. */
+const BOLD = `[...document.querySelectorAll('body *')].some((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && Number(getComputedStyle(e).fontWeight) >= 600)`;
+const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => \`\${f.family.replaceAll('"', '')} \${f.weight}\`).sort().join(', ') + (${BOLD} ? '' : ', no bold word'))`;
 
 // Every element with its box, in the order of the page. What stands in a drawing goes with the drawing. A link out of the
 // page and the tablet's press in its place are the same thing here.
@@ -117,7 +119,7 @@ const same = (drawing) => drawing.list.map(([what]) => what).join(' ');
 const worst = [];
 /** What differs between two drawings of one place. */
 function against(today, there, label) {
-  const problems = [], other = there.list.findIndex((b, i) => b[0] !== today.list[i]?.[0]), faces = line ? /B612 400.*B612 700/ : /Geist 400.*Geist Mono/;
+  const problems = [], other = there.list.findIndex((b, i) => b[0] !== today.list[i]?.[0]), faces = line ? /B612 400.*(B612 700|no bold word)/ : /Geist 400.*Geist Mono/;
   for (const [which, { fonts }] of [['today\'s', today], ['the tablet\'s', there]]) if (!faces.test(fonts)) problems.push(`the typeface of ${which}: ${fonts || 'none'}`);
   if (other >= 0 || there.list.length !== today.list.length) problems.push(`another page: ${there.list[other]?.[0]} for ${today.list[other]?.[0]}`);
   else {

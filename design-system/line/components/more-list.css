@@ -14,7 +14,7 @@
   .wl-more-list[data-names="true"] .wl-more-list__text { color: var(--wl-color-muted); }
   .wl-more-list__row:has(.wl-more-list__press) { position: relative; }
   .wl-more-list__press { font: var(--wl-type-control-strong); color: inherit; text-align: left; }
-  .wl-more-list__press[data-leads] { color: var(--wl-color-accent); }
+  .wl-more-list__press[data-onward] { color: var(--wl-color-accent); }
   /* The whole row, with its rule: a row is 44 px high with that. */
   .wl-more-list__press::after { content: ""; position: absolute; inset: calc(var(--wl-size-hair) * -1) 0 0; }
   .wl-more-list__name[data-sign] { display: flex; align-items: center; gap: var(--wl-space-1); }
