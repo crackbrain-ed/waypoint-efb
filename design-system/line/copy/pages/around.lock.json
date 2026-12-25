@@ -1,0 +1,11 @@
+[
+  "Keys for the PIN",
+  "Clear",
+  "Delete",
+  "wayPoint isn't answering.",
+  "Unlock wayPoint",
+  "PIN",
+  "Unlock",
+  "Places",
+  { "says": "Wait {time}, then try again.", "from": "lockWords.ts" }
+]
