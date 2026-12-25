@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { close, source } from '../../testing/dom.ts';
-import { airport, daysOf, FRIDAYS, imported, passportViews } from '../../testing/passportViews.ts';
+import { daysOf } from '../../testing/homeViews.ts';
+import { airport, FRIDAYS, imported, passportViews } from '../../testing/passportViews.ts';
 import type { Insights } from '../../state.ts';
 
 after(close);
@@ -63,7 +64,8 @@ test('risk 3: imported sessions name no weekday and count in no week', () => {
 });
 
 test("the weeks are today's, the newest one marked, and each says its flights", () => {
-  const view = passportViews.full(), { columns, marked } = rhythmOf(view);
+  const view = passportViews.full(), { says, columns, marked } = rhythmOf(view);
+  assert.match(says, new RegExp(`^${columns.at(-1)!.figure} this week, `));
   assert.equal(columns.length, 10);
   assert.deepEqual(columns.map((c) => c.value), weeks(view));
   assert.equal(marked.id, columns.at(-1)!.id);

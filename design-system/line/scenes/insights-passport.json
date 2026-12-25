@@ -26,7 +26,7 @@
   "rhythm": {
    "title": "Your rhythm",
    "link": "Evenings",
-   "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Fridays.",
+   "says": "3 flights this week, 1 h 45 min (1 without a value). XTWN flown today. Mostly on Fridays.",
    "bars": {
     "label": "Flights a week over the last 10 weeks",
     "head": [
@@ -157,16 +157,16 @@
       "id": "w9",
       "name": "9 weeks ago",
       "foot": "9 weeks ago",
-      "over": "1",
-      "value": 1,
-      "figure": "1 flight"
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
      },
      {
       "id": "w8",
       "name": "8 weeks ago",
-      "over": "1",
-      "value": 1,
-      "figure": "1 flight"
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
      },
      {
       "id": "w7",
@@ -178,9 +178,9 @@
      {
       "id": "w6",
       "name": "6 weeks ago",
-      "over": "1",
-      "value": 1,
-      "figure": "1 flight"
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
      },
      {
       "id": "w5",
@@ -192,38 +192,38 @@
      {
       "id": "w4",
       "name": "4 weeks ago",
-      "over": "1",
-      "value": 1,
-      "figure": "1 flight"
-     },
-     {
-      "id": "w3",
-      "name": "3 weeks ago",
       "over": "2",
       "value": 2,
       "figure": "2 flights"
      },
      {
-      "id": "w2",
-      "name": "2 weeks ago",
+      "id": "w3",
+      "name": "3 weeks ago",
       "over": "3",
       "value": 3,
       "figure": "3 flights"
      },
      {
+      "id": "w2",
+      "name": "2 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
       "id": "w1",
       "name": "Last week",
-      "over": "3",
-      "value": 3,
-      "figure": "3 flights"
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
      },
      {
       "id": "w0",
       "name": "This week",
       "foot": "this week",
-      "over": "3",
-      "value": 3,
-      "figure": "3 flights"
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
      }
     ],
     "marked": {
