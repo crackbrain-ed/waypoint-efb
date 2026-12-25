@@ -24,7 +24,7 @@ export interface FlightListProps { rows: readonly ListedFlight[]; press: string;
 const Under = ({ text }: { text?: string }) => (text ? <span className="wl-flight-list__under">{text}</span> : null);
 
 /** In a list narrower than this, on a phone or in half a page, the day and the aircraft stand under the route. */
-const NARROW = 600;
+const NARROW = 640;
 
 /** Flights, one per row. */
 export function FlightList({ rows, press, onOpen }: FlightListProps) {

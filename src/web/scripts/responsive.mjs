@@ -64,7 +64,7 @@ const KNOWN = ['flows-fr24-key', 'flight-key-refused'];
 
 /** The new pages: what stays as it is until the owner has chosen, each by what is said of it, the widths and the reason. One that no place has any more fails: then it goes from here. */
 const OPEN = line ? [
-  [/^"(Sampleville International|Exampleton) to .* wraps one word per line/, [360, 768], 'the names of two airports with long names, in a row of the Logbook'],
+  [/^"(Sampleville International|Exampleton) to .* wraps one word per line/, [360], 'the names of two airports with long names, in a row of the Logbook'],
 ] : [];
 const met = new Set();
 

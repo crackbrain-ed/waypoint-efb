@@ -28,5 +28,5 @@ test('a landing that was not recorded says so and has no figure; a flight withou
 test('in a narrow place, on a phone or in half a page, the day stands under the route; a wide one has columns', () => {
   const list = h(FlightList, { press: 'flight', onOpen: () => {}, rows: [flight] }), own = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!;
   const narrow = (width: number) => { Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => width }); return draw(list).find('ul').hasAttribute('data-narrow'); };
-  try { assert.deepEqual([390, 493, 600, 601, 1200].map(narrow), [true, true, true, false, false]); } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', own); }
+  try { assert.deepEqual([390, 493, 640, 641, 1200].map(narrow), [true, true, true, false, false]); } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', own); }
 });
