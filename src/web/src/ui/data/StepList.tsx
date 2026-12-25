@@ -12,7 +12,7 @@ export interface ListedStep {
   by: string;
   /** The value in that line, for the wiring. */
   wire?: string;
-  /** wayPoint does it: solid. Off: the pilot does, dotted. */
+  /** Let wayPoint do it: solid. Off: the pilot does, dotted. */
   on: boolean;
   /** Where the control says what is saved, and the step is not done that way now: whether wayPoint does it. */
   does?: boolean;
@@ -38,7 +38,7 @@ export interface StepListProps {
   onSwitch: (id: string, on: boolean) => void;
   /** The presses' ids, for the wiring. */
   press: { open: string; on: string };
-  /** What a screen reader calls the control of a step: "wayPoint does it: Make the plan". */
+  /** What a screen reader calls the control of a step: "Let wayPoint do it: Make the plan". */
   controlName: (step: string) => string;
   /** On a device: a word in place of each control, also where a link would stand. */
   readOnly?: { on: string; off: string };

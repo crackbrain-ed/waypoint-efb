@@ -38,7 +38,7 @@ export default function Scene({ view = 'flow' }: { view?: string }) {
     <div style={{ maxWidth: 760, padding: 24 }}>
       <State name="solid: wayPoint does it; dotted: you do">
         <div style={{ width: '100%' }}>
-          <StepList steps={steps} press={press} controlName={(name) => `wayPoint does it: ${name}`} onOpen={(id, open) => change(id, { open })} onSwitch={(id, on) => change(id, { on })} readOnly={view === 'device' ? { on: 'On', off: 'Off' } : undefined} />
+          <StepList steps={steps} press={press} controlName={(name) => `Let wayPoint do it: ${name}`} onOpen={(id, open) => change(id, { open })} onSwitch={(id, on) => change(id, { on })} readOnly={view === 'device' ? { on: 'On', off: 'Off' } : undefined} />
         </div>
       </State>
     </div>

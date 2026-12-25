@@ -54,7 +54,7 @@ export function Steps({ flow, held, open, onOpen, onStep, onApp, onMove, onPress
   return (
     <>
       <div data-v="flows.step">
-        <StepList press={{ open: 'flows.step.open', on: 'flows.switch' }} controlName={(step) => `wayPoint does it: ${step}`} onOpen={(id, to) => onOpen('step', id, to)} onSwitch={(id, on) => onStep(id as FlowStep['id'], on)}
+        <StepList press={{ open: 'flows.step.open', on: 'flows.switch' }} controlName={(step) => `Let wayPoint do it: ${step}`} onOpen={(id, to) => onOpen('step', id, to)} onSwitch={(id, on) => onStep(id as FlowStep['id'], on)}
           steps={flow.steps.map((s) => {
             const key = stepKey(s.id);
             return {

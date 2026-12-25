@@ -63,7 +63,7 @@ export default function Scene({ view = 'line' }: { view?: string }) {
             </div>
           </div>
           <div data-v="flows.step">
-            <StepList press={{ open: 'flows.step.open', on: 'flows.switch' }} controlName={(name) => `wayPoint does it: ${name}`} onOpen={none} onSwitch={none}
+            <StepList press={{ open: 'flows.step.open', on: 'flows.switch' }} controlName={(name) => `Let wayPoint do it: ${name}`} onOpen={none} onSwitch={none}
               steps={flow.steps.map(({ says, rows: own, apps: list, link: to, ...s }) => ({
                 ...s, open: step === s.id, link: link(to),
                 children: (

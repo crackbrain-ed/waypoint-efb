@@ -1,6 +1,7 @@
 // The names with a product's word that the core still answers with and takes, from before there were plugins, and what the page calls
 // the four of its own flights until the catalogue is there. The page's tables go by the role of each. The test of the products' words
-// (tests/WayPoint.Tests/Plugins/ProductWordTests.cs) knows each name here, with its reason.
+// (tests/WayPoint.Tests/Plugins/ProductWordTests.cs) knows each name here, with its reason. The names in SAME_HARDWARE and
+// OPTIONS_EXAMPLE are of programs on the PC that no plugin has, so that test does not look for them.
 
 export const ASK = {
   startWeather: 'startActiveSky', startClient: 'startVpilot', startTracker: 'startPegasusApp',
