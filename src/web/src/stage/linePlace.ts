@@ -29,13 +29,17 @@ export const gateAt: Record<GateId, number> = { off: 0, to: 1, toc: 4.4, tod: 8.
 export const DOWN: [number, number] = [7.7, 13.3];
 const TAXI_OUT = 0.5, TAXI_IN = 12.05;
 
+/** The steps before the flight, as stops of the same line. */
+export type StopId = 'book' | 'plan' | 'file' | 'start' | 'connect';
 export interface LineNode {
-  id: GateId | 'taxiOut' | 'taxiIn'; at: number; icon: string; label: string;
+  id: GateId | 'taxiOut' | 'taxiIn' | StopId; at: number; icon: string; label: string;
   /** Under the label where there is no time: where a taxi leads, or that the gate was passed or not seen. */
   note: string | null;
   /** When, and whether that was seen, is an estimate or is the plan's. */
   time: { at: string; kind: 'seen' | 'estimate' | 'plan' } | null;
-  state: 'done' | 'ahead';
+  state: 'done' | 'ahead' | 'working' | 'turn' | 'failed' | 'skipped';
+  /** Its plugin is off: the step is the pilot's. */
+  yours?: true;
   /** Its words stand above the line. */
   above: boolean;
 }

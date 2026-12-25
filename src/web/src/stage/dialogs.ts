@@ -11,8 +11,9 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { headOf } from './head.ts';
 import type { StageList } from './more.ts';
+import type { Page } from './values.ts';
 
-export interface ListRow { wire: string; label: string; text?: string; tag?: string }
+export interface ListRow { wire: string; label: string; text?: string; tag?: string; /** The ask that a press on it brings forward. */ bring?: string }
 export interface List { title: string; /** Over the rows. */ why?: string; rows: ListRow[] }
 /** The flight that is dropped or ended, by its id. */
 export type Ending = { kind: 'cancel' | 'end'; flight: string };
@@ -36,17 +37,19 @@ export interface More {
 }
 
 const LATER = 'Later';
+/** What the pilot changed of it: the ask in front, and the flight whose ask for the sim they put away. */
+type Shown = Pick<Page, 'front' | 'later'>;
 
-function asks(s: Snapshot): Pick<More, 'asks' | 'count'> {
+function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' | 'count'> {
   if (live.interruption(s)) return { asks: null, count: null };
-  const queue = askQueue(s, simAsk(s)), bar = awayBar(s), away = bar && (bar.main || bar.others) ? bar : null;
+  const queue = askQueue(s, putAway === live.flightId(s) ? null : simAsk(s), front ?? null), bar = awayBar(s), away = bar && (bar.main || bar.others) ? bar : null;
   // Off the network without having chosen it comes before the other asks.
   const first = !!away && (!!live.awayUnasked(s) || !queue.current), behind = first && queue.current ? [queue.current] : [];
   const row = (i: AskItem): ListRow => {
     const label = i.title, wire = 'more.ask', who = i.byWayPoint ? 'by wayPoint' : 'for you';
     if (i.state === 'closed') return { wire, label, text: i.ask?.state === 'seen' ? i.when : [i.ask?.state === 'skipped' ? 'Skipped' : 'Done', i.when].filter(Boolean).join(' ') };
     if (i.state === 'current' && !behind.includes(i)) return { wire, label, text: i.when, tag: 'Now' };
-    return { wire, label, text: `${i.state === 'current' ? LATER : i.when}, ${who}`, tag: LATER };
+    return { wire, label, text: `${i.state === 'current' ? LATER : i.when}, ${who}`, tag: LATER, ...(!away && !live.raisesNothing(s) && { bring: i.id }) };
   };
   const rows = [
     ...(away ? [{ wire: 'more.ask', label: away.title, text: first ? 'Now, on this page' : 'Later, for you', tag: first ? 'Now' : LATER }] : []),
@@ -105,11 +108,11 @@ export const sameFlight = (s: Snapshot, { flight }: Ending): boolean => live.fli
 /** Its question stays as long as that flight can still be dropped, or is still open. */
 export const stillAsked = (s: Snapshot, { kind, flight }: Ending): boolean => live.flightId(s) === flight && (kind === 'cancel' ? !!live.mayCancel(s) : live.status(s) === 'open');
 
-export function moreOf(s: Snapshot, lost: boolean): More {
+export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
   const head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
   return {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, figures: !!live.figuresBrief(s),
-    ...asks(s), record: record(s),
+    ...asks(s, shown), record: record(s),
     charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
     flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s),
   };

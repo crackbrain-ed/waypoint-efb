@@ -22,33 +22,38 @@ const asked = ['countdown', 'held', 'closing'];
 const ofFlight = { who: 'all', snapshot: true, with: 'flight' } as const;
 
 export const flight = {
-  'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'open' }), until: 'E7' },
-  'dis.browser': { ...ofFlight, on: 'Link "Use my browser instead"', does: "the planner's page in the pilot's browser", opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'browser' }), until: 'E7' },
-  'dis.read': { ...ofFlight, on: 'Button "I\'ve generated it", "I\'ve booked it", "Read plan again"', does: 'the one read of the plan', works: 'act.read', send: ({ flight }: Flight) => postPlan(flight, { type: 'read' }), until: 'E7' },
-  'dis.usePlan': { ...ofFlight, on: 'Button "Use this plan"', does: 'take the plan found', send: ({ flight, requestId }: Flight & { requestId: string }) => postPlan(flight, { type: 'usePlan', requestId }), until: 'E7' },
+  'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'open' }) },
+  'dis.browser': { ...ofFlight, on: 'Link "Use my browser instead"', does: "the planner's page in the pilot's browser", opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'browser' }) },
+  'dis.read': { ...ofFlight, on: 'Button "I\'ve generated it", "I\'ve booked it", "Read plan again"', does: 'the one read of the plan', works: 'act.read', send: ({ flight }: Flight) => postPlan(flight, { type: 'read' }) },
+  'dis.usePlan': { ...ofFlight, on: 'Button "Use this plan"', does: 'take the plan found', send: ({ flight, requestId }: Flight & { requestId: string }) => postPlan(flight, { type: 'usePlan', requestId }) },
   'dis.useAirports': {
     ...ofFlight, on: 'Button in "plan differs"', does: "take the plan's airports",
-    send: ({ flight, requestId, from, to }: Flight & { requestId: string; from: string; to: string | null }) => postPlan(flight, { type: 'useAirports', requestId, from, to }), until: 'E7',
+    send: ({ flight, requestId, from, to }: Flight & { requestId: string; from: string; to: string | null }) => postPlan(flight, { type: 'useAirports', requestId, from, to }),
   },
-  'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'book again; the core looks first', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }), until: 'E7' },
+  'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'book again; the core looks first', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }) },
   'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }) },
-  'dis.filingRead': { ...ofFlight, on: 'Link "Look again"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }), until: 'E7' },
-  'dis.values': { on: 'Button "Values to copy"', does: 'open the values for the form', who: 'all' },
-  'dis.copy': { on: 'A value in "Values to copy"', does: 'put it on the clipboard', who: 'all' },
-  'dis.again': { on: 'Button "Go back" where a phone asks once more', does: 'leave the ask as it is', who: 'all' },
-  'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }), until: 'E7' },
-  'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }), until: 'E7' },
+  'dis.filingRead': { ...ofFlight, on: 'Link "Look again"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }) },
+  'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }) },
+  'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }) },
   'dis.startAnyway': { ...ofFlight, on: 'Link "Go on without" an app; "Start anyway"', does: 'let the run go on', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startAnyway' }), until: 'E8' },
   // There is no route for one app: this starts all that is missing.
   'dis.startRest': { ...ofFlight, on: 'Button "Start it again"; "Start the rest"', does: 'start what is missing', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startRest' }), until: 'E8' },
-  'dis.connectAnyway': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is online', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAnyway' }), until: 'E7' },
-  'dis.connectAgain': { ...ofFlight, on: 'Button "Try again" at the connection', does: 'connect once more', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAgain' }), until: 'E7' },
+  'dis.connectAnyway': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is online', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAnyway' }) },
+  'dis.connectAgain': { ...ofFlight, on: 'Button "Try again" at the connection', does: 'connect once more', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAgain' }) },
   // A countdown's own press is free of the others: it can't wait.
   'dis.stop': {
     on: 'Link "Stop" in a countdown to connecting or disconnecting', does: 'stop the countdown', who: 'all', snapshot: true, each: ofRound,
     over: (s: Snapshot, args: Round) => another(s, args) || (live.askCountdown(s) !== undefined && live.askCountdownRound(s) !== args.round),
-    send: ({ flight, round }: Round) => postStopClient(flight, round), until: 'E7',
+    send: ({ flight, round }: Round) => postStopClient(flight, round),
   },
+
+  'dis.later': { on: 'Link "Not this time" on the ask to start the sim', does: "put the page's own ask away", who: 'all' },
+  'dis.ways': { on: 'Button "Other ways" beside an ask', does: 'open the presses that have no button of their own', who: 'all' },
+  'dis.values': { on: 'Button "Values to copy"', does: 'open the values for the form', who: 'all' },
+  'dis.copy': { on: 'A value in "Values to copy"', does: 'put it on the clipboard', who: 'all' },
+  'dis.again': { on: 'Button "Go back" where a phone asks once more', does: 'leave the ask as it is', who: 'all' },
+  'steps.all': { on: 'The steps under a stop', does: 'open all of them', who: 'all' },
+  'more.bring': { on: 'An ask in "Asks and steps in this flight"', does: 'bring it forward', who: 'all' },
 
   'net.menu': { on: 'The online state beside the callsign', does: 'open its menu', who: 'all' },
   'net.track': {
@@ -78,7 +83,7 @@ export const flight = {
     on: 'Link "Leave it to me"', does: "stop the tracker's countdown", who: 'all', snapshot: true, each: ofRound, newest: true,
     // It is refused because its countdown is over, so the refusal outlives it: until another countdown, or another flight.
     over: (s: Snapshot, args: Round) => another(s, args) || (live.trackerCountdown(s) !== undefined && live.trackerRound(s) !== args.round),
-    send: ({ flight, round }: Round) => postLeave(flight, round), until: 'E10',
+    send: ({ flight, round }: Round) => postLeave(flight, round),
   },
   'deb.compare': { on: 'Button "Compare with the real flight"', does: 'fetch the real track once', who: 'all', works: 'act.real', send: ({ flight }: Flight) => postCompare(flight), until: 'E10' },
   'deb.mute': { on: 'Link "Don\'t tell me this"', does: 'mute a note', who: 'all', send: ({ topic, forGood }: { topic: MuteTopic; forGood: boolean }) => postMute(topic, forGood), until: 'E10' },

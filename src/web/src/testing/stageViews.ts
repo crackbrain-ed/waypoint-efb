@@ -2,6 +2,7 @@
 import type { AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
+import { dispatchViews } from './dispatchViews.ts';
 import { footViews, type Modes } from './footViews.ts';
 import { load } from './snapshots.ts';
 
@@ -90,6 +91,7 @@ export const stageViews = {
     descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
     warned: () => [rough(stations(load('vatsim-descent'))), false],
   },
+  dispatch: dispatchViews,
   // Who is online, and what comes from there.
   atc: {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],

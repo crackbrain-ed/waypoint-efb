@@ -1,5 +1,10 @@
 {
  "leave": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -124,11 +129,6 @@
     }
    }
   ],
-  "steps": {
-   "wide": null,
-   "phone": null
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -835,6 +835,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -843,11 +844,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -856,26 +859,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -894,8 +907,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -909,11 +961,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -922,27 +976,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -977,18 +1042,92 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "leaveByHand": {
+  "act": "act.leave",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Disconnect",
+      "state": "turn"
+     },
+     {
+      "name": "Off VATSIM",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Disconnect",
+      "state": "turn"
+     },
+     {
+      "name": "Off VATSIM",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -1114,38 +1253,6 @@
     }
    }
   ],
-  "act": "act.leave",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Disconnect",
-      "state": "turn"
-     },
-     {
-      "name": "Off VATSIM",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Disconnect",
-      "state": "turn"
-     },
-     {
-      "name": "Off VATSIM",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "link",
@@ -1859,6 +1966,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -1867,11 +1975,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -1880,26 +1990,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -1918,8 +2038,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -1933,11 +2092,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -1946,27 +2107,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -2001,18 +2173,63 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "away": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -2127,11 +2344,6 @@
     }
    }
   ],
-  "steps": {
-   "wide": null,
-   "phone": null
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -2819,6 +3031,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -2827,11 +3040,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -2840,26 +3055,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -2878,8 +3103,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -2893,11 +3157,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -2906,27 +3172,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -2961,18 +3238,63 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "soon": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -3087,11 +3409,6 @@
     }
    }
   ],
-  "steps": {
-   "wide": null,
-   "phone": null
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -3779,6 +4096,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -3787,11 +4105,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -3800,26 +4120,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -3838,8 +4168,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -3853,11 +4222,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -3866,27 +4237,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -3921,18 +4303,106 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "checking": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "work"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "work"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   }
+  },
+  "moves": {
+   "kind": "ask",
+   "from": 6.310402129717301,
+   "to": 6.310402129717301,
+   "doneAt": null,
+   "work": true
+  },
   "title": "Cruise",
   "places": [
    {
@@ -4056,45 +4526,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "work"
-     },
-     {
-      "name": "Connect",
-      "state": "toCome"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": true
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "work"
-     }
-    ],
-    "work": true,
-    "after": "2 to come"
-   }
-  },
-  "moves": {
-   "kind": "ask",
-   "from": 6.310402129717301,
-   "to": 6.310402129717301,
-   "doneAt": null,
-   "work": true
-  },
   "buttons": [
    {
     "kind": "link",
@@ -4820,6 +5251,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -4828,11 +5260,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -4841,26 +5275,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -4879,8 +5323,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -4894,11 +5377,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -4907,27 +5392,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -4962,18 +5458,100 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "taken": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "turn"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "turn"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -5088,39 +5666,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "turn"
-     },
-     {
-      "name": "Connect",
-      "state": "toCome"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "turn"
-     }
-    ],
-    "work": false,
-    "after": "2 to come"
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -5821,6 +6366,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -5829,11 +6375,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -5842,26 +6390,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -5880,8 +6438,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -5895,11 +6492,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -5908,27 +6507,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -5963,18 +6573,100 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "connectedAs": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -6090,46 +6782,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "failed"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "failed"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -6823,6 +7475,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -6831,11 +7484,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -6844,26 +7499,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -6882,8 +7547,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -6897,11 +7601,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -6910,27 +7616,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -6965,18 +7682,100 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "coordinate": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -7092,46 +7891,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "turn"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "turn"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -7823,6 +8582,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -7831,11 +8591,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -7844,26 +8606,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -7882,8 +8654,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -7897,11 +8708,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -7910,27 +8723,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -7965,18 +8789,100 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "cantTellAtc": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "failed"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "failed"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -8092,39 +8998,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "failed"
-     },
-     {
-      "name": "Connect",
-      "state": "toCome"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "failed"
-     }
-    ],
-    "work": false,
-    "after": "2 to come"
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -8818,6 +9691,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -8826,11 +9700,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -8839,26 +9715,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -8877,8 +9763,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -8892,11 +9817,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -8905,27 +9832,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -8960,18 +9898,106 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "connecting": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "work"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "work"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   }
+  },
+  "moves": {
+   "kind": "ask",
+   "from": 6.310402129717301,
+   "to": 6.310402129717301,
+   "doneAt": null,
+   "work": true
+  },
   "title": "Cruise",
   "places": [
    {
@@ -9095,52 +10121,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "work"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": true
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "work"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": true
-   }
-  },
-  "moves": {
-   "kind": "ask",
-   "from": 6.310402129717301,
-   "to": 6.310402129717301,
-   "doneAt": null,
-   "work": true
-  },
   "buttons": [
    {
     "kind": "link",
@@ -9866,6 +10846,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -9874,11 +10855,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -9887,26 +10870,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -9925,8 +10918,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -9940,11 +10972,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -9953,27 +10987,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -10008,18 +11053,101 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "connectByHand": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed",
+      "words": "vPilot says it is already connected: look in vPilot."
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -10136,54 +11264,13 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "failed",
-      "words": "vPilot says it is already connected: look in vPilot."
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "failed"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "quiet",
+    "opens": false,
     "press": "dis.values",
     "label": "Values to copy",
-    "icon": "copy",
-    "opens": false
+    "icon": "copy"
    },
    {
     "kind": "link",
@@ -10870,6 +11957,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -10878,11 +11966,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -10891,26 +11981,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -10929,8 +12029,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -10944,11 +12083,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -10957,27 +12098,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -11012,18 +12164,106 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "lookingForPlan": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "all": true
+   }
+  },
+  "moves": {
+   "kind": "ask",
+   "from": 6.310402129717301,
+   "to": 6.310402129717301,
+   "doneAt": null,
+   "work": true
+  },
   "title": "Cruise",
   "places": [
    {
@@ -11147,45 +12387,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "done"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "work"
-     }
-    ],
-    "work": true
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Flight plan found",
-      "state": "work"
-     }
-    ],
-    "work": true,
-    "before": "2 done"
-   }
-  },
-  "moves": {
-   "kind": "ask",
-   "from": 6.310402129717301,
-   "to": 6.310402129717301,
-   "doneAt": null,
-   "work": true
-  },
   "buttons": [],
   "atc": null,
   "next": null,
@@ -11904,6 +13105,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -11912,11 +13114,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -11925,26 +13129,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -11963,8 +13177,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -11978,11 +13231,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -11991,27 +13246,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -12046,18 +13312,100 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "planChanged": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -12183,39 +13531,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "done"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "turn"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Flight plan found",
-      "state": "turn"
-     }
-    ],
-    "work": false,
-    "before": "2 done"
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -12949,6 +14264,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -12957,11 +14273,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -12970,26 +14288,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -13008,8 +14336,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -13023,11 +14390,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -13036,27 +14405,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -13091,18 +14471,100 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "planGone": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "failed"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "failed"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -13228,39 +14690,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "done"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "failed"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Flight plan found",
-      "state": "failed"
-     }
-    ],
-    "work": false,
-    "before": "2 done"
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -14000,6 +15429,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -14008,11 +15438,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -14021,26 +15453,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -14059,8 +15501,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -14074,11 +15555,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -14087,27 +15570,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -14142,18 +15636,108 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "filing": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "File it again",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "File it again",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -14279,47 +15863,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "done"
-     },
-     {
-      "name": "File it again",
-      "state": "turn"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "File it again",
-      "state": "turn"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "toCome"
-     }
-    ],
-    "work": false,
-    "before": "2 done"
-   }
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -15052,6 +16595,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -15060,11 +16604,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -15073,26 +16619,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -15111,8 +16667,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -15126,11 +16721,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -15139,27 +16736,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -15194,18 +16802,108 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "back": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "File it again",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "done"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "File it again",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "done"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -15329,43 +17027,6 @@
     }
    }
   ],
-  "act": "act.back",
-  "steps": {
-   "wide": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Look who is online",
-      "state": "done"
-     },
-     {
-      "name": "Connect",
-      "state": "done"
-     },
-     {
-      "name": "File it again",
-      "state": "done"
-     },
-     {
-      "name": "Flight plan found",
-      "state": "done"
-     }
-    ],
-    "work": false
-   },
-   "phone": {
-    "under": "aircraft",
-    "steps": [
-     {
-      "name": "Flight plan found",
-      "state": "done"
-     }
-    ],
-    "work": false,
-    "before": "3 done"
-   }
-  },
-  "moves": null,
   "buttons": [],
   "atc": {
    "wire": "atc.here",
@@ -16084,6 +17745,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -16092,11 +17754,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -16105,26 +17769,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -16143,8 +17817,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -16158,11 +17871,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -16171,27 +17886,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -16226,18 +17952,2134 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
+  }
+ },
+ "untold": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Cruise",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "net": {
+   "state": "away",
+   "text": "Away",
+   "work": true
+  },
+  "sentence": {
+   "tone": "caution",
+   "icon": "unknown",
+   "words": "wayPoint can't tell when to call you back.",
+   "second": "Top of descent and next ATC are not known. The aircraft is more than 50 nm from the plan route. The network's data can't be read.",
+   "work": true
+  },
+  "lead": {
+   "wire": "air.tod",
+   "label": "Top of descent",
+   "tag": {
+    "wire": "air.tod",
+    "text": "plan",
+    "muted": false
+   },
+   "figure": "10:28",
+   "unit": "Z",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "air.level",
+    "label": "Level",
+    "tag": {
+     "wire": "air.alt",
+     "text": "STD",
+     "muted": false
+    },
+    "under": {
+     "wire": "air.level.plan",
+     "text": "plan FL250"
+    },
+    "figure": "FL250",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.ias",
+    "label": "IAS",
+    "figure": "280",
+    "unit": "kt, M .74",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "away.gone",
+    "label": "Away for",
+    "figure": "0:03"
+   },
+   {
+    "wire": "air.wind",
+    "label": "Wind",
+    "toDeg": 356,
+    "figure": "30",
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "undo",
+    "label": "I'm back",
+    "press": "away.back",
+    "disabled": false
+   }
+  ],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
+  "lists": {
+   "air.tod": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "air.tod",
+      "label": "Top of descent",
+      "text": "not known. The aircraft is more than 50 nm from the plan route."
+     },
+     {
+      "wire": "away.gone",
+      "label": "Off VATSIM",
+      "text": "since 10:21Z"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Tower",
+      "text": "122.100, at arrival"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Approach",
+      "text": "124.200, at arrival"
+     },
+     {
+      "wire": "atc.none",
+      "label": "Next ATC",
+      "text": "not known. The network's data can't be read."
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.why",
+      "label": "To go, not read now",
+      "text": "The aircraft is more than 50 nm from the plan route."
+     },
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "16 min"
+     },
+     {
+      "wire": "more.flown",
+      "label": "Flown",
+      "text": "92 nm"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     }
+    ]
+   },
+   "air.level": {
+    "title": "Level",
+    "rows": [
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "away.gone": {
+    "title": "Away for",
+    "rows": []
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Against the track",
+      "text": "30 kt from behind"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to runway 16"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "4 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:07Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:19Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "tod": {
+    "title": "Top of descent",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:28Z"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to the stand"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": "to runway 16",
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    },
+    {
+     "id": "tod",
+     "at": 8.2,
+     "icon": "stage-descent",
+     "label": "Top of descent",
+     "above": true,
+     "note": null,
+     "time": "10:28Z",
+     "state": "ahead"
+    },
+    {
+     "id": "ld",
+     "at": 11.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": null,
+     "time": "10:43Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiIn",
+     "at": 12.05,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": "to the stand",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "on",
+     "at": 12.6,
+     "icon": "stand",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:47Z",
+     "state": "ahead"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2.3877551020408165,
+     0.3469387755102041
+    ],
+    [
+     4.4,
+     1
+    ],
+    [
+     6.511111111111111,
+     1
+    ],
+    [
+     7.739393939393938,
+     1
+    ],
+    [
+     8.2,
+     1
+    ],
+    [
+     9.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     10.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     11.5,
+     0
+    ],
+    [
+     12.6,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [
+    {
+     "from": 3.9000000000000004,
+     "to": 4.9,
+     "kt": -30,
+     "plan": false,
+     "old": false,
+     "label": "Wind at the aircraft: 30 kt from behind"
+    }
+   ],
+   "away": null,
+   "stretches": [
+    {
+     "from": 0,
+     "to": 4.4,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": 4.4,
+     "to": 12.6,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 4.4,
+    "placed": false,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": true
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [
+   "The aircraft can't be placed on the line now",
+   "Wind at the aircraft: 30 kt from behind"
+  ],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": "light rain",
+     "icon": "weather-rain",
+     "age": null,
+     "none": null,
+     "forecast": null,
+     "cells": [
+      {
+       "key": "dep.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "250° 8 kt, 8 across",
+       "wind": {
+        "toDeg": 70,
+        "kt": 8,
+        "gustKt": null
+       }
+      },
+      {
+       "key": "dep.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "dep.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": "2,500 ft"
+      },
+      {
+       "key": "dep.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "16, ILS"
+      },
+      {
+       "key": "dep.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
+      }
+     ],
+     "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "ATIS C"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Report of",
+        "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
+     },
+     "first": false,
+     "city": "off",
+     "onLine": 1,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": "light rain showers",
+     "icon": "weather-rain",
+     "age": null,
+     "none": null,
+     "forecast": "storms at times at landing",
+     "cells": [
+      {
+       "key": "arr.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "220° 12 kt, gusts 22, 10 across",
+       "wind": {
+        "toDeg": 40,
+        "kt": 12,
+        "gustKt": 22
+       }
+      },
+      {
+       "key": "arr.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "arr.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
+      },
+      {
+       "key": "arr.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "34, ILS"
+      },
+      {
+       "key": "arr.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
+      }
+     ],
+     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {
+      "clouds": [
+       {
+        "cover": "scattered",
+        "baseFt": 1800
+       },
+       {
+        "cover": "broken",
+        "baseFt": 3000
+       }
+      ],
+      "storm": true,
+      "precip": {
+       "kind": "rain",
+       "strength": "light"
+      }
+     },
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "ATIS K"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Report of",
+        "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
+     },
+     "first": true,
+     "city": "off",
+     "onLine": 11.5,
+     "drawing": "airfield"
+    }
+   ],
+   "modes": {}
+  }
+ },
+ "asked": {
+  "act": "act.back",
+  "steps": {
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "turn"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "turn"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "all": true
+   }
+  },
+  "moves": null,
+  "title": "Cruise",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "net": {
+   "state": "away",
+   "text": "Away",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "words": "Submit the filing.",
+   "second": "myVATSIM opens, filled in from your plan, and Submit there files it.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "questions": [
+   {
+    "key": "submitFiling",
+    "sentence": {
+     "tone": "turn",
+     "icon": "hand",
+     "words": "Submit the filing.",
+     "second": "myVATSIM opens, filled in from your plan, and Submit there files it.",
+     "tag": "Your turn",
+     "work": true
+    },
+    "presses": [
+     {
+      "kind": "filled",
+      "icon": "external",
+      "label": "File it myself",
+      "press": "dis.filingOpen",
+      "disabled": false
+     },
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Skip filing",
+      "press": "dis.skip",
+      "disabled": false
+     }
+    ]
+   },
+   {
+    "key": "stage",
+    "sentence": {
+     "tone": "caution",
+     "icon": "users",
+     "words": "XAMPLE1 is online, flown by someone else.",
+     "work": true
+    },
+    "presses": [
+     {
+      "kind": "quiet",
+      "icon": "refresh",
+      "label": "Look again",
+      "press": "away.back",
+      "disabled": false
+     },
+     {
+      "kind": "quiet",
+      "icon": "headset",
+      "label": "Connect anyway",
+      "press": "away.connect",
+      "disabled": false
+     },
+     {
+      "kind": "link",
+      "label": "Stay away",
+      "press": "away.cancel",
+      "disabled": false
+     }
+    ]
+   }
+  ],
+  "lead": {
+   "wire": "away.need",
+   "label": "Be back in",
+   "figure": "about 4",
+   "unit": "min",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "air.tod",
+    "label": "Top of descent",
+    "figure": "about 10:28",
+    "unit": "Z"
+   },
+   {
+    "wire": "away.natc",
+    "label": "Next ATC in",
+    "figure": "about 9",
+    "unit": "min",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.level",
+    "label": "Level",
+    "tag": {
+     "wire": "air.alt",
+     "text": "STD",
+     "muted": false
+    },
+    "under": {
+     "wire": "air.level.plan",
+     "text": "plan FL250 here"
+    },
+    "figure": "FL250",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.ias",
+    "label": "IAS",
+    "figure": "280",
+    "unit": "kt, M .74",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "away.gone",
+    "label": "Away for",
+    "figure": "0:03"
+   },
+   {
+    "wire": "air.wind",
+    "label": "Wind",
+    "toDeg": 356,
+    "figure": "30",
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 1,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
+  "lists": {
+   "away.need": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "wire": "away.gone",
+      "label": "Off VATSIM",
+      "text": "since 10:21Z"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Tower",
+      "text": "122.100, at arrival"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+     },
+     {
+      "wire": "more.togo.in",
+      "label": "To go",
+      "text": "in 15 min"
+     },
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "16 min"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 nm, under 1 min, FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 nm, 3 min, FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     }
+    ]
+   },
+   "air.tod": {
+    "title": "Top of descent",
+    "rows": []
+   },
+   "away.natc": {
+    "title": "Next ATC in",
+    "rows": [
+     {
+      "wire": "away.natc",
+      "label": "XEXB Approach",
+      "text": "124.200"
+     }
+    ]
+   },
+   "air.level": {
+    "title": "Level",
+    "rows": [
+     {
+      "wire": "more.level.off",
+      "label": "Against the plan",
+      "text": "On the plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "away.gone": {
+    "title": "Away for",
+    "rows": []
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Against the track",
+      "text": "30 kt from behind"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to runway 16"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "4 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:07Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:19Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "tod": {
+    "title": "Top of descent",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     },
+     {
+      "wire": "air.tod",
+      "label": "Distance",
+      "text": "29 nm, in 4 min"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:39Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "4 min early"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Distance",
+      "text": "107 nm, in 15 min"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to the stand"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "4 min early"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": "to runway 16",
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    },
+    {
+     "id": "tod",
+     "at": 8.2,
+     "icon": "stage-descent",
+     "label": "Top of descent",
+     "above": true,
+     "note": null,
+     "time": "10:28Z",
+     "state": "ahead"
+    },
+    {
+     "id": "ld",
+     "at": 11.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": null,
+     "time": "10:39Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiIn",
+     "at": 12.05,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": "to the stand",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "on",
+     "at": 12.6,
+     "icon": "stand",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:43Z",
+     "state": "ahead"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2.3877551020408165,
+     0.3469387755102041
+    ],
+    [
+     4.4,
+     1
+    ],
+    [
+     6.511111111111111,
+     1
+    ],
+    [
+     7.739393939393938,
+     1
+    ],
+    [
+     8.2,
+     1
+    ],
+    [
+     9.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     10.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     11.5,
+     0
+    ],
+    [
+     12.6,
+     0
+    ]
+   ],
+   "marks": [
+    {
+     "at": 9.907870728851785,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 6.424418426015772,
+     "kind": "point",
+     "label": "XAAAC, 2 nm"
+    },
+    {
+     "at": 7.692690775498772,
+     "kind": "point",
+     "label": ""
+    }
+   ],
+   "winds": [
+    {
+     "from": 5.810402129717301,
+     "to": 6.810402129717301,
+     "kt": -30,
+     "plan": false,
+     "old": false,
+     "label": "Wind at the aircraft: 30 kt from behind"
+    },
+    {
+     "from": 6.810402129717301,
+     "to": 7.058554600757272,
+     "kt": -18,
+     "plan": true,
+     "old": false,
+     "label": "Wind at XAAAC, plan: 18 kt from behind"
+    },
+    {
+     "from": 7.058554600757272,
+     "to": 7.9463453877493855,
+     "kt": -18,
+     "plan": true,
+     "old": false,
+     "label": "Wind at XAAAD, plan: 18 kt from behind"
+    },
+    {
+     "from": 7.9463453877493855,
+     "to": 9,
+     "kt": -18,
+     "plan": true,
+     "old": false,
+     "label": "Wind at the top of descent, plan: 18 kt from behind"
+    }
+   ],
+   "away": {
+    "at": 8.2,
+    "label": "be back here",
+    "soon": false
+   },
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.310402129717301,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": 4.956573848815276,
+     "to": 6.310402129717301,
+     "kind": "flownOffline",
+     "label": null
+    },
+    {
+     "from": 6.310402129717301,
+     "to": 9.907870728851785,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 9.907870728851785,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
+     "to": 12.6,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.310402129717301,
+    "placed": true,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": false
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
+  "list": [
+   "The aircraft is between Top of climb and Top of descent",
+   "Offline between Top of climb and Top of descent",
+   "No ATC seen online between Top of climb and Landing",
+   "Be back between Top of descent and Landing",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Next point XAAAC, 2 nm",
+   "Wind at the aircraft: 30 kt from behind",
+   "Wind at XAAAC, plan: 18 kt from behind",
+   "Wind at XAAAD, plan: 18 kt from behind",
+   "Wind at the top of descent, plan: 18 kt from behind"
+  ],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": "light rain",
+     "icon": "weather-rain",
+     "age": null,
+     "none": null,
+     "forecast": null,
+     "cells": [
+      {
+       "key": "dep.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "250° 8 kt, 8 across",
+       "wind": {
+        "toDeg": 70,
+        "kt": 8,
+        "gustKt": null
+       }
+      },
+      {
+       "key": "dep.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "dep.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": "2,500 ft"
+      },
+      {
+       "key": "dep.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "16, ILS"
+      },
+      {
+       "key": "dep.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
+      }
+     ],
+     "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "ATIS C"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Report of",
+        "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
+     },
+     "first": false,
+     "city": "off",
+     "onLine": 1,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": "light rain showers",
+     "icon": "weather-rain",
+     "age": null,
+     "none": null,
+     "forecast": "storms at times at landing",
+     "cells": [
+      {
+       "key": "arr.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "220° 12 kt, gusts 22, 10 across",
+       "wind": {
+        "toDeg": 40,
+        "kt": 12,
+        "gustKt": 22
+       }
+      },
+      {
+       "key": "arr.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "arr.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
+      },
+      {
+       "key": "arr.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "34, ILS"
+      },
+      {
+       "key": "arr.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
+      }
+     ],
+     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {
+      "clouds": [
+       {
+        "cover": "scattered",
+        "baseFt": 1800
+       },
+       {
+        "cover": "broken",
+        "baseFt": 3000
+       }
+      ],
+      "storm": true,
+      "precip": {
+       "kind": "rain",
+       "strength": "light"
+      }
+     },
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "ATIS K"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Report of",
+        "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
+     },
+     "first": true,
+     "city": "off",
+     "onLine": 11.5,
+     "drawing": "airfield"
+    }
+   ],
+   "modes": {}
   }
  },
  "stayOff": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -16361,11 +20203,6 @@
     }
    }
   ],
-  "steps": {
-   "wide": null,
-   "phone": null
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "quiet",
@@ -17097,6 +20934,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -17105,11 +20943,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -17118,26 +20958,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -17156,8 +21006,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -17171,11 +21060,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -17184,27 +21075,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -17239,15 +21141,1174 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
+  }
+ },
+ "stayOffOther": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Cruise",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "net": {
+   "state": "away",
+   "text": "Away",
+   "work": true
+  },
+  "sentence": {
+   "tone": "caution",
+   "icon": "users",
+   "words": "vPilot is connected as XAMPLE9, not XAMPLE1.",
+   "second": "You chose to stay off.",
+   "work": true
+  },
+  "lead": {
+   "wire": "air.togo",
+   "label": "To go",
+   "figure": "107",
+   "unit": "nm",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "air.level",
+    "label": "Level",
+    "tag": {
+     "wire": "air.alt",
+     "text": "STD",
+     "muted": false
+    },
+    "under": {
+     "wire": "air.level.plan",
+     "text": "plan FL250 here"
+    },
+    "figure": "FL250",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.ias",
+    "label": "IAS",
+    "figure": "280",
+    "unit": "kt, M .74",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.gs",
+    "label": "Ground speed",
+    "figure": "420",
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.wind",
+    "label": "Wind",
+    "toDeg": 356,
+    "figure": "30",
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.fuel",
+    "label": "Fuel, plan",
+    "figure": "5,400",
+    "unit": "kg",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "air.eta",
+    "label": "Landing",
+    "figure": "about 10:39",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "quiet",
+    "icon": "refresh",
+    "label": "Connect again",
+    "press": "away.back",
+    "disabled": false
+   }
+  ],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Reconnect",
+    "press": "net.reconnect",
+    "icon": "refresh"
+   }
+  ],
+  "lists": {
+   "air.togo": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "wire": "away.gone",
+      "label": "Off VATSIM",
+      "text": "since 10:21Z"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Tower",
+      "text": "122.100, at arrival"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+     },
+     {
+      "wire": "more.togo.in",
+      "label": "To go",
+      "text": "in 15 min"
+     },
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "16 min"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 nm, under 1 min, FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 nm, 3 min, FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+     }
+    ]
+   },
+   "air.level": {
+    "title": "Level",
+    "rows": [
+     {
+      "wire": "more.level.off",
+      "label": "Against the plan",
+      "text": "On the plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "air.gs": {
+    "title": "Ground speed",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Ground speed as the sim reads it."
+     }
+    ]
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Against the track",
+      "text": "30 kt from behind"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   },
+   "air.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+     }
+    ]
+   },
+   "air.eta": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to runway 16"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "4 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:07Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:19Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "tod": {
+    "title": "Top of descent",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     },
+     {
+      "wire": "air.tod",
+      "label": "Distance",
+      "text": "29 nm, in 4 min"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:39Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "4 min early"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Distance",
+      "text": "107 nm, in 15 min"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to the stand"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "4 min early"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": "to runway 16",
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    },
+    {
+     "id": "tod",
+     "at": 8.2,
+     "icon": "stage-descent",
+     "label": "Top of descent",
+     "above": true,
+     "note": null,
+     "time": "10:28Z",
+     "state": "ahead"
+    },
+    {
+     "id": "ld",
+     "at": 11.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": null,
+     "time": "10:39Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiIn",
+     "at": 12.05,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": "to the stand",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "on",
+     "at": 12.6,
+     "icon": "stand",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:43Z",
+     "state": "ahead"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2.3877551020408165,
+     0.3469387755102041
+    ],
+    [
+     4.4,
+     1
+    ],
+    [
+     6.511111111111111,
+     1
+    ],
+    [
+     7.739393939393938,
+     1
+    ],
+    [
+     8.2,
+     1
+    ],
+    [
+     9.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     10.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     11.5,
+     0
+    ],
+    [
+     12.6,
+     0
+    ]
+   ],
+   "marks": [
+    {
+     "at": 9.907870728851785,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 6.424418426015772,
+     "kind": "point",
+     "label": "XAAAC, 2 nm"
+    },
+    {
+     "at": 7.692690775498772,
+     "kind": "point",
+     "label": ""
+    }
+   ],
+   "winds": [
+    {
+     "from": 5.810402129717301,
+     "to": 6.810402129717301,
+     "kt": -30,
+     "plan": false,
+     "old": false,
+     "label": "Wind at the aircraft: 30 kt from behind"
+    },
+    {
+     "from": 6.810402129717301,
+     "to": 7.058554600757272,
+     "kt": -18,
+     "plan": true,
+     "old": false,
+     "label": "Wind at XAAAC, plan: 18 kt from behind"
+    },
+    {
+     "from": 7.058554600757272,
+     "to": 7.9463453877493855,
+     "kt": -18,
+     "plan": true,
+     "old": false,
+     "label": "Wind at XAAAD, plan: 18 kt from behind"
+    },
+    {
+     "from": 7.9463453877493855,
+     "to": 9,
+     "kt": -18,
+     "plan": true,
+     "old": false,
+     "label": "Wind at the top of descent, plan: 18 kt from behind"
+    }
+   ],
+   "away": {
+    "at": 8.2,
+    "label": "be back here",
+    "soon": false
+   },
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.310402129717301,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": 4.956573848815276,
+     "to": 6.310402129717301,
+     "kind": "flownOffline",
+     "label": null
+    },
+    {
+     "from": 6.310402129717301,
+     "to": 9.907870728851785,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 9.907870728851785,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
+     "to": 12.6,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.310402129717301,
+    "placed": true,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": false
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
+  "list": [
+   "The aircraft is between Top of climb and Top of descent",
+   "Offline between Top of climb and Top of descent",
+   "No ATC seen online between Top of climb and Landing",
+   "Be back between Top of descent and Landing",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Next point XAAAC, 2 nm",
+   "Wind at the aircraft: 30 kt from behind",
+   "Wind at XAAAC, plan: 18 kt from behind",
+   "Wind at XAAAD, plan: 18 kt from behind",
+   "Wind at the top of descent, plan: 18 kt from behind"
+  ],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": "light rain",
+     "icon": "weather-rain",
+     "age": null,
+     "none": null,
+     "forecast": null,
+     "cells": [
+      {
+       "key": "dep.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "250° 8 kt, 8 across",
+       "wind": {
+        "toDeg": 70,
+        "kt": 8,
+        "gustKt": null
+       }
+      },
+      {
+       "key": "dep.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "dep.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": "2,500 ft"
+      },
+      {
+       "key": "dep.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "16, ILS"
+      },
+      {
+       "key": "dep.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
+      }
+     ],
+     "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "ATIS C"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Report of",
+        "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
+     },
+     "first": false,
+     "city": "off",
+     "onLine": 1,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": "light rain showers",
+     "icon": "weather-rain",
+     "age": null,
+     "none": null,
+     "forecast": "storms at times at landing",
+     "cells": [
+      {
+       "key": "arr.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "220° 12 kt, gusts 22, 10 across",
+       "wind": {
+        "toDeg": 40,
+        "kt": 12,
+        "gustKt": 22
+       }
+      },
+      {
+       "key": "arr.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "arr.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
+      },
+      {
+       "key": "arr.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "34, ILS"
+      },
+      {
+       "key": "arr.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
+      }
+     ],
+     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {
+      "clouds": [
+       {
+        "cover": "scattered",
+        "baseFt": 1800
+       },
+       {
+        "cover": "broken",
+        "baseFt": 3000
+       }
+      ],
+      "storm": true,
+      "precip": {
+       "kind": "rain",
+       "strength": "light"
+      }
+     },
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "ATIS K"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Report of",
+        "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
+     },
+     "first": true,
+     "city": "off",
+     "onLine": 11.5,
+     "drawing": "airfield"
+    }
+   ],
+   "modes": {}
   }
  },
  "other": {
@@ -18117,6 +23178,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -18125,11 +23187,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -18138,26 +23202,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -18176,8 +23250,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -18191,11 +23304,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -18204,27 +23319,38 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -18259,15 +23385,55 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "later": {
@@ -19127,6 +24293,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -19135,11 +24302,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -19148,26 +24317,36 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "dep.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS C"
       }
      ],
      "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
@@ -19186,8 +24365,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 43 min ago"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:33",
+       "word": "local"
+      },
+      "zulu": "10:33Z",
+      "note": "now",
+      "said": "Local 08:33, 10:33 Zulu, now"
      },
      "first": false,
      "city": "off",
@@ -19201,11 +24419,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
+     "forecast": "storms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -19214,27 +24434,31 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
-       "muted": "storm cloud"
-      },
-      {
-       "key": "arr.runway",
-       "icon": "runway",
-       "label": "Runway",
-       "text": "34, ILS"
+       "text": "3,000 ft",
+       "muted": "storm cloud",
+       "then": "then 1,400"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
+      },
+      {
+       "key": "arr.atis",
+       "wire": "foot.atis",
+       "icon": "radio",
+       "text": "ATIS K"
       }
      ],
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
@@ -19289,18 +24513,63 @@
         "wire": "wx.brief",
         "label": "Brief read from",
         "text": "ATIS K 09:50Z · plan · real-world forecast 05:00Z"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:42",
+       "word": "local"
+      },
+      "zulu": "10:42Z",
+      "note": "landing, day",
+      "said": "Local 08:42, 10:42 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  },
  "lost": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
   "title": "Cruise",
   "places": [
    {
@@ -19388,11 +24657,6 @@
     }
    }
   ],
-  "steps": {
-   "wide": null,
-   "phone": null
-  },
-  "moves": null,
   "buttons": [
    {
     "kind": "filled",
@@ -19996,6 +25260,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -20004,11 +25269,13 @@
      "icon": null,
      "age": "report of 09:50Z",
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "dep.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt",
+       "text": "250° 8 kt, 8 across",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -20017,24 +25284,28 @@
       },
       {
        "key": "dep.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "dep.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 2,500 ft"
+       "text": "2,500 ft"
       },
       {
        "key": "dep.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "16, ILS"
       },
       {
        "key": "dep.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
       }
@@ -20055,8 +25326,47 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 8 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach. Transition level 70"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "8 kt from the right"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:24",
+       "word": "local"
+      },
+      "zulu": "10:24Z",
+      "note": null,
+      "said": "Local 08:24, 10:24 Zulu"
      },
      "first": false,
      "city": "off",
@@ -20070,11 +25380,13 @@
      "icon": null,
      "age": "report of 09:50Z",
      "none": null,
+     "forecast": null,
      "cells": [
       {
        "key": "arr.wind",
+       "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22",
+       "text": "220° 12 kt, gusts 22, 10 across",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -20083,25 +25395,29 @@
       },
       {
        "key": "arr.visibility",
+       "wire": "foot.vis",
        "icon": "eye",
        "label": "Visibility",
        "text": "over 10 km"
       },
       {
        "key": "arr.cloud",
+       "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "broken, 3,000 ft",
+       "text": "3,000 ft",
        "muted": "storm cloud"
       },
       {
        "key": "arr.runway",
+       "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
        "text": "34, ILS"
       },
       {
        "key": "arr.qnh",
+       "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
       }
@@ -20122,15 +25438,55 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km in light rain showers"
+       },
+       {
+        "wire": "foot.cloud",
+        "label": "Cloud",
+        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "7 °C, dew point 4 °C"
+       },
+       {
+        "wire": "foot.rwy",
+        "label": "Approach",
+        "text": "ILS approach"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Across the runway",
+        "text": "10 kt from the left, gusts 19"
        }
       ]
+     },
+     "times": {
+      "local": {
+       "time": "08:39",
+       "word": "local"
+      },
+      "zulu": "10:39Z",
+      "note": "landing, day",
+      "said": "Local 08:39, 10:39 Zulu, landing, day"
      },
      "first": true,
      "city": "off",
      "onLine": 11.5,
      "drawing": "airfield"
     }
-   ]
+   ],
+   "modes": {}
   }
  }
 }

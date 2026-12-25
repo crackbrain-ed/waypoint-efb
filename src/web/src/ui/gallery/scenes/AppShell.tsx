@@ -178,7 +178,7 @@ export function check(view = 'ready', full = true): string[] {
   if (main.querySelector('.wl-app-shell__said, .wl-app-shell__values')?.className === 'wl-app-shell__values' && said) wrong.push('the sentence is not read first');
   if (line!.left !== (rail ? 88 : 0) || line!.right !== innerWidth) wrong.push(`the line goes from ${line!.left} to ${line!.right}`);
   if (form && line!.top - order.at(-2)!.bottom > 0.5) wrong.push('the line does not stand right under the form');
-  if (pictures && (pictures.left !== 0 || pictures.right !== innerWidth || Math.abs(pictures.bottom - foot!.bottom) > 0.5)) wrong.push('the drawings do not go to the edge');
+  if (pictures?.width && (pictures.left !== 0 || pictures.right !== innerWidth || Math.abs(pictures.bottom - foot!.bottom) > 0.5)) wrong.push('the drawings do not go to the edge');
   if (airports?.height && Math.abs(airports.left - (rail ? 88 : 0) - pad) > 0.5) wrong.push('the weather does not stand at the edge of the page');
   if (airports?.height && way && innerWidth <= 900 && (way.bottom > airports.top - 20 || way.top < line!.bottom)) wrong.push('the distance has no room between the line and the weather');
   const [call, next] = ['.wl-app-shell__call > .wl-value--call', '.wl-app-shell__call .wl-value__next'].map((s) => document.querySelector(s)?.getBoundingClientRect());

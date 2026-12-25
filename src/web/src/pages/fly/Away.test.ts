@@ -48,7 +48,11 @@ test('E5.6: "Look again" stops the return and begins it anew, one after the othe
   page.click(button(page, 'away.back'));
   await tick();
   assert.deepEqual(posted(sent), ['cancel']);
+  // The one that was pressed is at work for the whole of it, and no other can be pressed.
+  const held = () => page.all('.wl-app-shell__actions button, .wl-sentence button').concat(['away.back', 'away.connect', 'away.cancel'].flatMap((id) => page.all(`button[data-press="${id}"]`))).every((b) => (b as HTMLButtonElement).disabled);
+  assert.ok(held() && button(page, 'away.back').getAttribute('aria-busy') === 'true' && page.all('[aria-busy="true"]').length === 1);
   await act(() => sent[0].answer(awayViews.away()[0]));
+  assert.ok(held() && button(page, 'away.back').getAttribute('aria-busy') === 'true');
   assert.deepEqual(posted(sent), ['cancel', 'back']);
   end();
 });
@@ -104,13 +108,6 @@ test('without the look of the line the page of today has the time away', () => {
   assert.equal(page.all('[class*="wl-"]').length, 0);
   assert.equal(page.all('#away').length, 1);
   page.unmount();
-});
-
-test('on a phone a step that waits for the pilot takes the page, and the weather is back with the answer', async () => {
-  const seen = async (view: keyof typeof all) => { const { page, end } = await open(view), n = page.all('.wl-weather-block').length; end(); return n > 0; };
-  assert.deepEqual([await seen('taken'), await seen('away')], [true, true]);
-  media.phone = true;
-  try { assert.deepEqual([await seen('taken'), await seen('connectByHand'), await seen('checking'), await seen('away')], [false, false, true, true]); } finally { media.phone = false; }
 });
 
 test('E5.6: a stop the core refuses sends no second press', async () => {

@@ -96,5 +96,10 @@
   "wayPoint does not count that as this flight.",
   "wayPoint does not count that as this flight. Connect again asks before it ends that connection.",
   "Be back between {what} and {what}",
-  "Be back here"
+  "Be back here",
+  "wayPoint can't tell when to call you back.",
+  "Top of descent and next ATC are not known. {what}",
+  "Top of descent and next ATC are not known.",
+  "You chose to stay off.",
+  "not known."
 ]

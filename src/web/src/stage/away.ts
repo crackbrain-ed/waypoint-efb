@@ -6,28 +6,18 @@ import { durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { StepState } from './activity.ts';
+import type { Copy } from './asks.ts';
 import { fresh } from './atc.ts';
 import type { StageButton, StageButtons } from './buttons.ts';
+import type { StageAsk } from './dispatch.ts';
+import { otherConnection } from './dropped.ts';
 import { gatesOf, milesAhead, type LineAway } from './linePlace.ts';
 import { row, type StageRow } from './more.ts';
 import { planTag } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
+import type { SmallStep } from './step.ts';
 import { placedNow, type Page, type StageValue } from './values.ts';
 
-export interface SmallStep { name: string; state: StepState; /** Why it failed. */ words?: string }
-/** A value the pilot pastes elsewhere. */
-export interface Copy { name: string; shown: string; copied: string }
-/** What the page draws of a step beside its sentence and its buttons. */
-export interface StageStep {
-  /** The row of the map its steps are of. */
-  act: 'act.leave' | 'act.back' | null;
-  under: 'aircraft';
-  steps: SmallStep[];
-  work: boolean;
-  /** Rings, by the place on the line: only while the network is asked. */
-  moves: { kind: 'ask'; from: number; to: number; doneAt: null } | null;
-  copies: Copy[];
-}
 export type AwayStep = AwayView['step'];
 
 interface Case { s: Snapshot; away: AwayView; flight: string; lost: boolean }
@@ -56,6 +46,7 @@ const press = (id: string, label: string, icon: string | null = null, more: Pick
 const stay = press('away.stay', 'Stay online'), connect = press('away.connect', 'Connect now', 'headset');
 /** The way out of a return: off by choice, or still off a connection that ended. */
 const stop: Press = (c) => press('away.cancel', c.away.unasked ? 'Stay off' : 'Stay away')(c);
+const anyway = press('away.connect', 'Connect anyway', 'headset');
 const carryOn = press('away.end', 'Carry on without it', null, { again: true });
 const myself = press('dis.filingOpen', 'File it myself', 'external', { site: true });
 const fileAgain = press('away.file', 'File it again', 'refresh', { again: true });
@@ -85,6 +76,12 @@ function need(s: Snapshot, page: Page): { minutes: number; by: 'topOfDescent' | 
   if (!back || placedNow(s, page).state !== 'ok') return null;
   return { minutes: Math.max(0, Math.floor((Date.parse(back.about) - Date.parse(live.now(s))) / 60000)), by: back.by, already: back.nm <= 0 };
 }
+/** What would call the pilot back and is not known, and why. */
+function unknownAhead(s: Snapshot): { atc: boolean; descent: boolean; why: string[] } {
+  const seen = live.atc(s), atc = !fresh(s) || (seen !== 'ok' && seen !== 'none'), descent = typeof live.topOfDescentMinutes(s) !== 'number' && !DOWN.includes(live.stage(s) ?? '');
+  return { atc, descent, why: [descent && live.notPlaced(s), atc && (live.networkWhy(s) || live.atcWhy(s))].filter((x) => typeof x === 'string' && x !== '').map((x) => (x as string).replace(/([^.])$/, '$1.')) };
+}
+const DOWN = ['descent', 'approach'];
 function away(c: Case): Says {
   const { s, away: a, lost } = c, by = need(s, { lost }), who = nameHere(c), COME = 'Come back.';
   if (a.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not connect.", second: say('You are still off {network}.') };
@@ -94,6 +91,8 @@ function away(c: Case): Says {
     const left = by.minutes < 1 ? 'under 1 min' : `${by.minutes} min`;
     return by.by === 'atc' ? caution('headset', `Next ATC in ${left}. ${COME}`) : caution('stage-descent', `Top of descent in ${left}. ${COME}`);
   }
+  const no = unknownAhead(s);
+  if (!by && no.atc && no.descent) return caution('unknown', "wayPoint can't tell when to call you back.", no.why.length ? `Top of descent and next ATC are not known. ${no.why.join(' ')}` : 'Top of descent and next ATC are not known.');
   return { tone: 'plain', icon: 'coffee', text: 'You are away. wayPoint watches the flight and calls you.' };
 }
 
@@ -119,8 +118,9 @@ export const awayRows: Record<AwayStep, Row> = {
   checking: { says: () => work('Looking who is online here.'), values: 'own', link: stop, at: ['look', 'work'] },
   taken: {
     says: ({ away: a }) => caution('users', `${a.callsign} is online, flown by someone else.`), values: 'away',
-    // The core takes no "back" while the callsign is taken: the return is stopped first, and begun again with this press.
-    filled: press('away.back', 'Look again', 'refresh', { first: 'away.cancel' }), quiet: press('away.connect', 'Connect anyway', 'headset'), link: stop, at: ['look', 'turn'],
+    // The core takes no "back" while the callsign is taken: the return is stopped first, and begun again with this press. After a connection
+    // that ended by itself that stop is "Stay off", which the pilot did not choose: there it is not offered.
+    filled: (c) => (c.away.unasked ? anyway(c) : press('away.back', 'Look again', 'refresh', { first: 'away.cancel' })(c)), quiet: (c) => (c.away.unasked ? null : anyway(c)), link: stop, at: ['look', 'turn'],
   },
   connectedAs: {
     says: ({ away: a }) => ({ tone: 'failed', icon: 'failed', text: say(`{client} is connected as ${a.observer ?? 'another flight'}.`), second: `Connect now ends that and connects ${a.callsign}.` }), values: 'away',
@@ -169,9 +169,9 @@ export const awayRows: Record<AwayStep, Row> = {
     values: 'back', at: ['plan', 'done'], atc: true,
   },
 };
-/** The pilot stays off by choice: one line, and the way back. */
+/** The pilot stays off by choice: one line, and the way back. That the client is connected as another flight comes first. */
 const quietOff: Row = {
-  says: ({ away: a }) => ({ tone: 'plain', icon: 'headset', text: a.sinceUnknown ? say('Off {network}. You chose to stay off.') : say(`Off {network} since ${formatTime(a.since)}. You chose to stay off.`) }),
+  says: ({ away: a }) => (a.observer ? caution('users', otherConnection(a)!, 'You chose to stay off.') : { tone: 'plain', icon: 'headset', text: a.sinceUnknown ? say('Off {network}. You chose to stay off.') : say(`Off {network} since ${formatTime(a.since)}. You chose to stay off.`) }),
   values: 'own', quiet: press('away.back', 'Connect again', 'refresh'),
 };
 /** A step this page does not know: what the core says of it. */
@@ -261,7 +261,7 @@ export interface OverStage {
   buttons: StageButtons;
   values: (own: (StageValue | null)[]) => (StageValue | null)[];
   rows: StageRow[];
-  step: StageStep;
+  step: StageAsk;
   /** The station to call has its place beside the values. */
   atc: boolean;
 }
@@ -277,12 +277,12 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
     buttons: { filled: named(r.filled?.(c)), quiet: named(r.quiet?.(c)), link: named(r.link?.(c)) },
     rows: [
       ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'none seen' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
-      ...needRows(s, page), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(a.since)}`)] : []),
+      ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(a.since)}`)] : []),
       ...(air ? [row('away.step', 'Your airline', say('It may not count time off {network}.'))] : []),
     ],
     step: {
       act: steps.length ? (a.step === 'leaving' || a.step === 'leaveByHand' ? 'act.leave' : 'act.back') : null, under: 'aircraft', steps, work, moves: work ? { kind: 'ask', from: here, to: here, doneAt: null } : null,
-      copies: r.copies ? [{ name: 'Callsign', shown: a.callsign, copied: a.callsign }, ...(a.type ? [{ name: 'Type', shown: a.type, copied: a.type }] : [])] : [],
+      ways: [], wrong: false, copies: r.copies ? [{ name: 'Callsign', shown: a.callsign, copied: a.callsign }, ...(a.type ? [{ name: 'Type', shown: a.type, copied: a.type }] : [])] : [],
     },
   };
 }

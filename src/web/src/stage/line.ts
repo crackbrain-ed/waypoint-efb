@@ -4,6 +4,7 @@ import { live } from '../wire/select.ts';
 import { awayMark } from './away.ts';
 import { BEFORE, gateAt, heightsOf, nodesOf, pointsOf, warningStretch, type LineModel, type LineStretch, type Place } from './linePlace.ts';
 import { offlineOf } from './offline.ts';
+import type { StageList } from './more.ts';
 import { pitchAt } from './pitch.ts';
 import { sectorsOf } from './sectors.ts';
 import { freshPitch, type Page } from './values.ts';
@@ -19,12 +20,14 @@ export interface Shape {
   points?: 'distance' | 'level';
   /** The direction the aircraft moves in, or will. */
   along: number | null;
+  /** The stops before the flight, where the line begins with them, and their lists. */
+  before?: { nodes: LineModel['nodes']; start: number; stops: Record<string, StageList> } | null;
 }
 
-export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera: [from, to], own = null, ground, points, along }: Shape): LineModel {
-  const nodes = nodesOf(s, page.lost, at), start = at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off;
-  // Without a plan nothing is ahead.
-  const atc = live.plan(s) && placed ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : []);
+export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera: [from, to], own = null, ground, points, along, before }: Shape): LineModel {
+  const nodes = [...(before?.nodes ?? []), ...nodesOf(s, page.lost, at)], start = before?.start ?? (at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off);
+  // Without a plan nothing is ahead but the stops before the flight.
+  const atc = live.plan(s) && placed ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : before && at < gateAt.off ? [{ from: at, to: gateAt.off, kind: 'aheadUnknown', label: null }] : []);
   return {
     nodes, start, own, heights: heightsOf(s), marks: [...(atc?.marks ?? []), ...(points && placed ? pointsOf(s, at, points === 'level') : [])], winds: windsOf(s, page, at, along), away: placed ? awayMark(s, page, at) : null,
     stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...offlineOf(s, page, at, placed), ...ahead, ...(page.lost || !placed ? [] : warningStretch(s, at))],

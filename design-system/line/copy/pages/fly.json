@@ -19,10 +19,13 @@
   "your turn",
   "Your turn",
   "All steps",
+  "Report a problem",
   "Values to copy",
-  "{count} to come",
-  "{count} done",
+  "Other ways",
   "{value} copied",
+  "{count} to come",
+  "{count} stopped",
+  "{count} done",
   "It can't be taken back.",
   "Go back"
 ]

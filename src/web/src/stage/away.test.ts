@@ -37,7 +37,7 @@ test('risk 1: every step and every variant gives a sentence and a way on', () =>
     const m = built(s), a = s.flight!.away;
     assert.ok(m.sentence?.text, name);
     assert.doesNotMatch(JSON.stringify([m.sentence, m.buttons, m.step]), /undefined|null (?!,)|[\u2012-\u2015]|!|\{\w+\}/, name);
-    const ways = Object.values(m.buttons).filter(Boolean).length;
+    const ways = [...Object.values(m.buttons), ...(m.step?.questions ?? []).filter((q) => q.key === 'stage').flatMap((q) => [q.filled, q.quiet, ...q.ways])].filter(Boolean).length;
     assert.ok(ways > 0 || !a || goesOn.includes(a.step) || !steps.includes(a.step), `${name} has a way on`);
   }
 });
@@ -71,7 +71,10 @@ test('risk 2: what the buttons say is what they do', () => {
   const said = (m: Built) => Object.values(m.buttons).flatMap((b) => (b ? [`${b.press}: ${b.label}`] : []));
   assert.deepEqual(said(step('askLeave', { here: HERE })), ['away.now: Leave VATSIM', 'away.stay: Stay online']);
   assert.deepEqual(said(step('taken')), ['away.back: Look again', 'away.connect: Connect anyway', 'away.cancel: Stay away']);
-  assert.deepEqual(said(step('taken', { unasked: true })), ['away.back: Look again', 'away.connect: Connect anyway', 'away.cancel: Stay off']);
+  // Its first press would be "Stay off", which the pilot did not choose.
+  const ended = step('taken', { unasked: true });
+  assert.deepEqual(said(ended), ['away.connect: Connect anyway', 'away.cancel: Stay off']);
+  assert.deepEqual([step('taken').buttons.filled!.first, ended.buttons.filled!.first], ['away.cancel', undefined]);
   assert.deepEqual(said(step('planChanged', { mine: 'a', theirs: 'b' })), ['away.keep: Keep this plan', 'away.file: File it again']);
   assert.deepEqual(said(built(awayViews.stayOff()[0])), ['away.back: Connect again']);
 });
@@ -107,6 +110,38 @@ test('risk 3: under three minutes the sentence is amber and calls the pilot back
   assert.equal(time(2.99).tone, 'caution');
   assert.equal(time(0.5, 'atc').text, 'Next ATC in under 1 min. Come back.');
   assert.equal(time(0, 'topOfDescent', 0).text, 'Your aircraft has started down. Come back.');
+});
+
+test('risk 3: where neither the descent nor the next ATC is known, that is said, with why', () => {
+  const both = built(awayViews.untold()[0]).sentence!;
+  assert.deepEqual([both.tone, both.text], ['caution', "wayPoint can't tell when to call you back."]);
+  assert.equal(both.second, "Top of descent and next ATC are not known. The aircraft is more than 50 nm from the plan route. The network's data can't be read.");
+  // One of them still calls the pilot; the other is in the list.
+  const list = (m: Built) => m.list.rows.map((r) => `${r.label}: ${r.text}`).join(' | '), descent = built(awayOthers.untoldDescent()[0]), atc = built(awayOthers.untoldAtc()[0]);
+  assert.deepEqual([descent.sentence!.text, atc.sentence!.text], ['You are away. wayPoint watches the flight and calls you.', 'You are away. wayPoint watches the flight and calls you.']);
+  assert.match(list(descent), /Top of descent: not known\. The aircraft is more than 50 nm/);
+  assert.match(list(atc), /Next ATC: not known\. The network's data/);
+  // It is not covered by a warning on the route.
+  const s = awayViews.untold()[0];
+  s.flight!.warning = load('vatsim-cruise').flight!.warning;
+  assert.equal(built(s).sentence!.text, both.text);
+});
+
+test('risk 1: who stays off while the client is connected as another flight is told so', () => {
+  const m = built(awayViews.stayOffOther()[0]);
+  assert.deepEqual([m.sentence!.tone, m.sentence!.text, m.sentence!.second], ['caution', 'vPilot is connected as XAMPLE9, not XAMPLE1.', 'You chose to stay off.']);
+  assert.equal(built(awayOthers.stayOffOtherNoPlugin()[0]).sentence!.text, 'VATSIM shows you as XAMPLE9, not XAMPLE1.');
+  assert.equal(m.buttons.quiet!.press, 'away.back');
+});
+
+test('risk 1: an open ask stands beside the time away, and neither takes a press from the other', () => {
+  for (const name of ['askedAway', 'askedLeaving', 'askedByHand'] as const) assert.equal(built(awayOthers[name]()[0]).step!.questions!.length, 2, name);
+  const m = built(awayViews.asked()[0]), own = m.step!.questions!.find((q) => q.key === 'stage')!, ask = m.step!.questions!.find((q) => q.key === 'submitFiling')!;
+  assert.deepEqual([own.filled!.press, own.quiet!.press, own.ways.map((w) => w.press)], ['away.back', 'away.connect', ['away.cancel']]);
+  assert.ok(ask.filled || ask.ways.length);
+  assert.deepEqual([m.buttons.filled, m.buttons.quiet, m.buttons.link], [null, null, null]);
+  assert.equal(m.step!.steps[0].name, 'Look who is online', 'its steps go on under the aircraft');
+  assert.deepEqual(built(awayOthers.askedByHand()[0]).step!.questions!.find((q) => q.key === 'stage')!.copies.map((c) => c.copied), ['XAMPLE1', 'XTWN']);
 });
 
 test('risk 4: the first press opens the ask and never disconnects', () => {
@@ -188,7 +223,8 @@ test('E5.10: the part flown offline stays on the line for the rest of the flight
 
 test('risk 7: no sentence has a product of its own: each name is that of the catalogue', () => {
   const words = (s: Snapshot) => { const m = built(s); return JSON.stringify([m.sentence?.text, m.sentence?.second, m.sentence?.tag, m.buttons, m.step, m.net, m.picture.stretches ?? null, m.list.rows.filter((r) => r.wire.startsWith('away.') || r.wire === 'atc.lost')]); };
-  const all: [string, Snapshot][] = [...views, ...steps.map((n): [string, Snapshot] => [n, at(n, { here: HERE, observer: 'XAMPLE9', mine: 'level 23000', theirs: 'level 25000' })])];
+  // An open ask has the core's own words, and its names are held by the tests of Dispatch.
+  const all: [string, Snapshot][] = [...views.filter(([name]) => !name.startsWith('asked')), ...steps.map((n): [string, Snapshot] => [n, at(n, { here: HERE, observer: 'XAMPLE9', mine: 'level 23000', theirs: 'level 25000' })])];
   // The core's own line may name a program; the page's words may not.
   for (const [, s] of all) if (s.flight!.away) { s.flight!.away.line = null; if (s.flight!.away.button) s.flight!.away.button = 'File it myself'; }
   const fixed = /VATSIM|vPilot|SimBrief|Pegasus|vAMSYS/i, before = all.map(([, s]) => words(s));

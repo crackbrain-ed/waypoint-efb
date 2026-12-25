@@ -50,6 +50,19 @@ function later(): Snapshot {
   s.flight!.aways = [{ from: new Date(back - 180000).toISOString(), to: new Date(back).toISOString(), fromShare: 0.41, toShare: 0.5, sinceUnknown: false }];
   return s;
 }
+/** Neither the way to the descent nor who is online ahead can be told: nothing can call the pilot back. */
+function untold(what: 'both' | 'descent' | 'atc' = 'both'): Snapshot {
+  const s = at('away', what === 'atc' ? {} : { backBy: null }), f = s.flight!;
+  if (what !== 'atc') f.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' };
+  if (what !== 'descent') f.atc = { state: 'cantTell', why: "The network's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
+  return s;
+}
+/** An ask of the core that is open meanwhile. */
+function asking(step: Step, change: Partial<AwayView> = {}): Snapshot {
+  const s = at(step, change), ask = s.flight!.asks!.find((a) => a.id === 'submitFiling')!;
+  Object.assign(ask, { state: 'current', closedAt: null, fact: null, canDone: true });
+  return s;
+}
 const PLANS = { mine: 'level 23000', theirs: 'level 25000' };
 type Views = Record<string, () => [Snapshot, boolean]>;
 const of = (...args: Parameters<typeof at>) => (): [Snapshot, boolean] => [at(...args), false];
@@ -59,13 +72,16 @@ export const awayViews = {
   connectedAs: of('connectedAs', { observer: 'XAMPLE9' }), coordinate: of('coordinate', { here: HERE }), cantTellAtc: of('cantTellAtc'), connecting: of('connecting'),
   connectByHand: of('connectByHand', { line: 'vPilot says it is already connected: look in vPilot.' }), lookingForPlan: of('lookingForPlan'), planChanged: of('planChanged', PLANS), planGone: of('planGone', PLANS),
   filing: of('filing', { line: 'Your turn at myVATSIM: sign in.', button: 'Look at the form' }), back: of('back', { squawk: '4521', attached: true, filed: true, here: null, online: [HERE] }),
-  stayOff: of('away', { unasked: true, quiet: true }), other: of('away', { unasked: true, observer: 'XAMPLE9', ifGone: 'files' }), later: () => [later(), false], lost: () => [at('away'), true],
+  untold: () => [untold(), false], asked: () => [asking('taken'), false],
+  stayOff: of('away', { unasked: true, quiet: true }), stayOffOther: of('away', { unasked: true, quiet: true, observer: 'XAMPLE9' }), other: of('away', { unasked: true, observer: 'XAMPLE9', ifGone: 'files' }), later: () => [later(), false], lost: () => [at('away'), true],
 } satisfies Views;
 /** The steps and variants that are no scene of their own. */
 export const awayOthers = {
+  untoldDescent: () => [untold('descent'), false], untoldAtc: () => [untold('atc'), false], askedAway: () => [asking('away'), false], askedLeaving: () => [asking('leaving'), false], askedByHand: () => [asking('connectByHand'), false],
+  stayOffOtherNoPlugin: of('away', { unasked: true, quiet: true, observer: 'XAMPLE9', noPlugin: true }),
   warned: () => [at('away', {}, { s: load('vatsim-cruise') }), false], leaveUnsure: of('askLeave'), leaveNotSaved: of('askLeave', { here: HERE, notSaved: true }), leaving: of('leaving'), stationHere: of('away', { here: HERE }), notSaved: of('away', { notSaved: true }), observer: of('observer', { observer: 'XEXA_OBS', here: HERE }),
   connectByHandAlone: of('connectByHand'), lookingByHand: of('lookingForPlan', { byHand: true }), planUnread: of('planUnread'), planWaits: of('planWaits'), planWaitsByHand: of('planWaits', { byHand: true }), planChangedByHand: of('planChanged', { ...PLANS, fileByHand: true }),
   planNever: of('planGone', { theirs: 'level 25000' }), planByHand: of('planByHand'), filingAtWork: of('filing', { line: 'wayPoint fills in the flight plan.' }), filingUnknown: of('filingUnknown'), backWithout: of('back'),
-  asked: of('away', { unasked: true, ifGone: 'files' }), askedNotSaved: of('away', { unasked: true, notSaved: true, ifGone: 'files' }), askedNoPlugin: of('away', { unasked: true, observer: 'XAMPLE9', noPlugin: true, why: 'Example reason.', ifGone: 'byHand' }),
+  lostAsks: of('away', { unasked: true, ifGone: 'files' }), lostNotSaved: of('away', { unasked: true, notSaved: true, ifGone: 'files' }), lostNoPlugin: of('away', { unasked: true, observer: 'XAMPLE9', noPlugin: true, why: 'Example reason.', ifGone: 'byHand' }),
   unaskedTaken: of('taken', { unasked: true }), sinceUnknown: of('away', { unasked: true, quiet: true, sinceUnknown: true }), unknown: of('neverHeard', { line: 'Something new.' }),
 } satisfies Views;
