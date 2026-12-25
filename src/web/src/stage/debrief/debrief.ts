@@ -3,6 +3,7 @@
 import { callsignOf } from '../../flightPage.ts';
 import { answers, homeNotes } from '../../insightsHome.ts';
 import type { Debrief, Snapshot } from '../../state.ts';
+import { storedFlight } from '../../storedFlight.ts';
 import { isOnline } from '../../viewModel.ts';
 import { durationText, formatNumber } from '../../wire/format.ts';
 import { say } from '../../wire/names.ts';
@@ -21,9 +22,8 @@ import { stopsOf } from '../stops.ts';
 import { touchdown } from '../taxi.ts';
 import type { StageValue } from '../values.ts';
 import { waysOf, type StageWays } from '../ways.ts';
-import { storedFlight } from './flight.ts';
 import { pathOf } from './path.ts';
-import { disconnectOf, reportOf, reportWord, type Left } from './report.ts';
+import { disconnectOf, reportOf, reportWord, type Left, type Maps } from './report.ts';
 
 export interface Asked {
   lost: boolean;
@@ -33,6 +33,7 @@ export interface Asked {
   sent: boolean;
   /** Why the recording could not be read. */
   unread: string | null;
+  maps: Maps;
 }
 export interface DebriefTop {
   /** The flight as a snapshot has it: the open one, or the stored one put into its shape. */
@@ -42,6 +43,10 @@ export interface DebriefTop {
   buttons: StageButtons;
   /** The report's question is on the page: "Finish without it" stands there. */
   asking: boolean;
+  /** The report is not seen as sent: Done asks first. */
+  unsent: boolean;
+  /** The pilot has chosen the figures without the notes. */
+  figures: boolean;
   line: LineModel;
   picture: StagePicture;
   list: StageList;
@@ -99,11 +104,11 @@ function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
   return { state: 'notYet', text: was ? say('Was on {network}') : 'Not online', ...(was && { short: 'Not online' }), stale: lost };
 }
 
-export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost, asked, sent, unread }: Asked, offline: readonly LineStretch[] = []): DebriefTop | null {
+export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost, asked, sent, unread, maps }: Asked, offline: readonly LineStretch[] = []): DebriefTop | null {
   if (!own && !d) return null;
   const told = own ? s : storedFlight(s, d!), page = { lost }, flight = live.flightId(told)!, f = live.figures(told), plan = live.plan(told)?.times, line = pathOf(told, d, lost, offline);
   const lead = landing(told, d), recorded = lead !== null || (!d && !f?.landedAt), callsign = callsignOf(told);
-  const report = own ? reportOf(s, lost) : null, leave = own ? disconnectOf(s, lost) : null, left = [report, leave].filter((x) => x !== null);
+  const report = own ? reportOf(s, lost, maps) : null, leave = own ? disconnectOf(s, lost, maps) : null, left = [report, leave].filter((x) => x !== null);
   const first = left.find((x) => x.stop) ?? left.find((x) => x.state !== 'done') ?? null;
 
   const may = own ? live.report(s) : null, sending = !!may?.canSend && sent, asking = !!may && !sending && (asked || may.afterRestart), counts = first?.stop ?? null;
@@ -121,7 +126,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief can't be read.", second: unread } : null;
   const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: 'check', text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
-  const now = counts ? first!.sentence : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
+  const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
   const second = off && !asking ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;
   const sentence = lost ? notAnswering(s, page) : now && second ? { ...now, second: [now.second, second].filter(Boolean).join(' ') } : now;
 
@@ -139,7 +144,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const list: StageList = { title: 'Debrief', rows }, values = all.map((v) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : v));
   const drawn = left.flatMap((x) => x.steps);
   return {
-    told, sentence, buttons, asking, line, picture: pictureOf(line, headOf(told), null), list, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
+    told, sentence, buttons, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture: pictureOf(line, headOf(told), null), list, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
     values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
     net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
     act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,

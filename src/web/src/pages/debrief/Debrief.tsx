@@ -21,9 +21,9 @@ import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { DebriefRows } from '../../ui/lib/debrief.tsx';
 import { ToastContext } from '../../useToast.ts';
 import type { Actions } from '../../wire/actions.ts';
+import { activities as maps } from '../../wire/activities.ts';
 import { may } from '../../wire/place.ts';
 import type { SentId } from '../../wire/presses/index.ts';
-import { live } from '../../wire/select.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
@@ -59,7 +59,7 @@ export interface DebriefProps extends PageProps { from: OpenDebrief; flight: str
 export function Debrief({ from, flight, own, ...page }: DebriefProps) {
   const { told, lost } = page, { debrief, error, again } = useRecorded(flight, from.load), [asked, setAsked] = useState(false), [sent, setSent] = useState(false);
   // The names in its sentences come with the catalogue, after the first picture.
-  const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, asked, sent, unread: error }), [told, debrief, own, lost, asked, sent, error, names]);
+  const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, asked, sent, unread: error, maps }), [told, debrief, own, lost, asked, sent, error, names]);
   // From a list there is nothing to show before it is read.
   if (!top) return <Unread {...page} error={error} from={from} />;
   return <Drawn {...page} from={from} flight={flight} own={own} debrief={debrief} top={top} again={again} onAsk={() => { setSent(false); setAsked(true); }} onSent={() => setSent(true)} />;
@@ -88,7 +88,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   // A second press of a button would be refused after one that worked.
   const at = useRef(false), said = useRef<HTMLDivElement>(null), asks = useRef(false);
   const press = async ({ press: id, args }: StageButton) => {
-    if (id === 'deb.done' && live.report(told) && !(args as { without?: boolean }).without) { asks.current = true; return onAsk(); }
+    if (id === 'deb.done' && top.unsent && !(args as { without?: boolean }).without) { asks.current = true; return onAsk(); }
     if (at.current && id !== 'deb.leave' && id !== 'dis.stop') return;
     at.current = true;
     try {
@@ -114,7 +114,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
-  const figures = !!live.figuresBrief(told), below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
+  const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
   const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
     : sentence && <Sentence tone={sentence.tone} icon={sentence.icon} second={sentence.second} work={!lost}>{sentence.text}</Sentence>;
   return (

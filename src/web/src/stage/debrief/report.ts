@@ -2,7 +2,6 @@
 // "sent" is only said once the core has seen it. What the pilot says is told as the pilot's word.
 import { ASK } from '../../oldNames.ts';
 import type { PlanAsk, Snapshot } from '../../state.ts';
-import { activities } from '../../wire/activities.ts';
 import { say } from '../../wire/names.ts';
 import type { ActivityId } from '../../wire/rows.ts';
 import { live } from '../../wire/select.ts';
@@ -11,6 +10,8 @@ import type { ActivityMap, Step, StepState } from '../activity.ts';
 import type { StageButton } from '../buttons.ts';
 import type { StageSentence } from '../sentence.ts';
 
+/** The rows of the two actions, which the page gives. */
+export type Maps = Record<'act.report' | 'act.disconnect', ActivityMap>;
 /** How the report or the disconnect stands. */
 export interface Left {
   act: ActivityId;
@@ -48,7 +49,7 @@ const says = (s: Snapshot, lost: boolean, a: PlanAsk, done: string): Left['ask']
 const titles = { complete: 'Completing your flight in {tracker}', submit: 'Sending your report in {tracker}' } as const;
 const SENT = 'Report sent';
 
-export function reportOf(s: Snapshot, lost: boolean): Left | null {
+export function reportOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
   const act = 'act.report', open = openAsk(s, ASK.complete), first = say('Complete the flight in {tracker}'), either = say('Press in {tracker}');
   if (!open) return closedAsk(s, ASK.complete)?.state === 'seen' ? { act, state: 'done', sentence: null, steps: steps([SENT, 'done']), stop: null, ask: null } : null;
   const ask = says(s, lost, open, "It's sent"), count = lost ? null : live.trackerCountdown(s), step = count?.step === 'complete' || count?.step === 'submit' ? count.step : null;
@@ -60,7 +61,7 @@ export function reportOf(s: Snapshot, lost: boolean): Left | null {
       stop: { press: 'deb.leave', label: 'Leave it to me', icon: 'hand', args: { flight: count.flightId, round: count.round }, disabled: false },
     };
   }
-  const state = stands(open, activities[act]);
+  const state = stands(open, maps[act]);
   return {
     act, state, stop: null, ask, sentence: told(state, open.line),
     // While nothing of the tracker is read the core's title is all there is: both presses are the pilot's.
@@ -68,7 +69,7 @@ export function reportOf(s: Snapshot, lost: boolean): Left | null {
   };
 }
 
-export function disconnectOf(s: Snapshot, lost: boolean): Left | null {
+export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
   const act = 'act.disconnect', open = openAsk(s, 'disconnect'), off = say('Off {network}'), callsign = callsignOf(s), name = callsign ? `Disconnecting ${callsign}` : 'Disconnecting';
   if (!open) return closedAsk(s, 'disconnect')?.state === 'seen' ? { act, state: 'done', sentence: null, steps: steps([off, 'done']), stop: null, ask: null } : null;
   const ask = says(s, lost, open, "I've disconnected"), flight = live.flightId(s)!;
@@ -78,7 +79,7 @@ export function disconnectOf(s: Snapshot, lost: boolean): Left | null {
       stop: { press: 'dis.stop', label: 'Stop', icon: 'stopped', args: { flight, round: open.countdown.round }, disabled: false },
     };
   }
-  const state = stands(open, activities[act]);
+  const state = stands(open, maps[act]);
   return { act, state, sentence: told(state, open.line), steps: steps([state === 'turn' ? say('Disconnect in {client}') : name, state], [off, 'toCome']), stop: null, ask };
 }
 

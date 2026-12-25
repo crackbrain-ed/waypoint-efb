@@ -7,7 +7,7 @@ export const debrief = {
   'deb.air': { shows: 'In the air', reads: ['debrief.airTime', 'debrief.takeOffAt', 'debrief.landedAt'], shape: ['debrief.debriefText'], missing: 'hide', pace: 'once' },
   'deb.block': { shows: 'Block time against the plan', reads: ['debrief.times', 'debrief.durations'], shape: ['plan.against'], missing: 'hide', pace: 'once' },
   'deb.report': { shows: 'The report: sent by the tracker, or how it really stands', reads: ['live.report', 'live.trackerCountdown'], shape: ['DebriefScreen.DebriefScreen'], missing: { says: "the core's words, never sent without its word" }, pace: 'step' },
-  'deb.say': { shows: 'The one finding', reads: ['debrief.notes', 'debrief.summary'], shape: ['score.noteText', 'insightsHome.homeNotes'], missing: { says: 'no sentence' }, pace: 'once' },
+  'deb.say': { shows: 'The one finding', reads: ['debrief.notes', 'debrief.summary', 'live.disconnectsOnNext'], shape: ['score.noteText', 'insightsHome.homeNotes'], missing: { says: 'no sentence' }, pace: 'once' },
   'deb.scores': { shows: 'The scores with their parts, and how they are made', reads: ['debrief.landing', 'debrief.flight', 'debrief.method'], shape: ['score.scorePanel'], missing: { says: 'a part left out says so' }, pace: 'once' },
   'deb.path': { shows: 'The flown path over the plan', reads: ['debrief.profile', 'debrief.planFixes'], shape: ['profile.paths', 'insightsHome.flownProfile'], missing: { says: 'the plan only, or the flown only' }, pace: 'once' },
   'deb.approach': { shows: 'The approach', reads: ['debrief.approach'], shape: ['approachWords.approachChart'], missing: { says: 'its reason in words' }, pace: 'once' },

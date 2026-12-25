@@ -181,14 +181,14 @@ test('the line, the landing that is chosen, and its debrief', async () => {
   end();
 });
 
-test('a row opens its debrief, which is not in the address, and Done comes back to the flights', async () => {
+test('a row opens its debrief, which is not in the address, and Back comes back to the flights', async () => {
   const view = loadInsights('full'), { page, end } = await openLogbook(at(view), null, { debrief: async () => loadDebrief('example') });
   assert.equal(rows(page).length, view.logbook.length);
   page.click(page.all('[data-v="log.rows"] [data-press="log.open"]')[0]);
   await settle();
   assert.deepEqual(page.asked, [view.logbook[0].id]);
   assert.doesNotMatch(window.location.href, new RegExp(view.logbook[0].id));
-  page.click(page.button('Done'));
+  page.click(page.button('Back'));
   await settle(); await settle();
   assert.equal(place(page), 'Flights');
   // From a debrief to Fly leaves both, and the next Logbook is the list.

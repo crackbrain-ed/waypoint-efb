@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
+import { activities as maps } from '../../wire/activities.ts';
 import { debriefViews, drawnViews, type DebriefView } from '../../testing/debriefViews.ts';
 
 after(close);
@@ -20,7 +21,7 @@ const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../s
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
 function dataOf({ told, debrief: d, own }: DebriefView) {
-  const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: null })!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
+  const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: null, maps })!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
   const props = top.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, top.told.now, false), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, net: { state, text, short, stale }, picture } = top, ends = endsOf(top.told, null, null), { heights, ...light } = lightOf(top.told, 'onStand', top.line, ends);
   const buttons = own ? (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = top.buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }) : [{ kind: 'quiet', icon: 'chevron-left', label: BACK, press: 'deb.back', disabled: false }];

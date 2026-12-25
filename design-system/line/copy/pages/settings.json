@@ -44,9 +44,8 @@
   "What is new in each release",
   "Licences of what wayPoint ships",
   "The wayPoint page",
-  { "says": "VATSpy Data Project", "names": ["VATSpy","Data","Project"] },
-  { "says": "SimAware TRACON Project", "names": ["SimAware","TRACON","Project"] },
+  { "says": "VATSpy Data Project", "names": ["VATSpy", "Data", "Project"] },
+  { "says": "SimAware TRACON Project", "names": ["SimAware", "TRACON", "Project"] },
   "CC BY-SA 4.0",
-  { "says": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0.", "names": ["vAMSYS","VATSIM","SimBrief","Navigraph","VATSpy Data Project","SimAware TRACON Project"] },
-  { "says": "Data: adsb.lol (ODbL)", "names": ["ODbL"] }
+  { "says": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0.", "names": ["vAMSYS", "VATSIM", "SimBrief", "Navigraph", "VATSpy Data Project", "SimAware TRACON Project"] }
 ]
