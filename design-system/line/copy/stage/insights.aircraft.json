@@ -82,6 +82,6 @@
   "Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
   "Your own landings only, touchdown rate. The upright line is your typical landing. {}",
   "Every landing as a dot on one axis per type. The upright line is the median. {}{} {}",
-  "The landing is the median, stable is by 1,000 ft.",
+  "The landing is the median, stable is by 1,000 ft.",
   "Touchdown rate. {}"
 ]

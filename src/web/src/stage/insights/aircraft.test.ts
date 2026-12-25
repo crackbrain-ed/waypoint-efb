@@ -116,7 +116,7 @@ test("the cards of the views are the core's: worked out anew from the full logbo
 });
 
 test('with a G on any landing the rate never names the steadiest type, and too few with G are not called none', () => {
-  assert.equal(steadiest([card('XTWN', Array(20).fill(1.3)), card('XTRI', [1.2, 1.3, 1.4, 1.5], [200, 201, 202, 203, 204, 205])]), null);
+  assert.equal(steadiest([card('XTWN', Array(20).fill(1.3), [100, 200, 300, 400, 500]), card('XTRI', [1.2, 1.3, 1.4, 1.5], [200, 201, 202, 203, 204, 205])]), null);
   const view = logbookOf([flown('XTWN', 8)], (rows) => rows.slice(1).forEach((r) => Object.assign(r, { g: null, word: null })));
   assert.match(ratesOf(view).sub, /G was recorded on too few landings\.$/);
   assert.match(trendOf(view, view.types[0]).sub!, /G was recorded on too few landings\.$/);

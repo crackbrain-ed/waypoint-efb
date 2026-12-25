@@ -105,7 +105,7 @@ const upper = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 /** What the figures of the rows are. */
 export const typesOf = (view: Insights) => ({
-  sub: 'The landing is the median, stable is by 1,000 ft.',
+  sub: 'The landing is the median, stable is by 1,000\u00a0ft.',
   how: { title: words.types, measure: measuredBy(view, `Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. ${G_METHOD} ${RATE}`) },
 });
 export const typeRows = (view: Insights) => view.types.map((t) => ({
