@@ -155,6 +155,17 @@ test('risk 2: the band is one of those the core takes, and each goes out as it w
   }
 });
 
+test('risk 2: the band that is set stands in the list, and Save without a change sends it as it is', async () => {
+  for (const { from, to } of withGoals([]).coaching.bands) {
+    const { sent, end } = await open(withGoals([goal('rate', five, { from, to })]));
+    press('ins.focus.change');
+    assert.ok(one('ins.goals.band').textContent!.includes(`${from} to ${to} ft/min`));
+    press('ins.goals.save');
+    assert.deepEqual((sent[0].body as { goals: unknown }).goals, [{ id: 'rate', from, to }]);
+    end();
+  }
+});
+
 test("risk 2: the core's refusal is shown as given, and what was chosen stays", async () => {
   const { page, sent, end } = await open(withGoals([goal('rate', five, { from: 100, to: 250 })]));
   press('ins.focus.change');
