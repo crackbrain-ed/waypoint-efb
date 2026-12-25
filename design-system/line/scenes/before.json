@@ -2892,7 +2892,7 @@
     },
     {
      "key": "ends",
-     "text": "XEXA is from the flight you cancelled, XEXB is from the flight you cancelled.",
+     "text": "XEXA and XEXB are from the flight you cancelled.",
      "links": [
       {
        "press": "fly.swap",

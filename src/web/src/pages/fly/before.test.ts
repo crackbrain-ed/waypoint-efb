@@ -473,7 +473,7 @@ test('while a Dispatch runs the page does not change, and a second one can not b
 test('where the two airports came from is said, and when the plan was read', async () => {
   const under = (b: Open) => b.page.find('.wl-page-before__under').textContent!;
   const kept = await openBefore(whole('simbriefOffline'));
-  assert.match(under(kept), /XEXA is .*, XEXB is from the flight you cancelled\./);
+  assert.match(under(kept), /XEXA and XEXB are from the flight you cancelled\./);
   kept.end();
   const typed = await openBefore({ ...before('simbriefOffline'), where: 'XEXD' });
   await tick(); await tick();

@@ -323,8 +323,8 @@ function linesOf({ s, fly: f }: FormTold): FormLine[] {
     if (f.otherAirline) lines.push({ key: 'livery', text: f.otherAirline.replaceAll('’', "'"), tone: 'caution', links: [] });
   }
   if (!f.airline && !f.plan) {
-    const from = [[f.from, f.fromSays], [f.to, f.toSays]].flatMap(([code, says]) => (code && says ? [`${code} is ${says}`] : [])).join(', ');
-    if (from) lines.push({ key: 'ends', text: `${from}.`, links: f.from && f.to ? [{ press: 'fly.swap', text: 'Swap From and To' }] : [] });
+    const from = f.from && f.to && f.fromSays && f.fromSays === f.toSays ? `${f.from} and ${f.to} are ${f.fromSays}` : [[f.from, f.fromSays], [f.to, f.toSays]].flatMap(([code, says]) => (code && says ? [`${code} is ${says}`] : [])).join(', ');
+    if (from || (f.from && f.to)) lines.push({ key: 'ends', text: from && `${from}.`, links: f.from && f.to ? [{ press: 'fly.swap', text: 'Swap From and To' }] : [] });
   }
   return lines;
 }
