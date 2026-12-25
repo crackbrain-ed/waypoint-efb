@@ -57,7 +57,9 @@ const HARD = 'With more of it the words would be hard to read.';
 function limitNote(limit: number, { theme, ends, view }: LookTold): string | undefined {
   if (limit >= 30) return undefined;
   const other = theme === 'dark' ? 'light' : 'dark', more = showLimit(ends, other, tintOf(setup.tint(view), other));
-  return ends && more > limit ? `${limit <= LEAST_SHOWN ? `${HARD} ` : ''}This picture shows more in the ${other === 'light' ? 'Light' : 'Dark'} theme.` : HARD;
+  if (!ends || more <= limit) return HARD;
+  const there = `This picture shows more in the ${other === 'light' ? 'Light' : 'Dark'} theme.`;
+  return limit <= LEAST_SHOWN ? [HARD, there].join(' ') : there;
 }
 
 function behind(told: LookTold): SettingRow[] {

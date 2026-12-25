@@ -390,7 +390,8 @@ test('risk 1: another aircraft in the picture comes with its own light: how much
   const before = src(), steady = share(), seen: number[] = [];
   assert.ok(before.startsWith('data:') && steady > 6, `${steady} %`);
   Object.assign(slow, { of: 'data:', ms: 60 });
-  const type = flight.flight!.aircraft!, other = { ...flight, flight: { ...flight.flight!, aircraft: { ...type, icao: type.icao === 'A320' ? 'B738' : 'A320' } } } as typeof flight;
+  const { plan, values } = flight.flight!, code = values?.aircraftType?.value ?? plan!.aircraftIcao, type = { source: 'pilot', value: code === 'A320' ? 'B738' : 'A320' };
+  const other = { ...flight, flight: { ...flight.flight!, values: { ...values, aircraftType: { ...values?.aircraftType, ...type } } } } as typeof flight;
   act(() => page.update(told(other, look)));
   for (let i = 0; i < 20; i++) { await wait(10); seen.push(share()); }
   Object.assign(slow, { of: '', ms: 0 });

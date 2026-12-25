@@ -92,7 +92,7 @@ export function Look(group: GroupProps) {
   const thumbs = Object.fromEntries(own.map((id) => [id, seen[id] ?? (unseen.has(id) ? null : undefined)]));
   // While it is drawn, the light the page itself goes by. In flight with only the sky an own one is there as its small picture, which is another drawing.
   const isDrawn = light !== null && light.id === picture, small = picture !== null && own.includes(picture);
-  const apart = useEnds(isDrawn || picture === null ? null : small ? `${picture} small` : picture, picture === null ? undefined : small ? seen[picture] : shippedSrc(picture)), ends = isDrawn ? light.ends : apart;
+  const apart = useEnds(isDrawn || picture === null ? null : small ? `thumb/${picture}` : picture, picture === null ? undefined : small ? seen[picture] : shippedSrc(picture)), ends = isDrawn ? light.ends : apart;
   const now = behindOf(told), sliding = {
     [SHOW]: useSliding(SHOW, 'show', wall && strengthOf(wall.strength), !now || now.shown.strength === wall?.strength, held.save, ({ view: { version } }, value) => actions.press('set.bg.show', { version, strength: strengthOf(value) })),
     [SOLID]: useSliding(SOLID, 'solid', wall?.panelOpacity, !now || now.solid === wall?.panelOpacity, held.save, ({ view: { version } }, value) => actions.press('set.bg.boxes', { version, solid: value })),
