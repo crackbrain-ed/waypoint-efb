@@ -8,7 +8,7 @@
   .wl-steps-under__all { position: absolute; left: 0; top: 0; width: 100%; height: 100%; min-height: var(--wl-size-hit); }
   .wl-steps-under { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; font: var(--wl-type-label); }
   .wl-steps-under__step { position: relative; display: flex; gap: var(--wl-space-3); padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); white-space: nowrap; }
-  .wl-steps-under__step:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--wl-size-tick) / 2 - var(--wl-size-hair)); top: var(--wl-space-5); bottom: calc(var(--wl-size-stroke) * -1); width: var(--wl-size-stroke); background: var(--wl-color-edge); }
+  .wl-steps-under__step:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--wl-size-tick) / 2 - var(--wl-size-hair)); top: var(--wl-space-5); bottom: calc(var(--wl-size-stroke) * -1); width: var(--wl-size-stroke); background: var(--wl-color-ring); }
   .wl-steps-under__step { max-width: 100%; }
   .wl-steps-under__words { min-width: 0; }
   .wl-steps-under__name { position: relative; display: flex; align-items: baseline; }
@@ -19,7 +19,7 @@
   .wl-steps-under__why { color: var(--wl-color-text); font: var(--wl-type-label); }
   .wl-steps-under__press { display: grid; justify-content: start; padding: var(--wl-space-1) 0; }
   .wl-steps-under__count { padding: 0 0 var(--wl-space-2) var(--wl-space-7); color: var(--wl-color-muted); }
-  .wl-steps-under__tick { position: relative; flex: none; width: var(--wl-size-tick); height: var(--wl-size-tick); margin-top: var(--wl-size-stroke); border: var(--wl-size-stroke) solid var(--wl-color-edge); border-radius: var(--wl-radius-round); }
+  .wl-steps-under__tick { position: relative; flex: none; width: var(--wl-size-tick); height: var(--wl-size-tick); margin-top: var(--wl-size-stroke); border: var(--wl-size-stroke) solid var(--wl-color-ring); border-radius: var(--wl-radius-round); }
   .wl-steps-under__step[data-state="done"] { color: var(--wl-color-text); }
   .wl-steps-under__step[data-state="done"]::after { background: var(--wl-color-accent); }
   .wl-steps-under__step[data-state="done"] .wl-steps-under__tick { border-color: var(--wl-color-accent); background: var(--wl-color-accent); }

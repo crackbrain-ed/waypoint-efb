@@ -3,7 +3,7 @@
    States: ahead, at, done, at work, your turn, failed, skipped.
    Where: Fly. */
 @layer wl-components {
-  .wl-line-node__mark { fill: var(--wl-color-ground); stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); }
+  .wl-line-node__mark { fill: var(--wl-color-ground); stroke: var(--wl-color-ring); stroke-width: var(--wl-size-stroke); }
   .wl-line-node__sign { color: var(--wl-color-muted); }
   .wl-line-node__word { fill: var(--wl-color-text); text-anchor: middle; }
   .wl-line-node__time { fill: var(--wl-color-muted); text-anchor: middle; }

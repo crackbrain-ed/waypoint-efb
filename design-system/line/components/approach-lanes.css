@@ -4,7 +4,7 @@
    Where: Logbook. */
 @layer wl-components {
   .wl-approach-lanes__name { fill: var(--wl-color-text); font: var(--wl-type-body-strong); }
-  .wl-approach-lanes__gate { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); stroke-dasharray: 3 5; }
+  .wl-approach-lanes__gate { stroke: var(--wl-behind-ring, var(--wl-color-edge)); stroke-width: var(--wl-size-hair); stroke-dasharray: 3 5; }
   .wl-approach-lanes__past { opacity: .55; }
   /* A word over a line stays readable. */
   .wl-approach-lanes__say { fill: var(--wl-color-text); font: var(--wl-type-small-strong); paint-order: stroke; stroke: var(--wl-color-ground); stroke-width: var(--wl-size-line); }

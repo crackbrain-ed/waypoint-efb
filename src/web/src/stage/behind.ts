@@ -23,7 +23,7 @@ export const WORDS: Record<Theme, Record<string, Colour>> = {
 /** How strong the line ahead is drawn over a picture. In Light it is a little stronger than over the sky alone, where it has just the 3 to 1 a line needs. */
 export const LINE_AHEAD: Record<Theme, number> = { dark: 0.7, light: 0.8 };
 /** The rings and dots of the line. They are no words: 3 to 1. */
-export const EDGE: Record<Theme, Colour> = { dark: [123, 134, 147], light: [108, 118, 131] };
+export const EDGE: Record<Theme, Colour> = { dark: [132, 143, 156], light: [108, 118, 131] };
 /** The accents over a picture: the page of today's own. The theme's is none: the sky as it is. */
 export const TINTS: Record<Exclude<WallpaperTint, 'theme'>, Record<Theme, Colour>> = {
   blue: { dark: [18, 49, 92], light: [214, 228, 247] }, green: { dark: [18, 63, 58], light: [211, 235, 228] },

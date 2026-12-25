@@ -26,8 +26,9 @@ export const JOBS = {
     raised: 'a row or a button under the pointer',
     picked: 'the chosen one in a list',
     rule: 'the hairline between two rows',
-    edge: 'the frame of a control, a stop still ahead, the line where ATC is not known',
+    edge: 'the frame of a control',
     'edge-strong': 'the same frame under the pointer, and the line flown offline',
+    ring: 'a stop still ahead, a small step, the line where ATC is not known',
   },
   'Words': {
     text: 'what you read first, and the line where no ATC is seen',

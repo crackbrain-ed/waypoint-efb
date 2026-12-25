@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { skyAt } from '../sky.ts';
 import type { WallpaperTint } from '../state.ts';
 import { endsOf } from '../wire/pictureLight.ts';
@@ -25,7 +25,7 @@ test('the colours are those of the tokens, the accents those of today, and the a
     const block = css.slice(css.indexOf(theme === 'dark' ? ':root {' : '[data-wl-theme="light"] {')), raw = Object.fromEntries([...css.matchAll(/(--wl-raw-[\w-]+): (#\w{6})/g)].map(([, name, to]) => [name, to]));
     const token = (name: string) => { const to = new RegExp(`--wl-color-${name}: (?:var\\((--wl-raw-[\\w-]+)\\)|(#\\w{6}))`).exec(block)!; return hex(to[2] ?? raw[to[1]]); };
     assert.deepEqual([GROUND[theme], PANEL[theme]], [token('ground'), token('panel')]);
-    assert.deepEqual(EDGE[theme], token('edge'));
+    assert.deepEqual(EDGE[theme], token('ring'));
     for (const [name, colour] of Object.entries(WORDS[theme])) assert.deepEqual(colour, token(name), `${theme} ${name}`);
   }
   for (const [tint, { dark, light }] of Object.entries(TINTS)) {
@@ -170,8 +170,18 @@ test('risk 1: over the plain ground a see-through fill or rule has the colour th
     };
     const ground = read(plain['color-ground']), on = ([r, g, b, a]: number[]) => [r, g, b].map((v, i) => v * a + ground[i] * (1 - a));
     for (const [token, value] of Object.entries(SOFT[name])) {
+      if (token === '--wl-behind-ring') { assert.equal(value, 'var(--wl-color-ring)'); continue; }
       const now = on(read(value)), was = on(read((plain as Record<string, string>)[TOKENS[token as keyof typeof TOKENS]]));
       assert.ok(read(value)[3] < 0.3 && now.every((v, i) => Math.abs(v - was[i]) <= 1), `${name} ${token}: ${now.map(Math.round)} for ${was.map(Math.round)}`);
     }
   }
+});
+
+test('every mark drawn on the ground takes the colour of the rings over a picture, and only the frames of controls and boxes keep the plain edge', () => {
+  const folder = new URL('../../../../design-system/line/components/', import.meta.url), plain: string[] = [];
+  for (const file of readdirSync(folder)) for (const [, selector, inside] of readFileSync(new URL(file, folder), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    if (/(?<!--wl-behind-ring, )var\(--wl-color-edge\)/.test(inside)) plain.push(selector.trim());
+  const FRAMES = /^\.wl-(bottom-sheet|button|choice|dialog|globe__button|picture-choice|pin-field|popover|select-box|switch|tag|text-field|toast)/;
+  assert.deepEqual(plain.filter((selector) => !FRAMES.test(selector)), []);
+  assert.ok(plain.length > 10);
 });

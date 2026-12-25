@@ -5,7 +5,7 @@
 @layer wl-components {
   .wl-between { display: grid; justify-items: center; white-space: nowrap; }
   .wl-between__way { display: flex; align-items: center; gap: var(--wl-space-4); font: var(--wl-type-value); }
-  .wl-between__way::before, .wl-between__way::after { content: ""; width: var(--wl-size-hit); border-top: var(--wl-size-stroke) dotted var(--wl-color-edge); }
+  .wl-between__way::before, .wl-between__way::after { content: ""; width: var(--wl-size-hit); border-top: var(--wl-size-stroke) dotted var(--wl-behind-ring, var(--wl-color-edge)); }
   .wl-between__time { color: var(--wl-color-muted); }
   @media (max-width: 1160px) { .wl-between__way::before, .wl-between__way::after { display: none; } }
   @media (max-width: 900px) { .wl-between { display: flex; align-items: baseline; gap: var(--wl-space-2); } }

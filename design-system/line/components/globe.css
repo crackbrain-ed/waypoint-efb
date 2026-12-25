@@ -3,7 +3,7 @@
    States: airport, chosen airport, route.
    Where: Logbook. */
 @layer wl-components {
-  .wl-globe__sea { fill: var(--wl-color-sea); stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-globe__sea { fill: var(--wl-color-sea); stroke: var(--wl-behind-ring, var(--wl-color-edge)); stroke-width: var(--wl-size-hair); }
   .wl-globe__land { fill: var(--wl-color-land); }
   .wl-globe__net { fill: none; stroke: var(--wl-color-chart-grid); stroke-width: var(--wl-size-hair); }
   .wl-globe__route { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); stroke-linecap: round; }

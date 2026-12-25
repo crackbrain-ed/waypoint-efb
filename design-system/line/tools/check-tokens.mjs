@@ -68,7 +68,7 @@ for (const [theme, set] of Object.entries(themes)) {
   const c = (n) => rgb(set, "--wl-color-" + n), grounds = ["ground", "panel", "raised", "picked"];
   for (const g of grounds) for (const f of ["text", "muted", "accent", "caution", "danger", "ok"]) check(contrast(c(f), c(g)) >= T, `${theme}: ${f} on ${g} ${contrast(c(f), c(g)).toFixed(2)}`);
   for (const [f, g] of [["on-accent", "accent"], ["on-accent", "accent-strong"], ["on-inverse", "inverse"], ["qr-mark", "qr-ground"]]) check(contrast(c(f), c(g)) >= T, `${theme}: ${f} on ${g} ${contrast(c(f), c(g)).toFixed(2)}`);
-  for (const g of grounds) check(contrast(c("edge"), c(g)) >= M, `${theme}: edge on ${g} ${contrast(c("edge"), c(g)).toFixed(2)}`);
+  for (const g of grounds) for (const f of ["edge", "ring"]) check(contrast(c(f), c(g)) >= M, `${theme}: ${f} on ${g} ${contrast(c(f), c(g)).toFixed(2)}`);
   for (const f of ["chart", "chart-newest"]) check(contrast(c(f), c("ground")) >= M, `${theme}: ${f}`);
   const states = ["ok", "caution", "danger", "accent"];
   for (const [who, see] of Object.entries(weak)) for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
@@ -80,7 +80,7 @@ for (const [theme, set] of Object.entries(themes)) {
     for (const g of ["sky", "ground"]) {
       check(!purple(s[g]) && oklch(s[g]).c <= rules.sky.maxChroma, `${theme}: ${g} at ${sun} degrees, hue ${oklch(s[g]).h.toFixed(0)} chroma ${oklch(s[g]).c.toFixed(3)}`);
       for (const f of ["text", "muted", "accent", "caution", "danger", "ok"]) check(contrast(c(f), s[g]) >= T, `${theme}: ${f} on ${g} at ${sun} degrees ${contrast(c(f), s[g]).toFixed(2)}`);
-      check(contrast(c("edge"), s[g]) >= M, `${theme}: edge on ${g} at ${sun} degrees ${contrast(c("edge"), s[g]).toFixed(2)}`);
+      for (const f of ["edge", "ring"]) check(contrast(c(f), s[g]) >= M, `${theme}: ${f} on ${g} at ${sun} degrees ${contrast(c(f), s[g]).toFixed(2)}`);
     }
   }
   for (const [part, share] of drawn) for (const f of ["text", "muted"]) {

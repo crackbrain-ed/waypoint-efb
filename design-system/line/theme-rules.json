@@ -57,7 +57,7 @@
     { "value": "65%", "in": ["steps-under"], "why": "the size of the tick in its circle" }
   ],
   "widths": { "values": ["1160px", "1000px", "900px", "700px"], "why": "where a page changes its shape; a media query can't read a token" },
-  "given": ["--wl-line-in", "--wl-line-out", "--wl-line-ahead", "--wl-behind-fill", "--wl-behind-rule", "--wl-behind-grid", "--wl-behind-band", "--wl-line-activity-way", "--wl-wind-arrow-phase", "--wl-sky-ground-*"],
+  "given": ["--wl-line-in", "--wl-line-out", "--wl-line-ahead", "--wl-behind-fill", "--wl-behind-rule", "--wl-behind-grid", "--wl-behind-band", "--wl-behind-ring", "--wl-line-activity-way", "--wl-wind-arrow-phase", "--wl-sky-ground-*"],
   "foreign": { "names": ["--color-skyline-"], "why": "skylines.js paints with these; CityBackdrop and Stamps give them Line's colours" },
   "press": [
     { "name": "button" }, { "name": "button--link", "wide": true }, { "name": "switch", "wide": true }, { "name": "choice__option" }, { "name": "slider__range" }, { "name": "tabs__tab", "wide": true },

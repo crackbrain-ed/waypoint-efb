@@ -3,7 +3,7 @@
   :root {
     /* raw: used in this file only */
     --wl-raw-ink-950: #0b0d10; --wl-raw-ink-900: #171b21; --wl-raw-ink-850: #20262e; --wl-raw-ink-800: #262b33;
-    --wl-raw-ink-700: #343b45; --wl-raw-ink-500: #7b8693; --wl-raw-ink-400: #8a95a3; --wl-raw-ink-300: #a3acb8; --wl-raw-ink-50: #f1f4f8;
+    --wl-raw-ink-700: #343b45; --wl-raw-ink-500: #7b8693; --wl-raw-ink-450: #848f9c; --wl-raw-ink-400: #8a95a3; --wl-raw-ink-300: #a3acb8; --wl-raw-ink-50: #f1f4f8;
     --wl-raw-paper-0: #ffffff; --wl-raw-paper-50: #f3f5f8; --wl-raw-paper-100: #e6ebf0; --wl-raw-paper-200: #d3dae2;
     --wl-raw-paper-300: #c3cad3; --wl-raw-paper-500: #6c7683; --wl-raw-paper-600: #5b6571; --wl-raw-paper-700: #38414b; --wl-raw-paper-950: #11161c;
 
@@ -17,6 +17,7 @@
     --wl-color-rule: var(--wl-raw-ink-800);
     --wl-color-edge: var(--wl-raw-ink-500);
     --wl-color-edge-strong: var(--wl-raw-ink-400);
+    --wl-color-ring: var(--wl-raw-ink-450); /* the rings and dots of the line: a little lighter than a frame, so that more of a bright picture may show behind them */
     --wl-color-text: var(--wl-raw-ink-50);
     --wl-color-muted: var(--wl-raw-ink-300);
     --wl-color-inverse: var(--wl-raw-ink-50);
@@ -100,6 +101,7 @@
     --wl-color-rule: var(--wl-raw-paper-300);
     --wl-color-edge: var(--wl-raw-paper-500);
     --wl-color-edge-strong: var(--wl-raw-paper-600);
+    --wl-color-ring: var(--wl-raw-paper-500);
     --wl-color-text: var(--wl-raw-paper-950);
     --wl-color-muted: var(--wl-raw-paper-700);
     --wl-color-inverse: var(--wl-raw-paper-950);

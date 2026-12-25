@@ -8,7 +8,7 @@
   .wl-net-state__mark { flex: none; width: var(--wl-size-dot); height: var(--wl-size-dot); border: var(--wl-size-stroke) solid currentColor; border-radius: var(--wl-radius-round); }
   .wl-net-state[data-state="online"] { color: var(--wl-color-ok); }
   .wl-net-state[data-state="online"] .wl-net-state__mark { background: currentColor; }
-  .wl-net-state[data-state="connecting"] .wl-net-state__mark { border-color: var(--wl-color-edge); border-top-color: var(--wl-color-accent); }
+  .wl-net-state[data-state="connecting"] .wl-net-state__mark { border-color: var(--wl-behind-ring, var(--wl-color-edge)); border-top-color: var(--wl-color-accent); }
   .wl-net-state[data-state="connecting"][data-work="on"] .wl-net-state__mark { animation: wl-net-state var(--wl-motion-work) linear infinite; }
   .wl-net-state[data-state="lost"] { color: var(--wl-color-caution); font-weight: var(--wl-weight-strong); }
   .wl-net-state[data-state="lost"] .wl-net-state__mark { border-radius: 0; background: currentColor; transform: rotate(45deg); }
