@@ -130,6 +130,54 @@
     "title": "At the stand",
     "rows": [
      {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "2 of 2 match",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
@@ -336,10 +384,110 @@
       "text": "10:47Z"
      }
     ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "2 of 2 match",
+      "tag": "plan"
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "charts": true
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "done",
+     "above": false
+    },
     {
      "id": "off",
      "at": 0,
@@ -421,7 +569,7 @@
      "state": "ahead"
     }
    ],
-   "start": -2,
+   "start": -10,
    "own": null,
    "heights": [
     [
@@ -473,7 +621,7 @@
    "winds": [],
    "stretches": [
     {
-     "from": -2,
+     "from": -10,
      "to": -0.7,
      "kind": "flown",
      "label": null
@@ -518,7 +666,9 @@
    }
   },
   "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
-  "list": [],
+  "list": [
+   "The aircraft is between Start and Off blocks"
+  ],
   "around": {
    "sky": {
     "dark": {

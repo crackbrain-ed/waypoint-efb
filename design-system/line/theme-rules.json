@@ -18,7 +18,7 @@
   "purple": { "hueFrom": 275, "hueTo": 335, "maxChroma": 0.03 },
   "sky": { "maxChroma": 0.06 },
   "contrast": { "text": 4.5, "mark": 3, "drawn": 4.6, "seen": 0.04, "snow": { "dark": 1.15, "light": 1.5 } },
-  "maxStyleKB": 160,
+  "maxStyleKB": 180,
   "minText": 13,
   "maxShadow": 12,
   "gradient": ["sky-ground", "city-backdrop", "line"],

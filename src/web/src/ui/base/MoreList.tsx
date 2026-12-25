@@ -9,6 +9,8 @@ export interface MoreRow {
   /** Left out where the label says it all. */
   text?: string;
   tag?: string;
+  /** Makes the whole row a press. */
+  press?: { id: string; run: () => void };
   /** It is to be looked at: the tag has the colour, and `icon` stands before the label. */
   tone?: 'caution'; icon?: string;
 }
@@ -28,7 +30,7 @@ export function MoreList({ title, rows, names, actions }: { title?: string; rows
       <dl>
         {rows.map((row, i) => (
           <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} key={i}>
-            <dt className="wl-more-list__name" data-sign={row.icon ? '' : undefined}>{row.icon && <Icon name={row.icon} size={18} />}{row.label}</dt>
+            <dt className="wl-more-list__name" data-sign={row.icon ? '' : undefined}>{row.icon && <Icon name={row.icon} size={18} />}{row.press ? <button type="button" className="wl-more-list__press" data-press={row.press.id} onClick={row.press.run}>{row.label}</button> : row.label}</dt>
             <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag tone={row.tone}>{row.tag}</Tag></>}</dd>
           </div>
         ))}

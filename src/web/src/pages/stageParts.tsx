@@ -4,6 +4,7 @@ import type { StageButton } from '../stage/buttons.ts';
 import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
 import type { StageList } from '../stage/more.ts';
+import type { StageSentence } from '../stage/sentence.ts';
 import type { StageValue } from '../stage/values.ts';
 import type { StageWay } from '../stage/ways.ts';
 import { Button } from '../ui/base/Button.tsx';
@@ -21,7 +22,7 @@ import type { SentId } from '../wire/presses/index.ts';
 
 /** A value of the model as the component takes it. An old one goes with its age, always: its own, or the one the sentence says for all. `said`: that sentence is drawn. */
 export function valueProps(v: StageValue, now: string, lost: boolean, said = true): ValueProps {
-  const { wire, label, icon, tag, under, toDeg } = v, all = { wire, label, icon, tag, under, toDeg };
+  const { wire, icon, tag, under, toDeg } = v, label = v.word ? undefined : v.label, all = { wire, label, icon, tag, under, toDeg };
   switch (v.state) {
     case 'sign': return { ...all, state: 'sign', sign: v.sign };
     case 'stale': return { ...all, figure: v.figure, unit: v.unit, old: said && v.said ? true : oldText(v.at, now, lost) };
@@ -34,7 +35,7 @@ export function valueProps(v: StageValue, now: string, lost: boolean, said = tru
  * It follows the readings, and closes when what it belongs to is gone or the stage is another one. `clear`: what stands under the list of the
  * large value, where the messages are.
  */
-export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; drawn: ReactNode } {
+export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; drawn: ReactNode } {
   type Asked = { stage: string; kind: 'value' | 'stop'; id: string };
   const [asked, setAsked] = useState<Asked | null>(null), opener = useRef<HTMLElement>(null);
   const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
@@ -45,7 +46,7 @@ export function useMore({ list: { title: stage }, values, stops }: Pick<StageDra
     // One with nothing behind it is no button.
     of: (v) => (v.more.rows.length ? { press: 'more.value', open: isOpen('value', v.wire), onPress: open('value', v.wire) } : undefined),
     stop: (id) => (stops[id] ? { id: 'more.stop', open: isOpen('stop', id), run: open('stop', id) } : undefined),
-    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id ? clear : undefined} />}</Popover>,
+    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? clear : under?.(shown)} />}</Popover>,
   };
 }
 
@@ -77,11 +78,16 @@ export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, acti
 }
 
 /** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
-const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear'];
+const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read'];
+/** A sentence of the model as it is drawn. */
+export const drawSentence = ({ tone, icon, text, second, tag, share, time }: StageSentence, lost: boolean): ReactNode => <Sentence tone={tone} icon={icon} second={second} tag={tag} share={share} time={time} work={!lost}>{text}</Sentence>;
 /** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. */
-export function useSaid({ sentence, buttons }: Pick<StageDrawing, 'sentence' | 'buttons'>, lost: boolean, actions: Actions): { drawn: ReactNode; refused: boolean } {
-  const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
+export function useSaid({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, lost: boolean, actions: Actions): { drawn: ReactNode; refused: boolean } {
+  const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...[step, ...(step?.questions ?? [])].flatMap((q) => q?.ways ?? []).map((w) => w.press as SentId), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet]).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
   const refused = useSyncExternalStore(actions.subscribe, () => ids.map(actions.refusal).find((r) => r !== null) ?? null);
-  if (refused && !lost) return { refused: true, drawn: <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence> };
-  return { refused: false, drawn: sentence && <Sentence tone={sentence.tone} icon={sentence.icon} second={sentence.second} tag={sentence.tag} share={sentence.share} work={!lost}>{sentence.text}</Sentence> };
+  // Questions that stand together are drawn with their presses, so here is only what is said over them.
+  const own = sentence && !step?.questions ? drawSentence(sentence, lost) : null;
+  // The presses of a step stay, and so do the words they answer.
+  if (refused && !lost) return { refused: true, drawn: <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{step && own}</> };
+  return { refused: false, drawn: own };
 }

@@ -10,6 +10,7 @@ import type { Place as Rail } from '../ui/shell/NavRail.tsx';
 import type { ReportDraft } from '../useReport.ts';
 import type { Actions } from '../wire/actions.ts';
 import type { Place } from '../wire/place.ts';
+import type { Front } from './fly/front.ts';
 
 /** The snapshot, handed on whole. A page asks the stage model and the maps for what is in it. */
 export type Told = Parameters<typeof stageModel>[0];
@@ -25,6 +26,8 @@ export interface PageProps {
   nav: ReactNode;
   /** Where on the line the flight was placed last. It outlives the page. */
   last: RefObject<LastPlace | null>;
+  /** The ask that was brought forward. */
+  front: Front;
   /** The page of today for the same place, for what is not built here yet. */
   today: ReactNode;
 }
@@ -50,7 +53,7 @@ export interface Over {
   ending: Ending | null;
   onEnding: (next: Ending | null) => void;
 }
-export type AroundProps = Omit<PageProps, 'nav' | 'today' | 'last'> & { over: Over };
+export type AroundProps = Omit<PageProps, 'nav' | 'today' | 'last' | 'front'> & { over: Over };
 export type AroundEntry = Part<AroundProps>;
 
 /** What the files register, by id. Two with one id, or two for one page, are a fault of the build. */

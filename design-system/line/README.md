@@ -50,7 +50,7 @@ Contrast of every pair in both themes and at every whole degree of sun height, a
 node design-system/line/tools/check-line.mjs
 ```
 
-The rules above that a machine can see, the tablet rules, and the size (limit 160 KB). The rules are in `tools/rules.mjs`. Before it says yes the guard tries itself: `tools/planted.mjs` holds an offence of every kind, each is planted into a copy of the real files in memory, and one that is not caught fails the check. A new rule needs its planted offence.
+The rules above that a machine can see, the tablet rules, and the size (limit 180 KB, until the old styles are gone). The rules are in `tools/rules.mjs`. Before it says yes the guard tries itself: `tools/planted.mjs` holds an offence of every kind, each is planted into a copy of the real files in memory, and one that is not caught fails the check. A new rule needs its planted offence.
 
 Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stands in `theme-rules.json` under `values`, `units` and `widths`, each with the components it is for and the reason; one that nobody uses any more fails the check.
 

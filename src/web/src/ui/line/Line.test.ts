@@ -11,6 +11,7 @@ import { makeClock } from './lineClock.ts';
 const room = { width: 1192, height: 384 };
 for (const [name, side] of [['clientWidth', 'width'], ['clientHeight', 'height']] as const) Object.defineProperty(window.HTMLElement.prototype, name, { get: () => room[side], configurable: true });
 const Line = await part('line/Line');
+const stepsSize = await part('line/StepsUnder', 'stepsSize') as unknown as (steps: object) => { height: number };
 
 function clocked({ hidden = false, still = false } = {}) {
   let frame: ((now: number) => void) | null = null, now = 0, asked = 0, changed = () => {};
@@ -251,4 +252,18 @@ test('a room that changes without the line being drawn anew is measured, and one
     again(null);
     assert.equal(seen.size, 0);
   } finally { room.height = 384; Reflect.deleteProperty(globalThis, 'ResizeObserver'); }
+});
+
+test('the line asks for the room its small steps need, the same however high the window is, and for none without steps', () => {
+  try {
+    for (const name of Object.keys(STAGES).filter((n) => STAGES[n].steps)) {
+      const { model, steps } = STAGES[name], asked = [120, 384, 900].map((height) => { room.height = height; return parseFloat(draw(line(model, { steps })).find('.wl-line__room').style.minHeight); });
+      assert.ok(asked[0] > 0 && asked.every((h) => h === asked[0]), `${name}: ${asked}`);
+      room.height = asked[0];
+      const { find } = draw(line(model, { steps: { ...steps!, steps: steps!.steps.map(({ press: _, ...s }) => s) } })), bare = { ...steps!, steps: steps!.steps.map(({ press: _, ...s }) => s) };
+      assert.ok(parseFloat(find('.wl-line__steps').style.top) + stepsSize(bare).height <= asked[0], `${name}: the steps end under the line's room`);
+    }
+    room.height = 120;
+    assert.equal(draw(line(STAGES.cruise.model)).find('.wl-line__room').style.minHeight, '');
+  } finally { room.height = 384; }
 });

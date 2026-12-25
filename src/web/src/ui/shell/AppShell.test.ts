@@ -82,7 +82,9 @@ test('risk 4: the shell is as high as the window and cuts, and the page inside i
 
 test('before the flight the line has its own height under the form and the foot takes the rest; in flight the line takes it', () => {
   assert.equal(styles('__stage[data-before="true"]')['grid-template-rows'], 'min-content var(--wl-size-stops) minmax(min-content, 1fr)');
-  assert.equal(styles('__stage')['grid-template'], 'min-content minmax(var(--wl-size-foot), 1fr) min-content / minmax(0, 1fr)');
+  assert.equal(styles('__stage')['grid-template'], 'min-content minmax(min-content, 1fr) min-content / minmax(0, 1fr)');
+  // At least as high as an empty foot, and as the small steps under it need.
+  assert.equal(styles('__line')['min-height'], 'var(--wl-size-foot)');
   assert.equal(draw(h(AppShell, { ...frame, stage: { line: 'line', before: true } })).find('main').dataset.before, 'true');
 });
 
@@ -95,6 +97,17 @@ test('the axis of an airport and the bands have a token for each kind of window,
   assert.equal(styles('__pictures', '(max-width: 700px)').left, '0');
   const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', pictures: 'cities' } }));
   assert.equal(find('.wl-app-shell__pictures').getAttribute('aria-hidden'), 'true');
+});
+
+test('only a stage with small steps or several questions leaves the drawn weather out in a low window', () => {
+  const low: string[] = [];
+  postcss.parse(css).walkDecls('display', (d) => { const rule = d.parent as any; if (d.value === 'none') low.push(`${rule.parent.params} ${rule.selector}`); });
+  assert.deepEqual(low, ['(max-height: 700px) .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures']);
+  const { find, again } = draw(h(AppShell, { ...frame, stage: { line: 'line', pictures: 'cities' } }));
+  assert.equal(find('main').dataset.tight, undefined);
+  again(h(AppShell, { ...frame, stage: { line: 'line', pictures: 'cities', tight: true } }));
+  assert.equal(find('main').dataset.tight, 'true');
+  assert.doesNotMatch(line('components/conditions.css'), /max-height|display: none/, 'the drawing itself knows nothing of the window');
 });
 
 test('the rows of steps: a number for each check size, fewer in a lower window, never none', () => {

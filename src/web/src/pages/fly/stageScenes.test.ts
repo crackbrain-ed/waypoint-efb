@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
+import { activities } from '../../wire/activities.ts';
+import { panels, panelsOf, underStop } from './steps.ts';
+import type { StageSentence } from '../../stage/sentence.ts';
 import type { Snapshot } from '../../state.ts';
 import type { Modes } from '../../testing/footViews.ts';
 import { stageViews } from '../../testing/stageViews.ts';
@@ -11,6 +14,7 @@ import { openLine } from '../../testing/line.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
+const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
@@ -21,19 +25,30 @@ const { write } = await source('/src/wire/keep.ts') as typeof import('../../wire
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
 function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
-  const m = stageModel(s, { lost });
+  const m = stageModel(s, { lost, acts: activities });
   assert.ok(m.built);
-  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
+  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
+  const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, words: x.text, second: x.second, tag: x.tag, share: x.share, time: x.time, work: !lost });
+  type Pressed = { press: string; label: string; icon: string | null; disabled: boolean };
+  const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
+  // The two that open the other presses stand before the link.
+  const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text); return u && { ...u, all: m.step!.steps.length > 1 }; };
+  const ordered = <B extends { kind: string }>(own: B[]) => [...own.filter((b) => b.kind !== 'link'), ...opens, ...own.filter((b) => b.kind === 'link')];
   // The address itself stays out of the design system.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
+    ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
     title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
-    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, share: sentence.share, work: !lost },
+    sentence: sentence && said(sentence),
+    ...(m.step?.questions && { questions: m.step.questions.map((q, i, all) => {
+      const ways: Pressed[] = [...q.ways, ...(q.wrong ? [{ press: 'report.open', label: 'Report a problem', icon: 'external', disabled: lost }] : [])], alone = ways.length === 1 ? ways[0] : null;
+      return { key: q.key, sentence: said(q.sentence), presses: [...drawn(all.findIndex((x) => x.filled) === i ? 'filled' : 'quiet', q.filled), ...drawn('quiet', q.quiet), ...panelsOf({ ...q, ways: alone ? [] : ways, wrong: false }).map((p) => ({ kind: 'quiet', opens: false, ...panels[p] })), ...drawn('link', alone)] };
+    }) }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
-    buttons: (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }),
-    atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
+    buttons: ordered((['filled', 'quiet', 'link'] as const).flatMap((kind) => drawn(kind, buttons[kind]))),
+    atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, modes },

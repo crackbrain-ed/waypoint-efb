@@ -32,7 +32,7 @@ export const always = {
     shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
     missing: { says: 'no sentence' }, stale: { says: "wayPoint isn't answering." }, pace: 'step',
   },
-  'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap', until: 'E7' },
+  'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap' },
   'line.position': {
     shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.topOfDescentMinutes', 'live.stages'], shape: ['stage/linePlace.ts'],
     missing: { says: 'where it was last placed, else the node the stage began with, dim' }, stale: { says: 'it stands at the last reading' }, pace: 'snap',
@@ -61,7 +61,7 @@ export const always = {
   'int.heading': { shows: 'The heading it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
   'int.speed': { shows: 'The ground speed it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
   'close.count': { shows: 'The countdown to closing the apps, and what was left open', reads: ['live.closing', 'live.closingState', 'live.closingTools'], shape: ['viewModel.closingBanner'], missing: 'hide', pace: 'snap' },
-  'trk.count': { shows: "The countdown to a press in the tracker's window", reads: ['live.trackerCountdown'], shape: ['viewModel.countdownBanner'], missing: 'hide', pace: 'snap', until: 'E7' },
+  'trk.count': { shows: "The countdown to a press in the tracker's window", reads: ['live.trackerCountdown'], shape: ['viewModel.countdownBanner'], missing: 'hide', pace: 'snap' },
   'app.notice': { shows: 'A changed or failed app', reads: ['live.appNotices'], shape: ['viewModel.appBanner'], missing: 'hide', pace: 'step' },
   'backup.notice': { shows: 'A failed or damaged backup', reads: ['live.backupNotice'], shape: ['BackupCard.BackupCard'], missing: 'hide', pace: 'step' },
   'update.line': { shows: 'A newer version', reads: ['live.update'], shape: ['update.updateLine'], missing: 'hide', pace: 'step' },
