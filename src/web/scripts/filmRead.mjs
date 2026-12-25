@@ -1,11 +1,16 @@
 /**
  * In a page of the program: what it shows down to `low`, as plain parts. Each has its place, and `of` names what it moves with: a stop of the line
- * with its sign and words, or itself. The foot with the weather, the drawings of the sky and what is only said to a screen reader are left out.
+ * with its sign and words, or itself. What is only said to a screen reader is left out, and the drawings in the sky. `foot`: with the airports and
+ * their cities. `clock`: with the times of day and the seconds a step has taken; the pages of Dispatch go without them, because the film says
+ * nothing of how long wayPoint takes.
  */
-export function readPage(low) {
-  const NOT = '.wl-app-shell__foot, .wl-app-shell__pictures, .wl-app-shell__between, .wl-sky-ground, .wl-said, .wl-line-activity, .wl-line-activity__room, .wl-wind-arrow--sky, .wl-sector-mark, .wl-digits__cell::before';
+export function readPage({ low, foot, clock }) {
+  // What stands beside the clock takes its place, as it does in the program where it has none.
+  if (!clock) for (const e of document.querySelectorAll('.wl-header__clock, .wl-page-around__count, .wl-nav-rail__count')) e.style.display = 'none';
+  const NOT = [foot ? '.wl-route-arc' : '.wl-app-shell__foot, .wl-app-shell__pictures, .wl-app-shell__between', '.wl-sky-ground, .wl-said, .wl-line-activity, .wl-line-activity__room, .wl-wind-arrow--sky, .wl-digits__cell::before', clock ? '' : '.wl-header__clock, .wl-page-around__count, .wl-nav-rail__count'].filter(Boolean).join(', ');
   const parts = [], lines = [], round = (n) => Math.round(n * 10) / 10, shell = document.querySelector('.wl-app-shell');
   const hex = (css) => { const [r, g, b, a = 1] = css.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return css === 'none' || a === 0 ? null : { color: '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''), a: round(a) }; };
+  const hexOf = (value) => { const probe = document.createElement('i'); probe.style.color = value; if (!probe.style.color || value.trim() === 'transparent') return null; shell.append(probe); const found = hex(getComputedStyle(probe).color)?.color ?? null; probe.remove(); return found; };
   const seen = (e) => { for (let o = 1; e; e = e.parentElement) { const c = getComputedStyle(e); o *= +c.opacity; if (c.visibility === 'hidden' && e === arguments[0]) return 0; if (!e.parentElement) return o; } };
   /** Whether what lies in this box is not cut away by something that holds it. */
   const cut = (e, b) => { for (let p = e; p && p !== shell; p = p.parentElement) { const c = getComputedStyle(p); if (c.overflowX === 'hidden' || c.overflowY === 'hidden') { const h = p.getBoundingClientRect(); const y = (b.top + b.bottom) / 2; if (y < h.top || y > h.bottom || b.left > h.right || b.right < h.left) return true; } } return false; };
@@ -14,8 +19,7 @@ export function readPage(low) {
   const nodes = [...document.querySelectorAll('.wl-line-node')].map((n) => { const m = (n.querySelector('.wl-line-node__mark') ?? n).getBoundingClientRect(); return { n, id: n.querySelector('use')?.getAttribute('href').slice(6) ?? n.textContent, x: m.left + m.width / 2, y: m.top + m.height / 2, state: n.dataset.state }; });
   const steps = document.querySelector('.wl-line__steps'), under = steps && nodes.filter((n) => ['working', 'at', 'turn'].includes(n.state)).sort((a, b) => Math.abs(a.x - steps.getBoundingClientRect().left) - Math.abs(b.x - steps.getBoundingClientRect().left))[0];
   const holder = (e) => { const n = nodes.find((o) => o.n.contains(e)) ?? (steps?.contains(e) ? under : null); return n && { id: `stop ${n.id}`, x: round(n.x), y: round(n.y) }; };
-  /** What does not stand whole above `low` is left out, a stop with all its words. */
-  const add = (e, kind, x, y, more) => { const of = holder(e), foot = y + (kind === 'circle' ? Math.max(more.r, 13) : ['sign', 'mark'].includes(kind) ? more.size : kind === 'box' && more.h < 40 ? more.h : kind === 'tick' ? 9 : 0); if (foot < low && !(of && of.y + 16 > low)) parts.push({ kind, x: round(x), y: round(y), of, opacity: round(seen(e)), press: !!e.closest?.('[data-press="fly.dispatch"], .wl-button:not(.wl-button--quiet, .wl-button--link)'), ...more }); };
+  const add = (e, kind, x, y, more) => { if (y < low) parts.push({ kind, x: round(x), y: round(y), of: holder(e), opacity: round(seen(e)), press: !!e.closest?.('[data-press="fly.dispatch"], .wl-button:not(.wl-button--quiet, .wl-button--link)'), ...more }); };
   const box = (e, c, b, more = {}) => {
     const fill = hex(c.backgroundColor), w = parseFloat(c.borderTopWidth), edge = w && c.borderTopStyle !== 'none' ? hex(c.borderLeftColor) : null, top = w ? hex(c.borderTopColor) : null;
     if ((!fill && !edge) || !b.width || !b.height || cut(e, b)) return;
@@ -31,7 +35,7 @@ export function readPage(low) {
     if ((!b.width && !b.height) || cut(e.parentElement, b)) return;
     const look = { fill: fill?.color ?? null, stroke: stroke?.color ?? null, width: stroke ? parseFloat(c.strokeWidth) : 0, dash: stroke && c.strokeDasharray !== 'none' ? c.strokeDasharray.replaceAll('px', '').replaceAll(',', '') : null, cap: c.strokeLinecap === 'round' && stroke ? 1 : 0 };
     if (e.tagName === 'circle') return void add(e, 'circle', m.a * e.cx.baseVal.value + m.c * e.cy.baseVal.value + m.e, m.b * e.cx.baseVal.value + m.d * e.cy.baseVal.value + m.f, { r: round(e.r.baseVal.value * Math.hypot(m.a, m.b)), turn: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI), per: e.pathLength?.baseVal || null, ...look, width: round(look.width * Math.hypot(m.a, m.b)) });
-    if (e.matches('.wl-line__path')) return void (+/^M\s*[\d.-]+[ ,]([\d.-]+)/.exec(e.getAttribute('d'))[1] + m.f + 13 < low && lines.push({ kind: [...e.classList].find((n) => n.startsWith('wl-line__path--'))?.slice(15), d: e.getAttribute('d'), dx: m.e, dy: m.f, opacity: round(seen(e)), ...look }));
+    if (e.matches('.wl-line__path')) return void lines.push({ kind: [...e.classList].find((n) => n.startsWith('wl-line__path--'))?.slice(15), d: e.getAttribute('d'), dx: m.e, dy: m.f, opacity: round(seen(e)), ...look });
     if (e.closest('.wl-aircraft')) return void add(e, 'aircraft', m.e, m.f, { d: e.getAttribute('d'), turn: round(Math.atan2(m.b, m.a) * 180 / Math.PI), scale: Math.hypot(m.a, m.b), ...look, of: { id: 'aircraft', x: round(m.e), y: round(m.f) } });
     const d = e.getAttribute('d'); if (d) add(e, 'path', m.e, m.f, { d, turn: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI), scale: Math.round(Math.hypot(m.a, m.b) * 1000) / 1000, ...look });
   };
@@ -41,7 +45,19 @@ export function readPage(low) {
     if (e.nodeType === 3) return words(e);
     if (e.nodeType !== 1 || e.matches(NOT)) return;
     const c = getComputedStyle(e); if (c.display === 'none') return;
+    // A small step stands whole, or not at all.
+    if (e.tagName === 'LI' && steps?.contains(e) && e.getBoundingClientRect().top + 18 > low) return;
     if (e.matches('.wl-nav-rail__mark')) { const b = e.getBoundingClientRect(); return void (b.width && add(e, 'mark', b.left, b.top, { size: b.width })); }
+    if (e.matches('.wl-city-backdrop')) {
+      const b = e.getBoundingClientRect(), id = e.querySelector('use')?.getAttribute('href').slice(1), drawing = id && document.getElementById(id);
+      // Not its lights: they are none in this look.
+      if (drawing && b.width) add(e, 'city', b.left, b.top, { id, scale: b.width / 400, side: e.dataset.side, paths: [...drawing.querySelectorAll('path')].flatMap((p) => { const layer = /--color-skyline-(\w+)/.exec(p.getAttribute('style'))?.[1], color = hexOf(c.getPropertyValue(`--color-skyline-${layer}`)); return color ? [{ d: p.getAttribute('d'), color, line: p.style.fill === 'none' ? parseFloat(p.style.strokeWidth) : 0, o: +p.style.opacity || 1 }] : []; }) });
+      return;
+    }
+    if (e.matches('.wl-between__way')) for (const side of ['::before', '::after']) {
+      const p = getComputedStyle(e, side), b = e.getBoundingClientRect(), w = parseFloat(p.width);
+      if (p.display !== 'none' && w > 0) add(e, 'path', side === '::before' ? b.left : b.right - w, b.top + b.height / 2, { d: `M0 0H${w}`, turn: 0, scale: 1, fill: null, stroke: hex(p.borderTopColor).color, width: 2, dash: '0 4', cap: 1 });
+    }
     if (e.tagName === 'use') {
       // A drawing inside another has the box of its lines, not of its place: the sign's own corner says where it stands.
       const svg = e.ownerSVGElement, b = svg.getBoundingClientRect(), m = e.getScreenCTM(), name = e.getAttribute('href').slice(1);
@@ -59,7 +75,7 @@ export function readPage(low) {
   };
   /** One part for each line of the words, with where the writing begins. */
   const words = (node) => {
-    if (!node.data.trim()) return;
+    if (!node.data.trim() || (!clock && /^\d+:\d\d$/.test(node.data.trim()) && !node.parentElement.closest('.wl-value, .wl-line-node'))) return;
     const e = node.parentElement, c = getComputedStyle(e); if (c.visibility === 'hidden') return;
     const range = document.createRange(), rows = [];
     for (const m of node.data.matchAll(/\S+/g)) {
