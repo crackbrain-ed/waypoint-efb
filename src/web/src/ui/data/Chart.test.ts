@@ -155,3 +155,69 @@ test('a width that is another one after each drawing makes no loop', () => {
     assert.ok(rooms.length - many <= 1, `${rooms.length - many} drawings`);
   } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
 });
+
+/** A chart of three days in a room of 300 px, with 60 px of words beside its plot: a day is 80 px wide. */
+function pressed() {
+  let value = 'c';
+  const opened: string[] = [], of = ({ days }: Data) => days.map((d) => ({ id: d.id, name: d.name, said: d.name })), edges = () => ({ left: 60 });
+  const at = () => h(Chart, frame({ edges, pick: { of, value, press: 'example', onPick: (id: string) => { value = id; again(at()); }, onOpen: (id: string) => opened.push(id) } }));
+  const { find, again } = draw(at()), chart = find('[role="slider"]');
+  chart.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect;
+  const tell = (type: string, x: number) => act(() => { chart.dispatchEvent(new window.MouseEvent(type, { bubbles: true, clientX: x })); });
+  const press = (x: number, ...way: number[]) => { tell('pointerdown', x); way.forEach((to) => tell('pointermove', to)); const last = way.at(-1) ?? x; tell('pointerup', last); tell('click', last); };
+  return { chart, tell, press, now: () => [value, opened.join()] };
+}
+
+test('the first press on a flight chooses it, the second one opens it', async () => {
+  await wide(300, () => {
+    const { press, now, chart } = pressed();
+    press(100);
+    assert.deepEqual(now(), ['a', '']);
+    press(180);
+    assert.deepEqual(now(), ['b', '']);
+    press(185, 187);
+    assert.deepEqual(now(), ['b', 'b']);
+    // What a key has chosen is opened by one press, as by Enter.
+    key(chart, 'ArrowLeft');
+    press(100);
+    assert.deepEqual(now(), ['a', 'b,a']);
+  });
+});
+
+test('a mouse on its way over the chart chooses, and its first press still opens nothing', async () => {
+  await wide(300, () => {
+    const { press, tell, now } = pressed();
+    tell('pointermove', 180);
+    assert.deepEqual(now(), ['b', '']);
+    press(180);
+    assert.deepEqual(now(), ['b', '']);
+    press(180);
+    assert.deepEqual(now(), ['b', 'b']);
+  });
+});
+
+test('a drag along the chart chooses and never opens, also when it ends where it began or is taken over by the page', async () => {
+  await wide(300, () => {
+    const { press, tell, now } = pressed();
+    press(260, 180, 100);
+    assert.deepEqual(now(), ['a', '']);
+    press(100, 180, 100);
+    assert.deepEqual(now(), ['a', '']);
+    press(70, 90, 110);
+    assert.deepEqual(now(), ['a', '']);
+    tell('pointerdown', 100);
+    tell('pointercancel', 100);
+    tell('click', 100);
+    assert.deepEqual(now(), ['a', '']);
+  });
+});
+
+test('a press beside the plot, on the words there, chooses the nearest and opens nothing', async () => {
+  await wide(300, () => {
+    const { press, now } = pressed();
+    press(20);
+    press(20);
+    press(20);
+    assert.deepEqual(now(), ['a', '']);
+  });
+});

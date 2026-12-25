@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, part } from '../../testing/ui.ts';
+import { createElement as h, draw, part, window } from '../../testing/ui.ts';
 
 const Bars = await part('data/Bars');
 
@@ -56,4 +56,30 @@ test('a name with markup in it shows as typed', () => {
   const bad = '<img src=x onerror=y()>', { place } = draw(h(Bars, { ...frame, columns: [column('1', 1, { name: bad, foot: bad, over: bad, parts: [{ value: 1, figure: bad }] })], series: [bad] }));
   assert.equal(place.querySelector('img'), null);
   assert.ok(place.querySelectorAll('svg.wl-chart text').length >= 1);
+});
+
+test('a value of the line alone between gaps, or over the only column, is a short piece of it', () => {
+  const at = (lines: (number | null)[]) => draw(h(Bars, { ...frame, columns: lines.map((value, i) => column(`${i}`, 3, { line: value === null ? null : { value, figure: '' } })), line: 'your usual' })).place;
+  for (const [lines, drawn] of [[[2], 1], [[2, null, 3, 3, null, 2], 3], [[null, null], 0]] as const) {
+    const place = at([...lines]);
+    assert.equal(place.querySelectorAll('svg.wl-chart .wl-chart__line').length, drawn);
+    assert.equal([...place.querySelectorAll('.wl-chart__sign')].some((s) => s.textContent === 'your usual'), drawn > 0);
+  }
+});
+
+test('the numbers over the columns are fewer where they have no room, the marked one stays, and none touches another one or a higher column', () => {
+  const before = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!, columns = Array.from({ length: 24 }, (_, i) => column(`${i}`, 10 + ((i * 7) % 9), { foot: undefined, over: `${10 + i}` }));
+  try {
+    for (const [width, all] of [[1000, true], [342, false]] as const) {
+      Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => width });
+      const { place } = draw(h(Bars, { ...frame, columns, marked: { id: '20', text: 'the most' } })), rects = [...place.querySelectorAll('svg.wl-chart .wl-chart__bar')].map((r) => ({ left: Number(r.getAttribute('x')), wide: Number(r.getAttribute('width')), top: Number(r.getAttribute('y')) }));
+      const words = [...place.querySelectorAll('svg.wl-chart text')].map((t) => ({ n: Number(t.textContent), x: Number(t.getAttribute('x')), y: Number(t.getAttribute('y')) }));
+      assert.equal(words.length === 24, all);
+      assert.ok(words.length > 2 && words.some((w) => w.n === 30));
+      for (const w of words) {
+        assert.ok(rects.every((r) => r.left > w.x + 8 || r.left + r.wide < w.x - 8 || r.top >= w.y), `${w.n} stands on a column`);
+        assert.ok(words.every((o) => o === w || Math.abs(o.x - w.x) >= 18 || Math.abs(o.y - w.y) >= 14), `${w.n} touches another one`);
+      }
+    }
+  } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
 });

@@ -1,4 +1,4 @@
-import { shareOf, wordWidth, xAt, yAt, type Box } from '../lib/chart.ts';
+import { freeRoom, pieces, shareOf, wordWidth, xAt, yAt, type Box } from '../lib/chart.ts';
 import { Bar, Chart, Dot, FootWords, Line, sideOf, SideWords, type BarLook, type Signs } from './Chart.tsx';
 
 export interface BarRow {
@@ -17,7 +17,7 @@ export interface BarColumn {
   name: string;
   /** Under the column. Where the names have no room for all, every second or third stands there, and the last one. */
   foot?: string;
-  /** Over the column: "3". */
+  /** Over the column: "3". Where they have no room for all, fewer, always with the marked one. */
   over?: string;
   figure: string;
   /** Null: not recorded. That is a small point under the columns, never a column of 0. */
@@ -59,13 +59,27 @@ const table = ({ head, columns, series = [], line, none = '' }: Data) => ({
 
 /** The names under the columns, evenly: all of them, or every second, third and so on, always with the last one. */
 function footed(columns: readonly BarColumn[], box: Box) {
-  const n = columns.length, all = columns.map((c, i) => ({ x: xAt(i, n, box), text: c.foot ?? '' }));
-  const at = ({ x, text }: { x: number; text: string }) => { const half = wordWidth(text) / 2, middle = Math.max(half, Math.min(box.width - half, x)); return { from: middle - half, to: middle + half }; };
+  const n = columns.length, all = columns.map((c, i) => {
+    const text = c.foot ?? '', half = wordWidth(text) / 2;
+    return { text, half, x: Math.max(half, Math.min(box.width - half, xAt(i, n, box))) };
+  });
   for (let step = 1; step < n; step++) {
     const some = all.filter((w, i) => w.text && (n - 1 - i) % step === 0);
-    if (some.every((w, i) => !i || at(some[i - 1]).to + 6 <= at(w).from)) return some;
+    if (some.every((w, i) => !i || some[i - 1].x + some[i - 1].half + 6 <= w.x - w.half)) return some;
   }
   return all.slice(-1).filter((w) => w.text);
+}
+
+/** The numbers over the columns. Where there is no room for all, the marked one and then the highest come first; none stands on another one or on a higher column beside it. */
+function numbered(columns: readonly BarColumn[], tops: readonly number[], wide: number, box: Box, marked?: string) {
+  const free = freeRoom(box.width), n = columns.length, first = (i: number) => (columns[i].id === marked ? -1 : tops[i]);
+  return columns.map((_, i) => i).filter((i) => columns[i].over && columns[i].value !== null).sort((a, b) => first(a) - first(b)).flatMap((i) => {
+    const text = columns[i].over!, half = wordWidth(text, true) / 2, x = Math.max(half, Math.min(box.width - half, xAt(i, n, box)));
+    const beside = tops.filter((_, k) => k !== i && Math.abs(xAt(k, n, box) - x) < half + wide / 2 + 4), over = Math.min(tops[i], ...beside);
+    // The marked one keeps its number, higher up if it has to.
+    const y = (columns[i].id === marked ? over : tops[i]) - 7;
+    return (over < tops[i] && columns[i].id !== marked) || !free({ x, y, anchor: 'middle', strong: true }, text) ? [] : [{ x, y, text }];
+  });
 }
 
 function draw({ columns, line, marked, ticks = [] }: Data, box: Box) {
@@ -89,11 +103,11 @@ function draw({ columns, line, marked, ticks = [] }: Data, box: Box) {
                 from += p.value;
                 return <Bar x={left} y={top} width={wide} height={high - gap} look={STACK[k % STACK.length]} key={k} />;
               }) : <Bar x={left} y={high} width={wide} height={box.bottom - high} look={look} />}
-            {c.over && <text className="wl-chart__word" x={x} y={Math.min(high, box.bottom - 2) - 7} textAnchor="middle">{c.over}</text>}
           </g>
         );
       })}
-      {line !== undefined && <Line points={columns.map((c, i) => (c.line ? { x: xAt(i, n, box), y: y(c.line.value) } : null))} />}
+      {numbered(columns, columns.map((c) => Math.min(y(heightOf(c)), box.bottom - 2)), wide, box, marked?.id).map((w) => <text className="wl-chart__word" x={w.x} y={w.y} textAnchor="middle" key={w.x}>{w.text}</text>)}
+      {line !== undefined && <Line points={pieces(columns.map((c, i) => (c.line ? { x: xAt(i, n, box), y: y(c.line.value) } : null)))} />}
       <FootWords box={box} words={footed(columns, box).reverse()} />
     </>
   );

@@ -20,7 +20,7 @@ export interface Picking<D> {
   value: string;
   press: string;
   onPick: (id: string) => void;
-  /** Enter on the chosen one. */
+  /** Enter on the chosen one, or a second press on it. */
   onOpen?: (id: string) => void;
 }
 export interface ChartProps<D> {
@@ -43,6 +43,8 @@ export interface ChartProps<D> {
   pick?: Picking<D>;
 }
 
+/** A press that moves further than this is a drag: it chooses, and opens nothing. */
+const DRAG = 8;
 /** Before it has a width it is drawn as on a tablet. */
 const USUAL = 700;
 const usual = (width: number) => (width < NARROW ? 180 : 220);
@@ -57,6 +59,8 @@ function useSame<D>(data: D): D {
 /** The frame of every chart: it measures, draws once for each change of its data or its width, and gives the drawing its name, its table, its key and its keys. */
 export function Chart<D>({ label: named, data: given, draw, table, short, edges, height: high = usual, empty, signs: told = [], pick }: ChartProps<D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(isStill), all = useSame(given);
+  // What was chosen by a press or a key, or from the start: the mouse alone, on its way over the chart, chooses but settles nothing.
+  const settled = useRef(pick?.value), second = useRef<{ id: string; x: number } | null>(null);
   const width = measured || USUAL, height = high(width), narrow = width < NARROW, known = measured !== null;
   const data = useMemo(() => (short && narrow ? short(all) : all), [all, short, narrow]);
   const box = useMemo((): Box => {
@@ -69,8 +73,9 @@ export function Chart<D>({ label: named, data: given, draw, table, short, edges,
 
   const label = typeof named === 'string' ? named : named(data), signs = typeof told === 'function' ? told(data) : told;
   const points = pick?.of(data) ?? [], n = points.length, at = points.findIndex((p) => p.id === pick?.value), point = points[at];
-  const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); };
-  const under = (along: number | null) => { if (along !== null) go(slotAt((along / 100) * width, n, box)); };
+  const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); return to?.id; };
+  const under = (along: number | null) => (along === null ? undefined : go(slotAt((along / 100) * width, n, box)));
+  const inPlot = (along: number | null) => along !== null && (along / 100) * width >= box.left && (along / 100) * width <= box.right;
   const picture = (
     <svg className="wl-chart" data-enter={!entered || undefined} style={{ height }} aria-hidden="true" onAnimationEnd={() => setEntered(true)}>{drawing}</svg>
   );
@@ -78,11 +83,19 @@ export function Chart<D>({ label: named, data: given, draw, table, short, edges,
     <div>
       {pick ? (
         <div className="wl-chart__place" ref={place} role="slider" tabIndex={0} aria-label={label} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1 || n} aria-valuetext={point?.name}
-          data-press={pick.press} onPointerDown={(e) => under(alongAt(e))} onPointerMove={(e) => under(alongAt(e))} onClick={(e) => under(alongAt(e))}
+          data-press={pick.press}
+          onPointerDown={(e) => {
+            const along = alongAt(e), id = under(along);
+            second.current = id !== undefined && id === pick.value && id === settled.current && inPlot(along) ? { id, x: e.clientX } : null;
+            settled.current = id ?? settled.current;
+          }}
+          onPointerMove={(e) => { under(alongAt(e)); if (second.current && Math.abs(e.clientX - second.current.x) > DRAG) second.current = null; }}
+          onPointerCancel={() => { second.current = null; }}
+          onClick={(e) => { const id = under(alongAt(e)), opens = id !== undefined && id === second.current?.id; second.current = null; if (opens) pick.onOpen?.(id); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && point && pick.onOpen) { e.preventDefault(); return pick.onOpen(point.id); }
             const way = wayOf(e);
-            if (way !== null) go((at < 0 ? n - 1 : at) + way);
+            if (way !== null) settled.current = go((at < 0 ? n - 1 : at) + way) ?? settled.current;
           }}>{picture}</div>
       ) : <div className="wl-chart__place" ref={place} role="img" aria-label={label}>{picture}</div>}
       {signs.length > 0 && <ChartKey signs={signs} />}

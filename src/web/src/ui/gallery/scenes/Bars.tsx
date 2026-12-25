@@ -14,6 +14,7 @@ const months = (more: (i: number) => number[] = () => []): BarColumn[] => MONTHS
   const all = [...two, ...more(i)], sum = all.reduce((a, b) => a + b, 0);
   return { id: NAMES[i], name: NAMES[i], foot: NAMES[i].slice(0, 3), value: sum, figure: `${sum} h`, parts: all.map((h) => ({ value: h, figure: `${h} h` })) };
 });
+const years: BarColumn[] = Array.from({ length: 24 }, (_, i) => { const n = 8 + ((i * 7) % 9), name = NAMES[i % 11]; return { id: `y${i}`, name: `${name}, ${i < 12 ? 'last' : 'this'} year`, foot: name.slice(0, 3), over: `${n}`, value: n, figure: `${n} flights` }; });
 const ticks = (unit: string, ...all: number[]) => all.map((at) => ({ at, text: at ? `${at}${unit}` : '0' }));
 
 const VIEWS: Record<string, [name: string, bars: BarsProps][]> = {
@@ -26,7 +27,7 @@ const VIEWS: Record<string, [name: string, bars: BarsProps][]> = {
     ['flights a week, the newest marked', { label: 'Flights a week over the last 10 weeks', head: ['Week', 'Flights'], columns: weeks, marked: { id: 'w9', text: 'this week' }, bar: 'a week' }],
     ['by hour, the most marked', { label: 'Flights by local hour of the start', head: ['Hour', 'Flights'], columns: hours, marked: { id: 'h7', text: 'your usual hour' }, bar: 'an hour' }],
   ],
-  evenings: [['with a line over them; one was not recorded', { label: 'Minutes from Dispatch to pushback, last 20 evenings', head: ['Evening', 'Minutes'], columns: evenings, line: 'your usual, last 5', bar: 'an evening', marked: { id: 'e19', text: 'the last evening' }, ticks: ticks(' min', 0, 20, 40), none: 'not recorded' }]],
+  evenings: [['with a line over them; one was not recorded', { label: 'Minutes from Dispatch to pushback, last 20 evenings', head: ['Evening', 'Minutes'], columns: evenings, line: 'your usual, last 5', bar: 'an evening', marked: { id: 'e19', text: 'the last evening' }, ticks: ticks(' min', 0, 20, 40), none: 'not recorded' }], ['two years with their numbers: on a phone those that have room', { label: 'Flights a month', head: ['Month', 'Flights'], columns: years, marked: { id: 'y23', text: 'this month' }, bar: 'a month' }]],
   stacked: [
     ['hours by month, two types', { label: 'Block hours a month by aircraft', head: ['Month', 'Hours'], columns: months(), series: ['Example Twinjet', 'Example Prop'], ticks: ticks(' h', 0, 5, 10) }],
     ['four types', { label: 'Block hours a month by aircraft', head: ['Month', 'Hours'], columns: months((i) => [i % 3, (i * 2) % 5]), series: ['Example Twinjet', 'Example Prop', 'Example Trijet Long Range', 'Other types'], ticks: ticks(' h', 0, 10, 20) }],
@@ -53,6 +54,7 @@ export function check(view = 'rows'): string[] {
   for (const chart of charts) {
     const room = chart.getBoundingClientRect(), all = [...chart.querySelectorAll('.wl-chart__bar')].map((b) => b.getBoundingClientRect());
     if (all.some((b) => b.left < room.left || b.right > room.right || b.top < room.top || b.bottom > room.bottom)) wrong.push('a column stands outside of the chart');
+    if ([...chart.querySelectorAll('text')].some((t) => { const w = t.getBoundingClientRect(); return all.some((b) => Math.min(w.right, b.right) - Math.max(w.left, b.left) > 1 && Math.min(w.bottom, b.bottom) - Math.max(w.top, b.top) > 4); })) wrong.push('a number stands on a column');
     if (all.some((b) => b.width < 6)) wrong.push('a column is too narrow to see');
   }
   for (const bars of document.querySelectorAll('.wl-bars')) {

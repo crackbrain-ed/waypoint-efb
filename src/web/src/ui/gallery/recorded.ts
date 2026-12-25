@@ -27,14 +27,14 @@ export const GATES = (i: number): Gate[] => (i === 11 ? ['none', 'none'] : [[2, 
 const stable = (i: number) => (i === 11 ? 'gates not recorded' : GATES(i)[0] === 'yes' ? 'stable by 1,000 ft' : GATES(i)[1] === 'yes' ? 'stable by 500 ft' : 'not yet stable at 500 ft');
 /** The last 20 of the home page. `noG`: these were recorded without G, so their rate stands for them: in the band up to 250 ft/min. */
 export const last20 = (noG: readonly number[] = []): TrendPoint[] => landings.map((p, i) => {
-  const rate = RATES[i], extra = { gates: GATES(i), score: SCORES[i] === null ? null : `${SCORES[i]}` };
+  const rate = RATES[i], extra = { also: rate === null ? null : `${rate} ft/min`, gates: GATES(i), score: SCORES[i] === null ? null : `${SCORES[i]}` };
   if (rate === null) return { ...p, ...extra };
   const said = `${rate} ft/min, ${stable(i)}, score ${SCORES[i]}`, inBand = rate >= 100 && rate <= 250;
   return noG.includes(i) ? { ...p, ...extra, value: null, other: true, inBand, figure: `${rate} ft/min`, said: `${p.name}: ${rate} ft/min, ${inBand ? 'in' : 'outside'} your band, G not recorded, ${stable(i)}, score ${SCORES[i]}` } : { ...p, ...extra, said: `${p.name}: ${p.figure}, ${wordOf(p.value!)}, ${said}` };
 });
 export const LAST20 = {
   ...LANDINGS, label: (shown: number) => `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${shown} flights`, band: { from: 1.2, to: 1.5 }, scale: { from: 1.05, to: 1.7 }, side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: 1.6, text: 'firm' }, { at: 2.2, text: 'hard' }],
-  other: { name: 'ft/min' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' }, gateWords: { yes: 'stable', not: 'not yet', none: 'not recorded' }, none: 'No score',
+  other: { name: 'ft/min' }, also: { name: 'Touchdown rate', none: 'Not recorded' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' }, gateWords: { yes: 'stable', not: 'not yet', none: 'not recorded' }, none: 'No score',
   signs: { in: 'soft or good, stable', out: 'firm or hard, not yet stable', none: 'not recorded', newest: 'the last flight' } as TrendKey,
 };
 

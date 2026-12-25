@@ -54,8 +54,8 @@ test('risk 1: the last 20 with gates and scores: a name, a table with the same v
   for (const [width, many] of [[700, 20], [390, 10]] as const) wide(width, () => {
     const { place, find } = drawn(points, 'f19', LAST20), rows = cells(place), shown = points.slice(-many);
     assert.equal(find('[role="slider"]').getAttribute('aria-label'), `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${many} flights`);
-    assert.deepEqual(rows[0], ['Day', 'G at touchdown', ...(many === 20 ? ['1,000 ft', '500 ft'] : ['1,000', '500']), 'score']);
-    assert.deepEqual(rows.slice(1), shown.map((p) => [p.name, p.figure, ...p.gates!.map((g) => LAST20.gateWords[g]), p.score ?? 'No score']));
+    assert.deepEqual(rows[0], ['Day', 'G at touchdown', 'Touchdown rate', ...(many === 20 ? ['1,000 ft', '500 ft'] : ['1,000', '500']), 'score']);
+    assert.deepEqual(rows.slice(1), shown.map((p) => [p.name, p.figure, p.also ?? 'Not recorded', ...p.gates!.map((g) => LAST20.gateWords[g]), p.score ?? 'No score']));
     const words = [...place.querySelectorAll('svg.wl-chart text')].map((t) => t.textContent);
     assert.deepEqual(shown.filter((p) => p.score && !words.includes(p.score)), []);
     assert.deepEqual([...place.querySelectorAll('.wl-chart__word--strong')].map((t) => t.textContent), ['92', '1.24 G']);
@@ -100,7 +100,7 @@ test('risk 3: a landing without G stands in its own row under the scale, whereve
     // The scale is the one it has without them.
     const alone = drawn(points.map((p) => (p.other ? { ...p, other: false } : p)), 'f17', { ...data, other: undefined }), high = (all: { y: number }[]) => all.filter((_, i) => points[i].value !== null).map((d) => d.y);
     if (data.gates) assert.deepEqual(high(dots), high(dotsOf(alone.place).slice(0, 20)));
-    assert.deepEqual(cells(place)[18].slice(0, 2), ['27 Dec', '260 ft/min']);
+    assert.deepEqual(cells(place)[18].slice(0, 3), ['27 Dec', 'Not recorded', '260 ft/min']);
     assert.match(find('[role="status"]').textContent!, /^27 Dec: 260 ft\/min, outside your band, G not recorded/);
     assert.equal(place.querySelectorAll('.wl-chart .wl-chart__line').length, 4);
   });
@@ -133,6 +133,15 @@ test('a value beyond the scale makes it larger, the word for hard comes with it,
   assert.deepEqual(side(2.3).map((w) => w.text), ['hard', 'firm', 'good', 'soft']);
   const most = side(6);
   assert.ok(most.some((w) => w.text === 'good') && most.every((w, i) => !i || w.y - most[i - 1].y >= 14));
+});
+
+test('the key names a line only where one is drawn, and the best is marked in the row of its own measure too', () => {
+  const signs = { line: 'the line', best: 'the best' }, none = drawn(last20([...Array(20).keys()]), 'f19', { ...LAST20, signs });
+  assert.deepEqual([none.place.querySelectorAll('svg.wl-chart .wl-chart__line').length, keyOf(none.place)], [0, []]);
+  // Points with a gap at each side: no two are joined.
+  const apart = drawn(last20(Array.from({ length: 10 }, (_, i) => i * 2)).map((p, i) => ({ ...p, best: i === 4 })), 'f19', { ...LAST20, signs }), mark = apart.find('svg.wl-chart .wl-chart__best').getAttribute('d')!, dot = dotsOf(apart.place)[4];
+  assert.deepEqual([keyOf(apart.place), mark.startsWith(`M${dot.x - 5} ${dot.y - 16}`)], [['the best'], true]);
+  assert.deepEqual(keyOf(drawn(last20().map((p, i) => ({ ...p, best: i === 11 })), 'f19', { ...LAST20, signs }).place), ['the line']);
 });
 
 test('a goal is two dashed lines, and the key names only what is drawn', () => {

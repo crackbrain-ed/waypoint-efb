@@ -1,4 +1,4 @@
-import { FEW, freeRoom, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
+import { FEW, freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
 import { Band, BestMark, Chart, Dot, FootWords, Line, sideOf, SideWords, type Sign, type Signs } from './Chart.tsx';
 import { GATE_ROW, GateMarks, type Gate } from './GateDots.tsx';
 
@@ -18,6 +18,8 @@ export interface TrendPoint {
   said: string;
   /** It was recorded, but not in the measure of the scale: it stands in the row `other`, never on the scale. `figure` says what there is. */
   other?: boolean;
+  /** The same landing in the other measure, for the table: "150 ft/min". */
+  also?: string | null;
   /** One for each row of `gates`. */
   gates?: readonly Gate[];
   /** For the row `score`: "92". Without one its place stays empty. */
@@ -53,6 +55,8 @@ interface Data {
   score?: Name;
   /** What a gate says in the table. */
   gateWords?: Record<Gate, string>;
+  /** The table's column for `also`, and what stands there or under the measure of the scale for a landing without it. */
+  also?: { name: string; none: string };
   /** In the table: a missing score, usual or second value, and what is added to the best one. */
   none?: string;
   bestWord?: string;
@@ -70,7 +74,7 @@ export interface TrendLineProps extends Data {
   signs?: TrendKey;
   press: string;
   onPick: (id: string) => void;
-  /** Enter on the chosen point. */
+  /** Enter on the chosen point, or a second press on it. */
   onOpen?: (id: string) => void;
 }
 
@@ -86,12 +90,13 @@ function edges(data: Data, width: number, height: number) {
   const left = words.length ? sideOf(words) : width * 0.06;
   return rows ? { left, right: 4, top: isTall(data) ? FIGURE : 16, bottom: rows * GATE_ROW + (isTall(data) ? 14 : 34) } : { left, right: words.length ? 4 : width * 0.04, top: height * 0.08, bottom: 38 };
 }
-function table({ head, points, gates = [], gateWords, score, usual, second, none = '', bestWord }: Data) {
+function table({ head, points, also, gates = [], gateWords, score, usual, second, none = '', bestWord }: Data) {
+  const figure = (p: TrendPoint) => (p.other && also ? also.none : p.figure);
   return {
-    head: [...head, ...gates.map((g) => g.name), ...[score?.name, second, usual].flatMap((name) => (name === undefined ? [] : [name]))],
+    head: [...head, ...(also ? [also.name] : []), ...gates.map((g) => g.name), ...[score?.name, second, usual].flatMap((name) => (name === undefined ? [] : [name]))],
     rows: points.map((p) => ({
       id: p.id,
-      cells: [p.name, p.best && bestWord ? `${p.figure}, ${bestWord}` : p.figure, ...gates.map((_, i) => gateWords?.[p.gates?.[i] ?? 'none'] ?? none),
+      cells: [p.name, p.best && bestWord ? `${figure(p)}, ${bestWord}` : figure(p), ...(also ? [p.also ?? also.none] : []), ...gates.map((_, i) => gateWords?.[p.gates?.[i] ?? 'none'] ?? none),
         ...(score ? [p.score ?? none] : []), ...(second === undefined ? [] : [p.second?.figure ?? none]), ...(usual === undefined ? [] : [p.usual?.figure ?? none])],
     })),
   };
@@ -110,8 +115,8 @@ const kindOf = (p: TrendPoint) => (p.value === null && !p.other ? 'none' : p.inB
 const signsOf = (key: TrendKey) => ({ points, gates = [], band, goal, form }: Data): Signs => {
   const kinds = new Set<string>([...points.map(kindOf), ...points.flatMap((p) => gates.map((_, i) => ({ yes: 'in', not: 'out', none: 'none' })[p.gates?.[i] ?? 'none']))]);
   const last = points.at(-1), scores = form === 'scores', used: [keyof TrendKey, Sign, unknown][] = [
-    ['line', 'line', form !== 'dots'], ['in', 'in', kinds.has('in') && !scores], ['out', 'out', kinds.has('out')], ['none', 'none', kinds.has('none')], ['newest', 'newest', last && kindOf(last) !== 'none'],
-    ['second', 'dash', points.some((p) => p.second)], ['usual', 'quiet', points.some((p) => p.usual)], ['band', 'band', band], ['goal', 'dash', goal], ['best', 'best', points.some((p) => p.best && p.value !== null)],
+    ['line', 'line', form !== 'dots' && runs(points.map((p) => p.value)).some((run) => run.length > 1)], ['in', 'in', kinds.has('in') && !scores], ['out', 'out', kinds.has('out')], ['none', 'none', kinds.has('none')], ['newest', 'newest', last && kindOf(last) !== 'none'],
+    ['second', 'dash', points.some((p) => p.second)], ['usual', 'quiet', points.some((p) => p.usual)], ['band', 'band', band], ['goal', 'dash', goal], ['best', 'best', points.some((p) => p.best && kindOf(p) !== 'none')],
   ];
   return used.flatMap(([name, kind, is]) => { const text = key[name]; return is && text ? [{ kind, text }] : []; });
 };
@@ -122,9 +127,6 @@ function monthsOf(points: readonly TrendPoint[], x: (i: number) => number) {
   points.forEach((p, i) => { if (p.month && (!some.length || x(i) - some.at(-1)!.x >= wordWidth(p.month) + 8)) some.push({ x: x(i), text: p.month }); });
   return some;
 }
-
-/** One value alone between two gaps is a short piece of its line, so that it is seen. */
-const pieces = (spots: readonly (Point | null)[]) => spots.flatMap((s, i) => (s && !spots[i - 1] && !spots[i + 1] ? [null, { x: s.x - 5, y: s.y }, { x: s.x + 5, y: s.y }, null] : [s]));
 
 function draw(data: Data, box: Box) {
   const { form = 'line', points, band, scale, side = [], lines, goal, value } = data, n = points.length, rows = rowsOf(data), dots = form === 'dots', tall = isTall(data);
@@ -153,7 +155,7 @@ function draw(data: Data, box: Box) {
         if (form === 'scores' && !newest && (spots[i - 1] || spots[i + 1])) return null;
         return <Dot {...s} kind={kindOf(p)} newest={newest} size={size} key={p.id} />;
       })}
-      {spots.map((s, i) => s && points[i].best && <BestMark {...s} key={points[i].id} />)}
+      {points.map((p, i) => p.best && kindOf(p) !== 'none' && <BestMark {...(spots[i] ?? { x: x(i), y: under })} key={p.id} />)}
       {spot && <Dot {...spot} kind={kindOf(chosen)} chosen size={size} />}
       {!spot && chosen?.other && <Dot x={x(at)} y={under} kind={kindOf(chosen)} chosen size={3} />}
       {rows.other && <text className="wl-chart__word" x={box.left - 8} y={under + 5} textAnchor="end">{rows.other.name}</text>}
