@@ -25,12 +25,18 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
   const opened = await openLine(snapshot, { lock, lost, wallpaper, wallpaperThumb, setup: () => holds.view, gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue),
     '/api/settings/phone': more('phone'), '/api/settings/pin': more('pin'), '/api/backup': more('backup'), '/api/tablet': more('tablet'), '/api/reset': more('reset') } });
   const { page } = opened;
+  // The first screen reads the setup for itself. From here on it is Settings that asks.
+  holds.reads.length = 0;
   page.click(page.button('Settings'));
   // The first page of a file is loaded and built now: on a busy PC that takes its time.
   const until = async (ms: number, there: () => boolean) => { for (const end = Date.now() + ms; !there() && Date.now() < end;) await tick(); };
   await until(20_000, () => page.all('.wl-page-settings').length > 0);
   await until(3000, () => !!(page.all('.wl-page-settings__problem, .wl-page-settings__none').length || (page.all('#window-onTop').length && page.all('[data-press^="plg."]').length)));
   await tick();
+  // The way here leads over the first screen, which looks once whether the pilot is signed in. That is no press of Settings.
+  const checks = opened.sent.filter((s) => s.url === '/api/sessions/check');
+  if (checks.length > 1) throw new Error('The sign-ins were looked at more than once.');
+  for (const one of checks) opened.sent.splice(opened.sent.indexOf(one), 1);
   /** The row with this key, or with this label in the group. */
   const row = (key: string): HTMLElement => {
     const name = document.getElementById(key);

@@ -20,7 +20,7 @@ export interface Airport {
   picture: Weather;
   /** The one that shows where only one has room. */
   first: boolean;
-  city: 'bright' | 'off';
+  city: 'bright' | 'dim' | 'off';
   /** The drawing of its city. */
   drawing: string;
   /** Where on the line its weather is; null: behind the foot. */

@@ -319,3 +319,22 @@ test('a colour stands before its name, in the box and in the list; one that is n
   assert.equal(at('[aria-selected="true"]').textContent!.trim(), 'Blue');
   end();
 });
+
+test('what was read stands under the rows with its press; a row is found by a name that is not drawn; a closed box says that its list is read', () => {
+  let again = 0;
+  const { button, place, open, with: redraw, end } = box({
+    wire: { value: 'v', notes: 'n' }, search: { hint: 'Airport', press: 'find' }, options: [{ id: 'a', text: 'XEXB', note: 'near', find: 'Łódź lodz' }, { id: 'b', text: 'XEXC' }],
+    again: { said: 'Read 09:50Z.', text: 'Read again', name: 'Read the list again', press: 'read', onAgain: () => { again++; } },
+  });
+  open();
+  assert.equal(place.querySelector<HTMLElement>('.wl-select-box__value')!.dataset.v, 'v');
+  assert.deepEqual([at('.wl-select-box__read').textContent, at('.wl-select-box__note').dataset.v, at('.wl-select-box__typed').dataset.press], ['Read 09:50Z.Read again', 'n', 'find']);
+  for (const typed of ['Łódź', 'lodz']) { type(typed); assert.deepEqual(rows(), ['XEXB']); }
+  assert.equal(at('[role="listbox"]').textContent!.includes('Łódź'), false);
+  click(at('.wl-select-box__read button'));
+  assert.equal(again, 1);
+  redraw({ value: undefined, loading: true });
+  assert.equal(button.querySelector('.wl-select-box__value')!.textContent, words.reading);
+  assert.ok(button.querySelector('.wl-working-ring'));
+  end();
+});

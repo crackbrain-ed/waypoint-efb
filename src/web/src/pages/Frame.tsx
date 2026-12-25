@@ -1,6 +1,6 @@
 // The frame around what is shown: the head of a flight, and the page of today inside the new places and head.
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { headOf, simOf } from '../stage/head.ts';
+import { headOf, simOf, type StageHead } from '../stage/head.ts';
 import { nowOf } from '../stage/model.ts';
 import { Icon } from '../ui/base/Icon.tsx';
 import { MoreList } from '../ui/base/MoreList.tsx';
@@ -30,8 +30,8 @@ function useYourTime(now: string, lost: boolean) {
 }
 
 /** Callsign, route, airline and time. `net` and `outs`: the online state and the ways out, where the stage gives them. */
-export function Head({ told, lost, net, outs }: { told: Told; lost: boolean; net?: ReactNode; outs?: Out[] }) {
-  const { callsign, from, to, free, meta, clock } = headOf(told), yours = useYourTime(nowOf(told), lost);
+export function Head({ told, lost, net, outs, chosen }: { told: Told; lost: boolean; net?: ReactNode; outs?: Out[]; /** What was chosen of a flight that is not there yet. */ chosen?: Partial<StageHead> }) {
+  const { callsign, from, to, free, meta, clock } = { ...headOf(told), ...chosen }, yours = useYourTime(nowOf(told), lost);
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
   return (
     <>

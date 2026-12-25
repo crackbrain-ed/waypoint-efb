@@ -99,6 +99,8 @@
     "FlightList": { "what": "Your flights, one per row.", "use": "Use it to find and open a flight. G comes first, ft/min and its word after it. Not to compare them; that is a chart.", "states": "recorded, not recorded, phone", "where": "Logbook" },
     "EventList": { "what": "Events of your airline and VATSIM at your airports.", "use": "Use it when an event is on or near. Not drawn when there is none.", "states": "with a time, with an end date", "where": "Events page, from Fly" },
     "EventLine": { "what": "An event at an airport, in one line above its weather.", "use": "Use it when an event counts at that airport for this flight. A press opens the Events page. Not for the full list, not after landing, and not on a phone.", "states": "one event", "where": "Fly" },
+    "Greeting": { "what": "What the first screen asks before a flight is chosen.", "use": "Use it once, over the field for where to. Not when something is asked or wrong; then the Sentence stands there.", "states": "with a name, without, with a second line", "where": "Fly" },
+    "WhereTo": { "what": "The route in large, with a field in the place of where to.", "use": "Use it on the first screen, until a flight is chosen. Not for a second airport field in the form.", "states": "empty, being typed, with airports to press", "where": "Fly" },
     "SetBy": { "what": "What the airline has set for the flight, with a link to the events.", "use": "Use it once, under the boxes. Not for anything you can change there.", "states": "with facts, only the link", "where": "Fly" },
     "QrCode": { "what": "wayPoint's address for a phone's camera.", "use": "Use it with the address in words beside it. Always dark on white, in Light and Dark.", "states": "drawn", "where": "Settings" }
   },
@@ -107,6 +109,7 @@
     "styles": {
       "figure": { "use": "The one large figure of a stage.", "example": "104" },
       "word": { "use": "The one large word of a stage, when no figure leads.", "example": "Planning" },
+      "ask": { "use": "What is asked for in the place of the large word, while nothing stands there.", "example": "where?" },
       "call": { "use": "The frequency to call next.", "example": "126.700" },
       "title": { "use": "A page's title, a score, the greeting.", "example": "Hi, where do you want to go today?" },
       "value": { "use": "A small figure at the top of a stage.", "example": "FL250" },
