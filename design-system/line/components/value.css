@@ -40,6 +40,8 @@
     /* A figure is never cut: its unit, or what stands under it, goes on in a second line. */
     .wl-value__unit, .wl-value__under { white-space: normal; }
     .wl-value__unit, .wl-value__under .wl-value__name { overflow: visible; }
+    /* The sign of a caution would take the room of the label; the sentence has it. */
+    .wl-value__tag .wl-icon { display: none; }
     .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
     .wl-value__opens { margin: 0 calc(var(--wl-space-2) * -1) 0 calc(var(--wl-space-1) * -1 - var(--wl-size-stroke)); }
   }
