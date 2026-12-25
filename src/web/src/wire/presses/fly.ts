@@ -54,10 +54,4 @@ export const fly = {
   'fly.recent.all': { on: 'Link "All flights"', does: 'open the Logbook', who: 'all' },
   'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
 
-  'evt.open': { on: "The foot's line; the link beside \"Set by\"", does: 'open the events page', who: 'all', until: 'E13' },
-  'evt.back': { on: 'The way back', does: 'back to Fly', who: 'all', until: 'E13' },
-  'evt.all': { on: 'Choice "All events", "Only my airports"', does: "filter the network's list", who: 'all', kind: 'choice', until: 'E13' },
-  'evt.pick': { on: 'An airport on the globe or in a row', does: 'show its events and turn the globe', who: 'all', until: 'E13' },
-  'evt.flights': { on: '"Flights to" an airport', does: 'back to the first screen with the airport chosen', who: 'all', until: 'E13' },
-  'evt.site': { on: "An event's name", does: "open the event's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ page }: Page) => page, until: 'E13' },
 } as const satisfies Record<string, PressRow>;
