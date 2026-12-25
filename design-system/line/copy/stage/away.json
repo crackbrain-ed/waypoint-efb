@@ -98,8 +98,8 @@
   "Be back between {what} and {what}",
   "Be back here",
   "wayPoint can't tell when to call you back.",
-  "Top of descent and next ATC are not known. {what}",
-  "Top of descent and next ATC are not known.",
+  "How far top of descent and next ATC are is not known. {what}",
+  "How far top of descent and next ATC are is not known.",
   "You chose to stay off.",
-  "not known."
+  "distance not known."
 ]

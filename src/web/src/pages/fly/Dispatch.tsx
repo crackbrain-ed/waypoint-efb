@@ -57,7 +57,7 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
       case 'dis.later': return front.putAway(b.args.flight as string);
       case 'plg.toPlugins': return go('settings', { plugin: b.args.plugin as string });
       case 'report.open': return report('problem');
-      default: return chain.send(b);
+      default: return chain.run(b);
     }
   };
   // On a phone the presses lie under the thumb: one that can't be taken back asks once more.

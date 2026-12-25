@@ -92,7 +92,7 @@ function away(c: Case): Says {
     return by.by === 'atc' ? caution('headset', `Next ATC in ${left}. ${COME}`) : caution('stage-descent', `Top of descent in ${left}. ${COME}`);
   }
   const no = unknownAhead(s);
-  if (!by && no.atc && no.descent) return caution('unknown', "wayPoint can't tell when to call you back.", no.why.length ? `Top of descent and next ATC are not known. ${no.why.join(' ')}` : 'Top of descent and next ATC are not known.');
+  if (!by && no.atc && no.descent) return caution('unknown', "wayPoint can't tell when to call you back.", no.why.length ? `How far top of descent and next ATC are is not known. ${no.why.join(' ')}` : 'How far top of descent and next ATC are is not known.');
   return { tone: 'plain', icon: 'coffee', text: 'You are away. wayPoint watches the flight and calls you.' };
 }
 
@@ -277,7 +277,7 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
     buttons: { filled: named(r.filled?.(c)), quiet: named(r.quiet?.(c)), link: named(r.link?.(c)) },
     rows: [
       ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'none seen' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
-      ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(a.since)}`)] : []),
+      ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('distance not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(a.since)}`)] : []),
       ...(air ? [row('away.step', 'Your airline', say('It may not count time off {network}.'))] : []),
     ],
     step: {

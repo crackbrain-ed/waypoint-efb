@@ -18049,7 +18049,7 @@
    "tone": "caution",
    "icon": "unknown",
    "words": "wayPoint can't tell when to call you back.",
-   "second": "Top of descent and next ATC are not known. The aircraft is more than 50 nm from the plan route. The network's data can't be read.",
+   "second": "How far top of descent and next ATC are is not known. The aircraft is more than 50 nm from the plan route. The network's data can't be read.",
    "work": true
   },
   "lead": {
@@ -18149,7 +18149,7 @@
      {
       "wire": "air.tod",
       "label": "Top of descent",
-      "text": "not known. The aircraft is more than 50 nm from the plan route."
+      "text": "distance not known. The aircraft is more than 50 nm from the plan route."
      },
      {
       "wire": "away.gone",
