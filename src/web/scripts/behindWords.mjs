@@ -1,7 +1,7 @@
-// The words over a picture, by the pixels of a real browser: every page of the gallery's scene "behind" is drawn over each of the shipped pictures and
+// The words over a picture, by the pixels of a real browser: every page of the gallery's scene "behind", and a time away with one question and with two, is drawn over each of the shipped pictures and
 // over hard ones of a pilot's own, at the slider's highest value, with the light the page itself measures. Then the words are hidden, and every pixel that
 // was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. It also looks for an edge in the fade, and
-// changes, moves and scrolls the words: in the first frame after each change the fade has to be behind them, and nothing is asked for while nothing changes.
+// changes, moves and scrolls the words, opens lists, puts another page in the place and turns the window: in the first frame after each change the fade has to be behind them, and nothing is asked for while nothing changes.
 //
 //   npm run test:behind                        all of it, some minutes
 //   npm run test:behind -- cruise white        only the pages and pictures with these names
@@ -88,6 +88,7 @@ try {
       (await page.evaluate('window.behind.cost()')).forEach((ms, i) => { slowest[i] = Math.max(slowest[i], ms); });
       // What a change does is the same over every picture: over a white and a black one, and those that are named.
       if (/^(white|black)$/.test(picture) || only.includes(picture)) for (const what of await page.evaluate('window.behind.changes()')) fail(`${where}: ${what}`);
+      for (const what of await page.evaluate('window.behind.turned()')) fail(`${where}: ${what}`);
       if (await page.evaluate('window.behind.moves()')) fail(`${where}: the ground moves`);
       const read = await page.evaluate('window.behind.words()'), [most, limit] = await page.evaluate('window.behind.step()');
       step = Math.max(step, most);

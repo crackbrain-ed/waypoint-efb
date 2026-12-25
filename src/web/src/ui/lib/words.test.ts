@@ -86,6 +86,20 @@ test('risk 5: it is looked at once when it opens, once in a frame however much c
   assert.equal(told, 4);
 });
 
+test('risk 2: what draws itself anew because its size changed, after the words were looked for, is looked for in the same frame', async () => {
+  const { root, ground } = page('<p data-at="10 10 100 20">Boarding</p>'), text = root.querySelector('p')!;
+  let told = 0;
+  const end = watchWords(root, ground, () => { told++; });
+  for (const one of observers) { one.fires = false; one.told(); }
+  text.setAttribute('data-at', '300 10 100 20');
+  await Promise.resolve();
+  assert.equal(told, 2, 'before the frame is over');
+  assert.ok(observers.every((one) => !one.fires), 'and not once more in the next one');
+  await frame();
+  assert.equal(told, 2);
+  end();
+});
+
 test('risk 5: while the aircraft glides the page is looked at only when something has gone out of the room it has', async () => {
   const { root, ground } = page('<svg class="wl-line" data-at="0 300 1000 200"><g class="wl-aircraft" data-at="500 330 80 30"></g></svg><p data-at="10 10 9 9">1</p>'), plane = root.querySelector('.wl-aircraft')!;
   let told = 0;

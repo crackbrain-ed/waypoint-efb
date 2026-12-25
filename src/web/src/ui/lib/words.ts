@@ -111,18 +111,25 @@ const moved = (was: DOMRect[], now: DOMRect[]) => was.length !== now.length || n
  */
 export function watchWords(root: Element, beside: Element, changed: () => void): () => void {
   /** `glides`: since the last look nothing but the drawing of the line has changed. */
-  let asked = false, glides = false, size = '', stood: DOMRect[] = [];
-  const sizes = new ResizeObserver(() => {
+  let asked = false, late = false, glides = false, size = '', stood: DOMRect[] = [];
+  const look = () => {
     const { width, height } = beside.getBoundingClientRect(), now = `${width} ${height}`, places = standing(root), small = glides && now === size && !moved(stood, places);
     asked = glides = false;
     if (small) return;
     [size, stood] = [now, places];
     changed();
+  };
+  const sizes = new ResizeObserver(() => {
+    // A part of the page that is another size too may draw itself anew after this, still in this frame. The browser would tell of that only in the next one.
+    late = true;
+    setTimeout(() => { late = false; }, 0);
+    look();
   });
   sizes.observe(beside);
   const ask = (gliding = false) => {
     glides = gliding && (glides || !asked);
     if (asked) return;
+    if (late) return look();
     asked = true;
     // Looked at anew, it is told of in this frame, whatever its size.
     sizes.unobserve(beside);

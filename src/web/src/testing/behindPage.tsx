@@ -1,4 +1,5 @@
 // The page of scripts/behindWords.mjs: the scenes of the gallery over any picture, with the light the page itself measures and the limits it sets.
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import '../../../../design-system/line/line.css';
 import '../../../../design-system/line/icons.js';
@@ -8,13 +9,16 @@ import { LINE_AHEAD, MOST_SHOWN, showLimit } from '../stage/behind.ts';
 import { setTheme } from '../ui/base/theme.ts';
 import { MOST_FADE_STEP, stepsOf } from '../ui/gallery/fadeStep.ts';
 import { groundsOf } from '../ui/gallery/readable.ts';
+import Away from '../ui/gallery/scenes/away.tsx';
 import { OverPicture, pages } from '../ui/gallery/scenes/behind.tsx';
 import { fadeOf, marksOf } from '../ui/lib/fade.ts';
 import { wordsIn } from '../ui/lib/words.ts';
 import { pictureLight } from '../wire/pictureLight.ts';
 
+// More pages than the gallery keeps: a time away, and one with two questions at once.
+Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" /> });
 const root = createRoot(document.getElementById('gallery')!), pause = (ms: number) => new Promise((ok) => { setTimeout(ok, ms); });
-let longest = 0;
+let longest = 0, here = '';
 /** The longest time anything held the page up while a picture was measured. */
 async function lightOf(src: string) {
   let last = performance.now(), on = true;
@@ -46,6 +50,23 @@ function behindIt(one: Element, whole = false): number {
   for (let row = Math.max(0, Math.floor(at.top * y)); row < Math.min(height, at.bottom * y); row++) for (let col = Math.max(0, Math.floor(at.left * x)); col < Math.min(width, at.right * x); col++) least = Math.min(least, points[(row * width + col) * 4 + 3]);
   return least / most;
 }
+/** The least of the fade behind all there is to read now, 0 to 1. */
+function behindAll(): number {
+  const canvas = document.querySelector<HTMLCanvasElement>('.wl-sky-ground__fade');
+  if (!canvas) return 1;
+  const { width, height } = canvas, points = canvas.getContext('2d')!.getImageData(0, 0, width, height).data, x = width / innerWidth, y = height / innerHeight;
+  let least = 255, most = 0;
+  for (let i = 3; i < points.length; i += 4) most = Math.max(most, points[i]);
+  for (const { left, top, right, bottom } of wordsIn(document.querySelector('.wl-app-shell')!, document.querySelector('.wl-sky-ground')!)) {
+    for (let row = Math.max(0, Math.floor(top * y)); row < Math.min(height, bottom * y); row++) for (let col = Math.max(0, Math.floor(left * x)); col < Math.min(width, right * x); col++) least = Math.min(least, points[(row * width + col) * 4 + 3]);
+  }
+  return least / most;
+}
+/** The first frame of each new size of the window, a turned device among them. */
+const turned: string[] = [];
+let faded = false;
+addEventListener('resize', () => { void drawn().then(() => { const at = behindAll(); if (faded && at < 0.99) turned.push(`turned to ${innerWidth}x${innerHeight}: only ${Math.round(at * 100)} % of the fade is behind the words in the first frame`); }); });
+let putPage: (page: string) => void = () => {};
 /** Changes the page as it goes on, and says what was wrong in the first frame after each change; and how much was asked for while nothing changed. */
 async function changes(): Promise<string[]> {
   if (!document.querySelector('.wl-sky-ground__fade')) return [];
@@ -108,6 +129,26 @@ async function changes(): Promise<string[]> {
     }
   }
   same('scrolled', was);
+  main.scrollTop = 0;
+  // Whatever opens on the page, and then another page in its place and back again.
+  const all = (what: string) => { const at = behindAll(); if (at < 0.99) wrong.push(`${what}: only ${Math.round(at * 100)} % of the fade is behind all the words in the first frame`); };
+  for (const opens of [...document.querySelectorAll<HTMLElement>('.wl-app-shell [aria-expanded="false"], .wl-app-shell summary')].slice(0, 3)) {
+    opens.click();
+    await drawn();
+    all(`"${opens.textContent}" opened`);
+    opens.click();
+    await drawn();
+    all(`"${opens.textContent}" closed`);
+  }
+  for (const other of Object.keys(pages).filter((name) => name !== here)) {
+    putPage(other);
+    await drawn();
+    all(`${other} in its place`);
+  }
+  putPage(here);
+  await drawn();
+  all('back again');
+  await pause(300);
   return wrong;
 }
 /** How long a look at the page takes, and the fade that is worked out where something stands elsewhere, in ms: the middle of 21. */
@@ -122,16 +163,19 @@ window.behind = {
   async show(page, src, theme) {
     setTheme(document.documentElement, theme);
     const ends = await lightOf(src), words = showLimit(ends, theme);
-    root.render(<OverPicture key={page + src + theme} page={page} src={src} most={MOST_SHOWN} words={words} ahead={LINE_AHEAD[theme]} />);
+    here = page;
+    putPage = (name) => flushSync(() => root.render(<OverPicture key={src + theme} page={name} src={src} most={MOST_SHOWN} words={words} ahead={LINE_AHEAD[theme]} />));
+    putPage(page);
     await Promise.all([...document.fonts].map((face) => face.load()));
     await pause(50);
     await document.querySelector<HTMLImageElement>('.wl-sky-ground__picture')!.decode();
+    faded = words < MOST_SHOWN;
     return { words, longest };
   },
-  words: () => groundsOf(), step: () => [stepsOf(), MOST_FADE_STEP],
+  turned: () => turned.splice(0), words: () => groundsOf(), step: () => [stepsOf(), MOST_FADE_STEP],
 };
 declare global {
   interface Window {
-    behind: { pages: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light') => Promise<{ words: number; longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; moves: () => number };
+    behind: { pages: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light') => Promise<{ words: number; longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; turned: () => string[]; moves: () => number };
   }
 }
