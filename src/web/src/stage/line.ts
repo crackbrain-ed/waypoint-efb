@@ -23,7 +23,7 @@ export interface Shape {
 export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera: [from, to], own = null, ground, points, along }: Shape): LineModel {
   const nodes = nodesOf(s, page.lost, at), start = at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off;
   // Without a plan nothing is ahead.
-  const atc = live.plan(s) && placed ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : []);
+  const atc = live.plan(s) && placed && !unheard(s) ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : []);
   return {
     nodes, start, own, heights: heightsOf(s), marks: [...(atc?.marks ?? []), ...(points && placed ? pointsOf(s, at, points === 'level') : [])], winds: windsOf(s, page, at, along),
     stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...ahead, ...(page.lost || unheard(s) || !placed ? [] : warningStretch(s, at))],

@@ -6,7 +6,7 @@ import { screenStage } from '../flightScreen.ts';
 import { waitingForFlight } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
-import { oldText } from './old.ts';
+import { oldText, sinceText } from './old.ts';
 import type { Page } from './values.ts';
 
 const order = ['failed', 'turn', 'caution', 'working', 'plain'] as const;
@@ -41,8 +41,8 @@ const listens = (s: Snapshot): string => (screenStage(s) !== 'prepare' && live.r
 /** The sim is paused, or silent. Something more urgent keeps its place, and this stands under it. */
 export function withPause(s: Snapshot, page: Page, said: StageSentence | null): StageSentence | null {
   if (page.lost || !stands(s)) return said;
-  const at = allOldSince(s, page), quiet = silent(s), age = at && oldText(at, live.now(s), false), second = quiet ? listens(s) : undefined;
-  const text = quiet ? (age ? `MSFS isn't sending data. The values are ${age}.` : "MSFS isn't sending data.") : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
+  const at = allOldSince(s, page), quiet = silent(s), age = at && oldText(at, live.now(s), false), long = quiet ? sinceText(live.simReadAt(s)!, live.now(s)) : null, second = quiet ? listens(s) : undefined;
+  const text = quiet ? `No data from MSFS for ${long}.` : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
   if (!said || said.tone === 'plain') return { tone: 'plain', icon: quiet ? 'stale' : 'paused', text, ...(second && { second }) };
   return { ...said, second: [said.second, text, second].filter(Boolean).join(' ') };
 }

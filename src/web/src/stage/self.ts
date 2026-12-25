@@ -3,7 +3,7 @@ import type { Snapshot } from '../state.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { row, type StageRow } from './more.ts';
-import type { StageSentence } from './sentence.ts';
+import { silent, type StageSentence } from './sentence.ts';
 
 const LATER: readonly string[] = ['cruise', 'descent', 'approach', 'taxiIn', 'onStand'];
 const since = (s: Snapshot): string | null => (live.status(s) === 'open' && live.active(s) && !live.start(s) && !live.stages(s)?.some((e) => LATER.includes(e.id)) ? formatTime(live.startedAt(s)!) : null);
@@ -17,3 +17,5 @@ export function selfRows(s: Snapshot): StageRow[] {
   const at = since(s);
   return at ? [row('more.itself', 'Tracking', `Started by itself at ${at}, with no flight open. Nothing else was started.`)] : [];
 }
+/** Since when the sim sends nothing, and what that means for the values. */
+export const silentRows = (s: Snapshot): StageRow[] => (silent(s) ? [row('more.why', 'Values', `MSFS isn't sending data since ${formatTime(live.simSince(s))}. Values read from the sim stopped at that moment.`)] : []);

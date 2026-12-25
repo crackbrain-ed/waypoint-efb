@@ -637,23 +637,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -757,7 +741,7 @@
   "sentence": {
    "tone": "plain",
    "icon": "stale",
-   "words": "MSFS isn't sending data. The values are 2 min old.",
+   "words": "No data from MSFS for 2 min.",
    "second": "The flight is kept, and wayPoint keeps listening for the sim.",
    "work": true
   },
@@ -860,9 +844,10 @@
   ],
   "atc": {
    "wire": "atc.here",
-   "label": "Montevideo, likely",
+   "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
+   "old": true,
    "more": {
     "press": "more.value",
     "open": false
@@ -906,6 +891,11 @@
    "air.togo": {
     "title": "Cruise",
     "rows": [
+     {
+      "wire": "more.why",
+      "label": "Values",
+      "text": "MSFS isn't sending data since 10:22Z. Values read from the sim stopped at that moment."
+     },
      {
       "wire": "more.togo.in",
       "label": "To go",
@@ -1078,18 +1068,18 @@
     "rows": [
      {
       "wire": "atc.here",
-      "label": "Montevideo",
+      "label": "Example Control",
       "text": "126.700, likely here"
      },
      {
-      "wire": "txi.freq",
-      "label": "XEXB Tower",
-      "text": "122.100, at arrival"
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
      },
      {
-      "wire": "txi.freq",
-      "label": "XEXB Approach",
-      "text": "124.200, at arrival"
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
      },
      {
       "wire": "more.source",
@@ -1457,12 +1447,6 @@
     },
     {
      "from": 5.655749937495536,
-     "to": 11.5,
-     "kind": "aheadAtc",
-     "label": null
-    },
-    {
-     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -1913,7 +1897,7 @@
   ],
   "atc": {
    "wire": "atc.here",
-   "label": "Montevideo, likely",
+   "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
    "more": {
@@ -1921,7 +1905,11 @@
     "open": false
    }
   },
-  "next": null,
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
+  },
   "calls": false,
   "clear": null,
   "outs": [
@@ -2032,8 +2020,18 @@
     "rows": [
      {
       "wire": "atc.here",
-      "label": "Montevideo",
+      "label": "Example Control",
       "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
      },
      {
       "wire": "more.source",
@@ -2583,23 +2581,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -2704,7 +2686,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint can't use the flight file.",
-   "second": "Nothing is being saved. Your settings can't be read. No service is asked until they can.",
+   "second": "Nothing is being saved.",
    "work": true
   },
   "lead": {
@@ -2799,7 +2781,7 @@
   ],
   "atc": {
    "wire": "atc.here",
-   "label": "Montevideo, likely",
+   "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
    "more": {
@@ -2807,7 +2789,11 @@
     "open": false
    }
   },
-  "next": null,
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
+  },
   "calls": false,
   "clear": null,
   "outs": [
@@ -3027,18 +3013,18 @@
     "rows": [
      {
       "wire": "atc.here",
-      "label": "Montevideo",
+      "label": "Example Control",
       "text": "126.700, likely here"
      },
      {
-      "wire": "txi.freq",
-      "label": "XEXB Tower",
-      "text": "122.100, at arrival"
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
      },
      {
-      "wire": "txi.freq",
-      "label": "XEXB Approach",
-      "text": "124.200, at arrival"
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
      },
      {
       "wire": "more.source",
@@ -3353,6 +3339,22 @@
    ],
    "marks": [
     {
+     "at": 9.907870728851785,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 11.181658032355449,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    },
+    {
      "at": 6.424418426015772,
      "kind": "point",
      "label": "XAAAC, 2 nm"
@@ -3406,6 +3408,18 @@
     },
     {
      "from": 6.310402129717301,
+     "to": 8.859871810250109,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 8.859871810250109,
+     "to": 9.907870728851785,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 9.907870728851785,
      "to": 11.5,
      "kind": "aheadAtc",
      "label": null
@@ -3458,7 +3472,10 @@
   "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
+   "No ATC seen online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
    "Wind at XAAAC, plan: 18 kt from behind",
@@ -3909,7 +3926,7 @@
   ],
   "atc": {
    "wire": "atc.here",
-   "label": "Montevideo, likely",
+   "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
    "more": {
@@ -3917,7 +3934,11 @@
     "open": false
    }
   },
-  "next": null,
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
+  },
   "calls": false,
   "clear": null,
   "outs": [
@@ -4142,18 +4163,18 @@
     "rows": [
      {
       "wire": "atc.here",
-      "label": "Montevideo",
+      "label": "Example Control",
       "text": "126.700, likely here"
      },
      {
-      "wire": "txi.freq",
-      "label": "XEXB Tower",
-      "text": "122.100, at arrival"
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
      },
      {
-      "wire": "txi.freq",
-      "label": "XEXB Approach",
-      "text": "124.200, at arrival"
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
      },
      {
       "wire": "more.source",
@@ -4468,6 +4489,22 @@
    ],
    "marks": [
     {
+     "at": 9.907870728851785,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 11.181658032355449,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    },
+    {
      "at": 6.424418426015772,
      "kind": "point",
      "label": "XAAAC, 2 nm"
@@ -4521,6 +4558,18 @@
     },
     {
      "from": 6.310402129717301,
+     "to": 8.859871810250109,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 8.859871810250109,
+     "to": 9.907870728851785,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 9.907870728851785,
      "to": 11.5,
      "kind": "aheadAtc",
      "label": null
@@ -4573,7 +4622,10 @@
   "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
+   "No ATC seen online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
    "Wind at XAAAC, plan: 18 kt from behind",

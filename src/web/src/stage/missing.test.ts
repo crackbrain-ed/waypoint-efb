@@ -1,0 +1,242 @@
+// What is missing on the page of a flight: a value that can't be read, a sim that is off, silent or paused, a stage nobody can tell, a flight
+// that is not saved, settings that can't be read, and a page that has lost the core. The risks are those of the task.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Snapshot, Value } from '../state.ts';
+import { ambiguous, settingsGone, silence, simOff, unsaved } from '../testing/missingViews.ts';
+import { load } from '../testing/snapshots.ts';
+import { calling, droppedOut, stations } from '../testing/stageViews.ts';
+import { answers } from '../testing/wire.ts';
+import { cantTellReason, navFoot, reasonText } from '../viewModel.ts';
+import { flying } from '../wire/values/flying.ts';
+import { linesOf } from './around.ts';
+import { remember, stageModel, type StageDrawing } from './model.ts';
+import { mostUrgent, type StageSentence, type Tone } from './sentence.ts';
+import type { LastPlace, Page } from './values.ts';
+
+const here: Page = { lost: false }, gone: Page = { lost: true };
+type Built = StageDrawing & { stage: string };
+const draw = (s: Snapshot, page: Page = here): Built => { const m = stageModel(s, page); assert.ok(m.built, `${s.stage.id} is drawn here`); return m; };
+const flight = () => stations(load('vatsim-cruise'));
+const rows = (d: Built) => d.values.flatMap((v) => v.more.rows);
+const text = (d: Built) => [d.sentence?.text, d.sentence?.second].filter(Boolean).join(' ');
+const set = (s: Snapshot, name: string, change: Partial<Value>) => Object.assign((s.values as unknown as Record<string, Value>)[name], change);
+const paused = (s: Snapshot) => { silence(s); s.sim.state = 'paused'; return s; };
+const stagesOf = ['plan-loading', 'vatsim-taxi-out', 'vatsim-climb', 'vatsim-cruise', 'vatsim-descent', 'vatsim-approach', 'vatsim-taxi-in', 'taxi-out', 'climb', 'cruise', 'descent', 'approach', 'taxi-in'] as const;
+
+test('risk 2: the order of the sentences holds for every pair, whichever is given first', () => {
+  const order: Tone[] = ['failed', 'turn', 'caution', 'working', 'plain'], of = (tone: Tone): StageSentence => ({ tone, icon: null, text: tone });
+  let pairs = 0;
+  order.forEach((a, i) => order.slice(i + 1).forEach((b) => { for (const both of [[of(a), of(b)], [of(b), of(a)]]) { assert.equal(mostUrgent(...both)!.tone, a, `${a} before ${b}`); pairs++; } }));
+  assert.equal(pairs, 20);
+});
+
+test('risk 2: the same on the page: what failed, then the call, then the warning, then the plain one', () => {
+  const says = [
+    [(s: Snapshot) => { unsaved(s); }, /^wayPoint can't use the flight file\./], [(s: Snapshot) => { calling(s); }, /wants to talk to you\./],
+    [(s: Snapshot) => { s.flight!.warning = structuredClone(load('vatsim-cruise').flight!.warning); }, /^Severe turbulence/],
+  ] as const;
+  for (let which = 1; which < 1 << says.length; which++) {
+    const s = flight();
+    s.flight!.warning = null;
+    says.forEach(([change], i) => { if (which & (1 << i)) change(s); });
+    assert.match(draw(s).sentence!.text, says.find((_, i) => which & (1 << i))![1], `${which}`);
+  }
+  // A lost connection is the pilot's turn or a caution: a flight that is not saved comes before it.
+  assert.equal(draw(unsaved(droppedOut(flight()))).sentence!.tone, 'failed');
+});
+
+test('risk 3: a sim that stopped or is paused, and a page without the core: no figure is of now, in every stage', () => {
+  const notOfTheSim = ['std.off', 'std.rwy', 'txo.squawk', 'txi.land', 'txi.fuel'];
+  let seen = 0;
+  for (const name of stagesOf) for (const [how, change, page] of [['silent', silence, here], ['paused', paused, here], ['lost', (s: Snapshot) => s, gone]] as const) {
+    const s = change(load(name)), d = draw(s, page);
+    for (const v of d.values) {
+      if (v.state === 'sign' || (how !== 'lost' && notOfTheSim.includes(v.wire))) continue;
+      assert.equal(v.state, 'stale', `${name}, ${how}: ${v.label}`);
+      assert.ok(v.state === 'stale' && v.at, `${name}, ${how}: ${v.label} has its time`);
+      seen++;
+    }
+    assert.doesNotMatch(text(d), /Top of (climb|descent) in/, `${name}, ${how}: nothing is counted down`);
+    if (how !== 'paused') assert.ok(!d.line.stretches.some((x) => x.kind === 'turbulence' || x.kind === 'storms') && !d.atc?.next, `${name}, ${how}: nothing of before is said to be ahead`);
+    if (how === 'lost') for (const b of [d.buttons.filled, d.buttons.quiet, d.buttons.link, d.clear]) assert.ok(!b || b.disabled, `${name}: ${b?.label}`);
+  }
+  assert.ok(seen > 100, `${seen}`);
+});
+
+test('risk 3: while nothing comes the aircraft stands, however late it gets', () => {
+  for (const name of stagesOf) for (const change of [silence, paused]) {
+    const s = change(load(name)), later = structuredClone(s);
+    later.now = new Date(Date.parse(s.now) + 20 * 60000).toISOString();
+    assert.deepEqual(draw(later).line.aircraft, draw(s).line.aircraft, name);
+    assert.deepEqual(draw(later).values.filter((v) => v.wire !== 'std.off').map((v) => v.figure), draw(s).values.filter((v) => v.wire !== 'std.off').map((v) => v.figure), name);
+  }
+});
+
+test('a silent sim: since when, that the flight is kept, and what is more urgent stays in front', () => {
+  const d = draw(silence(flight()));
+  assert.deepEqual(d.sentence, { tone: 'plain', icon: 'stale', text: 'No data from MSFS for 2 min.', second: 'The flight is kept, and wayPoint keeps listening for the sim.' });
+  assert.equal(draw(silence(flight(), 20)).sentence!.text, 'No data from MSFS for under 1 min.');
+  assert.equal(rows(d).find((r) => r.label === 'Values')!.text, "MSFS isn't sending data since 10:22Z. Values read from the sim stopped at that moment.");
+  // One that is not saved is not said to be kept, and neither is one that has not moved.
+  const lost = draw(unsaved(silence(flight())));
+  assert.equal(text(lost), "wayPoint can't use the flight file. Nothing is being saved. No data from MSFS for 2 min. wayPoint keeps listening for the sim.");
+  assert.equal(draw(silence(load('plan-loading'))).sentence!.second!.includes('The flight is kept'), false);
+  assert.match(text(draw(calling(silence(flight())))), /wants to talk to you\..*No data from MSFS for 2 min\./);
+});
+
+test('E2.4: without the sim the route and off blocks stand, the line stays, the aircraft is dim, and nothing of the sim is shown', () => {
+  const s = simOff(flight());
+  // A figure is left in what the core marks unread: it must not come through.
+  for (const name of Object.keys(s.values)) set(s, name, { value: 77777 });
+  const d = draw(s), was = draw(flight());
+  assert.deepEqual(d.sentence, { tone: 'plain', icon: 'plug', text: 'Sim not connected.' });
+  assert.deepEqual(d.values.map((v) => [v.wire, v.figure, v.unit, !!v.word]), [['sim.route', 'XEXA to XEXB', undefined, true], ['std.off', '10:03', 'Z', false]]);
+  assert.deepEqual([d.line.aircraft.placed, d.line.aircraft.dim, d.atc, d.line.winds, d.line.marks], [false, true, null, [], []]);
+  assert.deepEqual(d.line.nodes.map((n) => n.id), was.line.nodes.map((n) => n.id));
+  assert.doesNotMatch(JSON.stringify(d), /77,?777/);
+  // It is held where this page last saw it.
+  assert.equal(draw(s, { lost: false, last: remember(flight(), stageModel(flight(), here), null) }).line.aircraft.at, was.line.aircraft.at);
+  const free = simOff(load('cruise'));
+  Object.assign(free.flight!.values.departure, { value: null });
+  Object.assign(free.flight!.values.destination, { value: null });
+  if (free.flight!.start) free.flight!.start = { ...free.flight!.start, from: null, to: null } as never;
+  assert.equal(draw(free).values[0].figure, 'Free flight');
+});
+
+test('E2.4: every other state of the sim keeps its words of today', () => {
+  const states: [string, (s: Snapshot) => void][] = [
+    ['Off', () => {}], ['Loading', (s) => { s.sim.loading = true; }], ['Not connected', (s) => { s.tools = [{ id: 'msfs2024', state: 'running' }] as unknown as Snapshot['tools']; }],
+    ['Waiting for a flight', (s) => { Object.assign(s.sim, { state: 'noData', lastSampleAt: null }); s.stage.reason = 'noFlight'; }],
+    ['Main menu', (s) => { Object.assign(s.sim, { state: 'running', mainMenu: true }); s.stage.reason = 'noFlight'; }],
+  ];
+  for (const [word, change] of states) {
+    const s = simOff(flight());
+    change(s);
+    assert.equal(navFoot(s).state, word);
+    assert.deepEqual(rows(draw(s)).filter((r) => r.wire === 'sim.state').map((r) => r.text), [word]);
+  }
+  for (const [reason, says] of [['notRecording', 'Nothing is being tracked.'], ['ambiguous', "The aircraft doesn't say."], ['noFlight', 'No flight is loaded.']] as const) {
+    const s = ambiguous(flight());
+    s.stage.reason = reason;
+    assert.equal(draw(s).sentence!.text, says);
+  }
+});
+
+test('E2.9: a stage nobody can tell: Level, Ground speed and Wind where they can be read, the first leads, and nothing is counted down', () => {
+  const names: [string, string[]][] = [['air.level', ['pressureAltitude', 'altitude']], ['air.gs', ['groundSpeed']], ['air.wind', ['windFrom']]];
+  for (let which = 0; which < 8; which++) {
+    const s = ambiguous(flight());
+    names.forEach(([, keys], i) => { if (which & (1 << i)) keys.forEach((k) => set(s, k, { state: 'unavailable', value: null, reason: 'notReported' })); });
+    const d = draw(s), left = names.filter((_, i) => !(which & (1 << i))).map(([wire]) => wire);
+    assert.deepEqual(d.values.map((v) => v.wire), left.length ? left : ['air.level'], `${which}`);
+    assert.deepEqual(d.values.map((v) => !!v.lead), d.values.map((_, i) => i === 0));
+    if (!left.length) assert.equal(d.values[0].sign, 'no reading');
+    assert.doesNotMatch(text(d), /\d/);
+  }
+  assert.ok(draw(load('ambiguous')).values.length === 3);
+});
+
+test('risk 4: a page that has just opened draws what one draws that saw all of the flight', () => {
+  const evening = ['vatsim-taxi-out', 'vatsim-climb', 'vatsim-cruise', 'vatsim-descent', 'vatsim-approach', 'vatsim-taxi-in'] as const;
+  let last: LastPlace | null = null, seen = 0;
+  for (const name of evening) for (const change of [(s: Snapshot) => s, paused, silence]) {
+    const s = change(load(name)), old = stageModel(s, { lost: false, last }), fresh = stageModel(s, { lost: false, last: null });
+    assert.ok(old.built && fresh.built, name);
+    // Only one that can't be placed is held where it was seen, and a new page has not seen it.
+    if (fresh.line.aircraft.placed) { assert.deepEqual(old, fresh, name); seen++; }
+    last = remember(s, old, last);
+  }
+  assert.ok(seen >= 12, `${seen}`);
+});
+
+test('risk 8: every reason of today is a row of a list, and no such row holds a figure', () => {
+  const cases: [string, Snapshot][] = [['no sim', simOff(flight())], ['no plan and no sim', simOff(load('cruise'))], ['connected, nothing read', load('ambiguous')], ...(['notRecording', 'ambiguous', 'noFlight'] as const).map((reason): [string, Snapshot] => { const s = ambiguous(flight()); s.stage.reason = reason; return [reason, s]; })];
+  for (const [name, s] of cases) {
+    const why = rows(draw(s)).filter((r) => r.wire === 'more.why');
+    assert.ok(why.some((r) => r.text === cantTellReason(s)), name);
+    for (const r of why) assert.doesNotMatch(r.text.replace(/2024/, ''), /\d/, `${name}: ${r.text}`);
+  }
+  // A single reading that is gone: the aircraft doesn't tell it, or there is no sim.
+  for (const [reason, says] of [['notReported', "The aircraft doesn't report it."], ['simOff', `${reasonText(flight(), 'simOff')}.`]] as const) {
+    const s = flight();
+    set(s, 'groundSpeed', { state: 'unavailable', value: 77777, reason });
+    assert.deepEqual(rows(draw(s)).find((r) => r.label === 'Ground speed, not read now'), { wire: 'more.why', label: 'Ground speed, not read now', text: says });
+  }
+});
+
+test('E2.1: every value of a flight has its missing and its stale case, as its row of the map says', () => {
+  const missing = new Set<string>(), stale = new Set<string>(), drawn = new Set<string>();
+  const without: ((s: Snapshot) => void)[] = [
+    ...Object.keys(load('vatsim-cruise').values).map((name) => (s: Snapshot) => { if (name in s.values) set(s, name, { state: 'unavailable', value: 77777, reason: 'notReported' }); }),
+    (s) => { for (const name of ['pressureAltitude', 'altitude']) set(s, name, { state: 'unavailable', value: 77777, reason: 'notReported' }); },
+    (s) => { s.flight!.place = null; }, (s) => { s.flight!.plan = null; s.flight!.place = null; }, (s) => { s.flight!.network = null; s.flight!.weather = null; if (s.flight!.plan) Object.assign(s.flight!.plan, { originRunway: null, destinationRunway: null }); },
+    (s) => { s.flight!.loading = null; }, (s) => { Object.assign(s.flight!.figures, { touchdown: null, landedAt: null, takeOffAt: null }); }, (s) => { if (s.flight!.plan) for (const k of Object.keys(s.flight!.plan.times)) Object.assign(s.flight!.plan.times, { [k]: null }); },
+  ];
+  for (const name of stagesOf) {
+    const base = draw(load(name)).values.filter((v) => v.state !== 'sign');
+    base.forEach((v) => drawn.add(v.wire));
+    for (const change of without) {
+      const s = load(name);
+      change(s);
+      const d = draw(s);
+      assert.doesNotMatch(JSON.stringify(d), /77,?777/, `${name}: a figure of an unread value`);
+      for (const v of base) { const now = d.values.find((x) => x.wire === v.wire); if (!now || now.state === 'sign') missing.add(v.wire); }
+    }
+    for (const v of [...draw(silence(load(name))).values, ...draw(load(name), gone).values]) if (v.state === 'stale') stale.add(v.wire);
+  }
+  assert.ok(drawn.size >= 12, `${[...drawn]}`);
+  assert.deepEqual([...drawn].filter((w) => !missing.has(w)), [], 'without its reading it closes or has its sign');
+  const mutes = Object.entries(flying).flatMap(([id, r]) => ('stale' in r && r.stale === 'mute' ? [id] : []));
+  assert.deepEqual([...drawn].filter((w) => mutes.includes(w) && !stale.has(w)), [], 'an old one is muted');
+});
+
+test('the handling at the stand says when it was read last, once the sim is silent', () => {
+  const from = (s: Snapshot) => draw(s).values.find((v) => v.wire === 'std.pax')!.more.rows.find((r) => r.label === 'Read from')!.text;
+  assert.doesNotMatch(from(load('plan-loading')), /last read/);
+  assert.match(from(silence(load('plan-loading'))), /, last read \d\d:\d\dZ$/);
+});
+
+test('E2.7: a flight that is not saved says so until it is, with the words of today for each cause', () => {
+  for (const [problem, says, then] of [
+    ['store-newer', "wayPoint can't use the flight file.", 'Nothing is being saved.'], ['store-unreadable', "wayPoint can't use the flight file.", 'Nothing is being saved.'], ['', "wayPoint can't save the flight.", 'It keeps trying.'],
+    ['backups-unavailable', "wayPoint can't read your backups.", 'Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint.'],
+  ] as const) for (const name of stagesOf) assert.deepEqual(draw(unsaved(load(name), problem)).sentence, { tone: 'failed', icon: 'failed', text: says, second: then }, `${name}, ${problem}`);
+  assert.notEqual(draw(flight()).sentence!.tone, 'failed');
+});
+
+test('E2.10: settings that can\'t be read are said in a flight and on the start page, once, and go by themselves', () => {
+  assert.deepEqual(draw(settingsGone(flight())).sentence, { tone: 'failed', icon: 'failed', text: "Your settings can't be read.", second: 'No service is asked until they can.' });
+  assert.equal(text(draw(settingsGone(unsaved(flight())))), "wayPoint can't use the flight file. Nothing is being saved. Your settings can't be read. No service is asked until they can.", 'neither hides the other');
+  const lines = (s: Snapshot, page: 'start' | 'firstRun' | 'flight' | 'settings', lost = false) => linesOf(s, { lost, place: 'pc', page }).filter((l) => l.id === 'settings');
+  for (const page of ['start', 'firstRun'] as const) {
+    assert.deepEqual(lines(settingsGone(load('start-empty')), page).map((l) => [l.title, l.body]), [["Your settings can't be read", 'No service is asked until they can.']]);
+    assert.equal(lines(load('start-empty'), page).length, 0, 'once they are read it is gone');
+    assert.equal(lines(settingsGone(load('start-empty')), page, true).length, 0, 'nothing is of now without the core');
+  }
+  assert.equal(lines(settingsGone(flight()), 'flight').length, 0, 'the sentence says it there');
+  // One that waits for another service is no fault of the settings.
+  const waits = flight();
+  waits.plugins = [{ id: 'own.1', reason: 'needs Example Tracker' }] as unknown as Snapshot['plugins'];
+  assert.notEqual(draw(waits).sentence!.tone, 'failed');
+});
+
+test('a flight that nobody started says so until the climb is over', () => {
+  const s = load('climb-by-itself'), d = draw(s);
+  assert.deepEqual(d.sentence, { tone: 'plain', icon: 'record', text: 'wayPoint started tracking by itself at 10:00Z.', second: 'Nothing else was started.' });
+  assert.equal(rows(d).filter((r) => r.wire === 'more.itself').length, 1);
+  s.flight!.stages.push({ id: 'cruise', at: s.now, repeat: false });
+  assert.equal(rows(draw(s)).filter((r) => r.wire === 'more.itself').length, 0);
+  assert.equal(rows(draw(load('climb'))).filter((r) => r.wire === 'more.itself').length, load('climb').flight!.start ? 0 : 1);
+});
+
+test('no pinned answer of an open flight that moves goes to today\'s page for what the sim or the recorder does', () => {
+  let seen = 0;
+  for (const [name, answer] of answers().live) for (const change of [silence, paused, unsaved]) {
+    const s = structuredClone(answer) as Snapshot;
+    if (!stageModel(s, here).built) continue;
+    assert.equal(stageModel(change(s), here).built, true, name);
+    seen++;
+  }
+  assert.ok(seen > 60, `${seen}`);
+});

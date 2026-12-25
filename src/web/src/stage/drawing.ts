@@ -12,7 +12,7 @@ import { planRow, type StageList } from './more.ts';
 import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
 import { mostUrgent, notAnswering, warningSentence, withPause, type StageSentence } from './sentence.ts';
-import { byItself, selfRows } from './self.ts';
+import { byItself, selfRows, silentRows } from './self.ts';
 import { stopsOf } from './stops.ts';
 import { trouble } from './trouble.ts';
 import { ageOf, inOrder, type Page, type StageValue } from './values.ts';
@@ -35,7 +35,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   const leads = call?.value, values = leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
   const list: StageList = { title: stage.title, rows: [
-    ...(told?.rows ?? []), ...droppedRows(s), ...(call || gone ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...stage.rows, ...selfRows(s),
+    ...(told?.rows ?? []), ...droppedRows(s), ...(call || gone ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ] };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
   return {

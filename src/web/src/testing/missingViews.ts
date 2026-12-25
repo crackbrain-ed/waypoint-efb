@@ -1,7 +1,6 @@
 // The flight page where something is missing, for the gallery and the tests: no sim, a silent one, a stage nobody can tell, a flight that is
 // not saved, and a fuel that can't be read. Every state is what the core sends in it.
 import type { Snapshot, Value } from '../state.ts';
-import { load } from './snapshots.ts';
 
 const all = (s: Snapshot): Value[] => Object.values(s.values);
 export function simOff(s: Snapshot): Snapshot {
@@ -39,8 +38,8 @@ function noFuel(s: Snapshot): Snapshot {
   Object.assign(s.flight!.place!, { planFuelHereKg: null });
   return s;
 }
-const flight = () => load('vatsim-cruise');
-export const missingViews = {
+/** `flight`: a cruise on the network. */
+export const missingViews = (flight: () => Snapshot) => ({
   nosim: (): [Snapshot, boolean] => [simOff(flight()), false], silent: (): [Snapshot, boolean] => [silence(flight()), false], untold: (): [Snapshot, boolean] => [ambiguous(flight()), false],
-  unsaved: (): [Snapshot, boolean] => [settingsGone(unsaved(flight())), false], nofuel: (): [Snapshot, boolean] => [noFuel(flight()), false],
-};
+  unsaved: (): [Snapshot, boolean] => [unsaved(flight()), false], nofuel: (): [Snapshot, boolean] => [noFuel(flight()), false],
+});

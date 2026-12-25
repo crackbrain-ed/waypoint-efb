@@ -95,7 +95,7 @@ export const stageViews = {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
     unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
   },
-  missing: missingViews,
+  missing: missingViews(online),
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),

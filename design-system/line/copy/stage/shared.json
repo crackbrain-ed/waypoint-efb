@@ -1,6 +1,7 @@
 [
-  "MSFS isn't sending data. The values are {age}.",
-  "MSFS isn't sending data.",
+  "No data from MSFS for {time}.",
+  "Values",
+  "MSFS isn't sending data since {time}. Values read from the sim stopped at that moment.",
   "The flight is kept, and wayPoint keeps listening for the sim.",
   "wayPoint keeps listening for the sim.",
   "wayPoint started tracking by itself at {time}.",

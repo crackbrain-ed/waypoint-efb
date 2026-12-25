@@ -141,7 +141,7 @@ export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: E
   const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, stage === 'prepare' ? ms(live.planOffBlocks(s)) ?? now : now)), { lost, top: facts, raw: modes.from === 'metar' });
   const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, landed ? now : about ?? ms(live.planLanding(s)))), { lost, top: facts, raw: modes.to === 'metar', landed });
   const one = (view: AirportView | null, first: boolean, gate: number, parked: boolean, times: Times): FootAirport[] => (view ? [{
-    ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: parked || (gate >= line.camera.from && gate <= line.camera.to) ? view.picture : {},
+    ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: stage !== 'unknown' && (parked || (gate >= line.camera.from && gate <= line.camera.to)) ? view.picture : {},
   }] : []);
   return [
     ...one(left, onGround || !right, gateAt.to, stage === 'prepare', timesOf(s, live.zoneFrom(s), ends.from, null, lost)),

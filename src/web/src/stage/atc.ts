@@ -7,7 +7,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { from, measured, row, type StageList, type StageRow } from './more.ts';
 import { readText } from './old.ts';
-import type { StageSentence } from './sentence.ts';
+import { silent, type StageSentence } from './sentence.ts';
 import type { Page, StageValue } from './values.ts';
 
 export type StationKind = 'delivery' | 'ground' | 'tower' | 'approach' | 'control';
@@ -121,10 +121,10 @@ export function atcOf(s: Snapshot, page: Page): StageAtc | null {
   const all = stationsOf(s, page), { main, after } = all, more: StageList = { title: 'ATC', rows: listOf(s, page, all) };
   // Without the core nobody knows who comes next, and in how many minutes.
   const text = after && (after.wire === 'txi.freq' ? `${wordOf(all.airport?.icao, after.name)}, next` : `${after.name}, ${after.wire === 'atc.here' ? 'likely next' : after.note}`);
-  const next = after && !page.lost ? { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: text! } : null;
+  const next = after && !page.lost && !silent(s) ? { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: text! } : null;
   if (!main) return { value: { ...instead(s, page, all), label: '', figure: null, state: 'sign', more }, next };
   return {
-    value: { wire: main.wire === 'atc.next' ? 'atc.here' : main.wire, label: main.wire !== 'txi.freq' ? `${main.name}, likely` : main.name, ...(main.kind && { icon: stationSign[main.kind] }), figure: main.frequency, code: true, ...(page.lost ? { state: 'stale' as const, at: live.onlineReadAt(s) ?? null } : { state: 'ok' as const }), more },
+    value: { wire: main.wire === 'atc.next' ? 'atc.here' : main.wire, label: main.wire !== 'txi.freq' ? `${main.name}, likely` : main.name, ...(main.kind && { icon: stationSign[main.kind] }), figure: main.frequency, code: true, ...(page.lost || silent(s) ? { state: 'stale' as const, at: (page.lost ? live.onlineReadAt(s) : live.simReadAt(s)) ?? null } : { state: 'ok' as const }), more },
     next,
   };
 }
