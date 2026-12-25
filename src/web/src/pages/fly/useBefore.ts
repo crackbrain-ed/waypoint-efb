@@ -163,7 +163,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     else fly.lists.again();
   };
   const presses: Record<string, (args: NonNullable<FormLink['args']>) => void> = {
-    'fly.signIn': () => fly.sign(form.case?.id === 'signedOut' ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
+    'fly.signIn': ({ airline }) => fly.sign(airline ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
     'fly.checkPlan': fly.checkPlan, 'fly.plan.use': ({ use }) => fly.usePlan(!!use), 'fly.swap': fly.swap,
     'plg.toPlugins': ({ plugin }) => go('settings', { plugin, ...(form.case?.id !== 'account' && { switched: true }) }),
     'fly.airline.open': fly.openAirline, 'fly.otherWay': () => document.querySelector<HTMLElement>(NEED)?.click(), 'fly.recent.all': () => go('logbook'),

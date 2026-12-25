@@ -68,7 +68,7 @@ export interface FormBox {
   again?: { text?: string; link?: string; press: string; name: string };
 }
 /** `args`: what goes with the press, where the page does not know it by itself. */
-export interface FormLink { press: string; text: string; icon?: string; args?: { icao?: string; notThrough?: true; plugin?: string; flight?: string; use?: boolean }; disabled?: true }
+export interface FormLink { press: string; text: string; icon?: string; args?: { airline?: true; icao?: string; notThrough?: true; plugin?: string; flight?: string; use?: boolean }; disabled?: true }
 export interface FormLine { key: string; text: string; wire?: string; act?: 'act.sessions'; work?: true; tone?: 'caution'; links: FormLink[] }
 export interface Form {
   /** Nothing is chosen yet: the field stands in the place of where to. */
@@ -424,6 +424,6 @@ export function formOf(told: FormTold): Form {
     more: leads && turn!.window ? [window] : lead && !f.busy ? lead.links : [],
     set: alone ? null : setOf(f), nothingSet: f.kind === 'free' && !alone ? 'Nothing is booked, planned or filed.' : null,
     ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
-    lines: [...apart, ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told).filter((l) => !(shows && l.key === 'reading'))), ...away, ...(alone || off ? [] : eventLines(told))], minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
+    lines: [...apart, ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))], minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
   };
 }

@@ -19,6 +19,7 @@
   .wl-app-shell__stage[data-below="true"] { grid-template-rows: min-content calc(var(--wl-size-view) * .5) auto; }
   /* Before a flight the rows begin under the first screen, so nothing in it gives them room. */
   .wl-app-shell__stage[data-before="true"][data-below="true"] { grid-template-rows: min-content var(--wl-size-stops) minmax(min-content, 1fr) 0; }
+  .wl-app-shell__stage[data-before="true"] .wl-app-shell__below { grid-row: 4; }
   .wl-app-shell__below { padding: var(--wl-space-10) var(--wl-space-page); }
   .wl-app-shell__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--wl-space-3) var(--wl-space-10); min-height: var(--wl-size-top); padding: var(--wl-space-6) var(--wl-space-page) 0; }
   .wl-app-shell__now { display: grid; align-content: start; gap: var(--wl-space-4); min-width: 0; }
@@ -54,6 +55,8 @@
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
     /* Between the line and the weather, with room to both. */
     .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
+    /* The route in large is whole beside the button of a case. */
+    .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { column-gap: var(--wl-space-4); }
     .wl-app-shell__boxes { grid-template-columns: minmax(calc(var(--wl-size-hit) * 5), 1fr) repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 700px) {

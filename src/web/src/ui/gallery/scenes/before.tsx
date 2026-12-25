@@ -36,7 +36,7 @@ import scenes from '../../../../../../design-system/line/scenes/before.json';
  */
 interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
 interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; links: Link[] }
-interface Link { press: string; text: string; icon?: string; disabled?: true }
+interface Link { press: string; text: string; icon?: string; disabled?: true; args?: object }
 interface Drawn {
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
   form: {
@@ -110,9 +110,13 @@ export default function Scene({ view = 'first' }: { view?: string }) {
 /** Nothing leaves its place, and Dispatch can be reached without scrolling wherever it stands. A list lies over the places while it is open, and the ten fields of an own route scroll on a phone. */
 export function check(): string[] {
   const listed = !!document.querySelector('[role="listbox"]'), phone = innerWidth <= 700;
-  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !(phone && w.endsWith('px are cut off'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  // The last flights begin where the first screen ends, so it scrolls by them alone. With one row of boxes the line keeps its place.
+  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-page-before__under')?.childElementCount)), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
+  const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below!.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top;
+  if (starts < stage!.clientHeight - 0.5 || (!phone && starts > stage!.clientHeight + 0.5)) wrong.push(`the last flights begin at ${starts}, and the first screen ends at ${stage!.clientHeight}`);
+  if (word && word.scrollWidth > word.clientWidth + 1) wrong.push('the route is cut');
   const way = document.querySelector('.wl-page-before__way .wl-select-box__value');
   if (way && way.scrollWidth > way.clientWidth + 1) wrong.push('the way to fly is cut');
   for (const link of document.querySelectorAll('.wl-page-before__line button')) { const text = document.createRange(); text.selectNodeContents(link); const at = text.getBoundingClientRect(), room = link.getBoundingClientRect(); if (at.left < room.left - 1 || at.right > room.right + 1 || room.right > innerWidth) wrong.push(`${link.textContent} runs out of its place`); if (new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size > 1) wrong.push(`${link.textContent} is broken into lines`); }
