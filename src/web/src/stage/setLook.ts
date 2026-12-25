@@ -3,7 +3,7 @@
 import type { PluginCatalogue, SetupView, Snapshot, WallpaperTint } from '../state.ts';
 import { nameOf } from '../wire/names.ts';
 import { plugins, setup } from '../wire/select.ts';
-import { LEAST_SHOWN, plainNow, shownOf, showLimit, tintOf, TINTS, type Ends, type SkyNow, type Theme } from './behind.ts';
+import { LEAST_SHOWN, MOST_SHOWN, plainNow, shownOf, showLimit, tintOf, TINTS, type Ends, type SkyNow, type Theme } from './behind.ts';
 import { settingsUnread, switchRow, type RowPictures, type SettingRow, type Where } from './settings.ts';
 
 const CHARTS = 'charts';
@@ -28,6 +28,8 @@ export interface LookTold {
   sky: SkyNow | null;
   /** The light of the chosen picture, null while it isn't known. */
   ends: Ends | null;
+  /** The picture is faded behind the words alone: then every picture shows as much as the pilot likes where the page is empty. Without it one strength has to do for both. */
+  fades: boolean;
   draft: { show?: number; solid?: number };
   /** The picture that is being chosen or taken away, and whether a new one is being read. */
   busy: string | null;
@@ -63,9 +65,9 @@ function limitNote(limit: number, { theme, ends, view }: LookTold): string | und
 }
 
 function behind(told: LookTold): SettingRow[] {
-  const { s, view, theme, ends, draft } = told, picture = setup.picture(view);
+  const { s, view, theme, ends, draft, fades } = told, picture = setup.picture(view);
   if (picture === null) return [];
-  const tint = setup.tint(view), limit = showLimit(ends, theme, tintOf(tint, theme)), own = setup.ownPictures(view).includes(picture), plain = setup.plainInFlight(view);
+  const tint = setup.tint(view), limit = fades ? MOST_SHOWN : showLimit(ends, theme, tintOf(tint, theme)), own = setup.ownPictures(view).includes(picture), plain = setup.plainInFlight(view);
   // Under ten the core has no value for it: the picture is drawn at its limit, and there is nothing to choose.
   const closed = limit <= LEAST_SHOWN;
   return [

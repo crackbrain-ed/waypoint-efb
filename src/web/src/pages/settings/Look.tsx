@@ -6,6 +6,7 @@ import { behindOf, strengthOf } from '../../stage/behind.ts';
 import { lookRows, PICTURES, SHOW, SOLID } from '../../stage/setLook.ts';
 import type { WallpaperTint } from '../../state.ts';
 import { RowGroup } from '../../ui/form/RowGroup.tsx';
+import { canFade } from '../../ui/lib/fade.ts';
 import { useOwnPictures } from '../../useOwnPictures.ts';
 import { ACCEPT, prepare } from '../../wallpaperFile.ts';
 import type { Outcome } from '../../wire/actions.ts';
@@ -130,7 +131,7 @@ export function Look(group: GroupProps) {
       case 'plg.toPlugins': return held.lead({ group: 'plugins', plugin: args.plugin as string });
     }
   };
-  const rows = lookRows({ s: told, view, catalogue, where, theme, choice, shipped: shippedWallpapers, thumbs, sky, ends, draft, busy, reading });
+  const rows = lookRows({ s: told, view, catalogue, where, theme, choice, shipped: shippedWallpapers, thumbs, sky, ends, fades: canFade(), draft, busy, reading });
   return (
     <div data-v="set.rows">
       <RowGroup title="Look"><SetRows group={group} rows={rows} onPress={press} onMove={(key, value) => sliding[key].move(value)} /></RowGroup>

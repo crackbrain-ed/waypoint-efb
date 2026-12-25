@@ -1,0 +1,112 @@
+// The words over a picture, by the pixels of a real browser: every page of the gallery's scene "behind" is drawn over each of the shipped pictures and
+// over hard ones of a pilot's own, at the slider's highest value, with the light the page itself measures. Then the words are hidden, and every pixel that
+// was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. It also looks for an edge in the fade.
+//
+//   npm run test:behind                        all of it, some minutes
+//   npm run test:behind -- cruise white        only the pages and pictures with these names
+//   npm run test:behind -- --out <folder>      keeps the pictures there
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
+import { sleep, startEdge } from './edge.mjs';
+import { decode } from './pictures.mjs';
+
+const SIZES = [[1280, 800], [800, 1280], [390, 844], [360, 640]];
+const args = process.argv.slice(2), outAt = args.indexOf('--out'), out = outAt < 0 ? null : args[outAt + 1], only = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));
+if (out) mkdirSync(out, { recursive: true });
+const web = fileURLToPath(new URL('..', import.meta.url));
+const { output } = await build({
+  root: web, configFile: join(web, 'vite.config.ts'), logLevel: 'error',
+  build: { write: false, minify: false, reportCompressedSize: false, chunkSizeWarningLimit: Infinity, rolldownOptions: { input: { page: join(web, 'gallery.html'), behind: join(web, 'src/testing/behindPage.tsx') }, preserveEntrySignatures: 'allow-extension' } },
+});
+const files = new Map(output.map((f) => [`/${f.fileName}`, f.type === 'chunk' ? f.code : f.source])), entry = output.find((f) => f.type === 'chunk' && f.name === 'behind' && f.isEntry);
+// The styles are those of the gallery's own page.
+const html = String(files.get('/gallery.html')), styles = html.match(/<link rel="stylesheet"[^>]*>/g)?.join('') ?? '';
+files.set('/behind.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${styles}</head><body class="wl-root"><div id="gallery"></div><script type="module" src="/${entry.fileName}"></script></body></html>`);
+
+/** The hard pictures a pilot could have. Each is a drawing, but one: 2560 by 8192 points with a line of 3 across, as a JPEG the page keeps. */
+const svg = (inside, w = 1600, h = 1000) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inside}</svg>`, all = (fill) => `<rect width="100%" height="100%" fill="${fill}"/>`;
+const own = {
+  white: svg(all('#fff')), black: svg(all('#000')),
+  checkered: svg(`<defs><pattern id="p" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#000"/><path d="M0 0H40V40H0ZM40 40H80V80H40Z" fill="#fff"/></pattern></defs>${all('url(#p)')}`),
+  'spot-white': svg(`${all('#000')}<rect x="120" y="150" width="60" height="16" fill="#fff"/><rect x="700" y="480" width="60" height="16" fill="#fff"/>`),
+  'spot-black': svg(`${all('#fff')}<rect x="120" y="150" width="60" height="16" fill="#000"/><rect x="700" y="480" width="60" height="16" fill="#000"/>`),
+};
+for (const [name, text] of Object.entries(own)) files.set(`/own/${name}.svg`, text);
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.jpg': 'image/jpeg' };
+const server = createServer((request, answer) => {
+  const path = new URL(request.url, 'http://x').pathname, file = files.get(path);
+  if (file === undefined) return answer.writeHead(404).end();
+  answer.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(file);
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+
+const light = (r, g, b) => { let sum = 0; for (const [v, part] of [[r, 0.2126], [g, 0.7152], [b, 0.0722]]) { const s = v / 255; sum += part * (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4); } return sum; };
+/** The least contrast of a thing to be read to the pixels that are behind it. */
+function leastOf({ at: [left, top, right, bottom], colour: [r, g, b, a], grounds }, { width, height, data }, per) {
+  let least = Infinity, before = -1;
+  for (let y = Math.max(0, Math.floor(top)); y < Math.min(height, Math.ceil(bottom)); y++) for (let x = Math.max(0, Math.floor(left)); x < Math.min(width, Math.ceil(right)); x++) {
+    const i = (y * width + x) * per, same = data[i] * 65536 + data[i + 1] * 256 + data[i + 2];
+    if (same === before) continue;
+    before = same;
+    let under = [data[i], data[i + 1], data[i + 2]];
+    for (const c of [...grounds].reverse()) under = under.map((v, n) => c[n] * c[3] + v * (1 - c[3]));
+    const one = light(...under), word = light(r * a + under[0] * (1 - a), g * a + under[1] * (1 - a), b * a + under[2] * (1 - a));
+    least = Math.min(least, (Math.max(one, word) + 0.05) / (Math.min(one, word) + 0.05));
+  }
+  return least;
+}
+
+let edge, taken = 0, failed = 0, looked = 0, lowest = { words: Infinity, signs: Infinity }, step = 0, longest = 0;
+const fail = (what) => { failed++; if (failed <= 60) console.log(`FAIL ${what}`); };
+try {
+  edge = await startEdge({ args: ['--disable-gpu', '--disable-lcd-text', '--force-color-profile=srgb'] });
+  const { page } = edge;
+  const frames = `new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)`;
+  await page.size(1280, 800, false);
+  await page.send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/behind.html` });
+  await page.until('Boolean(window.behind)', 'the page');
+  // A white line and a black one, each 3 points thin, in a picture as large as wayPoint keeps one. It is made by the browser, as the pilot's own is.
+  for (const [name, ground, line] of [['line-white', '#000', '#fff'], ['line-black', '#fff', '#000']]) {
+    const data = await page.evaluate(`(() => { const c = document.createElement('canvas'); [c.width, c.height] = [2560, 8192]; const p = c.getContext('2d'); p.fillStyle = '${ground}'; p.fillRect(0, 0, 2560, 8192); p.fillStyle = '${line}'; for (const y of [3500, 4095, 4600]) p.fillRect(0, y, 2560, 3); return c.toDataURL('image/jpeg', 0.85).split(',')[1]; })()`);
+    files.set(`/own/${name}.jpg`, Buffer.from(data, 'base64'));
+  }
+  const pictures = [...await page.evaluate('window.behind.shipped'), ...[...files.keys()].filter((f) => f.startsWith('/own/')).map((f) => [f.slice(5, -4), f])], pages = await page.evaluate('window.behind.pages');
+  const chosen = (names) => { const some = names.filter((n) => only.includes(Array.isArray(n) ? n[0] : n)); return some.length ? some : names; };
+  for (const [picture, src] of chosen(pictures)) for (const theme of ['dark', 'light']) for (const name of chosen(pages)) {
+    await page.size(...SIZES[0], false);
+    const { words, longest: held } = await page.evaluate(`window.behind.show('${name}', '${src}', '${theme}')`);
+    longest = Math.max(longest, held);
+    for (const [width, height] of SIZES) {
+      const where = `${name} over ${picture}, ${theme}, ${width}x${height}`;
+      await page.size(width, height, width <= 700);
+      await page.evaluate(frames);
+      const read = await page.evaluate('window.behind.words()'), [most, limit] = await page.evaluate('window.behind.step()');
+      step = Math.max(step, most);
+      if (most > limit) fail(`${where}: the fade has an edge, ${most.toFixed(2)} %`);
+      if (out) writeFileSync(join(out, `${name}-${picture}-${theme}-${width}x${height}.png`), await page.shot());
+      // Hidden, everything keeps its place.
+      await page.evaluate(`(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = '.wl-app-shell > :not(.wl-sky-ground) { opacity: 0 !important; }'; document.head.append(s); })()`);
+      await page.evaluate(frames);
+      const ground = decode(await page.shot()), per = ground.data.length / (ground.width * ground.height);
+      await page.evaluate(`document.getElementById('bare').remove()`);
+      taken++;
+      for (const one of read) {
+        const least = leastOf(one, ground, per), kind = one.least > 3 ? 'words' : 'signs';
+        looked++;
+        lowest[kind] = Math.min(lowest[kind], least);
+        if (least < one.least - 0.005) fail(`${where}: ${one.what} has ${least.toFixed(2)} to 1 (${words} % behind words)`);
+      }
+    }
+  }
+} finally {
+  await edge?.page.send('Browser.close').then(() => sleep(1000), () => {});
+  await edge?.stop();
+  server.closeAllConnections();
+  server.close();
+}
+console.log(`${taken} pages, ${looked} words and signs; the least: words ${lowest.words.toFixed(2)}, signs ${lowest.signs.toFixed(2)} to 1; the largest step of the fade ${step.toFixed(2)} %; measuring a picture held the page for ${longest.toFixed(0)} ms at the most; ${failed ? `${failed} failed` : 'no fault'}`);
+if (failed) process.exitCode = 1;
