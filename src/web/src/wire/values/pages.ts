@@ -23,6 +23,6 @@ export const pages = {
   'set.motion': { shows: 'Movement: full or less', reads: ['setup.lessMotion'], shape: ['text'], missing: 'never', pace: 'press' },
   'set.charts': { shows: 'Show the Charts button', reads: ['setup.charts', 'plugins.states'], shape: ['text'], missing: { says: 'off' }, pace: 'press' },
 
-  'first.steps': { shows: 'The stops and their fields', reads: ['setup.scenarios', 'setup.tools', 'setup.plannerName', 'setup.networkId', 'setup.airlineSite'], shape: ['setup.steps', 'setup.doneRows'], missing: 'never', pace: 'press', until: 'F4' },
-  'first.found': { shows: 'The found apps', reads: ['setup.tools', 'setup.apps'], shape: ['setup.found'], missing: 'never', pace: 'press', until: 'F4' },
+  'first.steps': { shows: 'The stops and their fields', reads: ['setup.scenarios', 'setup.planner', 'setup.plannerName', 'setup.plannerProof', 'setup.network', 'setup.networkId', 'setup.airlineSite', 'setup.callMe', 'setup.books'], shape: ['stage/first.ts'], missing: 'never', pace: 'press' },
+  'first.found': { shows: 'The found apps', reads: ['setup.tools', 'setup.apps', 'setup.detected', 'setup.flows', 'setup.starting'], shape: ['stage/first.ts'], missing: { says: 'No app found' }, pace: 'press' },
 } as const satisfies Record<string, ValueRow>;

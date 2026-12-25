@@ -10,7 +10,7 @@ export const WIDE = 1280, HIGH = 800;
 
 const ALONE = 2.2, THROUGH = 1;
 /** What each step of red, green and blue adds to the light, worked out once: a picture has a million points. */
-const STEPS = [ALONE, THROUGH].map((by) => [0.2126, 0.7152, 0.0722].map((part) => Float64Array.from({ length: 256 }, (_, v) => part * (v / 255) ** by)));
+const STEPS = [ALONE, THROUGH].map((by) => [0.2126, 0.7152, 0.0722].map((part) => Array.from({ length: 256 }, (_, v) => part * (v / 255) ** by)));
 
 /** The ends of what was drawn: four numbers for each point, as a canvas gives them. No mean is taken: a small lamp or a thin line is as bright as it is. */
 export function endsOf(points: ArrayLike<number>): Ends | null {

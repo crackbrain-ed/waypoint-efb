@@ -50,7 +50,7 @@
     --wl-size-dot: 10px; --wl-size-tick: 16px; --wl-size-node: 30px; --wl-size-ring: 36px; --wl-size-rail: 88px;
     --wl-size-switch: 46px; --wl-size-switch-h: 26px; --wl-size-knob: 20px;
     --wl-size-menu: 270px; --wl-size-list: 430px; --wl-size-dialog: 480px; --wl-size-row: 640px; --wl-size-label: 220px; --wl-size-chart: 220px; --wl-size-bar-name: 170px; --wl-size-bar-figure: 110px; --wl-size-range: 260px; --wl-size-options: 320px; --wl-size-box: 150px;
-    --wl-size-weather: 346px; --wl-size-weather-side: 360px; --wl-size-cell-first: 102px; --wl-size-cell-second: 140px; --wl-size-sky: 480px; --wl-size-sky-h: 320px; --wl-size-foot: 124px; --wl-size-top: 232px; --wl-size-stops: 140px;
+    --wl-size-weather: 400px; --wl-size-weather-side: 360px; --wl-size-cell-first: 102px; --wl-size-cell-second: 140px; --wl-size-sky: 480px; --wl-size-sky-h: 320px; --wl-size-foot: 124px; --wl-size-top: 232px; --wl-size-stops: 140px;
     --wl-size-fade: 64px; --wl-size-axis: 199px; --wl-size-axis-window: calc(var(--wl-size-axis) + var(--wl-size-rail)); --wl-size-plane: 128px; --wl-size-landing: 210px;
     /* sizes that follow the window or the letters */
     --wl-size-view: 100vh; --wl-size-view-wide: 100vw; --wl-size-sheet: 80vh;

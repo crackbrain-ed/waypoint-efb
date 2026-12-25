@@ -36,16 +36,14 @@ test('each page of today marks its place', () => {
 });
 
 test('risk 9: a page nobody registered is the page of today in the new frame', async () => {
-  // The four places of the rail have pages of their own; the first start waits for its task.
+  // The four places of the rail have pages of their own; the page a flight is started from waits for its task.
   assert.deepEqual(places.map(({ id }) => pages.some((e) => e.rail === id)), [true, true, true, true]);
-  assert.equal(entryFor('firstRun'), null);
-  const first = load('start-empty');
-  first.setup.stored = false;
-  const { page, end } = await openLine(first);
+  assert.equal(entryFor('start'), null);
+  const { page, end } = await openLine(load('start-empty'));
   assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
-  assert.equal(page.all('.wl-page-around__today .wp-wizard__welcome').length, 1);
+  assert.ok(page.all('.wl-page-around__today .wp-app').length > 0);
   assert.equal(page.all('.wl-page-around__head .wl-header').length, 1);
   // The reset of the new styles would take the page of today apart.
-  assert.equal(page.all('.wl-root .wp-wizard__welcome').length, 0);
+  assert.equal(page.all('.wl-root .wp-app').length, 0);
   end();
 });

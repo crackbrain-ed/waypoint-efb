@@ -125,3 +125,12 @@ test('one or two columns, an event over the name', () => {
   assert.equal(block().place.querySelector('.wl-weather-block--two'), null);
   assert.equal(block({ event: 'Example Morning' }).find('section').firstElementChild!.textContent, 'Example Morning');
 });
+
+test('what is forecast for the landing stands once, right under its time; not beside the report as it was sent', () => {
+  const forecast = 'storms at times at landing', { place, find } = block({ forecast });
+  assert.equal(find('.wl-weather-block__later').textContent, forecast);
+  assert.equal(place.textContent!.split(forecast).length, 2);
+  assert.ok(find('.wl-weather-block__later').previousElementSibling === find('.wl-weather-block__times'));
+  assert.equal(block({ forecast, mode: 'metar' }).place.textContent!.includes(forecast), false);
+  assert.equal(block().place.querySelectorAll('.wl-weather-block__later').length, 0);
+});

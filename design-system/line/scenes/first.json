@@ -1,0 +1,1146 @@
+{
+ "apps": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 1 of 5: This PC",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "at"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "ahead"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "ahead"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "7 apps found",
+   "says": "Which ones should wayPoint start for you?",
+   "under": []
+  },
+  "rows": [],
+  "apps": [
+   {
+    "id": "wx",
+    "name": "Example Weather",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Weather of the hour.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "msfs2024",
+    "name": "MSFS 2024",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Position, stages and the tracking of your flight.",
+     "Found: Steam."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "chat",
+    "name": "Example Client",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Connects you to the network.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "track",
+    "name": "Example Tracker",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Follows your flight for your airline.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "load",
+    "name": "Example Loader",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Boarding and fuel.",
+     "It is not running.",
+     "It starts with the sim."
+    ],
+    "rows": [],
+    "word": "With the sim"
+   },
+   {
+    "id": "talk",
+    "name": "Example Voice Chat",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.app.on"
+   },
+   {
+    "id": "charts",
+    "name": "Example Charts",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.app.on"
+   }
+  ],
+  "press": "first.save.tools"
+ },
+ "app": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 1 of 5: This PC",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "at"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "ahead"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "ahead"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "7 apps found",
+   "says": "Which ones should wayPoint start for you?",
+   "under": []
+  },
+  "rows": [],
+  "apps": [
+   {
+    "id": "wx",
+    "name": "Example Weather",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Weather of the hour.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "msfs2024",
+    "name": "MSFS 2024",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Position, stages and the tracking of your flight.",
+     "Found: Steam."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "chat",
+    "name": "Example Client",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Connects you to the network.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "track",
+    "name": "Example Tracker",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Follows your flight for your airline.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "load",
+    "name": "Example Loader",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Boarding and fuel.",
+     "It is not running.",
+     "It starts with the sim."
+    ],
+    "rows": [],
+    "word": "With the sim"
+   },
+   {
+    "id": "talk",
+    "name": "Example Voice Chat",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.app.on"
+   },
+   {
+    "id": "charts",
+    "name": "Example Charts",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.app.on"
+   }
+  ],
+  "app": "chat",
+  "press": "first.save.tools"
+ },
+ "none": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 1 of 5: This PC",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "at"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "ahead"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "ahead"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "No app found",
+   "says": "Add one here, or go on without it. Flows has this list too.",
+   "under": []
+  },
+  "rows": [],
+  "apps": [],
+  "press": "first.save.tools"
+ },
+ "name": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 2 of 5: You",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "done",
+    "back": "Back to This PC"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "at"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "ahead"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "What should wayPoint call you?",
+   "says": "It says hello with it. It stays on this PC.",
+   "hint": "a first name, or nothing",
+   "under": []
+  },
+  "rows": [],
+  "press": "first.next",
+  "skip": "first.skip",
+  "field": {
+   "press": "first.save.name",
+   "value": ""
+  }
+ },
+ "ways": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 2 of 5: You",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "done",
+    "back": "Back to This PC"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "at"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "ahead"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "How do you fly?",
+   "says": "Pick any. wayPoint asks next only for what they need.",
+   "under": []
+  },
+  "rows": [],
+  "press": "first.save.scenarios",
+  "ways": [
+   {
+    "id": "vamsysVatsim",
+    "name": "Example Air online on ExNet",
+    "who": "For a virtual airline, on the network.",
+    "needs": "Needs your airline's site, your Example Plans name and your ExNet ID.",
+    "on": true
+   },
+   {
+    "id": "vamsysOffline",
+    "name": "Example Air offline",
+    "who": "For a virtual airline, alone.",
+    "needs": "Needs your airline's site and your Example Plans name.",
+    "on": false
+   },
+   {
+    "id": "simbriefVatsim",
+    "name": "Example Plans and ExNet",
+    "who": "On the network, without an airline.",
+    "needs": "Needs your Example Plans name and your ExNet ID.",
+    "on": false
+   },
+   {
+    "id": "simbriefOffline",
+    "name": "Example Plans offline",
+    "who": "Alone, with a real plan.",
+    "needs": "Needs your Example Plans name.",
+    "on": false
+   },
+   {
+    "id": "justFly",
+    "name": "Free flight",
+    "who": "Nothing planned. wayPoint records the flight.",
+    "needs": "Needs nothing.",
+    "on": false
+   }
+  ],
+  "notes": [
+   "Fly opens with Example Air online on ExNet.",
+   "When you press Dispatch, wayPoint books, plans and files in windows of its own, starts your apps and connects. You sign in there once. Any of it can be switched off in Flows."
+  ]
+ },
+ "airline": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 2 of 5: You",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "done",
+    "back": "Back to This PC"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "at"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "ahead"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "Your airline's site",
+   "says": "Its address, from the address bar of your browser.",
+   "hint": "https://",
+   "under": [
+    "You sign in once, in a window of wayPoint. wayPoint never sees your password. If you fly for several airlines, Settings lists them once you are signed in.",
+    "What you get: Your airline's booking page.",
+    "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
+   ]
+  },
+  "rows": [],
+  "press": "first.next",
+  "skip": "acct.skip.airline",
+  "field": {
+   "press": "first.save.airline",
+   "value": ""
+  },
+  "book": {
+   "label": "Book for me",
+   "note": "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+   "on": true
+  }
+ },
+ "planner": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 3 of 5: Planner",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "done",
+    "back": "Back to This PC"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "done",
+    "back": "Back to You"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "at",
+    "note": "Saved"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "Your Example Plans name",
+   "says": "Or the pilot ID of your account there. No password.",
+   "hint": "as you sign in there",
+   "under": [
+    "wayPoint reads your latest plan once, to show it is yours.",
+    "What you get: The plan and its waypoints.",
+    "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
+   ]
+  },
+  "rows": [
+   {
+    "key": "first-planner-where",
+    "label": "",
+    "steps": {
+     "press": {
+      "press": "acct.where",
+      "args": {
+       "key": "first-planner-where"
+      },
+      "text": "Where do I find it?",
+      "name": "Where do I find it? Example Plans",
+      "opens": false
+     },
+     "list": [
+      "Sign in there in your browser and open your account page.",
+      "Copy the number shown at the top."
+     ],
+     "cant": "Can't find it? It is also in the first email you got.",
+     "link": {
+      "url": "plans.example/account",
+      "words": "plans.example/account",
+      "page": [
+       "help-plans"
+      ]
+     }
+    }
+   }
+  ],
+  "press": "first.next",
+  "skip": "acct.skip.planner",
+  "field": {
+   "press": "first.save.planner",
+   "value": "example-pilot",
+   "note": "Latest plan there: XEXA to XEXB, made 10 Jan 10:00Z."
+  }
+ },
+ "network": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 4 of 5: ExNet",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "done",
+    "back": "Back to This PC"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "done",
+    "back": "Back to You"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "skipped",
+    "note": "Skipped",
+    "back": "Back to Planner, skipped"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "at"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "Your ExNet ID",
+   "says": "The number you sign in to ExNet with. No password.",
+   "hint": "a number",
+   "under": [
+    "wayPoint reads public data for it.",
+    "What you get: Who is online, and the filing check.",
+    "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
+   ]
+  },
+  "rows": [],
+  "press": "first.next",
+  "skip": "acct.skip.network",
+  "field": {
+   "press": "first.save.network",
+   "value": "",
+   "number": true
+  }
+ },
+ "pin": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 5 of 5: Phone",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "done",
+    "back": "Back to This PC"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "done",
+    "back": "Back to You"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "done",
+    "note": "Saved",
+    "back": "Back to Planner, saved"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "skipped",
+    "note": "Skipped",
+    "back": "Back to ExNet, skipped"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "at"
+   }
+  ],
+  "asked": {
+   "title": "A PIN",
+   "says": "Only if you want wayPoint on a phone or tablet.",
+   "under": [
+    "With a PIN, wayPoint asks for it when it starts and after it locks."
+   ]
+  },
+  "rows": [
+   {
+    "key": "first-pin-where",
+    "label": "",
+    "steps": {
+     "press": {
+      "press": "acct.where",
+      "args": {
+       "key": "first-pin-where"
+      },
+      "text": "Where do I find it?",
+      "name": "Where do I find it? PIN",
+      "opens": false
+     },
+     "list": [
+      "You set the PIN here: 4 to 8 digits.",
+      "It is asked only by phones and tablets on your Wi-Fi, never on this PC."
+     ],
+     "cant": "Forgot it? Set a new one here; phones and tablets then sign in again.",
+     "link": null
+    }
+   }
+  ],
+  "press": "first.done",
+  "skip": "first.done",
+  "pins": true
+ },
+ "device": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "device",
+  "header": {
+   "route": null,
+   "meta": "Example flight",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "line": "Stop 1 of 5: This PC",
+  "stops": [
+   {
+    "id": "pc",
+    "icon": "search",
+    "name": "This PC",
+    "state": "at"
+   },
+   {
+    "id": "you",
+    "icon": "id-card",
+    "name": "You",
+    "state": "ahead"
+   },
+   {
+    "id": "planner",
+    "icon": "route-plane",
+    "name": "Planner",
+    "state": "ahead"
+   },
+   {
+    "id": "network",
+    "icon": "globe",
+    "name": "ExNet",
+    "state": "ahead"
+   },
+   {
+    "id": "phone",
+    "icon": "lock",
+    "name": "Phone",
+    "state": "ahead"
+   }
+  ],
+  "asked": {
+   "title": "7 apps found",
+   "says": "Which ones should wayPoint start for you?",
+   "under": []
+  },
+  "rows": [],
+  "apps": [
+   {
+    "id": "wx",
+    "name": "Example Weather",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Weather of the hour.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "msfs2024",
+    "name": "MSFS 2024",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Position, stages and the tracking of your flight.",
+     "Found: Steam."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "chat",
+    "name": "Example Client",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Connects you to the network.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "track",
+    "name": "Example Tracker",
+    "on": true,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Follows your flight for your airline.",
+     "It is not running."
+    ],
+    "rows": [],
+    "press": "flows.startTool.start"
+   },
+   {
+    "id": "load",
+    "name": "Example Loader",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "Boarding and fuel.",
+     "It is not running.",
+     "It starts with the sim."
+    ],
+    "rows": [],
+    "word": "With the sim"
+   },
+   {
+    "id": "talk",
+    "name": "Example Voice Chat",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "It is not running.",
+     "Change this on the PC."
+    ],
+    "rows": [],
+    "word": "Off"
+   },
+   {
+    "id": "charts",
+    "name": "Example Charts",
+    "on": false,
+    "notes": [],
+    "way": null,
+    "says": [
+     "It is not running.",
+     "Change this on the PC."
+    ],
+    "rows": [],
+    "word": "Off"
+   }
+  ],
+  "press": "first.save.tools"
+ }
+}
