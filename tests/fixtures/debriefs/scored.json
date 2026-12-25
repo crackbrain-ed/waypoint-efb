@@ -1467,7 +1467,7 @@
   },
   "flownLevelFt": 25000,
   "aways": [],
-  "method": "draft 1",
+  "method": "draft 2",
   "metrics": {
     "landing.rate": {
       "value": 150,
@@ -1892,8 +1892,8 @@
       "values": {
         "rate": 150
       },
-      "history": "streak",
-      "count": 6,
+      "history": null,
+      "count": null,
       "ofLast": null
     },
     {
