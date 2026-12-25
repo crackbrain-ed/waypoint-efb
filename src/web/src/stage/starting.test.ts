@@ -244,8 +244,22 @@ test('that nobody can tell is said once', () => {
   assert.deepEqual([text, second], ["Can't tell if vPilot runs.", "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM."]);
 });
 
+for (const at of moving) test(`${at}: with the core's question about the apps open, the sentence of the flight stands with it`, () => {
+  const own = now(unasked(load(at))).sentence!;
+  for (const ids of [['pegasus'], ['pegasus', 'vpilot']]) {
+    const s = unasked(load(at)), asking = lacks(load('starting-one-refused'), ids, '');
+    s.flight!.starting = asking.flight!.starting;
+    s.flight!.asks = [asking.flight!.asks![0]];
+    // In a critical phase nothing is asked: the question waits, and the sentence is the flight's alone.
+    if (s.flight!.quiet) { const d = now(s); assert.deepEqual([d.sentence, d.step ?? null], [own, null]); continue; }
+    const d = now(s), questions = d.step!.questions ?? [], texts = questions.map((q) => q.sentence.text);
+    assert.ok(texts.includes(own.text), `${own.text} is not among: ${texts.join(' | ') || d.sentence!.text}`);
+    assert.ok(questions.some((q) => q.key !== 'stage' && [q.filled, ...q.ways].some((b) => b?.press === 'dis.startRest' || b?.press === 'dis.startAgain' || /start/i.test(b?.label ?? ''))), 'the apps are asked about');
+  }
+});
+
 test('without the PC every app\'s state is the last one read, and says when; with it none does', () => {
-  const s = startingViews.start()[0] as Snapshot, of = (lost: boolean) => { const d = now(s, lost); return [d.stops.start.rows, d.values.find((v) => v.wire === 'dis.apps')!.more.rows, moreOf(s, lost).apps!.rows].flat().filter((r) => r.app).map((r) => r.text).concat(d.step!.steps.map((x) => x.said!)); };
+  const s = startingViews.start()[0] as Snapshot, of = (lost: boolean) => { const d = now(s, lost); return [d.stops.start.rows, d.values.find((v) => v.wire === 'dis.apps')!.more.rows, moreOf(s, lost).apps!.rows].flat().filter((r) => r.app).map((r) => r.text).concat(d.step!.steps.map((x) => x.said!), appSigns(s, lost).map((a) => a.said)); };
   assert.ok(of(true).length > 12 && of(true).every((t) => /, last read \d\d:\d\dZ$/.test(t)), of(true).join('\n'));
   assert.ok(of(false).every((t) => !/last read/.test(t)));
 });

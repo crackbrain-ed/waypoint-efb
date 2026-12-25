@@ -81,9 +81,9 @@ export function appRows(s: Snapshot, lost = false): StageRow[] {
 export const appList = (s: Snapshot, lost: boolean): StageList => ({ title: 'Apps', rows: appRows(s, lost) });
 
 /** The signs under the stop. None while its small steps name them. */
-export function appSigns(s: Snapshot): StageApp[] {
+export function appSigns(s: Snapshot, lost = false): StageApp[] {
   const run = live.starting(s);
-  return run ? appsIn(s, run).map(({ step: _, ...a }) => a) : [];
+  return run ? appsIn(s, run).map(({ step: _, ...a }) => ({ ...a, said: asRead(s, lost, a.said) })) : [];
 }
 
 /** How many run, of those that should. */

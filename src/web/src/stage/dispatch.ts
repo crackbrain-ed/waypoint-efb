@@ -101,7 +101,7 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
     place: { at: here, placed: true }, shape: { camera: [Math.max(low, before.start - 0.35), high], own: stop, ground: true, along: null, before },
   });
   // Never beside the small steps, which name the apps themselves.
-  const signs = step && step.stop === 'start' && step.steps.length ? [] : appSigns(s);
+  const signs = step && step.stop === 'start' && step.steps.length ? [] : appSigns(s, page.lost);
   return led(s, page, { ...drawing, ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
 }
 
@@ -111,8 +111,8 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
   if (!step) return whole;
   // What a time away is at goes on beside the ask: its steps stand where the ask has none, its values to copy are with its own sentence.
   const off = d.step, own = asked(step, page, last, here), mine = off && !own.steps.length ? { ...own, act: off.act, steps: off.steps, work: off.work, moves: off.moves } : own, said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
-  // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way.
-  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!step.aside || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
+  // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way, and in flight not to the apps.
+  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!step.aside || (here >= 0 && step.act === 'act.start') || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
   const both = !!said && !!d.sentence && asks && (answers || !page.lost);
   if (both || beside.length > 0) {
     const questions = [step, ...beside].flatMap((x, i): StageQuestion[] => {
