@@ -50,7 +50,12 @@ function Board({ drawing, told, lost, place, actions, still, nav }: PageProps & 
   const { values, buttons: { filled, quiet }, picture, position, end } = drawing, now = nowOf(told), said = useSaid({ ...drawing, buttons: { ...drawing.buttons, link: { press: 'int.end', label: '', icon: null, args: {}, disabled: false } } }, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type);
   const more = useMore({ list: drawing.list, values, stops: {} }), show = useContext(ToastContext), [ending, setEnding] = useState(false), [lead, ...others] = values;
   /** A refused clipboard says nothing: "Copied" would be untrue. */
-  const copy = () => navigator.clipboard.writeText(position!).then(() => show({ title: 'Copied', body: position! }), () => {});
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(position!);
+      show({ title: 'Copied', body: position! });
+    } catch { /* A device on the home network and the tablet have no clipboard. The position stands on the page. */ }
+  };
   const drawn = (v: typeof lead) => ({ ...valueProps(v, now, lost, !said.refused), more: more.of(v) });
   return (
     <div className="wl-root">

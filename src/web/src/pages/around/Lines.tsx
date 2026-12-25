@@ -27,7 +27,8 @@ export function Lines({ told, lost, place, page, actions }: LinesProps) {
   const running = useSyncExternalStore(actions.subscribe, actions.running), show = useContext(ToastContext), report = useContext(ReportContext);
   useSyncExternalStore(actions.subscribe, () => COUNTDOWNS.map((id) => actions.refusal(id)?.says ?? '').join('\n'));
   const [answered, setAnswered] = useState(false), [open, setOpen] = useState<'lines' | 'apps' | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
-  const asks = linesOf(told, { lost, place, page }), crashed = asks.some((l) => l.id === 'crash');
+  // The tablet updates nothing, as today.
+  const asks = linesOf(told, { lost, place, page }).filter((l) => !(__TABLET__ && l.id === 'update')), crashed = asks.some((l) => l.id === 'crash');
   // A page stays open over wayPoint's next start, and that one may follow a crash again.
   useEffect(() => { if (!crashed) setAnswered(false); }, [crashed]);
 

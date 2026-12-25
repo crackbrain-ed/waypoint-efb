@@ -31,7 +31,8 @@ export interface BannerProps {
 }
 
 function Action({ text, press, onPress, href, opens, busy }: BannerAction): ReactNode {
-  if (href) return /^https:\/\//i.test(href) ? <a className="wl-button wl-button--link" href={href} target="_blank" rel="noreferrer" data-press={press} onClick={(e) => onPress(e.currentTarget)}>{text}<Icon name="external" size={18} /></a> : null;
+  // Nothing in the tablet follows a link.
+  if (href) return !__TABLET__ && /^https:\/\//i.test(href) ? <a className="wl-button wl-button--link" href={href} target="_blank" rel="noreferrer" data-press={press} onClick={(e) => onPress(e.currentTarget)}>{text}<Icon name="external" size={18} /></a> : null;
   if (opens !== undefined) return <button type="button" className="wl-button wl-button--link" data-press={press} aria-haspopup="dialog" aria-expanded={opens} onClick={(e) => onPress(e.currentTarget)}>{text}</button>;
   return <Button kind="link" press={press} busy={busy} onPress={() => onPress(null)}>{text}</Button>;
 }
