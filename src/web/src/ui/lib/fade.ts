@@ -7,7 +7,7 @@ export const FADE = {
   /** At the top of the page there is so much of what may show, 1 for all of it (but no less than one strength for the whole page would show), and from `from` to `to` all of it comes: shares of the page's height. */
   top: 1, from: 0.1, to: 0.7,
   /** A part of the picture that is hard to read on makes it fainter so far around: a share of the page's longer side, and no less than so many pixels. */
-  calm: 0.1, calmLeast: 64,
+  calm: 0.05, calmLeast: 40,
 };
 /** The fade is worked out in squares of so many pixels, and the browser draws it soft between them. */
 export const CELL = 8;
