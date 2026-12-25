@@ -1,5 +1,6 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
+import { Icon } from '../base/Icon.tsx';
 import { Scrim } from './Scrim.tsx';
 import { over, useOverlay } from './useOverlay.ts';
 
@@ -8,6 +9,8 @@ export interface Answer {
   press: string;
   onPress: () => void;
   icon?: string;
+  /** It leads out: the browser follows it and `onPress` only hears of it. Nothing in the tablet follows a link, so there it is a press. */
+  href?: string;
   /** The one filled button. */
   main?: boolean;
   /** It ends, cancels or removes something. It is never the filled one. */
@@ -40,9 +43,12 @@ export function Dialog({ title, children, actions, onClose }: DialogProps) {
         <h2 className="wl-dialog__title" id={`${id}t`} ref={heading} tabIndex={-1}>{title}</h2>
         <div className="wl-dialog__text" id={`${id}d`}>{children}</div>
         <div className="wl-dialog__actions">
-          {actions.map((a) => (
+          {actions.map((a) => (a.href && !a.disabled && !__TABLET__ ? /^https:\/\//i.test(a.href) && (
+            // The same element while its words change: the browser is still following it.
+            <a key={a.press} className={a.main ? 'wl-button' : 'wl-button wl-button--quiet'} href={a.href} target="_blank" rel="noreferrer" data-press={a.press} onClick={a.onPress}>{a.icon && <Icon name={a.icon} size={18} />}{a.text}</a>
+          ) : (
             <Button key={a.press + a.text} kind={a.main ? 'filled' : 'quiet'} icon={a.icon} press={a.press} busy={a.busy} disabled={a.disabled} onPress={a.onPress}>{a.text}</Button>
-          ))}
+          )))}
         </div>
       </div>
     </>,
