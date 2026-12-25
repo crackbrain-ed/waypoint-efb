@@ -1,16 +1,19 @@
 // "More": what is one press away around a flight, on every page. A quiet press at the end of the head, and on a phone the last entry of the
 // bar at the bottom, which opens a sheet. It changes nothing by itself: the two ways out of the flight ask first (around/Dialogs.tsx).
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { PlacesContext } from '../../components/NavRail.tsx';
 import { countdownOf, moreOf, type Ending, type List, type More } from '../../stage/dialogs.ts';
 import { stageModel } from '../../stage/model.ts';
-import { useTools } from '../../tools.ts';
+import { useTools, withRole } from '../../tools.ts';
+import { Button } from '../../ui/base/Button.tsx';
 import { Icon } from '../../ui/base/Icon.tsx';
-import { MoreList } from '../../ui/base/MoreList.tsx';
+import { MoreList, type MoreRow } from '../../ui/base/MoreList.tsx';
 import { Choice } from '../../ui/form/Choice.tsx';
 import { Row } from '../../ui/form/Row.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
 import type { NavRailProps } from '../../ui/shell/NavRail.tsx';
 import type { Actions } from '../../wire/actions.ts';
+import { may, type Place } from '../../wire/place.ts';
 import type { PressId } from '../../wire/presses/index.ts';
 import { Counting } from '../around/Counting.tsx';
 import { OutLink, useOutside } from '../outside.tsx';
@@ -21,6 +24,7 @@ export interface MoreProps {
   /** Null: there is no "More" yet. */
   told: Told | null;
   lost: boolean;
+  place: Place;
   /** Without a PIN there is nothing to lock. */
   pinSet: boolean;
   actions: Actions;
@@ -54,14 +58,17 @@ function Entry({ icon, press, onPress, children }: { icon: string; press: PressI
   return <button type="button" className="wl-menu__item" data-press={press} onClick={onPress}><Icon name={icon} /><span>{children}</span></button>;
 }
 
-function Menu({ more, pinSet, lost, actions, setupVersion, onFlows, onEnding, onView, onClose }: { more: More; onView: (view: View) => void; onClose: () => void } & Omit<MoreProps, 'told' | 'front' | 'onBring'>) {
-  const { callsign, route, facts, charts, ending } = more, outside = useOutside(actions);
+function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnding, onView, onClose }: { more: More; onView: (view: View) => void; onClose: () => void } & Omit<MoreProps, 'told' | 'front' | 'onBring'>) {
+  const { callsign, route, facts, real, charts, ending } = more, outside = useOutside(actions), go = useContext(PlacesContext);
   /** It closes first, so that what comes next has the focus. */
   const then = (go: () => void) => () => { onClose(); go(); };
+  // The field for a new key is on the PC only. The tablet is another screen of that PC, and leaves it there too.
+  const onPc = !__TABLET__ && may('more.key', place), toKey = then(() => go('settings', { plugin: withRole('realFlights'), refused: true }));
+  const rows: MoreRow[] = [...facts, ...(real ? [real.newKey && !onPc ? { ...real.row, text: `${real.row.text} Enter a new key on the PC.` } : real.row] : [])];
   return (
     <>
       {(callsign || route) && <p className="wl-page-around__whole">{callsign && <b>{callsign}</b>} {route && (typeof route === 'string' ? route : <span>{route.from}{route.to && <> to {route.to}</>}</span>)}</p>}
-      {facts.length > 0 && <MoreList rows={facts} />}
+      {rows.length > 0 && <MoreList rows={rows} actions={real?.newKey && onPc && <Button kind="link" press="more.key" onPress={toKey}>Enter a new key</Button>} />}
       <Briefing figures={more.figures} lost={lost} actions={actions} setupVersion={setupVersion} />
       <div className="wl-menu wl-page-around__entries">
         {more.asks && <Entry icon="list" press="more.asks" onPress={() => onView('asks')}>Asks and steps in this flight{more.count && <span className="wl-menu__note">{more.count.n} {more.count.words}</span>}</Entry>}
