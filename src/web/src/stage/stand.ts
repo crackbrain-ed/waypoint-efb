@@ -13,7 +13,7 @@ import { AT_STAND } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { from, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
-import { inUse, reportAt, runway, windAt } from './runway.ts';
+import { inUse, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { placedNow, reading, type Page, type StageValue } from './values.ts';
 
@@ -31,7 +31,7 @@ function service(s: Snapshot, page: Page, { id, state, word, count }: Service): 
     from(say('{handling}'), null), measured(id === 'cargo' ? 'A percentage: nothing gives the weight.' : 'As the ground handling counts it.'),
   ] };
   if (state === 'cantTell') return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
-  if (!count) return { ...drawn, figure: word, state: 'ok', more };
+  if (!count) return { ...drawn, figure: word, ...good, more };
   const unit = [count.plan && `of ${count.plan}`, count.unit].filter(Boolean).join(' ');
   return { ...drawn, figure: count.now, ...(unit && { unit }), ...good, more };
 }
@@ -42,15 +42,15 @@ function atWork(all: Service[]): StageSentence | null {
   // The cargo is loaded with the boarding.
   const said = busy.filter((x, _, { length }) => x.id !== 'cargo' || length === 1), [first] = said;
   if (!first) return null;
-  const running = said.filter((x) => x.state === 'running').map((x) => shown[x.id].at), text = running.length ? running.map((w, i) => (i ? w.toLowerCase() : w)).join(' and ') : `${say('{handling}')} is called`;
+  const running = said.filter((x) => x.state === 'running').map((x) => shown[x.id].at), text = running.length ? running.map((w, i) => (i ? w.toLowerCase() : w)).join(' and ') : say('{handling} is called');
   const { share } = said.find((x) => x.share !== null) ?? {};
-  return { tone: 'working', icon: shown[first.id].icon, text: `${text}. Nothing for you now.`, second: `If ${say('{handling}')} asks, answer it in the sim.`, ...(share != null && { share }) };
+  return { tone: 'working', icon: shown[first.id].icon, text: `${text}. Nothing for you now.`, second: say('If {handling} asks, answer it in the sim.'), ...(share != null && { share }) };
 }
 
 function next(s: Snapshot, all: Service[]): StageSentence | null {
   const plain = (text: string): StageSentence => ({ tone: 'plain', icon: 'stage-prepare', text });
   if (live.start(s)?.scenario === 'justFly') return plain('Load any aircraft anywhere.');
-  if (all.some((x) => x.state === 'notYet')) return plain(`Call ${say('{handling}')} in the sim when you are ready to load.`);
+  if (all.some((x) => x.state === 'notYet')) return plain(say('Call {handling} in the sim when you are ready to load.'));
   return live.plan(s) && hasPlan(live.start(s)?.scenario) ? plain('Push back when cleared. wayPoint follows from the aircraft.') : null;
 }
 
@@ -63,11 +63,11 @@ function windHere(s: Snapshot, page: Page): StageRow[] {
 }
 
 export function prepare(s: Snapshot, page: Page): StageDrawing {
-  const all = services(s), planned = !!live.plan(s), untimed = planned && !live.planOffBlocks(s), of = (id: Service['id']) => { const x = all.find((y) => y.id === id); return x ? service(s, page, x) : null; };
-  const list: StageList = { title: 'At the stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...windHere(s, page)] };
+  const all = services(s), use = runway(s, page), planned = !!live.plan(s), untimed = planned && !live.planOffBlocks(s), of = (id: Service['id']) => { const x = all.find((y) => y.id === id); return x ? service(s, page, x) : null; };
+  const list: StageList = { title: 'At the stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page)] };
   return drawingOf(s, page, {
     says: [atWork(all) ?? next(s, all)], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
-    values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: ofPlan(s) }), of('boarding'), of('fuel'), of('cargo'), runway(s, page)],
+    values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: ofPlan(s) }), of('boarding'), of('fuel'), of('cargo'), use],
     place: { at: AT_STAND, placed: true }, shape: { camera: [-1.6, 5.4], ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
 }

@@ -72,22 +72,22 @@ export function altimeterTag(a: AltimeterSetting | undefined, fresh: boolean): {
   return { text: { std: 'STD', qnh: `QNH ${hpa}`, qfe: `QFE ${hpa}`, other: `${hpa} hPa` }[a.kind], muted: false };
 }
 
-/** The plan's level where the aircraft is, else its first cruise level, which is not said to be the one here. */
-function planLevel(s: Snapshot): StageValue['under'] {
-  const here = levelText(live.plannedLevel(s)), first = levelText(live.plan(s)?.initialAltitudeFt);
+/** The plan's level where the aircraft is, else its first cruise level, which is not said to be the one here. On the way down that one is behind. */
+function planLevel(s: Snapshot, down: boolean): StageValue['under'] {
+  const here = levelText(live.plannedLevel(s)), first = down ? null : levelText(live.plan(s)?.initialAltitudeFt);
   const text = here ? `plan ${here} here` : first && `plan ${first}`;
   return text ? { wire: 'air.level.plan', text } : undefined;
 }
 
-export function level(s: Snapshot, page: Page): StageValue | null {
+export function level(s: Snapshot, page: Page, down = false): StageValue | null {
   const pressure = reading(live.pressureAltitude(s), page), altitude = reading(live.altitude(s), page);
   const text = altitudeText(pressure?.n ?? null, altitude?.n ?? null);
   if (!text) return null;
-  const under = planLevel(s), high = text.text.startsWith('FL'), read = (high ? pressure : altitude)!;
+  const under = planLevel(s, down), high = text.text.startsWith('FL'), read = (high ? pressure : altitude)!;
   return {
     wire: 'air.level', label: 'Level', figure: text.text, ...(text.unit && { unit: text.unit }), ...read.good,
     tag: { wire: 'air.alt', ...altimeterTag(live.altimeter(s), placedNow(s, page).state === 'ok') },
-    ...(under && { under }), more: ownList.level(s, page, read, high),
+    ...(under && { under }), more: ownList.level(s, page, read, high, down),
   };
 }
 
@@ -126,7 +126,7 @@ export function wind(s: Snapshot, page: Page): StageValue | null {
 export function windOnGround(s: Snapshot, page: Page, end: End): StageValue | null {
   const from = reading(live.windFrom(s), page), kt = reading(live.windSpeed(s), page), heading = runwayDeg(inUse(s, end).runway);
   if (!from || !kt) return null;
-  return { wire: 'txo.wind', label: 'Wind', figure: formatNumber(kt.n), unit: 'kt', ...(heading !== null && { toDeg: blowsTo(from.n, heading) }), ...oldest(from.good, kt.good), more: ownList.wind(s, page, from, kt, null) };
+  return { wire: 'txo.wind', label: 'Wind', figure: formatNumber(kt.n), unit: 'kt', ...(heading !== null && { toDeg: blowsTo(from.n, heading) }), ...oldest(from.good, kt.good), more: ownList.wind(s, page, from, kt, null, 'txo.wind') };
 }
 
 /** Climbing or descending, in hundreds. In level flight the word stands under the name the stage has for it. */
@@ -169,8 +169,8 @@ function ageOnce(v: StageValue, since: string | null | undefined): StageValue {
 }
 
 /**
- * Those that are there, in their order. The first of them is the large one: without a way to go that is the level. It carries the list of the
+ * Those that are there, in their order. Without the core nothing is of now, also what no sim gives, such as the runway. The first of them is the large one: without a way to go that is the level. It carries the list of the
  * stage, with its own facts at the end.
  */
 export const inOrder = (s: Snapshot, page: Page, list: StageList, ...all: (StageValue | null)[]): StageValue[] =>
-  all.filter((v) => v !== null).map((v) => ageOnce(v, allOldSince(s, page))).map((v, i) => (i === 0 ? { ...v, lead: true, more: { title: list.title, rows: [...list.rows, ...v.more.rows] } } : v));
+  all.filter((v) => v !== null).map((v) => ageOnce(page.lost && v.state === 'ok' ? { ...v, state: 'stale', at: live.simReadAt(s) } : v, allOldSince(s, page))).map((v, i) => (i === 0 ? { ...v, lead: true, more: { title: list.title, rows: [...list.rows, ...v.more.rows] } } : v));

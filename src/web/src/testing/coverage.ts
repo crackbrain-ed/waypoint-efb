@@ -13,6 +13,7 @@ const drawnIn = (markup: string, mark: string) => [...markup.matchAll(new RegExp
 const onTheLine: Record<string, RegExp> = {
   'say.text': /class="wl-sentence"/,
   'line.position': /class="wl-aircraft"[^>]* transform="translate\(\d/, 'line.pitch': /class="wl-aircraft"[^>]* rotate\(/, 'line.aircraft': /<g class="wl-aircraft"[^>]*><path d="M/,
+  'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i,
   'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
 };
 /** A control whose press is on its way shows it itself. */

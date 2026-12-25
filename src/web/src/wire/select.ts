@@ -136,7 +136,6 @@ export const live = {
   cargo: (s: Snapshot) => s.flight?.loading?.cargoPercent,
 
   brief: (s: Snapshot) => s.flight?.brief?.lines,
-  briefKind: (s: Snapshot) => s.flight?.brief?.kind,
   warning: (s: Snapshot) => s.flight?.warning,
   warningKind: (s: Snapshot) => s.flight?.warning?.kind,
   sectorWinds: (s: Snapshot) => s.flight?.sector?.winds,
@@ -234,7 +233,6 @@ export const live = {
   windFrom: (s: Snapshot) => s.values.windFrom,
   windSpeed: (s: Snapshot) => s.values.windSpeed,
   outsideAir: (s: Snapshot) => s.values.temperature,
-  fuel: (s: Snapshot) => s.values.fuel,
   flaps: (s: Snapshot) => s.values.flaps,
   flapName: (s: Snapshot) => s.values.flapName,
   flapPositions: (s: Snapshot) => s.values.flapPositions,

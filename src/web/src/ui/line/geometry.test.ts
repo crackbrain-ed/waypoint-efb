@@ -123,8 +123,9 @@ test('a warning ahead and a part flown offline are seen beside the aircraft, at 
     const { now, v, all } = laid(p, size, h);
     return p.stretches.filter((s) => s.kind === 'flownOffline' || s.kind === 'turbulence' || s.kind === 'storms').map((s) => {
       const drawn = besideAircraft(stretchNow(s, p.aircraft.at, now.at), now.at, v, all.aircraft, all.stops), from = v.x(drawn.from), to = v.x(drawn.to), plane = all.aircraft!;
-      // It only ever reaches away from the aircraft: the end that is seen anyway stays.
-      if (s.kind === 'flownOffline') assert.ok(drawn.to === s.to && drawn.from <= s.from); else assert.ok(drawn.from === s.from && drawn.to >= s.to);
+      // Time offline only ever reaches away from the aircraft. A warning never lies over it, and begins at the nose where it was reached.
+      if (s.kind === 'flownOffline') assert.ok(drawn.to === s.to && drawn.from <= s.from);
+      else if (s.to > now.at) { assert.ok(from >= plane.right - 0.01 && drawn.to >= s.to, `${s.kind} lies over the aircraft`); assert.ok(v.x(s.from) < plane.right || drawn.from === s.from); }
       for (const n of all.stops) if (n.look !== 'words' && drawn.to > s.to && n.x > plane.right) assert.ok(to < n.x - 4, `${s.kind} runs over ${n.stop.id}`);
       return { kind: s.kind, px: Math.max(0, plane.left - from) + Math.max(0, to - plane.right), reached: drawn.from !== s.from || drawn.to !== s.to };
     });

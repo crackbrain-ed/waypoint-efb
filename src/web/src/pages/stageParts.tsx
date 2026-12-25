@@ -36,7 +36,8 @@ export function useMore({ list: { title: stage }, values, stops }: Pick<StageDra
   // Coming back later does not open it again.
   useEffect(() => { if (gone) close(); }, [gone]);
   return {
-    of: (v) => ({ press: 'more.value', open: isOpen('value', v.wire), onPress: open('value', v.wire) }),
+    // One with nothing behind it is no button.
+    of: (v) => (v.more.rows.length ? { press: 'more.value', open: isOpen('value', v.wire), onPress: open('value', v.wire) } : undefined),
     stop: (id) => (stops[id] ? { id: 'more.stop', open: isOpen('stop', id), run: open('stop', id) } : undefined),
     drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} />}</Popover>,
   };

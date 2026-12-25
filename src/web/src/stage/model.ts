@@ -52,9 +52,9 @@ const elsewhere = (s: Snapshot): boolean => [
   runShown(live.starting(s)) || runShort(live.starting(s)), !!live.appNotices(s)?.length, !!live.trackerCountdown(s), !!live.closing(s),
   !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
 ].some(Boolean) || (screenStage(s) === 'prepare' && atStand(s));
-/** Before it moves: what differs from the plan, a plan that is not read as it is now, a tracker that does not track, and a sim without an aircraft. */
+/** Before it moves: a flight that nobody started, what differs from the plan, a plan that is not read as it is now, a tracker that does not track, and a sim without an aircraft. */
 const atStand = (s: Snapshot): boolean => [
-  !!overFlight(s), !!live.checks(s)?.some((c) => c.state === 'differs'), !!live.trackerIdle(s), !live.simHasFlight(s),
+  !live.start(s), !!overFlight(s), !!live.checks(s)?.some((c) => c.state === 'differs'), !!live.trackerIdle(s), !live.simHasFlight(s),
   live.planRead(s)?.state === 'failed', !['current', undefined].includes(live.planRead(s)?.status?.state),
 ].some(Boolean);
 

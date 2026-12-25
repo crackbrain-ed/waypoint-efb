@@ -34,7 +34,7 @@ export function pictureOf(line: LineModel, head: StageHead, toGoNm: number | nul
     list: [
       ...(!aircraft.placed ? ["The aircraft can't be placed on the line now"] : between ? [`The aircraft is between ${between[0]} and ${between[1]}`] : []),
       ...stretches.flatMap((s) => stretchSaid(nodes, s)),
-      ...marks.filter((m) => m.label).map((m) => `${m.label}, on the plan`), ...new Set(winds.map((w) => w.label)),
+      ...marks.filter((m) => m.label).map((m) => `Next point ${m.label}`), ...new Set(winds.map((w) => w.label)),
     ],
   };
 }

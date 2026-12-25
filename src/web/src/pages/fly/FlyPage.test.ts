@@ -52,7 +52,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
   assert.match(stage['Outside air'], /\d+ °C/);
   assert.match(stage['Read from'], /^the plan's route and the sim's position/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
-  assert.match(readable(page, 'air.fuel')['Landing fuel, plan'], /^[\d,]+ kg$/);
+  assert.match(readable(page, 'air.fuel')['Landing fuel'], /^[\d,]+ kg plan$/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   const wind = readable(page, 'air.wind');
   assert.match(wind['Against the track'], /\d/);
@@ -167,7 +167,7 @@ test('while the core\'s refusal stands in the sentence, each old value has its a
 
 test('the sim\'s state stands beside every page of today in the new frame', async () => {
   for (const [state, says] of [['paused', 'Paused'], ['running', 'Running'], ['off', 'Off']] as const) {
-    const s = load('climb');
+    const s = load('on-stand');
     s.sim.state = state;
     const { page, end } = await openLine(s);
     assert.equal(page.text('.wl-page-around__nav [data-v="sim.state"]').replace(/.* /, ''), says);
@@ -242,8 +242,8 @@ test('an aircraft that cannot be placed any more stands where it was last, and d
   end();
 });
 
-test('every other stage is the page of today in the new frame', async () => {
-  for (const name of ['climb', 'start-empty'] as const) {
+test('what is not built here yet is the page of today in the new frame', async () => {
+  for (const name of ['on-stand', 'start-empty'] as const) {
     const { page, end } = await openLine(load(name));
     assert.equal(page.all('.wl-page-around__today .wp-app').length, 1, name);
     assert.equal(page.all('.wl-nav-rail').length, 1, name);

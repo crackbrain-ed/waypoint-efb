@@ -32,8 +32,8 @@ export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
     title: 'To go', rows: [ofPlace(s, page), measured("Computed by wayPoint on the plan's route: the distance between the plan's points from where you are.")],
   }),
-  level: (s: Snapshot, page: Page, read: Read, high: boolean): StageList => ({
-    title: 'Level', rows: [...againstPlan(s, page), ...planRow('more.cruise', 'Cruise level', levelText(live.plan(s)?.initialAltitudeFt)), ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
+  level: (s: Snapshot, page: Page, read: Read, high: boolean, down: boolean): StageList => ({
+    title: 'Level', rows: [...againstPlan(s, page), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
   }),
   airspeed: (s: Snapshot, _: Page, read: Read, mach: boolean): StageList => ({
     title: 'IAS', rows: [ofSim(s, read), measured(mach ? 'Indicated airspeed and Mach number as the sim reads them.' : 'Indicated airspeed as the sim reads it.')],
@@ -43,9 +43,9 @@ export const ownList = {
     title: 'Climb and descent', rows: [...(three ? threeDegrees(s, page) : []), ofSim(s, read), measured('Vertical speed as the sim reads it.')],
   }),
   /** Against the track only while it is read now. */
-  wind: (s: Snapshot, page: Page, deg: Read & { n: number }, kt: Read & { n: number }, track: number | null): StageList => ({
+  wind: (s: Snapshot, page: Page, deg: Read & { n: number }, kt: Read & { n: number }, track: number | null, wire: 'air.wind' | 'txo.wind' = 'air.wind'): StageList => ({
     title: 'Wind', rows: [
-      row('air.wind', 'Direction, true', degreesText(deg.n)),
+      row(wire, 'Direction, true', degreesText(deg.n)),
       ...(track === null || old(s, page) || kt.good.state === 'stale' || deg.good.state === 'stale' ? [] : [row('more.wind.nose', 'Against the track', noseWords(deg.n, kt.n, track))]),
       ofSim(s, kt), measured('The wind the sim has at the aircraft.'),
     ],
@@ -126,7 +126,7 @@ export const pointsAhead = (s: Snapshot) => (live.upcoming(s) ?? []).filter(({ i
 /** So many of them are told. */
 const POINTS = 3;
 const points = (s: Snapshot): StageRow[] => pointsAhead(s).slice(0, POINTS).flatMap((p) =>
-  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} nm`, p.minutes !== null && `${Math.round(p.minutes)} min`, levelText(p.altitudeFt)].filter(Boolean).join(', ')));
+  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} nm`, p.minutes !== null && (p.minutes < 1 ? 'under 1 min' : `${Math.round(p.minutes)} min`), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
 
 /** The list of a stage in the air: what the large value stands for first, then what has no value of its own on the screen, last what only this stage has. */
 export function airList(s: Snapshot, page: Page, title: string, { cruise = false, more = [] }: { cruise?: boolean; more?: StageRow[] } = {}): StageList {

@@ -138,7 +138,7 @@ export function pointsOf(s: Snapshot, here: number, down: boolean): LineMark[] {
   const place = milesAhead(s, here);
   if (!place) return [];
   const points = pointsAhead(s).filter((p) => p.distanceNm > 0 && p.distanceNm < live.toGo(s)! && (!down || p.altitudeFt !== null)).slice(0, down ? 2 : 3);
-  return points.map((p, i) => ({ at: place(p.distanceNm), kind: 'point', label: down ? `${p.ident} ${levelOf(p.altitudeFt)}` : i ? '' : `${p.ident}, ${formatNumber(p.distanceNm)} nm` }));
+  return points.map((p, i) => ({ at: place(p.distanceNm), kind: 'point', label: down ? `${p.ident}, plan ${levelOf(p.altitudeFt)}` : i ? '' : `${p.ident}, ${formatNumber(p.distanceNm)} nm` }));
 }
 
 /** The plan's climb, cruise and descent, by place along the line. */

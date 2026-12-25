@@ -2,11 +2,11 @@
 // the wind of a report is true.
 import { runwayDeg, runwayOf, type RunwayInUse } from '../openLeg.ts';
 import type { AirportWeather, Snapshot } from '../state.ts';
-import { approachWords, noseWords } from '../weatherWords.ts';
-import { formatAge, formatTime } from '../wire/format.ts';
+import { alongKt, approachWords, noseWords } from '../weatherWords.ts';
+import { formatAge } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
-import type { StageRow } from './more.ts';
+import { ofPlan, row, type StageRow } from './more.ts';
 import { reading, type Page, type StageValue } from './values.ts';
 
 export type End = 'from' | 'to';
@@ -32,17 +32,23 @@ export function againstRunway({ fromDeg, kt }: WindOf, heading: number): string 
 
 /** The facts behind a runway: who names it, the approach, and both parts of the wind against it. */
 export function runwayRows(s: Snapshot, page: Page, end: End): StageRow[] {
-  const { runway, from, note } = inUse(s, end), w = windAt(s, page, end), heading = runwayDeg(runway), report = reportAt(s, end), taken = live.planTakenAt(s);
+  const { runway, from, note } = inUse(s, end), w = windAt(s, page, end), heading = runwayDeg(runway), report = reportAt(s, end);
   const approach = end === 'to' && from === 'atis' && report ? approachWords(report) : null, { readAt, letter } = airport(s, end)?.atis ?? {};
-  const against = w && heading !== null && Math.round(w.kt) ? [...new Set([noseWords(w.fromDeg, w.kt, heading), againstRunway(w, heading)])].join(', ') : null;
+  const against = w && heading !== null ? [...new Set([Math.round(alongKt(w.fromDeg, w.kt, heading)) ? noseWords(w.fromDeg, w.kt, heading) : null, againstRunway(w, heading)])].filter(Boolean).join(', ') : null;
   return [
     ...(note ? [{ wire: 'more.rwy.note', label: 'ATIS', text: from !== 'atis' ? note : letter ? `Letter ${letter}` : 'It names the runway' }] : []),
     ...(approach ? [{ wire: 'more.rwy.note', label: 'Approach', text: approach }] : []),
     ...(against ? [{ wire: 'more.wind.nose', label: w!.surface ? 'Wind against the runway' : 'Wind here against the runway', text: against }] : []),
-    ...(from === 'plan' && taken ? [{ wire: 'more.source', label: 'Read from', text: `${say('the plan from {planner}')}, read ${formatTime(taken)}`, tag: 'plan' as const }] : []),
-    ...(from === 'atis' ? [{ wire: 'more.source', label: 'Read from', text: `${say('{network}')}${readAt ? `, ${formatAge(readAt, live.now(s))}` : ''}` }] : []),
-    ...(runway ? [{ wire: 'more.method', label: 'How it is measured', text: from === 'atis' ? 'The runway is taken from the ATIS text as given.' : "The plan's runway: no ATIS says which is in use." }] : []),
+    ...(from === 'plan' ? ofPlan(s).map((r) => ({ ...r, label: 'Runway read from' })) : []),
+    ...(from === 'atis' ? [{ wire: 'more.source', label: 'Runway read from', text: `${say('{network}')}${readAt ? `, ${formatAge(readAt, live.now(s))}` : ''}` }] : []),
+    ...(runway ? [{ wire: 'more.method', label: 'How the runway is read', text: from === 'atis' ? 'The runway is taken from the ATIS text as given.' : "The plan's runway: no ATIS says which is in use." }] : []),
   ];
+}
+
+/** The runway in the list of a stage, where no value of its own shows it. */
+export function runwayAside(s: Snapshot, page: Page, end: End): StageRow[] {
+  const { runway, note } = inUse(s, end);
+  return runway ? [row(end === 'from' ? 'std.rwy' : 'air.run', 'Runway', runway), ...runwayRows(s, page, end)] : note ? [row('more.why', 'Runway, not known', `${note}.`)] : [];
 }
 
 /** The tag of a runway that only the plan names. */

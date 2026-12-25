@@ -10,7 +10,7 @@ import { taxiPlace } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { flaps, from, measured, ofPlan, planKilos, planRow, pointsAhead, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
-import { inUse, runway } from './runway.ts';
+import { inUse, runway, runwayAside } from './runway.ts';
 import { groundSpeed, windOnGround, type Page, type StageValue } from './values.ts';
 
 const NO_SPEED = { wire: 'txo.gs', label: 'Ground speed', sign: 'no reading' };
@@ -35,7 +35,7 @@ export function taxiOut(s: Snapshot, page: Page): StageDrawing {
   return drawingOf(s, page, {
     says: [{ tone: 'plain', icon: 'stage-taxi-out', text: name ? `Taxi to runway ${name}.` : 'Taxi to the runway.' }], none: NO_SPEED,
     list: { title: 'Taxi out', rows: [
-      ...(off ? [simRow(s, page, 'more.taxi', 'Taxi time', durationText(runsUntil(s) - Date.parse(off)))] : []), ...flaps(s, page),
+      ...(off ? [simRow(s, page, 'more.taxi', 'Taxi time', durationText(runsUntil(s) - Date.parse(off)))] : []), ...flaps(s, page), ...(name ? [] : runwayAside(s, page, 'from')),
       ...planRow('more.cruise', 'Cruise level', levelText(plan?.initialAltitudeFt)), ...planRow('more.fuel.tow', 'Take-off fuel', planKilos(plan?.takeoffFuelKg)), ...planRow('more.first', 'First waypoint', firstPoint(s)),
     ] },
     values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), squawk(s), untilGate(s, page, 'to', 'txo.toff', { title: 'Take-off', rows: ofPlan(s) })],
@@ -69,10 +69,11 @@ function fuelLeft(s: Snapshot): StageValue | null {
 
 export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   const f = live.figures(s), plan = live.plan(s), until = new Date(runsUntil(s)).toISOString(), trip = plan?.takeoffFuelKg != null && plan.landingFuelKg !== null ? plan.takeoffFuelKg - plan.landingFuelKg : null;
-  const planned = (a?: string | null, b?: string | null) => (a && b ? `, plan ${lasted(a, b)}` : ''), flown = live.flown(s), free = !plan || !hasPlan(live.start(s)?.scenario);
+  const { takeOff, landing } = plan?.times ?? {}, flown = live.flown(s), free = !plan || !hasPlan(live.start(s)?.scenario);
   const rows: StageRow[] = [
     f?.offBlocksAt ? simRow(s, page, 'more.block', 'Block time', `${lasted(f.offBlocksAt, until)} so far`) : row('more.why', 'Block time, not recorded', "wayPoint didn't see both ends of it."),
-    f?.takeOffAt && f.landedAt ? row('more.airTime', 'Air time', `${lasted(f.takeOffAt, f.landedAt)}${planned(plan?.times.takeOff, plan?.times.landing)}`) : row('more.why', 'Air time, not recorded', "wayPoint didn't see both ends of it."),
+    f?.takeOffAt && f.landedAt ? row('more.airTime', 'Air time', lasted(f.takeOffAt, f.landedAt)) : row('more.why', 'Air time, not recorded', "wayPoint didn't see both ends of it."),
+    ...planRow('more.airTime', 'Air time', takeOff && landing && lasted(takeOff, landing)),
     ...(f?.landedAt ? [simRow(s, page, 'more.taxi', 'Taxi time', `${lasted(f.landedAt, until)} so far`)] : []), ...flaps(s, page),
     ...planRow('more.fuel.trip', 'Trip fuel', planKilos(trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} nm`)] : []),
   ];

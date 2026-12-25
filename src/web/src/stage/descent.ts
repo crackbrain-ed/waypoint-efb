@@ -6,7 +6,7 @@ import { drawingOf, NO_LEVEL } from './drawing.ts';
 import { airPlace } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { airList, flaps, planKilos, planRow } from './more.ts';
-import { inUse } from './runway.ts';
+import { inUse, runwayAside } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { airspeed, groundSpeed, landing, level, offPlan, ON_PLAN, placedNow, runwayAhead, verticalSpeed, wind, type Page } from './values.ts';
 
@@ -21,11 +21,14 @@ function toRunway(s: Snapshot): StageSentence | null {
   return runway === null ? null : { tone: 'plain', icon: 'stage-approach', text: `Approach to runway ${runway}.` };
 }
 
-const down = (s: Snapshot, page: Page, title: string, says: StageSentence | null, three: boolean): StageDrawing => drawingOf(s, page, {
-  says: [says], none: NO_LEVEL,
-  list: airList(s, page, title, { more: [...flaps(s, page), ...planRow('more.fuel.landing', 'Landing fuel', planKilos(live.planLandingFuel(s))), ...planRow('more.alternate', 'Alternate', live.plan(s)?.alternate)] }),
-  values: [runwayAhead(s, page), level(s, page), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Descent rate', three), landing(s, page)],
-  place: airPlace(s, page, 'descent'), shape: { camera: [7.7, 13.3], points: 'level', along: live.track(s) ?? null },
-});
+function down(s: Snapshot, page: Page, title: string, says: StageSentence | null, three: boolean): StageDrawing {
+  const first = runwayAhead(s, page);
+  return drawingOf(s, page, {
+    says: [says], none: NO_LEVEL,
+    list: airList(s, page, title, { more: [...(first?.wire === 'air.run' ? [] : runwayAside(s, page, 'to')), ...flaps(s, page), ...planRow('more.fuel.landing', 'Landing fuel', planKilos(live.planLandingFuel(s))), ...planRow('more.alternate', 'Alternate', live.plan(s)?.alternate)] }),
+    values: [first, level(s, page, true), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Descent rate', three), landing(s, page)],
+    place: airPlace(s, page, 'descent'), shape: { camera: [7.7, 13.3], points: 'level', along: live.track(s) ?? null },
+  });
+}
 export const descent = (s: Snapshot, page: Page): StageDrawing => down(s, page, 'Descent', againstPlan(s, page), false);
 export const approach = (s: Snapshot, page: Page): StageDrawing => down(s, page, 'Approach', toRunway(s), true);

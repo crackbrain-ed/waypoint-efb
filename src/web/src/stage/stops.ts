@@ -35,7 +35,7 @@ export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[]): Record<stri
     const g = gates.find((x) => x.id === n.id);
     const rows = !g ? taxi(s, page, n) : [
       ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
-      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...distance(s, page, g.id),
+      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state === 'done' ? [] : distance(s, page, g.id)),
     ];
     return [n.id, { title: n.label, rows }];
   }));
