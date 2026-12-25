@@ -84,5 +84,9 @@ export const NEEDS = 'needs ';
 /** The file of the settings is there and can't be read: then nobody knows what is switched on. The core says so of each service. */
 export const settingsUnread = (s: Snapshot): boolean => !!live.pluginReasons(s)?.some((why) => why && !why.startsWith(NEEDS));
 
+/** The switches of the settings' own file while it can't be read: what the core holds then is only the default. */
+export const orUnread = (s: Snapshot, rows: SettingRow[]): SettingRow[] => (settingsUnread(s) ? rows.map(({ key, label, note, control, state, under }) => (
+  control?.kind === 'switch' || state === 'On' || state === 'Off' ? { key, label, note, state: 'Switch not read' } : { key, label, note, control, state, under })) : rows);
+
 /** Only a route of these goes out with a press: anything else in a catalogue is no route of a setting. */
 export const isRoute = (route: PluginRoute | undefined): route is PluginRoute => !!route && /^\/api\/(setup|plugins|sessions)\/[\w.-]+(\/[\w.-]+)*$/.test(route.route) && !route.route.includes('..');

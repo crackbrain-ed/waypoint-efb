@@ -1,9 +1,9 @@
 // Which notifications Windows shows. Each is on until the pilot switches it off: one the core does not name yet is on too.
-import type { SetupView } from '../state.ts';
+import type { SetupView, Snapshot } from '../state.ts';
 import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
 import { say } from '../wire/names.ts';
 import { setup } from '../wire/select.ts';
-import { switchRow, type SettingRow } from './settings.ts';
+import { orUnread, switchRow, type SettingRow } from './settings.ts';
 
 type Kind = keyof SetupView['notifications'];
 /** The words of today, by the place of each in its list. A product's name comes from the catalogue. */
@@ -36,13 +36,15 @@ const samples = () => [
 ];
 
 export interface Notices { rows: SettingRow[]; flight: SettingRow[] }
-export function notifyRows(view: SetupView, open: ReadonlySet<string>): Notices {
+export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<string>): Notices {
   const opens = open.has(SAMPLES);
   return {
-    rows: noteSettings.map(({ key }) => row(view, key, first[key])),
+    rows: orUnread(s, noteSettings.map(({ key }) => row(view, key, first[key]))),
     flight: [
-      ...flightNotes.map(({ key }) => row(view, key, inFlight[key] ?? lost)),
-      row(view, 'wrongAltimeter', ['Wrong altimeter setting', 'The altimeter should be on standard, or on the QNH of the airport, and is not.']),
+      ...orUnread(s, [
+        ...flightNotes.map(({ key }) => row(view, key, inFlight[key] ?? lost)),
+        row(view, 'wrongAltimeter', ['Wrong altimeter setting', 'The altimeter should be on standard, or on the QNH of the airport, and is not.']),
+      ]),
       {
         key: SAMPLES, label: 'How they look in Windows', control: { kind: 'button', press: 'set.notify.samples', args: {}, text: opens ? 'Close' : 'Show', name: `${opens ? 'Close' : 'Show'}: How they look in Windows`, opens },
         ...(opens && { under: [{ key: `${SAMPLES}-open`, label: '', samples: samples() }] }),

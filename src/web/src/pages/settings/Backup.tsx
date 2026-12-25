@@ -1,5 +1,5 @@
 // Logbook: the backups of the flights, and the way to the history.
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { PlacesContext } from '../../components/NavRail.tsx';
 import { backupRows, noticeKey } from '../../stage/setBackup.ts';
 import { RowGroup } from '../../ui/form/RowGroup.tsx';
@@ -14,7 +14,13 @@ export function Backup(group: GroupProps) {
   const { held, page: { actions: { press: send }, lost, told } } = group, where = whereOf(group), go = useContext(PlacesContext);
   const { view, why, read, change } = useAnswer(where !== 'tablet' && !lost ? (turn) => send('set.backup.read', { turn }) : null, held.run);
   const [back, setBack] = useState<number | null>(null), said = noticeKey(told), making = view?.state === 'making';
-  useEffect(() => { read(); }, [read, said]);
+  const heard = useRef(said);
+  // The core has something new to say of a backup.
+  useEffect(() => {
+    if (heard.current === said) return;
+    heard.current = said;
+    read();
+  }, [read, said]);
   useEffect(() => {
     if (!making) return;
     const id = window.setInterval(read, LOOK);

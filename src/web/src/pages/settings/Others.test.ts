@@ -219,6 +219,19 @@ test('the backups: the words of today, Use it with the backup that was shown, an
   end();
 });
 
+test('a notice of the core reads the backups again, and a PIN set elsewhere closes the open fields', async () => {
+  const { page, press, holds, end } = await open(PIN), count = () => holds.reads.filter((r) => r === 'backup').length, before = count();
+  await press('pin', 'set.pin.open', 'Change');
+  const next = { ...settingsViews.top().snapshot, flight: null, backup: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } } as Parameters<typeof page.update>[0];
+  page.update(next);
+  await tick();
+  assert.equal(count(), before + 1);
+  page.update(next, false, { pinSet: false });
+  await tick();
+  assert.equal(page.all('.wl-pin-form').length, 0);
+  end();
+});
+
 test('risk 5: Erase everything needs the word and the second press; a refusal stands in the question', async () => {
   const { press, sent, end } = await open();
   await press('reset-everything', 'set.reset.open');

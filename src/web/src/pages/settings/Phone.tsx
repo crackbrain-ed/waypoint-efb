@@ -1,6 +1,6 @@
 // Phone and tablet: the address for a phone, the PIN, when the page locks, and the app for the tablet inside the sim. What a PIN field holds
 // goes from the field into the press: it is in no state here.
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { LockContext } from '../../components/LockButton.tsx';
 import { currentAt, phoneAndPin, PIN_FIELDS, type PinArea } from '../../stage/setPhone.ts';
 import { tabletRows } from '../../stage/setTablet.ts';
@@ -24,8 +24,11 @@ export function Phone(group: GroupProps) {
     setArea(next);
     setWrong(null);
   };
+  const known = useRef(pinSet);
   // Also when the PIN is set or taken away from another screen: the open fields no longer fit, and what was typed is forgotten.
   useEffect(() => {
+    if (known.current === pinSet) return;
+    known.current = pinSet;
     show(null);
     readPhone();
     readPin();

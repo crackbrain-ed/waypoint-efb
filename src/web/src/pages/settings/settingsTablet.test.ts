@@ -26,3 +26,13 @@ test('risk 5 and 10: the tablet has no field for a key and no switch of a servic
   assert.deepEqual([sent.length, !!document.querySelector('#pc-question')], [0, true]);
   end();
 });
+
+test('risk 3 and 9: the tablet changes the notifications only, and asks the core for no PIN, backup, reset or app of its own', async () => {
+  const snapshot = load('start-empty'), view = loadSetup('vamsys-done');
+  const { page, holds, end } = await openSettings({ snapshot, holds: core(view, catalogueFor(view, snapshot.sessions)), lock: { here: 'pc' } });
+  const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
+  assert.deepEqual([...new Set(own)].sort(), ['set.notify', 'set.notify.samples', 'set.page', 'set.report', 'set.toLogbook', 'set.today']);
+  assert.deepEqual([...new Set(holds.reads)].sort(), ['plugins', 'setup']);
+  assert.equal(page.all('a[data-press="set.page"]').length, 0, 'its own browser follows no link: the PC opens it');
+  end();
+});

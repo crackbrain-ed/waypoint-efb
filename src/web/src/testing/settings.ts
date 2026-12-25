@@ -27,7 +27,7 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
   const { page } = opened;
   page.click(page.button('Settings'));
   for (let i = 0; i < 100 && !page.all('.wl-page-settings').length; i++) await tick();
-  for (let i = 0; i < 50 && !page.all('#window-onTop, .wl-page-settings__problem, .wl-page-settings__none').length; i++) await tick();
+  for (let i = 0; i < 50 && !(page.all('.wl-page-settings__problem, .wl-page-settings__none').length || (page.all('#window-onTop').length && page.all('[data-press^="plg."]').length)); i++) await tick();
   await tick();
   /** The row with this key, or with this label in the group. */
   const row = (key: string): HTMLElement => {
