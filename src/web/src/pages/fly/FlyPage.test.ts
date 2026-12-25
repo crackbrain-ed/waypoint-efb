@@ -220,7 +220,7 @@ test('Step away goes through the presses to the core once, and its ask is shown'
   await tick();
   assert.equal(page.all('.wl-page-around__today .wp-app').length, 0);
   assert.equal(page.text('.wl-sentence .wl-tag'), 'Your turn');
-  assert.match(page.text('.wl-sentence__words'), /then press Connect\.$/);
+  assert.match(page.text('.wl-sentence__words'), /then press Connect\. wayPoint will see it\.$/);
   end();
 });
 

@@ -28,6 +28,8 @@ export interface PageProps {
   last: RefObject<LastPlace | null>;
   /** The ask that was brought forward. */
   front: Front;
+  /** Asks before the flight is dropped or ended, as "More" does. */
+  onEnding: (next: Ending) => void;
   /** The page of today for the same place, for what is not built here yet. */
   today: ReactNode;
 }
@@ -53,7 +55,7 @@ export interface Over {
   ending: Ending | null;
   onEnding: (next: Ending | null) => void;
 }
-export type AroundProps = Omit<PageProps, 'nav' | 'today' | 'last' | 'front'> & { over: Over };
+export type AroundProps = Omit<PageProps, 'nav' | 'today' | 'last' | 'front' | 'onEnding'> & { over: Over };
 export type AroundEntry = Part<AroundProps>;
 
 /** What the files register, by id. Two with one id, or two for one page, are a fault of the build. */

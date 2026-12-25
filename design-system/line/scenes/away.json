@@ -20365,7 +20365,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Submit the filing.",
-   "second": "myVATSIM opens, filled in from your plan, and Submit there files it.",
+   "second": "myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
    "tag": "Your turn",
    "work": true
   },
@@ -20376,7 +20376,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Submit the filing.",
-     "second": "myVATSIM opens, filled in from your plan, and Submit there files it.",
+     "second": "myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
      "tag": "Your turn",
      "work": true
     },

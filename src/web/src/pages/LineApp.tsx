@@ -6,6 +6,8 @@ import type { OwnPage, PageId } from '../page.ts';
 import { ownEnded } from '../stage/debrief/flight.ts';
 import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
+import { useStep } from '../ui/lib/moves.ts';
+import { inStep, LADDER, ladder, lineClock } from '../ui/line/lineClock.ts';
 import { Ground } from '../ui/shell/AppShell.tsx';
 import { NavRail } from '../ui/shell/NavRail.tsx';
 import type { Actions } from '../wire/actions.ts';
@@ -42,6 +44,9 @@ const resume: PageEntry = { id: 'resume', shows: [], rail: 'fly', load: () => im
 /** Windows' own setting. */
 const windowsStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+/** What of the ladder a style makes stand, by what is on the root: first what moves at work, then the figures too. */
+const mark = (step: number) => (step > LADDER.indexOf('digits') ? 'plain' : step > LADDER.indexOf('activity') ? 'quiet' : null);
+
 export interface LineAppProps {
   told: Told | null;
   lost: boolean;
@@ -67,12 +72,25 @@ export interface LineAppProps {
 export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, children }: LineAppProps) {
   // The debrief of the flight that has just ended, opened by wayPoint after a restart or from a notification, is the one on Fly: with its report and the ways on.
   const opened = useContext(DebriefContext)?.id, page: PageId = at === 'debrief' && !fromLogbook && told && opened && ownEnded(told) === opened ? 'flight' : at;
-  const entry = page === 'flight' && told && interrupted(told) ? resume : entryFor(page), still = asked || __TABLET__ || windowsStill();
+  const entry = page === 'flight' && told && interrupted(told) ? resume : entryFor(page), still = asked || __TABLET__ || windowsStill(), step = useStep(), moves = still ? 'still' : mark(step);
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (still) root.setAttribute('data-wl-motion', 'still');
+    if (moves) root.setAttribute('data-wl-motion', moves);
     else root.removeAttribute('data-wl-motion');
-  }, [still]);
+  }, [moves]);
+  // It goes back up with another flight, or by the pilot's press on Movement.
+  const flight = told?.flight?.id ?? null, of = useRef({ flight, asked });
+  useEffect(() => {
+    const was = of.current;
+    of.current = { flight: flight ?? was.flight, asked };
+    if ((flight !== null && was.flight !== null && flight !== was.flight) || (was.asked && !asked)) ladder.reset();
+  }, [flight, asked]);
+  useEffect(() => { inStep(); lineClock.look(); }, [told]);
+  useEffect(() => {
+    const starts = ['animationstart', 'transitionstart'];
+    for (const s of starts) document.addEventListener(s, inStep);
+    return () => { for (const s of starts) document.removeEventListener(s, inStep); };
+  }, []);
   // What was refused on another page is over.
   const shown = useRef(page);
   useEffect(() => {
@@ -90,7 +108,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   const inFrame = (what: ReactNode) => <Today nav={nav} head={told && <><SettingsLine told={told} lost={lost} place={placeOf(lock)} page={page} /><Head told={told} lost={lost} /></>} sim={told && <Sim told={told} />}>{what}</Today>;
   if (!told) return lost ? <NoAnswer place={placeOf(lock)} /> : inFrame(children);
   const common = { told, lost, place: placeOf(lock), actions, still };
-  const props: PageProps = { ...common, nav, last, front, today: inFrame(children) };
+  const props: PageProps = { ...common, nav, last, front, onEnding, today: inFrame(children) };
   return (
     <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
       {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={props.today} /> : props.today}

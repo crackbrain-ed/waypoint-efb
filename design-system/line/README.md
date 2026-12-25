@@ -34,7 +34,7 @@ One line carries the flight. Everything else is type, space and one sky. It will
 7. **One sky** behind everything, coloured by the sun's real height. It is the only colour gradient. No glow, glass, pill, ring for a score, or sparkle.
 8. **Each value once.** What is missing is not drawn, or says so in two words. What is old is muted.
 9. **No control that cycles.** Two or three choices stand side by side (`choice`); more open a list (`select-box`).
-10. **Movement** happens once and ends, or runs only while wayPoint works (`data-work="on"`). The weather's movement needs `data-move="on"`. A change takes its time from `--wl-motion-short`, `mid` or `long`, which are 0 in still mode; a repeating movement has its own still rule. With `data-wl-motion="still"` nothing moves and the picture is complete.
+10. **Movement** happens once and ends, or runs only while wayPoint works (`data-work="on"`). The weather's movement needs `data-move="on"`; without it the whole picture stands, fully seen. A change takes its time from `--wl-motion-short`, `mid` or `long`, which are 0 in still mode; a repeating movement has its own still rule. With `data-wl-motion="still"` nothing moves and the picture is complete.
 11. **Touch:** 44 px for every press, 48 px for main buttons on a phone. Nothing appears only by hovering.
 12. **Type:** one typeface, B612, regular and bold, for everything: text, codes, times, figures and the METAR. No monospace face, not even as a fallback. Only in the named styles of `tokens.css` (`--wl-type-*`), never under 13 px. A strong style is its plain twin at the same size. Figures have equal width. No capitals by style, codes too: the page turns them into capitals. `COMPONENTS.md` shows every style, its use and what not to do.
 
@@ -63,6 +63,16 @@ After changing an icon run `node design-system/line/tools/icons.mjs`. After `des
 ## Adding a component
 
 Write its words in `descriptions.json` first: what it is, its use, its states, where it stands. Then its file in `components/`, its line in `line.css`, the checks. Then the component itself, its test and its scene, which is pictured in Dark, Light, still and at every check size: `src/web/src/ui/README.md`.
+
+## What movement may cost
+
+The page runs beside the sim. The budget, as a share of one processor core for the page's process with the window shown: 3 % in cruise with nothing moving, 8 % with the weather moving, 30 % and 30 frames a second while something is at work or glides. No frame is asked for at rest.
+
+- **In steps.** What repeats goes in `steps(n)`: 30 a second at the most, 10 for what drifts. Between two steps the browser draws nothing. Every stop of its keyframes holds the same properties and lies equally far from the next; what needs other stops is a second animation. `src/web/src/lineCost.test.ts` counts it from the styles, `inStep` in `lineClock.ts` puts all of them into the same frames.
+- **The weather** moves only while the window is shown and in front, by `document.visibilityState` and `document.hasFocus()`. Behind another window the whole picture stands, as in still mode: nothing is paused, as it could stop where it is not seen. In one picture at most 4 parts move, however many shapes they hold: the clouds, the fog, and two halves of the rain or snow. In one sky at most 12 arrows.
+- **The ladder** (`LADDER` in `lineClock.ts`). Frames that take over 40 ms for 5 seconds take one step: the weather stands; what moves at work stands (`data-wl-motion="quiet"`); figures change without rolling (`"plain"`); the camera jumps; the aircraft jumps; the sky is the flat ground. It goes back up only with another flight, or when the pilot sets Movement to Full again. Movement: Less is still mode: all but the last.
+
+`npm run test:cost` plays the scenes in a browser, `npm run test:cost-window` in the program's own window beside today's page.
 
 ## Signs and drawings
 
