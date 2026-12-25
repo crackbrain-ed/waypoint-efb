@@ -16,6 +16,7 @@ import { NetState, type NetStateProps } from '../shell/NetState.tsx';
 import { WindArrows, type WindOver } from '../line/WindArrow.tsx';
 import { measure } from './line.tsx';
 import { check as shell } from './scenes/AppShell.tsx';
+import { moreInBar, moreInHead } from './more.tsx';
 
 /**
  * The page of a flight in one of its stages, from data that was worked out once. pages/fly/stageScenes.test.ts holds the data to the page.
@@ -56,8 +57,8 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
   return (
     <div className="wl-root">
-      <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" />}
-        header={<Header {...header} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+      <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
+        header={<Header {...header} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,
