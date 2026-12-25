@@ -4,7 +4,7 @@ import type { Debrief, Reason } from './state.ts';
 import { drawApproach, type ApproachWords } from './ui/lib/approach.ts';
 import { formatNumber } from './viewModel.ts';
 
-const words: ApproachWords<Reason, Debrief> = {
+export const words: ApproachWords<Reason, Debrief> = {
   label: 'The approach from 10 nautical miles to the touchdown in four lanes: path, speed, sink rate and configuration, with the gates.',
   lanes: { path: 'Path', speed: 'Speed', sink: 'Sink rate', configuration: 'Configuration' },
   number: formatNumber,
