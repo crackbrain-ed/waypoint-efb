@@ -169,11 +169,11 @@ export function landingsOf(view: Insights) {
 
 export function scoresOf(view: Insights) {
   const { scores } = view.home, ready = view.flights >= FIRST && scores.filter((s) => s.landing !== null).length >= 2;
-  const points = scores.map((s) => {
-    const name = dayText(s.date, view.today), flight = s.flight === null ? 'no flight score' : `flight score ${s.flight}`;
+  const points = scores.map((row) => {
+    const name = dayText(row.date, view.today), flight = row.flight === null ? 'no flight score' : `flight score ${row.flight}`;
     return {
-      id: s.id, name, value: s.landing, inBand: true, figure: s.landing === null ? 'No score' : `${s.landing}`, said: `${name}: ${s.landing === null ? 'no landing score' : `landing score ${s.landing}`}, ${flight}.`,
-      usual: s.median === null ? null : { value: s.median, figure: numberText(s.median) }, second: s.flight === null ? null : { value: s.flight, figure: `${s.flight}` },
+      id: row.id, name, value: row.landing, inBand: true, figure: row.landing === null ? 'No score' : `${row.landing}`, said: `${name}: ${row.landing === null ? 'no landing score' : `landing score ${row.landing}`}, ${flight}.`,
+      usual: row.median === null ? null : { value: row.median, figure: numberText(row.median) }, second: row.flight === null ? null : { value: row.flight, figure: `${row.flight}` },
     };
   });
   return {
@@ -272,7 +272,7 @@ export function milestonesOf(view: Insights) {
     sub: 'Firsts, streaks and round numbers, from your own logbook.',
     rows: milestones.map((m, i) => { const { icon, name, when } = milestoneText(m, view.today); return { id: `${m.kind} ${m.date} ${i}`, icon: icon === 'star' ? 'award' : icon, name, when }; }),
     next: next ? { id: 'next', icon: 'timer', name: plural(next.hours, 'hour'), when: `${plural(next.toGo, 'hour')} to go` } : null,
-    few: milestones.length > NEWEST + 1 ? { count: NEWEST, all: `Show all ${milestones.length}`, less: 'Show the newest' } : null,
+    few: milestones.length > NEWEST + 1 ? { count: NEWEST, all: `Show all ${milestones.length}` } : null,
     how: { title: words.milestones, measure: measuredBy(view, `Firsts, streaks and round numbers from your own logbook. ${RUN_RULE}`) },
   };
 }

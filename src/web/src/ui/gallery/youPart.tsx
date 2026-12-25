@@ -68,7 +68,7 @@ export function YouPart({ words, how: { link, close, words: facts }, left, start
           </div>
           <ul className="wl-page-insights-you__figures">
             {figures.map(({ id, label: name, figure, unit, sign, note, imported }) => (
-              <li key={id} data-v={imported && 'ins.imported'}>
+              <li className="wl-page-insights-you__figure" key={id} data-v={imported && 'ins.imported'}>
                 <Value wire={id === 'g' ? 'ins.g' : 'you.tiles'} label={name} figure={figure} unit={unit} state={sign ? 'sign' : 'ok'} sign={sign} more={{ press: 'you.how', open: false, onPress: nothing }} />
                 {note && <p className="wl-page-insights-you__note">{note}</p>}
               </li>
@@ -82,8 +82,8 @@ export function YouPart({ words, how: { link, close, words: facts }, left, start
         {flown && section('months', true, flown.months, <><div data-v="you.months">{flown.months.chart ? <Bars {...flown.months.chart} /> : <Empty>{flown.months.empty}</Empty>}</div>{flown.months.note && <Notes notes={[flown.months.note]} />}</>)}
         {flown && section('milestones', false, flown.milestones, (
           <>
-            <ul className="wl-page-insights-you__firsts" data-v="you.milestones">
-              {[...flown.milestones.rows.slice(0, flown.milestones.few?.count), ...(flown.milestones.next ? [flown.milestones.next] : [])].map(({ id, icon, name, when }) => <li key={id}><Icon name={icon} /><b>{name}</b><span>{when}</span></li>)}
+            <ul data-v="you.milestones" tabIndex={-1}>
+              {[...flown.milestones.rows.slice(0, flown.milestones.few?.count), ...(flown.milestones.next ? [flown.milestones.next] : [])].map(({ id, icon, name, when }) => <li className="wl-page-insights-you__first" key={id}><span className="wl-page-insights-you__sign"><Icon name={icon} /></span><b className="wl-page-insights-you__name">{name}</b><span className="wl-page-insights-you__when">{when}</span></li>)}
             </ul>
             {flown.milestones.few && <div><Button kind="link" press="you.firsts" onPress={nothing}>{flown.milestones.few.all}</Button></div>}
           </>

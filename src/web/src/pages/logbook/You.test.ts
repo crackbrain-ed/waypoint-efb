@@ -65,8 +65,8 @@ test('the newest firsts stand there with the next one, and one press shows all',
   page.click(page.button('Show all 14'));
   assert.equal(names().length, 15);
   assert.ok(names().includes('First flight in your logbook'));
-  page.click(page.button('Show the newest'));
-  assert.equal(names().length, 7);
+  assert.equal(page.all('[data-press="you.firsts"]').length, 0);
+  assert.ok(document.activeElement === page.find('[data-v="you.milestones"]'));
   end();
 });
 

@@ -140,7 +140,7 @@ test('the scores, the months and the firsts have the figures of today', () => {
   assert.equal(monthsOf(change('full', (v) => { v.you.blockMinutes.counted = 38; })).note, '2 flights in your logbook have no block time that can be told.');
   const { rows, next, few } = milestonesOf(view);
   assert.equal(rows.length, view.you.milestones.length);
-  assert.deepEqual(few, { count: 6, all: 'Show all 14', less: 'Show the newest' });
+  assert.deepEqual(few, { count: 6, all: 'Show all 14' });
   assert.equal(milestonesOf(youViews.few()).few, null);
   assert.match(`${next!.name}, ${next!.when}`, /^\d+ hours, \d+ hours? to go$/);
 });

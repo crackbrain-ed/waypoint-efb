@@ -26,7 +26,7 @@ function Figures({ figures }: { figures: Told['figures'] }) {
     <>
       <ul className="wl-page-insights-you__figures">
         {figures.map(({ id, note, how: _, imported, sign, ...f }) => (
-          <li key={id} data-v={imported && 'ins.imported'}>
+          <li className="wl-page-insights-you__figure" key={id} data-v={imported && 'ins.imported'}>
             <Value wire={id === 'g' ? 'ins.g' : 'you.tiles'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} more={{ press: 'you.how', open: open === id, onPress: (from) => { opener.current = from; setOpen(id); } }} />
             {note && <p className="wl-page-insights-you__note">{note}</p>}
           </li>
@@ -71,15 +71,16 @@ function Scores({ sub, chart, empty, how, open }: NonNullable<Told['flown']>['sc
   );
 }
 
-/** The newest, or all of them, and then the next round number of hours. */
+/** The newest, or once asked for all of them, and then the next round number of hours. */
 function Milestones({ sub, rows, next, few, how }: NonNullable<Told['flown']>['milestones']) {
-  const [all, setAll] = useState(false), shown = few && !all ? rows.slice(0, few.count) : rows;
+  const [all, setAll] = useState(false), list = useRef<HTMLUListElement>(null), shown = few && !all ? rows.slice(0, few.count) : rows;
   return (
     <Section id="milestones" title={words.milestones} how={how} sub={sub}>
-      <ul className="wl-page-insights-you__firsts" data-v="you.milestones">
-        {[...shown, ...(next ? [next] : [])].map(({ id, icon, name, when }) => <li key={id}><Icon name={icon} /><b>{name}</b><span>{when}</span></li>)}
+      <ul data-v="you.milestones" tabIndex={-1} ref={list}>
+        {[...shown, ...(next ? [next] : [])].map(({ id, icon, name, when }) => <li className="wl-page-insights-you__first" key={id}><span className="wl-page-insights-you__sign"><Icon name={icon} /></span><b className="wl-page-insights-you__name">{name}</b><span className="wl-page-insights-you__when">{when}</span></li>)}
       </ul>
-      {few && <div><Button kind="link" press="you.firsts" onPress={() => setAll(!all)}>{all ? few.less : few.all}</Button></div>}
+      {/* The button goes with its press: the focus stays with the list. */}
+      {few && !all && <div><Button kind="link" press="you.firsts" onPress={() => { list.current?.focus(); setAll(true); }}>{few.all}</Button></div>}
     </Section>
   );
 }
