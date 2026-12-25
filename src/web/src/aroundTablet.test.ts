@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
 process.env.WAYPOINT_PAGE = 'tablet';
-const { hold, key, load, openLine, openMore, pressThere, shownNow, tick, reportPress } = await import('./testing/aroundViews.ts');
+const { hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, tick, reportPress } = await import('./testing/aroundViews.ts');
 const { act, close, document } = await import('./testing/dom.ts');
 const { presses } = await import('./wire/presses/index.ts');
 after(close);
@@ -97,4 +97,15 @@ test('the report of the tablet: the empty form, after the question', async () =>
   const ask = await charts(), question = shownNow();
   ask.end();
   hold('around-tablet', { question, 'report-tablet': report });
+});
+
+test('E14 risk 2: a refused key is entered on the PC: the tablet says so and has no press, whatever place it is told', async () => {
+  for (const here of ['device', 'pc'] as const) {
+    const { page, end } = await openLine(refusedKey(), { lock: { here } });
+    openMore(page);
+    const list = document.querySelector('.wl-popover')!;
+    assert.match(list.textContent!, /did not accept your key\.Enter a new key on the PC\./);
+    assert.ok(!list.querySelector('[data-press="more.key"]'));
+    end();
+  }
 });

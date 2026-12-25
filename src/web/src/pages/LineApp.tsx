@@ -82,7 +82,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
 
   const [ending, onEnding] = useState<Ending | null>(null);
   const front = useFront(told);
-  const more = useMoreEntry({ front, onBring: (ask) => { front.bring(ask); go(null); }, told: page === 'firstRun' ? null : told, lost, pinSet: !!lock?.pinSet, actions, onFlows: () => go('flows'), onEnding, setupVersion });
+  const more = useMoreEntry({ front, onBring: (ask) => { front.bring(ask); go(null); }, told: page === 'firstRun' ? null : told, lost, place: placeOf(lock), pinSet: !!lock?.pinSet, actions, onFlows: () => go('flows'), onEnding, setupVersion });
 
   // Before the core has told anything, and in the first steps, there is no other place to go to.
   const pick = told && page !== 'firstRun' ? (id: string) => go(id === 'fly' ? null : id as Exclude<PlaceId, 'fly'>) : undefined;
