@@ -41,6 +41,7 @@ test('a screen reader hears the number once, as one text', () => {
 test('the only movement is one that ends, and takes no time in still mode', () => {
   const read = (file: string) => readFileSync(new URL(`../../../../../design-system/line/${file}`, import.meta.url), 'utf8');
   const css = read('components/digits.css');
-  assert.deepEqual(css.match(/(transition|animation)[^;]*;/g), ['transition: transform var(--wl-motion-long) var(--wl-motion-ease);']);
+  assert.deepEqual(css.match(/(transition|animation)[^;]*;/g), ['transition: transform calc(var(--wl-motion-long) * 20 / 21) steps(12);', 'transition: none;']);
+  assert.match(css, /\[data-wl-motion="plain"\] \.wl-digits \.wl-digits__reel \{ transition: none; \}/, 'on the ladder');
   assert.match(read('tokens.css'), /\[data-wl-motion="still"\] \{[^}]*--wl-motion-long: 0s;/);
 });

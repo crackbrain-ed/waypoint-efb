@@ -15,15 +15,13 @@ import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { sleep, startEdge } from './edge.mjs';
-import { banded, decode, difference, differs, encode, inside, isKept, jumps, PIXELS, renewed } from './pictures.mjs';
+import { banded, decode, difference, differs, encode, inside, isKept, jumps, PIXELS, renewed, STAND } from './pictures.mjs';
 
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
 /** So many pixels may differ at the edges of a line that has just drawn itself (`stillAlike`). */
 const EDGES = 100;
 /** Under this width the window is a phone's. */
 const PHONE = 700;
-/** Where a movement that repeats is stopped for its picture. */
-const STOPPED_AT = 400;
 const KEYS = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
 
 const args = process.argv.slice(2), update = args.includes('--update'), outAt = args.indexOf('--out');
@@ -91,10 +89,6 @@ try {
   };
   /** Two frames of the page; a headless window now and then draws none. */
   const frames = `new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)`;
-  /** Ends what moves once and stops what repeats at one moment. Gives how many moved. */
-  const stand = `document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
-    if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = ${STOPPED_AT}; } else a.finish();
-  }).length`;
   const press = async (key) => {
     const what = { key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: KEYS[key] };
     if (!what.windowsVirtualKeyCode) throw new Error(`no such key here: ${key}`);
@@ -114,7 +108,7 @@ try {
       const name = `${width}x${height}-${theme}`, where = `${called}, ${name}${still ? '-still' : ''}`;
       await page.size(width, height, width <= PHONE);
       await page.evaluate(frames);
-      const moving = await page.evaluate(stand);
+      const moving = await page.evaluate(STAND);
       // What was stopped is drawn at its moment before the picture is taken.
       if (moving) await page.evaluate(frames);
       if (still && moving) fail(where, `${moving} parts move in still mode`);

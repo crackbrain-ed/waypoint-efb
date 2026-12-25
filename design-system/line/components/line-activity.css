@@ -9,10 +9,15 @@
   .wl-line-activity__route { fill: none; stroke: var(--wl-color-accent); stroke-width: var(--wl-size-stroke); stroke-linecap: round; opacity: .9; }
   .wl-line-activity__route[data-whole="true"] { opacity: .45; }
   .wl-line-activity__done { fill: none; stroke: var(--wl-color-accent); stroke-width: var(--wl-size-stroke); }
-  .wl-line-activity[data-work="on"] .wl-line-activity__dot { animation: wl-line-activity-run var(--wl-motion-work) linear infinite; }
-  .wl-line-activity[data-work="on"] .wl-line-activity__ring { animation: wl-line-activity-ask var(--wl-motion-work) ease-out infinite; }
+  /* In steps, 30 a second: between two of them nothing is drawn, so the sim keeps the frames. All movements that repeat step in the same frames (inStep
+     in lineClock.ts). What is no even way has thirteen places on it, three steps apart. */
+  .wl-line-activity[data-work="on"] .wl-line-activity__dot { animation: wl-line-activity-run var(--wl-motion-work) steps(39) infinite, wl-line-activity-fade var(--wl-motion-work) steps(3) infinite; }
+  .wl-line-activity[data-work="on"] .wl-line-activity__ring { animation: wl-line-activity-ask var(--wl-motion-work) steps(3) infinite; }
   [data-wl-motion="still"] .wl-line-activity .wl-line-activity__dot { animation: none; }
   [data-wl-motion="still"] .wl-line-activity .wl-line-activity__ring { animation: none; }
-  @keyframes wl-line-activity-run { 0% { opacity: 0; transform: translateX(0); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateX(var(--wl-line-activity-way)); } }
-  @keyframes wl-line-activity-ask { 0% { opacity: .7; transform: scale(.6); } 100% { opacity: 0; transform: scale(2); } }
+  [data-wl-motion="quiet"] .wl-line-activity .wl-line-activity__dot, [data-wl-motion="plain"] .wl-line-activity .wl-line-activity__dot { animation: none; }
+  [data-wl-motion="quiet"] .wl-line-activity .wl-line-activity__ring, [data-wl-motion="plain"] .wl-line-activity .wl-line-activity__ring { animation: none; }
+  @keyframes wl-line-activity-run { 0% { transform: translateX(0); } 100% { transform: translateX(var(--wl-line-activity-way)); } }
+  @keyframes wl-line-activity-fade { 0% { opacity: 0; } 7.692% { opacity: .154; } 15.385% { opacity: .308; } 23.077% { opacity: .462; } 30.769% { opacity: .615; } 38.462% { opacity: .769; } 46.154% { opacity: .923; } 53.846% { opacity: .923; } 61.538% { opacity: .769; } 69.231% { opacity: .615; } 76.923% { opacity: .462; } 84.615% { opacity: .308; } 92.308% { opacity: .154; } 100% { opacity: 0; } }
+  @keyframes wl-line-activity-ask { 0% { opacity: .7; transform: scale(.6); } 7.692% { opacity: .613; transform: scale(.775); } 15.385% { opacity: .531; transform: scale(.938); } 23.077% { opacity: .454; transform: scale(1.092); } 30.769% { opacity: .381; transform: scale(1.237); } 38.462% { opacity: .313; transform: scale(1.373); } 46.154% { opacity: .25; transform: scale(1.499); } 53.846% { opacity: .193; transform: scale(1.615); } 61.538% { opacity: .14; transform: scale(1.719); } 69.231% { opacity: .095; transform: scale(1.81); } 76.923% { opacity: .057; transform: scale(1.887); } 84.615% { opacity: .027; transform: scale(1.946); } 92.308% { opacity: .007; transform: scale(1.986); } 100% { opacity: 0; transform: scale(2); } }
 }
