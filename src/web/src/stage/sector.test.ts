@@ -39,7 +39,7 @@ test('risk 1: what was not read, not in full or is over is said in the list and 
     assert.equal(/\bno storm/i.test(JSON.stringify(rows(s))), read === 'whole');
   }
   // One warning told and the rest not read: both are said.
-  assert.deepEqual([rows(cruise({ read: 'part' })).filter((r) => r.tone).length, text(cruise({ read: 'part' }), 'more.sector')], [1, ['Until top of descent. Warnings not read in full.']]);
+  assert.deepEqual([rows(cruise({ read: 'part' })).filter((r) => r.iconSaid).length, text(cruise({ read: 'part' }), 'more.sector')], [1, ['Until top of descent. Warnings not read in full.']]);
 });
 
 test('risk 1: a warning is not shown as current without the core, and one by an old place has the time of that place', () => {

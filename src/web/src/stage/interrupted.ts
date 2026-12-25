@@ -53,7 +53,7 @@ function lastSeen(i: Interruption, position: string | null, list: StageList): St
 
 /** Why the autopilot is not known, for every reason the core can give. */
 const unknownAutopilot: Record<ValueReason, (s: Snapshot) => string> = {
-  simOff: (s) => `${reasonText(s, 'simOff')}.`, notDriven: () => "Not seen on yet, so wayPoint can't tell.", notReported: () => "This aircraft doesn't report its autopilot.",
+  simOff: (s) => `${reasonText(s, 'simOff')}.`, notDriven: () => 'Not seen on yet in this flight.', notReported: () => "This aircraft doesn't report its autopilot.",
 };
 
 /** What today's page has beside the last values: how long and how far it had flown, its track, and the autopilot. Up to the interruption, or to the last reading where wayPoint tracks again. */

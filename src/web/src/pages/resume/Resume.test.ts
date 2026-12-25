@@ -76,7 +76,7 @@ test('the list has how long and how far it had flown, its track and the autopilo
   assert.deepEqual(rows(load('interrupted-sim-closed')), [...flown, ['Autopilot, not known', "MSFS isn't running."]]);
   assert.deepEqual(rows(load('interrupted-restart')).at(-1), ['Autopilot', 'On, read 10:26Z']);
   // Each reason the core can give has its words; a new one does not compile without them.
-  const why: Record<ValueReason, string> = { simOff: "MSFS isn't running.", notReported: "This aircraft doesn't report its autopilot.", notDriven: "Not seen on yet, so wayPoint can't tell." };
+  const why: Record<ValueReason, string> = { simOff: "MSFS isn't running.", notReported: "This aircraft doesn't report its autopilot.", notDriven: 'Not seen on yet in this flight.' };
   for (const [reason, says] of Object.entries(why)) {
     const told = load('interrupted-restart');
     Object.assign(told.values.autopilot, { value: null, state: 'unavailable', reason });

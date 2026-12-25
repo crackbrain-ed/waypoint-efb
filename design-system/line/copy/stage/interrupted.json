@@ -45,6 +45,6 @@
   "Autopilot, not known",
   "On",
   "Off",
-  "Not seen on yet, so wayPoint can't tell.",
+  "Not seen on yet in this flight.",
   "This aircraft doesn't report its autopilot."
 ]
