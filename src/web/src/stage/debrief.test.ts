@@ -33,7 +33,7 @@ test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the
   for (const state of ['current', 'waiting', 'seen', 'done', 'skipped'] as const) {
     const t = top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state, ...(state !== 'current' && state !== 'waiting' && { closedAt: s.now }) }); }));
     assert.equal(steps(t)?.includes('Report sent: done') ?? false, state === 'seen', state);
-    assert.equal(value(t, 'deb.report')!.figure === 'Sent by Pegasus', state === 'seen', state);
+    assert.equal(value(t, 'deb.report')!.figure === 'Sent', state === 'seen', state);
   }
   const mine = top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state: 'done', closedAt: s.now }); }));
   assert.equal(value(mine, 'deb.report')!.figure, 'Marked as sent');
@@ -109,6 +109,6 @@ test('risk 6: a stored flight has no press that sends, ends or disconnects, what
 test('the whole line is flown; a part off the network and a part that was not recorded lie on it', () => {
   const off: LineStretch = { from: 5, to: 6, kind: 'flownOffline', label: null }, t = top(debriefViews.done().told, {}, whole(), true, [off]);
   assert.deepEqual(t.line.stretches, [{ from: 0, to: 12.6, kind: 'flown', label: null }, off]);
-  const { told, debrief } = debriefViews.stored(), missed = top(told, {}, debrief, false).line.stretches[1];
+  const { told, debrief } = debriefViews.stored(), missed = top(told, {}, debrief, false).line.stretches.find((x) => x.kind !== 'flown')!;
   assert.ok(missed.kind === 'aheadUnknown' && missed.from > 4.4 && missed.to < 8.2 && missed.label === 'not recorded 10:21Z to 10:26Z', JSON.stringify(missed));
 });

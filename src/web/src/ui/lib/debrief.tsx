@@ -87,10 +87,10 @@ function Section({ wire, title, sub, how, at = 'all', measured, children }: { wi
 
 /** Figures beside each other. One that was not recorded has its word and never a 0. */
 const Facts = ({ wire, facts, label }: { wire: string; facts: readonly Fact[]; label?: string }) => (
-  <ul className="wl-page-logbook__facts" aria-label={label}>
+  <ul className="wl-page-logbook__facts" data-even aria-label={label}>
     {facts.map((f) => (
       <li className="wl-page-logbook__fact" key={f.id}>
-        <Value wire={wire} label={f.label} {...(f.missing ? { state: 'sign', sign: f.text } : { figure: f.text })} {...(f.note && { under: { text: f.note } })} />
+        <Value wire={wire} label={f.label} {...(f.missing ? { state: 'sign', sign: f.text } : { figure: f.text })} {...(f.note && { under: { text: f.note, whole: true } })} />
       </li>
     ))}
   </ul>

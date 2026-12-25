@@ -82,7 +82,7 @@ function chart(d: Debrief): PathView {
     gaps: d.profile.gaps.map((g) => ({ from: Math.max(0, minute(g.from)), to: Math.min(to, minute(g.to)), words: `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.` })).filter((g) => g.to > g.from),
     marks: [...mark('to', 'Take-off', f.takeOffAt, 'end'), ...mark('ld', 'Landing', f.landedAt, 'end'), ...mark('toc', 'Top of climb', d.topOfClimbAt, 'start'), ...mark('tod', 'Top of descent', d.topOfDescentAt, 'end')],
     levels: levels(fieldAltitude(points)).map((l) => ({ height: Math.max(0, l.feet - ground), name: `${formatNumber(l.feet)} ft` })).filter((l) => l.height > 0 && l.height < highest * 1.2), ticks,
-    from: dep, to: arr, lineWords: !told.length ? 'the plan dotted' : planned ? `${miles}, with the plan dotted` : miles, empty: 'No track was recorded',
+    from: dep, to: arr, lineWords: !told.length ? (planned ? 'the plan dotted' : '') : planned ? `${miles}, with the plan dotted` : miles, empty: 'No track was recorded',
   };
 }
 

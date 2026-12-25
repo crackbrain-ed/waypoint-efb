@@ -79,7 +79,7 @@ function roomFor(stages: readonly { name: string; at: number }[], x: (at: number
 /** Everything that is drawn, as plain data: the same values again draw nothing. */
 type Drawn = Required<Pick<ProfileChartProps, 'scale' | 'flown' | 'plan' | 'real' | 'gaps' | 'marks' | 'stages' | 'levels' | 'ticks'>> & Pick<ProfileChartProps, 'cities' | 'empty'>;
 /** A line across without so much room under the next higher one stands there without its name. */
-const WORD = 15;
+const WORD = 18;
 const px = (n: number) => +n.toFixed(1);
 const upTo = (high: number) => (percent: number) => px((percent / 100) * high);
 const along = (scale: Scale, width: number) => (at: number) => px((xOf(at, scale) / 100) * width);

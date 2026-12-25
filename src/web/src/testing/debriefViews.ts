@@ -41,6 +41,9 @@ function over(s: Snapshot): void {
 /** wayPoint disconnects in so many seconds. */
 function disconnecting(s: Snapshot): void {
   over(s);
+  const online = load('vatsim-disconnect').flight!;
+  Object.assign(s.flight!, { network: online.network });
+  Object.assign(s.flight!.values, { network: online.values.network });
   Object.assign(ask(s, 'disconnect'), { state: 'current', closedAt: null, fact: null, line: 'wayPoint disconnects XAMPLE1.', window: 'working', activity: { at: 'counting', since: s.now }, countdown: { round: 3, secondsLeft: 8 } });
 }
 

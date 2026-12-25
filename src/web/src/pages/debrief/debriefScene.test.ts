@@ -14,7 +14,7 @@ const { belowOf, headings } = await source('/src/stage/debrief/below.ts') as typ
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { measured } = await source('/src/stage/insights/measured.ts') as typeof import('../../stage/insights/measured.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
-const { BACK } = await source('/src/pages/debrief/Debrief.tsx') as typeof import('./Debrief.tsx');
+const { BACK, wholly } = await source('/src/pages/debrief/Debrief.tsx') as typeof import('./Debrief.tsx');
 const { stepWords } = await source('/src/pages/fly/steps.ts') as typeof import('../fly/steps.ts');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
@@ -23,13 +23,13 @@ const { places } = await source('/src/pages/registry.ts') as typeof import('../r
 
 function dataOf({ told, debrief: d, own }: DebriefView) {
   const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: null, maps })!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
-  const props = top.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, top.told.now, false), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
+  const props = top.values.map((v) => ({ lead: v.lead, p: { ...wholly(valueProps(v, top.told.now, false)), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, net: { state, text, short, stale }, picture } = top, ends = endsOf(top.told, null, null), { heights, ...light } = lightOf(top.told, 'onStand', top.line, ends);
   const buttons = own ? (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = top.buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }) : [{ kind: 'quiet', icon: 'chevron-left', label: BACK, press: 'deb.back', disabled: false }];
   return JSON.parse(JSON.stringify({
     title: top.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta: meta || undefined, clock, old: false }, free, act: top.act, net: { state, text, short, old: stale || undefined, work: !stale },
-    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, work: true },
-    lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
+    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, work: true },
+    outs: top.ways.outs.map(({ text, press }) => ({ text, press })), menus: top.ways.menu.length > 0, lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
     below: belowOf(d, false), ends: { from: d.start?.from ?? null, to: d.start?.to ?? null }, words: headings, measured, approach: { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },

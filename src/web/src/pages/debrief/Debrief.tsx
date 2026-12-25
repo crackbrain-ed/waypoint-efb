@@ -13,7 +13,7 @@ import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
-import { Value } from '../../ui/base/Value.tsx';
+import { Value, type ValueProps } from '../../ui/base/Value.tsx';
 import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
 import { Line } from '../../ui/line/Line.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
@@ -29,7 +29,7 @@ import { Head } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
 import { stepWords } from '../fly/steps.ts';
 import type { PageProps } from '../registry.ts';
-import { useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
+import { drawSentence, useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
 
 export const BACK = 'Back';
 /** The steps of the report and of the disconnect hang under the landing. */
@@ -52,6 +52,9 @@ function useRecorded(flight: string, load: OpenDebrief['load']) {
   useEffect(() => { if (!waits) return; const timer = setTimeout(again, AGAIN); return () => clearTimeout(timer); }, [waits, turn]);
   return { ...read, again };
 }
+
+/** How long it took against the plan is never cut. */
+export const wholly = (p: ValueProps): ValueProps => (p.under ? { ...p, under: { ...p.under, whole: true } } : p);
 
 export interface DebriefProps extends PageProps { from: OpenDebrief; flight: string; own: boolean }
 export function Debrief({ from, flight, own, ...page }: DebriefProps) {
@@ -111,13 +114,13 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
     : <>{words.map((b) => (phone && b.again ? <Button kind="quiet" icon={b.icon ?? undefined} press={b.press} disabled={b.disabled} onPress={() => setSure(b.press)} key={b.press}>{b.label}</Button> : button(b, 'quiet')))}</>));
   const drawing = { ...top, atc: null, calls: false, clear: null, activity: null, stage: 'onStand' as const };
   const online = useNet(drawing, place, actions), around = useAround({ told: top.told, lost, still }, drawing), plane = useAircraftDrawing(picture.model.aircraft.type), { nodes } = picture.model;
-  const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost), more: more.of(v) })), lead = props.find((p) => p.lead);
+  const props = values.map((v) => ({ lead: v.lead, ...wholly(valueProps(v, now, lost)), more: more.of(v) })), lead = props.find((p) => p.lead);
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
   const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
   const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
-    : sentence && <Sentence tone={sentence.tone} icon={sentence.icon} second={sentence.second} work={!lost}>{sentence.text}</Sentence>;
+    : sentence && drawSentence(sentence, lost);
   return (
     <div className="wl-root" data-act={top.act ?? undefined}>
       <AppShell title={top.list.title} place={place} nav={nav} sky={around.sky}

@@ -99,7 +99,7 @@ function finding(d: Debrief | null, recorded: boolean): StageSentence | null {
 function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
   const now = netOf(s, { lost });
   if (!own) return isOnline(live.start(s)?.scenario) ? { state: 'unknown', text: say('{network}?'), stale: false } : { state: 'offline', text: 'Offline', stale: false };
-  const was = live.asks(s)?.some((a) => (a.id === 'connect' && a.state === 'seen') || a.id === 'disconnect');
+  const asks = live.asks(s) ?? [], end = asks.find((a) => a.id === 'disconnect'), was = end ? end.state !== 'current' && end.state !== 'waiting' : asks.some((a) => a.id === 'connect' && a.state === 'seen');
   if (!['notYet', 'lost', 'offline'].includes(now.state) || (now.state === 'offline' && !was)) return now;
   return { state: 'notYet', text: was ? say('Was on {network}') : 'Not online', ...(was && { short: 'Not online' }), stale: lost };
 }
@@ -135,7 +135,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
     lead, stable(d),
     lasted('deb.air', 'In the air', lasts(f?.takeOffAt, f?.landedAt), lasts(plan?.takeOff, plan?.landing), 'From the take-off to the landing, as wayPoint saw them.'),
     lasted('deb.block', 'Block time', lasts(f?.offBlocksAt, f?.onBlocksAt), lasts(plan?.offBlocks, plan?.onBlocks), 'From the first movement to the stop at the stand, as wayPoint saw them.'),
-    word && ({ wire: 'deb.report', label: 'Report', figure: word.figure, state: 'ok', more: { title: 'Report', rows: [row('deb.report', word.figure, word.why), ...saved] } } satisfies StageValue),
+    word && ({ wire: 'deb.report', label: 'Report', figure: word.figure, state: 'ok', ...(word.under && { under: { wire: 'deb.report', text: word.under } }), more: { title: 'Report', rows: [row('deb.report', [word.figure, word.under].filter(Boolean).join(' '), word.why), ...saved] } } satisfies StageValue),
   ].filter((v) => v !== null);
   const distance = live.flown(told), rows: StageRow[] = [
     ...(word ? [] : saved), ...(distance == null ? [] : [row('more.flown', 'Flown', `${formatNumber(distance)} nm`)]),

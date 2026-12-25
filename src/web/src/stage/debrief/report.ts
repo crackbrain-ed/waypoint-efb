@@ -10,6 +10,7 @@ import type { ActivityMap, Step, StepState } from '../activity.ts';
 import { askRows, askSays, lookOf, type AskCase, type AskPress } from '../asks.ts';
 import type { StageButton } from '../buttons.ts';
 import type { StageSentence } from '../sentence.ts';
+import { TURN } from '../step.ts';
 
 /** The rows of the two actions, which the page gives. */
 export type Maps = Record<'act.report' | 'act.disconnect', ActivityMap>;
@@ -32,8 +33,8 @@ const closedAsk = (s: Snapshot, id: PlanAsk['id']) => live.asks(s)?.find((a) => 
 const steps = (...all: [name: string, state: StepState][]): Step[] => all.map(([name, state]) => ({ name, state }));
 const counted = (text: string, seconds: number): StageSentence => ({ tone: 'working', icon: 'timer', text: `${text} in ${seconds} s.` });
 const tones = { work: 'working', turn: 'turn', failed: 'failed', stopped: 'caution', done: 'plain' } as const;
-const icons = { work: null, turn: null, failed: 'failed', stopped: 'needs-you', done: null } as const;
-const told = (state: Left['state'], text: string): StageSentence => ({ tone: tones[state], icon: icons[state], text });
+const icons = { work: null, turn: 'hand', failed: 'failed', stopped: 'needs-you', done: null } as const;
+const told = (state: Left['state'], text: string): StageSentence => ({ tone: tones[state], icon: icons[state], text, ...(state === 'turn' && { tag: TURN }) });
 
 /** The ask as every ask is told: how it stands, what it says and its presses. The pilot's own word is named, "Done" alone is the page's. */
 function askedOf(s: Snapshot, lost: boolean, ask: PlanAsk, row: ActivityMap, done: string) {
@@ -78,11 +79,11 @@ export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | nul
 }
 
 /** The report in a word or two for its place among the values, and how it came to that. Null: this flight has no report. */
-export function reportWord(s: Snapshot): { figure: string; why: string } | null {
+export function reportWord(s: Snapshot): { figure: string; under?: string; why: string } | null {
   const ask = live.asks(s)?.find((a) => a.id === ASK.complete), fact = ask?.fact ? `${ask.fact}.` : null;
   switch (ask?.state) {
     case undefined: return null;
-    case 'seen': return { figure: say('Sent by {tracker}'), why: fact ?? say('wayPoint saw {tracker} send it.') };
+    case 'seen': return { figure: 'Sent', under: say('by {tracker}'), why: fact ?? say('wayPoint saw {tracker} send it.') };
     case 'done': return { figure: 'Marked as sent', why: 'You said that it is sent. wayPoint did not see it.' };
     case 'skipped': return { figure: 'Left out', why: 'You left it out for this flight.' };
     default: return live.report(s)?.mayBeSent ? { figure: 'May be sent', why: say('Look in {tracker} before you press anything.') } : { figure: 'Not sent yet', why: ask!.line };
