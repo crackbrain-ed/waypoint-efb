@@ -10,6 +10,12 @@ const minutesAgo = (s: Snapshot, n: number) => new Date(Date.parse(s.now) - n * 
 const ONLINE: readonly Step[] = ['askLeave', 'leaving', 'leaveByHand', 'lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown', 'back'];
 const BEFORE: readonly Step[] = ['askLeave', 'leaving', 'leaveByHand'];
 
+/** Without the warning on its route. */
+function calm(s: Snapshot): Snapshot {
+  s.flight!.warning = undefined;
+  if (s.flight!.sector) s.flight!.sector.warnings = [];
+  return s;
+}
 /** Control where the aircraft is, or nobody; the arrival's Approach ahead. */
 export function covered(s: Snapshot, here: boolean): Snapshot {
   const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = Math.round(toGo * 0.65 * 10) / 10, control = row(HERE.callsign, 'Example Control', HERE.frequency, null, null), approach = row('XEXB_APP', 'XEXB Approach', '124.200', at, 9.2);
@@ -20,7 +26,7 @@ export function covered(s: Snapshot, here: boolean): Snapshot {
   return s;
 }
 /** The flight at that step. `change`: what else the core says of it. */
-export function at(step: Step | (string & {}), change: Partial<AwayView> = {}, { s = load('vatsim-cruise'), gone = 3 }: { s?: Snapshot; gone?: number } = {}): Snapshot {
+export function at(step: Step | (string & {}), change: Partial<AwayView> = {}, { s = calm(load('vatsim-cruise')), gone = 3 }: { s?: Snapshot; gone?: number } = {}): Snapshot {
   const f = s.flight!, place = f.place as { todNm: number | null; todAbout: string | null }, online = ONLINE.includes(step as Step), left = !BEFORE.includes(step as Step), since = minutesAgo(s, gone);
   covered(s, !!change.here);
   f.away = {
@@ -34,13 +40,13 @@ export function at(step: Step | (string & {}), change: Partial<AwayView> = {}, {
 }
 /** Two minutes and a half before the top of descent. */
 function soon(): Snapshot {
-  const s = load('vatsim-cruise'), about = new Date(Date.parse(s.now) + 150000).toISOString();
+  const s = calm(load('vatsim-cruise')), about = new Date(Date.parse(s.now) + 150000).toISOString();
   Object.assign(s.flight!.place!, { todNm: 17.5, todMinutes: 2.5, todAbout: about });
   return at('away', {}, { s, gone: 4 });
 }
 /** Back for a while: only the stretch is left of it. */
 function later(): Snapshot {
-  const s = covered(load('vatsim-descent'), true), back = Date.parse(s.flight!.stages.find((x) => x.id === 'descent')!.at!) - 60000;
+  const s = covered(calm(load('vatsim-descent')), true), back = Date.parse(s.flight!.stages.find((x) => x.id === 'descent')!.at!) - 60000;
   s.flight!.aways = [{ from: new Date(back - 180000).toISOString(), to: new Date(back).toISOString(), fromShare: 0.41, toShare: 0.5, sinceUnknown: false }];
   return s;
 }
@@ -57,7 +63,7 @@ export const awayViews = {
 } satisfies Views;
 /** The steps and variants that are no scene of their own. */
 export const awayOthers = {
-  leaveUnsure: of('askLeave'), leaveNotSaved: of('askLeave', { here: HERE, notSaved: true }), leaving: of('leaving'), stationHere: of('away', { here: HERE }), notSaved: of('away', { notSaved: true }), observer: of('observer', { observer: 'XEXA_OBS', here: HERE }),
+  warned: () => [at('away', {}, { s: load('vatsim-cruise') }), false], leaveUnsure: of('askLeave'), leaveNotSaved: of('askLeave', { here: HERE, notSaved: true }), leaving: of('leaving'), stationHere: of('away', { here: HERE }), notSaved: of('away', { notSaved: true }), observer: of('observer', { observer: 'XEXA_OBS', here: HERE }),
   connectByHandAlone: of('connectByHand'), lookingByHand: of('lookingForPlan', { byHand: true }), planUnread: of('planUnread'), planWaits: of('planWaits'), planWaitsByHand: of('planWaits', { byHand: true }), planChangedByHand: of('planChanged', { ...PLANS, fileByHand: true }),
   planNever: of('planGone', { theirs: 'level 25000' }), planByHand: of('planByHand'), filingAtWork: of('filing', { line: 'wayPoint fills in the flight plan.' }), filingUnknown: of('filingUnknown'), backWithout: of('back'),
   asked: of('away', { unasked: true, ifGone: 'files' }), askedNotSaved: of('away', { unasked: true, notSaved: true, ifGone: 'files' }), askedNoPlugin: of('away', { unasked: true, observer: 'XAMPLE9', noPlugin: true, why: 'Example reason.', ifGone: 'byHand' }),

@@ -38,7 +38,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   ] };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
   // What a time away says is the pilot's next step. Only while nothing is wanted does a warning on the route come before it.
-  const aside = away?.sentence.tone === 'plain' && live.awayStep(s) !== 'back' ? mostUrgent(warningSentence(s, page), away.sentence) : away?.sentence;
+  const aside = away?.sentence.tone === 'plain' && live.awayStep(s) === 'away' ? mostUrgent(warningSentence(s, page), away.sentence) : away?.sentence;
   return {
     sentence: page.lost ? notAnswering(s, page) : withPause(s, page, aside ?? mostUrgent(droppedSentence(s), call?.sentence ?? null, warningSentence(s, page), ...says)),
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
