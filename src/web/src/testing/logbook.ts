@@ -1,13 +1,16 @@
 // The new Logbook under jsdom, open on one of its tabs. For the tests of its tabs, the scenes and the check of the maps.
-import { act, type Options } from './dom.ts';
+import { act, source, type Options } from './dom.ts';
 import { openLine, tick } from './line.ts';
-import type { LogbookView } from './logbookViews.ts';
+import { airports, type LogbookView } from './logbookViews.ts';
+
+const { airportNames } = await source('/src/airports.ts') as typeof import('../airports.ts');
 
 export const settle = async () => { await tick(); await act(async () => { await new Promise((ok) => setTimeout(ok, 0)); }); };
 type More = NonNullable<Parameters<typeof openLine>[1]>;
 
 /** `tab`: its name, as "You"; the Logbook opens on Flights. */
 export async function openLogbook({ told, insights, history }: LogbookView, tab: string | null = null, options: More & Partial<Options> = {}) {
+  airports.forEach((a) => airportNames.put(a));
   const read = () => (insights === 'reading' ? new Promise<never>(() => {}) : 'refused' in insights ? Promise.reject(new Error(insights.refused)) : Promise.resolve(structuredClone(insights)));
   const line = await openLine(told, { insights: read, history: async () => structuredClone(history), ...options }), { page } = line;
   page.click(page.button('Logbook'));

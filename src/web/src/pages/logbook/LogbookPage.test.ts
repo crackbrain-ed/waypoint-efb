@@ -211,6 +211,16 @@ test('a flight that can\'t be read is said, and how it is measured has the limit
   none.end();
 });
 
+test('each route has the names of its airports under it, also one that was imported', async () => {
+  const { page, end } = await openLogbook(at(twenty()));
+  const route = (row: HTMLElement) => [...row.querySelector('.wl-flight-list__route')!.childNodes].map((n) => n.textContent);
+  assert.deepEqual(route(rows(page)[0]), ['XEXB to XEXA', 'Sampleville International to Exampleton']);
+  assert.deepEqual(route(rows(page)[1]), ['XEXA to XEXC', 'Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport']);
+  assert.deepEqual(route(rows(page)[3]), ['XEXD to XEXB', 'XEXD to Sampleville International']);
+  assert.deepEqual(route(rows(page, 'log.imported')[0]), ['XEXA to XEXB, filed', 'Exampleton to Sampleville International', 'Imported from VATSIM']);
+  end();
+});
+
 // ---- What was brought in
 
 test('risk 6: imported flights alone: their rows and the panel, no line, no figure of a landing, then the button to Fly', async () => {
@@ -353,6 +363,14 @@ test('on a phone the presses of today are there', async () => {
     assert.equal((page.find(`[data-press="${press}"]`) as HTMLButtonElement).disabled, false, press);
     end();
   }
+});
+
+test('how the imported history was measured says what counts and what does not', async () => {
+  const { page, end } = await openLogbook(at(loadInsights('imported')));
+  page.click(page.find('[data-v="hist.in"] [data-press="log.measured"]'));
+  const said = document.querySelector('[role="dialog"]')!.textContent!;
+  for (const words of ["VATSIM's public history", 'time connected, not block time', 'Unclear is not matched', 'from the filing', 'never used for landing or fuel notes']) assert.ok(said.includes(words), words);
+  end();
 });
 
 // ---- The names

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LogRow } from '../state.ts';
-import { historyAt, previewOf, twenty } from '../testing/logbookViews.ts';
+import { airports, historyAt, previewOf, twenty } from '../testing/logbookViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { loadInsights } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
@@ -11,6 +11,7 @@ import { landingSay, limitSay, runText, touchOf } from './insights/touch.ts';
 import { chosenOf, countSay, flightRows, importedRows, landingsOf, leftOut } from './logbook.ts';
 
 learn(wholeCatalogue());
+const nameOf = (code: string) => airports.find((a) => a.icao === code)?.city ?? null;
 const band = { from: 100, to: 300 }, touch = (g: number | null, word: LogRow['word'], rate: number | null) => touchOf({ g, word, rate }, band);
 
 test('risk 1: a landing is said as it was recorded', () => {
@@ -60,14 +61,24 @@ test('under two landings with a G there is no line', () => {
 });
 
 test('the rows keep every column of today, and say what was not recorded', () => {
-  const rows = flightRows(twenty());
-  assert.deepEqual(rows[0], { id: 'f0', route: 'XEXB to XEXA', date: '10 Jan', aircraft: 'XTWN', figure: '1.24 G', rate: '150 ft/min, good', recorded: true, under: { date: '52 min', aircraft: 'XX-AAA, XAMPLE1', figure: 'Score 92 of 100' }, opens: true });
+  const rows = flightRows(twenty(), nameOf);
+  assert.deepEqual(rows[0], { id: 'f0', route: 'XEXB to XEXA', names: 'Sampleville to Exampleton', date: '10 Jan', aircraft: 'XTWN', figure: '1.24 G', rate: '150 ft/min, good', recorded: true, under: { date: '52 min', aircraft: 'XX-AAA, XAMPLE1', figure: 'Score 92 of 100' }, opens: true });
   assert.deepEqual([rows[2].aircraft, rows[2].under!.date, rows[2].under!.aircraft], ['Type not told', 'Block time not recorded', 'XAMPLE1']);
   assert.equal(rows[3].under!.figure, 'Parts only');
   assert.equal(rows[4].route, 'XEXB to no airport');
   assert.deepEqual([rows[8].figure, rows[8].recorded, rows[8].under!.figure], ['Not recorded', false, 'No score']);
-  const bare = (more: Partial<LogRow>) => flightRows({ ...twenty(), logbook: [{ ...twenty().logbook[0], ...more }] })[0].route;
+  const bare = (more: Partial<LogRow>) => flightRows({ ...twenty(), logbook: [{ ...twenty().logbook[0], ...more }] }, nameOf)[0].route;
   assert.deepEqual([bare({ to: null, toReason: 'notRecorded' }), bare({ from: null }), bare({ from: null, to: null })], ['From XEXB', 'To XEXA', 'Route not recorded']);
+});
+
+test('a route has the names of its airports; a code without one stands for itself, and no name is made up', () => {
+  const rows = flightRows(twenty(), nameOf);
+  assert.equal(rows[1].names, 'Exampleton to Testford upon Example');
+  assert.equal(rows[3].names, 'XEXD to Sampleville');
+  assert.equal(rows[4].names, 'Sampleville', 'it ended at no airport');
+  assert.equal(flightRows(twenty(), () => null)[0].names, undefined);
+  const { imported, today } = loadInsights('imported');
+  assert.deepEqual(importedRows(imported!.rows, today, nameOf).map((r) => r.names), [undefined, 'Exampleton to Sampleville', 'Sampleville to XHAA', undefined]);
 });
 
 test('the counts, for one and for more; nothing is said when every flight could be read', () => {
@@ -78,8 +89,8 @@ test('the counts, for one and for more; nothing is said when every flight could 
 });
 
 test('risk 6: an imported session has its mark and its route as filed, and no figure of a landing', () => {
-  const { imported, today } = loadInsights('imported'), rows = importedRows(imported!.rows, today);
-  assert.deepEqual(rows[0], { id: 'imported-0', route: 'XQAB to XQAA, filed', date: '9 Jan', aircraft: '', figure: '', recorded: false, opens: false, mark: 'Imported from VATSIM', under: { date: '2 h 15 min online' } });
+  const { imported, today } = loadInsights('imported'), rows = importedRows(imported!.rows, today, nameOf);
+  assert.deepEqual(rows[0], { id: 'imported-0', route: 'XQAB to XQAA, filed', names: undefined, date: '9 Jan', aircraft: '', figure: '', recorded: false, opens: false, mark: 'Imported from VATSIM', under: { date: '2 h 15 min online' } });
   assert.equal(rows[3].route, 'No route: no filing');
   assert.ok(rows.every((r) => r.mark && !r.figure && !r.opens));
 });

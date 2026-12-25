@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { openLogbook } from '../../testing/logbook.ts';
-import { atFoot, logbookViews, type LogbookView } from '../../testing/logbookViews.ts';
+import { airports, atFoot, logbookViews, type LogbookView } from '../../testing/logbookViews.ts';
 
 after(close);
 const log = await source('/src/stage/logbook.ts') as typeof import('../../stage/logbook.ts');
@@ -15,6 +15,9 @@ const { measured } = await source('/src/stage/insights/measured.ts') as typeof i
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
+
+const { airportLine } = await source('/src/airports.ts') as typeof import('../../airports.ts');
+const nameOf = (code: string) => airportLine(airports.find((a) => a.icao === code));
 
 function frameOf(told: Snapshot) {
   const { callsign, from, to, meta, clock } = headOf(told);
@@ -26,8 +29,8 @@ function drawnOf({ insights: view, history, asks }: LogbookView) {
   const landings = log.landingsOf(view), { label, ...line } = log.line, none = view.flights === 0, start = none ? log.words.none : undefined, { imported } = view, told = imported && hist.broughtIn(imported, view.now, history);
   return {
     landings: landings && { line, label: label(0).replace('0', '#'), ...landings, lead: log.chosenOf(view, landings.first) }, first: none && !imported ? log.words.first : undefined, start,
-    flights: none ? undefined : { name: log.list.name, count: log.countSay(view), left: log.leftOut(view), rows: log.flightRows(view), how: log.howFlights(view) },
-    imported: imported ? { name: log.list.imported, rows: log.importedRows(imported.rows, view.today) } : undefined,
+    flights: none ? undefined : { name: log.list.name, count: log.countSay(view), left: log.leftOut(view), rows: log.flightRows(view, nameOf), how: log.howFlights(view) },
+    imported: imported ? { name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf) } : undefined,
     broughtIn: told && imported ? { ...told, step: undefined, ask: hist.removal.ask } : undefined, offer: imported ? undefined : hist.offerOf(history), previewed: !imported && history.state !== 'idle',
     dialog: asks && imported ? { title: hist.removal.title, body: hist.removal.body(imported), keep: hist.removal.keep, remove: hist.removal.ask } : undefined,
   };

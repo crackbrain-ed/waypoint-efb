@@ -56,7 +56,7 @@ export function chosenOf(view: Insights, id: string): ChosenLanding {
 // ---- The list
 
 export interface FlightRow {
-  id: string; route: string; date: string; aircraft: string; figure: string; rate?: string; recorded: boolean; under?: { date?: string; aircraft?: string; figure?: string }; mark?: string; opens: boolean;
+  id: string; route: string; names?: string; date: string; aircraft: string; figure: string; rate?: string; recorded: boolean; under?: { date?: string; aircraft?: string; figure?: string }; mark?: string; opens: boolean;
 }
 const scoreOf = (score: ScoreSummary) => (score.state === 'scored' ? `Score ${score.number} of 100` : score.state === 'partsOnly' ? 'Parts only' : 'No score');
 function flownRoute({ from, to, toReason }: LogRow): string {
@@ -64,19 +64,27 @@ function flownRoute({ from, to, toReason }: LogRow): string {
   if (from) return toReason === 'noAirport' ? `${from} to no airport` : `From ${from}`;
   return to ? `To ${to}` : 'Route not recorded';
 }
-export const flightRows = (view: Insights): FlightRow[] => view.logbook.map((row) => {
+/** What an airport is called; null where nobody knows. */
+export type NameOf = (code: string) => string | null;
+/** The names of a route, under it. A code that has none stands for itself; with no name at all there is no line. */
+function namesOf(from: string | null, to: string | null, nameOf: NameOf): string | undefined {
+  const codes = [from, to].filter((code) => code !== null);
+  return codes.some(nameOf) ? codes.map((code) => nameOf(code) ?? code).join(' to ') : undefined;
+}
+
+export const flightRows = (view: Insights, nameOf: NameOf): FlightRow[] => view.logbook.map((row) => {
   const touch = touchOf(row, view.band);
   return {
-    id: row.id, route: flownRoute(row), date: dayText(row.date, view.today), aircraft: row.aircraft ?? 'Type not told', figure: figureOf(touch), rate: touch ? [touch.rate, touch.word].filter(Boolean).join(', ') : undefined, recorded: touch !== null,
+    id: row.id, route: flownRoute(row), names: namesOf(row.from, row.to, nameOf), date: dayText(row.date, view.today), aircraft: row.aircraft ?? 'Type not told', figure: figureOf(touch), rate: touch ? [touch.rate, touch.word].filter(Boolean).join(', ') : undefined, recorded: touch !== null,
     under: { date: row.blockMinutes === null ? 'Block time not recorded' : blockText(row.blockMinutes), aircraft: [row.registration, row.callsign].filter(Boolean).join(', '), figure: scoreOf(row.landing) }, opens: true,
   };
 });
 
 /** Sessions that were brought in: the route as it was filed, and nothing about a landing. */
-export const importedRows = (rows: readonly ImportedRow[], today: string): FlightRow[] => rows.map(({ date, from, to, onlineMinutes }, i) => {
+export const importedRows = (rows: readonly ImportedRow[], today: string, nameOf: NameOf): FlightRow[] => rows.map(({ date, from, to, onlineMinutes }, i) => {
   const route = from && to ? `${from} to ${to}` : from ? `From ${from}` : `To ${to}`;
   return {
-    id: `imported-${i}`, route: from || to ? `${route}, filed` : 'No route: no filing', date: dayText(date, today), aircraft: '', figure: '', recorded: false, opens: false,
+    id: `imported-${i}`, route: from || to ? `${route}, filed` : 'No route: no filing', names: namesOf(from, to, nameOf), date: dayText(date, today), aircraft: '', figure: '', recorded: false, opens: false,
     mark: say('Imported from {network}'), under: { date: `${blockText(onlineMinutes)} online` },
   };
 });

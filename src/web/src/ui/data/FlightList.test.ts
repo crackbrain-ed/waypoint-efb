@@ -13,6 +13,12 @@ test('a flight is one press with its route, day, aircraft and landing', () => {
   assert.deepEqual(told, ['1']);
 });
 
+test('the names of the airports stand under the route, and without them there is no empty line', () => {
+  const { place, find } = draw(h(FlightList, { press: 'flight', onOpen: () => {}, rows: [{ ...flight, names: 'Exampleton to Sampleville', mark: 'Imported' }, { ...flight, id: '2' }] }));
+  assert.deepEqual([...find('.wl-flight-list__route').querySelectorAll('.wl-flight-list__under')].map((e) => e.textContent), ['Exampleton to Sampleville', 'Imported']);
+  assert.equal(place.querySelectorAll('.wl-flight-list__route')[1].children.length, 0);
+});
+
 test('a landing that was not recorded says so and has no figure; a flight without a page can not be pressed', () => {
   const { place, find } = draw(h(FlightList, { press: 'flight', onOpen: () => {}, rows: [{ ...flight, figure: 'Not recorded', rate: undefined, recorded: false, opens: false, mark: 'Imported' }] }));
   assert.deepEqual([place.querySelector('button'), place.querySelector('.wl-flight-list__figure')], [null, null]);
