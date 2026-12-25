@@ -5,11 +5,19 @@ namespace WayPoint.Core.Plugins.Contracts;
 /// <summary>Whether a part of a forecast lasts, comes at times, or only may come.</summary>
 public enum ForecastKind { Main, AtTimes, Possible }
 
+/// <summary>A layer of cloud in a forecast.</summary>
+/// <param name="Cover">FEW, SCT, BKN or OVC, or VV where the sky can't be seen. CLR, SKC, NSC or CAVOK say that there is none that matters.</param>
+/// <param name="BaseFt">Above the airport; with VV how far one sees up. Every layer has one; where there is no cloud it is null.</param>
+public sealed record ForecastCloud(string Cover, int? BaseFt);
+
 /// <param name="Weather">The codes of the weather, as in a METAR: "-SHRA", "TS". Text from outside: the core takes the ones it knows.</param>
 public sealed record ForecastSpell(ForecastKind Kind, DateTimeOffset From, DateTimeOffset To, ImmutableList<string> Weather, int? GustKt)
 {
     /// <summary>A change that comes bit by bit is complete by then; until then what was before may last.</summary>
     public DateTimeOffset? Settled { get; init; }
+
+    /// <summary>Empty where this part says nothing of cloud; null where that can't be read. Then the core tells no cloud from it.</summary>
+    public ImmutableList<ForecastCloud>? Clouds { get; init; }
 }
 
 public sealed record AirportForecast(string Airport, DateTimeOffset? IssuedAt, ImmutableList<ForecastSpell> Spells);

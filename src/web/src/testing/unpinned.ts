@@ -27,7 +27,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],
   'live.awayOnline': [AWAY, 'AwayView.Online'], 'live.awaySquawk': [AWAY, 'AwayView.Squawk'],
-  'live.weatherWas': [WX, 'AirportWeatherView.Was'], 'live.weatherDiffers': [WX, 'AirportWeatherView.Differs'], 'live.windGust': [REPORT, 'WeatherReport.GustKt'],
+  'live.weatherWas': [WX, 'AirportWeatherView.Was'], 'live.weatherDiffers': [WX, 'AirportWeatherView.Differs'], 'live.windGust': [REPORT, 'WeatherReport.GustKt'], 'live.windAcrossGust': [WX, 'AirportWeatherView.AcrossGustKt'],
   'live.visibilityLowest': [REPORT, 'WeatherReport.LowestM'], 'live.cloudKinds': [REPORT, 'CloudLayer.Kind'], 'live.weatherUnread': [REPORT, 'WeatherReport.Unread'],
   'live.transitionLevel': [REPORT, 'WeatherReport.TransitionLevel'],
   'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],

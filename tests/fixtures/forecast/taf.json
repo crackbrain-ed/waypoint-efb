@@ -12,7 +12,8 @@
     "wdir": 230,
     "wspd": 14,
     "wgst": null,
-    "wxString": null
+    "wxString": null,
+    "clouds": [{"cover":"SCT","base":1200},{"cover":"BKN","base":1400}]
    },
    {
     "timeFrom": 1768039200,
@@ -23,7 +24,8 @@
     "wdir": 230,
     "wspd": 14,
     "wgst": 28,
-    "wxString": "TSRA"
+    "wxString": "TSRA",
+    "clouds": [{"cover":"BKN","base":600}]
    },
    {
     "timeFrom": 1768042800,
@@ -34,7 +36,8 @@
     "wdir": 230,
     "wspd": 14,
     "wgst": null,
-    "wxString": "TS"
+    "wxString": "TS",
+    "clouds": []
    }
   ]
  },
@@ -51,7 +54,8 @@
     "wdir": 230,
     "wspd": 14,
     "wgst": null,
-    "wxString": "-RA"
+    "wxString": "-RA",
+    "clouds": [{"cover":"OVC","base":2500}]
    }
   ]
  }

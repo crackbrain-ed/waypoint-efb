@@ -475,7 +475,8 @@
         "report": null,
         "text": null,
         "why": "The ATIS list can\u0027t be read now. Active Sky isn\u0027t running.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -487,7 +488,8 @@
         "report": null,
         "text": null,
         "why": "The ATIS list can\u0027t be read now. Active Sky isn\u0027t running.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       }
     },
     "brief": {
