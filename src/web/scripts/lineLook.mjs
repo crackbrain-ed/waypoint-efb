@@ -18,12 +18,15 @@ const outAt = process.argv.indexOf('--out'), keep = outAt > 0, out = keep ? proc
 const shots = fileURLToPath(new URL('../gallery-shots/', import.meta.url));
 mkdirSync(out, { recursive: true });
 
+const frames = 'await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });';
 const stand = `(async () => {
   await document.fonts.ready;
   // Until the catalogue is there the network has no name, and a busy PC takes a moment for it.
   for (let i = 0; i < 100 && /On the network/.test(document.body.textContent); i++) await new Promise((ok) => setTimeout(ok, 100));
-  await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
+  ${frames}
   for (const a of document.getAnimations()) { if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 400; } else a.finish(); }
+  // What was stopped is drawn at its moment before the picture is taken.
+  ${frames}
   return true;
 })()`;
 
