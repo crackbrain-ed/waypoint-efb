@@ -31,7 +31,7 @@ async function dataOf(view: BeforeView) {
   const show = () => root.render(createElement(StartContext.Provider, { value: { draft, change: (next) => { draft = next(draft); show(); }, reads: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never } } }, createElement(Probe)));
   act(show);
   for (let i = 0; i < 6; i++) await tick();
-  if (view.where) act(() => held.where(view.where!));
+  if (view.where) { act(() => { held.where(view.where!); }); for (let i = 0; i < 4; i++) await tick(); }
   const { form, fly, apps, names } = held, at = (code: string | null) => (code ? PLACES[code] as never : null), around = aroundForm({ s, fly, form, apps, ends: endsOf(s, at(form.from), at(form.to)), town: (code) => names(code).town });
   const { callsign, from, to, free, meta, clock } = { ...headOf(s), ...around.head };
   act(() => root.unmount());

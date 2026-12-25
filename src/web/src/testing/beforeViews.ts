@@ -89,7 +89,7 @@ export async function openBefore(view: BeforeView, more: { lost?: boolean } = {}
   const gets = beforeGets(view), opened = await openLine(view.snapshot, { gets, lock: { here: view.device ? 'device' : 'pc' }, setup: () => view.setup, lists: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never }, ...more });
   await steady();
   const { page, sent } = opened, of = (press: string) => page.find<HTMLElement>(`[data-press="${press}"]`), boxOf = (press: string) => page.find<HTMLElement>(`.wl-select-box[data-press="${press}"]`);
-  if (view.where) { write(of('fly.pick.where') as HTMLInputElement, view.where); await tick(); }
+  if (view.where) { write(of('fly.pick.where') as HTMLInputElement, view.where); await steady(3); }
   if (view.open) { page.click(boxOf(view.open)); await tick(); }
   const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
   return {

@@ -12,6 +12,9 @@ const views: Record<string, () => BeforeView> = {
   'the lists are read': () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'reading', flights: [], fleet: null }) }),
   'another airline is set': () => ({ ...before('vamsysVatsim'), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at: 'working', name: 'Sample Wings' }, list: [{ id: 'a1', name: 'Example Air' }, { id: 'a2', name: 'Sample Wings' }] } }) }),
   'the type is asked': () => { const view = before('simbriefVatsim', { to: 'XEXB', registration: 'XX-ABC', callsign: 'XAMPLE1' }); view.snapshot.offer!.aircraft.push(entry('XX-ABC', null as never)); return view; },
+  'a switch needs the pilot': () => ({ ...before('vamsysVatsim', booked), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at: 'chooseInWindow', name: 'Sample Wings' }, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } }) }),
+  'older flights, signed out of the network': () => { const view = { ...before('vamsysVatsim', booked), lists: airlineLists({ at: 'noAnswer' }) }; view.snapshot.sessions!.vatsim = 'signedOut'; return view; },
+  'an airport nobody knows': () => ({ ...before('simbriefOffline'), where: 'ROME' }),
   'the planner is off': () => switchedOff(before('vamsysVatsim', booked), ['simbrief']),
 };
 

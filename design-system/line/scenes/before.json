@@ -197,6 +197,7 @@
    },
    "dispatch": null,
    "way": null,
+   "more": [],
    "set": null,
    "nothingSet": null,
    "ideas": {
@@ -635,6 +636,7 @@
     "disabled": false
    },
    "way": null,
+   "more": [],
    "set": {
     "by": "Set by Example Air:",
     "facts": [
@@ -1091,6 +1093,7 @@
     "disabled": false
    },
    "way": null,
+   "more": [],
    "set": null,
    "nothingSet": null,
    "ideas": null,
@@ -1493,6 +1496,7 @@
    },
    "dispatch": null,
    "way": null,
+   "more": [],
    "set": null,
    "nothingSet": null,
    "ideas": {
@@ -1931,6 +1935,7 @@
     "disabled": false
    },
    "way": null,
+   "more": [],
    "set": {
     "by": "Set by Example Air:",
     "facts": [
@@ -2351,6 +2356,7 @@
     "press": "fly.ownRoute",
     "text": "Fly it with SimBrief"
    },
+   "more": [],
    "set": null,
    "nothingSet": null,
    "ideas": {
@@ -2850,6 +2856,7 @@
     "disabled": false
    },
    "way": null,
+   "more": [],
    "set": {
     "by": "Set by SimBrief:",
     "facts": [
@@ -2884,8 +2891,8 @@
      ]
     },
     {
-     "key": "swap",
-     "text": "",
+     "key": "ends",
+     "text": "XEXA is from the flight you cancelled, XEXB is from the flight you cancelled.",
      "links": [
       {
        "press": "fly.swap",
@@ -3283,13 +3290,14 @@
     "disabled": false
    },
    "way": null,
+   "more": [],
    "set": null,
    "nothingSet": null,
    "ideas": null,
    "lines": [
     {
      "key": "plan",
-     "text": "Your plan XEXA to XEXB, made 09:12Z, XX-AAA XTWN.",
+     "text": "Your plan XEXA to XEXB, made 09:12Z, XX-AAA XTWN, read 09:49Z.",
      "links": [
       {
        "press": "fly.plan.use",
@@ -3646,6 +3654,7 @@
     "disabled": false
    },
    "way": null,
+   "more": [],
    "set": null,
    "nothingSet": "Nothing is booked, planned or filed.",
    "ideas": {
@@ -3659,7 +3668,13 @@
      "Lakowo"
     ]
    },
-   "lines": [],
+   "lines": [
+    {
+     "key": "ends",
+     "text": "XEXA is where your aircraft stands.",
+     "links": []
+    }
+   ],
    "minutes": null
   },
   "line": {
@@ -4043,6 +4058,7 @@
     "text": "Go to Plugins",
     "plugin": "vatsim"
    },
+   "more": [],
    "set": {
     "by": "Set by Example Air:",
     "facts": [
@@ -4460,6 +4476,7 @@
    },
    "dispatch": null,
    "way": null,
+   "more": [],
    "set": null,
    "nothingSet": null,
    "ideas": {

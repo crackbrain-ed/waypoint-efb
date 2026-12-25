@@ -6,7 +6,7 @@ import { PlacesContext } from '../../components/NavRail.tsx';
 import { checks, cleaned, flightOf, flightsTo, formOf, neverByItself, ofToday, presetTime, routeIn, type BoxId, type Form, type FormTold, type PlaceNames } from '../../stage/form.ts';
 import { fromSetup } from '../../stage/formLine.ts';
 import { answered, done, noStart, StartContext } from '../../startView.ts';
-import type { SetupView, Snapshot } from '../../state.ts';
+import type { SetupView } from '../../state.ts';
 import { accountsOf, useFly } from '../../useFly.ts';
 import { scenarioFor } from '../../viewModel.ts';
 import type { SelectOption } from '../../ui/form/SelectBox.tsx';
@@ -30,7 +30,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
       readProfiles: (type: string, registration: string) => answered(press('fly.profiles.read', { type, registration }), () => calls.current.profiles!(type, registration)),
       show: () => answered(press('fly.lists.show'), view), choose: () => answered(press('fly.airline.choose'), view),
       // For the page of today, while it stands in for a case.
-      jumpseat: (icao: string, notThrough: boolean) => answered(press('fly.jumpseat', { icao, notThrough }), view), open: () => answered(press('fly.airline.open'), async () => null as unknown as Snapshot),
+      jumpseat: (icao: string, notThrough: boolean) => answered(press('fly.jumpseat', { icao, notThrough }), view), open: () => answered(press('fly.airline.open'), async () => told as never),
       readEvents: (again: boolean) => answered<unknown>(press('fly.events.read.airline', { again }), async () => undefined), readNetworkEvents: () => answered<unknown>(press('fly.events.read.network'), async () => undefined),
     };
   }, [press]);

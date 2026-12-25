@@ -241,3 +241,14 @@ test('the place to be back by gives way to the small steps, and stands wherever 
   }
   assert.ok(gone > 0);
 });
+
+test('on a phone the stops of a flight that has not begun have their names where there is room; Start gives way only beside a stop at work', () => {
+  const at = { book: -10, plan: -8, file: -6, start: -4, connect: -2, off: 0 }, says = { book: ['Book', 'vAMSYS'], plan: ['Plan', 'SimBrief'], file: ['File', 'VATSIM'], start: ['Start', '2 apps'], connect: ['Connect', 'vPilot'], off: ['Off blocks', '10:00Z'] };
+  const p = (busy: boolean): LinePicture => ({
+    words: WORDS, nodes: (Object.keys(at) as (keyof typeof at)[]).map((id) => ({ id, at: at[id], icon: 'power', label: says[id][0], note: says[id][1], state: busy && id === 'plan' ? 'working' : 'ahead' })), start: -11.4,
+    heights: [], stretches: [{ from: -11.4, to: 0, kind: 'aheadUnknown' }], marks: [], aircraft: { at: -11.4, placed: true, pitch: 0, gear: true, dim: false }, camera: { from: -11.75, to: 1.4, rise: 0.5 },
+  });
+  const named = (busy: boolean) => laid(p(busy), { width: 354, height: 300 }).all.stops.filter((s) => s.look === 'full').map((s) => s.stop.id);
+  assert.ok(named(false).includes('start') && named(false).includes('connect'), named(false).join());
+  assert.ok(!named(true).includes('start'));
+});

@@ -100,6 +100,8 @@ export function check(): string[] {
   const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !(phone && w.endsWith('px are cut off'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
+  const way = document.querySelector('.wl-page-before__way .wl-select-box__value');
+  if (way && way.scrollWidth > way.clientWidth + 1) wrong.push('the way to fly is cut');
   if (send && (send.bottom > innerHeight || send.right > innerWidth || send.top < 0)) wrong.push(`Dispatch is out of the window: ${send.top} to ${send.bottom}`);
   return wrong;
 }
