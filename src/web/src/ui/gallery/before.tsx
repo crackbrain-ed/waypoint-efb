@@ -24,7 +24,7 @@ export const Boxes = ({ flight }: { flight?: string }) => <>
   {box('Network', { text: 'Online' }, { icon: 'globe' })}
 </>;
 export const SetFor = ({ flight = false }: { flight?: boolean }) => (
-  <SetBy by="Set by Example Air:" facts={flight ? [{ value: '142 passengers' }, { value: 'FL250' }, { word: 'alternate', value: 'XEXC' }] : []} events={flight ? 'Event at XEXB, 2 more' : 'Events'} press="example" onEvents={none} />
+  <div style={{ gridColumn: '1 / -1' }}><SetBy by="Set by Example Air:" facts={flight ? [{ value: '142 passengers' }, { value: 'FL250' }, { word: 'alternate', value: 'XEXC' }] : []} events={flight ? 'Event at XEXB, 2 more' : 'Events'} press="example" onEvents={none} /></div>
 );
 
 /** The landing as light as the sky says. */
