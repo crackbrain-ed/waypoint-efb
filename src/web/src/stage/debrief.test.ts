@@ -7,6 +7,7 @@ import { activities as maps } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import { belowOf } from './debrief/below.ts';
 import { debriefTop, type Asked } from './debrief/debrief.ts';
+import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
@@ -45,16 +46,74 @@ test('while the window of the ask is at work the step is at work, whatever the n
   assert.equal(told((a) => { a.window = undefined; a.activity = undefined; }), 'Complete the flight in Pegasus: turn');
 });
 
+const asked = (t: ReturnType<typeof top>) => t.questions?.map((q) => [q.key, ...q.presses.map((p) => `${p.kind} ${p.press}`)]) ?? null;
+
 test('risk 5: the press that stops a countdown stands there while it counts, with its round, and also while the question is asked', () => {
-  for (const more of [{}, { asked: true }]) {
-    const s = load('pegasus-submit-countdown'), t = top(s, more), leave = t.buttons.link!, count = live.trackerCountdown(s)!;
-    assert.equal(leave.press, 'deb.leave');
-    assert.deepEqual(leave.args, { flight: count.flightId, round: count.round });
-    assert.equal(leave.disabled, false);
+  const s = load('pegasus-submit-countdown'), count = live.trackerCountdown(s)!, alone = top(s), both = top(s, { asked: true });
+  assert.equal(alone.questions, null);
+  assert.deepEqual(asked(both), [['report', 'quiet deb.leave'], ['question', both.questions![1].presses[0].press === 'deb.reportSend' ? 'filled deb.reportSend' : 'filled fly.openTracker', 'link deb.done']]);
+  assert.deepEqual(presses(both), [], 'the page has no second filled button, and Fly on waits for the answer');
+  assert.match(both.questions![1].sentence.text, /is not sent yet\.$/);
+  for (const leave of [alone.buttons.link!, both.questions![0].presses[0]]) {
+    assert.deepEqual([leave.press, leave.args, leave.disabled], ['deb.leave', { flight: count.flightId, round: count.round }, false]);
   }
-  assert.match(top('pegasus-submit-countdown', { asked: true }).sentence!.second!, /is not sent yet\.$/, 'the question is not lost under the countdown');
   assert.ok(!presses(top('pegasus-send')).includes('deb.leave'));
-  assert.ok(!presses(top('pegasus-submit-countdown', { lost: true })).includes('deb.leave'), 'with nothing answering nobody knows that it still counts');
+  const lost = top(debriefViews.both().told, { lost: true });
+  assert.deepEqual([lost.questions, presses(lost).includes('deb.leave')], [null, false], 'with nothing answering nobody knows that it still counts');
+});
+
+test('risk 5: the report and the disconnect that count at once have a press each', () => {
+  const t = top(debriefViews.both().told);
+  assert.deepEqual(asked(t), [['report', 'quiet deb.leave'], ['disconnect', 'quiet dis.stop']]);
+  assert.deepEqual(t.questions!.map((q) => (q.presses[0].args as { round: number }).round), [live.trackerCountdown(debriefViews.both().told)!.round, 3]);
+  assert.match(t.questions!.map((q) => q.sentence.text).join(' '), /^Sending your report in Pegasus in \d+ s\. Disconnecting XAMPLE1 in 24 s\.$/);
+  assert.deepEqual(presses(t), ['deb.done', 'deb.flyOn']);
+  assert.deepEqual(asked(top(debriefViews.both().told, { asked: true }))!.map(([key]) => key), ['report', 'disconnect', 'question']);
+});
+
+test('a report that waits for the pilot stands beside a disconnect that counts', () => {
+  const s = debriefViews.both().told, a = asks(s, 'completePegasus');
+  Object.assign(a, { window: undefined, activity: undefined });
+  s.pegasus = undefined;
+  const t = top(s);
+  assert.deepEqual(asked(t), [['disconnect', 'quiet dis.stop'], ['rest', 'filled fly.openTracker']]);
+  assert.deepEqual(presses(t), ['deb.flyOn', 'deb.done']);
+});
+
+const broken = (s: Snapshot) => { s.recorder = { ...s.recorder, state: 'failed' }; return s; };
+test('that the flight is not saved comes first, and no press goes for it', () => {
+  const plain = top(debriefViews.done().told), t = top(broken(debriefViews.done().told));
+  assert.deepEqual([t.sentence!.tone, t.sentence!.text], ['failed', "wayPoint can't save the flight."]);
+  assert.deepEqual(presses(t), presses(plain));
+  for (const [name, first] of [['counting', 'report'], ['your turn', 'rest'], ['disconnecting', 'disconnect']] as const) {
+    const was = top(debriefViews[name]().told), now = top(broken(debriefViews[name]().told));
+    assert.deepEqual(now.questions!.map((q) => q.key), ['trouble', first], name);
+    assert.deepEqual([...presses(now), ...now.questions!.flatMap((q) => q.presses.map((p) => p.press))].sort(), presses(was).sort(), name);
+  }
+  const off = broken(load('vatsim-disconnect'));
+  off.flight!.disconnectsOnNext = true;
+  assert.match(JSON.stringify(top(off).questions ?? top(off).sentence), /Fly on from here also disconnects XAMPLE1/);
+  assert.match(top(broken(debriefViews.done().told), { lost: true }).sentence!.second!, /can't save the flight/);
+});
+
+test('settings that can\'t be read are said too', () => {
+  const s = debriefViews.done().told;
+  s.plugins = [{ id: 'example', on: false, runs: false, reason: 'The settings file can\'t be read.' }] as unknown as Snapshot['plugins'];
+  assert.equal(trouble(s)?.text, "Your settings can't be read.");
+  assert.equal(top(s).sentence!.text, "Your settings can't be read.");
+  assert.match(top(broken(s)).sentence!.second!, /Your settings can't be read\./);
+});
+
+test('without a recorded landing the list with the flight has its way in on the first value', () => {
+  const s = debriefViews.done().told, d = whole((x) => { x.figures.touchdown = null; x.gates = []; });
+  s.flight!.figures.touchdown = null;
+  s.flight!.asks = [];
+  const t = top(s, {}, d), said = t.values[0].more.rows.map((r) => r.label);
+  assert.ok(!t.values.some((v) => v.lead));
+  assert.ok(['Flown', 'Landing fuel', 'Flight'].every((name) => said.includes(name)), said.join());
+  assert.match(JSON.stringify(t.values[0].more.rows), /The flight is saved\./);
+  assert.ok(belowOf(d, false).times.legs.some((l) => l.id === 'flown' && l.text === '198 nm'), 'and the distance stands with the times');
+  assert.ok(!belowOf(whole((x) => { x.figures.distanceNm = null; }), false).times.legs.some((l) => l.id === 'flown'), 'never 0');
 });
 
 test('the disconnect counts with Stop, and says so when it is done', () => {

@@ -132,7 +132,7 @@ export function belowOf(d: Debrief, figures: boolean): Below {
     real: real(d),
     times: {
       facts: text.times.stops.map((s) => ({ id: s.name, label: s.name, text: s.at, ...(s.plan && { note: [`plan ${s.plan}`, s.delta].filter(Boolean).join(', ') }), ...(s.at === none && { missing: true }) })),
-      legs: text.times.legs.map((l) => ({ id: l.what, label: l.what.split(', plan ')[0], text: l.duration, ...(l.what.includes(', plan ') && { note: `plan ${l.what.split(', plan ')[1]}` }), ...(l.duration === none && { missing: true }) })),
+      legs: text.times.legs.map((l) => ({ id: l.what, label: l.what.split(', plan ')[0], text: l.duration, ...(l.what.includes(', plan ') && { note: `plan ${l.what.split(', plan ')[1]}` }), ...(l.duration === none && { missing: true }) })).concat(d.figures.distanceNm === null ? [] : [{ id: 'flown', label: 'Flown', text: `${formatNumber(Math.round(d.figures.distanceNm))} nm` }]),
       how: { title: 'Times', measure: text.times.measure },
     },
     fuel: { reason: text.fuel.reason, facts: text.fuel.planned.map((p) => ({ id: p.name, label: p.name, text: p.value ?? 'Not on the plan', ...(p.value ? { note: headings.plan } : { missing: true }) })), how: { title: 'Fuel', measure: text.fuel.measure } },

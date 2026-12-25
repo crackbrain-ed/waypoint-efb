@@ -20,7 +20,7 @@ import { checkStage, type Drawn } from '../stagePage.tsx';
 
 /** The debrief as pages/debrief draws it, from data that was worked out once. pages/debrief/debriefScene.test.ts holds the data to the page. */
 type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
-  lead: ValueProps | null; stops: string[]; outs: { text: string; press: string }[]; menus: boolean;
+  questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; outs: { text: string; press: string }[]; menus: boolean;
   header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; below: Below; ends: { from: string | null; to: string | null };
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
 };
@@ -28,11 +28,11 @@ const { done, ...others } = data as unknown as Record<string, View>;
 /** What is not told of a view is as in the first one. */
 const all: Record<string, View> = { done, ...Object.fromEntries(Object.entries(others).map(([name, one]) => [name, { ...done, ...one }])) };
 export const views = Object.keys(all);
-export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' ? [[1392, 814], [800, 1280], [390, 844]] : [[1392, 814]]]));
+export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' || view === 'both' ? [[1392, 814], [800, 1280], [390, 844]] : [[1392, 814]]]));
 
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
-  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, words, measured, approach, stops, outs, menus } = all[view], [open, setOpen] = useState<string | null>(null);
+  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, words, measured, approach, stops, outs, menus, questions } = all[view], [open, setOpen] = useState<string | null>(null);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
@@ -42,6 +42,7 @@ export default function Scene({ view = 'done' }: { view?: string }) {
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...(menus && { press: 'net.menu', open: false, onPress: nothing })} />} />}
         stage={{
           sentence: sentence && <div data-v="deb.say" tabIndex={-1}><Sentence {...sentence}>{sentence.words}</Sentence></div>,
+          asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: <div data-v="deb.say" tabIndex={-1}><Sentence {...q.sentence}>{q.sentence.words}</Sentence></div>, presses: q.presses.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={nothing}>{text}</Button>) })),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
           line: <Line model={{ ...line, nodes: line.nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={PLANE} steps={steps} activity={activity}>
@@ -52,11 +53,13 @@ export default function Scene({ view = 'done' }: { view?: string }) {
   );
 }
 /** The page scrolls to its rows. In them a figure stands beside others with a line under it, so their labels are not those of the head. */
-export function check(): string[] {
+export function check(view?: string): string[] {
   const main = document.querySelector('main')!, rows = document.querySelector('.wl-app-shell__below')!, wrong: string[] = [];
   const wide = [...rows.querySelectorAll('*')].filter((e) => !e.closest('.wl-said, svg') && e.getBoundingClientRect().right > innerWidth + 1);
   if (main.scrollWidth > main.clientWidth || wide.length) wrong.push(`the rows are wider than the page: ${wide[0]?.textContent?.slice(0, 40)}`);
   // While a countdown runs, the press that stops it is on the screen without scrolling.
+  // Where two count at once there is one for each.
+  if (view === 'both' && document.querySelectorAll('[data-press="deb.leave"], [data-press="dis.stop"]').length !== 2) wrong.push('a countdown has no press');
   for (const stop of document.querySelectorAll('[data-press="deb.leave"], [data-press="dis.stop"]')) if (stop.getBoundingClientRect().bottom > main.getBoundingClientRect().bottom) wrong.push('the press that stops the countdown is out of sight');
   rows.remove();
   wrong.push(...checkStage().filter((w) => !/^\d+ px are cut off$/.test(w)));

@@ -11,6 +11,8 @@ import { debriefViews, drawnViews, type DebriefView } from '../../testing/debrie
 after(close);
 const { debriefTop } = await source('/src/stage/debrief/debrief.ts') as typeof import('../../stage/debrief/debrief.ts');
 const { belowOf, headings } = await source('/src/stage/debrief/below.ts') as typeof import('../../stage/debrief/below.ts');
+const { offlineAt } = await source('/src/stage/offline.ts') as typeof import('../../stage/offline.ts');
+const { seenTimes } = await source('/src/stage/debrief/path.ts') as typeof import('../../stage/debrief/path.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { measured } = await source('/src/stage/insights/measured.ts') as typeof import('../../stage/insights/measured.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
@@ -22,12 +24,13 @@ const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../s
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
 function dataOf({ told, debrief: d, own }: DebriefView) {
-  const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: null, maps })!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
+  const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: null, maps }, offlineAt(d.aways ?? [], seenTimes(d)))!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
   const props = top.values.map((v) => ({ lead: v.lead, p: { ...wholly(valueProps(v, top.told.now, false)), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, net: { state, text, short, stale }, picture } = top, ends = endsOf(top.told, null, null), { heights, ...light } = lightOf(top.told, 'onStand', top.line, ends);
   const buttons = own ? (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = top.buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }) : [{ kind: 'quiet', icon: 'chevron-left', label: BACK, press: 'deb.back', disabled: false }];
   return JSON.parse(JSON.stringify({
     title: top.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta: meta || undefined, clock, old: false }, free, act: top.act, net: { state, text, short, old: stale || undefined, work: !stale },
+    questions: top.questions?.map(({ key, sentence: q, presses }) => ({ key, sentence: { tone: q.tone, icon: q.icon, words: q.text, second: q.second, tag: q.tag, share: q.share, time: q.time, work: true }, presses: presses.map(({ kind, icon, label, press, disabled }) => ({ kind, icon: icon ?? undefined, label, press, disabled })) })) ?? null,
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, work: true },
     outs: top.ways.outs.map(({ text, press }) => ({ text, press })), menus: top.ways.menu.length > 0, lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,

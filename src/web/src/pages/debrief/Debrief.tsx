@@ -7,6 +7,8 @@ import { approachWords } from '../../approachWords.ts';
 import { belowOf, headings, muted, readAt } from '../../stage/debrief/below.ts';
 import { debriefTop, type DebriefTop } from '../../stage/debrief/debrief.ts';
 import { measured } from '../../stage/insights/measured.ts';
+import { seenTimes } from '../../stage/debrief/path.ts';
+import { offlineAt } from '../../stage/offline.ts';
 import { nowOf } from '../../stage/model.ts';
 import type { Debrief as Recorded, MuteTopic } from '../../state.ts';
 import { useTools } from '../../tools.ts';
@@ -60,7 +62,7 @@ export interface DebriefProps extends PageProps { from: OpenDebrief; flight: str
 export function Debrief({ from, flight, own, ...page }: DebriefProps) {
   const { told, lost } = page, { debrief, error, again } = useRecorded(flight, from.load), [asked, setAsked] = useState(false), [sent, setSent] = useState(false);
   // The names in its sentences come with the catalogue, after the first picture.
-  const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, asked, sent, unread: error, maps }), [told, debrief, own, lost, asked, sent, error, names]);
+  const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, asked, sent, unread: error, maps }, debrief ? offlineAt(debrief.aways ?? [], seenTimes(debrief)) : []), [told, debrief, own, lost, asked, sent, error, names]);
   // From a list there is nothing to show before it is read.
   if (!top) return <Unread {...page} error={error} from={from} />;
   return <Drawn {...page} from={from} flight={flight} own={own} debrief={debrief} top={top} again={again} onAsk={() => { setSent(false); setAsked(true); }} onSent={() => setSent(true)} />;
@@ -84,7 +86,7 @@ function useRefused(actions: Actions) {
 function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debrief, top, again, onAsk, onSent }: PageProps & Omit<DebriefProps, keyof PageProps> & {
   debrief: Recorded | null; top: DebriefTop; again: () => void; onAsk: () => void; onSent: () => void;
 }) {
-  const { values, buttons, picture, ways, asking, sentence } = top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
+  const { values, buttons, picture, ways, asking, sentence, questions } = top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
   const send = actions.press as (id: SentId, args: unknown) => ReturnType<Actions['press']>, busy = (id: string) => running.some((r) => r.id === id);
   // A second press of a button would be refused after one that worked.
   const at = useRef(false), said = useRef<HTMLDivElement>(null), asks = useRef(false);
@@ -119,6 +121,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
   const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
+  const stand = questions?.map((q) => ({ key: q.key, name: q.sentence.text, sentence: <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, presses: q.presses.filter((b) => may(b.press as SentId, place)).map((b) => button(b, b.kind)) }));
   const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
     : sentence && drawSentence(sentence, lost);
   return (
@@ -128,6 +131,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
         stage={{
           // The rows below have the finding of their own: the sentence is the one of the page.
           sentence: drawn && <div data-v="deb.say" ref={said} tabIndex={-1}>{drawn}</div>,
+          asks: stand,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           actions: own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}

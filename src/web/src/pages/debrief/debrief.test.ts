@@ -185,3 +185,56 @@ test('risk 6: a recent flight on the page before a flight opens the same page, a
   assert.equal(sent.length, 0);
   end();
 });
+
+/** What only the flight just ended has. */
+const OWN = ['deb.flyOn', 'deb.done'];
+test('the flight that has just ended is the own one also after a restart: the question stands there with its presses', async () => {
+  const view = debriefViews['your turn']();
+  view.told.flight!.report = { canSend: true, mayBeSent: false, afterRestart: true };
+  const { page, sent, end } = await openLine(view.told, { debrief: async () => whole() });
+  for (let i = 0; i < 100 && !page.all('[data-v="deb.say"]').length; i++) await settle();
+  assert.match(say(page), /^The Pegasus report for XAMPLE1 is not sent yet\./);
+  assert.deepEqual([press(page, 'deb.back').length, press(page, 'deb.reportSend').length, press(page, 'deb.done').length], [0, 1, 1]);
+  assert.equal(page.find('.wl-nav-rail__place[aria-current]').textContent, 'Fly');
+  page.click(press(page, 'deb.reportSend')[0]);
+  await tick();
+  assert.equal(sent.length, 1);
+  end();
+});
+
+test('a Windows notification opens the flight just ended with its presses, and an older one without', async () => {
+  const on: ((e: { data: unknown }) => void)[] = [], before = Object.getOwnPropertyDescriptor(globalThis, 'chrome');
+  Object.assign(globalThis, { chrome: { webview: { addEventListener: (_: string, f: (e: { data: unknown }) => void) => { on.push(f); }, removeEventListener: () => {} } } });
+  try {
+    const view = debriefViews.counting(), { page, end } = await openLine(view.told, { debrief: async () => whole() });
+    const told = async (id: string) => { act(() => { for (const f of on) f({ data: { open: 'debrief', id } }); }); for (let i = 0; i < 5; i++) await settle(); };
+    await told(view.told.flight!.id);
+    assert.equal(press(page, 'deb.back').length, 0);
+    for (const id of [...OWN, 'deb.leave']) assert.equal(press(page, id).length, 1, id);
+    assert.equal(page.all('.wl-banner [data-press="deb.leave"]').length, 0, 'the countdown stands once, at the flight');
+    await told('an-older-one');
+    assert.equal(press(page, 'deb.back').length, 1);
+    for (const id of OWN) assert.equal(press(page, id).length, 0, id);
+    end();
+  } finally { if (before) Object.defineProperty(globalThis, 'chrome', before); else delete (globalThis as { chrome?: unknown }).chrome; }
+});
+
+test('risk 5: two countdowns at once stand with a press each, and each sends its own', async () => {
+  for (const [id, path, round] of [['deb.leave', /leave/, /"round":\d+/], ['dis.stop', /vpilot\/stop$/, /"round":3/]] as const) {
+    const { page, sent, end } = await openDebrief(debriefViews.both());
+    assert.equal(page.all('.wl-app-shell__ask').length, 2);
+    const own = press(page, id);
+    assert.equal(own.length, 1, id);
+    page.click(own[0]);
+    await tick();
+    assert.match(sent[0].url, path);
+    assert.match(JSON.stringify(sent[0].body), round);
+    end();
+  }
+});
+
+test('a time away lies on the line of the debrief', async () => {
+  const { page, end } = await openDebrief(debriefViews.stored());
+  assert.equal(page.all('.wl-app-shell__line .wl-line__path--away').length, 1);
+  end();
+});

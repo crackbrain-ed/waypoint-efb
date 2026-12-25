@@ -32,7 +32,7 @@ export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: r
   // The line is solid only where the flight was recorded.
   const edges = [start, ...missed.flatMap((m) => [m.from, m.to]), at], flown = edges.flatMap((from, i): LineStretch[] => (i % 2 === 0 && edges[i + 1] > from ? [{ from, to: edges[i + 1], kind: 'flown', label: null }] : []));
   return {
-    nodes, start, own: null, heights: (d && flownHeights(d, times)) ?? heightsOf(s), marks: [], winds: [],
+    nodes, start, own: null, away: null, heights: (d && flownHeights(d, times)) ?? heightsOf(s), marks: [], winds: [],
     stretches: [...flown, ...missed, ...offline],
     aircraft: { at, placed: true, pitch: 0, type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: true, dim: false },
     camera: { from: -0.9, to: 13.7, rise: 1.05 },

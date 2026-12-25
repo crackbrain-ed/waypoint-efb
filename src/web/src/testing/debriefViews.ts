@@ -54,12 +54,21 @@ export const debriefViews = {
   'your turn': () => ({ told: ended('pegasus-send'), debrief: whole(), own: true }),
   stopped: () => ({ told: ended('pegasus-cant-tell'), debrief: whole(), own: true }),
   disconnecting: () => ({ told: ended('pegasus-send', disconnecting), debrief: whole(), own: true }),
+  /** The report and the end of the connection count down at once. */
+  both: () => ({ told: ended('pegasus-submit-countdown', (s) => {
+    const online = load('vatsim-disconnect').flight!, at = ask(s, 'completePegasus');
+    Object.assign(s.flight!, { network: online.network });
+    Object.assign(s.flight!.values, { network: online.values.network });
+    s.flight!.asks!.push({ ...at, id: 'disconnect', title: 'Disconnect from VATSIM', line: 'wayPoint disconnects XAMPLE1.', window: 'working', activity: { at: 'counting', since: s.now }, countdown: { round: 3, secondsLeft: 24 } });
+  }), debrief: whole(), own: true }),
+  'not saved': () => ({ told: ended('pegasus-submit-countdown', (s) => { s.recorder = { ...s.recorder, state: 'failed' }; }), debrief: whole(), own: true }),
   stored: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => {
     d.profile.gaps = [{ from: '2026-01-10T10:21:00+00:00', to: '2026-01-10T10:26:00+00:00' }];
     d.profile.points = d.profile.points.filter((p) => p.at < '2026-01-10T10:21' || p.at > '2026-01-10T10:26');
+    d.aways = [{ from: '2026-01-10T10:31:00+00:00', to: '2026-01-10T10:37:00+00:00', fromShare: null, toShare: null }] as NonNullable<Debrief['aways']>;
   }), own: false }),
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'stored', 'first', 'unrecorded'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'both', 'not saved', 'stored', 'first', 'unrecorded'] as const;
