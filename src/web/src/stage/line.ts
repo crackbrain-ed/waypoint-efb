@@ -4,6 +4,7 @@ import { live } from '../wire/select.ts';
 import { BEFORE, gateAt, heightsOf, nodesOf, pointsOf, warningStretch, type LineModel, type LineStretch, type Place } from './linePlace.ts';
 import { pitchAt } from './pitch.ts';
 import { sectorsOf } from './sectors.ts';
+import { unheard } from './sentence.ts';
 import { freshPitch, type Page } from './values.ts';
 import { windsOf } from './wind.ts';
 
@@ -25,7 +26,7 @@ export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera:
   const atc = live.plan(s) && placed ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : []);
   return {
     nodes, start, own, heights: heightsOf(s), marks: [...(atc?.marks ?? []), ...(points && placed ? pointsOf(s, at, points === 'level') : [])], winds: windsOf(s, page, at, along),
-    stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...ahead, ...(page.lost || !placed ? [] : warningStretch(s, at))],
+    stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...ahead, ...(page.lost || unheard(s) || !placed ? [] : warningStretch(s, at))],
     aircraft: { at, placed, pitch: pitchAt(at, freshPitch(s, page)), type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: !!ground, dim: !placed },
     camera: { from, to, rise: 0.75 },
   };

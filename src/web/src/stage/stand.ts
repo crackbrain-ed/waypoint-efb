@@ -12,6 +12,7 @@ import { drawingOf } from './drawing.ts';
 import { AT_STAND } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
+import { readText } from './old.ts';
 import { from, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
@@ -28,7 +29,7 @@ function service(s: Snapshot, page: Page, { id, state, word, count }: Service): 
   const { at: _, ...drawn } = shown[id], good = placedNow(s, page);
   const more: StageList = { title: drawn.label, rows: [
     row(drawn.wire, 'State', word), ...(count?.plan ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
-    from(say('{handling}'), null), measured(id === 'cargo' ? 'A percentage: nothing gives the weight.' : 'As the ground handling counts it.'),
+    from(say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null), measured(id === 'cargo' ? 'A percentage: nothing gives the weight.' : 'As the ground handling counts it.'),
   ] };
   if (state === 'cantTell') return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
   if (!count) return { ...drawn, figure: word, ...good, more };

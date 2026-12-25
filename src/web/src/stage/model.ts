@@ -19,6 +19,7 @@ import type { StagePicture } from './picture.ts';
 import type { StageSentence } from './sentence.ts';
 import { prepare } from './stand.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
+import { untold } from './untold.ts';
 import type { StageWays } from './ways.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
 
@@ -46,7 +47,7 @@ export interface StageDrawing {
 /** One that is not built here yet is drawn by the page of today. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
 
-const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn };
+const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn, unknown: untold };
 
 /**
  * What needs the pilot and has no place in the drawing yet. Today's page shows it, with its presses, so nothing is lost
@@ -60,11 +61,10 @@ const elsewhere = (s: Snapshot): boolean => [
   !!live.altimeter(s)?.wrong,
   // The programs: a run that is not through, one that is missing, and the countdown to a press. A notice of one and the closing of them stand over the head (around.ts).
   runShown(live.starting(s)) || runShort(live.starting(s)), !!live.trackerCountdown(s),
-  !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
 ].some(Boolean) || (screenStage(s) === 'prepare' && atStand(s));
-/** Before it moves: a flight that nobody started, what differs from the plan, a plan that is not read as it is now, a tracker that does not track, and a sim without an aircraft. */
+/** Before it moves: what differs from the plan, a plan that is not read as it is now, a tracker that does not track, and a sim without an aircraft. */
 const atStand = (s: Snapshot): boolean => [
-  !live.start(s), !!overFlight(s), !!live.checks(s)?.some((c) => c.state === 'differs'), !!live.trackerIdle(s), !live.simHasFlight(s),
+  !!overFlight(s), !!live.checks(s)?.some((c) => c.state === 'differs'), !!live.trackerIdle(s), !live.simHasFlight(s),
   live.planRead(s)?.state === 'failed', !['current', undefined].includes(live.planRead(s)?.status?.state),
 ].some(Boolean);
 

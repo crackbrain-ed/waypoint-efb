@@ -196,7 +196,6 @@ test('what has no place in the drawing yet goes to the page of today', () => {
     ['an open ask', (s) => { s.flight!.asks![0].state = 'current'; }], ['one that waits', (s) => { s.flight!.asks![0].state = 'waiting'; }],
     ['the time away', (s) => { s.flight!.away = { step: 'askLeave' } as never; }],
     ['a connection that ended while the core does more than ask', (s) => { s.flight!.away = { step: 'connecting', unasked: true } as never; }],
-    ['a silent sim', (s) => { s.sim.state = 'noData'; }], ['no sim', (s) => { s.sim.state = 'off'; }], ['a failed recorder', (s) => { s.recorder.state = 'failed'; }],
     ['another stage', (s) => { s.stage.id = 'onStand'; }],
   ];
   for (const [name, change] of cases) {

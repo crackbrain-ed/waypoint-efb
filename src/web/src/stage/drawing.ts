@@ -12,7 +12,9 @@ import { planRow, type StageList } from './more.ts';
 import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
 import { mostUrgent, notAnswering, warningSentence, withPause, type StageSentence } from './sentence.ts';
+import { byItself, selfRows } from './self.ts';
 import { stopsOf } from './stops.ts';
+import { trouble } from './trouble.ts';
 import { ageOf, inOrder, type Page, type StageValue } from './values.ts';
 import { waysOf } from './ways.ts';
 
@@ -33,11 +35,11 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   const leads = call?.value, values = leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
   const list: StageList = { title: stage.title, rows: [
-    ...(told?.rows ?? []), ...droppedRows(s), ...(call || gone ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...stage.rows,
+    ...(told?.rows ?? []), ...droppedRows(s), ...(call || gone ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...stage.rows, ...selfRows(s),
   ] };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
   return {
-    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, mostUrgent(droppedSentence(s), call?.sentence ?? null, warningSentence(s, page), ...says)),
+    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, mostUrgent(trouble(s), droppedSentence(s), call?.sentence ?? null, warningSentence(s, page), ...says, byItself(s))),
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     buttons: { filled: reconnect(s, page), quiet: stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
     list, stops: stopsOf(s, page, line.nodes, line.aircraft.at), line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,

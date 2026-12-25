@@ -18,6 +18,8 @@ interface Drawn {
   tag?: { wire: string; text: string; muted: boolean; tone?: 'caution' };
   /** A code and no number: it changes at once. */
   code?: true;
+  /** A name in place of a figure, a size smaller than the large one. */
+  word?: true;
   /** A line under it: what the plan has. */
   under?: { wire: string; text: string };
   /** Which way the wind blows, for its arrow, against the track flown: 0 is ahead and points up. Left out while the track is not known. */

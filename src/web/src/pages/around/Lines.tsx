@@ -21,6 +21,12 @@ const refusedAt = (line: AroundLine, r: Refusal): AroundLine => ({ ...line, tone
 
 const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), text: lineText(line) });
 
+/** That the settings can't be read, over a page of today: that page does not say it. */
+export function SettingsLine({ told, lost, place, page }: Omit<LinesProps, 'actions'>) {
+  const line = linesOf(told, { lost, place, page }).find((l) => l.id === 'settings');
+  return line ? <Banner {...drawn(line)} actions={[]} /> : null;
+}
+
 /** A newer wayPoint alone, over a page of today whose own head does not show: the other lines are that page's. */
 export function Newer({ told, lost, place, page }: Omit<LinesProps, 'actions'>) {
   const line = __TABLET__ ? undefined : linesOf(told, { lost, place, page }).find((l) => l.id === 'update');

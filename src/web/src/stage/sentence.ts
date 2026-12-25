@@ -2,6 +2,8 @@
 // what is at work, then a plain line.
 import { warningSay } from '../brief.ts';
 import type { Snapshot } from '../state.ts';
+import { screenStage } from '../flightScreen.ts';
+import { waitingForFlight } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { oldText } from './old.ts';
@@ -17,27 +19,37 @@ export function mostUrgent(...said: (StageSentence | null)[]): StageSentence | n
   return order.flatMap((tone) => there.filter((x) => x.tone === tone))[0] ?? null;
 }
 
-/** Every reading is as old as the last one of the sim: its time, or null where nobody can say when. Undefined while the readings go on. */
-export const allOldSince = (s: Snapshot, page: Page): string | null | undefined => (page.lost || live.sim(s) === 'paused' ? live.simReadAt(s) : undefined);
+/** The sim is there and sends nothing any more. One that has no flight yet is not silent. */
+export const silent = (s: Snapshot): boolean => live.sim(s) === 'noData' && !waitingForFlight(s);
+/** Nothing comes from the sim: what was ahead by its last place is not said to be ahead now. */
+export const unheard = (s: Snapshot): boolean => live.sim(s) === 'off' || silent(s);
+const stands = (s: Snapshot): boolean => live.sim(s) === 'paused' || silent(s);
 
+/** Every reading is as old as the last one of the sim: its time, or null where nobody can say when. Undefined while the readings go on. */
+export const allOldSince = (s: Snapshot, page: Page): string | null | undefined => (page.lost || stands(s) ? live.simReadAt(s) : undefined);
+
+export const UNANSWERED = "wayPoint isn't answering.";
 /** Nothing on the page is new any more, so nothing else is said. The time stands, and an age would stand with it: so the time of the values is said. */
 export function notAnswering(s: Snapshot, page: Page): StageSentence {
   const at = allOldSince(s, page);
-  return { tone: 'caution', icon: null, text: at ? `wayPoint isn't answering. The values were read at ${formatTime(at)}.` : "wayPoint isn't answering." };
+  return { tone: 'caution', icon: null, text: at ? `${UNANSWERED} The values were read at ${formatTime(at)}.` : UNANSWERED };
 }
 
-/** The sim is paused. Something more urgent keeps its place, and this stands under it. */
+/** While the flight is open and saved it is kept. Before it has moved there is nothing to keep. */
+const listens = (s: Snapshot): string => (screenStage(s) !== 'prepare' && live.recorder(s) !== 'failed' && live.status(s) === 'open' ? 'The flight is kept, and wayPoint keeps listening for the sim.' : 'wayPoint keeps listening for the sim.');
+
+/** The sim is paused, or silent. Something more urgent keeps its place, and this stands under it. */
 export function withPause(s: Snapshot, page: Page, said: StageSentence | null): StageSentence | null {
-  if (page.lost || live.sim(s) !== 'paused') return said;
-  const at = allOldSince(s, page), text = at ? `Sim paused. The values are ${oldText(at, live.now(s), false)}.` : 'Sim paused.';
-  if (!said || said.tone === 'plain') return { tone: 'plain', icon: 'paused', text };
-  return { ...said, second: said.second ? `${said.second} ${text}` : text };
+  if (page.lost || !stands(s)) return said;
+  const at = allOldSince(s, page), quiet = silent(s), what = quiet ? "MSFS isn't sending data." : 'Sim paused.', text = at ? `${what} The values are ${oldText(at, live.now(s), false)}.` : what, second = quiet ? listens(s) : undefined;
+  if (!said || said.tone === 'plain') return { tone: 'plain', icon: quiet ? 'stale' : 'paused', text, ...(second && { second }) };
+  return { ...said, second: [said.second, text, second].filter(Boolean).join(' ') };
 }
 
 const icons = { turbulence: 'turbulence', storms: 'weather-storm' } as const;
 /** The warning ahead on the route. Without a ground speed that is read now it has no minutes. */
 export function warningSentence(s: Snapshot, page: Page): StageSentence | null {
   const w = live.warning(s), gs = live.groundSpeed(s);
-  if (!w || page.lost) return null;
+  if (!w || page.lost || unheard(s)) return null;
   return { tone: 'caution', icon: icons[w.kind], text: warningSay(w, gs?.state === 'ok' && typeof gs.value === 'number' ? gs.value : null) };
 }

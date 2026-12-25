@@ -14,6 +14,8 @@ const now = (s: Snapshot) => Date.parse(live.now(s));
 
 /** The light of a stage. Without the plan's places it is the light of the airport the aircraft stands at, and in the air none. */
 export function lightOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends): StageLight {
+  // Where nobody can tell the stage the aircraft has no place, so there is no light of it either.
+  if (stage === 'unknown') return { heights: NO_LIGHT, mark: null, stars: nightAt(null) };
   const way = wayOf(s, line);
   const heights = stage === 'prepare' ? heightsAtStand(s, ends) : way ? heightsInFlight(s, way, line.camera) : allOver(heightAt(s, stage === 'taxiOut' ? ends.from : stage === 'taxiIn' ? ends.to : null, now(s)));
   return { heights, mark: way && stage !== 'prepare' && !heights.includes(null) ? sunMark(s, way, line) : null, stars: nightAt(heights[1]) };

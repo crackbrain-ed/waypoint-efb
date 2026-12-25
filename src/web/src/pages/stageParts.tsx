@@ -21,7 +21,7 @@ import type { SentId } from '../wire/presses/index.ts';
 
 /** A value of the model as the component takes it. An old one goes with its age, always: its own, or the one the sentence says for all. `said`: that sentence is drawn. */
 export function valueProps(v: StageValue, now: string, lost: boolean, said = true): ValueProps {
-  const { wire, label, icon, tag, under, toDeg } = v, all = { wire, label, icon, tag, under, toDeg };
+  const { wire, icon, tag, under, toDeg } = v, label = v.word ? undefined : v.label, all = { wire, label, icon, tag, under, toDeg };
   switch (v.state) {
     case 'sign': return { ...all, state: 'sign', sign: v.sign };
     case 'stale': return { ...all, figure: v.figure, unit: v.unit, old: said && v.said ? true : oldText(v.at, now, lost) };

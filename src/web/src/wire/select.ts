@@ -21,6 +21,7 @@ export const live = {
   simSince: (s: Snapshot) => s.sim.since,
   simReadAt: (s: Snapshot) => s.sim.lastSampleAt,
   simLoading: (s: Snapshot) => s.sim.loading,
+  simMainMenu: (s: Snapshot) => s.sim.mainMenu,
   simHasFlight: (s: Snapshot) => s.sim.flightLoaded,
   stage: (s: Snapshot) => s.stage.id,
   stageReason: (s: Snapshot) => s.stage.reason,

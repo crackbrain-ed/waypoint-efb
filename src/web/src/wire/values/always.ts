@@ -53,8 +53,11 @@ export const always = {
     shape: ['stage/sun.ts', 'stage/light.ts'], missing: { says: "the light at the aircraft's airport, or the ground tone without a mark" }, pace: 'once',
   },
 
-  'sim.state': { shows: 'The sim and what it does, beside a page of today', reads: ['live.sim', 'live.simLoading', 'live.stageReason'], shape: ['viewModel.navFoot'], missing: 'never', pace: 'snap' },
-  'rec.line': { shows: 'What is wrong with the recorder', reads: ['live.recorder', 'live.recorderProblem'], shape: ['viewModel.recorderLine'], missing: 'hide', pace: 'step', until: 'E2' },
+  'sim.state': { shows: 'The sim and what it does, beside a page of today and in the list of a stage that is not told', reads: ['live.sim', 'live.simLoading', 'live.simMainMenu', 'live.stageReason'], shape: ['viewModel.navFoot'], missing: 'never', pace: 'snap' },
+  'rec.line': { shows: 'What is wrong with the recorder', reads: ['live.recorder', 'live.recorderProblem'], shape: ['viewModel.recorderLine'], missing: 'hide', pace: 'step' },
+  'set.unread': { shows: "That the settings can't be read", reads: ['live.pluginReasons'], shape: ['stage/settings.ts', 'stage/trouble.ts'], missing: 'hide', pace: 'step' },
+  'sim.route': { shows: 'From and to, large, while no sim is connected', reads: ['live.start', 'live.planFrom', 'live.planTo'], shape: ['stage/head.ts'], missing: { says: 'Free flight' }, pace: 'once' },
+  'more.itself': { shows: 'That wayPoint tracks a flight nobody started, and since when', reads: ['live.start', 'live.startedAt', 'live.active', 'live.stages'], shape: ['stage/self.ts'], missing: 'hide', pace: 'step' },
   'int.board': { shows: 'An interrupted flight: what was saved, and what each answer does', reads: ['live.interruption'], shape: ['ResumeBoard.ResumeBoard', 'RecoveryDialog.RecoveryDialog'], missing: 'never', pace: 'step' },
   'int.position': { shows: 'Where the aircraft was last seen', reads: ['live.interruption'], shape: ['recoveryWords.lastPosition'], missing: 'hide', stale: 'mute', pace: 'step' },
   'int.level': { shows: 'The level it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
