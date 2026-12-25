@@ -156,12 +156,12 @@ export function airportAt(s: Snapshot, end: End, icao: string | null, name: stri
   const now = live.now(s), w: AirportWeather = told ?? { icao: icao!, source: null, letter: null, was: null, at: null, readAt: null, report: null, text: null, why: null, differs: null };
   const r = w.report, old = !!r && (lost || isOld(w, now)), key = (what: string) => `${end === 'from' ? 'dep' : 'arr'}.${what}`, { runway, from } = inUse(s, end), approach = r && approachWords(r)?.replace(/ approach$/, '');
   return {
-    end, icao: w.icao, ...(old ? { word: null, icon: null } : wordOf(w, dark)), age: old ? oldText(madeAt(w), now, lost) : null, none: r ? null : 'No report',
+    end, icao: w.icao, ...(old ? { word: null, icon: null } : wordOf(w, dark)), age: old ? (lost && w.at && madeAt(w) === w.at ? `report of ${formatTime(w.at)}` : oldText(madeAt(w), now, lost)) : null, none: r ? null : 'No report',
     cells: [
       ...(r ? [...windCell(key('wind'), r), ...sightCell(key('visibility'), r), ...cloudCell(key('cloud'), w, r)] : []),
       ...(runway ? [{ key: key('runway'), icon: 'runway', label: 'Runway', text: [runway, approach].filter(Boolean).join(', '), ...(from === 'plan' && { muted: 'plan' }) }] : []),
       ...(r && r.qnhHpa !== null ? [{ key: key('qnh'), icon: 'gauge', text: `QNH ${r.qnhHpa}` }] : []),
     ],
-    sent: w.text, sentAs: w.source === 'atis' ? 'ATIS' : 'METAR', differs: differsWords(w), picture: lost ? {} : pictureOf(w, now), list: listOf(s, end, w, name, lost),
+    sent: w.text, sentAs: w.source === 'atis' ? 'ATIS' : 'METAR', differs: lost ? null : differsWords(w), picture: lost ? {} : pictureOf(w, now), list: listOf(s, end, w, name, lost),
   };
 }

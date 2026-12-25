@@ -2,7 +2,7 @@
 // the line. One picture of it for the page and for the gallery. It is given everything it says.
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { usePhone } from './phone.ts';
-import type { View } from '../line/geometry.ts';
+import type { Box, View } from '../line/geometry.ts';
 import { WindArrow, WindArrows, type WindOver } from '../line/WindArrow.tsx';
 import { CityBackdrop } from '../weather/CityBackdrop.tsx';
 import { Conditions } from '../weather/Conditions.tsx';
@@ -61,11 +61,11 @@ type Steps = { left: number; right: number; top: number } | null;
 /** Half of the words of the sunset. */
 const HALF = 46;
 /** Under the line: the stars, the sunset, the wind, and the weather at the two ends. */
-export function UnderLine({ view: v, steps = null, light, winds, airports, still }: { view: View; steps?: Steps; light: Light; winds: readonly WindOver[]; airports: readonly Airport[]; still: boolean }) {
+export function UnderLine({ view: v, steps = null, taken, light, winds, airports, still }: { view: View; steps?: Steps; taken?: readonly Box[]; light: Light; winds: readonly WindOver[]; airports: readonly Airport[]; still: boolean }) {
   const { mark, stars } = light, x = mark ? v.x(mark.at) : 0, at: SunMarkProps['at'] = mark && { x, y: v.y(mark.at) };
   return <>
     <SunMark width={v.width} height={v.height} at={at} kind={mark?.kind} time={mark?.time} stars={stars} floor={steps && steps.left < x + HALF && steps.right > x - HALF ? steps.top : undefined} />
-    <WindArrows winds={winds} view={v} move={!still} />
+    <WindArrows winds={winds} view={v} taken={taken} move={!still} />
     {airports.map((a) => a.onLine !== null && <Conditions key={a.end} {...a.picture} at={{ x: Math.min(v.width - EDGE, Math.max(EDGE, v.x(a.onLine))), y: v.y(a.onLine) + UNDER, scale: Math.min(v.small ? 0.7 : 1, Math.max(0.5, (v.y(a.onLine) + UNDER) / TALL)) }} move={!still} />)}
   </>;
 }

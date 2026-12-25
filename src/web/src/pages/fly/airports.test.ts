@@ -77,10 +77,14 @@ test('risk 4: without a report there is the sky and nothing on it, and an old re
   }
 });
 
-test('risk 4: without the connection the last weather has the time it was read and is drawn no more', async () => {
-  const { page, end } = await openLine(airportViews.snow(), { lost: true });
+test('risk 4: without the connection the last weather has the time of its report and is drawn no more', async () => {
+  const s = airportViews.snow(), w = s.flight!.weather!.arrival!;
+  Object.assign(w, { differs: 'wind 20 kt' });
+  const { page, end } = await openLine(s, { lost: true });
   assert.equal(page.all('.wl-conditions').length, 0);
-  assert.match(page.find('.wl-weather-block').textContent!, /read \d\d:\d\dZ/);
+  const said = page.find('.wl-weather-block').textContent!;
+  assert.ok(said.includes(`report of ${w.at!.slice(11, 16)}Z`), said);
+  assert.ok(!said.includes("The sim's weather differs"), 'the sim is not known now');
   end();
 });
 

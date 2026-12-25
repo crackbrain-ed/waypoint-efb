@@ -40,7 +40,7 @@ export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost'
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
   return {
     sky: <SkyOf heights={light.heights} />,
-    under: (view, steps) => <UnderLine view={view} steps={steps} light={light} winds={line.winds} airports={shown} still={still} />,
+    under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,
     bands: shown.length === 0 ? {} : {
       foot: <Foot airports={shown} phone={phone} modes={MODES} wire="wx.brief" of={({ end }) => ({
         mode: modes[end], onMode: (mode) => write(kept[end], mode),
