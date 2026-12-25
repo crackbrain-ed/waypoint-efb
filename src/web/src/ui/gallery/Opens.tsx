@@ -19,7 +19,8 @@ export function Opens({ now = true, press = 'button', typed, children }: { now?:
     };
     // The panel closes in a moment: looked for until then, so that it is open again in the next picture.
     const soon = () => { for (let ms = 0; ms < 30; ms += 2) setTimeout(open, ms); };
-    open();
+    // The line has its buttons once it knows its room.
+    if (document.querySelector(`.g-opens ${press}`)) open(); else soon();
     window.addEventListener('resize', soon);
     return () => window.removeEventListener('resize', soon);
   }, []);

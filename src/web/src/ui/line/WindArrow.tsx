@@ -51,14 +51,19 @@ export function WindArrow({ toDeg, kt, gustKt, plan = false, old = false, move =
 export interface WindOver { from: number; to: number; kt: number; plan: boolean; old: boolean; label: string }
 /** So far apart at the least, in pixels, and between which parts of the height they stand. */
 const APART = 110, HIGH = 0.17, DEEP = 0.2;
+/** So far over the line at the least, clear of the two lines of words over a stop. */
+const CLEAR = 72;
 
 /** The winds over the line, drawn under it: some arrows over each part, as many as there is room for, and none where nobody knows the wind. */
-export function WindArrows({ winds, view, move }: { winds: readonly WindOver[]; view: { width: number; height: number; inn: number; end: number; x: (at: number) => number }; move: boolean }) {
+export function WindArrows({ winds, view, move }: { winds: readonly WindOver[]; view: { width: number; height: number; inn: number; end: number; x: (at: number) => number; y: (at: number) => number }; move: boolean }) {
   const places = winds.flatMap((w) => {
     const left = Math.max(view.inn, view.x(w.from)), right = Math.min(view.end, view.x(w.to)), count = right - left < 1 ? 0 : Math.max(1, Math.floor((right - left) / APART));
-    return Array.from({ length: count }, (_, i) => ({ w, x: left + ((right - left) * (i + 0.5)) / count }));
+    return Array.from({ length: count }, (_, i) => {
+      const x = left + ((right - left) * (i + 0.5)) / count, over = w.from + ((w.to - w.from) * (x - view.x(w.from))) / (view.x(w.to) - view.x(w.from));
+      return { w, x, most: view.y(over) - CLEAR };
+    });
   });
-  return places.map(({ w, x }, nth) => (
-    <WindArrow key={nth} toDeg={w.kt > 0 ? 270 : 90} kt={Math.abs(w.kt)} plan={w.plan} old={w.old} move={move && !w.old} label={w.label} sky={{ x, y: view.height * (HIGH + DEEP * ((nth * 0.618) % 1)), nth }} />
+  return places.map(({ w, x, most }, nth) => (
+    <WindArrow key={nth} toDeg={w.kt > 0 ? 270 : 90} kt={Math.abs(w.kt)} plan={w.plan} old={w.old} move={move && !w.old} label={w.label} sky={{ x, y: Math.max(8, Math.min(most, view.height * (HIGH + DEEP * ((nth * 0.618) % 1)))), nth }} />
   ));
 }

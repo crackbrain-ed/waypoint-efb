@@ -228,7 +228,7 @@ export function besideAircraft(s: LineStretch, at: number, v: View, aircraft: Bo
 /** Words that stand somewhere: the middle of them, or where they begin or end. */
 export interface Words { x: number; y: number; text: string; anchor: 'start' | 'middle' | 'end' }
 export interface PlacedStop { stop: LineStop; last: string; x: number; y: number; look: 'full' | 'words' | 'dot'; wordsX: number; wordY: number; timeY: number }
-export interface PlacedPoint { mark: LineMark; x: number; y: number; words: Words }
+export interface PlacedPoint { mark: LineMark; x: number; y: number; words: Words | null }
 export interface PlacedSector { mark: LineMark; x: number; y: number; words: Words; sign: { x: number; y: number } | null; frequency: string | null; likely: string | null }
 export interface Layout {
   aircraft: Box | null;
@@ -371,10 +371,8 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   });
   for (const { mark, x, y } of marked) {
     const words = !mark.label ? undefined : [-14, 24, -30, 40].map((dy): Words => ({ x, y: y + dy, text: mark.label, anchor: 'middle' })).find((w) => free(boxOf(w, 8)) && !crossed(boxOf(w)));
-    // A dot without its name says nothing: it stands in the list alone.
-    if (!words) continue;
-    taken.push(boxOf(words, 8));
-    points.push({ mark, x, y, words });
+    if (words) taken.push(boxOf(words, 8));
+    points.push({ mark, x, y, words: words ?? null });
   }
   return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, points, stretches, away };
 }
