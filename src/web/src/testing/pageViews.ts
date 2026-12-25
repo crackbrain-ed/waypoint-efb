@@ -74,6 +74,8 @@ export interface Held {
 type Views = Record<string, () => Held>;
 const each = <T>(views: Record<string, T>, held: (view: T, name: string) => Held): Views => Object.fromEntries(Object.entries(views).map(([name, view]) => [name, () => held(view, name)]));
 const some = (views: Views, names: readonly string[]): Views => Object.fromEntries(names.map((name) => [name, views[name]]));
+/** The page stands at its beginning: a press on a small screen may have moved it. */
+const TOP = { at: 'main > h1', gap: 9999 };
 const OPEN = '.wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-toast', more = '.wl-header__more button';
 const namesOf = (all: { icao: string }[]) => Object.fromEntries(all.map((a) => [a.icao, a]));
 
@@ -110,7 +112,7 @@ const parts = (...ids: string[]) => ({ until: `#${ids[0]}`, hides: `.wl-page-log
 const down = (views: Views, all: Record<string, [view: string, to: Held['to']]>): Views => ({ ...views, ...Object.fromEntries(Object.entries(all).map(([name, [view, to]]) => [name, () => ({ ...views[view](), to })])) });
 
 const debrief = ({ told, debrief: d, own }: DebriefView): Held => (own
-  ? { told, until: '.wl-app-shell__below', answers: { 'flights/': d } }
+  ? { told, until: '.wl-app-shell__below', answers: { 'flights/': d, 'airports/names': namesOf(airports) } }
   : { ...book('Flights', { told, insights: twenty({}), history: historyAt() }, { flat: undefined, presses: ['[data-press="log.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
 const debriefs = each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make()));
 
@@ -199,7 +201,7 @@ export const pageViews: Record<string, Views> = {
     ...each(sheets, ({ view, first: goal, band, stale }) => {
       const pick = (press: string, text: string): Press[] => [`[data-press="${press}"]`, { press: '[role="option"]', text }], now = view();
       return { ...book('Insights', flown(now), {
-        ...parts('form', 'focus', 'next'), opens: ['[data-press="ins.focus.change"]', ...(goal ? pick('ins.goals.first', 'Landing rate in a band') : []), ...(band ? pick('ins.goals.band', `${band.replace('-', ' to ')} ft/min`) : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: ':is(.wl-popover, .wl-bottom-sheet) .wl-sentence' }] : [])], ...(stale && { anew: true }),
+        ...parts('form', 'focus', 'next'), opens: ['[data-press="ins.focus.change"]', ...(goal ? pick('ins.goals.first', 'Landing rate in a band') : []), ...(band ? pick('ins.goals.band', `${band.replace('-', ' to ')} ft/min`) : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: ':is(.wl-popover, .wl-bottom-sheet) .wl-sentence' }] : [])], ...(stale && { anew: true, to: TOP }),
       }, stale && { 'insights/goals': { refuse: { error: { code: 'coaching-changed', message: REFUSED } }, status: 409 }, insights: { turns: [now, { ...now, coaching: newer(now) }] } }) };
     }),
   },

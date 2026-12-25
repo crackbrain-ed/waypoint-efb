@@ -1,6 +1,7 @@
 {
  "frame": {
   "title": "Logbook",
+  "about": "Every flight you flew, and what they show over time.",
   "places": [
    {
     "id": "fly",
