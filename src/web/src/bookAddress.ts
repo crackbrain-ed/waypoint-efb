@@ -9,8 +9,9 @@ const ones: Partial<Record<Tab, Tab>> = { aircraft: 'type', airports: 'airport' 
 const CODE = /^[A-Z0-9]{2,8}$/;
 
 const said = (search: string, name: string): string | null => {
-  const all = new URLSearchParams(search).getAll(name);
-  return all.length === 1 ? all[0] : null;
+  // As it stands there: a tab and a code need no signs of an address.
+  const all = search.replace(/^\?/, '').split('&').filter((part) => part.split('=')[0] === name);
+  return all.length === 1 ? all[0].slice(name.length + 1) : null;
 };
 
 /** Null: the address is not of the Logbook. A tab nobody knows is the Logbook's first, a key that is no code is left out. */

@@ -1,11 +1,402 @@
+// The Logbook whole. The sentences by themselves are in stage/logbook.test.ts. The cases of today's insightsImported.test.ts and of the
+// logbook part of insightsPages.test.ts are here for the new page; theirs stay as long as that page does.
 import assert from 'node:assert/strict';
-import { after, test } from 'node:test';
-import { close } from '../../testing/dom.ts';
-import { openLogbook } from '../../testing/logbook.ts';
-import { logbookViews } from '../../testing/logbookViews.ts';
+import { readdirSync } from 'node:fs';
+import { after, afterEach, test } from 'node:test';
+import type { HistoryState, Insights, PluginCatalogue, Snapshot } from '../../state.ts';
+import { act, close, document, pageTools, window, type Page } from '../../testing/dom.ts';
+import { openLine, tick } from '../../testing/line.ts';
+import { openLogbook, settle } from '../../testing/logbook.ts';
+import { historyAt, logbookViews, previewOf, twenty, type LogbookView } from '../../testing/logbookViews.ts';
+import { wholeCatalogue } from '../../testing/plugins.ts';
+import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
+
 after(close);
-for (const [name, view] of Object.entries(logbookViews)) test(name, async () => {
-  const { page, main, end } = await openLogbook(view());
-  console.log(name, main().slice(0, 1500));
+afterEach(() => { pageTools.learn(wholeCatalogue()); window.history.replaceState(null, '', '/'); });
+const at = (insights: LogbookView['insights'], history = historyAt(), told: Snapshot = load('start-recent')): LogbookView => ({ told, insights, history });
+const main = (page: Page) => page.text('.wl-app-shell__page');
+const rows = (page: Page, of = 'log.rows') => page.all(`[data-v="${of}"] li`);
+const place = (page: Page) => page.find('[role="tab"][aria-selected="true"]').textContent;
+const buttons = (page: Page, text: string) => page.all('button').filter((b) => b.textContent!.trim() === text);
+const names = { home: 'Insights', logbook: 'Flights', you: 'You', aircraft: 'Aircraft', airports: 'Airports', evenings: 'Evenings' };
+/** The tabs that have a new page: the files that are there. */
+const built = readdirSync(new URL('./tabs/', import.meta.url)).map((f) => f.replace(/\.ts$/, ''));
+
+// ---- The tabs and the address
+
+test('risk 5: every tab opens, a new one as a page of its own and any other as the page of today', async () => {
+  const { page, go, end } = await openLogbook(at(loadInsights('full')));
+  assert.deepEqual(page.all('[role="tab"]').map((t) => t.textContent), Object.values(names));
+  assert.equal(place(page), 'Flights');
+  for (const name of [...Object.values(names), 'Flights']) {
+    await go(name);
+    assert.equal(place(page), name);
+    const own = built.includes(name === 'Insights' ? 'home' : name.toLowerCase());
+    assert.equal(page.all('.wl-page-logbook__before').length, own ? 0 : 1, name);
+    assert.equal(page.all('.wl-app-shell').length, own ? 1 : 0, name);
+    assert.equal(page.all('.wl-nav-rail').length, 1, name);
+    assert.ok(page.text('[role="tabpanel"]').length > 40, name);
+    // The two sets of styles do not touch each other.
+    assert.equal(page.all('.wl-root .wp-app, .wp-app .wl-root').length, 0, name);
+    assert.equal(page.find('[role="tabpanel"]').getAttribute('aria-labelledby'), page.find('[role="tab"][aria-selected="true"]').id, name);
+  }
   end();
+});
+
+test('risk 5: each tab opens with no flight, with imported ones alone and with a few', async () => {
+  for (const name of ['none', 'imported', 'one', 'four'] as const) {
+    const { page, go, end } = await openLogbook(at(loadInsights(name)));
+    for (const tab of Object.values(names)) { await go(tab); assert.ok(page.text('[role="tabpanel"]').length > 20, `${name}, ${tab}`); }
+    end();
+  }
+});
+
+test('the address holds the tab and the code, and a reload stays there', async () => {
+  window.history.replaceState({ kept: 1 }, '', '/?look=line');
+  const steps = window.history.length, view = loadInsights('full'), { page, go, end } = await openLogbook(at(view));
+  assert.equal(window.location.search, '?look=line&p=logbook&tab=Flights');
+  await go('You');
+  assert.equal(window.location.search, '?look=line&p=logbook&tab=You');
+  await go('Aircraft');
+  if (!built.includes('aircraft')) {
+    page.click(page.all('.wp-type-card[href]')[0]);
+    await settle();
+    assert.equal(window.location.search, `?look=line&p=logbook&tab=Aircraft&key=${view.types[0].key}`);
+    assert.equal(place(page), 'Aircraft', 'a type marks Aircraft');
+  }
+  assert.equal(window.history.length, steps, 'no step of the browser is added');
+  assert.deepEqual(window.history.state, { kept: 1 });
+  page.click(page.button('Settings'));
+  await settle();
+  assert.equal(window.location.search, '?look=line');
+  end();
+});
+
+test('the address opens its tab, and a code that is not there opens its list', async () => {
+  const view = loadInsights('full'), code = view.airports.airports[0].code, open = async (search: string) => {
+    window.history.replaceState(null, '', search);
+    const line = await openLine(load('start-recent'), { insights: async () => structuredClone(view), history: async () => historyAt() });
+    for (let i = 0; i < 4; i++) await settle();
+    return line;
+  };
+  for (const [key, search] of [[code, `&key=${code}`], ['XNON', '']]) {
+    const { page, end } = await open(`/?look=line&p=logbook&tab=Airports&key=${key}`);
+    assert.equal(place(page), 'Airports');
+    if (!search) assert.doesNotMatch(page.text('[role="tabpanel"]'), /XNON/);
+    end();
+  }
+});
+
+// ---- The read
+
+test('the view is read on opening and when another flight is the newest, and a change of the tab reads nothing', async () => {
+  let reads = 0, approaches = 0;
+  const snapshot = load('start-recent');
+  snapshot.recent = null;
+  const { page, go, session, end } = await openLogbook(at('reading', historyAt(), snapshot), null, { insights: async () => { reads++; return loadInsights('full'); }, approaches: () => { approaches++; return new Promise(() => {}); } });
+  assert.equal(reads, 1);
+  for (const tab of Object.values(names)) await go(tab);
+  assert.deepEqual([reads, approaches], [1, 0]);
+  void session;
+  page.update(structuredClone(snapshot));
+  await settle();
+  assert.equal(reads, 1);
+  page.update(load('start-recent'));
+  await settle();
+  assert.equal(reads, 2);
+  await go('Flights');
+  page.update({ ...load('start-recent'), recent: [{ ...load('start-recent').recent![0], id: 'another' }] });
+  await settle();
+  assert.equal(reads, 3);
+  end();
+});
+
+test('while it reads every tab has the ring and the rows, and a failed read says why and reads again', async () => {
+  const waiting = await openLogbook(logbookViews.reading());
+  for (const tab of Object.values(names)) {
+    await waiting.go(tab);
+    assert.match(main(waiting.page), /Reading your logbook…/, tab);
+    assert.equal(waiting.page.all('.wl-page-logbook__wait').length, 4, tab);
+  }
+  waiting.end();
+
+  let broken = true;
+  const { page, go, end } = await openLogbook(logbookViews.unread(), null, { insights: async () => { if (broken) throw new Error("wayPoint can't read the flight file."); return loadInsights('full'); } });
+  for (const tab of Object.values(names)) {
+    await go(tab);
+    assert.match(main(page), /Couldn't read your flights\. ?wayPoint can't read the flight file\./, tab);
+    assert.doesNotMatch(main(page), /Reading/);
+  }
+  await go('Flights');
+  broken = false;
+  page.click(page.button('Try again'));
+  await settle();
+  assert.equal(page.all('[data-v="log.unread"]').length, 0);
+  assert.equal(rows(page).length, loadInsights('full').logbook.length);
+  end();
+});
+
+test('a read that fails later keeps the flights that are there', async () => {
+  let reads = 0;
+  const { page, end } = await openLogbook(at('reading'), null, { insights: async () => { if (reads++) throw new Error('No answer.'); return twenty(); } });
+  page.update({ ...load('start-recent'), recent: [{ ...load('start-recent').recent![0], id: 'another' }] });
+  await settle();
+  assert.match(main(page), /Couldn't read your flights\. ?No answer\./);
+  assert.equal(rows(page).length, 20);
+  end();
+});
+
+// ---- The flights
+
+test('the line, the landing that is chosen, and its debrief', async () => {
+  const { page, end } = await openLogbook(at(twenty()), null, { debrief: async () => loadDebrief('example') });
+  const say = () => page.find('[data-v="log.say"] .wl-sentence__words').textContent;
+  assert.match(page.find('.wl-page-logbook__lead [data-v="log.lead"]').textContent!, /^Landing 1\.24.* G$/);
+  assert.equal(say(), 'Good, 150 ft/min. Soft or good 5 times in a row.');
+  const line = page.find('[data-press="log.pick"]'), key = (name: string) => act(() => { line.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })); });
+  assert.equal(line.getAttribute('aria-valuetext'), '10 Jan');
+  key('ArrowLeft');
+  assert.equal(say(), 'Good, 185 ft/min.');
+  assert.deepEqual(page.asked, [], 'choosing opens nothing');
+  key('Enter');
+  await settle();
+  assert.deepEqual(page.asked, ['f1']);
+  end();
+});
+
+test('a row opens its debrief, which is not in the address, and Done comes back to the flights', async () => {
+  const view = loadInsights('full'), { page, end } = await openLogbook(at(view), null, { debrief: async () => loadDebrief('example') });
+  assert.equal(rows(page).length, view.logbook.length);
+  page.click(page.all('[data-v="log.rows"] [data-press="log.open"]')[0]);
+  await settle();
+  assert.deepEqual(page.asked, [view.logbook[0].id]);
+  assert.doesNotMatch(window.location.href, new RegExp(view.logbook[0].id));
+  page.click(page.button('Done'));
+  await settle(); await settle();
+  assert.equal(place(page), 'Flights');
+  // From a debrief to Fly leaves both, and the next Logbook is the list.
+  page.click(page.all('[data-v="log.rows"] [data-press="log.open"]')[0]);
+  await settle();
+  page.click(page.button('Fly'));
+  await settle();
+  page.click(page.button('Logbook'));
+  await settle(); await settle();
+  assert.equal(rows(page).length, view.logbook.length);
+  end();
+});
+
+test('without a line the list stands alone; no flight at all has its sentence and one button to Fly', async () => {
+  const one = await openLogbook(at(loadInsights('one')));
+  assert.equal(one.page.all('[data-v="log.trend"], [data-v="log.lead"]').length, 0);
+  assert.equal(rows(one.page).length, 1);
+  one.end();
+  const { page, end } = await openLogbook(at(loadInsights('none')));
+  assert.match(main(page), /Nothing here yet, and that is fine/);
+  assert.match(main(page), /Start with the flying you have already done/);
+  assert.equal(page.all('[data-v="log.rows"], [data-v="log.trend"], [data-v="log.how"]').length, 0);
+  page.click(page.button('No flights yet. Start one.'));
+  await settle();
+  assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
+  end();
+});
+
+test('a flight that can\'t be read is said, and how it is measured has the limits of the types', async () => {
+  const { page, end } = await openLogbook(at(twenty()));
+  assert.equal(page.text('[data-v="log.left"]'), "1 flight can't be read and is left out.");
+  page.click(page.find('[data-v="log.how"] [data-press="log.measured"]'));
+  assert.match(document.body.textContent!, /No score: none of its parts could be measured\..*XTWN: hard from/);
+  end();
+  const none = await openLogbook(at({ ...loadInsights('none'), unreadable: 2 }));
+  assert.equal(none.page.text('[data-v="log.left"]'), "2 flights can't be read and are left out.");
+  none.end();
+});
+
+// ---- What was brought in
+
+test('risk 6: imported flights alone: their rows and the panel, no line, no figure of a landing, then the button to Fly', async () => {
+  const { page, end } = await openLogbook(at(loadInsights('imported')));
+  const drawn = rows(page, 'log.imported');
+  assert.equal(drawn.length, 4);
+  for (const row of drawn) { assert.match(row.textContent!, /Imported from VATSIM/); assert.doesNotMatch(row.textContent!, / G\b|ft\/min|Score|Not recorded/); assert.equal(row.querySelector('button'), null); }
+  assert.equal(page.all('[data-v="log.trend"], [data-v="log.lead"], [data-v="log.rows"], [data-v="log.say"]').length, 0);
+  assert.match(main(page), /Your VATSIM history is in.*Brought in at 09:00Z\..*1 session has no filing, so no route\..*No flights yet\. Start one\.$/);
+  end();
+});
+
+test('with flights the imported ones stand apart, and without an import nothing names one', async () => {
+  const { page, end } = await openLogbook(at(loadInsights('full-imported')));
+  assert.equal(rows(page, 'log.imported').length, 3);
+  assert.equal(page.all('[data-v="log.rows"] [data-v="log.imported"]').length, 0);
+  assert.match(main(page), /1 more is a flight wayPoint recorded; it counts there, once\./);
+  end();
+  const without = await openLogbook(at(loadInsights('full')));
+  assert.equal(without.page.all('[data-v="log.imported"], [data-v="hist.in"]').length, 0);
+  assert.match(without.page.all('.wl-page-logbook__part > *').at(-1)!.textContent!, /^Start with the flying you have already done/);
+  without.end();
+});
+
+test('the imported rows come 50 at a time', async () => {
+  const view = loadInsights('imported');
+  view.imported!.rows = Array.from({ length: 120 }, () => view.imported!.rows[0]);
+  const { page, end } = await openLogbook(at(view));
+  assert.equal(rows(page, 'log.imported').length, 50);
+  page.click(page.button('Show more'));
+  assert.equal(rows(page, 'log.imported').length, 100);
+  page.click(page.button('Show more'));
+  assert.equal(rows(page, 'log.imported').length, 120);
+  assert.equal(buttons(page, 'Show more').length, 0);
+  end();
+});
+
+test('risk 2: it is taken out after a question that names how much, once, and the recorded flights stay', async () => {
+  let reads = 0;
+  const before = loadInsights('full-imported'), afterwards = { ...structuredClone(before), imported: null };
+  const { page, sent, end } = await openLogbook(at('reading'), null, { insights: async () => structuredClone(reads++ ? afterwards : before) });
+  const recorded = rows(page).map((r) => r.textContent), { sessions, alsoRecorded } = before.imported!;
+  const dialog = () => document.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]');
+  page.click(page.button('Remove the imported history'));
+  assert.match(dialog()!.textContent!, new RegExp(`It takes out all ${sessions + alsoRecorded} imported sessions and nothing else\\.`));
+  const of = (press: string) => dialog()!.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!;
+  assert.doesNotMatch(of('hist.remove').className, /filled/);
+  page.click(of('hist.keep'));
+  assert.equal(dialog(), null);
+  assert.equal(sent.length, 0, 'one press takes nothing out');
+  page.click(page.button('Remove the imported history'));
+  const remove = of('hist.remove');
+  page.click(remove);
+  page.click(remove);
+  await tick();
+  assert.deepEqual(sent.map((s) => s.url), ['/api/history/remove']);
+  // While it is on its way the question can't be asked again.
+  page.all('[data-press="hist.ask"], [data-press="hist.read"]').forEach((b) => page.click(b));
+  assert.equal(dialog(), null);
+  assert.equal(sent.length, 1);
+  await sent[0].answer(historyAt());
+  await settle();
+  assert.equal(reads, 2);
+  assert.deepEqual(rows(page).map((r) => r.textContent), recorded);
+  assert.equal(rows(page, 'log.imported').length, 0);
+  assert.match(main(page), /Start with the flying you have already done/);
+  end();
+});
+
+test('risk 3: looking sends nothing, the presses use the four routes of today, and the ID is not drawn', async () => {
+  const idle = await openLogbook(at(twenty({ imported: null })));
+  for (const tab of [...Object.values(names), 'Flights']) await idle.go(tab);
+  assert.deepEqual(idle.sent, []);
+  const { page, sent } = idle;
+  page.click(page.button('See what VATSIM has'));
+  page.all('[data-press="hist.read"]').forEach((b) => page.click(b));
+  await tick();
+  assert.deepEqual(sent.map((s) => [s.url, s.body]), [['/api/history/read', null]], 'a second press is dropped');
+  await sent[0].answer(historyAt({ state: 'reading', read: 120, total: 300 }));
+  await settle();
+  assert.match(page.text('[data-act="act.history"]'), /Reading your VATSIM history….*120 of 300 sessions/);
+  assert.doesNotMatch(page.text('[data-act="act.history"] [role="status"]'), /120/, 'the count is not read out at each step');
+  page.click(page.button('Stop'));
+  await tick();
+  assert.equal(sent[1].url, '/api/history/drop');
+  await sent[1].answer(historyAt());
+  await settle();
+  page.button('See what VATSIM has');
+  idle.end();
+
+  let reads = 0;
+  const preview = await openLogbook(at('reading', historyAt({ state: 'preview', preview: previewOf() })), null, { insights: async () => structuredClone(reads++ ? loadInsights('full-imported') : loadInsights('full')) });
+  assert.match(main(preview.page), /Preview: what VATSIM has.*Bring in my VATSIM history ?Not now$/);
+  preview.page.click(preview.page.button('Bring in my VATSIM history'));
+  await tick();
+  assert.deepEqual(preview.sent.map((s) => [s.url, s.body]), [['/api/history/bring-in', { preview: 's1' }]]);
+  await preview.sent[0].answer(historyAt({ added: 214 }));
+  await settle();
+  assert.equal(reads, 2);
+  assert.match(main(preview.page), /Your VATSIM history is in/);
+  preview.end();
+
+  const told = load('start-recent'), without = await openLogbook(at(twenty({ imported: null }), historyAt({ hasId: false }), told));
+  assert.match(main(without.page), /It needs your VATSIM ID\./);
+  assert.equal(buttons(without.page, 'See what VATSIM has').length, 0);
+  without.page.click(without.page.find('[data-press="hist.id"]'));
+  await settle();
+  assert.equal(without.page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Settings');
+  assert.deepEqual(without.sent, []);
+  without.end();
+});
+
+test('a refused press says why, a failed read can be tried again, and bringing in again shows its read in the panel', async () => {
+  const refused = await openLogbook(at(twenty({ imported: null }), historyAt({ state: 'preview', preview: previewOf() })));
+  refused.page.click(refused.page.button('Bring in my VATSIM history'));
+  await tick();
+  await refused.sent[0].answer({ error: { message: 'That preview is no longer current. Nothing was brought in: look again.', code: 'history-changed' } }, 409);
+  await settle();
+  assert.match(main(refused.page), /no longer current/);
+  refused.end();
+  const failed = await openLogbook(at(twenty({ imported: null }), historyAt({ state: 'failed', problem: "The network didn't answer." })));
+  assert.match(main(failed.page), /The network didn't answer\./);
+  failed.page.click(failed.page.button('Try again'));
+  await tick();
+  assert.equal(failed.sent[0].url, '/api/history/read');
+  failed.end();
+  const again = await openLogbook(at(loadInsights('imported')));
+  again.page.click(again.page.button('Bring in again'));
+  await tick();
+  await again.sent[0].answer(historyAt({ state: 'reading', read: 1 }));
+  await settle();
+  assert.match(again.page.text('[data-v="hist.in"]'), /Your VATSIM history is in.*Reading your VATSIM history….*1 session/);
+  again.page.button('Stop');
+  again.end();
+});
+
+test('on a phone the presses of today are there', async () => {
+  for (const [view, press] of [[logbookViews.preview(), 'hist.bring'], [logbookViews.network(), 'hist.drop'], [logbookViews.none(), 'hist.read'], [logbookViews.imported(), 'hist.ask']] as [LogbookView, string][]) {
+    const { page, end } = await openLogbook(view, null, { lock: { here: 'device' } });
+    assert.equal((page.find(`[data-press="${press}"]`) as HTMLButtonElement).disabled, false, press);
+    end();
+  }
+});
+
+// ---- The names
+
+const networkCalled = (name: string): PluginCatalogue => {
+  const said = wholeCatalogue(), id = pageTools.withRole('network');
+  for (const one of [...said.plugins, ...said.page!.tiles, ...said.page!.about]) if (one.id === id) Object.assign(one, { name, called: name });
+  return said;
+};
+async function namesIn(catalogue: PluginCatalogue | null) {
+  const views: [Insights, HistoryState][] = [[loadInsights('none'), historyAt()], [loadInsights('none'), historyAt({ hasId: false })], [loadInsights('imported'), historyAt()], [loadInsights('full'), historyAt({ state: 'preview', preview: previewOf({ pilotHours: null }) })], [loadInsights('full'), historyAt({ state: 'reading', read: 1 })]];
+  let all = '';
+  const presses: string[][] = [];
+  for (const [view, history] of views) {
+    const told = at(view, history), first = openLogbook(told, null, { plugins: () => new Promise(() => {}) });
+    const { page, end } = await first;
+    act(() => pageTools.learn(catalogue));
+    page.update(structuredClone(told.told));
+    await settle();
+    all += `${main(page)}\n`;
+    presses.push(page.all('.wl-page-logbook__part [data-press]').map((e) => e.dataset.press!));
+    assert.equal(document.querySelectorAll('img[onerror]').length, 0);
+    end();
+    pageTools.learn(wholeCatalogue());
+  }
+  return { all, presses };
+}
+test('risk 7: the network has the name the catalogue gives it, and the plain word without one', async () => {
+  const shipped = await namesIn(wholeCatalogue());
+  assert.match(shipped.all, /See what VATSIM has/);
+  const invented = await namesIn(networkCalled('Example Net'));
+  assert.equal(invented.all, shipped.all.replaceAll('VATSIM', 'Example Net'));
+  assert.deepEqual(invented.presses, shipped.presses);
+  const asText = await namesIn(networkCalled('<img onerror=alert(1)>'));
+  assert.match(asText.all, /See what <img onerror=alert\(1\)> has/);
+  const lacking = wholeCatalogue(), id = pageTools.withRole('network');
+  lacking.plugins = lacking.plugins.filter((p) => p.id !== id);
+  lacking.page!.tiles = lacking.page!.tiles.filter((p) => p.id !== id);
+  lacking.page!.about = lacking.page!.about.filter((p) => p.id !== id);
+  for (const [what, catalogue] of [['none', null], ['empty', { ...wholeCatalogue(), plugins: [], page: { ...wholeCatalogue().page!, tiles: [], about: [] } }], ['lacking', lacking]] as [string, PluginCatalogue | null][]) {
+    const { all, presses } = await namesIn(catalogue);
+    assert.doesNotMatch(all, /VATSIM|undefined|\{\w+\}|(your|my) the /i, what);
+    assert.match(all, /See what the network has/, what);
+    assert.match(all, /Your network history is in/, what);
+    assert.deepEqual(presses, shipped.presses, what);
+  }
 });

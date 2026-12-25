@@ -2520,8 +2520,7 @@
      {
       "id": "sessions",
       "label": "Sessions",
-      "figure": "214",
-      "unit": "sessions"
+      "figure": "214"
      },
      {
       "id": "hours",

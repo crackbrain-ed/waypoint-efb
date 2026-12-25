@@ -41,7 +41,7 @@ test('risk 9: a page nobody registered is the page of today in the new frame', a
   const place = () => page.find('.wl-nav-rail__place[aria-current="page"]').textContent;
   assert.equal(place(), 'Fly');
   assert.equal(page.all('.wp-app').length, 0);
-  for (const name of ['Flows', 'Logbook', 'Settings']) {
+  for (const name of ['Flows', 'Settings']) {
     page.click(page.button(name));
     assert.equal(place(), name);
     assert.equal(page.all('.wl-page-around__today .wp-app').length, 1, name);

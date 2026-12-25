@@ -27,12 +27,12 @@ export function History({ view, lost, actions, again, network, history: look }: 
   const history = useHistory({ history: look, readHistory: read, dropHistory: drop, bringIn: (preview) => answered(actions.press('hist.bring', { preview })), removeHistory: () => answered(actions.press('hist.remove')) }, again);
   const { state } = history, on = running.some((r) => r.id.startsWith('hist.'));
 
-  const press = (of: HistoryPress, kind: 'filled' | 'quiet' | 'link' = 'quiet') => {
+  const press = ({ press: id, text, preview }: HistoryPress, kind: 'filled' | 'quiet' | 'link' = 'quiet') => {
     const run = () => {
-      if (of.press === 'hist.bring') return history.bringIn(of.preview);
-      return of.press === 'hist.read' ? history.read() : of.press === 'hist.drop' ? history.drop() : network();
+      if (id === 'hist.bring') return history.bringIn(preview);
+      return id === 'hist.read' ? history.read() : id === 'hist.drop' ? history.drop() : network();
     };
-    return <Button key={of.press + of.text} kind={kind} press={of.press} disabled={(lost && of.press !== 'hist.id') || on} busy={running.some((r) => r.id === of.press)} onPress={run}>{of.text}</Button>;
+    return <Button key={id + text} kind={kind} press={id} disabled={(lost && id !== 'hist.id') || on} busy={running.some((r) => r.id === id)} onPress={run}>{text}</Button>;
   };
   const step = ({ reading, lines, alert, caption, facts }: ReadStep) => (
     <>

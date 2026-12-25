@@ -5,17 +5,17 @@ import { formatTime } from '../wire/format.ts';
 import { calledFor, plain, say } from '../wire/names.ts';
 
 /** Without a name "your {network} history" is "your network history": the plain word has an article, and there is no room for one here. */
-const told = (sentence: string) => say(calledFor('network') === plain.network ? sentence.replace(/(?<=\b(your|my) )\{network\}/gi, 'network') : sentence);
+const told = (sentence: string) => say(calledFor('network') === plain.network ? sentence.replace(/\b(your |my )\{network\}/gi, '$1network') : sentence);
 
 /** A fact of a read or of what was brought in. */
 export interface Fact { id: string; label: string; figure: string | null; unit?: string; sign?: string }
 const month = (date: string) => `${monthWord(date)} ${date.slice(0, 4)}`;
 const factsOf = (first: string, sessions: number, minutes: number, routes: number, since: string | null): Fact[] => [
-  { id: 'sessions', label: first, figure: `${sessions}`, unit: sessions === 1 ? 'session' : 'sessions' }, { id: 'hours', label: 'Hours online', figure: hoursText(minutes), unit: 'h' },
+  { id: 'sessions', label: first, figure: `${sessions}`, unit: first === 'Sessions' ? undefined : sessions === 1 ? 'session' : 'sessions' }, { id: 'hours', label: 'Hours online', figure: hoursText(minutes), unit: 'h' },
   { id: 'routes', label: 'Filings with a route', figure: `${routes}`, unit: 'the last 50' }, since ? { id: 'since', label: 'Since', figure: month(since) } : { id: 'since', label: 'Since', figure: null, sign: told("Not in {network}'s history") },
 ];
 
-export type HistoryPress = { press: 'hist.read' | 'hist.drop'; text: string } | { press: 'hist.bring'; text: string; preview: string } | { press: 'hist.id'; text: string };
+export type HistoryPress = { press: 'hist.read' | 'hist.drop' | 'hist.id'; text: string; preview?: undefined } | { press: 'hist.bring'; text: string; preview: string };
 /** A read from its first press to the second. */
 export interface ReadStep {
   /** It is being read: the words, how much of it is done where the total is told, and the count, which is not read out at every step. */

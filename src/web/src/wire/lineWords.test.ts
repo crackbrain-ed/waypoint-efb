@@ -304,3 +304,19 @@ test('every stage has a name for its file', () => {
   for (const name of ['cruise', 'climb', 'onStand', 'resume', 'unknown']) assert.ok(stages().includes(name), name);
   assert.ok(inventory().some((c) => c.folder === 'stage' && c.name === 'shared'));
 });
+
+test('a part of a page or a stage has a copy file of its own: logbook.you.json is of the logbook', () => {
+  const source: Files = [['pages/logbook/You.tsx', 'export const A = () => <p>Your own range</p>;']];
+  const faults = (at: string) => wrongWords(source, [{ folder: 'pages', name: at, entries: [{ says: 'Your own range' }] } as Copy]);
+  assert.deepEqual(faults('logbook.you'), []);
+  assert.deepEqual(faults('logbook'), []);
+  assert.ok(faults('settings.you').some((f) => f.includes('not in the copy inventory')));
+  assert.ok(faults('settings.you').some((f) => f.includes('there is no such page')));
+});
+
+test('the history of the network reads as today under the shipped catalogue', () => {
+  learn(wholeCatalogue());
+  const of = inventory().find((c) => c.folder === 'stage' && c.name === 'history')!.entries.filter((e) => jobIn(e.says)).map((e) => say(e.says));
+  for (const today of ['See what VATSIM has', 'Bring in my VATSIM history', 'Reading your VATSIM history…', 'Your VATSIM history is in', 'It needs your VATSIM ID.', 'VATSIM publishes no past sessions for this ID.', "Not in VATSIM's history",
+    'VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.']) assert.ok(of.includes(today), today);
+});
