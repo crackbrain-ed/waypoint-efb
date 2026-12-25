@@ -112,7 +112,6 @@
     "bars": {
      "title": "Your last 20 evenings",
      "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
-     "empty": null,
      "chart": {
       "label": "Minutes from Dispatch to pushback for 20 evenings, as bars, with the rolling median. The rolling median is now 24 min.",
       "columns": [
@@ -465,7 +464,6 @@
     "bars": {
      "title": "Your last 10 evenings",
      "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
-     "empty": null,
      "chart": {
       "label": "Minutes from Dispatch to pushback for 10 evenings, as bars, with the rolling median. The rolling median is now 1 h 14 min.",
       "columns": [
@@ -715,7 +713,6 @@
     "bars": {
      "title": "Your last 20 evenings",
      "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
-     "empty": null,
      "chart": {
       "label": "Minutes from Dispatch to pushback for 20 evenings, as bars, with the rolling median. The rolling median is now 38 min.",
       "columns": [
@@ -1078,9 +1075,8 @@
     },
     "bars": {
      "title": "Your evenings",
-     "sub": null,
      "chart": null,
-     "empty": "A trend starts with your fifth flight and two evenings that can be told.",
+     "sub": "A trend starts with your fifth flight and two evenings that can be told.",
      "how": {
       "title": "Dispatch to pushback",
       "measure": {
@@ -1191,9 +1187,8 @@
     },
     "bars": {
      "title": "Your evenings",
-     "sub": null,
      "chart": null,
-     "empty": "A trend starts with your fifth flight and two evenings that can be told.",
+     "sub": "A trend starts with your fifth flight and two evenings that can be told.",
      "how": {
       "title": "Dispatch to pushback",
       "measure": {
@@ -1244,9 +1239,8 @@
     },
     "bars": {
      "title": "Your evenings",
-     "sub": null,
      "chart": null,
-     "empty": "A trend starts with your fifth flight and two evenings that can be told. 7 without a value.",
+     "sub": "A trend starts with your fifth flight and two evenings that can be told. 7 without a value.",
      "how": {
       "title": "Dispatch to pushback",
       "measure": {

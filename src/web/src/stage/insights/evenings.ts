@@ -45,10 +45,10 @@ const isReady = ({ flights, evenings: { bars, median } }: Insights) => flights >
 
 function barsOf(view: Insights) {
   const { evenings: { bars, median }, today } = view, left = untold(median);
-  if (!isReady(view)) return { title: 'Your evenings', sub: null, chart: null, empty: `A trend starts with your fifth flight and two evenings that can be told.${left && ` ${left}.`}` };
+  if (!isReady(view)) return { title: 'Your evenings', chart: null, sub: `A trend starts with your fifth flight and two evenings that can be told.${left && ` ${left}.`}` };
   const usual = bars.at(-1)!.median, newest = bars.findIndex((b) => b.latest);
   return {
-    title: `Your last ${bars.length} evenings`, sub: 'Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.', empty: null,
+    title: `Your last ${bars.length} evenings`, sub: 'Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.',
     chart: {
       label: `Minutes from Dispatch to pushback for ${plural(bars.length, 'evening')}, as bars, with the rolling median.${usual === null ? '' : ` The rolling median is now ${blockText(usual)}.`}`,
       columns: bars.map((b, i) => ({ id: `e${i}`, name: dayText(b.date, today), foot: bars.length <= 12 || !i || i === bars.length - 1 ? dayText(b.date, today) : undefined, value: b.minutes, figure: blockText(b.minutes), line: b.median === null ? null : { value: b.median, figure: blockText(b.median) } })),
