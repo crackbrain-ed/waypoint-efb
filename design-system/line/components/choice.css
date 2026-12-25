@@ -3,7 +3,7 @@
    States: chosen, not chosen, being saved, disabled, small.
    Where: Fly, Settings. */
 @layer wl-components {
-  .wl-choice { display: inline-flex; padding: var(--wl-size-stroke); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); }
+  .wl-choice { display: inline-flex; padding: var(--wl-size-stroke); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-box); }
   .wl-choice__option { display: flex; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); border-radius: var(--wl-radius-s); color: var(--wl-color-muted); font: var(--wl-type-control); white-space: nowrap; }
   .wl-choice__option:hover { color: var(--wl-color-text); }
   .wl-choice__option[aria-checked="true"] { background: var(--wl-color-picked); color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }

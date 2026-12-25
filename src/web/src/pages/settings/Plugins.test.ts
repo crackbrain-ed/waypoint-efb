@@ -303,7 +303,7 @@ test('risk 2: a name, a benefit, a version, a reason and what is refused are tex
   await tick();
   for (const w of ['Name', 'Gives', 'Label', 'Words', 'Why', 'No']) assert.ok(page.text().includes(`${w} ${TAG}`), w);
   assert.match(text('plugin-x'), /<i>2<\/i>.*plugin <b>1<\/b>/);
-  assert.equal(page.all('.wl-page-settings :is(img, b, i)').length, 0);
+  assert.equal(page.all('.wl-page-settings :is(img:not(.wl-picture-choice__image), [data-v="plg.rows"] b, i)').length, 0);
   assert.match(text('plugin-y'), /plugin 1\.0\.14-beta\.3\+build\.202…$/);
   assert.doesNotMatch(page.text(), /newest|up to date|update available/i);
   end();
@@ -444,7 +444,7 @@ test('risk 8: under an invented catalogue, one without a name, an empty one and 
     const { page, press, text, end } = await openSettings({ holds });
     await press('account-radar', 'acct.open');
     assert.match(text('account-radar'), says);
-    assert.equal(page.all('.wl-page-settings img').length, 0);
+    assert.equal(page.all('.wl-page-settings img:not(.wl-picture-choice__image)').length, 0);
     end();
   }
   const nobody = await openSettings({ holds: core(full({ realWorld: { hasKey: true, last4: '1234', ceiling: 5 } }), { ...of(plugin({ id: 'radar', name: 'Radar', settings: [setting({}), limit] })), page: { about: [], tiles: [], scenarios: [], asks: {} } } as unknown as PluginCatalogue) });
@@ -454,31 +454,12 @@ test('risk 8: under an invented catalogue, one without a name, an empty one and 
   nobody.end();
 });
 
-test('the other settings open as today, and Back or a press on Settings in the rail brings the new rows back, read anew', async () => {
-  const { page, holds, end } = await openSettings({ holds: core(full(), switches()) }), old = () => page.all('.wl-page-around__today .wp-app').length;
-  const open = async () => { page.click(page.button('The other settings, as today')); await tick(); };
-  await open();
-  assert.deepEqual([old(), page.all('.wl-page-settings').length], [1, 0]);
-  assert.equal(document.activeElement!.textContent, 'Back to the new Settings');
-  let reads = holds.reads.length;
-  page.click(page.button('Back to the new Settings'));
-  await tick();
-  assert.deepEqual([old(), page.all('.wl-page-settings').length], [0, 1]);
-  assert.deepEqual(holds.reads.slice(reads).sort(), ['backup', 'phone', 'pin', 'plugins', 'reset', 'setup', 'tablet']);
-  assert.equal(document.activeElement!.textContent, 'The other settings, as today');
-  await open();
-  reads = holds.reads.length;
-  page.click(page.find('.wl-nav-rail__place[aria-current="page"]'));
-  await tick();
-  assert.deepEqual([old(), page.all('.wl-page-settings').length], [0, 1]);
-  assert.ok(holds.reads.length > reads);
-  end();
-});
-
-test('the way to today\'s page goes only when each of the eight groups is there', async () => {
-  const { GROUPS, groups, isWhole } = await source('/src/pages/settings/group.ts') as typeof import('./group.ts');
+test('each of the eight groups is there, in its order, and no way to today\'s page is left', async () => {
+  const { GROUPS, groups } = await source('/src/pages/settings/group.ts') as typeof import('./group.ts');
   assert.equal(GROUPS.length, 8);
-  assert.ok(groups.every((g) => GROUPS.includes(g.id)));
-  assert.equal(isWhole(GROUPS.map((id) => ({ id }))), true);
-  for (const id of GROUPS) assert.equal(isWhole([...GROUPS.filter((one) => one !== id), 'more', 'again'].map((one) => ({ id: one }))), false, id);
+  assert.deepEqual(groups.map((g) => g.id), [...GROUPS]);
+  const { page, end } = await openSettings({ holds: core(full(), switches()) });
+  assert.deepEqual(page.all('.wl-page-settings h2').map((h) => h.textContent), ['Look', 'Window', 'Notifications', 'Accounts', 'Plugins', 'Phone and tablet', 'Logbook', 'wayPoint']);
+  assert.doesNotMatch(page.text(), /as today|new Settings/);
+  end();
 });

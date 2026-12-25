@@ -68,5 +68,5 @@ export const always = {
   'crash.ask': { shows: 'That wayPoint crashed last time', reads: ['live.crashedLastTime', 'live.offer'], shape: ['useReport.useCrashLine'], missing: 'hide', pace: 'step' },
   'lock.card': { shows: 'Locked, the seconds to wait, the asks that wait', reads: ['lock.locked', 'lock.waitSeconds', 'lock.asksWaiting'], shape: ['LockScreen.LockScreen'], missing: 'never', pace: 'snap' },
   tips: { shows: 'Tips and the lines of a place', reads: ['live.showTips'], shape: ['tips.noteSettings'], missing: { says: 'off' }, pace: 'step', until: 'F3' },
-  wall: { shows: 'The picture behind the page', reads: ['live.wallpaper'], shape: ['wallpaperAircraft.aircraftFor'], missing: { says: 'none' }, pace: 'step', until: 'F6' },
+  wall: { shows: 'The picture behind the page', reads: ['live.wallpaper', 'live.boxes'], shape: ['wallpaperAircraft.aircraftFor', 'stage/behind.ts'], missing: { says: 'none' }, pace: 'step' },
 } as const satisfies Record<string, ValueRow>;
