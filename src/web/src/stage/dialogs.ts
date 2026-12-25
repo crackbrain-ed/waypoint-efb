@@ -11,6 +11,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { headOf } from './head.ts';
 import type { AppSign, StageList } from './more.ts';
+import { realRow, type RealRow } from './realFlight.ts';
 import { appRows } from './starting.ts';
 import type { Page } from './values.ts';
 
@@ -25,6 +26,8 @@ export interface More {
   route: { from: string; to: string | null } | string | null;
   /** How it is flown, by whom, and the aircraft's registration. */
   facts: StageList['rows'];
+  /** The real flight on this route, or why it was not looked up. */
+  real: RealRow | null;
   /** The briefs one press away: as figures, or as lines. */
   figures: boolean;
   asks: List | null;
@@ -114,7 +117,7 @@ export const stillAsked = (s: Snapshot, { kind, flight }: Ending): boolean => li
 export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
   const apps = live.flightId(s) ? appRows(s, lost) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
   return {
-    callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, figures: !!live.figuresBrief(s),
+    callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, real: realRow(s), figures: !!live.figuresBrief(s),
     ...asks(s, shown), apps: apps.length ? { title: 'Apps', rows: apps } : null, record: record(s),
     charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
     flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s),

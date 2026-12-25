@@ -1,5 +1,6 @@
 // What stands around every page for the check of the maps: the lines over the head, the clock, the lock, and an interrupted flight.
 import { document } from '../dom.ts';
+import { openMore, refusedKey } from '../aroundViews.ts';
 import type { Scene } from '../coverage.ts';
 import { openLine, tick } from '../line.ts';
 import { load } from '../snapshots.ts';
@@ -14,6 +15,12 @@ export default async function around(): Promise<Scene[]> {
       if (view.opens) await open.press(view.opens);
       add(`around, ${name}, on ${place}`, place);
       open.end();
+    }
+    for (const [name, s] of [['a real flight', load('twin-adsblol')], ['a refused key', refusedKey()]] as const) {
+      const { page, end } = await openLine(s, { lock: { here: place } });
+      openMore(page);
+      add(`More with ${name}, on ${place}`, place);
+      end();
     }
     const lock = await locked({ here: place });
     add(`the lock, on ${place}`, place);
