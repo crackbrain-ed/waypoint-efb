@@ -1139,6 +1139,173 @@
     }
    }
   },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
   "how": {
    "link": "How this is measured",
    "title": "Insights",
@@ -2284,6 +2451,173 @@
      "none": "not recorded",
      "newest": "the last flight"
     }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
    }
   },
   "how": {
@@ -3438,6 +3772,173 @@
     }
    }
   },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
   "how": {
    "link": "How this is measured",
    "title": "Insights",
@@ -4585,6 +5086,173 @@
     }
    }
   },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
   "how": {
    "link": "How this is measured",
    "title": "Insights",
@@ -5663,6 +6331,173 @@
     }
    }
   },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
   "how": {
    "link": "How this is measured",
    "title": "Insights",
@@ -6073,6 +6908,172 @@
      "none": "not recorded",
      "newest": "the last flight"
     }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Not recorded",
+      "value": "",
+      "after": ""
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
    }
   },
   "how": {
