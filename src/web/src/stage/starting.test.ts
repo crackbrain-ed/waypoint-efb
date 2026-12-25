@@ -5,11 +5,13 @@ import type { PluginCatalogue, Snapshot, StartingTool } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { lacks, startingViews } from '../testing/startingViews.ts';
+import { settingsGone, unsaved } from '../testing/missingViews.ts';
 import { answers } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
 import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import { shortened, type Activities } from './activity.ts';
+import type { StageButton } from './buttons.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { appSigns } from './starting.ts';
 
@@ -169,4 +171,17 @@ test('the signs never stand beside the small steps, and without the core nothing
   for (const name of Object.keys(startingViews) as (keyof typeof startingViews)[]) { const d = view(name); assert.ok(!(d.apps && d.step?.under === 'start' && d.step.steps.length), name); }
   const lost = view('lost');
   assert.deepEqual([lost.step!.work, lost.step!.moves, lost.values.find((v) => v.wire === 'dis.apps')!.state], [false, null, 'stale']);
+});
+
+test('what is wrong with wayPoint stands first as its own question, and neither it nor the start of the apps hides the other or its presses', () => {
+  for (const name of ['start', 'failed', 'closed', 'held', 'many'] as const) for (const wrong of ['notSaved', 'unread'] as const) {
+    const s = startingViews[name]()[0] as Snapshot, alone = now(structuredClone(s));
+    if (wrong === 'notSaved') unsaved(s); else settingsGone(s);
+    const d = now(s), questions = d.step!.questions!, of = `${name} ${wrong}`;
+    assert.ok(questions.length === 2 && questions[0].sentence.text !== alone.sentence!.text, of);
+    assert.equal(questions[1].sentence.text, alone.sentence!.text, of);
+    const own = (b: (StageButton | null | undefined)[]) => b.flatMap((x) => (x ? [x.label] : [])).sort();
+    assert.deepEqual(own([questions[1].filled, questions[1].quiet, ...questions[1].ways]), labels(alone).sort(), of);
+    assert.deepEqual([d.step!.under, d.step!.steps.length], [alone.step!.under, alone.step!.steps.length], of);
+  }
 });

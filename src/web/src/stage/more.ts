@@ -4,7 +4,7 @@ import { flapsText, level as levelText } from '../openLeg.ts';
 import { FUEL_UNPROVEN } from '../plan.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { noseWords, temperatureWords } from '../weatherWords.ts';
-import { hasPlan } from '../viewModel.ts';
+import { hasPlan, reasonText } from '../viewModel.ts';
 import { degreesText, durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
@@ -84,7 +84,9 @@ export function threeDegrees(s: Snapshot, page: Page): StageRow[] {
 
 /** Why there is no distance to go. The core's own reason where it gives one. */
 export const notPlaced = (s: Snapshot): string => live.notPlaced(s) ?? "wayPoint can't place you on the plan's route.";
-export const NOT_REPORTED = "The aircraft doesn't report it.";
+const NOT_REPORTED = "The aircraft doesn't report it.";
+/** Without the sim it is not the aircraft that keeps it back. */
+const whyNot = (s: Snapshot, v: Value | undefined): string => (v?.reason === 'simOff' ? `${reasonText(s, 'simOff')}.` : NOT_REPORTED);
 
 /** A row of the sim's: its text, and when it was read last if that is old. */
 export const simRow = (s: Snapshot, page: Page, wire: string, label: string, text: string, v?: Value): StageRow => {
@@ -110,14 +112,15 @@ function unread(s: Snapshot, rate: boolean): StageRow[] {
     ['Level', number(live.pressureAltitude(s)) !== null || number(live.altitude(s)) !== null], ['IAS', number(live.indicatedSpeed(s)) !== null], ['Ground speed', number(live.groundSpeed(s)) !== null],
     ['Wind', number(live.windFrom(s)) !== null && number(live.windSpeed(s)) !== null], ['Outside air', number(live.outsideAir(s)) !== null], ...(rate ? [['Climb and descent', number(live.verticalSpeed(s)) !== null] as [string, boolean]] : []),
   ];
-  return gone.filter(([, there]) => !there).map(([label]) => row('more.why', `${label}, not read now`, NOT_REPORTED));
+  return gone.filter(([, there]) => !there).map(([label]) => row('more.why', `${label}, not read now`, whyNot(s, live.groundSpeed(s))));
 }
 
+const told = (v: Value | undefined) => (v?.state === 'unavailable' ? undefined : v?.value);
 /** The lever's place, in words. In the climb it stands until the flaps are up. */
 export function flaps(s: Snapshot, page: Page, untilUp = false): StageRow[] {
-  const v = live.flaps(s), at = number(v), text = flapsText(at, live.flapName(s)?.value, live.flapPositions(s)?.value);
+  const v = live.flaps(s), at = number(v), text = flapsText(at, told(live.flapName(s)), told(live.flapPositions(s)));
   if (untilUp && at === 0) return [];
-  if (text === null) return [row('more.why', 'Flaps, not read now', NOT_REPORTED)];
+  if (text === null) return [row('more.why', 'Flaps, not read now', whyNot(s, v))];
   return [simRow(s, page, 'air.flaps', 'Flaps', text, v), measured('The position of the flap lever, read from the sim. Not the flaps themselves.', 'How the flaps are read')];
 }
 

@@ -21,6 +21,8 @@
   .wl-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
   .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-body); }
+  /* It stands as high as a figure, so its label stays in line with the others. */
+  .wl-value:not(.wl-value--call) > .wl-value__sign::before { content: ""; font: var(--wl-type-value); }
   .wl-value[data-state="stale"] .wl-value__figure, .wl-value[data-state="stale"] .wl-value__frequency { color: var(--wl-color-muted); }
   .wl-value__arrow { align-self: center; }
   .wl-value__next { clear: left; display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-body); }

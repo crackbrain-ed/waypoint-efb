@@ -4,6 +4,7 @@ import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
 import { footViews, type Modes } from './footViews.ts';
+import { missingViews } from './missingViews.ts';
 import { load } from './snapshots.ts';
 import { startingViews } from './startingViews.ts';
 
@@ -98,6 +99,7 @@ export const stageViews = {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
     unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
   },
+  missing: missingViews(online),
   away: awayViews,
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.

@@ -21,7 +21,7 @@ export async function shown(page: Page) {
 export interface Sent { url: string; body: unknown; answer: (body: unknown, status?: number) => Promise<void> }
 
 /** The page with the new look, on the PC unless `lock` says otherwise. What it sends waits in `sent` for an answer; what it reads is answered by `gets`, else never. */
-export async function openLine(first: Snapshot, { lock: more = {}, still = true, gets = {}, ...options }: Omit<Options, 'line' | 'actions' | 'lock'> & { lock?: Partial<LockState>; still?: boolean; gets?: Record<string, () => unknown> } = {}) {
+export async function openLine(first: Snapshot | null, { lock: more = {}, still = true, gets = {}, ...options }: Omit<Options, 'line' | 'actions' | 'lock'> & { lock?: Partial<LockState>; still?: boolean; gets?: Record<string, () => unknown> } = {}) {
   const sent: Sent[] = [];
   const lock: LockState = { locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, here: 'pc', ...more };
   Object.assign(globalThis, { fetch: (url: string, init?: RequestInit) => {
@@ -38,7 +38,8 @@ export async function openLine(first: Snapshot, { lock: more = {}, still = true,
   const session = createSession({ socket: () => socket, setTimeout: () => 0, clearTimeout: () => {} }, () => 'example.test');
   session.start();
   await tick();
-  socket.onmessage?.({ data: JSON.stringify(first) });
+  // Null: the core has told nothing yet.
+  if (first || lock.locked) socket.onmessage?.({ data: JSON.stringify(first) });
   const actions = createActions(session), page = render(first, { ...options, lock, line: { still }, actions });
   await shown(page);
   return { page, sent, session, actions, end: () => { page.unmount(); actions.stop(); session.stop(); } };
