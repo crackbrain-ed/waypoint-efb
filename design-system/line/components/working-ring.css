@@ -7,9 +7,11 @@
   .wl-working-ring__ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: var(--wl-size-stroke); transform: rotate(-90deg); }
   .wl-working-ring__track { stroke: var(--wl-behind-fill, var(--wl-color-picked)); }
   .wl-working-ring__fill { stroke: var(--wl-color-accent); stroke-linecap: round; stroke-dasharray: 26 100; transition: stroke-dasharray var(--wl-motion-long) var(--wl-motion-ease); }
-  .wl-working-ring[data-work="on"] .wl-working-ring__ring { animation: wl-working-ring var(--wl-motion-work) linear infinite; }
+  .wl-working-ring[data-work="on"] .wl-working-ring__ring { animation: wl-working-ring var(--wl-motion-work) steps(39) infinite; }
   [data-wl-motion="still"] .wl-working-ring .wl-working-ring__ring { animation: none; }
+  [data-wl-motion="quiet"] .wl-working-ring .wl-working-ring__ring, [data-wl-motion="plain"] .wl-working-ring .wl-working-ring__ring { animation: none; }
   /* It can't turn, and a part of a ring would look like a share: the plain ring stands. */
   [data-wl-motion="still"] .wl-working-ring[data-work="on"] .wl-working-ring__fill { stroke: none; }
+  [data-wl-motion="quiet"] .wl-working-ring[data-work="on"] .wl-working-ring__fill, [data-wl-motion="plain"] .wl-working-ring[data-work="on"] .wl-working-ring__fill { stroke: none; }
   @keyframes wl-working-ring { to { transform: rotate(270deg); } }
 }

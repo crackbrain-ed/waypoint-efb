@@ -14,18 +14,20 @@
   .wl-conditions__fog { fill: var(--wl-color-fog); }
   .wl-conditions__rain { stroke: var(--wl-color-rain); stroke-width: var(--wl-size-stroke); stroke-linecap: round; }
   .wl-conditions__snow { fill: var(--wl-color-snow); }
-  /* At most four things move in one picture: the clouds, the fog and two halves of what falls. */
-  .wl-conditions[data-move="on"] .wl-conditions__drift { animation: wl-conditions-drift var(--wl-motion-drift) ease-in-out infinite alternate; }
-  .wl-conditions[data-move="on"] .wl-conditions__back { animation: wl-conditions-back var(--wl-motion-drift) ease-in-out infinite alternate; }
-  .wl-conditions[data-move="on"] .wl-conditions__fall { animation: wl-conditions-fall var(--wl-motion-fall) linear infinite; }
-  .wl-conditions[data-move="on"] .wl-conditions__late { animation: wl-conditions-fall var(--wl-motion-fall) linear calc(var(--wl-motion-fall) / -2) infinite; }
+  /* At most four things move in one picture: the clouds, the fog and two halves of what falls. In steps too small to be
+     seen: 30 a second for what falls, 10 for what drifts. Between two steps nothing is drawn, so the sim keeps the frames. */
+  .wl-conditions[data-move="on"] .wl-conditions__drift { animation: wl-conditions-drift var(--wl-motion-drift) steps(9) infinite alternate; }
+  .wl-conditions[data-move="on"] .wl-conditions__back { animation: wl-conditions-back var(--wl-motion-drift) steps(9) infinite alternate; }
+  .wl-conditions[data-move="on"] .wl-conditions__fall { animation: wl-conditions-fall var(--wl-motion-fall) steps(72) infinite, wl-conditions-fade var(--wl-motion-fall) steps(12) infinite; }
+  .wl-conditions[data-move="on"] .wl-conditions__late { animation: wl-conditions-fall var(--wl-motion-fall) steps(72) calc(var(--wl-motion-fall) / -2) infinite, wl-conditions-fade var(--wl-motion-fall) steps(12) calc(var(--wl-motion-fall) / -2) infinite; }
   [data-wl-motion="still"] .wl-conditions { animation: none; }
   [data-wl-motion="still"] .wl-conditions .wl-conditions__drift { animation: none; }
   [data-wl-motion="still"] .wl-conditions .wl-conditions__back { animation: none; }
   [data-wl-motion="still"] .wl-conditions .wl-conditions__fall { animation: none; }
   [data-wl-motion="still"] .wl-conditions .wl-conditions__late { animation: none; }
   @keyframes wl-conditions-in { from { opacity: 0; } }
-  @keyframes wl-conditions-drift { to { transform: translateX(3%); } }
-  @keyframes wl-conditions-back { to { transform: translateX(-3%); } }
-  @keyframes wl-conditions-fall { 0% { opacity: 0; transform: translateY(-5%); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(5%); } }
+  @keyframes wl-conditions-drift { 0% { transform: translateX(calc(3% * 0)); } 10% { transform: translateX(calc(3% * .02)); } 20% { transform: translateX(calc(3% * .082)); } 30% { transform: translateX(calc(3% * .187)); } 40% { transform: translateX(calc(3% * .332)); } 50% { transform: translateX(calc(3% * .5)); } 60% { transform: translateX(calc(3% * .668)); } 70% { transform: translateX(calc(3% * .813)); } 80% { transform: translateX(calc(3% * .918)); } 90% { transform: translateX(calc(3% * .98)); } 100% { transform: translateX(calc(3% * 1)); } }
+  @keyframes wl-conditions-back { 0% { transform: translateX(calc(-3% * 0)); } 10% { transform: translateX(calc(-3% * .02)); } 20% { transform: translateX(calc(-3% * .082)); } 30% { transform: translateX(calc(-3% * .187)); } 40% { transform: translateX(calc(-3% * .332)); } 50% { transform: translateX(calc(-3% * .5)); } 60% { transform: translateX(calc(-3% * .668)); } 70% { transform: translateX(calc(-3% * .813)); } 80% { transform: translateX(calc(-3% * .918)); } 90% { transform: translateX(calc(-3% * .98)); } 100% { transform: translateX(calc(-3% * 1)); } }
+  @keyframes wl-conditions-fall { 0% { transform: translateY(-5%); } 100% { transform: translateY(5%); } }
+  @keyframes wl-conditions-fade { 0% { opacity: 0; } 16.667% { opacity: .833; } 33.333% { opacity: 1; } 50% { opacity: 1; } 66.667% { opacity: 1; } 83.333% { opacity: .833; } 100% { opacity: 0; } }
 }

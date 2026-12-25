@@ -7,6 +7,7 @@ import { endsOf, type Heights } from '../stage/light.ts';
 import { stageModel } from '../stage/model.ts';
 import { skyAirports, skyElsewhere } from '../stage/sky.ts';
 import type { LastPlace } from '../stage/values.ts';
+import { useStands } from '../ui/lib/moves.ts';
 import { SkyGround } from '../ui/shell/SkyGround.tsx';
 import { BehindContext, useTheme } from './Behind.tsx';
 import type { Told } from './registry.ts';
@@ -17,9 +18,9 @@ export function skyColours(theme: Theme, heights: Heights): SkyNow | null {
   return sky && { colors: [sky.left, sky.middle, sky.right], ground: sky.tone };
 }
 
-/** The sky for three heights of the sun. Where one isn't known it is the flat ground tone. */
+/** The sky for three heights of the sun. Where one isn't known, and on the last step of the ladder (lineClock.ts), it is the flat ground tone. */
 export function SkyOf({ heights }: { heights: Heights }) {
-  const theme = useTheme(), { drawn } = useContext(BehindContext), sky = skyColours(theme, heights), flat = GROUND[theme];
+  const theme = useTheme(), { drawn } = useContext(BehindContext), sky = useStands('sky') ? null : skyColours(theme, heights), flat = GROUND[theme];
   // An accent is mixed into the flat ground too, where no sky is known.
   const colors = sky ? sky.colors : drawn?.tint ? [flat, flat, flat] as const : null;
   return <SkyGround colors={colors} ground={sky?.ground ?? (colors && flat)} picture={drawn?.src} veil={drawn?.veil} words={drawn?.words} limits={drawn?.limits} tint={drawn?.tint} />;

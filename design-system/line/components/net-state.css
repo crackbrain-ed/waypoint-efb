@@ -9,7 +9,7 @@
   .wl-net-state[data-state="online"] { color: var(--wl-color-ok); }
   .wl-net-state[data-state="online"] .wl-net-state__mark { background: currentColor; }
   .wl-net-state[data-state="connecting"] .wl-net-state__mark { border-color: var(--wl-color-edge); border-top-color: var(--wl-color-accent); }
-  .wl-net-state[data-state="connecting"][data-work="on"] .wl-net-state__mark { animation: wl-net-state var(--wl-motion-work) linear infinite; }
+  .wl-net-state[data-state="connecting"][data-work="on"] .wl-net-state__mark { animation: wl-net-state var(--wl-motion-work) steps(39) infinite; }
   .wl-net-state[data-state="lost"] { color: var(--wl-color-caution); font-weight: var(--wl-weight-strong); }
   .wl-net-state[data-state="lost"] .wl-net-state__mark { border-radius: 0; background: currentColor; transform: rotate(45deg); }
   /* Muted and an empty ring, whatever it was: it is not known now. */
@@ -19,6 +19,7 @@
   .wl-net-state[data-state="offline"] .wl-net-state__mark { height: 0; border-width: var(--wl-size-hair); border-radius: 0; }
   .wl-net-state[data-state="unknown"] .wl-net-state__mark { border-style: dotted; }
   [data-wl-motion="still"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }
+  [data-wl-motion="quiet"] .wl-net-state[data-work] .wl-net-state__mark, [data-wl-motion="plain"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }
   @media (max-width: 700px) { .wl-net-state__long { display: none; } .wl-net-state__short { display: inline; } }
   @keyframes wl-net-state { to { transform: rotate(360deg); } }
 }
