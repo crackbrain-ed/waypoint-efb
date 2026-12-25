@@ -182,8 +182,8 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
   let seen = 0;
   for (const { what, drawnBy } of signed) if (drawnBy) for (const [name, answer] of builtAnswers()) {
     const before = drawnBy(stageModel(answer, here) as Built);
-    // One that this flight does not have: the fuel of a free flight, the network of an offline one.
-    if (before.shown === '' && before.figure === null || before.shown === 'Offline') continue;
+    // One that this flight does not have: the fuel of a free flight, the network of an offline one, an altimeter that was never read.
+    if (before.shown === '' && before.figure === null || before.shown === 'Offline' || (what === 'Altimeter setting' && !answer.flight!.altimeter)) continue;
     assert.ok(signFault(signOf(what), before), `${name}: ${what} is read there`);
     for (const change of unread[what]) {
       const s = structuredClone(answer);

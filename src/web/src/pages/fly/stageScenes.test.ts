@@ -23,7 +23,7 @@ const { places } = await source('/src/pages/registry.ts') as typeof import('../r
 function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
   const m = stageModel(s, { lost });
   assert.ok(m.built);
-  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
+  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   // The address itself stays out of the design system.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });

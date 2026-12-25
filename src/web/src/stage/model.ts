@@ -54,7 +54,8 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
  * meanwhile. The task that draws one takes its line away.
  */
 const elsewhere = (s: Snapshot): boolean => [
-  live.status(s) !== 'open' || !!live.interruption(s),
+  // Without a start and before anything moves there is no page of a flight.
+  live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s)),
   !!live.asks(s)?.some((a) => a.state === 'current' || a.state === 'waiting'),
   // Off the network by choice, and the steps of the way back.
   awayElsewhere(s),

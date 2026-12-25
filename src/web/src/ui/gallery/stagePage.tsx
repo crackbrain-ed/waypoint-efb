@@ -32,7 +32,7 @@ export interface Drawn {
   header: { callsign?: string; from: string; to: string; meta: string; clock: string; old: boolean };
   net: NetStateProps;
   sentence: (Omit<SentenceProps, 'children'> & { words: string }) | null;
-  lead?: ValueProps;
+  lead?: ValueProps & { word?: boolean };
   values: ValueProps[];
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled: boolean }[];
   atc: ValueProps | null;

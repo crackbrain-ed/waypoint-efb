@@ -32,7 +32,7 @@ export const UNANSWERED = "wayPoint isn't answering.";
 /** Nothing on the page is new any more, so nothing else is said. The time stands, and an age would stand with it: so the time of the values is said. */
 export function notAnswering(s: Snapshot, page: Page): StageSentence {
   const at = allOldSince(s, page);
-  return { tone: 'caution', icon: null, text: at ? `${UNANSWERED} The values were read at ${formatTime(at)}.` : UNANSWERED };
+  return { tone: 'caution', icon: null, text: at ? `wayPoint isn't answering. The values were read at ${formatTime(at)}.` : UNANSWERED };
 }
 
 /** While the flight is open and saved it is kept. Before it has moved there is nothing to keep. */
@@ -41,7 +41,8 @@ const listens = (s: Snapshot): string => (screenStage(s) !== 'prepare' && live.r
 /** The sim is paused, or silent. Something more urgent keeps its place, and this stands under it. */
 export function withPause(s: Snapshot, page: Page, said: StageSentence | null): StageSentence | null {
   if (page.lost || !stands(s)) return said;
-  const at = allOldSince(s, page), quiet = silent(s), what = quiet ? "MSFS isn't sending data." : 'Sim paused.', text = at ? `${what} The values are ${oldText(at, live.now(s), false)}.` : what, second = quiet ? listens(s) : undefined;
+  const at = allOldSince(s, page), quiet = silent(s), age = at && oldText(at, live.now(s), false), second = quiet ? listens(s) : undefined;
+  const text = quiet ? (age ? `MSFS isn't sending data. The values are ${age}.` : "MSFS isn't sending data.") : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
   if (!said || said.tone === 'plain') return { tone: 'plain', icon: quiet ? 'stale' : 'paused', text, ...(second && { second }) };
   return { ...said, second: [said.second, text, second].filter(Boolean).join(' ') };
 }
