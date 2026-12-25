@@ -45,7 +45,7 @@ test('risk 4: the first press opens the ask, it does not leave', async () => {
 
 test('E5.6: "Look again" stops the return and begins it anew, one after the other', async () => {
   const { page, sent, end } = await open('taken');
-  page.click(button(page, 'away.look'));
+  page.click(button(page, 'away.back'));
   await tick();
   assert.deepEqual(posted(sent), ['cancel']);
   await act(() => sent[0].answer(awayViews.away()[0]));
@@ -111,4 +111,14 @@ test('on a phone a step that waits for the pilot takes the page, and the weather
   assert.deepEqual([await seen('taken'), await seen('away')], [true, true]);
   media.phone = true;
   try { assert.deepEqual([await seen('taken'), await seen('connectByHand'), await seen('checking'), await seen('away')], [false, false, true, true]); } finally { media.phone = false; }
+});
+
+test('E5.6: a stop the core refuses sends no second press', async () => {
+  const { page, sent, end } = await open('taken');
+  page.click(button(page, 'away.back'));
+  page.click(button(page, 'away.back'));
+  await tick();
+  await act(() => sent[0].answer({ error: { code: 'x', message: 'Not now.' } }, 409));
+  assert.deepEqual(posted(sent), ['cancel']);
+  end();
 });

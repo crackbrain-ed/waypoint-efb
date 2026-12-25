@@ -5126,7 +5126,7 @@
     "kind": "filled",
     "icon": "refresh",
     "label": "Look again",
-    "press": "away.look",
+    "press": "away.back",
     "disabled": false
    },
    {

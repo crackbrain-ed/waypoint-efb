@@ -62,15 +62,7 @@ export const flight = {
   'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }) },
   'away.now': { ...ofFlight, on: 'Button "Leave", with the name of the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }) },
   'away.stay': { ...ofFlight, on: 'Link "Stay online", "Stay off"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }) },
-  'away.back': { ...ofFlight, on: 'Button "I\'m back"; "Connect again" after "Stay off"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }) },
-  // The core takes no "back" while the callsign is taken: the return is stopped and begun again, and the network is read anew.
-  'away.look': {
-    ...ofFlight, on: 'Button "Look again"', does: 'begin the return again', works: 'act.back',
-    send: async ({ flight }: Flight): Promise<Snapshot> => {
-      await postPlan(flight, { type: 'away', press: 'cancel' });
-      return postPlan(flight, { type: 'away', press: 'back' });
-    },
-  },
+  'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"; "Connect again" after "Stay off"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }) },
   'away.connect': { ...ofFlight, on: 'Button "Connect anyway", "Connect now"', does: 'connect all the same', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }) },
   // The map says that a window may open. The core does not mark the route so, and the tablet does not ask.
   'away.file': { ...ofFlight, on: 'Button "File it again"', does: 'file on the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'file' }) },

@@ -36,7 +36,7 @@ export function droppedSentence(s: Snapshot): StageSentence | null {
   // Without the client's own word it is the network's data that says so.
   if (a?.observer) return {
     tone: 'caution', icon: 'users', text: a.noPlugin ? say(`{network} shows you as ${a.observer}, not ${a.callsign}.`) : say(`{client} is connected as ${a.observer}, not ${a.callsign}.`),
-    second: `wayPoint does not count that as this flight.${a.noPlugin ? '' : ' Connect again asks before it ends that connection.'}`,
+    second: a.noPlugin ? 'wayPoint does not count that as this flight.' : 'wayPoint does not count that as this flight. Connect again asks before it ends that connection.',
   };
   return { tone: 'caution', icon: 'headset', text: say('{network} connection lost.'), ...(!a && { second: say('Check {client} and connect again.') }) };
 }

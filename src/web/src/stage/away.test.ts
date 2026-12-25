@@ -23,7 +23,7 @@ afterEach(() => learn(wholeCatalogue()));
 /** Each step with its filled button, its quiet one and its link. */
 const pressed: Record<AwayStep, [filled: string | null, quiet: string | null, link: string | null]> = {
   askLeave: ['away.now', null, 'away.stay'], leaving: [null, null, null], leaveByHand: [null, null, 'away.stay'], away: ['away.back', null, null],
-  checking: [null, null, 'away.cancel'], taken: ['away.look', 'away.connect', 'away.cancel'], connectedAs: ['away.connect', null, 'away.cancel'], coordinate: ['away.connect', null, 'away.cancel'],
+  checking: [null, null, 'away.cancel'], taken: ['away.back', 'away.connect', 'away.cancel'], connectedAs: ['away.connect', null, 'away.cancel'], coordinate: ['away.connect', null, 'away.cancel'],
   observer: ['away.connect', null, 'away.cancel'], cantTellAtc: ['away.connect', null, 'away.cancel'], connecting: [null, null, 'away.cancel'], connectByHand: [null, null, 'away.cancel'],
   lookingForPlan: [null, null, null], planUnread: [null, null, 'away.end'], planWaits: [null, null, 'away.end'], planChanged: ['away.keep', 'away.file', null], planGone: ['away.file', 'dis.filingOpen', 'away.end'],
   planByHand: ['dis.filingOpen', null, 'away.end'], filing: [null, null, null], filingUnknown: ['dis.filingOpen', null, 'away.end'], back: [null, null, null],
@@ -70,8 +70,8 @@ test('risk 2: each step has its own presses, and each sends its own value', () =
 test('risk 2: what the buttons say is what they do', () => {
   const said = (m: Built) => Object.values(m.buttons).flatMap((b) => (b ? [`${b.press}: ${b.label}`] : []));
   assert.deepEqual(said(step('askLeave', { here: HERE })), ['away.now: Leave VATSIM', 'away.stay: Stay online']);
-  assert.deepEqual(said(step('taken')), ['away.look: Look again', 'away.connect: Connect anyway', 'away.cancel: Stay away']);
-  assert.deepEqual(said(step('taken', { unasked: true })), ['away.look: Look again', 'away.connect: Connect anyway', 'away.cancel: Stay off']);
+  assert.deepEqual(said(step('taken')), ['away.back: Look again', 'away.connect: Connect anyway', 'away.cancel: Stay away']);
+  assert.deepEqual(said(step('taken', { unasked: true })), ['away.back: Look again', 'away.connect: Connect anyway', 'away.cancel: Stay off']);
   assert.deepEqual(said(step('planChanged', { mine: 'a', theirs: 'b' })), ['away.keep: Keep this plan', 'away.file: File it again']);
   assert.deepEqual(said(built(awayViews.stayOff()[0])), ['away.back: Connect again']);
 });
@@ -127,7 +127,7 @@ test('risk 4: the first press opens the ask and never disconnects', () => {
 test('risk 5: a step has one filled button at most, and what waits for the pilot is not at work', () => {
   for (const [name, s] of views) {
     const m = built(s), { filled, quiet, link } = m.buttons;
-    if (quiet && s.flight!.away?.step === 'taken') assert.equal(filled!.press, 'away.look', name);
+    if (quiet && s.flight!.away?.step === 'taken') assert.equal(filled!.press, 'away.back', name);
     const ids = [filled, quiet, link].flatMap((b) => (b ? [`${b.press} ${b.label}`] : []));
     assert.equal(new Set(ids).size, ids.length, name);
     assert.equal(m.step?.work ?? false, m.step?.steps.some((x) => x.state === 'work') ?? false, name);

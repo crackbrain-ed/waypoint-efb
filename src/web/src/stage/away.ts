@@ -50,8 +50,8 @@ interface Row {
 
 // ---- The presses: each its id of the map, which sends its one value.
 
-const press = (id: string, label: string, icon: string | null = null, more: { again?: true; site?: true } = {}): Press => ({ flight, lost }) => ({
-  press: id, label, icon, args: { flight, ...(more.site && { site: true }) }, disabled: lost, ...(more.again && { again: true }),
+const press = (id: string, label: string, icon: string | null = null, more: Pick<StageButton, 'again' | 'first'> & { site?: true } = {}): Press => ({ flight, lost }) => ({
+  press: id, label, icon, args: { flight, ...(more.site && { site: true }) }, disabled: lost, ...(more.again && { again: true }), ...(more.first && { first: more.first }),
 });
 const stay = press('away.stay', 'Stay online'), connect = press('away.connect', 'Connect now', 'headset');
 /** The way out of a return: off by choice, or still off a connection that ended. */
@@ -119,7 +119,8 @@ export const awayRows: Record<AwayStep, Row> = {
   checking: { says: () => work('Looking who is online here.'), values: 'own', link: stop, at: ['look', 'work'] },
   taken: {
     says: ({ away: a }) => caution('users', `${a.callsign} is online, flown by someone else.`), values: 'away',
-    filled: press('away.look', 'Look again', 'refresh'), quiet: press('away.connect', 'Connect anyway', 'headset'), link: stop, at: ['look', 'turn'],
+    // The core takes no "back" while the callsign is taken: the return is stopped first, and begun again with this press.
+    filled: press('away.back', 'Look again', 'refresh', { first: 'away.cancel' }), quiet: press('away.connect', 'Connect anyway', 'headset'), link: stop, at: ['look', 'turn'],
   },
   connectedAs: {
     says: ({ away: a }) => ({ tone: 'failed', icon: 'failed', text: say(`{client} is connected as ${a.observer ?? 'another flight'}.`), second: `Connect now ends that and connects ${a.callsign}.` }), values: 'away',
@@ -130,7 +131,7 @@ export const awayRows: Record<AwayStep, Row> = {
     filled: connect, link: stop, at: ['connect', 'turn'],
   },
   observer: {
-    says: (c) => turn('eye', `You are an observer${c.away.observer ? ` as ${c.away.observer}` : ''}.`, `When ${nameHere(c) ?? 'the controller'} agrees, press Connect now. wayPoint ends the observer connection and connects your flight.`), values: 'away', call: true,
+    says: (c) => turn('eye', c.away.observer ? `You are an observer as ${c.away.observer}.` : 'You are an observer.', `When ${nameHere(c) ?? 'the controller'} agrees, press Connect now. wayPoint ends the observer connection and connects your flight.`), values: 'away', call: true,
     filled: connect, link: stop, at: ['connect', 'turn'],
   },
   cantTellAtc: {
@@ -149,10 +150,8 @@ export const awayRows: Record<AwayStep, Row> = {
     filled: press('away.keep', 'Keep this plan', 'check', { again: true }), quiet: (c) => (c.away.fileByHand || c.away.byHand ? myself(c) : fileAgain(c)), at: ['plan', 'turn'],
   },
   planGone: {
-    says: (c) => {
-      const plan = say(`The plan from {planner} says ${c.away.theirs}.`);
-      return c.away.mine ? turn('mismatch', say('Your flight plan is no longer on {network}.'), `${before(c)} ${c.away.mine}. ${plan}`) : turn('mismatch', say('No flight plan of yours is on {network}.'), `${plan} wayPoint files it once.`);
-    },
+    says: (c) => (c.away.mine ? turn('mismatch', say('Your flight plan is no longer on {network}.'), say(`${before(c)} ${c.away.mine}. The plan from {planner} says ${c.away.theirs}.`))
+      : turn('mismatch', say('No flight plan of yours is on {network}.'), say(`The plan from {planner} says ${c.away.theirs}. wayPoint files it once.`))),
     values: 'own', filled: fileAgain, quiet: myself, link: carryOn, at: ['plan', 'failed'],
   },
   planByHand: { says: () => turn('mismatch', say('Your flight plan is no longer on {network}.'), 'wayPoint does not file this one. It will see yours.'), values: 'own', filled: myself, link: carryOn, at: ['plan', 'turn'] },
@@ -166,7 +165,7 @@ export const awayRows: Record<AwayStep, Row> = {
     filled: press('dis.filingOpen', 'Look at {network}', 'external'), link: carryOn, at: ['file', 'failed'],
   },
   back: {
-    says: ({ away: a }) => ({ tone: 'plain', icon: 'headset', text: say(`Back on {network}${a.attached ? ', plan attached' : ''}. Check your squawk.`), ...(a.filed && { second: 'wayPoint filed your flight plan again.' }) }),
+    says: ({ away: a }) => ({ tone: 'plain', icon: 'headset', text: a.attached ? say('Back on {network}, plan attached. Check your squawk.') : say('Back on {network}. Check your squawk.'), ...(a.filed && { second: 'wayPoint filed your flight plan again.' }) }),
     values: 'back', at: ['plan', 'done'], atc: true,
   },
 };
@@ -277,7 +276,7 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
     sentence: { ...said, icon }, atc: !!r.atc && !(r.call && a.here), values: (own) => valuesOf(c, page, r, own, here),
     buttons: { filled: named(r.filled?.(c)), quiet: named(r.quiet?.(c)), link: named(r.link?.(c)) },
     rows: [
-      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', ') || 'nobody')] : []),
+      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'none seen' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
       ...needRows(s, page), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(a.since)}`)] : []),
       ...(air ? [row('away.step', 'Your airline', say('It may not count time off {network}.'))] : []),
     ],

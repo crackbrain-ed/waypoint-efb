@@ -19,7 +19,7 @@ const onTheLine: Record<string, RegExp> = {
   'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i,
   'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
   // A step of a time away is its sentence with its own presses.
-  'away.step': /class="wl-sentence"[^]*data-press="away\.(now|back|look|connect|cancel|end)"/, 'away.taken': /class="wl-sentence"[^]*data-press="away\.look"/, 'away.stretch': /class="wl-line__path wl-line__path--away"/,
+  'away.step': /class="wl-sentence"[^]*data-press="away\.(now|back|connect|cancel|end)"/, 'away.taken': /class="wl-sentence"[^]*data-press="away\.back"/, 'away.stretch': /class="wl-line__path wl-line__path--away"/,
   // The light, and the weather behind the words of an airport: what is drawn there is the row.
   'sky.page': /class="wl-sky-ground" style=/, 'wx.light.dep': /class="wl-sky-ground" style=/, 'wx.light.arr': /class="wl-sky-ground" style=/, 'line.light': /class="wl-sun-mark"/, 'sky.mark': /class="wl-sun-mark"/,
   'wx.name': /class="wl-weather-block__name"/, 'wx.metar': /class="wl-weather-block__metar"/, 'wx.differs': /class="wl-weather-block__differs"/, 'wx.wind': /class="wl-weather-block__sign"><svg class="wl-wind-arrow"/, 'wx.clear': /wl-weather-block__name">[A-Z]{4}<\/span>, clear</,
