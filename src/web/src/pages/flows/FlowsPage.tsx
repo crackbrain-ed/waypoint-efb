@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from 'react';
 import { ArrivalContext, PlacesContext } from '../../components/NavRail.tsx';
 import { FlowContext } from '../../flowView.ts';
 import { flowFor, flowHead, flowOf, lineAt, openFlight, type FlowTold } from '../../stage/flows.ts';
+import { placeLine } from '../../stage/placeLine.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
@@ -48,7 +49,7 @@ export default function FlowsPage(props: PageProps) {
   const again = (what: 'setup' | 'plugins', id: 'set.read' | 'plg.read') => <Button kind="quiet" press={id} onPress={() => held.read(what)}>Read again</Button>;
   return (
     <div className="wl-root">
-      <AppShell title="Flows" place={place} nav={nav} header={<Head told={told} lost={lost} />}>
+      <AppShell title="Flows" about={placeLine(told, 'flows')} place={place} nav={nav} header={<Head told={told} lost={lost} />}>
         <div className="wl-page-flows">
           {problem.setup && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your flows could not be read.</Sentence>{again('setup', 'set.read')}</div>}
           {problem.plugins && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The plugins could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}

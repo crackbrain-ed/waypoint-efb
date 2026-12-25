@@ -14,6 +14,7 @@ for (const name of ['addEventListener', 'removeEventListener'] as const) Object.
 /** A browser that can fade: here nobody tells it of a size, so nothing is drawn into the fade. */
 Object.assign(globalThis, { ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } });
 after(() => { window.close(); return close(); });
+const { placeLine } = await source('/src/stage/placeLine.ts') as typeof import('../../stage/placeLine.ts');
 const { lookRows } = await source('/src/stage/setLook.ts') as typeof import('../../stage/setLook.ts');
 const { LINE_AHEAD, MOST_SHOWN, PANEL, shownOf, showLimit, tintOf } = await source('/src/stage/behind.ts') as typeof import('../../stage/behind.ts');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
@@ -30,7 +31,7 @@ function dataOf({ look, picture, device, says, reading = false, waits = [] }: Lo
   const rows = lookRows({ s: snapshot, view, catalogue: core(view).catalogue, where: device ? 'device' : 'pc', theme, choice: null, sky: day && { colors: [day.left, day.middle, day.right], ground: day.tone }, ends, fades: true, draft: {}, busy: null, reading,
     shipped: shippedWallpapers.map(({ id, name }, i) => ({ id, name, src: src(id, i) })), thumbs: Object.fromEntries(wallpaper.own.map((id, i) => [id, waits.includes(id) ? undefined : src(id, i)])) });
   const shown = shownOf(wallpaper.strength, MOST_SHOWN), limit = showLimit(ends, theme, tint), veil = Math.round(100 - shown) / 100, words = Math.round(100 - Math.min(shown, limit)) / 100;
-  return { rows, behind: picture ? { picture, veil, words, fades: limit < MOST_SHOWN, tint } : null, boxes: picture && wallpaper.panelOpacity < 100 ? `rgba(${[...PANEL[theme], wallpaper.panelOpacity / 100].join(', ')})` : null, says: says ?? null };
+  return { about: placeLine(snapshot, 'settings'), rows, behind: picture ? { picture, veil, words, fades: limit < MOST_SHOWN, tint } : null, boxes: picture && wallpaper.panelOpacity < 100 ? `rgba(${[...PANEL[theme], wallpaper.panelOpacity / 100].join(', ')})` : null, says: says ?? null };
 }
 
 test('the scene has the data of the page, and draws what the page draws', async () => {

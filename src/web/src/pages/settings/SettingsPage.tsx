@@ -1,5 +1,6 @@
 // The Settings page: its groups one under the other, from the files in groups/. What the setup and the plugins say is read here once for
 // all of them, and every press of a row goes out from here.
+import { placeLine } from '../../stage/placeLine.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
@@ -17,7 +18,7 @@ export default function SettingsPage(props: PageProps) {
   const again = (what: 'setup' | 'plugins', press: 'set.read' | 'plg.read') => <Button kind="quiet" press={press} onPress={() => held.read(what)}>Read again</Button>;
   return (
     <div className="wl-root">
-      <AppShell title="Settings" place={page.place} nav={nav} header={<Head told={told} lost={lost} />}>
+      <AppShell title="Settings" about={placeLine(told, 'settings')} place={page.place} nav={nav} header={<Head told={told} lost={lost} />}>
         <div className="wl-page-settings">
           {problem.setup && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your settings could not be read.</Sentence>{again('setup', 'set.read')}</div>}
           {problem.plugins && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={catalogue ? `${problem.plugins} Until they are read again their rows can't tell what is on.` : problem.plugins}>The plugins could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}

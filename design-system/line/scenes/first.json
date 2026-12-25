@@ -96,6 +96,24 @@
     "press": "flows.startTool.start"
    },
    {
+    "id": "load",
+    "name": "Example Loader",
+    "on": true,
+    "state": {
+     "text": "With the sim"
+    },
+    "notes": [],
+    "way": null,
+    "says": [
+     "Boarding and fuel.",
+     "It is not running.",
+     "It starts with the sim."
+    ],
+    "rows": [],
+    "press": "plg.use.app",
+    "switchName": "Use Example Loader"
+   },
+   {
     "id": "chat",
     "name": "Example Client",
     "on": true,
@@ -120,20 +138,6 @@
     ],
     "rows": [],
     "press": "flows.startTool.start"
-   },
-   {
-    "id": "load",
-    "name": "Example Loader",
-    "on": false,
-    "notes": [],
-    "way": null,
-    "says": [
-     "Boarding and fuel.",
-     "It is not running.",
-     "It starts with the sim."
-    ],
-    "rows": [],
-    "word": "With the sim"
    },
    {
     "id": "talk",
@@ -259,6 +263,24 @@
     "press": "flows.startTool.start"
    },
    {
+    "id": "load",
+    "name": "Example Loader",
+    "on": true,
+    "state": {
+     "text": "With the sim"
+    },
+    "notes": [],
+    "way": null,
+    "says": [
+     "Boarding and fuel.",
+     "It is not running.",
+     "It starts with the sim."
+    ],
+    "rows": [],
+    "press": "plg.use.app",
+    "switchName": "Use Example Loader"
+   },
+   {
     "id": "chat",
     "name": "Example Client",
     "on": true,
@@ -283,20 +305,6 @@
     ],
     "rows": [],
     "press": "flows.startTool.start"
-   },
-   {
-    "id": "load",
-    "name": "Example Loader",
-    "on": false,
-    "notes": [],
-    "way": null,
-    "says": [
-     "Boarding and fuel.",
-     "It is not running.",
-     "It starts with the sim."
-    ],
-    "rows": [],
-    "word": "With the sim"
    },
    {
     "id": "talk",
@@ -1075,6 +1083,24 @@
     "press": "flows.startTool.start"
    },
    {
+    "id": "load",
+    "name": "Example Loader",
+    "on": true,
+    "state": {
+     "text": "With the sim"
+    },
+    "notes": [],
+    "way": null,
+    "says": [
+     "Boarding and fuel.",
+     "It is not running.",
+     "It starts with the sim."
+    ],
+    "rows": [],
+    "press": "plg.use.app",
+    "switchName": "Use Example Loader"
+   },
+   {
     "id": "chat",
     "name": "Example Client",
     "on": true,
@@ -1099,20 +1125,6 @@
     ],
     "rows": [],
     "press": "flows.startTool.start"
-   },
-   {
-    "id": "load",
-    "name": "Example Loader",
-    "on": false,
-    "notes": [],
-    "way": null,
-    "says": [
-     "Boarding and fuel.",
-     "It is not running.",
-     "It starts with the sim."
-    ],
-    "rows": [],
-    "word": "With the sim"
    },
    {
     "id": "talk",
