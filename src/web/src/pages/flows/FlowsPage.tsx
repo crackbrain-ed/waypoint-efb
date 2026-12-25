@@ -118,7 +118,7 @@ export default function FlowsPage(props: PageProps) {
               )}
             </div>
           </div>
-          {!flow && !problem.setup && !problem.plugins && <Sentence tone={lost ? 'plain' : 'working'} work={!lost}>{lost ? "wayPoint isn't answering. Your flows are read when it is back." : 'Reading your flows'}</Sentence>}
+          {!flow && !problem.setup && !problem.plugins && <Sentence tone={lost ? 'plain' : 'working'} work={!lost}>{lost ? "Your flows are read when wayPoint is back." : 'Reading your flows'}</Sentence>}
           {flow && (
             <Steps flow={flow} held={held} open={open} onPress={press}
               onOpen={(what, id, to) => setOpen((now) => (what === 'step' ? { step: to ? id : null, app: null } : { ...now, app: to ? id : null }))}

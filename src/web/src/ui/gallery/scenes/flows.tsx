@@ -13,7 +13,7 @@ import { SettingRows, type Setting, type SettingPress } from '../../form/Setting
 import { AppShell } from '../../shell/AppShell.tsx';
 import { Header, type HeaderProps } from '../../shell/Header.tsx';
 import { NavRail, type Place } from '../../shell/NavRail.tsx';
-import { moreInBar, moreInHead } from '../more.tsx';
+import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import flows from '../../../../../../design-system/line/scenes/flows.json';
 
 /**
@@ -52,7 +52,7 @@ export default function Scene({ view = 'line' }: { view?: string }) {
   );
   return (
     <div className="wl-root">
-      <AppShell title={title} place={place} nav={<NavRail places={places} value="flows" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} more={moreInHead} />}>
+      <AppShell title={title} place={place} nav={<NavRail places={places} value="flows" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} />}>
         <div className="wl-page-flows">
           <div className="wl-page-flows__head">
             <ValueGrid lead={<LeadValue wire="flows.count" label="wayPoint does" figure={flow.does} unit={flow.of} />} />
