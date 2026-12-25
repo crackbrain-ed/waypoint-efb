@@ -33,7 +33,6 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.equal(why(d, d.landing!, 'attitude'), '3.2° nose up, 1.1° of bank: all inside the limits.');
   assert.match(landing.measure.method, /The part Touchdown goes by the G: full marks up to 1\.5 G, soft and good alike, then evenly down to none at the type's limit\./);
   assert.match(landing.measure.method, /without a G reading is judged by its landing rate .* the score of an older one can have changed once\./);
-  assert.doesNotMatch(flight.measure.method, /Touchdown/);
   assert.equal(why(d, d.landing!, 'aiming'), 'wayPoint has no runway data.');
   assert.deepEqual(landing.cond, [{ icon: 'wind', text: 'Wind 250° 10 kt at touchdown' }]);
 
@@ -44,6 +43,7 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.equal(why(d, d.flight!, 'fuel'), "wayPoint can't read fuel yet.");
   assert.deepEqual(flight.cond, [{ icon: 'wind', text: 'Tailwind 23 kt, plan 15 kt' }]);
   assert.equal(flight.measure.method.startsWith('Method: draft 1.'), true);
+  assert.doesNotMatch(flight.measure.method, /Touchdown/);
   assert.match(landing.measure.method, /not widened, because the crosswind's strength and gusts can't be told/);
   assert.equal(landing.measure.footer, "Never compared with the airline's points or with other pilots.");
 });

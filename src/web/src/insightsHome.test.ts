@@ -40,6 +40,7 @@ test('I1: with one flight the last flight is full, the strip has 19 empty places
   assert.match(page.text('.ix-hero'), /Last night · XMP100.*XQAA.*XQAB/);
   assert.match(page.text('.ix-score'), /77.*Stable at the gates18\/35.*Touchdown25\/25.*Pitch and bank15\/15.*Touchdown pointnot measured yet.*Flight score/);
   assert.match(page.text('.ix-answers'), /Landing150ft\/minin your band.*Stable500 ftnot yet stable at 1,000 ft.*Air time0:35has planned/);
+  assert.match(page.text('.ix-next'), /Ten soft or good in a row9 to go/);
   assert.ok(page.app.querySelector('.ix-profile__flown'));
   assert.equal(page.all('.ix-col').length, 20);
   assert.equal(page.all('.ix-col[title]').length, 1);
