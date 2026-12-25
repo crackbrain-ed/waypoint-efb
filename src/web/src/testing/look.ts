@@ -12,13 +12,15 @@ export const own = (n: number) => `own-${n}`;
 /** What a canvas was asked for, and how large it was. */
 export const measured: { src: string; width: number; height: number }[] = [];
 
+/** How long a picture whose address begins with the first takes to load, in ms. */
+export const slow: { of: string; ms: number } = { of: '', ms: 0 };
 /** Pictures load, and a canvas reads the light the test gave them, by a part of their address. Any other picture is grey. */
 export function lit(lights: Lights): void {
   measured.length = 0;
   Object.defineProperty(window, 'Image', { configurable: true, value: class {
     onload?: () => void; onerror?: () => void; at = '';
     get src() { return this.at; }
-    set src(to: string) { this.at = to; queueMicrotask(() => (to.includes('gone') ? this.onerror?.() : this.onload?.())); }
+    set src(to: string) { this.at = to; const done = () => (to.includes('gone') ? this.onerror?.() : this.onload?.()); if (slow.of && to.startsWith(slow.of)) setTimeout(done, slow.ms); else queueMicrotask(done); }
   } });
   window.HTMLCanvasElement.prototype.getContext = function getContext(this: HTMLCanvasElement) {
     let src = '';

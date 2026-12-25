@@ -482,7 +482,7 @@
       {
        "id": "none",
        "name": "Sky, by time of day",
-       "icon": "weather-sun"
+       "sky": null
       },
       {
        "id": "dusk-city",
@@ -573,7 +573,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The short explanations under a setting.",
+    "note": "The explanations under Phone and tablet.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -2141,7 +2141,7 @@
       {
        "id": "none",
        "name": "Sky, by time of day",
-       "icon": "weather-sun"
+       "sky": null
       },
       {
        "id": "dusk-city",
@@ -2227,7 +2227,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The short explanations under a setting.",
+    "note": "The explanations under Phone and tablet.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -3548,7 +3548,7 @@
       {
        "id": "none",
        "name": "Sky, by time of day",
-       "icon": "weather-sun"
+       "sky": null
       },
       {
        "id": "dusk-city",
@@ -3634,7 +3634,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The short explanations under a setting.",
+    "note": "The explanations under Phone and tablet.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -5117,7 +5117,7 @@
       {
        "id": "none",
        "name": "Sky, by time of day",
-       "icon": "weather-sun"
+       "sky": null
       },
       {
        "id": "dusk-city",
@@ -5203,7 +5203,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The short explanations under a setting.",
+    "note": "The explanations under Phone and tablet.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -5773,7 +5773,7 @@
       {
        "id": "none",
        "name": "Sky, by time of day",
-       "icon": "weather-sun"
+       "sky": null
       },
       {
        "id": "dusk-city",
@@ -5859,7 +5859,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The short explanations under a setting.",
+    "note": "The explanations under Phone and tablet.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",

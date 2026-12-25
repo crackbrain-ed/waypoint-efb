@@ -11,6 +11,7 @@ import { ACCEPT, prepare } from '../../wallpaperFile.ts';
 import type { Outcome } from '../../wire/actions.ts';
 import { read, subscribe, write } from '../../wire/keep.ts';
 import { BehindContext, shippedSrc, useEnds, useTheme, type Draft } from '../Behind.tsx';
+import { skyColours, useElsewhere } from '../PageSky.tsx';
 import type { GroupProps } from './group.ts';
 import { SetRows, whereOf } from './SetRows.tsx';
 import type { Now } from './useHeld.ts';
@@ -79,7 +80,7 @@ function useSliding(key: string, field: keyof Draft, saved: number | undefined, 
 }
 
 export function Look(group: GroupProps) {
-  const { held, page: { told, actions } } = group, { view, catalogue } = held, where = whereOf(group), theme = useTheme(), { draft, thumb } = useContext(BehindContext);
+  const { held, page: { told, actions, last } } = group, { view, catalogue } = held, where = whereOf(group), theme = useTheme(), { draft, thumb, light } = useContext(BehindContext), sky = skyColours(theme, useElsewhere(told, last));
   const wall = view?.wallpaper, own = wall?.own ?? [], picture = wall?.picture ?? null;
   const [unseen, setUnseen] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState<string | null>(null), [reading, setReading] = useState(false), file = useRef<HTMLInputElement>(null);
   const choice = useSyncExternalStore(subscribe, () => read('theme'));
@@ -89,7 +90,9 @@ export function Look(group: GroupProps) {
     return blob;
   });
   const thumbs = Object.fromEntries(own.map((id) => [id, seen[id] ?? (unseen.has(id) ? null : undefined)]));
-  const ends = useEnds(picture, picture === null ? undefined : own.includes(picture) ? seen[picture] : shippedSrc(picture));
+  // While it is drawn, the light the page itself goes by. In flight with only the sky an own one is there as its small picture, which is another drawing.
+  const isDrawn = light !== null && light.id === picture, small = picture !== null && own.includes(picture);
+  const apart = useEnds(isDrawn || picture === null ? null : small ? `${picture} small` : picture, picture === null ? undefined : small ? seen[picture] : shippedSrc(picture)), ends = isDrawn ? light.ends : apart;
   const now = behindOf(told), sliding = {
     [SHOW]: useSliding(SHOW, 'show', wall && strengthOf(wall.strength), !now || now.shown.strength === wall?.strength, held.save, ({ view: { version } }, value) => actions.press('set.bg.show', { version, strength: strengthOf(value) })),
     [SOLID]: useSliding(SOLID, 'solid', wall?.panelOpacity, !now || now.solid === wall?.panelOpacity, held.save, ({ view: { version } }, value) => actions.press('set.bg.boxes', { version, solid: value })),
@@ -127,7 +130,7 @@ export function Look(group: GroupProps) {
       case 'plg.toPlugins': return held.lead({ group: 'plugins', plugin: args.plugin as string });
     }
   };
-  const rows = lookRows({ s: told, view, catalogue, where, theme, choice, shipped: shippedWallpapers, thumbs, ends, draft, busy, reading });
+  const rows = lookRows({ s: told, view, catalogue, where, theme, choice, shipped: shippedWallpapers, thumbs, sky, ends, draft, busy, reading });
   return (
     <div data-v="set.rows">
       <RowGroup title="Look"><SetRows group={group} rows={rows} onPress={press} onMove={(key, value) => sliding[key].move(value)} /></RowGroup>

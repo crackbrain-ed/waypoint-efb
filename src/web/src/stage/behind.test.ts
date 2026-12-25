@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { skyAt } from '../sky.ts';
 import type { WallpaperTint } from '../state.ts';
-import { endsOf } from '../wire/pictureLight.ts';
+import { endsOf, HIGH, WIDE } from '../wire/pictureLight.ts';
 import { toneAt } from '../ui/gallery/readable.ts';
 import { contrast, GROUND, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
 
@@ -54,6 +54,25 @@ test('risk 1: over white, black, a chequered picture and 200 by chance every wor
       for (const share of i < 3 ? Array.from({ length: limit + 1 }, (_, n) => n) : [0, limit]) assert.ok(least(all, theme, colour, share) >= 4.5, `picture ${i}, ${theme}, ${tint}, ${share} %: ${least(all, theme, colour, share)}`);
       assert.ok(limit === MOST_SHOWN || least(all, theme, colour, limit + 2) < 4.65, 'and it is no lower than the words need');
     }
+  }
+});
+
+/** A picture as it is drawn for measuring, with one thing in it. */
+const drawn = (ground: Colour, thing: Colour, at: (x: number, y: number) => boolean) => {
+  const all = new Uint8ClampedArray(WIDE * HIGH * 4);
+  for (let y = 0, i = 0; y < HIGH; y++) for (let x = 0; x < WIDE; x++, i += 4) all.set([...(at(x, y) ? thing : ground), 255], i);
+  return all;
+};
+test('risk 1: detail as large as a word, a letter or the stroke of one counts, on a picture that is otherwise of the theme\'s own kind', () => {
+  const things: [string, (x: number, y: number) => boolean][] = [
+    ['a patch as large as a word', (x, y) => x >= 400 && x < 460 && y >= 300 && y < 316], ['one as large as a letter', (x, y) => x >= 400 && x < 408 && y >= 300 && y < 312],
+    ['a thin line down', (x) => x === 641], ['a thin line across', (_, y) => y === 333], ['a thin slope', (x, y) => x === y * 2 - 1],
+  ];
+  for (const theme of themes) for (const tint of ['theme', 'amber'] as const) for (const [name, at] of things) {
+    const [ground, thing]: Colour[] = theme === 'dark' ? [[0, 0, 0], [255, 255, 255]] : [[255, 255, 255], [0, 0, 0]], colour = tintOf(tint, theme);
+    const limit = showLimit(endsOf(drawn(ground, thing, at)), theme, colour);
+    assert.equal(showLimit([ground], theme, colour), MOST_SHOWN, 'without it');
+    assert.ok(limit < 10 && least([ground, thing], theme, colour, limit) >= 4.5, `${theme}, ${tint}, ${name}: ${limit} %`);
   }
 });
 

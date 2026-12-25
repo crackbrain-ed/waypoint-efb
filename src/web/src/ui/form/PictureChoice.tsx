@@ -4,6 +4,7 @@ import { Icon } from '../base/Icon.tsx';
 import { WorkingRing } from '../base/WorkingRing.tsx';
 import { along } from '../lib/arrows.ts';
 import { ownPicture } from '../lib/ownPicture.ts';
+import { SkyGround, type SkyGroundProps } from '../shell/SkyGround.tsx';
 import { useName } from './rowName.ts';
 
 export interface Picture {
@@ -13,6 +14,8 @@ export interface Picture {
   src?: string;
   /** The sign of a choice that is no picture file. */
   icon?: string;
+  /** The sky, drawn as behind the page. Null: the flat ground. */
+  sky?: Pick<SkyGroundProps, 'colors' | 'ground'> | null;
   /** It is still being read: the ring, and it can't be chosen yet. */
   loading?: boolean;
   removable?: boolean;
@@ -37,13 +40,14 @@ export interface PictureChoiceProps {
 
 const Name = ({ children }: { children: ReactNode }) => <span className="wl-picture-choice__name">{children}</span>;
 
-function Tile({ picture: { name, src, icon, loading }, chosen, busy }: { picture: Picture; chosen: boolean; busy: boolean }) {
+function Tile({ picture: { name, src, icon, sky, loading }, chosen, busy }: { picture: Picture; chosen: boolean; busy: boolean }) {
   const [failed, setFailed] = useState(false);
   // A picture that can't be shown: its name stands on the flat ground.
   const flat = !loading && src !== undefined && (failed || !ownPicture(src));
   return (
     <>
       <span className="wl-picture-choice__picture">
+        {sky !== undefined && <span className="wl-picture-choice__sky"><SkyGround {...sky} /></span>}
         {loading ? <WorkingRing icon="image" work /> : flat ? <Name>{name}</Name>
           : src !== undefined ? <img className="wl-picture-choice__image" src={src} alt="" onError={() => setFailed(true)} /> : icon && <Icon name={icon} />}
         {busy && !loading && <span className="wl-picture-choice__work"><WorkingRing icon="hourglass" work /></span>}

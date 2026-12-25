@@ -15,11 +15,13 @@ export interface Draft { show?: number; solid?: number }
 export interface BehindNow {
   /** The picture that is drawn, and the sky over it: from 0 to 1. Null: the sky alone. */
   drawn: { src: string; veil: number; tint: Colour | null } | null;
+  /** The light of what is drawn, by the id of its picture: the slider ends where the page does. */
+  light: { id: string; ends: Ends | null } | null;
   thumb: Pictures['thumb'];
   draft: Draft;
   setDraft: (change: (now: Draft) => Draft) => void;
 }
-export const BehindContext = createContext<BehindNow>({ drawn: null, thumb: () => Promise.resolve(null), draft: {}, setDraft: () => {} });
+export const BehindContext = createContext<BehindNow>({ drawn: null, light: null, thumb: () => Promise.resolve(null), draft: {}, setDraft: () => {} });
 
 const themeNow = (): Theme => (document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark');
 function onTheme(told: () => void) {
@@ -44,13 +46,16 @@ export function useEnds(id: string | null, src: string | undefined): Ends | null
   return seen && seen.id === id ? seen.ends : null;
 }
 
-/** The scene with the booked aircraft in it. The scene alone until it is made, and where it can't be. */
-function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { key: string; url: string } | null {
-  const [made, setMade] = useState<{ of: string; key: string; url: string } | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
+/** The scene with the booked aircraft in it, once it is made and its light is read: until then what was drawn before stays, with its own light. The scene alone where it can't be made. */
+function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { url: string; ends: Ends | null } | null {
+  const [made, setMade] = useState<{ of: string; url: string; ends: Ends | null } | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
   useEffect(() => {
     if (id === null || code === null) return setMade(null);
     let gone = false;
-    compose(id, code, phase).then((next) => { if (!gone && next) setMade({ of: id, ...next }); }, () => {});
+    compose(id, code, phase).then(async (next) => {
+      const ends = next && await pictureLight(next.key, next.url);
+      if (!gone && next) setMade({ of: id, url: next.url, ends });
+    }).catch(() => {});
     return () => { gone = true; };
   }, [id, code, phase]);
   return code !== null && made?.of === id ? made : null;
@@ -60,8 +65,8 @@ export function Behind({ told, pictures, children }: { told: Told; pictures: Pic
   const now = behindOf(told), theme = useTheme(), [draft, setDraft] = useState<Draft>({}), { thumb, ownUrl } = pictures;
   const id = now?.shown.id ?? null, own = !!now?.shown.own, plain = id === null ? undefined : own ? ownUrl : shippedSrc(id);
   const scene = useScene(own ? null : id, aircraftFor(now?.shown, told, false)), src = scene?.url ?? plain;
-  const ends = useEnds(id, plain), withAircraft = useEnds(scene?.key ?? null, scene?.url), tint = tintOf(now?.shown.tint, theme);
-  const limit = useMemo(() => Math.min(showLimit(ends, theme, tint), scene ? showLimit(withAircraft, theme, tint) : 100), [ends, withAircraft, theme, tint?.join(), !scene]);
+  const alone = useEnds(id, plain), ends = scene ? scene.ends : alone, tint = tintOf(now?.shown.tint, theme);
+  const limit = useMemo(() => showLimit(ends, theme, tint), [ends, theme, tint?.join()]), light = useMemo(() => (id === null ? null : { id, ends }), [id, ends]);
   const strength = now?.shown.strength ?? 0, share = Math.min(limit, draft.show ?? shownOf(strength, limit)), solid = draft.solid ?? now?.solid ?? 100;
   const drawn = useMemo(() => (src === undefined ? null : { src, veil: 1 - share / 100, tint }), [src, share, tint?.join()]), boxes = drawn && solid < 100 ? `rgba(${[...PANEL[theme], solid / 100].join(', ')})` : null;
   useLayoutEffect(() => {
@@ -72,6 +77,6 @@ export function Behind({ told, pictures, children }: { told: Told; pictures: Pic
     return () => { style.removeProperty('--wl-color-box'); };
   }, [boxes]);
   return (
-    <BehindContext.Provider value={useMemo(() => ({ drawn, thumb, draft, setDraft }), [drawn, thumb, draft])}>{children}</BehindContext.Provider>
+    <BehindContext.Provider value={useMemo(() => ({ drawn, light, thumb, draft, setDraft }), [drawn, light, thumb, draft])}>{children}</BehindContext.Provider>
   );
 }

@@ -1,4 +1,5 @@
 // A row of the Settings page as data: what it says, its one control with the press of the maps it makes, and the rows that open under it.
+import type { SkyNow } from './behind.ts';
 import type { PluginCatalogue, PluginRoute, SetupView, Snapshot } from '../state.ts';
 import type { PcPage } from '../onThePc.ts';
 import { live } from '../wire/select.ts';
@@ -33,7 +34,7 @@ export type RowControl =
 interface RowOption { id: string; text: string }
 /** The pictures to choose from, in place of a row. */
 export interface RowPictures {
-  press: string; label: string; value: string; options: { id: string; name: string; icon?: string; src?: string; loading?: boolean; removable?: boolean }[];
+  press: string; label: string; value: string; options: { id: string; name: string; icon?: string; sky?: SkyNow | null; src?: string; loading?: boolean; removable?: boolean }[];
   add?: { text: string; press: string; busy?: boolean; disabled?: boolean }; full?: string; remove?: { text: string; press: string }; busy?: string; note?: string;
 }
 

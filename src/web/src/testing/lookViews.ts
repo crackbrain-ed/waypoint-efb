@@ -5,7 +5,7 @@ import { own, type Look } from './look.ts';
 
 /** The pictures of the gallery (ui/gallery/pictures) and their ends. */
 export const LIGHT: Record<string, Ends> = {
-  bright: [[211, 219, 223], [244, 246, 247]], dark: [[8, 10, 12], [23, 28, 32]], evening: [[22, 33, 44], [167, 138, 99]], morning: [[63, 107, 78], [159, 192, 220]],
+  bright: [[211, 219, 223], [244, 246, 247]], dark: [[8, 10, 12], [23, 28, 32]], evening: [[22, 33, 44], [195, 154, 99]], morning: [[63, 107, 78], [159, 192, 220]],
 };
 export interface LookView { look: Look; /** The gallery's picture for the one that is chosen. */ picture?: keyof typeof LIGHT; device?: boolean; says?: string; reading?: boolean; busy?: string; waits?: string[] }
 const six = [1, 2, 3, 4, 5, 6].map(own);

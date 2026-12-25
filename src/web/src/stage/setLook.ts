@@ -3,7 +3,7 @@
 import type { PluginCatalogue, SetupView, Snapshot, WallpaperTint } from '../state.ts';
 import { nameOf } from '../wire/names.ts';
 import { plugins, setup } from '../wire/select.ts';
-import { LEAST_SHOWN, plainNow, shownOf, showLimit, tintOf, TINTS, type Ends, type Theme } from './behind.ts';
+import { LEAST_SHOWN, plainNow, shownOf, showLimit, tintOf, TINTS, type Ends, type SkyNow, type Theme } from './behind.ts';
 import { settingsUnread, switchRow, type RowPictures, type SettingRow, type Where } from './settings.ts';
 
 const CHARTS = 'charts';
@@ -24,6 +24,8 @@ export interface LookTold {
   shipped: readonly { id: string; name: string; src: string }[];
   /** The addresses of the pilot's own small pictures, by id. Undefined: it is being read. Null: it can't be. */
   thumbs: Readonly<Record<string, string | null | undefined>>;
+  /** The sky of now, which the first choice shows. Null: none is known, and it is the flat ground there too. */
+  sky: SkyNow | null;
   /** The light of the chosen picture, null while it isn't known. */
   ends: Ends | null;
   draft: { show?: number; solid?: number };
@@ -35,12 +37,12 @@ export interface LookTold {
 const ACCENTS: [WallpaperTint, string][] = [['theme', "The theme's"], ['blue', 'Blue'], ['green', 'Green'], ['amber', 'Amber'], ['violet', 'Violet']];
 const swatchOf = (tint: WallpaperTint, theme: Theme) => (tint === 'theme' ? 'none' : `rgb(${TINTS[tint][theme].join(', ')})`);
 
-function pictures({ view, where, shipped, thumbs, busy, reading }: LookTold): RowPictures {
+function pictures({ view, where, shipped, thumbs, sky, busy, reading }: LookTold): RowPictures {
   const own = setup.ownPictures(view), full = own.length >= MOST_OWN, device = where !== 'pc';
   return {
     press: 'set.bg.pick', label: 'Behind the page', value: setup.picture(view) ?? SKY,
     options: [
-      { id: SKY, name: 'Sky, by time of day', icon: 'weather-sun' }, ...shipped.map(({ id, name, src }) => ({ id, name, src })),
+      { id: SKY, name: 'Sky, by time of day', sky }, ...shipped.map(({ id, name, src }) => ({ id, name, src })),
       // Its own name is never shown: a file's name is the pilot's. An empty address is a picture that can't be read: its name stands there.
       ...own.map((id, i) => ({ id, name: `Your picture ${i + 1}`, ...(thumbs[id] === undefined ? { loading: true } : { src: thumbs[id] ?? '' }), removable: true })),
     ],
@@ -50,11 +52,12 @@ function pictures({ view, where, shipped, thumbs, busy, reading }: LookTold): Ro
   };
 }
 
-/** What stands beside the slider: that the other theme shows more, or that this is where words end. */
+const HARD = 'With more of it the words would be hard to read.';
+/** What stands beside the slider: that the other theme shows more, or that this is where words end. Closed, it always says why. */
 function limitNote(limit: number, { theme, ends, view }: LookTold): string | undefined {
   if (limit >= 30) return undefined;
   const other = theme === 'dark' ? 'light' : 'dark', more = showLimit(ends, other, tintOf(setup.tint(view), other));
-  return ends && more > limit ? `This picture shows more in the ${other === 'light' ? 'Light' : 'Dark'} theme.` : 'With more of it the words would be hard to read.';
+  return ends && more > limit ? `${limit <= LEAST_SHOWN ? `${HARD} ` : ''}This picture shows more in the ${other === 'light' ? 'Light' : 'Dark'} theme.` : HARD;
 }
 
 function behind(told: LookTold): SettingRow[] {
@@ -97,7 +100,7 @@ export function lookRows(told: LookTold): SettingRow[] {
     { key: PICTURES, label: 'Behind the page', wire: 'set.bg.picture', pictures: pictures(told) },
     ...behind(told),
     { key: 'look-motion', label: 'Movement', note: "Less shows the same states without anything moving. Windows' own setting counts too.", wide: true, wire: 'set.motion', control: { kind: 'choice', press: 'set.look.motion', args: {}, value: setup.lessMotion(view) ? 'less' : 'full', options: [{ id: 'full', text: 'Full' }, { id: 'less', text: 'Less' }] } },
-    { ...switchRow({ key: 'look-tips', label: 'Show tips', note: 'The short explanations under a setting.', on: setup.tips(view), press: 'set.look.tips' }), wire: 'set.tips' },
+    { ...switchRow({ key: 'look-tips', label: 'Show tips', note: 'The explanations under Phone and tablet.', on: setup.tips(view), press: 'set.look.tips' }), wire: 'set.tips' },
     charts(told),
   ]);
 }

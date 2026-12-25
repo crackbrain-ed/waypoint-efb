@@ -38,7 +38,7 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
   return JSON.parse(JSON.stringify({
     title: 'Settings', places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
     accounts: accountRows(page), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
-    look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, ends: null, draft: {}, busy: null, reading: false }),
+    look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, sky: null, ends: null, draft: {}, busy: null, reading: false }),
     window: windowRows(s, view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
     logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, where, reset: device ? null : reset, why: null, early: null }, about),
   }).replaceAll('"url":"https://', '"url":"').replaceAll('http://192.168.0.20:48800', '{phone}').replaceAll(BUILT, 'x.y.z, build 1'));
@@ -51,7 +51,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   assert.deepEqual(views, Object.keys(told));
-  const plain = (shell: Element) => shell.outerHTML.replaceAll(BUILT, 'x.y.z, build 1').replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/(<img class="wl-picture-choice__image"[^>]* src=)"[^"]*"/g, '$1""').split(/(?=<)/);
+  const plain = (shell: Element) => shell.outerHTML.replaceAll(BUILT, 'x.y.z, build 1').replace(/(<div class="wl-sky-ground")[^>]*>/g, '$1>').replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/(<img class="wl-picture-choice__image"[^>]* src=)"[^"]*"/g, '$1""').split(/(?=<)/);
   for (const view of views) {
     const { snapshot, view: setup, catalogue, device, opens, others } = told[view]();
     const { page, press, end } = await openSettings({ snapshot, holds: { view: setup, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet } });

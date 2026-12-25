@@ -26,7 +26,7 @@ export const kept = { ...keptOf(), bright: [], dark: [] };
 export default function Scene({ view = 'low' }: { view?: string }) {
   const theme = document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark', behind = BEHIND[view], most = behind?.most[theme] ?? 60;
   const [look, setLook] = useState<string>(theme), [still, setStill] = useState('full'), [on, setOn] = useState(true), [through, setThrough] = useState(most);
-  const pictures = [{ id: '', name: 'Sky, by time of day', icon: 'weather-sun' }, { id: 'evening', name: 'Evening hills', src: evening }, { id: 'morning', name: 'Morning hills', src: morning }, ...Object.entries(BEHIND).map(([id, { name, src }]) => ({ id, name, src }))];
+  const pictures = [{ id: '', name: 'Sky, by time of day', sky: { colors: [[56, 96, 140], [78, 122, 160], [104, 140, 168]] as const, ground: [24, 34, 48] as const } }, { id: 'evening', name: 'Evening hills', src: evening }, { id: 'morning', name: 'Morning hills', src: morning }, ...Object.entries(BEHIND).map(([id, { name, src }]) => ({ id, name, src }))];
   return (
     <Page time={behind ? 'day' : timeOf(view)} place="settings" clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} picture={behind && { src: behind.src, veil: 1 - through / 100 }}>
       <RowGroup title="Look">

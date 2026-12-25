@@ -6,7 +6,9 @@ import { live, setup } from '../wire/select.ts';
 
 export type Theme = 'dark' | 'light';
 export type Colour = readonly [number, number, number];
-/** The darkest and the lightest parts of a picture, each as one colour (wire/pictureLight.ts). */
+/** The sky of now: at the left edge, in the middle and at the right edge, and the tone over it. */
+export interface SkyNow { colors: readonly [Colour, Colour, Colour]; ground: Colour }
+/** The darkest and the lightest points of a picture, each as one colour (wire/pictureLight.ts). */
 export type Ends = readonly Colour[];
 
 /** The core keeps how strong the sky lies over the picture, 0 to 90. The page says how much of the picture shows through: what is left of 100. */

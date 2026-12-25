@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { PluginCatalogue, SetupView } from '../../state.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
-import { lit, measured, openLook, own, slide, told, uuid, wait, type LookOptions } from '../../testing/look.ts';
+import { lit, measured, openLook, own, slide, slow, told, uuid, wait, type LookOptions } from '../../testing/look.ts';
 import { openLine } from '../../testing/line.ts';
 import { core, tick } from '../../testing/settings.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -122,7 +122,7 @@ test('risk 2: strengths 45, 60 and 90 are drawn as today; one under 40 is drawn 
 test('risk 1: the slider ends at the limit of the picture, in each theme, and says where it shows more', async () => {
   const o = await openLook({ look: { picture: 'spring-hills', strength: 45 } });
   assert.deepEqual([o.share(), o.range('look-show').max, o.range('look-show').disabled], [5, '5', true]);
-  assert.match(o.text('look-show'), /This picture shows more in the Light theme\./);
+  assert.match(o.text('look-show'), /With more of it the words would be hard to read\. This picture shows more in the Light theme\./, 'closed, it says why');
   await theme('light');
   assert.deepEqual([o.share(), o.range('look-show').max, o.range('look-show').disabled], [55, '60', false]);
   assert.doesNotMatch(o.text('look-show'), /shows more|hard to read/);
@@ -299,13 +299,13 @@ test('risk 4: only pictures of this PC are drawn: those that ship, and those the
   o.end();
 });
 
-test('risk 7: each picture is measured once, on a small canvas', async () => {
+test('risk 7: each picture is measured once, on a canvas of 1280 by 800', async () => {
   const o = await openLook({ look: { own: [own(7)], picture: own(7) } });
   slide(o.range('look-show'), [12, 13]);
   await tick();
   await theme('light');
   assert.equal(measured.filter((m) => m.src.includes(uuid(7))).length, 1);
-  assert.ok(measured.every(({ width, height }) => width <= 64 && height <= 64));
+  assert.ok(measured.every(({ width, height }) => width === 1280 && height === 800));
   o.end();
 });
 
@@ -381,4 +381,28 @@ test('the page of a flight: over a picture no city is drawn, the booked aircraft
   assert.deepEqual([city, picture], [false, 'data:image/svg+xml']);
   assert.match((await cities({ picture: 'chart-lines', showAircraft: false }))[1][0], /^\//);
   assert.match((await cities({ picture: own(1), own: [own(1)] }))[1][0], /^blob:/);
+});
+
+test('risk 1: another aircraft in the picture comes with its own light: how much shows never falls while it is measured', async () => {
+  const flight = load('vatsim-cruise'), look = { picture: 'autumn-hills' }, { page, end } = await openLine(told(flight, look), {});
+  const share = () => Math.round(100 * (1 - Number(page.find<HTMLElement>('.wl-sky-ground').style.getPropertyValue('--wl-sky-ground-veil')))), src = () => page.find('.wl-sky-ground__picture').getAttribute('src')!;
+  for (let i = 0; i < 8; i++) await tick();
+  const before = src(), steady = share(), seen: number[] = [];
+  assert.ok(before.startsWith('data:') && steady > 6, `${steady} %`);
+  Object.assign(slow, { of: 'data:', ms: 60 });
+  const type = flight.flight!.aircraft!, other = { ...flight, flight: { ...flight.flight!, aircraft: { ...type, icao: type.icao === 'A320' ? 'B738' : 'A320' } } } as typeof flight;
+  act(() => page.update(told(other, look)));
+  for (let i = 0; i < 20; i++) { await wait(10); seen.push(share()); }
+  Object.assign(slow, { of: '', ms: 0 });
+  assert.notEqual(src(), before, 'the other aircraft is there');
+  assert.deepEqual([...new Set(seen)], [steady]);
+  end();
+});
+
+test('the first choice is the sky itself, as it stands behind the page, and the flat ground where none is known', async () => {
+  const o = await openLook(), tile = () => o.page.find<HTMLElement>('#look-pictures [role="radio"] .wl-sky-ground'), colours = (e: HTMLElement) => ['left', 'middle', 'right', 'tone'].map((part) => e.style.getPropertyValue(`--wl-sky-ground-${part}`));
+  assert.ok(o.page.all('#look-pictures [role="radio"]')[0].contains(tile()));
+  assert.equal(tile().querySelectorAll('img, svg').length, 0);
+  assert.deepEqual([colours(tile()), tile().dataset.sky], [colours(o.sky()), o.sky().dataset.sky]);
+  o.end();
 });
