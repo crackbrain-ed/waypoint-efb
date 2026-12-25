@@ -26,8 +26,10 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
     '/api/settings/phone': more('phone'), '/api/settings/pin': more('pin'), '/api/backup': more('backup'), '/api/tablet': more('tablet'), '/api/reset': more('reset') } });
   const { page } = opened;
   page.click(page.button('Settings'));
-  for (let i = 0; i < 100 && !page.all('.wl-page-settings').length; i++) await tick();
-  for (let i = 0; i < 50 && !(page.all('.wl-page-settings__problem, .wl-page-settings__none').length || (page.all('#window-onTop').length && page.all('[data-press^="plg."]').length)); i++) await tick();
+  // The first page of a file is loaded and built now: on a busy PC that takes its time.
+  const until = async (ms: number, there: () => boolean) => { for (const end = Date.now() + ms; !there() && Date.now() < end;) await tick(); };
+  await until(20_000, () => page.all('.wl-page-settings').length > 0);
+  await until(3000, () => !!(page.all('.wl-page-settings__problem, .wl-page-settings__none').length || (page.all('#window-onTop').length && page.all('[data-press^="plg."]').length)));
   await tick();
   /** The row with this key, or with this label in the group. */
   const row = (key: string): HTMLElement => {

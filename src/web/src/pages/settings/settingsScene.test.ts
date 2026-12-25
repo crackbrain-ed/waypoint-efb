@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
+import { act, close, createElement, createRoot, document, source, window } from '../../testing/dom.ts';
 import { openSettings, tick } from '../../testing/settings.ts';
 import { settingsViews as told, type SettingsView } from '../../testing/settingsViews.ts';
 
-after(close);
+// A test that fails leaves its page open, and with it the clock of the page.
+after(() => { window.close(); return close(); });
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { accountRows } = await source('/src/stage/accounts.ts') as typeof import('../../stage/accounts.ts');
 const { pluginGroups } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');

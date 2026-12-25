@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
 process.env.WAYPOINT_PAGE = 'tablet';
-const { close, document } = await import('../../testing/dom.ts');
+const { close, document, window } = await import('../../testing/dom.ts');
 const { allOpen, core, openSettings, tick } = await import('../../testing/settings.ts');
 const { catalogueFor } = await import('../../testing/plugins.ts');
 const { load, loadSetup } = await import('../../testing/snapshots.ts');
-after(close);
+after(() => { window.close(); return close(); });
 
 test('risk 5 and 10: the tablet has no field for a key and no switch of a service, and asks before a window opens on the PC', async () => {
   const snapshot = load('start-empty');

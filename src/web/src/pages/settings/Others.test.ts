@@ -5,13 +5,14 @@ import { after, test } from 'node:test';
 import type { BackupNotice, UpdateView } from '../../state.ts';
 import type { TabletView } from '../../answer.ts';
 import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
-import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
+import { act, close, createElement, createRoot, document, source, window } from '../../testing/dom.ts';
 import { type as into } from '../../testing/flows.ts';
 import { board, openSettings, tick } from '../../testing/settings.ts';
 import { backupNow, FIX, others, phoneOff, phoneOn, resetNow, type Others } from '../../testing/settingsOthers.ts';
 import { settingsViews } from '../../testing/settingsViews.ts';
 
-after(close);
+// A test that fails leaves its page open, and with it the clock of the page.
+after(() => { window.close(); return close(); });
 const { TabletCard, TabletContext } = await source('/src/components/TabletCard.tsx');
 const { AboutCard } = await source('/src/components/AboutCard.tsx');
 const { backupWords } = await source('/src/useBackup.ts') as typeof import('../../useBackup.ts');

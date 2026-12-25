@@ -9,7 +9,8 @@ import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
 import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
-after(close);
+// A test that fails leaves its page open, and with it the clock of the page.
+after(() => { window.close(); return close(); });
 const { needOf } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
 const TAG = '<img src=x onerror=alert(1)>';
 const full = (more = {}) => ({ ...loadSetup('vamsys-done'), ...more }) as ReturnType<typeof loadSetup>;
