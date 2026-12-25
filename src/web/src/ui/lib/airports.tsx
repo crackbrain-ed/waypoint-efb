@@ -7,7 +7,7 @@ import { WindArrow, WindArrows, type WindOver } from '../line/WindArrow.tsx';
 import { CityBackdrop } from '../weather/CityBackdrop.tsx';
 import { Conditions } from '../weather/Conditions.tsx';
 import type { Weather } from '../weather/shapes.ts';
-import { SunMark, type SunMarkProps } from '../weather/SunMark.tsx';
+import { SunMark, sunPlace, type SunMarkProps } from '../weather/SunMark.tsx';
 import { WeatherBlock, type WeatherBlockProps, type WeatherCell, type WeatherWires } from '../weather/WeatherBlock.tsx';
 
 export interface Airport {
@@ -65,9 +65,10 @@ const HALF = 46;
 /** Under the line: the stars, the sunset, the wind, and the weather at the two ends. */
 export function UnderLine({ view: v, steps = null, taken, light, winds, airports, still }: { view: View; steps?: Steps; taken?: readonly Box[]; light: Light; winds: readonly WindOver[]; airports: readonly Airport[]; still: boolean }) {
   const { mark, stars } = light, x = mark ? v.x(mark.at) : 0, at: SunMarkProps['at'] = mark && { x, y: v.y(mark.at) };
+  const floor = steps && steps.left < x + HALF && steps.right > x - HALF ? steps.top : undefined, sun = sunPlace({ width: v.width, height: v.height, at, floor, taken });
   return <>
-    <SunMark width={v.width} height={v.height} at={at} kind={mark?.kind} time={mark?.time} stars={stars} taken={taken} floor={steps && steps.left < x + HALF && steps.right > x - HALF ? steps.top : undefined} />
-    <WindArrows winds={winds} view={v} taken={taken} move={!still} />
+    <SunMark width={v.width} height={v.height} at={at} kind={mark?.kind} time={mark?.time} stars={stars} taken={taken} floor={floor} />
+    <WindArrows winds={winds} view={v} taken={sun ? [...(taken ?? []), sun.box] : taken} move={!still} />
     {airports.map((a) => a.onLine !== null && <Conditions key={a.end} {...a.picture} at={{ x: Math.min(v.width - EDGE, Math.max(EDGE, v.x(a.onLine))), y: v.y(a.onLine) + UNDER, scale: Math.min(v.small ? 0.7 : 1, Math.max(0.5, (v.y(a.onLine) + UNDER) / TALL)) }} move={!still} />)}
   </>;
 }

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
-import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, HIT, lifted } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, crowds, HIT, lifted } from './geometry.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
@@ -238,6 +238,13 @@ test('two stops closer than a finger is wide have their buttons one above the ot
     const { stops } = laid(stage.model, size).all, up = lifted(stops), tops = stops.map((s, i) => ({ x: s.x, top: up[i] ? -HIT / 2 : 0 }));
     tops.forEach((a, i) => { const b = tops[i + 1]; if (b && b.x - a.x < HIT / 2) assert.notEqual(a.top, b.top, `${stops[i].stop.id} beside ${stops[i + 1].stop.id} at ${size.width}`); });
   }
+});
+
+test('buttons that lie over each other are one crowd, also through one between them, and one alone is none', () => {
+  const at = (...all: [number, number][]) => crowds(all.map(([x, y]) => ({ x, y })));
+  assert.deepEqual(at([10, 50], [40, 28], [70, 50], [200, 50]), [[0, 1, 2], [0, 1, 2], [0, 1, 2], []]);
+  assert.deepEqual(at([10, 50], [54, 50], [60, 0]), [[], [], []], 'side by side and one above the other');
+  assert.deepEqual(at([10, 50], [30, 0], [60, 50], [80, 50]), [[], [], [2, 3], [2, 3]]);
 });
 
 test('the place to be back by gives way to the small steps, and stands wherever there are none', () => {

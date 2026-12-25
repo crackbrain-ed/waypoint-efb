@@ -204,13 +204,14 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   for (const [one, other] of [[tablet, panel], [panel, tablet]]) {
     await toField(one);
     await one.until(`${field}.offsetHeight > 0`, 'its field');
-    const early = await one.sim(), was = await one.inside(`${field}.value`);
+    // The field of the new pages has the value that is kept in it; the one of today is empty.
+    const early = await one.sim(), was = line ? await one.inside(`${field}.value`) : '';
     await one.tap(field);
     for (const text of 'example') await one.page.send('Input.dispatchKeyEvent', { type: 'char', text });
     await sleep(500);
     const [held, others] = [await one.sim(), await other.sim()];
     const typed = await one.inside(`${field}.value`);
-    say(!early.length && same(held, [one.hold]) && typed.replace('example', '') === was && typed !== was && !others.length, `a field in ${one.name} holds the sim's keyboard once, and ${other.name} says nothing`, [JSON.stringify([early, held, typed, others])]);
+    say(!early.length && same(held, [one.hold]) && (line ? typed.replace('example', '') === was && typed !== was : typed === 'example') && !others.length, `a field in ${one.name} holds the sim's keyboard once, and ${other.name} says nothing`, [JSON.stringify([early, held, typed, others])]);
 
     await one.inside('window.kept = true');
     const live = one.asked.filter((u) => u.startsWith('ws')).length;
@@ -274,7 +275,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   await lines('wayPoint stopped', from);
   await Promise.all(both.map((s) => s.sim()));
 
-  stranger = createServer((request, answer) => { answer.writeHead(200, { 'Content-Type': 'text/html' }).end(request.url.split('?')[0] === '/tablet/' ? STRANGER : ''); });
+  stranger = createServer((request, answer) => { answer.writeHead(200, { 'Content-Type': 'text/html' }).end((line ? request.url.split('?')[0] : request.url) === '/tablet/' ? STRANGER : ''); });
   await new Promise((ok) => stranger.listen(port, '127.0.0.1', ok));
   for (const s of both) {
     await s.until('window.done', `the other program's page in ${s.name}`);

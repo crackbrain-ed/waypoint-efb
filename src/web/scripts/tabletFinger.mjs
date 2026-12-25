@@ -10,6 +10,7 @@
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { crowded } from './crowded.mjs';
 import { sleep, startEdge } from './edge.mjs';
 import { linePlaces, SEARCH } from './linePlaces.mjs';
 import { measured } from './measure.mjs';
@@ -23,6 +24,8 @@ const only = opt('only')?.split(','), look = lookOf(args), line = look === 'line
 const shots = opt('shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
+/** So narrow, stops of the line lie closer than a finger is wide: only that is looked at there. */
+const NARROW = [390, 844];
 
 // Controls smaller than --hit-min, each with its reason.
 const SMALL = line ? {} : {
@@ -131,7 +134,7 @@ const endless = `document.getAnimations().filter((a) => a.effect.getComputedTimi
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
 const tablet = `${program.url}tablet/${line ? SEARCH : ''}`;
-let passed = 0, failed = 0, count = 0;
+let passed = 0, failed = 0, count = 0, crowds = 0;
 const say = (ok, name, problems = []) => {
   if (ok) passed++; else failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
@@ -193,6 +196,11 @@ async function hover(seen, anew, live = false) {
   return problems;
 }
 
+const stops = async (problems, w, h) => {
+  const { count: n, problems: all } = await crowded(page, async () => (await page.evaluate(`(${controls})({})`)).small);
+  crowds += n;
+  problems.push(...all.map((p) => `${w} x ${h}: ${p}`));
+};
 const excused = new Set(), told = new Map();
 try {
   await page.size(...OWN, false);
@@ -219,7 +227,14 @@ try {
         await reopen();
         const found = await measured(page, 600, look, HERE.main);
         for (const p of [...found, ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`)]) problems.push(`${w} x ${h}: ${p}`);
+        if (line) await stops(problems, w, h);
         if (shots && w === 700) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-700.png`), await page.shot());
+      }
+      if (line) {
+        await page.size(...NARROW, false);
+        await sleep(150);
+        await reopen();
+        await stops(problems, ...NARROW);
       }
       await page.size(...OWN, false);
       await sleep(150);
@@ -235,16 +250,17 @@ try {
       say(!problems.length, `${name}, ${sizes.count} controls`, [...new Set(problems)]);
     } catch (e) { say(false, name, [e.message]); }
   }
-  console.log(line ? `${count} controls, ${hovered.size} kinds of them with the mouse held over` : `${count} controls; titles:`);
+  console.log(line ? `${count} controls, ${hovered.size} kinds of them with the mouse held over, ${crowds} times stops closer than a finger is wide` : `${count} controls; titles:`);
   for (const [kind, how] of told) console.log(`  ${kind}: ${how}`);
   if (!only) say(Object.keys(SMALL).every((s) => excused.has(s)), 'every excuse for a small control is still needed', Object.keys(SMALL).filter((s) => !excused.has(s)));
 
   if (line) {
+    if (!only) say(crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
     const reach = one('before/ready'), all = async () => [
       ...(await page.evaluate(endless)).map((m) => `moves without end: ${m}`), ...(await page.evaluate(`(${controls})({})`)).small,
       ...await measured(page, 600, look, HERE.main), ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`), ...await hover(new Set(), async () => {}),
     ];
-    await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
+    await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
     // From here on the program answers by itself.
     await page.send('Fetch.disable');
   }

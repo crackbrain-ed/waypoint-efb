@@ -73,7 +73,7 @@ const small = (what) => page.evaluate(`(() => { const least = parseFloat(getComp
     .map(([e, r]) => 'too small: ' + e.textContent + ' ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1) + ', ' + least); })()`);
 /** Presses everything that is a link in today's page: asked first each time. The first is agreed to, the others are not. */
 async function pressAll() {
-  const inPage = `[...document.querySelectorAll('${PC}')].filter((e) => !e.disabled)`, problems = await small(inPage);
+  const inPage = `[...document.querySelectorAll('${PC}')]${line ? '.filter((e) => !e.disabled)' : ''}`, problems = await small(inPage);
   const names = await page.evaluate(`${inPage}.map((e) => e.dataset.${NAME})`);
   for (const [i, name] of names.entries()) {
     // A list on the page closes with a press in it, and is opened again.
@@ -83,13 +83,13 @@ async function pressAll() {
     pressed++;
     // On a busy PC the question takes a moment.
     const asks = () => page.evaluate(`!!${question}?.closest('[role="dialog"]').textContent.includes("This opens on your PC's screen. It can cover the sim.")`);
-    for (let n = 0; n < 20 && !await asks(); n++) await sleep(100);
+    for (let n = 0; n < (line ? 20 : 1) && !await asks(); n++) await sleep(100);
     if (!await asks()) { problems.push(`${name} doesn't ask first`); continue; }
     if (!i) problems.push(...await small(`${question}.closest('[role="dialog"]').querySelectorAll('button')`));
     const yes = i === 0;
     await page.evaluate(`[...${question}.closest('[role="dialog"]').querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(yes ? 'Open on the PC' : 'Not now')}).click()`);
     await sleep(yes ? 400 : 50);
-    if (yes && await page.evaluate(`document.querySelector('${TOAST}')?.textContent.includes("Opened on your PC's screen.")`)) agreed++;
+    if (yes && await page.evaluate(`document.querySelector('${TOAST}')?.textContent${line ? '.includes("Opened on your PC\'s screen.")' : ' === "Opened on your PC\'s screen."'}`)) agreed++;
     if (await page.evaluate(`!!${question}`)) problems.push(`${name}: the question stays`);
     const at = await page.evaluate('location.href');
     if (!stands(at)) problems.push(`${name}: the frame went to ${at.slice(0, 200)}`);

@@ -14,6 +14,8 @@ export const PLANTED = {
   title: ['a title no finger can read', button('Planted', plain, "b.title = 'Only here';"), /has a title.*Only here/],
   unseen: ['a control drawn without anything to see', button('Planted', { ...plain, opacity: 0 }), /"Planted" can be pressed and not be seen/],
   endless: ['a movement without end', `document.querySelector('main').animate([{ opacity: 1 }, { opacity: 0.9 }], { duration: 500, iterations: Infinity })`, /moves without end/],
+  stops: ['a stop under another one, without another way in', `{ ${button('First stop', { ...plain, width: '44px', height: '44px', margin: 0 }, "b.className = 'wl-line__press';")}; ${button('Second stop', { ...plain, width: '44px', height: '44px', margin: '-15px 0 0' }, "b.className = 'wl-line__press';")} }`, /"First stop" has \d+ % of its button for itself, and no other way in/],
+  steps: ['a list of small steps under a stop', `{ ${button('Planted steps', plain, "b.className = 'wl-steps-under__all';")}; ${button('Stop', { ...plain, width: '44px', height: '44px', margin: '8px 0 0 8px' }, "b.className = 'wl-line__press';")} }`, /"Planted steps" has no 44 by 44 px that no stop lies over/],
   twice: ['a state said twice', `document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="wl-row"><svg class="wl-icon" width="24" height="24"><use href="#wl-i-check"></use></svg><span>Done</span></p>')`, /Done/],
   dispatch: ['Dispatch pushed out of sight', `Object.assign(document.querySelector('[data-press="fly.dispatch"]').style, { position: 'relative', top: '2000px' })`, /Dispatch is out of sight/],
 };

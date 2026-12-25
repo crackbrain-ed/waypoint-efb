@@ -183,7 +183,8 @@ const line = ({ told, lost, place: here = 'pc', opens }: Standing): Held => ({
 export const pageViews: Record<string, Views> = {
   ...stages,
   'cruise-list': { stage: listOf(stages.cruise.flying, valueList('air.togo')), wind: listOf(stages.cruise.flying, valueList('air.wind')) },
-  'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]') },
+  // On a phone Off blocks, Taxi out and Take-off lie so close that each one's list leads to the others.
+  'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]'), crowd: listOf(stages.stages.stand, '[data-press="more.stop"][aria-label^="Off blocks"]') },
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
   // The last flights are under the first screen: their picture is of the page scrolled to its end.
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),

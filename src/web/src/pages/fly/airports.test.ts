@@ -135,6 +135,9 @@ test('the sunset stands on the line, is said in its list, and there is no Charts
   assert.equal(page.find('.wl-sun-mark__time').textContent, 'Sunset 10:26Z');
   assert.ok(page.find('.wl-line__said').textContent!.includes('Sunset 10:26Z'));
   assert.ok(!page.find('.wl-app-shell__foot').textContent!.includes('Charts'));
+  // On the line it gives way to other words; in the list of the weather it always is.
+  page.click(page.find('[data-press="wx.more"]'));
+  assert.deepEqual([...document.querySelectorAll('.wl-popover .wl-more-list__row')].filter((r) => r.querySelector('[data-v="sky.mark"]')).map((r) => r.textContent), ['Sunset10:26Z']);
   end();
 });
 

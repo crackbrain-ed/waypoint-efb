@@ -8,7 +8,7 @@ import type { StageSentence } from '../stage/sentence.ts';
 import type { StageValue } from '../stage/values.ts';
 import type { StageWay } from '../stage/ways.ts';
 import { Button } from '../ui/base/Button.tsx';
-import { MoreList } from '../ui/base/MoreList.tsx';
+import { MoreList, type MoreRow } from '../ui/base/MoreList.tsx';
 import { Sentence } from '../ui/base/Sentence.tsx';
 import type { ValueProps } from '../ui/base/Value.tsx';
 import type { LineStop } from '../ui/line/geometry.ts';
@@ -30,23 +30,27 @@ export function valueProps(v: StageValue, now: string, lost: boolean, said = tru
   }
 }
 
+/** The way from the list of a stop to that of one so close beside it that a finger can't tell them apart. */
+const besideRow = (label: string, run: () => void): MoreRow => ({ label, text: 'close beside it', press: { id: 'more.beside', run } });
+
 /**
  * The lists of a stage, behind its values and the stops of its line: what makes each of them the button of its list, and the one that is open.
  * It follows the readings, and closes when what it belongs to is gone or the stage is another one. `clear`: what stands under the list of the
- * large value, where the messages are.
+ * large value, where the messages are. The list of a stop that others lie close to ends with a press for each of them.
  */
 export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; drawn: ReactNode } {
-  type Asked = { stage: string; kind: 'value' | 'stop'; id: string };
+  type Asked = { stage: string; kind: 'value' | 'stop'; id: string; crowd?: readonly string[] };
   const [asked, setAsked] = useState<Asked | null>(null), opener = useRef<HTMLElement>(null);
   const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
-  const open = (kind: Asked['kind'], id: string) => (from: HTMLElement) => { opener.current = from; setAsked({ stage, kind, id }); }, isOpen = (kind: Asked['kind'], id: string) => !!shown && asked!.kind === kind && asked!.id === id;
+  const open = (kind: Asked['kind'], id: string) => (from: HTMLElement, crowd?: readonly string[]) => { opener.current = from; setAsked({ stage, kind, id, crowd }); }, isOpen = (kind: Asked['kind'], id: string) => !!shown && asked!.kind === kind && asked!.id === id;
   // Coming back later does not open it again.
   useEffect(() => { if (gone) close(); }, [gone]);
+  const beside = (asked?.crowd ?? []).filter((id) => id !== asked!.id && stops[id]).map((id) => besideRow(stops[id].title, () => setAsked({ ...asked!, id })));
   return {
     // One with nothing behind it is no button.
     of: (v) => (v.more.rows.length ? { press: 'more.value', open: isOpen('value', v.wire), onPress: open('value', v.wire) } : undefined),
     stop: (id) => (stops[id] ? { id: 'more.stop', open: isOpen('stop', id), run: open('stop', id) } : undefined),
-    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? clear : under?.(shown)} />}</Popover>,
+    drawn: <Popover key={asked?.id} anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={[...shown.rows, ...beside]} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? clear : under?.(shown)} />}</Popover>,
   };
 }
 

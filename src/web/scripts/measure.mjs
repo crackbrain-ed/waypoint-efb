@@ -21,11 +21,11 @@ export const NAMES = {
     unread: '.wl-said',
     // The clouds, the rain and the city: drawings without a press, which go on past the edge and are cut off there, as the line itself does. Its words do not.
     drawings: '.wl-conditions, .wl-city-backdrop',
-    // Two stops of the line can be closer than a finger is wide: then one button makes room above the line. They and the list of the small steps under them
-    // may reach over each other, but each stop keeps a third of its 44 by 44 px for itself.
+    // Two stops of the line can be closer than a finger is wide: then one button makes room above the line, each keeps a third of its 44 by 44 px for itself,
+    // and the list each of them opens has a full press for the others. The list of the small steps under them lies under the stops, and keeps 44 by 44 px.
     stops: '.wl-line__press', steps: '.wl-steps-under__all',
-    // A small choice beside a name; the ::after is the finger's target.
-    reach: ['.wl-choice--small .wl-choice__option', '::after'],
+    // A small choice beside a name, and a row of a list that is a press; the ::after is the finger's target.
+    reach: ['.wl-choice--small .wl-choice__option, .wl-more-list__press', '::after'],
     line: '.wl-app-shell__line .wl-line',
   },
 };
@@ -126,11 +126,22 @@ export function measure(phoneWidth, names) {
       if (x > 2 && y > 2) out.push(`${label(a)} overlaps ${label(b)}`);
     }
   }
+  // Every 4 px of a press: whether another of them lies over it there. What is scrolled under the places or out of the window is no press now: it counts for nobody.
+  const under = (el) => {
+    const { left, top, width, height } = el.getBoundingClientRect(), steps = (size) => [...Array(Math.max(1, Math.round(size / 4))).keys()].map((n, _, all) => ((n + 0.5) / all.length) * size);
+    return steps(height).map((y) => steps(width).map((x) => { const on = document.elementFromPoint(left + x, top + y)?.closest(`${names.stops}, ${names.steps}`); return !!on && on !== el; }));
+  };
   for (const stop of names.stops ? controls.filter((el) => el.matches(names.stops)) : []) {
-    const { left, top, width, height } = stop.getBoundingClientRect(), at = [...Array(11).keys()].map((n) => (n + 0.5) / 11);
-    // What is scrolled under the places or out of the window is no press now: it counts for nobody.
-    const on = at.flatMap((x) => at.map((y) => document.elementFromPoint(left + x * width, top + y * height)?.closest(`${names.stops}, ${names.steps}`))).filter(Boolean), free = on.filter((e) => e === stop).length / on.length;
-    if (on.length > 40 && free < 1 / 3) out.push(`${label(stop)} has ${Math.round(free * 100)} % of its button for itself, less than a third`);
+    const all = under(stop).flat(), lost = all.filter(Boolean).length / all.length, beside = (stop.dataset.crowd ?? '').split(' ');
+    // Those over it lead to it: the list each opens has a press for it. test:tablet-finger presses them.
+    const others = controls.filter((el) => el !== stop && el.matches(names.stops) && el.getBoundingClientRect().left < stop.getBoundingClientRect().right - 2 && el.getBoundingClientRect().right > stop.getBoundingClientRect().left + 2 && el.getBoundingClientRect().top < stop.getBoundingClientRect().bottom - 2 && el.getBoundingClientRect().bottom > stop.getBoundingClientRect().top + 2);
+    if (lost > 0.1 && !(others.length && others.every((el) => beside.includes(el.dataset.stop) && el.dataset.crowd === stop.dataset.crowd))) out.push(`${label(stop)} has ${Math.round((1 - lost) * 100)} % of its button for itself, and no other way in`);
+    if (lost > 2 / 3) out.push(`${label(stop)} has ${Math.round((1 - lost) * 100)} % of its button for itself, less than a third`);
+  }
+  // The list of the small steps keeps a place of 44 by 44 px that no stop lies over.
+  for (const all of names.steps ? controls.filter((el) => el.matches(names.steps)) : []) {
+    const rows = under(all);
+    if (!rows.some((row, y) => row.some((_, x) => rows.length >= y + 11 && row.length >= x + 11 && rows.slice(y, y + 11).every((one) => !one.slice(x, x + 11).some(Boolean))))) out.push(`${label(all)} has no 44 by 44 px that no stop lies over`);
   }
   if (W <= phoneWidth) {
     controls.forEach((el, i) => {

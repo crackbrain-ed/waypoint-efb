@@ -13,6 +13,7 @@
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { crowded } from './crowded.mjs';
 import { sleep, startEdge } from './edge.mjs';
 import { linePlaces } from './linePlaces.mjs';
 import { measure, measured, NAMES } from './measure.mjs';
@@ -62,12 +63,6 @@ const onFly = line ? /^(before\/|live\/fly$)/ : /^fly/;
 // "Enter a new key" is 20 px high.
 const KNOWN = ['flows-fr24-key', 'flight-key-refused'];
 
-/** The new pages: what stays as it is until the owner has chosen, each by what is said of it, the widths and the reason. One that no place has any more fails: then it goes from here. */
-const OPEN = line ? [
-  [/^"(Sampleville International|Exampleton) to .* wraps one word per line/, [360], 'the names of two airports with long names, in a row of the Logbook'],
-] : [];
-const met = new Set();
-
 const given = opt('url');
 const program = given ? { url: given, stop: async () => {} } : await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
@@ -94,7 +89,8 @@ try {
         await page.evaluate(`document.querySelector('${inSight[part]}').scrollIntoView({ block: '${part === 'start-order' ? 'start' : 'center'}' })`);
         await page.until(settled, `the page at ${w}`);
       }
-      const problems = [...await all(w <= 900 && onFly.test(name)), ...wrongs.splice(0)].filter((said) => { const at = OPEN.findIndex(([what, where]) => what.test(said) && where.includes(w)); if (at >= 0) met.add(at); return at < 0; });
+      const problems = [...await all(w <= 900 && onFly.test(name)), ...wrongs.splice(0)];
+      if (line && w <= phone) problems.push(...(await crowded(page, () => measured(page, phone, look, 'main'))).problems);
       if (shots) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-${w}x${sizes[w] ?? 900}.png`), await page.shot());
       if (problems.length) {
         failed++;
@@ -104,12 +100,11 @@ try {
       } else console.log(`ok   ${name} at ${w}`);
     }
   }
-  if (line && !only) for (const [i, [, , why]] of OPEN.entries()) if (met.has(i)) console.log(`open: ${why}`); else { failed++; console.log(`FAIL no place has this any more: ${why}`); }
   if (line && !given) {
     page.url = program.url;
     const say = (ok, name, problems = []) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) for (const p of problems) console.log(`  ${p}`); };
     await page.size(390, 844, true);
-    await tryPlanted(page, ['small', 'sideways', 'words', 'column', 'covered', 'twice', 'dispatch'], one('before/ready'), () => all(true), say);
+    await tryPlanted(page, ['small', 'sideways', 'words', 'column', 'covered', 'stops', 'steps', 'twice', 'dispatch'], one('before/ready'), () => all(true), say);
   }
 } finally {
   await stop();

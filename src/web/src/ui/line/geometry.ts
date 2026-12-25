@@ -14,8 +14,11 @@ export interface LineStop {
   above?: boolean;
   /** The step is the pilot's own: its mark is dotted. */
   yours?: boolean;
-  /** Makes it a button. It is given itself, so that what it opens can stand beside it; `open`: whether that is there now. */
-  press?: { id: string; open?: boolean; run: (from: HTMLElement) => void };
+  /**
+   * Makes it a button. It is given itself, so that what it opens can stand beside it; `open`: whether that is there now. `crowd`: where stops are closer
+   * than a finger is wide, all of them, from left to right, with itself: what it opens has to lead to the others, as a finger can't tell them apart.
+   */
+  press?: { id: string; open?: boolean; run: (from: HTMLElement, crowd: readonly string[]) => void };
 }
 /** The looks that share their shape with another, or warn: they always have a word. */
 export type ToldStretch = 'flownOffline' | 'aheadNoAtc' | 'turbulence' | 'storms';
@@ -425,6 +428,13 @@ export function lifted(stops: readonly PlacedStop[]): boolean[] {
   // Connect has the name before Off blocks, and its button makes room for it: Off blocks has the taxi close on its other side.
   const order = (n: LineStop) => (n.id === 'connect' && rank(n) < 9 ? 5.5 : rank(n));
   return stops.map(({ x, stop }, i) => [stops[i - 1], stops[i + 1]].some((n) => n && Math.abs(n.x - x) < HIT && order(n.stop) > order(stop)));
+}
+
+/** Which of the buttons, from left to right by their middles, lie over each other: for each its crowd as places in the list, or nothing where it is alone. */
+export function crowds(places: readonly { x: number; y: number }[]): readonly (readonly number[])[] {
+  const of = places.map((_, i) => i);
+  places.forEach((a, i) => places.slice(0, i).forEach((b, j) => { if (Math.abs(a.x - b.x) < HIT && Math.abs(a.y - b.y) < HIT) { const [from, to] = [of[i], of[j]]; of.forEach((one, k) => { if (one === from) of[k] = to; }); } }));
+  return of.map((mine) => { const all = of.flatMap((one, i) => (one === mine ? [i] : [])); return all.length > 1 ? all : []; });
 }
 
 /** The aircraft's length in pixels for a drawing so many units long. */
