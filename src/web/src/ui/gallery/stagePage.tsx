@@ -21,7 +21,7 @@ import { measure } from './line.tsx';
 import { arrowsSeen, readable } from './readable.ts';
 import { footApart } from './weather.tsx';
 import { check as shell } from './scenes/AppShell.tsx';
-import { moreInBar, moreInHead } from './more.tsx';
+import { moreInBar, moreWith } from './more.tsx';
 
 /**
  * The page of a flight in one of its stages, from data that was worked out once. pages/fly/stageScenes.test.ts holds the data to the page.
@@ -42,6 +42,8 @@ export interface Drawn {
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
   atc: ValueProps | null;
   next: ValueProps['next'] | null;
+  /** How many asks wait in More. */
+  waits?: { n: number; words: string };
   /** A controller waits: rings leave the aircraft. */
   calls: boolean;
   /** The press under the list of the large value. */
@@ -78,7 +80,7 @@ function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
 
 export function StagePage({ drawn }: { drawn: Drawn }) {
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, moves, route, around } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, moves, route, waits, around } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports);
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
@@ -86,9 +88,9 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
   return (
     <div className="wl-root" data-act={act}>
-      <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
+      <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />}
-        header={<Header {...header} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+        header={<Header {...header} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,

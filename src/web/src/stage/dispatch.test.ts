@@ -181,7 +181,7 @@ test('E7.10, E7.12: a stop that does not apply is not drawn, and one whose plugi
 });
 
 test('the route between the airports is drawn while Dispatch is at it, and not over the stand', () => {
-  assert.deepEqual([view('sent').route, view('conn').route, now(load('plan-loading')).route], [1, 1, null]);
+  assert.deepEqual([view('sent').route, view('conn').route, now(load('plan-loading')).route ?? null], [1, 1, null]);
   const share = view('plan').route!;
   assert.ok(share > 0 && share < 1, 'whole only once the plan is there');
 });
