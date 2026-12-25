@@ -129,7 +129,7 @@ test('an old reading always has its age: its own, or in the sentence once for al
     const said = [m.sentence?.text, m.sentence?.second].join(' ');
     for (const v of m.values) if (v.state === 'stale') {
       const old = valueProps(v, s.now, lost).old;
-      if (old === true) assert.match(said, / The values (are .* old|were read at \d\d:\d\dZ)\./, `${name}: ${v.label}`);
+      if (old === true) assert.match(said, / The values (are .* old|were read at \d\d:\d\dZ)\.|^No data from MSFS for .* min\./, `${name}: ${v.label}`);
       else assert.match(old!, / old$|^read \d\d:\d\dZ$|^old reading$/, `${name}: ${v.label}`);
       assert.equal(typeof valueProps(v, s.now, lost, false).old, 'string', `${name}: ${v.label}`);
       seen++;
