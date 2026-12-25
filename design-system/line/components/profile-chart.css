@@ -17,6 +17,9 @@
   .wl-profile-chart__estimate { fill: var(--wl-color-muted); }
   .wl-profile-chart__stage { color: var(--wl-color-muted); }
   .wl-profile-chart__foot { display: flex; padding-top: var(--wl-space-1); justify-content: space-between; gap: var(--wl-space-3); color: var(--wl-color-text); font: var(--wl-type-small); }
+  /* A long name goes on in a second line, on its own side. */
+  .wl-profile-chart__names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-label); overflow-wrap: break-word; }
+  .wl-profile-chart__names > :last-child { text-align: right; }
   .wl-profile-chart__key { color: var(--wl-color-muted); text-align: center; }
   .wl-profile-chart__sign { fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
   .wl-profile-chart__notes { color: var(--wl-color-muted); font: var(--wl-type-label); }
