@@ -163,5 +163,15 @@ test('Back comes to the same place: the chosen airport, the whole list, and the 
   assert.equal(page.all('[data-press="ap.all"], [data-press="ap.routes.all"]').length, 0);
   assert.equal(page.find('[data-press="ap.pick"][aria-pressed="true"] b').textContent, code);
   assert.equal(document.activeElement?.getAttribute('data-code'), code);
+
+  // By the tabs instead of Back: the focus stays on the tab.
+  page.click(openOf(page, code));
+  await until(() => page.all('#one-airport').length === 1);
+  const press = async (name: string) => { const tab = page.all('[role="tab"]').find((t) => t.textContent === name) as HTMLElement; tab.focus(); page.click(tab); for (let i = 0; i < 6; i++) await settle(); };
+  await press('Aircraft');
+  await press('Airports');
+  await until(() => page.all('[data-v="ap.list"]').length === 1);
+  assert.equal(document.activeElement?.textContent, 'Airports');
+  assert.equal(document.activeElement?.getAttribute('role'), 'tab');
   end();
 });

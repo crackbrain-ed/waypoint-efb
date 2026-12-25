@@ -5,6 +5,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { Bars } from '../../ui/data/Bars.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
+import { placeOf } from './airportPlace.ts';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useInfo } from './useNames.ts';
@@ -18,7 +19,7 @@ export default function OneAirport({ view, code, onSub }: TabProps) {
   return (
     <div className="wl-page-logbook">
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="one-airport">
-        <div className="wl-page-insights__head"><div><Button kind="link" icon="chevron-left" press="ap.back" onPress={() => onSub({ tab: 'airports' })}>{words.back}</Button></div>{figures.length > 0 && <Measured {...airport.how} />}</div>
+        <div className="wl-page-insights__head"><div><Button kind="link" icon="chevron-left" press="ap.back" onPress={() => { placeOf(view).back = airport.code; onSub({ tab: 'airports' }); }}>{words.back}</Button></div>{figures.length > 0 && <Measured {...airport.how} />}</div>
         <div className="wl-page-insights-airports__place" data-v="ap.one">
           <svg className="wl-page-insights-airports__city" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><use href={city} xlinkHref={city} width="400" height="120" /></svg>
           <h2 className="wl-page-insights-airports__title" id="one-airport" tabIndex={-1} ref={title}>{airport.code}</h2>

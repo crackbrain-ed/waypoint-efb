@@ -8,18 +8,9 @@ import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Globe } from '../../ui/data/Globe.tsx';
 import { Measured } from './Measured.tsx';
-import type { Insights } from '../../state.ts';
+import { placeOf, type Place } from './airportPlace.ts';
 import type { TabProps } from './tab.ts';
 import { useInfo } from './useNames.ts';
-
-/** Where the pilot was in the lists, while an airport is open: Back comes to the same place. It goes with the flights it was made for. */
-interface Place { picked: string | null; airports: boolean; routes: boolean; opened: string | null }
-const places = new WeakMap<Insights, Place>();
-function placeOf(view: Insights): Place {
-  let place = places.get(view);
-  if (!place) places.set(view, place = { picked: null, airports: false, routes: false, opened: null });
-  return place;
-}
 
 function Head({ id, title, how, sub }: { id: string; title: string; how: AirportsTab['map']['how']; sub?: string | null }) {
   return (
@@ -36,11 +27,11 @@ const Under = ({ children }: { children: ReactNode }) => (children ? <span class
 
 function List({ airports: { rows, none, how }, place, chosen, onChoose, onOpen }: Pick<AirportsTab, 'airports'> & { place: Place; chosen: string; onChoose: (code: string) => void; onOpen: (code: string) => void }) {
   const [all, setAll] = useState(place.airports), list = useRef<HTMLUListElement>(null);
-  // Back from an airport: the focus goes on at its arrow.
+  // Back from an airport: its button is gone and the focus with it, so it goes on at the arrow. Only after Back: a press on a tab keeps the focus there.
   useLayoutEffect(() => {
-    const { opened } = place, at = document.activeElement ?? document.body;
-    place.opened = null;
-    if (opened !== null && (at === document.body || at.matches('[role="tab"]'))) [...list.current?.querySelectorAll<HTMLElement>('[data-code]') ?? []].find((e) => e.dataset.code === opened)?.focus();
+    const { back } = place;
+    place.back = null;
+    if (back !== null) [...list.current?.querySelectorAll<HTMLElement>('[data-code]') ?? []].find((e) => e.dataset.code === back)?.focus();
   }, [place]);
   return (
     <section className="wl-page-insights__section" aria-labelledby="airport-list">
@@ -55,7 +46,7 @@ function List({ airports: { rows, none, how }, place, chosen, onChoose, onOpen }
               {a.landing && <span className="wl-page-insights-airports__cell" data-v={a.landing.by === 'g' ? 'ins.g' : undefined}><span className={a.landing.by ? 'wl-page-insights-airports__figure' : 'wl-page-logbook__quiet'}>{a.landing.figure}</span> <Under>{a.landing.under}</Under></span>}
               {a.filed && <span className="wl-page-insights-airports__under wl-page-insights-airports__filed">{a.filed}</span>}
             </button>
-            <button type="button" className="wl-page-insights-airports__open" aria-label={a.opens} data-press="ap.open" data-code={a.code} onClick={() => { place.opened = a.code; onOpen(a.code); }}><Icon name="chevron-right" size={18} /></button>
+            <button type="button" className="wl-page-insights-airports__open" aria-label={a.opens} data-press="ap.open" data-code={a.code} onClick={() => onOpen(a.code)}><Icon name="chevron-right" size={18} /></button>
           </li>
         ))}
       </ul>
