@@ -38,8 +38,9 @@ function current(folder) {
 /**
  * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
  * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for. `port` starts it where one ran before.
+ * `speed` and `from` say how fast the flight goes and at which second it starts. `seen`: its window is drawn on the screen, and answers DevTools.
  */
-export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s, port } = {}) {
+export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s, port, speed = 20, from = 0, seen = false } = {}) {
   dressed = dress;
   const exe = named ?? join(root, 'src', 'WayPoint.App', 'bin', 'x64', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.App.exe');
   if (!existsSync(exe)) throw new Error(`${exe} is not there: run dotnet.exe build first`);
@@ -53,9 +54,9 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
     defaults: 1, ...settings,
   }));
   port ??= await freePort();
-  const child = spawn(exe, ['--sim', 'fake', '--fixture', join(root, 'tests', 'fixtures', 'example-flight.jsonl'), '--speed', '20',
+  const child = spawn(exe, ['--sim', 'fake', '--fixture', join(root, 'tests', 'fixtures', 'example-flight.jsonl'), '--speed', String(speed), '--from', String(from),
     '--port', String(port), '--data', data, ...(logbook ? ['--logbook', logbook] : [])],
-  { stdio: 'ignore', env: { ...process.env, WAYPOINT_TEST_UNSEEN_WINDOWS: '1' } });
+  { stdio: 'ignore', env: { ...process.env, ...(seen ? { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0' } : { WAYPOINT_TEST_UNSEEN_WINDOWS: '1' }) } });
   const url = `http://127.0.0.1:${port}/`;
   for (let i = 0; i < 150; i++) {
     try { if ((await fetch(url)).ok) break; } catch { /* not up yet */ }
@@ -64,6 +65,8 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
   return {
     url,
     folder: dirname(exe),
+    data,
+    pid: child.pid,
     stop: async () => {
       await ended(child);
       gone(data);

@@ -56,7 +56,7 @@ export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost'
   }), [shown, phone, stage, modes, open, still, bare, event]);
   return {
     sky: <SkyOf heights={light.heights} />,
-    under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,
+    under: (view, steps, taken, at) => <UnderLine view={view} steps={steps} taken={taken} aircraft={at} light={light} winds={line.winds} airports={shown} still={still} />,
     bands,
     drawn: <Popover anchor={opener} open={list !== undefined} onClose={() => setOpen(null)} title={list?.title ?? ''} heading close="Close">{list && <MoreList rows={list.rows} />}</Popover>,
     said: light.mark ? [light.mark.time] : [],
