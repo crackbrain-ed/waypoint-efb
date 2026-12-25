@@ -108,6 +108,7 @@ test('an update keeps every change, also one the run lets pass, and leaves the s
   assert.equal(renewed(kept, picture(40)), null);
   assert.ok(decode(renewed(kept, now)!).data.equals(now.data));
   assert.ok(renewed(null, now));
+  assert.ok(renewed(null, now, true)!.equals(encode(now)), 'a drawing of few colours is no sky');
 });
 
 test('the start picture of the gallery is the markup of index.html, not a copy', () => {

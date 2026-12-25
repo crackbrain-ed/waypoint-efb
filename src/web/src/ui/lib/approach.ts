@@ -40,7 +40,7 @@ export interface ApproachWords<R extends string = string, D extends FlownApproac
   cantTellOf: (what: 'flaps' | 'gear', reason: R) => string;
 }
 
-const FROM_NM = 10;
+export const FROM_NM = 10;
 /** A flap segment narrower than this, in percent, has no room for its name. */
 const NAMED_FROM = 15;
 
@@ -62,6 +62,8 @@ export interface ApproachDrawing {
   height: string;
   speed: string;
   sink: string;
+  /** The same three lines in percent, null where one breaks. */
+  lines: Record<'height' | 'speed' | 'sink', ({ x: number; y: number } | null)[]>;
   ticks: Text[];
   lanes: Text[];
   dots: { x: number; y: number; gate: boolean }[];
@@ -71,7 +73,8 @@ export interface ApproachDrawing {
   gates: { x: number; label: string }[];
 }
 
-const across = (distanceNm: number) => Math.min(100, Math.max(0, ((FROM_NM - distanceNm) / FROM_NM) * 100));
+/** How far along the axis a distance stands, in percent from 10 nm to the runway. */
+export const across = (distanceNm: number) => Math.min(100, Math.max(0, ((FROM_NM - distanceNm) / FROM_NM) * 100));
 const round = (n: number) => Math.round(n * 100) / 100;
 const up = (value: number, step: number) => Math.ceil(value / step) * step;
 
@@ -88,6 +91,7 @@ function runs(points: ApproachPoint[], key: Key, y: (value: number) => number): 
   return found.filter((run) => run.length > 0);
 }
 
+const spots = (found: [number, number][][]) => found.flatMap((run) => [null, ...run.map(([x, y]) => ({ x: round(x / 10), y }))]);
 const line = (found: [number, number][][]) => found.map((run) => `M${run.map(([x, y]) => `${x} ${y}`).join('L')}`).join('');
 
 export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D, words: ApproachWords<R, D>): ApproachDrawing {
@@ -212,15 +216,16 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
   }
   ticks.push({ x: 100, y: CONFIG + 6, dy: 16, anchor: 'end', text: words.touchdown });
 
-  const flown = runs(points, 'heightFt', heightY);
+  const flown = runs(points, 'heightFt', heightY), speed = runs(points, 'speedKt', speedY), sink = runs(points, 'sinkFpm', sinkY);
   return {
     label: words.label,
     axis,
     grid,
     area: flown.map((run) => `M${run[0][0]} ${PATH.zero}${run.map(([x, y]) => `L${x} ${y}`).join('')}V${PATH.zero}Z`).join(''),
     height: line(flown),
-    speed: line(runs(points, 'speedKt', speedY)),
-    sink: line(runs(points, 'sinkFpm', sinkY)),
+    speed: line(speed),
+    sink: line(sink),
+    lines: { height: spots(flown), speed: spots(speed), sink: spots(sink) },
     ticks,
     lanes: [
       { x: 0.4, y: PATH.title, dy: -16, text: words.lanes.path },

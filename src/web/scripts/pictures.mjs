@@ -118,9 +118,9 @@ export function difference(kept, now) {
 }
 export const differs = (kept, now) => (difference(kept, now)?.pixels ?? 0) > PIXELS;
 
-/** What --update writes for this picture, or null where the kept file is that already. A change too small for the run is renewed too. */
+/** What --update writes for this picture, or null where the kept file is that already. A change too small for the run is renewed too. A drawing whose colours fit a table is no sky, also where few of its sizes are kept. */
 export function renewed(keptFile, now, sky = false) {
-  const file = encode(now, sky);
+  const plain = encode(now), file = sky && plain[25] !== 3 ? encode(now, true) : plain;
   return keptFile?.equals(file) ? null : file;
 }
 

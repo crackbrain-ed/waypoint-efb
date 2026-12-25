@@ -40,6 +40,7 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 | `draw(data, box)` | The shapes, in pixels. `box` holds the width, the height and the edges of the plot |
 | `table(data)` | The same data in words. Not recorded says so there |
 | `short(data)` | Under 560 px: the last ten, shorter names. Drawing, table and keys all take it |
+| `under(data, box)` | What stands under the drawing and follows from its room, as the words that have none in it |
 | `edges(data, width, height)` | The room for words beside the plot; `sideOf` gives what the words at the side need |
 
 - Where something stands comes from `lib/chart.ts`: `xAt` for a flight, `yAt` for a value, `shareOf` on a tape or a bar, `freeRoom` for words that must not touch.
@@ -53,11 +54,11 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 - A word from a flight is a text of React, in the SVG and in the table.
 - In the scene, `check()` starts with `apart()` of `gallery/apart.ts`: no word outside, no two on each other.
 
-`ProfileChart` and `ApproachChart` came before this. They share the measuring and the room for words, and draw in percent until their own turn. No new chart does.
+`ProfileChart` came before this. It shares the measuring and the room for words, and draws in percent until its own turn. No new chart does.
 
 ## Scenes
 
-A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large, `smooth` for the views that are only a sky and may show no band, `stillAlike` for a chart whose still picture is the same and not kept, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
+A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large or alike, `smooth` for the views that are only a sky and may show no band, `stillAlike` for a chart whose still picture is the same and not kept, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
 
 To look at them: `npm run dev`, then `/gallery.html`. `?scene=Button&view=long&theme=light&still` shows one.
 
