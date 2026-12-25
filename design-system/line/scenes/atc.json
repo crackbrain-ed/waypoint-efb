@@ -735,6 +735,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -1768,6 +1769,11 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": {
+    "at": 7.973248383747478,
+    "label": "be back here",
+    "soon": false
+   },
    "stretches": [
     {
      "from": 0,
@@ -1843,6 +1849,7 @@
    "The aircraft is between Top of climb and Top of descent",
    "No ATC seen online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
+   "Be back between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -2726,6 +2733,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -3661,6 +3669,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -4660,6 +4669,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -5442,6 +5452,7 @@
     }
    ],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": -2,

@@ -14,6 +14,7 @@ import { wordFaults } from '../testing/banned.ts';
 import { bare, componentWords, copyFrom, inventory, jobIn, newSources, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
+import { awayOthers, awayViews } from '../testing/awayViews.ts';
 import { answers, file, pageFiles } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
 import { activities } from './activities.ts';
@@ -77,6 +78,8 @@ const here: Page = { lost: false }, gone: Page = { lost: true };
 type Built = Extract<StageModel, { built: true }>;
 /** Every word of a drawing, those too that come from a file of today. A figure without a word is none. */
 const drawn = (m: Built): string[] => [
+  // A time away goes over any stage: its words are in a file of their own.
+  ...(m.step?.steps.map((x) => x.name) ?? []), ...(m.step?.copies.map((c) => c.name) ?? []),
   m.sentence?.text, m.sentence?.second, m.sentence?.tag, m.net.text,
   m.atc?.value.sign, /^.*, next$|(?<=, ).*$/.exec(m.atc?.next?.text ?? '')?.[0], m.clear?.label, ...m.ways.menu.flatMap((w) => [w.text, w.opens]), ...m.ways.outs.map((w) => w.text),
   ...m.values.flatMap((v) => [v.label, v.unit, v.sign, v.tag?.text, v.under?.text, /\p{Ll}{3}/u.test(v.figure ?? '') ? v.figure : null]),
@@ -88,7 +91,7 @@ const drawn = (m: Built): string[] => [
 /** An entry as a pattern: what is filled in may be anything that is there. */
 const pattern = (says: string) => new RegExp(`^${say(says).split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
 const unlisted = (m: Built, copies: Copy[]): string[] => {
-  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
+  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || c.name === 'away')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
   return drawn(m).filter((text) => !there.some((p) => p.test(text)));
 };
 
@@ -110,6 +113,11 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     if (!m.built) continue;
     seen++;
     assert.deepEqual(unlisted(m, inventory()), [], name);
+  }
+  for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) {
+    // What the core says itself is no text of the pages.
+    const m = stageModel(view()[0], here) as Built, core = JSON.stringify([view()[0].flight!.away, view()[0].flight!.atc]);
+    assert.deepEqual(unlisted(m, inventory()).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
   }
   assert.ok(seen >= 40, `${seen}`);
 
@@ -142,7 +150,7 @@ const signed: { what: string; rows: ValueId[]; sign: string; drawnBy?: (m: Built
   { what: 'Altimeter setting', rows: ['air.alt'], sign: 'not read', drawnBy: (m) => ({ shown: m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: null }) },
   { what: 'ATC that', rows: ['atc.here', 'atc.row'], sign: "Can't see ATC", drawnBy: (m) => ({ shown: m.atc?.value.sign ?? '', figure: m.atc?.value.figure ?? null }) },
   { what: 'Network state', rows: ['head.net'], sign: '{network}?', drawnBy: (m) => ({ shown: m.net.text, figure: null }) },
-  { what: 'Squawk', rows: ['away.squawk'], sign: 'Squawk: ask ATC' },
+  { what: 'Squawk', rows: ['away.squawk'], sign: 'Squawk: ask ATC', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'away.squawk'); return { shown: v?.sign ? `${v.label}: ${v.sign}` : '', figure: v?.figure ?? null }; } },
 ];
 /** What is wrong with what stands there while the value can't be read. */
 const signFault = (sign: string, { shown, figure }: { shown: string; figure: string | null }): string | null =>
@@ -178,12 +186,15 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
     'Altimeter setting': [(s) => { s.flight!.altimeter = undefined; }, (s) => { s.sim.state = 'paused'; }],
     'ATC that': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
     'Network state': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
+    Squawk: [(s) => { s.flight!.away!.squawk = null; }],
   };
   let seen = 0;
-  for (const { what, drawnBy } of signed) if (drawnBy) for (const [name, answer] of builtAnswers()) {
+  for (const { what, drawnBy } of signed) if (drawnBy) for (const [name, answer] of [...builtAnswers(), ['back from a time away', awayViews.back()[0]] as [string, Snapshot]]) {
     const before = drawnBy(stageModel(answer, here) as Built);
     // One that this flight does not have: the fuel of a free flight, the network of an offline one.
     if (before.shown === '' && before.figure === null || before.shown === 'Offline') continue;
+    // During a time away the core's step says whether the pilot is connected, and an answer without a setting has its sign already.
+    if ((what === 'Network state' && answer.flight!.away) || (what === 'Altimeter setting' && !answer.flight!.altimeter)) continue;
     assert.ok(signFault(signOf(what), before), `${name}: ${what} is read there`);
     for (const change of unread[what]) {
       const s = structuredClone(answer);

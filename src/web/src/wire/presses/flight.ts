@@ -31,8 +31,11 @@ export const flight = {
     send: ({ flight, requestId, from, to }: Flight & { requestId: string; from: string; to: string | null }) => postPlan(flight, { type: 'useAirports', requestId, from, to }), until: 'E7',
   },
   'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'book again; the core looks first', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }), until: 'E7' },
-  'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }), until: 'E7' },
+  'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }) },
   'dis.filingRead': { ...ofFlight, on: 'Link "Look again"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }), until: 'E7' },
+  'dis.values': { on: 'Button "Values to copy"', does: 'open the values for the form', who: 'all' },
+  'dis.copy': { on: 'A value in "Values to copy"', does: 'put it on the clipboard', who: 'all' },
+  'dis.again': { on: 'Button "Go back" where a phone asks once more', does: 'leave the ask as it is', who: 'all' },
   'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }), until: 'E7' },
   'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }), until: 'E7' },
   'dis.startAnyway': { ...ofFlight, on: 'Link "Go on without" an app; "Start anyway"', does: 'let the run go on', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startAnyway' }), until: 'E8' },
@@ -57,15 +60,23 @@ export const flight = {
   'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }) },
 
   'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }) },
-  'away.now': { ...ofFlight, on: 'Button that leaves the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }), until: 'E5' },
+  'away.now': { ...ofFlight, on: 'Button "Leave", with the name of the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }) },
   'away.stay': { ...ofFlight, on: 'Link "Stay online", "Stay off"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }) },
-  'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }), until: 'E5' },
-  'away.connect': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is taken', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }), until: 'E5' },
+  'away.back': { ...ofFlight, on: 'Button "I\'m back"; "Connect again" after "Stay off"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }) },
+  // The core takes no "back" while the callsign is taken: the return is stopped and begun again, and the network is read anew.
+  'away.look': {
+    ...ofFlight, on: 'Button "Look again"', does: 'begin the return again', works: 'act.back',
+    send: async ({ flight }: Flight): Promise<Snapshot> => {
+      await postPlan(flight, { type: 'away', press: 'cancel' });
+      return postPlan(flight, { type: 'away', press: 'back' });
+    },
+  },
+  'away.connect': { ...ofFlight, on: 'Button "Connect anyway", "Connect now"', does: 'connect all the same', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }) },
   // The map says that a window may open. The core does not mark the route so, and the tablet does not ask.
-  'away.file': { ...ofFlight, on: 'Button "File it again"', does: 'file on the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'file' }), until: 'E5' },
-  'away.keep': { ...ofFlight, on: 'Link "Stay away", "Keep it"', does: 'keep it as it is', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'keep' }), until: 'E5' },
-  'away.cancel': { ...ofFlight, on: 'Link "Cancel" in a return', does: 'stop the return', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'cancel' }), until: 'E5' },
-  'away.end': { ...ofFlight, on: 'Link "End the away"', does: 'end it', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }), until: 'E5' },
+  'away.file': { ...ofFlight, on: 'Button "File it again"', does: 'file on the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'file' }) },
+  'away.keep': { ...ofFlight, on: 'Button "Keep this plan"', does: 'keep the plan as it is there', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'keep' }) },
+  'away.cancel': { ...ofFlight, on: 'Link "Stay away", "Stay off" in a return', does: 'stop the return', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'cancel' }) },
+  'away.end': { ...ofFlight, on: 'Link "Carry on without it"', does: 'end the look for the plan', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }) },
   'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }) },
 
   'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without), until: 'E10' },

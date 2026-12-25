@@ -17,7 +17,7 @@ test('the age in words', () => {
 });
 
 /** Not the sim's: a pause of it leaves them as they are. */
-const notOfTheSim = ['std.off', 'std.rwy', 'txo.squawk', 'txi.land', 'txi.fuel'];
+const notOfTheSim = ['away.gone', 'std.off', 'std.rwy', 'txo.squawk', 'txi.land', 'txi.fuel'];
 
 test('every value that is stale hands over when it was read, in every pinned answer', () => {
   let seen = 0;

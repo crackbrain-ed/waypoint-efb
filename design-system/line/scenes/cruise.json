@@ -752,6 +752,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -1790,6 +1791,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -2780,6 +2782,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -3624,6 +3627,7 @@
      "label": "Wind at the aircraft: 30 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -4197,6 +4201,7 @@
      "label": "Wind at the aircraft: 30 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,

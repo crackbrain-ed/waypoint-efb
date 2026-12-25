@@ -11,7 +11,7 @@ import { nearLanding, type StageAtc } from './atc.ts';
 import { climb } from './climb.ts';
 import { cruise } from './cruise.ts';
 import { approach, descent } from './descent.ts';
-import { awayElsewhere } from './dropped.ts';
+import type { StageStep } from './away.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageList } from './more.ts';
 import type { StageNet } from './net.ts';
@@ -42,6 +42,8 @@ export interface StageDrawing {
   clear: StageButton | null;
   ways: StageWays;
   activity: Activity | null;
+  /** What wayPoint is at in a time away: its small steps, and the values to copy. */
+  step?: StageStep;
 }
 /** One that is not built here yet is drawn by the page of today. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
@@ -55,8 +57,6 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
 const elsewhere = (s: Snapshot): boolean => [
   live.status(s) !== 'open' || !!live.interruption(s),
   !!live.asks(s)?.some((a) => a.state === 'current' || a.state === 'waiting'),
-  // Off the network by choice, and the steps of the way back.
-  awayElsewhere(s),
   !!live.altimeter(s)?.wrong,
   // The programs: a run that is not through, one that is missing, the notice of one, and the countdowns to a press or to closing them.
   runShown(live.starting(s)) || runShort(live.starting(s)), !!live.appNotices(s)?.length, !!live.trackerCountdown(s), !!live.closing(s),

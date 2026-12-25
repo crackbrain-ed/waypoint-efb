@@ -471,6 +471,7 @@
    ],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": -2,
@@ -1277,6 +1278,7 @@
     }
    ],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -2281,6 +2283,7 @@
      "label": "Wind at the top of climb, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -3304,6 +3307,7 @@
      "label": "Wind at the aircraft: 19 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -4301,6 +4305,7 @@
      "label": "Wind at the aircraft: 9 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -5157,6 +5162,7 @@
    ],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -6157,6 +6163,7 @@
      "label": "Wind at the aircraft: 19 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,

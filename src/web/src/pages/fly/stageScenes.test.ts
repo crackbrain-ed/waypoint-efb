@@ -16,6 +16,7 @@ const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
 const { footOf } = await source('/src/stage/foot.ts') as typeof import('../../stage/foot.ts');
 const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
+const { COPIES } = await source('/src/pages/fly/Away.tsx') as typeof import('./Away.tsx');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
 function dataOf([s, lost]: [Snapshot, boolean]) {
@@ -30,7 +31,8 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
     title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, share: sentence.share, work: !lost },
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
-    buttons: (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }),
+    ...(m.step && { act: m.step.act ?? undefined, steps: m.step.steps.length ? { under: m.step.under, steps: m.step.steps, work: m.step.work } : null, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }),
+    buttons: (['filled', 'quiet', 'copies', 'link'] as const).flatMap((kind): object[] => { if (kind === 'copies') return m.step?.copies.length ? [{ kind: 'quiet', ...COPIES, opens: false }] : []; const b = buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }),
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],

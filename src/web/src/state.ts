@@ -876,6 +876,8 @@ export interface AwayView {
   ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
   /** Back, with the plan wayPoint filed on this return attached. */
   filed?: boolean;
+  /** Back, with a plan on the pilot's own connection. */
+  attached?: boolean;
   /** Null while connected, and when neither the top of descent nor the ATC ahead is known. */
   backBy?: AwayBackBy | null;
 }

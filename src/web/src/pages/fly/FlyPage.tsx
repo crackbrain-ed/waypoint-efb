@@ -16,14 +16,15 @@ import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
 import { Press, useMore, useNet, useOuts, useSaid, valueProps } from '../stageParts.tsx';
 import { useAround } from './airports.tsx';
+import { useAway } from './Away.tsx';
 
 function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
-  const { values, buttons, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type);
+  const { values, buttons, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type), away = useAway(drawing, { lost, place, actions });
   const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && <Press kind="quiet" button={clear} actions={actions} />), online = useNet(drawing, place, actions), around = useAround({ told, lost, still }, drawing), { nodes } = picture.model;
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
-  const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [<Press key={kind} kind={kind} button={b} actions={actions} />] : []; });
+  const pressed = away?.buttons ?? (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [<Press key={kind} kind={kind} button={b} actions={actions} />] : []; });
   return (
-    <div className="wl-root">
+    <div className="wl-root" data-act={drawing.step?.act ?? undefined}>
       <AppShell title={drawing.list.title} place={place} nav={nav} sky={around.sky}
         header={<Head told={told} lost={lost} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
         stage={{
@@ -35,11 +36,12 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
           // The type's own drawing is there in a moment; another one is never shown before it.
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
             // Rings leave the aircraft while a controller waits.
-            activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : null}>{around.under}</Line>,
+            activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : away?.activity ?? null} steps={away?.steps}>{around.under}</Line>,
           ...around.bands,
         }} />
       {more.drawn}{around.drawn}
       {online.menu}
+      {away?.panels}
     </div>
   );
 }
