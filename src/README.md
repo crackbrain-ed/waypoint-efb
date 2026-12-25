@@ -804,7 +804,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 
 The history flights are written before the program starts, so Fly lists them under Recent flights. A flight already written is left as it is: use an empty folder to change the number.
 
-The draft's numbers are all in `src/WayPoint.Core/Insights/ScoreDraft.cs`. Scores and notes are worked out from the stored metrics each time a debrief is opened, so a changed number shows at once. A change to how a metric is measured also needs a new `FlightMetrics.Method`, and the metrics are then worked out again.
+The draft's numbers are all in `src/WayPoint.Core/Insights/ScoreDraft.cs`, those of the G at touchdown in `Touchdown.cs` beside it. Scores and notes are worked out from the stored metrics each time a debrief is opened, so a changed number shows at once. A change to how a metric is measured also needs a new `FlightMetrics.Method`, and the metrics are then worked out again.
 
 ## Your apps
 

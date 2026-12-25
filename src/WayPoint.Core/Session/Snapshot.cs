@@ -321,6 +321,7 @@ public sealed record DebriefView(
 
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
 /// <summary>The draft's limits the page names beside a value outside them.</summary>
+/// <param name="GMax">Up to this G a touchdown has full marks; the type's own limit is in <see cref="TouchdownView.Limit"/>.</param>
 public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt);
 /// <summary>The healthy band of the touchdown rate, ft/min.</summary>
 public sealed record BandView(double From, double To);

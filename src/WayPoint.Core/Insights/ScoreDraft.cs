@@ -13,7 +13,7 @@ public sealed record ScoreDraft
 
     // Landing weights (S).
     public double StableWeight { get; init; } = 35;
-    public double RateWeight { get; init; } = 25;
+    public double TouchdownWeight { get; init; } = 25;
     public double AttitudeWeight { get; init; } = 15;
     public double AimingWeight { get; init; } = 15;
     public double CentrelineWeight { get; init; } = 10;
@@ -45,13 +45,12 @@ public sealed record ScoreDraft
     /// <summary>A climb that ends an earlier approach, ft (D).</summary>
     public double GoAroundClimbFt { get; init; } = 300;
 
-    /// <summary>A rate outside the band: its points fall evenly to zero over this, on both sides (D).</summary>
+    /// <summary>A landing without a G is judged by its rate. Outside the band its points fall evenly to zero over this, on both sides (D).</summary>
     public double RateFalloffFpm { get; init; } = 300;
-    /// <summary>Pitch, bank and G limits, a third of the part each (D).</summary>
+    /// <summary>Pitch and bank limits, half of the part each (D). The G limits are in <see cref="Touchdown"/>.</summary>
     public double PitchMinDeg { get; init; } = 0;
     public double PitchMaxDeg { get; init; } = 10;
     public double BankMaxDeg { get; init; } = 5;
-    public double GMax { get; init; } = 1.5;
 
     /// <summary>Flew the plan: climb, descent and level a third each; this many must be tellable (D).</summary>
     public int PlanThirdsNeeded { get; init; } = 2;

@@ -44,6 +44,14 @@ public static class Touchdown
         type is null || !Types.TryGetValue(type, out var limit) ? AnyType
             : landingWeightLb > Dash8HeavyLb && type.Equals("DH8C", StringComparison.OrdinalIgnoreCase) ? Dash8Heavy : limit;
 
+    /// <summary>The landings a run and the goal count, soft and good alike. Null without a word.</summary>
+    public static bool? IsSoftOrGood(string? word) => word is null ? null : word is Soft or Good;
+
+    /// <summary>The share of its points a landing keeps in the score: all while soft or good, alike, then evenly down to none at the limit.</summary>
+    /// <param name="g">As <see cref="Judge"/> gives it.</param>
+    public static double Share(double g, TouchdownLimit limit) =>
+        g >= limit.G ? 0 : g <= GoodTo ? 1 : (limit.G - g) / (limit.G - GoodTo);
+
     /// <param name="reason">Why there is no reading, where that is known.</param>
     public static TouchdownG Judge(double? reading, string? type, double? landingWeightLb = null, string? reason = null)
     {

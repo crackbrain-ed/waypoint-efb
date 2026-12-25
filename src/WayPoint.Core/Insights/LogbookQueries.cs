@@ -38,7 +38,7 @@ public static class LogbookQueries
         return new(InsightsRules.Method, draft.Name, now, today, rows.Count, unreadable, rows.Count == 0 ? null : rows[^1].Date,
             new(draft.BandFromFpm, draft.BandToFpm),
             new(Week(rows, today, draft), Scores(rows), Form(rows))
-                { Run = rows.Count < InsightsRules.RunFlights ? null : Milestones.BandRun(rows, draft) },
+                { Run = rows.Count < InsightsRules.RunFlights ? null : Milestones.TouchdownRun(rows) },
             You(rows, today, draft, counted),
             Types(rows, draft),
             Airports(rows, counted),
@@ -111,7 +111,8 @@ public static class LogbookQueries
             FirstAgainstLast(rows, r => r.Stable1000 is { } stable ? stable ? 1 : 0 : null, told => told.Any() ? told.Sum() : null),
             FirstAgainstLast(rows, r => OffPlan(r, "flight.topOfDescent"), Median),
             FirstAgainstLast(rows, r => OffPlan(r, "flight.airTime"), Median),
-            FirstAgainstLast(rows, r => Evenings.Minutes(r.Flight), Median));
+            FirstAgainstLast(rows, r => Evenings.Minutes(r.Flight), Median))
+        { Touchdown = FirstAgainstLast(rows, r => r.Touchdown.G, Median) };
     }
 
     /// <summary>The first ten told values against the last ten; no first before there are 20.</summary>
@@ -140,8 +141,8 @@ public static class LogbookQueries
             rows.TakeLast(InsightsRules.Last).Select(r => new Square(r.Date, r.Stable1000, r.Stable500, r == rows[^1])).ToList(),
             Calendar(rows, today, counted),
             Hours(rows, counted),
-            Milestones.From(rows, draft),
-            Milestones.Next(rows, draft),
+            Milestones.From(rows),
+            Milestones.Next(rows),
             ByAircraft(rows, today));
     }
 

@@ -43,20 +43,20 @@ public class FocusGoalsTests
     [Fact]
     public void The_pick_stays_until_the_next_full_20()
     {
-        // Stable is met less often than the band over the first 20; afterwards the band is never met.
-        var rows = Rows(40, i => Row(i, stable: i >= 20 || i % 2 == 0, rate: i >= 20 ? 500 : 150));
+        // Stable is met less often than the touchdown over the first 20; afterwards every touchdown is firm.
+        var rows = Rows(40, i => Row(i, stable: i >= 20 || i % 2 == 0, g: i >= 20 ? 1.6 : 1.3));
         foreach (var flights in new[] { 20, 30, 39 })
-            Assert.Equal("stable", FocusGoals.Suggest(rows.Take(flights).ToList(), ScoreDraft.Current)!.Id);
-        Assert.Equal(new GoalChoice("rate", 100, 300), FocusGoals.Suggest(rows, ScoreDraft.Current));
+            Assert.Equal("stable", FocusGoals.Suggest(rows.Take(flights).ToList())!.Id);
+        Assert.Equal(new GoalChoice("touchdown"), FocusGoals.Suggest(rows));
     }
 
     [Fact]
     public void Pushback_is_never_picked_and_a_measure_needs_five_judged()
     {
         // Every evening took too long, and nothing else can be judged.
-        var rows = Rows(20, i => Row(i, rate: i < 4 ? 500 : null, stable: null));
+        var rows = Rows(20, i => Row(i, rate: 500, g: i < 4 ? 1.6 : null, stable: null));
         rows = rows.Select(r => r with { Flight = r.Flight with { OffBlocks = r.Flight.StartAt!.Value.AddHours(2) } }).ToList();
-        Assert.Null(FocusGoals.Suggest(rows, ScoreDraft.Current));
+        Assert.Null(FocusGoals.Suggest(rows));
         Assert.False(FocusGoals.Judge(new("pushback"), rows[0]));
     }
 
@@ -73,6 +73,7 @@ public class FocusGoalsTests
 
     [Theory]
     [InlineData("stable", null, null, true)]
+    [InlineData("touchdown", null, null, true)]
     [InlineData("rate", 150.0, 250.0, true)]
     [InlineData("rate", 0.0, 100.0, false)]
     [InlineData("rate", null, null, false)]
@@ -80,6 +81,31 @@ public class FocusGoalsTests
     [InlineData(null, null, null, false)]
     public void Only_the_offered_goals_and_bands(string? id, double? from, double? to, bool valid) =>
         Assert.Equal(valid, FocusGoals.IsValid([new(id, from, to)]));
+
+    [Theory]
+    [InlineData(1.05, true)]
+    [InlineData(1.5, true)]
+    [InlineData(1.51, false)]
+    [InlineData(2.4, false)]
+    // No reading, whatever the rate.
+    [InlineData(null, null)]
+    public void A_soft_or_good_touchdown_goes_by_the_g(double? g, bool? met)
+    {
+        Assert.Equal(met, FocusGoals.Judge(new("touchdown"), Row(0, rate: 900, g: g)));
+        Assert.Equal(met, FocusGoals.Judge(new("touchdown"), Row(0, rate: 150, g: g)));
+    }
+
+    [Fact]
+    public void Risk_4_a_stored_goal_of_the_landing_rate_is_read_shown_and_judged_by_the_rate()
+    {
+        var rows = Rows(20, i => Row(i, rate: i % 2 == 0 ? 200 : 280, g: 1.9));
+        var view = View(rows, new CoachingRow("goal", "rate", Day0, null, 100, 250));
+        var goal = view.Goals.Single();
+        Assert.Equal(("rate", true, 100d, 250d), (goal.Id, goal.Chosen, goal.From, goal.To));
+        Assert.Equal((new[] { false, true, false, true, false }, 2, 0), (goal.Last.ToArray(), goal.Met, goal.Unjudged));
+        Assert.Equal(["stable", "touchdown", "rate", "descent", "pushback"], view.Choices);
+        Assert.Contains(new(100, 250), view.Bands);
+    }
 
     [Fact]
     public void Two_at_most_and_not_the_same_twice()
