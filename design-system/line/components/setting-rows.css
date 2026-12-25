@@ -5,6 +5,6 @@
 @layer wl-components {
   .wl-setting-rows__switch { display: contents; }
   .wl-setting-rows__steps { padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-setting-rows__list { padding-left: var(--wl-space-5); list-style: decimal; }
-  .wl-setting-rows__step { padding: var(--wl-space-1) 0; }
+  .wl-setting-rows__list { padding-left: var(--wl-space-5); }
+  .wl-setting-rows__step { padding: var(--wl-space-1) 0; list-style: decimal; }
 }
