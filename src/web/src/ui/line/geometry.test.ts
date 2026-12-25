@@ -191,6 +191,13 @@ test('a warning is a wave that begins and ends on the line; the line itself is n
   assert.equal(track(v, 20, 30), '');
 });
 
+test('before the flight the line stays where it is while steps hang from it', () => {
+  for (const name of ['book', 'file']) for (const size of ROOMS) {
+    const { model, steps } = STAGES[name], stop = (h: Hanging | null) => { const { v } = laid(model, { ...size, height: 106 }, h); return v.ground; };
+    assert.equal(stop(hanging(steps)), stop(null), `${name} at ${size.width}`);
+  }
+});
+
 test('a warning\'s wave begins at the nose: at every width, for the A320, the shortest and the longest aircraft drawn', () => {
   const folder = new URL('../../../../../design-system/wallpapers/aircraft/', import.meta.url);
   const units = (name: string) => Number(/viewBox="-?[\d.]+ -?[\d.]+ ([\d.]+) /.exec(readFileSync(new URL(name, folder), 'utf8'))![1]);

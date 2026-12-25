@@ -16,6 +16,8 @@ export interface Scene {
   smooth?: string[];
   /** Still, the scene is the same but for the soft edges of a line that has just drawn itself: no still picture is kept, and more than those edges is a fault. */
   stillAlike?: boolean;
+  /** What moves here has a scene of its own that keeps its still picture: the page is drawn and measured still, and none is kept. */
+  stillElsewhere?: boolean;
   /** Measures the drawn scene at every size; gives a sentence for each thing that is wrong. */
   check?: (view?: string) => string[];
 }

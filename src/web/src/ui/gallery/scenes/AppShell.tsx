@@ -141,8 +141,8 @@ export default function Scene({ view = 'ready' }: { view?: string }) {
   );
 }
 
-/** The bands stand in their order and at their places, and only the page inside the shell scrolls. */
-export function check(view = 'ready'): string[] {
+/** The bands stand in their order and at their places, and only the page inside the shell scrolls. `full`: the small steps are as many as there is room for. */
+export function check(view = 'ready', full = true): string[] {
   const wrong: string[] = [], box = (name: string) => document.querySelector(`.wl-app-shell__${name}`)?.getBoundingClientRect();
   const rail = innerWidth > 700, nav = box('nav')!, main = document.querySelector('main')!, pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wl-space-page'));
   if (rail ? nav.left !== 0 || nav.width !== 88 || nav.height !== innerHeight : nav.left !== 0 || nav.bottom !== innerHeight || nav.width !== innerWidth) wrong.push('the places do not stand at the edge');
@@ -188,6 +188,6 @@ export function check(view = 'ready'): string[] {
   const steps = document.querySelector('.wl-steps-under')?.getBoundingClientRect();
   if (steps && airports && steps.bottom > airports.top) wrong.push(`${stepRows(innerWidth, innerHeight)} steps end at ${steps.bottom}, the weather begins at ${airports.top}`);
   // More would fit there upright, but no action has so many.
-  if (steps && airports && (innerWidth !== 800) && airports.top - steps.bottom >= 2 * 28) wrong.push(`${airports.top - steps.bottom} px are free under the steps`);
+  if (full && steps && airports && (innerWidth !== 800) && airports.top - steps.bottom >= 2 * 28) wrong.push(`${airports.top - steps.bottom} px are free under the steps`);
   return wrong;
 }

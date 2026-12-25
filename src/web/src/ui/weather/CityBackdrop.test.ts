@@ -50,8 +50,14 @@ test('off, as over a picture, draws nothing', () => {
   assert.equal(draw(h(CityBackdrop, { id: 'sofia', side: 'left', strength: 'off' })).find('svg').childElementCount, 0);
 });
 
-test('the route goes from one axis to the other', () => {
+test('the route goes from one axis to the other, and on a phone over the whole width', () => {
   const path = draw(h(RouteArc, { share: 1 })).find('path').getAttribute('d')!;
   assert.match(path, new RegExp(`^M${88 + 199} 244Q.* ${1392 - 199} 244$`));
   assert.equal(draw(h(RouteArc, { share: 0 })).place.querySelector('path'), null);
+  const wide = window.innerWidth;
+  window.innerWidth = 390;
+  try {
+    const [, from, to] = /^M([\d.]+) .* ([\d.]+) [\d.]+$/.exec(draw(h(RouteArc, { share: 1 })).find('path').getAttribute('d')!)!;
+    assert.ok(Math.abs(Number(from) / (Number(from) + Number(to)) - 0.1) < 0.001, `${from} to ${to}`);
+  } finally { window.innerWidth = wide; }
 });

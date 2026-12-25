@@ -4,5 +4,5 @@
   .wl-page-logbook__all { grid-column: 1 / -1; }
   .wl-page-logbook__wide { grid-column: span 7; }
   .wl-page-logbook__narrow { grid-column: span 5; }
-  @media (max-width: 1000px) { .wl-page-logbook__wide, .wl-page-logbook__narrow { grid-column: 1 / -1; } }
+  @media (max-width: 1000px) { .wl-page-logbook { grid-template-columns: minmax(0, 1fr); } .wl-page-logbook__wide, .wl-page-logbook__narrow { grid-column: 1 / -1; } }
 }

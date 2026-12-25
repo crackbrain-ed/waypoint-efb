@@ -163,7 +163,7 @@ try {
           // The still picture is kept only where it is another one; without one it has to be the same as the moving one.
           const off = scene.stillAlike && difference(picture, still.get(size))?.pixels;
           if (off > EDGES) fail(`${scene.name}/${file}`, `still, ${off} pixels are others; the scene says it is the same`);
-          else if (!scene.stillAlike && differs(picture, still.get(size))) hold(`${file}-still.png`, still.get(size));
+          else if (!scene.stillAlike && !scene.stillElsewhere && differs(picture, still.get(size))) hold(`${file}-still.png`, still.get(size));
         }
       }
       for (const file of existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((f) => f.isFile() && !used.has(f.name)).map((f) => f.name) : []) {

@@ -41,7 +41,7 @@ type Stage = Pick<LineProps, 'model' | 'steps' | 'activity' | 'route'>;
 /** The stages by the names they have in the approved drawing. */
 export const STAGES: Record<string, Stage> = {
   ready: { model: flight(START, [-11.75, 1.4, 0.5]) },
-  book: { model: flight(START, BEFORE, { busy: ['book', 'working'] }), activity: { kind: 'run', from: START, to: -10, work: true }, steps: steps('book', ['Open the booking page', 'done'], ['Find 10:03', 'done'], ['Aircraft XX-AAA', 'work'], ['Off blocks 10:03Z', 'toCome'], ['Network', 'toCome'], ['Booked', 'toCome']) },
+  book: { model: flight(START, BEFORE, { busy: ['book', 'working'] }), activity: { kind: 'run', from: START, to: -10, work: true }, steps: steps('book', ['Open the booking page', 'done'], ['Find XAMPLE1', 'done'], ['Aircraft XX-AAA', 'work'], ['Off blocks 10:03Z', 'toCome'], ['Network', 'toCome'], ['Booked', 'toCome']) },
   plan: { model: flight(-10, BEFORE, { busy: ['plan', 'working'] }), route: 2 / 3, activity: { kind: 'run', from: -10, to: -8, work: true, doneAt: -10 }, steps: steps('plan', ['Open the planner', 'done'], ['XEXA to XEXB', 'done'], ['Make the plan', 'work'], ['Read the plan', 'toCome']) },
   file: { model: flight(-6, FILING, { busy: ['file', 'turn'] }), route: 1, steps: steps('file', ['Open the network page', 'done'], ['Fill in the form', 'done'], ['Tick the box on its page', 'turn'], ['Send', 'toCome']) },
   sent: { model: flight(-6, FILING, { busy: ['file', 'working', 'checking'] }), route: 1, activity: { kind: 'ask', from: -6, to: -6, work: true }, steps: steps('file', ['Sent', 'done'], ['The network has it', 'work']) },

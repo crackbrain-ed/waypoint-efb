@@ -151,7 +151,7 @@ States: figure, word, old, no reading, a second line, opens a list. Where: Fly.
 
 The large value and up to seven small ones, in line. Use it for the top of a flight stage. Not for a table of flights.
 
-States: two rows, one row, three columns on a phone. Where: Fly.
+States: two rows, one row, three columns on a phone, two with long units. Where: Fly.
 
 ### Digits
 

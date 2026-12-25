@@ -1,6 +1,6 @@
 /* ValueGrid: The large value and up to seven small ones, in line.
    Use it for the top of a flight stage. Not for a table of flights.
-   States: two rows, one row, three columns on a phone.
+   States: two rows, one row, three columns on a phone, two with long units.
    Where: Fly. */
 @layer wl-components {
   .wl-value-grid { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: start; align-items: baseline; gap: var(--wl-space-3) var(--wl-space-8); }
@@ -26,7 +26,9 @@
   }
   @media (max-width: 700px) {
     .wl-value-grid, .wl-value-grid--row { justify-content: space-between; gap: var(--wl-space-2); }
-    /* A value alone in its row has the whole of it. */
-    .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(3n + 2):last-child { grid-column: 1 / -1; }
+    /* With long units: two columns, so that none is cut. */
+    .wl-value-grid--two { grid-template-columns: repeat(2, auto); }
+    /* A value alone in its row of three has the whole of it. */
+    .wl-value-grid:not(.wl-value-grid--two) .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(3n + 2):last-child { grid-column: 1 / -1; }
   }
 }

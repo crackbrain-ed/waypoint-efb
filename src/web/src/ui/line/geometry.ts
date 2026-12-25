@@ -180,7 +180,8 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hang
   const height01 = heightOf(p.heights), room = Math.max(0, height - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
   const inFlight = OVER + climb + (room - climb) / 2;
   let ground = (small ? 44 : 58) * (1 - flying) + inFlight * flying, tall = climb;
-  if (hanging) {
+  // Before the flight the steps hang from the line's band into the space under it, so the line stays where it is.
+  if (hanging && flying > 0) {
     const { at, below } = hangsAt(p, now, hanging), over = ground - height01(at) * tall + below + hanging.height + EDGE - height;
     if (over > 0) {
       const highest = ground - tall - over;

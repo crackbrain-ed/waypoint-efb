@@ -10,8 +10,8 @@ export const InPage = (props: Omit<LineProps, 'label' | 'list'>) => <Line label=
 export const InBand = (props: Omit<LineProps, 'label' | 'list'>) => <div className="g-band"><InPage {...props} /></div>;
 
 const boxes = (selector: string) => [...document.querySelectorAll<Element>(selector)].map((e) => ({ name: e.matches('.wl-aircraft') ? 'the aircraft' : e.matches('.wl-line__steps') ? 'the steps' : `"${e.textContent}"`, box: e.getBoundingClientRect() }));
-/** Nothing stands in the faded ends or outside of the room, and nothing covers a word, the steps, a mark or the aircraft. */
-export function measure(): string[] {
+/** Nothing stands in the faded ends or outside of the room, and nothing covers a word, the steps, a mark or the aircraft. `hangs`: before a flight the steps hang from the line's band into the space under it. */
+export function measure(hangs = false): string[] {
   const line = document.querySelector<SVGElement>('.g-scene .wl-line'), wrong: string[] = [];
   if (!line) return ['no line is drawn'];
   const room = line.getBoundingClientRect(), fade = room.width < 600 ? 32 : 64, faded = (name: string) => line.style.getPropertyValue(name) !== '0%';
@@ -19,7 +19,7 @@ export function measure(): string[] {
   const words = boxes('.wl-line text'), aircraft = boxes('.wl-aircraft'), list = boxes('.wl-line__steps'), marks = boxes('.wl-line-node__mark'), all = [...words, ...aircraft, ...list, ...marks];
   for (const { name, box } of [...all, ...boxes('.wl-line__start')]) {
     if (box.left < left - 1 || box.right > right + 1) wrong.push(`${name} stands in the faded end or outside of the line`);
-    if (box.top < room.top - 1 || box.bottom > room.bottom + 1) wrong.push(`${name} stands outside of the line's height`);
+    if (box.top < room.top - 1 || (box.bottom > room.bottom + 1 && !(hangs && name === 'the steps'))) wrong.push(`${name} stands outside of the line's height`);
   }
   // A word's box is as high as its line of text; the letters are not.
   const over = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
