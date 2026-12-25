@@ -1,15 +1,16 @@
 // The stops before the flight, from the booking to the connection: where they stand on the line, how each stands, and the facts behind it.
 import { askQueue } from '../asks.ts';
 import { overFlight } from '../planScreen.ts';
-import type { PlanAsk, Snapshot } from '../state.ts';
+import type { FlightValue, PlanAsk, Snapshot } from '../state.ts';
 import { ticketView } from '../ticket.ts';
 import { formatTime } from '../wire/format.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { isAirline } from '../viewModel.ts';
 import type { StageButton } from './buttons.ts';
 import { nameFor, pluginOff, readPress } from './asks.ts';
 import type { LineNode, StopId } from './linePlace.ts';
-import { planRow, row, type StageList, type StageRow } from './more.ts';
+import { from, measured, planRow, row, type StageList, type StageRow } from './more.ts';
 import { planFacts } from './planFacts.ts';
 import { appRows, asRead, startFailed } from './starting.ts';
 import { renamed, stepOf, stepsOf, type StageStep } from './step.ts';
@@ -59,21 +60,35 @@ function over(s: Snapshot, id: StopId): StageRow[] {
 
 const text = (v: { value: string | null } | null | undefined): string | null => (v?.value ? String(v.value) : null);
 const isTime = (v: string) => /^\d{4}-\d\d-\d\dT/.test(v);
-/** Off blocks as the flight was given it, else the plan's. */
-export function offBlocks(s: Snapshot): { at: string; plan: boolean } | null {
-  const given = text(live.departureTime(s)), planned = live.planOffBlocks(s);
-  return given ? { at: isTime(given) ? formatTime(given) : given, plan: false } : planned ? { at: formatTime(planned), plan: true } : null;
+/** Off blocks as the plan has it, as on the line; before the plan as the flight was given it. `given`: that one, where the plan has another. */
+export function offBlocks(s: Snapshot): { at: string; plan: boolean; given: string | null } | null {
+  const own = text(live.departureTime(s)), given = own && isTime(own) ? formatTime(own) : own, planned = live.planOffBlocks(s), at = planned ? formatTime(planned) : null;
+  return at ? { at, plan: true, given: given === at ? null : given } : given ? { at: given, plan: false, given: null } : null;
 }
+const sources: Record<NonNullable<FlightValue['source']>, string> = { plan: 'the plan from {planner}', booking: 'your booking in {airline}', sim: 'the sim', pilot: 'your choice on Fly' };
+/** Who named a value that Dispatch passes on; null while nobody is known to have. */
+export const sourceOf = (v: FlightValue | null | undefined): string | null => (v?.source ? say(sources[v.source]) : null);
+/** The same as rows of its list. */
+export const passedOn = (source: string | null): StageRow[] => (source ? [from(source.replace(/^./, (c) => c.toUpperCase()), null), measured('As Dispatch passes it on.', 'How it is used')] : []);
 export const typeOf = (s: Snapshot): string | null => text(live.aircraftType(s)) ?? live.planType(s) ?? null;
 /** The aircraft's profile at the planner, as the page of today shows it before the plan is there. */
 const profileOf = (s: Snapshot) => ticketView(s, askQueue(s, null), null).open.values.find((v) => v.key === 'profile')?.value?.[0].text;
 const some = (wire: string, label: string, said: string | null | undefined): StageRow[] => (said ? [row(wire, label, said)] : []);
 
+/** The row of a stop that says how its step ends. */
+export const ENDS = 'How it ends';
+/** Where an airline's flight goes from and to, and who says so. While a jumpseat is asked for, the pilot is not where the flight starts. */
+function ends(s: Snapshot): StageRow[] {
+  const { from: a, to: b, scenario } = live.start(s) ?? {}, wire = 'dis.facts', away = live.asks(s)?.some((x) => x.id === 'jumpseat' && (x.state === 'current' || x.state === 'waiting'));
+  if (!isAirline(scenario) || live.plan(s)) return [];
+  return [...some(wire, 'From', away || !a ? null : `${a}, where ${live.listsAirline(s)?.name ?? 'your airline'} has you`), ...some(wire, 'To', b && `${b}, from the flight you picked`)];
+}
+
 function factsOf(s: Snapshot, id: StopId, lost: boolean): StageRow[] {
   const plan = live.plan(s), filing = live.filing(s), run = live.starting(s), callsign = text(live.callsign(s)) ?? live.planCallsign(s), wire = 'dis.facts', off = offBlocks(s), reg = text(live.registration(s));
   const flight = [...some(wire, 'Callsign', callsign), ...(off ? off.plan ? planRow('dis.dep', 'Off blocks', off.at) : [row('dis.dep', 'Off blocks', off.at)] : []), ...some(wire, 'Aircraft', [reg, typeOf(s)].filter(Boolean).join(', '))];
   switch (id) {
-    case 'book': return flight;
+    case 'book': return [...ends(s), ...flight];
     case 'plan': return plan ? planFacts(s) : [...flight, ...some(wire, 'Profile', profileOf(s))];
     case 'file': {
       const points = plan?.fixes.filter((f) => f.ident !== 'TOC' && f.ident !== 'TOD') ?? [], sent = (live.askActivity(s) ?? []).find((a) => a.ask === 'submitFiling' && a.at === 'pressed'), waited = workedFor(sent?.since, live.now(s));
@@ -102,8 +117,8 @@ export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepO
     return { id, at: stopAt[id], ...drawn[id], note: noteOf(s, id, now, step), time: null, state: now, above: false, ...(off && { yours: true }) };
   });
   const stops = Object.fromEntries(nodes.map((n): [string, StageList] => {
-    const id = n.id as StopId, stopped = step?.stop === id && step.look === 'stopped';
-    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true }) }];
+    const id = n.id as StopId, ends = [step, ...(step?.also ?? [])].find((x) => x?.stop === id && x.sentence?.ends)?.sentence?.second, stopped = step?.stop === id && step.look === 'stopped';
+    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...some('dis.state', ENDS, ends), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true }) }];
   }));
   return { nodes, start: stopAt[first.stop] - AHEAD[first.stop], stops };
 }
