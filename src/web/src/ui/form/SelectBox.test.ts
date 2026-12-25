@@ -197,6 +197,23 @@ test('risk 3: answers out of order: the newest wins, and Enter never takes a row
   end();
 });
 
+test('risk 3: rows of another text are gone at once, so no press takes one; those of a shorter text stay while it is read', async (t) => {
+  const { asked, wait, props } = asking(t), { open, end } = box({ ...props, value: undefined });
+  open();
+  type('XE');
+  wait();
+  await asked[0].answer([{ id: 'one', text: 'XEXA' }]);
+  type('XEX');
+  assert.deepEqual(rows(), ['XEXA']);
+  type('');
+  type('AB');
+  assert.deepEqual(rows(), []);
+  wait();
+  await asked[1].answer([{ id: 'two', text: 'ABXA' }]);
+  assert.deepEqual(rows(), ['ABXA']);
+  end();
+});
+
 test('risk 4: typed text that fails its check picks nothing, sends nothing and says why; one that passes is taken as typed', () => {
   const taken: string[] = [], free = { check: (text: string) => (/^[A-Z]{4}$/.test(text) ? null : 'Four letters, like XEXC.'), onTake: (text: string) => { taken.push(text); } };
   const { button, open, picked, end } = box({ search, free });

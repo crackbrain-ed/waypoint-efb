@@ -18,6 +18,9 @@ public sealed class SimLinkSource(ISimLinkFactory factory, Func<SimReadList> rea
     public SimLinkSource(ISimLinkFactory factory, SimReadList variables, TimeProvider clock, SimLinkTiming timing, Action<string>? log = null)
         : this(factory, () => variables, clock, timing, log) { }
 
+    /// <summary>Whether a declared variable counts now, by its key.</summary>
+    public Func<string, bool>? Counts { get; init; }
+
     private string? _lastFailure;
 
     public SimSourceKind Kind => SimSourceKind.Real;
@@ -76,7 +79,7 @@ public sealed class SimLinkSource(ISimLinkFactory factory, Func<SimReadList> rea
     /// <summary>Returns when the sim quits or the caller cancels.</summary>
     private void Serve(ISimLink link, SimReadList variables, ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
-        var assembler = new SampleAssembler(variables.Declared);
+        var assembler = new SampleAssembler(variables.Declared, counts: Counts);
         var lastSample = clock.GetUtcNow();
         var lastCheck = lastSample;
         var quit = false;

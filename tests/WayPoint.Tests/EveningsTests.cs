@@ -68,6 +68,30 @@ public class EveningsTests
     }
 
     [Fact]
+    public void A_step_has_its_name_from_its_own_press_and_the_other_kinds_have_none()
+    {
+        // The filing's proof is an ask too, so the pilot's time stands before its press.
+        var facts = With(tools: [Mark("running", 21)], asks: [Ask("submitFiling", 10, 15)], pressed: [1], picked: [4], booking: (5, 7))
+            with { FilingPressed = At(12) };
+        var pieces = Evenings.Split(Flight(facts) with { FirstSampleAt = At(25) });
+        Assert.Equal([("unknown", null), ("waypoint", "plan"), ("unknown", null), ("waypoint", "book"), ("unknown", null), ("pilot", null),
+            ("waypoint", "file"), ("unknown", null), ("tool", null), ("unknown", null)], pieces.Select(p => (p.Kind, p.Step)));
+        // Without a stored press there is no step, whatever ended when.
+        Assert.All(Evenings.Split(Flight(facts with { PlanPressed = [], BookingPressed = null, FilingPressed = null })),
+            p => Assert.True(p.Kind != Evenings.WayPoint && p.Step is null));
+    }
+
+    [Fact]
+    public void Two_steps_side_by_side_stay_two_pieces_and_one_step_twice_is_one()
+    {
+        var both = With(asks: [Ask("submitFiling", 0, 9)], pressed: [0], picked: [4]) with { FilingPressed = At(4) };
+        Assert.Equal([("waypoint", "plan", 0, 4), ("waypoint", "file", 4, 9), ("unknown", null, 9, 40)],
+            Evenings.Split(Flight(both)).Select(p => (p.Kind, p.Step, p.From, p.To)));
+        // Pressed again before the plan came.
+        Assert.Equal([("waypoint", 0, 4), ("unknown", 4, 40)], Split(With(pressed: [0, 2], picked: [4])));
+    }
+
+    [Fact]
     public void A_program_left_to_the_pilot_is_the_pilots_time_and_another_program_gets_no_piece()
     {
         Assert.Equal([("pilot", 0, 4), ("unknown", 4, 40)], Split(With(tools: [Mark("left", null, 0, 4, "seen")])));

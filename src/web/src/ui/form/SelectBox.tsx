@@ -90,7 +90,9 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
   useEffect(() => () => { asked.current = -1; }, []);
 
   const answered = !asks || !typed || found.of === typed, missed = Boolean(asks && typed && answered && !found.rows);
-  const all = !typed ? options : asks ? found.rows ?? [] : options.filter((o) => fits(o, typed));
+  // While an answer is on its way its text may only have grown: rows of another text go at once, or a press takes one of them.
+  const near = answered || (found.of !== '' && typed.startsWith(found.of));
+  const all = !typed ? options : asks ? (near && found.rows) || [] : options.filter((o) => fits(o, typed));
   // The choice itself, when it is not among the rows.
   const now = !typed && !p.loading && !p.failed && value && !options.slice(0, MOST).some((o) => o.id === value.id) ? { id: 'now', text: value.text, second: value.second } : undefined;
   const rows = all.slice(0, MOST), waits = p.loading || (!answered && !rows.length);

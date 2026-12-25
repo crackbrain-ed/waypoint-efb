@@ -46,9 +46,9 @@ public sealed class PluginRoutesTests
         var shown = JsonDocument.Parse(body).RootElement.GetProperty("plugins").EnumerateArray().Select(p => p.GetRawText()).ToList();
         Assert.Equal(
         [
-            """{"id":"one","name":"Example one","group":"networks","icon":"globe","tint":"teal","benefit":"An example.","state":"on","reason":null}""",
+            """{"id":"one","name":"Example one","group":"networks","icon":"globe","tint":"teal","benefit":"An example.","state":"on","reason":null,"version":"1.0.0"}""",
             """{"id":"two","name":"Example two","group":null,"icon":null,"tint":null,"benefit":null,"state":"failed","reason":"Example two is not used: its icon is not known."}""",
-            """{"id":"three","name":"Example three","group":"apps","icon":"app","tint":"teal","benefit":"An example.","state":"failed","reason":"Example three stopped answering. It is off until wayPoint restarts."}""",
+            """{"id":"three","name":"Example three","group":"apps","icon":"app","tint":"teal","benefit":"An example.","state":"failed","reason":"Example three stopped answering. It is off until wayPoint restarts.","version":"1.0.0"}""",
         ], shown);
         Assert.DoesNotContain("hidden", body);
         // Reading only.

@@ -3,7 +3,7 @@ import { after, test } from 'node:test';
 import { act, close, render, type Options, type Page } from './testing/dom.ts';
 import { load, loadDebrief, loadInsights } from './testing/snapshots.ts';
 import { CoreError } from './answer.ts';
-import type { Coaching, Figure, Insights } from './state.ts';
+import type { Coaching, Figure, Insights, Piece } from './state.ts';
 import { blockText, dayText } from './insights.ts';
 
 after(close);
@@ -282,6 +282,19 @@ test('only last night is drawn full among the evenings', async () => {
   assert.equal(bars.filter((bar) => bar.getAttribute('data-kind') !== 'quiet').length, 1);
   assert.notEqual(bars.at(-1)!.getAttribute('data-kind'), 'quiet');
   page.unmount();
+});
+
+test('two steps of wayPoint side by side are drawn as the one piece they were', async () => {
+  const view = loadInsights('full'), drawn = async (pieces: Piece[]) => {
+    view.evenings.last!.pieces = pieces;
+    const page = await tabbed(view, 'Evenings'), html = page.app.querySelector('[aria-labelledby="evening-title"]')!.innerHTML;
+    page.unmount();
+    return html.replace(/_r_\w+_/g, '');
+  };
+  const rest: Piece = { kind: 'unknown', from: 12, to: view.evenings.last!.minutes, step: null };
+  const two = await drawn([{ kind: 'waypoint', from: 0, to: 5, step: 'plan' }, { kind: 'waypoint', from: 5, to: 12, step: 'file' }, rest]);
+  assert.equal(two, await drawn([{ kind: 'waypoint', from: 0, to: 12, step: 'plan' }, rest]));
+  assert.match(two, /12 min/);
 });
 
 test('chart marks look as their legend says, months are short and the calendar is labelled', async () => {

@@ -19,6 +19,9 @@ internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, 
     /// <summary>The field of the body that takes the value, for a path that saves a setting.</summary>
     public string? Field { get; init; }
 
+    /// <summary>It only changes what is saved, so it also works while the plugin is switched off.</summary>
+    public bool Saves { get; init; }
+
     /// <summary>What else such a body holds.</summary>
     public System.Collections.Immutable.ImmutableDictionary<string, string>? With { get; init; }
 }
@@ -43,9 +46,10 @@ internal static class PluginRoutes
             var here = WebServer.FromThisPc(context);
             // The running server's own list: a map's builds every route anew each time it is asked, which took over a second for one answer.
             var paths = context.RequestServices.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToLookup(e => e.RoutePattern.RawText);
-            var shown = PluginCatalogue.Of(plugins, facts, route => MayUse(paths, route, here), own?.Look());
-            // Asked for by name: a page of an earlier wayPoint gets the answer it knows.
-            if (context.Request.Method == HttpMethods.Get && context.Request.Query["with"] == "page")
+            // Asked for by name: a page of an earlier wayPoint gets the answer it knows, with no switch it would draw wrongly.
+            var page = context.Request.Method == HttpMethods.Get && context.Request.Query["with"] == "page";
+            var shown = PluginCatalogue.Of(plugins, facts, route => MayUse(paths, route, here), own?.Look(), switches: page);
+            if (page)
                 shown = shown with { Page = CataloguePage.Of(plugins, parts is null ? null : [.. RealFlightRoutes.Kept(parts, route => MayUse(paths, route, here))]) };
             return Results.Json(shown, Snapshot.Json);
         }
@@ -54,6 +58,13 @@ internal static class PluginRoutes
         WebServer.PcOnlyRoute(app.MapPost("/api/plugins/{id}/settings", async (string id, HttpContext context) =>
         {
             if (await WebServer.Body<SettingBody>(context.Request) is not { Key: { } key } body) return BadRequest();
+            // Whether a plugin is used at all, also one that has failed. A program has its tick for that, and no second switch here.
+            if (key == PluginCatalogue.UseKey && plugins.Find(id) is { } used)
+            {
+                if (parts?.Setup is not { } held || used.Manifest is not { Kind: not PluginKind.App } switched) return Unknown();
+                return body.Value is { ValueKind: JsonValueKind.True or JsonValueKind.False } on
+                    ? await SetupAnswers.Applied(parts, held, await held.UsePluginAsync(switched, on.GetBoolean(), body.Version)) : BadRequest();
+            }
             if (parts?.Setup is { } setup && plugins.Find(id)?.Manifest is { } plugin && plugin.Settings.Find(s => s.Key == key) is { Saved: not null } setting)
             {
                 if (PluginFacts.RouteOf(plugin, setting.SavedBy, routes ?? []) is not null) return Unknown();
@@ -113,7 +124,7 @@ internal static class PluginRoutes
                 there.Add(core!);
                 var mapped = Put(app, route, core!);
                 if (core!.Always is null) mapped.AddEndpointFilter(async (context, next) =>
-                    plugin.Failed is null ? await next(context) : WebServer.Failure(409, "not-in-use", plugin.Trouble!));
+                    plugin.Failed is null && (plugin.Off is null || core.Field is not null || core.Saves) ? await next(context) : WebServer.Failure(409, "not-in-use", plugin.NotUsed!));
             }
         foreach (var core in known.Where(k => k.Always is not null && !there.Contains(k)))
             if (!taken.Any(t => Meet(t, StepsOf(core.Always!.Path)))) Put(app, core.Always!, core);

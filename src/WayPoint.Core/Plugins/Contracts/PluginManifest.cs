@@ -53,6 +53,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 {
     public const int CurrentContract = 1;
 
+    /// <summary>One line: what the pilot goes without while it is switched off. Null for the general one of its kind. No switch is declared: every plugin has one.</summary>
+    public string? WhenOff { get; init; }
+
     public ImmutableList<string> Capabilities { get; init; } = [];
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
     public ImmutableList<PluginSetting> Settings { get; init; } = [];

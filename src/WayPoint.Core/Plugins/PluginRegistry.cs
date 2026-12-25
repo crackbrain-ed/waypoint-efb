@@ -29,6 +29,31 @@ public sealed class PluginEntry
     /// <summary>Why the whole plugin is out until wayPoint restarts; null while it is not.</summary>
     public string? Failed => _failed;
 
+    /// <summary>Set by the registry: why the pilot's switches keep it out.</summary>
+    internal Func<string?>? KeptOut { get; set; }
+
+    /// <summary>
+    /// Why the pilot's switches keep it out, in plain words: it is switched off, or what it can't do without is. Null while it may be
+    /// used. It has not failed by this, and what is saved of it stays.
+    /// </summary>
+    public string? Off => KeptOut?.Invoke();
+
+    /// <summary>Set by the registry.</summary>
+    internal Func<string?>? Needing { get; set; }
+
+    /// <summary>What it can't do without, while that is switched off, as "needs Example"; else null. Its own switch is not changed by it.</summary>
+    public string? Needs => Needing?.Invoke();
+
+    /// <summary>What the pilot goes without while it is off, in one line; null for one that said nothing valid of itself.</summary>
+    public string? WhenOff => Manifest is not { } m ? null : m.WhenOff
+        ?? (m.Kind == PluginKind.Aircraft ? "wayPoint falls back to its general reading for these types." : "Not asked, not read and not started.");
+
+    /// <summary>Neither failed nor kept out by a switch.</summary>
+    public bool Usable => _failed is null && Off is null;
+
+    /// <summary>Why it is not used, whichever it is; null while it is.</summary>
+    public string? NotUsed => _failed is not null ? Trouble : Off;
+
     internal string StoppedWords => $"{Name} stopped answering. It is off until wayPoint restarts.";
 
     /// <summary>What went wrong in the plain words of the Plugins section; null while nothing is off.</summary>
@@ -73,8 +98,9 @@ public sealed class Filled<T> where T : class, IContract
     /// <summary>A call that may read the PC or the network.</summary>
     /// <param name="within">What the contract allows, where that is less than the usual limit.</param>
     /// <param name="outsideCalls">How many answers from outside it may wait for, one after another: each has the time of one on top.</param>
-    public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null, int outsideCalls = 0)
-        where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct, outsideCalls);
+    /// <param name="kept">It only reads what wayPoint already holds, such as the answer to what was sent: done also while the plugin is switched off.</param>
+    public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null, int outsideCalls = 0, bool kept = false)
+        where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct, outsideCalls, kept);
 }
 
 public static class FilledParts
@@ -167,8 +193,60 @@ public sealed class PluginRegistry
             else held.UnionWith(ManifestCheck.Holds(manifest!));
         }
         registry.Pair(bounds.Elsewhere, log);
+        registry.FindNeeds();
+        foreach (var entry in registry._all) (entry.KeptOut, entry.Needing) = (() => registry.OffWords(entry), () => registry.NeedOf(entry));
         return registry;
     }
+
+    /// <summary>
+    /// Whether the pilot has a plugin switched on, by the settings of now; null while they can't be read. Whoever puts wayPoint together
+    /// gives it. Without it every plugin is on.
+    /// </summary>
+    public Func<PluginManifest, bool?> SwitchedOn { get; set; } = _ => true;
+
+    /// <summary>By plugin, those of which it can't do without one.</summary>
+    private readonly Dictionary<PluginEntry, IReadOnlyList<PluginEntry>> _needs = [];
+
+    /// <summary>
+    /// A client can't do without the network it is paired with, nor a tracker without the airline its flights are booked with. Both are
+    /// known by what the plugins and the ways to fly say, never by a name.
+    /// </summary>
+    private void FindNeeds()
+    {
+        foreach (var pairs in Pairs.GroupBy(p => p.Client.Plugin)) _needs[pairs.Key] = [.. pairs.Select(p => p.Network.Plugin).Distinct()];
+        var ways = Scenarios.Ids.Select(Scenarios.Of).ToList();
+        foreach (var tracker in _all.Where(p => p.Plugin is IFlightTracker))
+        {
+            var flown = ways.Where(w => w.Tracker == tracker.Id).Select(w => w.Airline is { } airline ? Find(airline) : null).Distinct().ToList();
+            if (flown.Count > 0 && !flown.Contains(null)) _needs[tracker] = [.. flown.OfType<PluginEntry>()];
+        }
+    }
+
+    private string? OffWords(PluginEntry plugin)
+    {
+        if (plugin.Manifest is not { } manifest) return null;
+        // A client is connected by a switch of its own, and is asked as ever while it is not ticked: the tick is about starting it.
+        if (plugin.Plugin is not INetworkClient)
+            switch (SwitchedOn(manifest))
+            {
+                case false: return $"{plugin.Name} is switched off.";
+                case null: return $"{plugin.Name} is not used while your settings can't be read.";
+            }
+        return NeedOf(plugin) is { } need ? $"{plugin.Name} {need}, which is off." : null;
+    }
+
+    /// <summary>What it can't do without, while that is switched off, as "needs Example"; else null.</summary>
+    private string? NeedOf(PluginEntry plugin) => _needs.GetValueOrDefault(plugin) is { } needs && needs.All(n => n.Manifest is { } m && SwitchedOn(m) == false)
+        ? $"needs {string.Join(" or ", needs.Select(n => n.Name))}" : null;
+
+    /// <summary>
+    /// The one gate: whether anything of this plugin may be called, read, started, pressed or asked for outside. Asked at each use, so a
+    /// switch counts from the next one on. A plugin has no say in it and is not told.
+    /// </summary>
+    public bool MayUse(string? id) => id is not null && Find(id) is { Usable: true };
+
+    /// <summary>Whether what the sim says of this declared variable counts.</summary>
+    public bool Reads(string key) => _all.FirstOrDefault(p => p.Manifest?.Variables.Any(v => Sim.DeclaredVariable.KeyOf(p.Id, v.Key) == key) == true) is not { Off: not null };
 
     /// <summary>One that names the other in vain is said in the log, and the two are not used together.</summary>
     private void Pair(TimeSpan limit, Action<string> log)
@@ -287,10 +365,13 @@ public sealed class PluginRegistry
             GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient, Tracks = p.Plugin is IFlightTracker,
             WithSim = program.Start is null && p.Plugin is (IGroundHandling or ILoadingStatus),
             ByHand = [.. (manifest.Window?.Controls ?? []).Where(c => c.For.Count == 0).Select(c => c.Key)] };
-    })) { Plugins = _all, Scenarios = Scenarios, Known = Known, PlansOfBookings = _airlines.ToDictionary(a => a.Key.Id, a => a.Value.PlanOfBooking is not null) };
+    })) { Rules = Rules, Plugins = _all, Scenarios = Scenarios, Known = Known, PlansOfBookings = _airlines.ToDictionary(a => a.Key.Id, a => a.Value.PlanOfBooking is not null) };
+
+    /// <summary>The same ones for every list of programs made here.</summary>
+    internal Setup.SwitchedOffRules Rules { get; } = new();
 
     /// <summary>The profiles of the aircraft in use.</summary>
-    public AircraftProfiles Profiles => new(_all.Where(p => p.Failed is null).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());
+    public AircraftProfiles Profiles => new(_all.Where(p => p.Usable).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());
 
     /// <summary>Also one that was left out, by the id it has here.</summary>
     public PluginEntry? Find(string id) => _all.FirstOrDefault(p => p.Id == id);

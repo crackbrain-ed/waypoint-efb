@@ -251,7 +251,9 @@
               },
               "text": "XEXA 100950Z 24009KT 200V280 9999 -RA FEW012 BKN025 07/04 Q1012",
               "why": null,
-              "differs": null
+              "differs": null,
+              "acrossKt": 9,
+              "acrossSide": "right"
             },
             "arrival": {
               "icao": "XEXB",
@@ -299,7 +301,22 @@
               },
               "text": "XEXB 100950Z 23014G25KT 8000 -SHRA SCT018CB BKN030 06/04 Q1009 NOSIG",
               "why": null,
-              "differs": null
+              "differs": null,
+              "acrossKt": 13,
+              "acrossGustKt": 23,
+              "acrossSide": "left",
+              "atLanding": {
+                "for": "2026-01-10T10:43:00+00:00",
+                "issuedAt": "2026-01-10T05:00:00+00:00",
+                "readAt": "2026-01-10T10:00:15+00:00",
+                "storms": "atTimes",
+                "rain": "moderate",
+                "rainHow": "atTimes",
+                "gustKt": 28,
+                "gustHow": "atTimes",
+                "cloudCover": "BKN",
+                "cloudBaseFt": 1400
+              }
             }
           },
           "brief": {
@@ -390,6 +407,23 @@
           {"id":"vpilot","state":"running"},
           {"id":"pegasus","state":"wasRunning"},
           {"id":"simbrief","state":"planRead"}
+        ],
+        "plugins": [
+          {"id":"vamsys","on":true},
+          {"id":"simbrief","on":true},
+          {"id":"vatsim","on":true},
+          {"id":"fr24","on":true},
+          {"id":"adsblol","on":true},
+          {"id":"forecast","on":true},
+          {"id":"charts","on":true},
+          {"id":"gsx","on":true},
+          {"id":"any2gsx","on":true},
+          {"id":"activeSky","on":true},
+          {"id":"vpilot","on":true},
+          {"id":"pegasus","on":true},
+          {"id":"a220-300","on":true},
+          {"id":"a320-family","on":true},
+          {"id":"fenix-a320","on":true}
         ]
       }
     },
@@ -486,7 +520,7 @@
               {"ident":"XAAAD","distanceNm":75.67700960690635,"minutes":12.621491650293923,"altitudeFt":25000}
             ]
           },
-          "weather": {"departure":{"readAt":"2026-01-10T10:15:00+00:00"},"arrival":{"readAt":"2026-01-10T10:15:00+00:00"}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:15:00+00:00"},"arrival":{"readAt":"2026-01-10T10:15:00+00:00","atLanding":{"for":"2026-01-10T10:42:00+00:00"}}},
           "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"},
           "altimeter": {"hpa":1013.2,"kind":"std"}
         },
@@ -611,7 +645,7 @@
             "planFuelHereKg": 3900,
             "upcoming": [{"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.028839924801305,"altitudeFt":null}]
           },
-          "weather": {"departure":{"readAt":"2026-01-10T10:42:00+00:00"},"arrival":{"readAt":"2026-01-10T10:42:00+00:00"}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:42:00+00:00"},"arrival":{"readAt":"2026-01-10T10:42:00+00:00","atLanding":{"readAt":"2026-01-10T10:30:15+00:00"}}},
           "brief": {
             "kind": "arrival",
             "lines": [
@@ -772,7 +806,7 @@
               "amber": false
             }
           ],
-          "weather": {"departure":{"readAt":"2026-01-10T10:48:00+00:00"},"arrival":{"readAt":"2026-01-10T10:48:00+00:00"}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:48:00+00:00"},"arrival":{"readAt":"2026-01-10T10:48:00+00:00","atLanding":"gone"}},
           "brief": {
             "kind": "summary",
             "lines": [

@@ -18,6 +18,8 @@ import { sleep, startEdge } from './edge.mjs';
 import { banded, decode, difference, differs, encode, inside, jumps, PIXELS, renewed } from './pictures.mjs';
 
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
+/** So many pixels may differ at the edges of a line that has just drawn itself (`stillAlike`). */
+const EDGES = 100;
 /** Under this width the window is a phone's. */
 const PHONE = 700;
 /** Where a movement that repeats is stopped for its picture. */
@@ -159,7 +161,9 @@ try {
           const file = `${view ? `${view}-` : ''}${size}`;
           hold(`${file}.png`, picture);
           // The still picture is kept only where it is another one; without one it has to be the same as the moving one.
-          if (differs(picture, still.get(size))) hold(`${file}-still.png`, still.get(size));
+          const off = scene.stillAlike && difference(picture, still.get(size))?.pixels;
+          if (off > EDGES) fail(`${scene.name}/${file}`, `still, ${off} pixels are others; the scene says it is the same`);
+          else if (!scene.stillAlike && differs(picture, still.get(size))) hold(`${file}-still.png`, still.get(size));
         }
       }
       for (const file of existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((f) => f.isFile() && !used.has(f.name)).map((f) => f.name) : []) {

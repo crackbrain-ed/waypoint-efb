@@ -192,6 +192,25 @@ public sealed class AirlinePressHostTests
         Assert.NotNull(b.BookingHold);
     }
 
+    /// <summary>The airline is switched off after the press: the window stays, the booking is read to its number, and nothing is pressed again.</summary>
+    [Fact]
+    public async Task A_booking_already_pressed_is_read_to_its_number_after_the_airline_is_switched_off()
+    {
+        await using var b = await Booking.Open();
+        await b.Yes.GoOn();
+        await b.Looks(2);
+        Assert.Equal((1, BookingAt.Pressed), (b.Presses, await b.At()));
+        await Plugins.PluginSwitchHostTests.Use(b.Host, "vamsys", false);
+        await b.Host.Command((_, _) => true);
+        Assert.False(b.Window.Closed);
+        Assert.Null((await b.Record())!.Number);
+        b.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/booking/778899"));
+        await b.Looks(4);
+        for (var i = 0; i < 200 && (await b.Record())?.Number is null; i++) await Task.Delay(20);
+        Assert.Equal("778899", (await b.Record())!.Number);
+        Assert.Equal((1, 1), (b.Presses, b.Pages.Windows.Count));
+    }
+
     /// <summary>Its turn is given back once: told a second time, the step takes no other press's turn, neither a booking's nor a jumpseat's.</summary>
     [Fact]
     public async Task The_same_step_told_twice_gives_back_no_other_press_s_turn()

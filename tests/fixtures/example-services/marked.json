@@ -81,7 +81,27 @@
       "lastFlown": null,
       "flown": [],
       "plan": null
-    }
+    },
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
+    ]
   },
   "catalogue": {
     "plugins": [
@@ -94,6 +114,7 @@
         "benefit": "An example.",
         "state": "notSetUp",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "key",
@@ -105,7 +126,7 @@
           }
         ]
       },
-      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null},
+      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null,"version":"1.0.0"},
       {
         "id": "examplenet",
         "name": "Example Net",
@@ -115,6 +136,7 @@
         "benefit": "An example.",
         "state": "on",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "id",
@@ -724,6 +746,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state900": {
@@ -1056,6 +1098,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state2540": {
@@ -1399,6 +1461,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state3590": {
@@ -1780,7 +1862,27 @@
       "lastFlown": "X-EXMP",
       "flown": [],
       "plan": null
-    }
+    },
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
+    ]
   },
   "lists": {
     "version": "a version",
@@ -2852,7 +2954,8 @@
           "profile": null,
           "attribution": "Data: adsb.lol (ODbL)"
         }
-      }
+      },
+      "run": null
     },
     "you": {
       "since": "2026-01-10",
@@ -2965,7 +3068,7 @@
         "start": "2026-01-10T10:00:03+00:00",
         "pushback": "2026-01-10T10:03:09+00:00",
         "minutes": 3.1,
-        "pieces": [{"kind":"pilot","from":0,"to":2},{"kind":"unknown","from":2,"to":3.1}],
+        "pieces": [{"kind":"pilot","from":0,"to":2,"step":null},{"kind":"unknown","from":2,"to":3.1,"step":null}],
         "newPlanAt": []
       },
       "bars": [{"date":"2026-01-10","minutes":3.1,"median":null,"latest":true}],

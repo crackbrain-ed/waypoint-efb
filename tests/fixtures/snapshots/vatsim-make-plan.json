@@ -222,7 +222,8 @@
         "report": null,
         "text": null,
         "why": "The ATIS list can\u0027t be read now. Active Sky\u0027s file is not read yet.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -442,6 +443,68 @@
     {
       "id": "simbrief",
       "state": "noPlan"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "vamsys",
+      "on": true
+    },
+    {
+      "id": "simbrief",
+      "on": true
+    },
+    {
+      "id": "vatsim",
+      "on": true
+    },
+    {
+      "id": "fr24",
+      "on": true
+    },
+    {
+      "id": "adsblol",
+      "on": true
+    },
+    {
+      "id": "forecast",
+      "on": true
+    },
+    {
+      "id": "charts",
+      "on": true
+    },
+    {
+      "id": "gsx",
+      "on": true
+    },
+    {
+      "id": "any2gsx",
+      "on": true
+    },
+    {
+      "id": "activeSky",
+      "on": true
+    },
+    {
+      "id": "vpilot",
+      "on": true
+    },
+    {
+      "id": "pegasus",
+      "on": true
+    },
+    {
+      "id": "a220-300",
+      "on": true
+    },
+    {
+      "id": "a320-family",
+      "on": true
+    },
+    {
+      "id": "fenix-a320",
+      "on": true
     }
   ]
 }

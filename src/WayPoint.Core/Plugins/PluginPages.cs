@@ -71,7 +71,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     /// <param name="id">Its plugin; no other is looked at. Null: the pilot's.</param>
     public Booking.Lists.AirlineSource? Airline(Uri on, string? id = null)
     {
-        if (plugins().Filler<IAirline>(id ?? plugins().Scenarios.Pilots.Airline) is not { Plugin: { Failed: null, Manifest: { } manifest } plugin } airline) return null;
+        if (plugins().Filler<IAirline>(id ?? plugins().Scenarios.Pilots.Airline) is not { Plugin: { Usable: true, Manifest: { } manifest } plugin } airline) return null;
         if (manifest.Airline is not { } declared) return new(airline, null, null);
         Uri? At(string? path) => path is null ? null : Place(plugin, new Uri(on, path))?.Start;
         if (Place(plugin, new Uri(on, declared.Flights)) is not { } place || At(declared.Events) is not { } events
@@ -111,7 +111,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     /// <summary>Where a window of the plugin's starts and all it may show; null for an address that is not its own.</summary>
     private (Uri Start, PageRules Rules)? Place(PluginEntry plugin, Uri address)
     {
-        if (plugin is not { Failed: null, Manifest: { } manifest } || address is not { Scheme: "https", IsDefaultPort: true, UserInfo: "" }) return null;
+        if (plugin is not { Usable: true, Manifest: { } manifest } || address is not { Scheme: "https", IsDefaultPort: true, UserInfo: "" }) return null;
         var hosts = manifest.Sites.Where(s => s.Use == SiteUse.Pages).SelectMany(s => s.Hosts).ToList();
         if (manifest.Sites.Any(s => s.Use == SiteUse.PilotsPages) && PilotsHost(manifest.Id) is { } pilots && !HeldByAnother(manifest, pilots)) hosts.Add(pilots);
         if (!hosts.Contains(address.Host)) return null;

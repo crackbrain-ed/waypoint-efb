@@ -18,10 +18,12 @@ public sealed class OwnAircraft
     private readonly SessionWorker _worker;
     private readonly Action<string> _openFolder, _log;
     private string _said = "";
+    private IReadOnlyList<string> _builtIn;
 
     public OwnAircraft(OwnProfiles profiles, PluginRegistry plugins, SetupService setup, SessionWorker worker, Action<string> openFolder, Action<string> log)
     {
         (_profiles, _plugins, _setup, _worker, _openFolder, _log) = (profiles, plugins, setup, worker, openFolder, log);
+        _builtIn = [.. plugins.Profiles.All.Select(p => p.Id)];
         // Also a settings file that could be read only later.
         setup.Changed += Apply;
         Look();
@@ -43,9 +45,13 @@ public sealed class OwnAircraft
     {
         lock (_gate)
         {
-            if (_profiles.Use(_setup.Settings.OwnProfiles))
+            // One of wayPoint's own aircraft may have been switched on or off too.
+            var builtIn = _plugins.Profiles.All;
+            var other = !builtIn.Select(p => p.Id).SequenceEqual(_builtIn);
+            if (_profiles.Use(_setup.Settings.OwnProfiles) || other)
             {
-                var all = new AircraftProfiles([.. _plugins.Profiles.All, .. _profiles.InUse]);
+                _builtIn = [.. builtIn.Select(p => p.Id)];
+                var all = new AircraftProfiles([.. builtIn, .. _profiles.InUse]);
                 _ = _worker.Command((s, _) => { s.AircraftProfiles = all; return true; });
             }
             var (files, unused) = (_profiles.Files.Count, _profiles.Files.Count(f => f.Profile is null));

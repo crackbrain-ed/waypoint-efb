@@ -417,14 +417,26 @@ export interface Plugin {
   id: string; name: string;
   /** All four null for one whose own description could not be used. */
   group: string | null; icon: string | null; tint: string | null; benefit: string | null;
+  /** The plugin's own version, and that of the program on the PC, each a short text to draw as text; absent where none was given. */
+  version?: string; programVersion?: string;
   state: PluginState; reason: string | null;
   /** Whether the pilot uses this program; absent where there is no such tick. */
   ticked?: boolean;
   /** A file of the pilot's own; absent for all that is built in. */
   yours?: boolean;
-  /** What switches it on and off, where this page may; else absent. */
+  /** While it is off: what the pilot goes without, in one line. */
+  whenOff?: string;
+  /** True while a switch of the pilot's keeps it out, whatever the state says; absent while it is on. */
+  isOff?: boolean;
+  /** What switches it on and off, where this page may; else absent. A program has its tick instead. */
   use?: PluginRoute;
   settings?: PluginSetting[];
+}
+/** How one plugin stands with the pilot's switches (WayPoint.Core/Setup/ProgramList.cs). */
+export interface PluginUse {
+  id: string; on: boolean; reason?: string; line?: string;
+  /** A program that is off by its missing tick alone: wayPoint doesn't start it. A network's client can still be connected once it runs. */
+  unticked?: boolean;
 }
 /** "Where do I find it?" of one plugin: text, and a link that may lead to its own hosts only. */
 export interface CatalogueHelp { steps: string[]; cant: string; link?: string; words?: string; hosts?: string[] }
@@ -708,6 +720,30 @@ export interface AirportWeather {
   /** The report's original words: text only. */
   text: string | null; why: string | null;
   differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;
+  /** The wind's part across the runway, and of its gusts, as the arrival's brief says it; left out where there is none to tell. */
+  acrossKt?: number; acrossGustKt?: number; acrossSide?: 'left' | 'right';
+  /** The local time ahead of UTC, in minutes: now, and at the arrival what is in force at the landing until that is over. Left out where it isn't certain. */
+  zone?: number;
+  /** What the forecast has for the landing. Only at the arrival, until the landing. */
+  atLanding?: LandingForecast;
+}
+
+/** WayPoint.Core/Weather/AirportWeather.cs. */
+export interface LandingForecast {
+  /** The landing time it was asked for, in whole minutes. */
+  for: string;
+  /** The forecast's own time, null when it gives none, and when wayPoint read it. */
+  issuedAt: string | null; readAt: string;
+  storms: 'expected' | 'atTimes' | 'possible' | 'none';
+  /** With storms, their own rain and gusts. */
+  rain: 'light' | 'moderate' | 'heavy' | null;
+  gustKt: number | null;
+  /** How sure each of them is, in the words of `storms`. Null without it. */
+  rainHow: 'expected' | 'atTimes' | 'possible' | null; gustHow: 'expected' | 'atTimes' | 'possible' | null;
+  /** Of what lasts then: FEW, SCT, BKN, OVC, VV, or "none" where no cloud matters. Null: not told. */
+  cloudCover: string | null;
+  /** The lowest broken or overcast base; null with less. */
+  cloudBaseFt: number | null;
 }
 
 /** What VATSIM's public data says about this flight. The pilot's ID is never in it. */
@@ -1066,6 +1102,10 @@ export interface Snapshot {
   pegasus?: PegasusCountdown;
   /** Whether the pilot is signed in, per site; a site nothing is known of is left out. */
   sessions?: Partial<Record<SessionSite, SessionState>>;
+  /** Whether wayPoint may use each plugin: `reason` says why one that is switched on can't work, `line` what is gone while it is off. */
+  plugins?: PluginUse[];
+  /** By way to fly, the plugins a flight of it needs that are off; absent while none is. */
+  needs?: Record<string, string[]>;
   /** What is said or asked about the pilot's apps, oldest first. */
   appNotices?: AppNotice[];
 }
@@ -1120,7 +1160,8 @@ export interface AirportStats {
 }
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
-export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number }
+/** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
+export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
 export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[] }
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
@@ -1147,8 +1188,8 @@ export interface Coaching {
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   band: Band;
-  /** `latest`: the newest flight's debrief, null without one or when it can't be read. */
-  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null };
+  /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: landings in a row, null below 3 flights. */
+  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null };
   you: {
     since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;
     rate: { last10: Figure; first10: number | null; rangeFrom: number | null; rangeTo: number | null };

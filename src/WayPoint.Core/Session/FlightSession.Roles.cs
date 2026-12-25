@@ -20,7 +20,16 @@ public sealed partial class FlightSession
     public bool OfAirline => On.Booked;
 
     /// <summary>What is saved of one of them.</summary>
-    private PluginValues Its(string? plugin) => Settings.Of(_programs.Declared(plugin));
+    private PluginValues Its(string? plugin) => _programs.Of(Settings, plugin);
+
+    /// <summary>A switch of the pilot's keeps this plugin out now: nothing of it is asked, read or opened.</summary>
+    private bool KeptOut(string? plugin) => _programs.KeptOut(plugin);
+
+    /// <summary>
+    /// wayPoint does this step at one of the flight's plugins: its switch is on, and the plugin was not switched off in this flight. From
+    /// then on the step is the pilot's to the end of the flight, also once the plugin is on again.
+    /// </summary>
+    private bool Does(string? plugin, SettingUse use) => plugin is not null && Its(plugin).On(use) && !TakenOff(plugin);
 
     /// <summary>What a plugin is called, also one that is not in use.</summary>
     private string NameOf(string? plugin) => _programs.Plugins.FirstOrDefault(p => p.Id == plugin)?.Called ?? plugin ?? "The plan";

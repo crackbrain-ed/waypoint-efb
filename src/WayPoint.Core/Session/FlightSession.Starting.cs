@@ -38,6 +38,7 @@ public sealed partial class FlightSession
         if (!_programs.Has(id))
             return s.Apps?.Any(a => a.Id == id && a.On && _programs.Order.InFlight(a)) == true ? null : "off";
         if (!s.StartTools) return "off";
+        if (KeptOut(id) && s.Tools.GetValueOrDefault(id)) return "off";
         if (s.DontStart?.Contains(id) == true || !s.Tools.GetValueOrDefault(id)) return "unticked";
         return _found.GetValueOrDefault(id) ? null : "noFile";
     }
@@ -67,16 +68,20 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// What the flight's programs still wait for: its booking, its plan or its filing, each seen; null when nothing. A step
-    /// the pilot left out is not seen, and neither is one of a flight whose rows are not read.
+    /// the pilot left out is not seen, and neither is one of a flight whose rows are not read. Where wayPoint can't see it, as
+    /// its plugin is switched off, the pilot's own word for it counts by <see cref="SwitchedOffRules.OwnWordIsDone"/>.
     /// </summary>
     private (string? For, bool Skipped) StartGate()
     {
         if (_flight?.Start is null || !On.HasPlan) return (null, false);
         var plan = Plan;
+        var ownWord = _programs.Rules.OwnWordIsDone;
         if (plan?.StateOf(AskId.MakePlan) is var made && made != "seen")
-            return (On.Booked && _flight.State.Booking?.Number is null ? "booking" : "plan", made == "skipped");
-        if (On.Online && plan?.StateOf(AskId.SubmitFiling) is var filed && filed != "seen")
-            return ("filing", filed == "skipped");
+            // Without a plan wayPoint knows, no filing is asked for either.
+            return made == "done" && ownWord ? (null, false)
+                : (On.Booked && _flight.State.Booking?.Number is null ? "booking" : "plan", made is "skipped" or "done");
+        if (On.Online && plan?.StateOf(AskId.SubmitFiling) is var filed && filed != "seen" && !(filed == "done" && ownWord))
+            return ("filing", filed is "skipped" or "done");
         return (null, false);
     }
 
@@ -342,8 +347,23 @@ public sealed partial class FlightSession
     public void TicksTaken(IReadOnlyList<string> tools, DateTimeOffset now)
     {
         Plan?.TicksTaken(tools);
+        TakeOff([.. tools.Where(t => _programs.Trackers.Contains(t) || _programs.Clients.Contains(t))], now);
+    }
+
+    /// <summary>
+    /// The pilot switched these plugins off, or what they can't do without. Beside what a tick taken away does, the steps of the
+    /// flight at its airline, its planner and its network are the pilot's for the rest of it. Nothing is cancelled, closed or sent.
+    /// </summary>
+    public void SwitchedOff(IReadOnlyList<string> plugins, DateTimeOffset now)
+    {
+        Plan?.TicksTaken(plugins);
+        TakeOff([.. plugins.Where(p => _programs.Trackers.Contains(p) || _programs.Clients.Contains(p) || p == On.Airline || p == On.Planner || p == On.Network)], now);
+    }
+
+    private void TakeOff(IReadOnlyList<string> tools, DateTimeOffset now)
+    {
         if (_flight is not { Start: not null, Status: not FlightStatus.Incomplete } flight || flight.Id == _doneId) return;
-        var taken = tools.Where(t => _programs.Trackers.Contains(t) || _programs.Clients.Contains(t)).Except(flight.State.TakenOff ?? []).ToList();
+        var taken = tools.Except(flight.State.TakenOff ?? []).ToList();
         if (taken.Count == 0) return;
         flight.State.TakenOff = [.. flight.State.TakenOff ?? [], .. taken];
         var plan = Plan?.FlightId == flight.Id ? Plan : null;

@@ -362,7 +362,7 @@ internal static class RealFlightRoutes
         var plugin = plugins?.Find(source)?.Manifest;
         bool Fits(string? token) => token is not null && (plugin?.Settings.Find(s => s.Kind == SettingKind.Secret) is not { } key || SettingCheck.Fits(plugin, key, token));
         IResult Refused(RealOutcome outcome, bool compare) => outcome is { Result: RealResult.NotInUse, Source: { } asked }
-            ? Failure(409, "not-in-use", plugins?.Find(asked)?.Trouble ?? PluginRoutes.NotInUse) : RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
+            ? Failure(409, "not-in-use", plugins?.Find(asked)?.NotUsed ?? PluginRoutes.NotInUse) : RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
         yield return new(source, "ceiling", RouteMethod.Post, async (HttpRequest request) =>
         {
             if (await Body<CeilingBody>(request) is not { Ceiling: { } ceiling } body) return BadRequest();

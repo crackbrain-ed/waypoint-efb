@@ -1,0 +1,6 @@
+.g-globe { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 40px; max-width: 1160px; padding: 16px 24px; }
+.g-globe button { text-align: left; }
+.g-globe__row { display: grid; grid-template-columns: 1fr 1fr 44px; align-items: center; width: 100%; border-top: 1px solid var(--wl-color-rule); }
+.g-globe__row > button { min-height: 44px; }
+.g-globe__row > button[aria-pressed="true"] { color: var(--wl-color-accent); }
+@media (max-width: 900px) { .g-globe { grid-template-columns: minmax(0, 1fr); } }

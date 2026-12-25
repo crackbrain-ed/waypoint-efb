@@ -45,6 +45,8 @@ public sealed partial class FlightSession
         /// <summary>When keeping it last failed.</summary>
         public DateTimeOffset? NotKept;
         public (BriefView? View, DateTimeOffset At, bool PlanUnread)? Summary;
+        /// <summary>See <see cref="HeldLanding"/>.</summary>
+        public (string RequestId, DateTimeOffset At)? Landing;
     }
 
     private BriefState? _brief;
@@ -56,7 +58,7 @@ public sealed partial class FlightSession
     /// <summary>Once when the plan is in, and once at the top of descent; null in between. Only the destination's code is sent.</summary>
     public RealWeatherTicket? RealWeatherRequest(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight)) return null;
+        if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight) || KeptOut(ForecastId)) return null;
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Touching, state.Lying, state.Holding, state.Reading, state.Arrival) = (plan.RequestId, null, null, [], [], null, default, null);
         var descent = Reached(flight, FlightStage.Descent, FlightStage.Approach);
@@ -75,7 +77,8 @@ public sealed partial class FlightSession
         // What could not be read this time stays as it was read before.
         state.Read = state.Read is not { } before ? read : new(
             read.Forecasts ?? before.Forecasts, read.AllWarnings || before.Warnings is null ? read.Warnings : before.Warnings,
-            read.AllWarnings || before.AllWarnings, read.AllWarnings || before.Warnings is null ? read.At : before.At);
+            read.AllWarnings || before.AllWarnings, read.AllWarnings || before.Warnings is null ? read.At : before.At)
+            { ForecastsAt = read.Forecasts is null ? before.ForecastsAt : read.ForecastsAt };
         state.Route = state.Read.Warnings is { } warnings ? RouteWarnings.On(plan, warnings) : null;
         (state.Touching, state.Holding) = (RouteWarnings.Touching(plan, state.Read.Warnings ?? []), null);
         state.Lying = RouteWarnings.Lying(plan, state.Touching);
@@ -93,7 +96,7 @@ public sealed partial class FlightSession
             state.KeptRead = true;
         }
         var kept = state.Kept;
-        if (state.Read?.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast && ForecastDocument.At(forecast, LandingAbout(plan, now)) is { } told)
+        if (state.Read?.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast && ForecastDocument.At(forecast, HeldLanding(flight, plan, now) ?? now) is { } told)
             kept = kept with { Storms = told is { From: { } from, To: { } to } ? new(from, to) : null };
         // The time is the aircraft's own in the warned stretch, not the plan's.
         if (LoadedSample(now) is { } sample && PlanRoute.Along(plan, sample.Latitude, sample.Longitude) is { } nm
@@ -115,8 +118,21 @@ public sealed partial class FlightSession
         catch (StoreException e) { state.NotKept = now; _log?.Invoke($"What the briefing said could not be kept: {e.Code}"); }
     }
 
-    private DateTimeOffset LandingAbout(PlanSummary plan, DateTimeOffset now) =>
-        PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn ?? now;
+    private DateTimeOffset LandingAbout(PlanSummary plan, DateTimeOffset now) => LandingTime(plan, now) ?? now;
+
+    /// <summary>The landing time the forecast is asked for, in the brief and in the weather. See <see cref="LandingForecast.Asked"/>.</summary>
+    private DateTimeOffset? HeldLanding(StoredFlight flight, PlanSummary plan, DateTimeOffset now)
+    {
+        if (LandingTime(plan, now) is not { } time) return null;
+        var state = BriefOf(flight);
+        var asked = LandingForecast.Asked(state.Landing is { } held && held.RequestId == plan.RequestId ? held.At : null, time);
+        state.Landing = (plan.RequestId, asked);
+        return asked;
+    }
+
+    /// <summary>The estimate, else the plan's time; null without both.</summary>
+    private DateTimeOffset? LandingTime(PlanSummary plan, DateTimeOffset now) =>
+        PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
 
     /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
@@ -138,10 +154,10 @@ public sealed partial class FlightSession
                 if (state.Arrival is { } held && (read is not null || state.Reading.Tries >= MostTries)
                     && (_sample?.HeightAboveGroundFt is { } height ? _detector.Stage == FlightStage.Approach && height < StillBelowFt
                         : _detector.Stage == FlightStage.Approach || LandingAbout(plan, now) - now < NearLanding)) return (held, null);
-                var runway = RunwayOf(view.Network?.Arrival, plan);
+                var runway = RunwayOf(view.Network?.Arrival, plan.DestinationRunway, landing: true);
                 // A report that fails leaves the last line standing, with its time in the foot.
                 if (view.Weather?.Arrival is { Report: not null, Given: true } weather) state.Wind = (weather, runway);
-                return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, LandingAbout(plan, now), state.Wind?.Weather, state.Wind?.Runway ?? runway, read), null);
+                return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, HeldLanding(flight, plan, now) ?? now, state.Wind?.Weather, state.Wind?.Runway ?? runway, read), null);
             case FlightStage.TaxiIn:
                 // Until it is off the runway; after that it does not come back.
                 if (_sample?.GroundSpeedKt is not >= RolloutKt) state.Arrival = null;
@@ -151,10 +167,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The runway the ATIS names, the plan's where it names several; else the plan's.</summary>
-    private static BriefRunway? RunwayOf(AirportNetworkView? airport, PlanSummary plan)
+    private static BriefRunway? RunwayOf(AirportNetworkView? airport, string? ofPlan, bool landing)
     {
-        var planned = airport?.PlannedRunway ?? plan.DestinationRunway;
-        if (airport?.Atis is { State: "online", Landing: { Count: > 0 } told }) return new(planned is not null && told.Contains(planned) ? planned : told[0], true);
+        var planned = airport?.PlannedRunway ?? ofPlan;
+        if (airport?.Atis is { State: "online" } atis && (landing ? atis.Landing : atis.Departure) is { Count: > 0 } told) return new(planned is not null && told.Contains(planned) ? planned : told[0], true);
         return planned is null ? null : new(planned, false);
     }
 

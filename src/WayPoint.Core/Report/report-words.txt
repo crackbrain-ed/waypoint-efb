@@ -43,6 +43,7 @@ Panels
 Plugins
 Points
 Pressing
+Radar
 Reconnect
 Refuelling
 Registrations
@@ -119,6 +120,7 @@ answers
 any
 anything
 anyway
+anywhere
 app
 applies
 approach
@@ -247,6 +249,7 @@ closed
 closes
 closing
 cloud
+clouds
 coaching
 code
 colours
@@ -285,6 +288,7 @@ couldn't
 count
 countdown
 counted
+country
 counts
 cover
 creator
@@ -383,6 +387,7 @@ failed
 failures
 fake
 falling
+falls
 false
 fcsts
 feed
@@ -699,6 +704,7 @@ observer
 odd
 of
 off
+offered
 offers
 official
 offline
@@ -912,6 +918,7 @@ selected
 self
 send
 sending
+sends
 sent
 seq
 served
@@ -1056,6 +1063,7 @@ tool
 tools
 top
 topic
+touched
 tour
 trace
 track
@@ -1153,6 +1161,7 @@ went
 were
 wgst
 what
+whatever
 when
 where
 whether

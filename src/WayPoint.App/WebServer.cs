@@ -384,7 +384,7 @@ public static class WebServer
         app.MapPost("/api/sessions/{site}/sign-in", async (string site) =>
             parts.Plugins?.SignedInByPress(site) is not { } plugin
                 ? parts.Plugins is { } some && PluginRoutes.AnyRefused(some) ? PluginRoutes.OfARefusedOne() : Refusal(CommandResult.UnknownSite)
-                : plugin.Failed is not null ? Failure(409, "not-in-use", plugin.Trouble!) : Answer(await worker.SignInAsync(site))).WithMetadata(new OpensWindow());
+                : !plugin.Usable ? Failure(409, "not-in-use", plugin.NotUsed!) : Answer(await worker.SignInAsync(site))).WithMetadata(new OpensWindow());
         if (setup is not null) SetupRoutes(app, parts, setup);
         if (history is not null) HistoryRoutes.Map(app, history);
         if (apps is not null) AppRoutes(app, apps, worker);

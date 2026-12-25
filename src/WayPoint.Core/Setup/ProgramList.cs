@@ -35,6 +35,32 @@ public sealed record KnownProgram(string Id, string Name, string Process)
     public IReadOnlyList<string> ByHand { get; init; } = [];
 }
 
+/// <summary>Whether the pilot lets wayPoint use a plugin.</summary>
+/// <param name="Reason">Why it can't work although its own switch is on, such as "needs Example".</param>
+/// <param name="Line">While it is off: what the pilot goes without.</param>
+/// <param name="Unticked">A program that is off by its tick alone. A network's client can still be connected then, once it runs.</param>
+public sealed record PluginUse(string Id, bool On,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Reason,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Line,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Unticked = false);
+
+/// <summary>The choices for a flight whose plugin is switched off. This is the one place that makes them; only a test sets the other side of one.</summary>
+public sealed class SwitchedOffRules
+{
+    /// <summary>
+    /// wayPoint still books at the airline while the flight's planner is off. The airline has its plan made itself, so its booking needs
+    /// nothing of the planner here: only the plan is then the pilot's. With false the booking is the pilot's too, and its window, its press
+    /// and its sentences follow.
+    /// </summary>
+    public bool BooksWithoutPlanner { get; internal set; } = true;
+
+    /// <summary>
+    /// The pilot's own word for a step whose plugin is off ("Done", "I've booked it", "I've generated it") counts as that step done, and
+    /// the flight's programs start. With false they wait for one more press, as they do after a skip.
+    /// </summary>
+    public bool OwnWordIsDone { get; internal set; } = true;
+}
+
 /// <summary>
 /// The programs wayPoint works with. The sim is the core's own; every other is there because its plugin declared it, under the
 /// plugin's id. What is not on this list is not looked for, started or closed.
@@ -100,6 +126,33 @@ public sealed class ProgramList
 
     /// <summary>What this plugin declares; null when there is none of this id, or it was refused.</summary>
     public PluginManifest? Declared(string? id) => id is null ? null : Plugins.FirstOrDefault(p => p.Id == id)?.Manifest;
+
+    /// <summary>A switch of the pilot's keeps this plugin out now. One that is not here is kept out by none.</summary>
+    public bool KeptOut(string? id) => id is not null && Plugins.FirstOrDefault(p => p.Id == id)?.Off is not null;
+
+    /// <summary>How each plugin stands with the pilot's switches: off by its own, or because of another, and what is gone then.</summary>
+    public IReadOnlyList<PluginUse> Uses(SetupSettings settings) => [.. Plugins.Where(p => p.Manifest is not null).Select(p =>
+    {
+        var (off, needs) = (p.Off, p.Needs);
+        var own = settings.HasOn(p.Manifest!);
+        var on = off is null && own;
+        return new PluginUse(p.Id, on, needs ?? (own ? off : null), on ? null : p.WhenOff, Unticked: !own && needs is null && p.Manifest!.Kind == PluginKind.App);
+    })];
+
+    /// <summary>What a flight does where a plugin of its own is switched off.</summary>
+    public SwitchedOffRules Rules { get; init; } = new();
+
+    /// <summary>By way to fly, the plugins a flight of it needs and can't have now; null while none is off.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs()
+    {
+        var lacks = Scenarios.Ids.Select(id => (Id: id, On: Scenarios.Of(id)))
+            .Select(w => (w.Id, Off: (IReadOnlyList<string>)[.. new[] { w.On.Airline, w.On.Planner, w.On.Network }.OfType<string>().Where(KeptOut)]))
+            .Where(w => w.Off.Count > 0).ToDictionary(w => w.Id, w => w.Off);
+        return lacks.Count > 0 ? lacks : null;
+    }
+
+    /// <summary>What is saved of this plugin. While it is kept out no switch lets wayPoint do anything there.</summary>
+    public PluginValues Of(SetupSettings settings, string? id) => new(settings, Declared(id), used: !KeptOut(id));
 
     /// <summary>By airline whether the plan comes with a booking there, as it said of itself; none of one that said nothing.</summary>
     public IReadOnlyDictionary<string, bool> PlansOfBookings { get; init; } = new Dictionary<string, bool>();

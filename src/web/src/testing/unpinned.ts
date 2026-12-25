@@ -27,7 +27,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],
   'live.awayOnline': [AWAY, 'AwayView.Online'], 'live.awaySquawk': [AWAY, 'AwayView.Squawk'],
-  'live.weatherWas': [WX, 'AirportWeatherView.Was'], 'live.weatherDiffers': [WX, 'AirportWeatherView.Differs'], 'live.windGust': [REPORT, 'WeatherReport.GustKt'],
+  'live.weatherWas': [WX, 'AirportWeatherView.Was'], 'live.weatherDiffers': [WX, 'AirportWeatherView.Differs'], 'live.windGust': [REPORT, 'WeatherReport.GustKt'], 'live.windAcrossGust': [WX, 'AirportWeatherView.AcrossGustKt'],
   'live.visibilityLowest': [REPORT, 'WeatherReport.LowestM'], 'live.cloudKinds': [REPORT, 'CloudLayer.Kind'], 'live.weatherUnread': [REPORT, 'WeatherReport.Unread'],
   'live.transitionLevel': [REPORT, 'WeatherReport.TransitionLevel'],
   'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],
@@ -35,6 +35,12 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
   // Pinned as nothing: no fixture holds a name.
   'setup.callMe': [SETUP, 'SetupView.CallMe'],
+  'live.pluginReasons': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Reason'], 'live.pluginLines': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Line'],
+  'live.needs': [S, 'Snapshot.Needs'],
+  // Only for a page that asks by name and may switch; the pinned answer is the one without.
+  'plugins.use': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Use'],
+  // All is on in the one that is read here.
+  'plugins.off': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.IsOff'], 'plugins.whenOff': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.WhenOff'],
   'plugins.reasons': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Reason'], 'plugins.keptKeys': ['WayPoint.Core/Plugins/CataloguePage.cs', 'CataloguePage.Kept'],
   'events.airline': [AIRLINE, 'AirlineEventsView.Events'], 'events.airlineAt': [AIRLINE, 'AirlineEventsView.At'], 'events.airlineReadAt': [AIRLINE, 'AirlineEventsView.ReadAt'],
   'events.airlineLimit': [AIRLINE, 'AirlineEventsView.Limit'], 'events.network': [EVENTS, 'EventsView.Network'], 'events.networkAt': [EVENTS, 'EventsView.NetworkAt'],
