@@ -27,7 +27,8 @@ const long = (v: Vector, to = 1): Vector => { const l = Math.hypot(...v) || 1; r
 /** The angle between two places, seen from the middle of the earth. */
 const apart = (a: Vector, b: Vector) => Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
 
-export const isPlaced = <P extends Place>(p: P): p is P & Placed => Number.isFinite(p.lat) && Number.isFinite(p.lon);
+/** 0 north 0 east is how a position that is not known comes; one outside of the earth is none either. */
+export const isPlaced = <P extends Place>(p: P): p is P & Placed => p.lat !== null && p.lon !== null && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && (p.lat !== 0 || p.lon !== 0);
 export const vectorOf = ({ lat, lon }: { lat: number; lon: number }): Vector => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
 const placeOf = (v: Vector) => ({ lat: Math.asin(Math.max(-1, Math.min(1, v[2]))) / RAD, lon: Math.atan2(v[1], v[0]) / RAD });
 
@@ -147,10 +148,7 @@ function roundOf(all: readonly Vector[]): { middle: Vector; reach: number } {
 }
 /** So far from the middle a place is still seen well, not flat on the rim. */
 const SEEN = 75 * RAD;
-/** Places close together begin larger, so that they take a third of the globe and don't lie on one another, but never so large that it is no globe any more. */
-const LARGE = 2;
-const sizeFor = (reach: number) => (reach < 1e-3 ? 1 : Math.max(1, Math.min(LARGE, 0.35 / Math.sin(Math.min(reach, Math.PI / 2)))));
-/** Where the globe stands at first: all places show. When no side has them all, it is the side with the most flights. */
+/** Where the globe stands at first: a whole globe with all places on it, however close together they are. When no side has them all, it is the side with the most flights. */
 export function startView(places: readonly Place[], ways: readonly Way[] = []): View {
   const all = places.filter(isPlaced);
   if (!all.length) return { lat: 20, lon: 0, size: 1 };
@@ -163,9 +161,9 @@ export function startView(places: readonly Place[], ways: readonly Way[] = []): 
     // Looked at from each of the places flown to most, and from the middle between each two of them.
     const most = spots.map((v, i) => ({ v, flown: flown[i] })).sort((a, b) => b.flown - a.flown).slice(0, 30).map((s) => s.v);
     const best = most.flatMap((v, i) => [v, ...most.slice(i + 1).map((w) => onWay(v, w, 0.5))]).map(sideOf).reduce((a, b) => (worth(b) > worth(a) ? b : a));
-    ({ middle, reach } = roundOf(best.map((i) => spots[i])));
+    ({ middle } = roundOf(best.map((i) => spots[i])));
   }
-  return within({ ...placeOf(middle), size: sizeFor(reach) });
+  return within({ ...placeOf(middle), size: 1 });
 }
 
 /** What stands on our side of the earth and inside the drawing. */

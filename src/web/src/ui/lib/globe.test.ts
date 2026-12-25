@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { between, discOf, isNear, landOf, LEAST, MOST, nameBox, namesOf, netOf, onDisc, onWay, pressed, seenOf, startView, STEP, thickOf, turnTo, vectorOf, wayOver, within, type Place, type View } from './globe.ts';
+import { between, discOf, isNear, isPlaced, landOf, LEAST, MOST, nameBox, namesOf, netOf, onDisc, onWay, pressed, seenOf, startView, STEP, thickOf, turnTo, vectorOf, wayOver, within, type Place, type View } from './globe.ts';
 import { outlines } from './worldMap.ts';
 
 const place = (code: string, lat: number | null, lon: number | null, visits = 1): Place => ({ code, lat, lon, visits });
@@ -19,9 +19,9 @@ test('risk 1: known places stand where they are, and the far side is not drawn',
   assert.equal(at(zero, 0, 91).near, false);
   assert.equal(at(zero, 0, 180).near, false);
   assert.deepEqual(at({ lat: 42.7, lon: 23.4, size: 2 }, 42.7, 23.4), { x: 200, y: 200, near: true });
-  assert.deepEqual(seenOf([place('A', 0, 0), place('B', 0, 90), place('C', 0, 170), place('D', null, null), place('E', NaN, 3)], zero, 400, 400).map((p) => p.code), ['A', 'B']);
+  assert.deepEqual(seenOf([place('A', 0, 0.01), place('B', 0, 90), place('C', 0, 170), place('D', null, null), place('E', NaN, 3)], zero, 400, 400).map((p) => p.code), ['A', 'B']);
   // What is beside the drawing of a large globe is not drawn either.
-  assert.deepEqual(seenOf([place('A', 0, 0), place('B', 0, 60)], { ...zero, size: 6 }, 400, 400).map((p) => p.code), ['A']);
+  assert.deepEqual(seenOf([place('A', 0, 0.01), place('B', 0, 60)], { ...zero, size: 6 }, 400, 400).map((p) => p.code), ['A']);
 });
 
 test('risk 1: a route goes over the middle point of the shortest way', () => {
@@ -125,13 +125,19 @@ test('risk 5: no name lies on another one or on a point, and the chosen one alwa
   assert.equal(namesOf([{ code: 'XEXA', lat: 0, lon: 0, visits: 1, x: 1, y: 1 }], 'XEXA', 30, 30).length, 1);
 });
 
+test('risk 1: a position that is none is not drawn: not known, 0 and 0, outside of the earth', () => {
+  const none = [[null, null], [NaN, 5], [5, Infinity], [0, 0], [120, 10], [10, 400], [-91, 0]].map(([lat, lon], i) => place(`P${i}`, lat, lon));
+  assert.deepEqual(none.filter(isPlaced), []);
+  assert.equal([place('A', 0, 10), place('B', 5, 0), place('C', -90, 180)].filter(isPlaced).length, 3);
+});
+
 test('it starts where every airport shows', () => {
   for (const places of [HOME, CLOSE, [place('A', -33.9, 151.2)], [place('A', 10, 175), place('B', 0, -170)], [place('A', 89, 0), place('B', 80, 120)]]) for (const [w, h] of [[625, 470], [342, 350]]) {
     const view = startView(places);
     assert.equal(seenOf(places, view, w, h).length, places.length);
     assert.equal(netOf(view, discOf(w, h, view)).includes('NaN'), false);
   }
-  assert.deepEqual([startView(HOME).size, startView([place('A', 1, 1)]).size, startView(CLOSE).size], [1, 1, 2]);
+  assert.deepEqual([startView(HOME).size, startView([place('A', 1, 1)]).size, startView(CLOSE).size], [1, 1, 1]);
   assert.deepEqual(startView([]), startView([place('A', null, null)]));
 });
 

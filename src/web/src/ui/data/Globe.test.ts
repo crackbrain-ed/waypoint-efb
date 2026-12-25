@@ -122,6 +122,14 @@ test('a press on an airport chooses it; the mouse opens the chosen one, a finger
   assert.deepEqual([g.chosen.length, g.opened.length], [1, 2]);
 });
 
+test('on a phone held sideways it leaves room above and below, where a finger moves the page', () => {
+  const before = window.innerHeight;
+  try {
+    window.innerHeight = 390;
+    assert.equal(page().find('svg.wl-chart').style.height, '273px');
+  } finally { window.innerHeight = before; }
+});
+
 test('risk 4: a hundred moves of a finger are drawn once in a frame, and the ground stays under it', () => {
   const g = page();
   click(g.find('[data-row="XEXA"]'));

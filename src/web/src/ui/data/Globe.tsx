@@ -53,7 +53,8 @@ export interface GlobeProps extends Data {
   asked?: number;
 }
 
-const heightOf = (width: number) => (width < NARROW ? 350 : 470);
+/** Never the whole height of the window: a finger on the globe turns it, one beside it moves the page. */
+const heightOf = (width: number) => Math.min(width < NARROW ? 350 : 470, Math.round(window.innerHeight * 0.7));
 /** The corner of the two buttons: no name stands under them. */
 const cornerOf = (width: number, height: number) => ({ left: width - 48, right: width, top: height - 100, bottom: height });
 
