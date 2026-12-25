@@ -14,7 +14,7 @@ import {
   callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, normaliseDeparture,
   registrationOk, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
 } from './startFields.ts';
-import { useEvents } from './useEvents.ts';
+import { useEventsReads } from './useEventsReads.ts';
 import { useLists } from './useLists.ts';
 import { DEFAULT_PROFILE, profileOf, useProfiles } from './useProfiles.ts';
 import { hasPlan, isOnline, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from './viewModel.ts';
@@ -326,34 +326,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const wrong = refusal ?? (airline ? lists.problem ?? fleetRefused : null);
 
   // Events: the airline's own and VATSIM's, matched against the airports the airline serves.
-  const { view: events, limited: eventsLimited, failed: eventsFailed, retrying: eventsRetrying, again: eventsAgain } = useEvents(listCalls.events, true, snapshot.lists?.version);
+  const reading = useEventsReads(listCalls, snapshot.lists?.version), { view: events, refuse, readAirline: readEvents } = reading;
   const [eventFilter, setEventFilter] = useState<EventFilter | null>(null);
   const [eventAirport, setEventAirport] = useState<string | null>(null);
   const [eventsOpen, setEventsOpen] = useState(false);
   const [allEvents, setAllEvents] = useState(false);
-  // Why the last press on either source read nothing, and whether VATSIM's is under way.
-  const [eventsRefused, setEventsRefused] = useState<{ airline: string | null; network: string | null }>({ airline: null, network: null });
-  const [networkReading, setNetworkReading] = useState(false);
-  const [eventsEarly, setEventsEarly] = useState<{ airline: Wait | null; network: Wait | null }>({ airline: null, network: null });
-  const refuse = (of: 'airline' | 'network', e: Error | null) => {
-    const wait = tooEarly(e);
-    if (wait) setEventsEarly((now) => ({ ...now, [of]: wait }));
-    setEventsRefused((now) => ({ ...now, [of]: wait ? null : e?.message ?? null }));
-  };
-  const readEvents = (again: boolean) => {
-    refuse('airline', null);
-    // Read because the panel opened: where the reading stands says enough.
-    listCalls.readEvents?.(again).catch((e: Error) => { if (again) refuse('airline', e); }).then(eventsAgain);
-  };
-  const readNetworkEvents = () => {
-    if (networkReading) return;
-    refuse('network', null);
-    setNetworkReading(true);
-    listCalls.readNetworkEvents?.().catch((e: Error) => refuse('network', e)).then(() => {
-      setNetworkReading(false);
-      eventsAgain();
-    });
-  };
   const openEvents = () => {
     setEventsOpen(true);
     refuse('network', null);
@@ -373,7 +350,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   };
   const waits = {
     flights: useWait(...lists.waits), profiles: useWait(...profiles.waits), plan: useWait(planEarly),
-    airline: useWait(eventsEarly.airline, eventsLimited), network: useWait(eventsEarly.network),
+    ...reading.waits,
   };
   const served = servedAirports(lists.view?.flights ?? [], leaves, offer?.flown ?? [], offer?.plan ?? null);
   const badgesOf = (f: FlightRow) => rowBadges(f.from ?? leaves, f.to, f.scheduledAt ?? snapshot.now, events, online, served);
@@ -427,7 +404,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     },
     setAirline, setPlanned, setTyped, typeFrom, typeTo, standsAgain, swap, usePlan, pickScenario, pickAirline, dropAirline, pickFlown, openAircraft,
     events, eventFilter, setEventFilter, eventAirport, setEventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
-    eventsFailed, eventsRetrying, eventsAgain, eventsRefused, networkReading, readNetworkEvents, openEvents, pressEvents, pickEventAirport, vamsysIn, reads, airlineSaved,
+    eventsFailed: reading.failed, eventsRetrying: reading.retrying, eventsAgain: reading.again, eventsRefused: reading.refused, networkReading: reading.networkReading, readNetworkEvents: reading.readNetwork, openEvents, pressEvents, pickEventAirport, vamsysIn, reads, airlineSaved,
     eventsOn: onNow(events, served), flyToEvent, unread, served, badgesOf, chips, flights, flown,
   };
 }

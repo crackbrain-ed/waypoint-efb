@@ -210,6 +210,18 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
 
 export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
 
+/** The words of a page for where the airline's events stand. */
+export interface EventsWords {
+  states: Record<EventsAt, (name: string | null) => EventsState>;
+  connect: string; flows: string; after: string;
+  /** A reading that failed, over what was read before. */
+  before: (says: string, read: string) => string;
+}
+const today: EventsWords = {
+  states: eventsStates, after: AFTER_FLIGHT, connect: "Connect vAMSYS to see your airline's events.", flows: "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
+  before: (says, read) => `Couldn't read again: ${says} Showing what was read ${read}.`,
+};
+
 /**
  * What is said over, or in place of, the airline's events; null while the list says it all. Only a reading that worked can say
  * that there are none. What was read before has its read line in the head: there stand the reading sign and the wait.
@@ -225,20 +237,20 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   refused: string | null;
   /** Why vAMSYS may not be read now: then no press reads. */
   waits?: string | null;
-}): EventsState | null {
+}, words: EventsWords = today): EventsState | null {
   const { readAt } = view.airline;
-  if (!connected) return { words: "Connect vAMSYS to see your airline's events.", presses: ['connect'] };
-  if (!reads) return { words: "wayPoint reads your airline's events once Book for me in vAMSYS is on.", presses: ['flows'] };
-  if (flightOpen && !readAt) return { words: AFTER_FLIGHT, presses: [] };
+  if (!connected) return { words: words.connect, presses: ['connect'] };
+  if (!reads) return { words: words.flows, presses: ['flows'] };
+  if (flightOpen && !readAt) return { words: words.after, presses: [] };
   const at: EventsAt = view.airline.at === 'signedOut' && signedIn ? (readAt ? 'ready' : 'none') : view.airline.at;
-  const none = current(view.airline.events, view.now).length > 0 ? null : eventsStates.ready(name);
+  const none = current(view.airline.events, view.now).length > 0 ? null : words.states.ready(name);
   if (readAt && (flightOpen || ['reading', 'limited'].includes(at))) return none;
-  const state = at === 'notInUse' && view.airline.off ? { ...eventsStates[at](name), words: view.airline.off } : eventsStates[at](name);
+  const state = at === 'notInUse' && view.airline.off ? { ...words.states[at](name), words: view.airline.off } : words.states[at](name);
   if (waits && !readAt) return { words: ['none', 'limited'].includes(at) ? waits : `${state.words} ${waits}`, presses: state.presses.filter((p) => p !== 'read' && p !== 'again') };
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
-      words: `Couldn't read again: ${state.words.replace(/^You're/, "you're")} Showing what was read ${readTime(readAt, view.now)}.`,
+      words: words.before(state.words.replace(/^You're/, "you're"), readTime(readAt, view.now)),
       presses: waits || at === 'notInUse' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
   }
