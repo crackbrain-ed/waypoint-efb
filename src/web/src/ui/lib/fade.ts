@@ -8,6 +8,8 @@ export const FADE = {
   top: 1, from: 0.1, to: 0.7,
   /** A part of the picture that is hard to read on makes it fainter so far around: a share of the page's longer side, and no less than so many pixels. */
   calm: 0.05, calmLeast: 40,
+  /** No place shows more than so much above the faintest one of the page: dark ground beside bright lamps would stand out as a patch. */
+  apart: 0.15,
 };
 /** The fade is worked out in squares of so many pixels, and the browser draws it soft between them. */
 export const CELL = 8;
@@ -75,9 +77,11 @@ export function calmOf(allowed: Float32Array, cols: number, rows: number): Float
 /** How much of the picture shows in each square: `share`, as the slider says, wherever the words allow it, and what they allow elsewhere. */
 export function sharesOf(limits: Limits, share: number, width: number, height: number): Shares {
   const cols = Math.max(1, Math.ceil(width / CELL)), rows = Math.max(1, Math.ceil(height / CELL)), all = calmOf(allowedOf(cols, rows, limits, width, height), cols, rows);
+  let low = 1;
+  for (const v of all) low = Math.min(low, v);
   for (let row = 0, i = 0; row < rows; row++) {
     const comes = FADE.top + (1 - FADE.top) * soft(((row + 0.5) / rows - FADE.from) / (FADE.to - FADE.from));
-    for (let col = 0; col < cols; col++, i++) all[i] = Math.min(share, Math.max(all[i] * comes, Math.min(limits.even, all[i])));
+    for (let col = 0; col < cols; col++, i++) all[i] = Math.min(share, Math.max(Math.min(all[i], low + FADE.apart) * comes, Math.min(limits.even, all[i])));
   }
   return { cols, rows, all };
 }

@@ -59,10 +59,10 @@ test('no less shows than one strength for the whole page would, whatever the fad
 });
 
 test('risk 1: under a tone that is stronger at the top each height has the limit of its own step of the tone', () => {
-  const flat = picture([], 8, 5), bands = 4, shares = [0.1, 0.2, 0.3, 0.4].flatMap((share) => new Array<number>(40).fill(share)), { rows, cols, all } = sharesOf({ ...flat, shares, bands, least: 0.1, even: 0.1 }, MOST, 1280, 800);
+  const flat = picture([], 8, 5), bands = 4, shares = [0.1, 0.14, 0.18, 0.22].flatMap((share) => new Array<number>(40).fill(share)), { rows, cols, all } = sharesOf({ ...flat, shares, bands, least: 0.1, even: 0.1 }, MOST, 1280, 800);
   const toneOf = (down: number) => { const i = TONE.findIndex(([at]) => at >= down), [a, x] = TONE[i - 1], [b, y] = TONE[i]; return x + ((y - x) * (down - a)) / (b - a); };
-  for (let row = 0; row < rows; row++) assert.ok(all[row * cols] <= [0.1, 0.2, 0.3, 0.4][Math.min(3, Math.floor(toneOf((row + 0.999) / rows) * 4))] + 1e-6, `row ${row}`);
-  assert.ok(all[0] > 0.3 && all.at(-1)! <= 0.1 + 1e-6);
+  for (let row = 0; row < rows; row++) assert.ok(all[row * cols] <= [0.1, 0.14, 0.18, 0.22][Math.min(3, Math.floor(toneOf((row + 0.999) / rows) * 4))] + 1e-6, `row ${row}`);
+  assert.ok(all[0] > 0.18 && all.at(-1)! <= 0.1 + 1e-6);
 });
 
 test('risk 3: from one pixel to the next no more than 1.5 % of the picture comes or goes, also around the one white lamp in a black picture', () => {
@@ -72,6 +72,14 @@ test('risk 3: from one pixel to the next no more than 1.5 % of the picture comes
     for (let row = 0, at = 0; row < rows; row++) for (let col = 0; col < cols; col++, at++) most = Math.max(most, col ? Math.abs(all[at] - all[at - 1]) : 0, row ? Math.abs(all[at] - all[at - cols]) : 0);
     assert.ok((most * 100) / Math.min(width / cols, height / rows) < 1.5, `${width}x${height}: ${(most * 100) / CELL}`);
   }
+});
+
+test('risk 3: no place stands out: one bright lamp in a dark picture leaves the ground around it no more than so much clearer than itself', () => {
+  for (const [width, height] of SIZES) {
+    const { all } = sharesOf(picture([[32, 20, 0.05]]), MOST, width, height), least = Math.min(...all);
+    assert.ok(least <= 0.05 + 1e-6 && Math.max(...all) <= least + FADE.apart + 1e-6, `${width}x${height}`);
+  }
+  assert.ok(sharesOf(picture([]), MOST, 1280, 800).all.every((v) => Math.abs(v - MOST) < 1e-6), 'without a lamp all of it shows');
 });
 
 test('its colours are the sky\'s own at each place, and it never leaves more of the picture than asked for', () => {
