@@ -58,8 +58,7 @@ const PICTURES = {
   dispatch: starting,
   cruise: () => real(pageViews.cruise.flying()),
   away: () => real(pageViews.away.away()),
-  // On a phone a little further down, so what stands under the landing is whole.
-  debrief: (kind) => real(pageViews.debrief.done(), kind === 'phone' ? { to: { at: '.wl-steps-under', gap: 625 } } : {}),
+  debrief: () => real(pageViews.debrief.done()),
   flows,
   insights: () => real(pageViews.insights.last()),
   plugins: () => settings('Plugins'),
@@ -91,7 +90,7 @@ try {
   await page.send('Emulation.setTimezoneOverride', { timezoneId: 'Europe/Amsterdam' });
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   for (const name of names) for (const [kind, [width, height]] of Object.entries(SIZES)) {
-    const held = PICTURES[name](kind);
+    const held = PICTURES[name]();
     // The program's own answer has the PC's setup; a page always gets one from here, with no name in it.
     held.answers = { ...held.answers, setup: { ...(held.answers?.setup ?? loadSetup('done')), callMe: null } };
     await page.size(width, height, width <= 700);
