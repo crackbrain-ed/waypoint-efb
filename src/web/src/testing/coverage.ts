@@ -25,6 +25,8 @@ const onTheLine: Record<string, RegExp> = {
   'wx.name': /class="wl-weather-block__name"/, 'wx.metar': /class="wl-weather-block__metar"/, 'wx.differs': /class="wl-weather-block__differs"/, 'wx.wind': /class="wl-weather-block__sign"><svg class="wl-wind-arrow"/, 'wx.clear': /wl-weather-block__name">[A-Z]{4}<\/span>, clear</,
   'wx.cloud': /class="wl-conditions__cloud"/, 'wx.rain': /class="wl-conditions__rain"/, 'wx.snow': /class="wl-conditions__snow"/, 'wx.fog': /class="wl-conditions__fog"/, 'wx.storm': /class="wl-conditions__storm"/, 'wx.city': /href="#sky-/,
 };
+/** What any press of an open page does beside its own work: the page stands for it. */
+const anywhere: Record<string, RegExp> = { 'lock.input': /class="wl-app-shell"/ };
 /** A control whose press is on its way shows it itself. */
 const onThePress = /data-press="[^"]+"[^>]* aria-busy="true"/;
 /** The ids of the values in a drawing. */
@@ -34,7 +36,7 @@ const valuesIn = (markup: string) => [...drawnIn(markup, marks.values), ...Objec
 export function coverageWrong(maps: Maps, scenes: Scene[]): string[] {
   const found: string[] = [];
   for (const map of Object.keys(marks) as (keyof Maps)[]) {
-    const rows = maps[map] as Record<string, { until?: string }>, drawn = new Set(scenes.flatMap((s) => (map === 'values' ? valuesIn(s.markup) : [...drawnIn(s.markup, marks[map]), ...(map === 'activities' && onThePress.test(s.markup) ? ['act.press'] : [])])).filter((id) => !(id in onTheLine) || Object.hasOwn(rows, id)));
+    const rows = maps[map] as Record<string, { until?: string }>, drawn = new Set(scenes.flatMap((s) => (map === 'values' ? valuesIn(s.markup) : [...drawnIn(s.markup, marks[map]), ...(map === 'presses' ? Object.keys(anywhere).filter((id) => anywhere[id].test(s.markup)) : []), ...(map === 'activities' && onThePress.test(s.markup) ? ['act.press'] : [])])).filter((id) => !(id in onTheLine) || Object.hasOwn(rows, id)));
     for (const [id, row] of Object.entries(rows)) {
       if (!drawn.has(id) && !row.until) found.push(`${id}: no scene draws it, and no task is named that will`);
       if (drawn.has(id) && row.until) found.push(`${id}: it is drawn: take until: '${row.until}' off`);

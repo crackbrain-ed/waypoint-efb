@@ -7,6 +7,7 @@ import { Icon } from './Icon.tsx';
 import { FindHelp } from './FindHelp.tsx';
 import { withRole } from '../tools.ts';
 import { Select } from './Select.tsx';
+import { OPTIONS_EXAMPLE, SAME_HARDWARE } from '../oldNames.ts';
 import { BookForMe, SwitchRow } from './SwitchRow.tsx';
 
 export const appStates: Record<AppRow['state'], string> = {
@@ -77,7 +78,7 @@ function StartOptions({ app, busy, post }: { app: AppRow; busy: boolean; post: (
         onBlur={() => { if (pressed.current) left.current = true; else save(); }}
         onKeyDown={(e) => { if (e.key === 'Enter') save(); else if (e.key === 'Escape') write(null); }} />
       <p className="wp-field__help" id={`${id}-help`}>
-        Words this program needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts Before MSFS.
+        Words this program needs after its name. Most apps need none. Example: {OPTIONS_EXAMPLE.app}'s {OPTIONS_EXAMPLE.file} needs {OPTIONS_EXAMPLE.needs} here, and starts Before MSFS.
       </p>
     </div>
   );
@@ -121,7 +122,7 @@ export function ForgetApp({ app, busy, post }: { app: AppRow; busy: boolean; pos
 }
 
 /** SimAppPro and SimAppPro2, both switched on; one added by hand before wayPoint knew it goes by its name. */
-const bothWinctrl = (apps: AppRow[]) => [['simapppro', 'SimAppPro'], ['simapppro2', 'SimAppPro2']]
+const bothWinctrl = (apps: AppRow[]) => SAME_HARDWARE
   .every(([id, name]) => apps.some((a) => a.on && (a.id === id || a.name === name)));
 
 export const WinctrlNote = ({ view }: { view: SetupView }) => (bothWinctrl(view.apps?.groups.flatMap((g) => g.apps) ?? []) ? (

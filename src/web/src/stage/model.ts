@@ -64,8 +64,8 @@ const elsewhere = (s: Snapshot): boolean => [
   // Off the network by choice, and the steps of the way back.
   awayElsewhere(s),
   !!live.altimeter(s)?.wrong,
-  // The programs: a run that is not through, one that is missing, the notice of one, and the countdown to closing them. One that is held for a step of Dispatch is that step's.
-  !waitsForStep(s) && (runShown(live.starting(s)) || runShort(live.starting(s))), !!live.appNotices(s)?.length, !!live.closing(s),
+  // The programs: a run that is not through, and one that is missing. One that is held for a step of Dispatch is that step's. A notice of one and the closing of them stand over the head (around.ts).
+  !waitsForStep(s) && (runShown(live.starting(s)) || runShort(live.starting(s))),
   // The countdown to the report is the end's.
   !!live.trackerCountdown(s) && !trackerSteps.includes(live.trackerStep(s)!),
   // Before it moves there is no sim yet, and the page says so.

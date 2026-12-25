@@ -4,6 +4,7 @@
    Where: lock screen, Settings. */
 @layer wl-components {
   .wl-pin-field { display: grid; justify-items: center; gap: var(--wl-space-2); }
+  .wl-pin-field--start { justify-items: start; }
   .wl-pin-field__label { color: var(--wl-color-muted); }
   .wl-pin-field__input { width: var(--wl-size-pin); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); background: var(--wl-color-panel); font: var(--wl-type-title); text-align: center; letter-spacing: var(--wl-spacing-pin); }
   .wl-pin-field__input:focus { border-color: var(--wl-color-accent); }
@@ -11,4 +12,9 @@
   .wl-pin-field__error { color: var(--wl-color-danger); }
   /* The tablet has no keyboard. */
   .wl-pin-field__keys { display: grid; grid-template-columns: repeat(3, minmax(var(--wl-size-rail), 1fr)); gap: var(--wl-space-2); }
+  /* In a low window they stand beside the field. */
+  @media (max-height: 700px) and (orientation: landscape) {
+    .wl-pin-field[data-keys] { grid-template-columns: auto auto; column-gap: var(--wl-space-8); align-content: center; }
+    .wl-pin-field[data-keys] .wl-pin-field__keys { grid-column: 2; grid-row: 1 / span 4; }
+  }
 }

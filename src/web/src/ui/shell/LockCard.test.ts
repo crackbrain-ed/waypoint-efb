@@ -6,7 +6,7 @@ import { act, click, createElement as h, draw, part, window } from '../../testin
 Object.assign(globalThis, { MutationObserver: window.MutationObserver });
 const LockCard = await part('shell/LockCard');
 const nav = { places: [{ id: 'fly', name: 'Fly', icon: 'flight' }, { id: 'flows', name: 'Flows', icon: 'flows' }], label: 'Places', mark: 'wayPoint' };
-const words = { nav, clock: '09:50Z', title: 'Locked', label: 'PIN', unlock: 'Unlock', press: 'lock.unlock', onUnlock: () => {} };
+const words = { nav, clock: '09:50Z', title: 'Locked', label: 'PIN', unlock: 'Unlock', press: 'lock.unlock', pinPress: 'lock.pin', keys: { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' }, onUnlock: () => {} };
 const { document } = window;
 const type = (field: HTMLInputElement, pin: string) => act(() => { field.value = pin; field.dispatchEvent(new window.Event('input', { bubbles: true })); });
 const enter = (on: Element) => act(() => { on.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
@@ -77,7 +77,7 @@ test('the time, the mark and the places are there as on the page, and no place c
 
 test('the PIN is given once by Enter or the button, is gone from the field, and stands in no attribute', () => {
   const given: string[] = [], { find, place } = draw(h(LockCard, { ...words, onUnlock: (pin: string) => given.push(pin) }));
-  const field = find<HTMLInputElement>('input'), button = find('.wl-button');
+  const field = find<HTMLInputElement>('input'), button = find('.wl-lock-card__middle > .wl-button');
   assert.deepEqual([field.type, field.inputMode, field.autocomplete, field.maxLength], ['password', 'numeric', 'off', 8]);
   click(button);
   assert.deepEqual(given, []);
@@ -93,7 +93,7 @@ test('the PIN is given once by Enter or the button, is gone from the field, and 
 test('a wrong PIN and a wait are said at the field; while it waits or is busy nothing can be sent, then the field has the focus again', () => {
   let given = 0;
   const at = (props: object) => h(LockCard, { ...words, onUnlock: () => { given++; }, ...props });
-  const { find, again } = draw(at({ message: 'Wrong PIN.', note: '1 thing waits for you.' }));
+  const { find, again } = draw(at({ message: 'Wrong PIN.', notes: ['1 thing waits for you.'] }));
   const field = find<HTMLInputElement>('input');
   assert.equal(field.getAttribute('aria-invalid'), 'true');
   assert.equal(document.getElementById(field.getAttribute('aria-describedby')!)!.textContent, 'Wrong PIN.');
@@ -103,11 +103,21 @@ test('a wrong PIN and a wait are said at the field; while it waits or is busy no
     again(at(props));
     field.value = '2580';
     enter(field);
-    click(find('.wl-button'));
+    click(find('.wl-lock-card__middle > .wl-button'));
     assert.equal(field.disabled, true);
   }
   assert.equal(given, 0);
   act(() => field.blur());
   again(at({}));
   assert.equal(document.activeElement, field);
+});
+
+test('the tablet types with the page\'s own keys: they are named, stand in the card alone, and take no focus from the sim', () => {
+  const given: string[] = [], { find, place } = draw(h(LockCard, { ...words, tablet: true, onUnlock: (pin: string) => given.push(pin) }));
+  assert.notEqual(document.activeElement, find('input'));
+  assert.equal(find('[role="group"]').getAttribute('aria-label'), 'Keys for the PIN');
+  const key = (text: string) => click([...place.querySelectorAll('.wl-pin-field__keys button')].find((b) => b.textContent === text)!);
+  for (const text of ['1', '2', 'Clear', '2', '5', '9', 'Delete', '8', '0']) key(text);
+  click(find('.wl-lock-card__middle > .wl-button'));
+  assert.deepEqual(given, ['2580']);
 });

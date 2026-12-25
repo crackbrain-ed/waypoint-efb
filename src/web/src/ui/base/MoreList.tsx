@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { Icon } from './Icon.tsx';
 import { Tag } from './Tag.tsx';
 
 export interface MoreRow {
@@ -10,6 +11,8 @@ export interface MoreRow {
   tag?: string;
   /** Makes the whole row a press. */
   press?: { id: string; run: () => void };
+  /** It is to be looked at: the tag has the colour, and `icon` stands before the label. */
+  tone?: 'caution'; icon?: string;
 }
 
 /** Longer than this a text stands under its label: beside it, it would be a narrow column. */
@@ -27,8 +30,8 @@ export function MoreList({ title, rows, names, actions }: { title?: string; rows
       <dl>
         {rows.map((row, i) => (
           <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} key={i}>
-            <dt className="wl-more-list__name">{row.press ? <button type="button" className="wl-more-list__press" data-press={row.press.id} onClick={row.press.run}>{row.label}</button> : row.label}</dt>
-            <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag>{row.tag}</Tag></>}</dd>
+            <dt className="wl-more-list__name" data-sign={row.icon ? '' : undefined}>{row.icon && <Icon name={row.icon} size={18} />}{row.press ? <button type="button" className="wl-more-list__press" data-press={row.press.id} onClick={row.press.run}>{row.label}</button> : row.label}</dt>
+            <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag tone={row.tone}>{row.tag}</Tag></>}</dd>
           </div>
         ))}
       </dl>

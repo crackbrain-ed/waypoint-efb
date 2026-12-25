@@ -1,0 +1,421 @@
+{
+ "full": {
+  "passport": {
+   "title": "Your passport",
+   "link": "All airports",
+   "says": "3 airports in 1 country. Newest stamp first.",
+   "stamps": [
+    {
+     "code": "XEXB",
+     "text": "5 landings",
+     "drawing": "airfield"
+    },
+    {
+     "code": "XEXC",
+     "text": "1 landing",
+     "drawing": "airfield"
+    },
+    {
+     "code": "XEXA",
+     "text": "Home, 12",
+     "drawing": "airfield"
+    }
+   ],
+   "empty": "Your first landing at an airport puts a stamp here."
+  },
+  "rhythm": {
+   "title": "Your rhythm",
+   "link": "Evenings",
+   "says": "3 flights this week, 1 h 45 min (1 without a value). XTWN flown today. Mostly on Fridays.",
+   "bars": {
+    "label": "Flights a week over the last 10 weeks",
+    "head": [
+     "Week",
+     "Flights"
+    ],
+    "none": "before your first flight",
+    "columns": [
+     {
+      "id": "w9",
+      "name": "9 weeks ago",
+      "foot": "9 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w8",
+      "name": "8 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w7",
+      "name": "7 weeks ago",
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
+     },
+     {
+      "id": "w6",
+      "name": "6 weeks ago",
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
+     },
+     {
+      "id": "w5",
+      "name": "5 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w4",
+      "name": "4 weeks ago",
+      "value": 0,
+      "figure": "No flights"
+     },
+     {
+      "id": "w3",
+      "name": "3 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w2",
+      "name": "2 weeks ago",
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
+     },
+     {
+      "id": "w1",
+      "name": "Last week",
+      "value": 0,
+      "figure": "No flights"
+     },
+     {
+      "id": "w0",
+      "name": "This week",
+      "foot": "this week",
+      "over": "3",
+      "value": 3,
+      "figure": "3 flights"
+     }
+    ],
+    "marked": {
+     "id": "w0"
+    }
+   }
+  }
+ },
+ "a country not known": {
+  "passport": {
+   "title": "Your passport",
+   "link": "All airports",
+   "says": "4 airports. Newest stamp first.",
+   "stamps": [
+    {
+     "code": "XEXB",
+     "text": "5 landings",
+     "drawing": "airfield"
+    },
+    {
+     "code": "XEXC",
+     "text": "1 landing",
+     "drawing": "airfield"
+    },
+    {
+     "code": "XEXD",
+     "text": "1 landing",
+     "drawing": "airfield"
+    },
+    {
+     "code": "XEXA",
+     "text": "Home, 12",
+     "drawing": "airfield"
+    }
+   ],
+   "empty": "Your first landing at an airport puts a stamp here."
+  },
+  "rhythm": {
+   "title": "Your rhythm",
+   "link": "Evenings",
+   "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
+   "bars": {
+    "label": "Flights a week over the last 10 weeks",
+    "head": [
+     "Week",
+     "Flights"
+    ],
+    "none": "before your first flight",
+    "columns": [
+     {
+      "id": "w9",
+      "name": "9 weeks ago",
+      "foot": "9 weeks ago",
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
+     },
+     {
+      "id": "w8",
+      "name": "8 weeks ago",
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
+     },
+     {
+      "id": "w7",
+      "name": "7 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w6",
+      "name": "6 weeks ago",
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
+     },
+     {
+      "id": "w5",
+      "name": "5 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w4",
+      "name": "4 weeks ago",
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
+     },
+     {
+      "id": "w3",
+      "name": "3 weeks ago",
+      "over": "3",
+      "value": 3,
+      "figure": "3 flights"
+     },
+     {
+      "id": "w2",
+      "name": "2 weeks ago",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w1",
+      "name": "Last week",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     },
+     {
+      "id": "w0",
+      "name": "This week",
+      "foot": "this week",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     }
+    ],
+    "marked": {
+     "id": "w0"
+    }
+   }
+  }
+ },
+ "the first flight": {
+  "passport": {
+   "title": "Your passport",
+   "link": "All airports",
+   "says": "2 airports. Newest stamp first.",
+   "stamps": [
+    {
+     "code": "XQAB",
+     "text": "1 landing",
+     "drawing": "airfield"
+    }
+   ],
+   "empty": "Your first landing at an airport puts a stamp here."
+  },
+  "rhythm": {
+   "title": "Your rhythm",
+   "link": "Evenings",
+   "says": "1 flight this week, 1 h 19 min. XTWN flown 1 day ago.",
+   "bars": {
+    "label": "Flights a week over the last 10 weeks",
+    "head": [
+     "Week",
+     "Flights"
+    ],
+    "none": "before your first flight",
+    "columns": [
+     {
+      "id": "w9",
+      "name": "9 weeks ago",
+      "foot": "9 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w8",
+      "name": "8 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w7",
+      "name": "7 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w6",
+      "name": "6 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w5",
+      "name": "5 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w4",
+      "name": "4 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w3",
+      "name": "3 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w2",
+      "name": "2 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w1",
+      "name": "Last week",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w0",
+      "name": "This week",
+      "foot": "this week",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     }
+    ],
+    "marked": {
+     "id": "w0"
+    }
+   }
+  }
+ },
+ "no landing yet": {
+  "passport": {
+   "title": "Your passport",
+   "link": "All airports",
+   "says": "1 airport in 1 country.",
+   "stamps": [],
+   "empty": "Your first landing at an airport puts a stamp here."
+  },
+  "rhythm": {
+   "title": "Your rhythm",
+   "link": "Evenings",
+   "says": "1 flight this week, 1 h 19 min. XTWN flown 1 day ago.",
+   "bars": {
+    "label": "Flights a week over the last 10 weeks",
+    "head": [
+     "Week",
+     "Flights"
+    ],
+    "none": "before your first flight",
+    "columns": [
+     {
+      "id": "w9",
+      "name": "9 weeks ago",
+      "foot": "9 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w8",
+      "name": "8 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w7",
+      "name": "7 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w6",
+      "name": "6 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w5",
+      "name": "5 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w4",
+      "name": "4 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w3",
+      "name": "3 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w2",
+      "name": "2 weeks ago",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w1",
+      "name": "Last week",
+      "value": null,
+      "figure": "Before your first flight"
+     },
+     {
+      "id": "w0",
+      "name": "This week",
+      "foot": "this week",
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
+     }
+    ],
+    "marked": {
+     "id": "w0"
+    }
+   }
+  }
+ }
+}

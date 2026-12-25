@@ -5,8 +5,8 @@ import type { StageId } from '../state.ts';
 export interface TodayRow {
   /** Its ids in the maps. It is found under any of them. */
   wires: readonly string[];
-  /** On the screen, on the line, or only in a list one press away. */
-  at: 'screen' | 'line' | 'list';
+  /** On the screen, on the line, only in a list one press away, or with the airports of the foot: in a cell, or in the list of its name. */
+  at: 'screen' | 'line' | 'list' | 'foot';
   /** The task that shows it, while it can't be seen yet. */
   until?: string;
   /** Left out while the reading is old: what it compares is of now. */
@@ -38,10 +38,10 @@ const windAloft: Rows = { 'value wind': { wires: ['air.wind'], at: 'screen' }, '
 const here: Rows = { 'here windHere': { wires: ['air.wind'], at: 'screen' }, 'here airHere': { wires: ['more.oat'], at: 'list' } };
 // The weather of the airport is the foot's.
 const report: Rows = {
-  'value wind': { wires: ['wx.wind'], at: 'screen', until: 'E12' },
-  'value qnh': { wires: ['wx.metar'], at: 'screen', until: 'E12' }, 'under qnh': { wires: ['wx.metar'], at: 'screen', until: 'E12' },
+  'value wind': { wires: ['foot.wind'], at: 'foot' },
+  'value qnh': { wires: ['foot.qnh'], at: 'foot' }, 'under qnh': { wires: ['foot.qnh', 'foot.qnh.inhg'], at: 'foot' },
 };
-const reportWind: Rows = { 'under wind': { wires: ['wx.wind'], at: 'screen', until: 'E12' } };
+const reportWind: Rows = { 'under wind': { wires: ['foot.wind', 'foot.temp'], at: 'foot' } };
 const departure: Rows = {
   'value runway': { wires: ['std.rwy'], at: 'screen' },
   'under runway': { wires: ['more.rwy.note'], at: 'list' },
@@ -58,7 +58,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     ...everywhere, ...departure, ...report,
     'value windHere': { wires: ['more.wind.sim'], at: 'list' },
     'under windHere': { wires: ['more.wind.sim'], at: 'list' },
-    'value temperature': { wires: ['wx.metar'], at: 'screen', until: 'E12' },
+    'value temperature': { wires: ['foot.temp'], at: 'foot' },
     'drawing boarding': { wires: ['std.pax'], at: 'screen' },
     'drawing fuel': { wires: ['std.fuel'], at: 'screen' },
     'drawing cargo': { wires: ['std.cargo'], at: 'screen' },

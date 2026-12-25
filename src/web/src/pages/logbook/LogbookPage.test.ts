@@ -10,6 +10,7 @@ import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, logbookViews, previewOf, twenty, type LogbookView } from '../../testing/logbookViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
+import { newer } from '../../testing/standing.ts';
 
 after(close);
 afterEach(() => { pageTools.learn(wholeCatalogue()); window.history.replaceState(null, '', '/'); });
@@ -33,10 +34,8 @@ test('risk 5: every tab opens, a new one as a page of its own and any other as t
     assert.equal(place(page), name);
     const own = built.includes(name === 'Insights' ? 'home' : name.toLowerCase());
     assert.equal(page.all('.wl-page-logbook__before').length, own ? 0 : 1, name);
-    // Insights is new above and today's below, until each of its sections has its own: then the two stand beside each other in one frame.
-    const both = page.all('.wl-page-logbook__both').length;
-    assert.equal(both, name === 'Insights' ? 1 : 0, name);
-    assert.equal(page.all('.wl-app-shell').length, own && !both ? 1 : 0, name);
+    assert.equal(page.all('.wl-page-logbook__both').length, 0, name);
+    assert.equal(page.all('.wl-app-shell').length, own ? 1 : 0, name);
     assert.equal(page.all('.wl-nav-rail').length, 1, name);
     assert.ok(page.text('[role="tabpanel"]').length > 40, name);
     // The two sets of styles do not touch each other.
@@ -44,6 +43,21 @@ test('risk 5: every tab opens, a new one as a page of its own and any other as t
     assert.equal(page.find('[role="tabpanel"]').getAttribute('aria-labelledby'), page.find('[role="tab"][aria-selected="true"]').id, name);
   }
   end();
+});
+
+test('a newer wayPoint is named once on every tab, without a press, and not while a flight is open', async () => {
+  const { page, go, end } = await openLogbook(at(loadInsights('full'), historyAt(), { ...load('start-recent'), ...newer } as Snapshot));
+  for (const name of Object.values(names)) {
+    await go(name);
+    const lines = page.all('[data-v="update.line"]');
+    assert.equal(lines.length, 1, name);
+    assert.match(lines[0].textContent!, /^wayPoint .* is out$/, name);
+    assert.equal(page.all('[data-press^="update."]').length, 0, name);
+  }
+  end();
+  const flying = await openLogbook(at(loadInsights('full'), historyAt(), { ...load('vatsim-cruise'), ...newer } as Snapshot), 'Insights');
+  assert.equal(flying.page.all('[data-v="update.line"]').length, 0);
+  flying.end();
 });
 
 test('risk 5: each tab opens with no flight, with imported ones alone and with a few', async () => {

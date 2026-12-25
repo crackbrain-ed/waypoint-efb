@@ -24,7 +24,9 @@ import { withoutReads } from './lost.ts';
 import type { Look } from './lookSwitch.ts';
 import { pageFor } from './page.ts';
 import { LineApp } from './pages/LineApp.tsx';
+import { Lock } from './pages/around/Lock.tsx';
 import type { ReportKind } from './report.ts';
+import { FlowContext, type FlowView } from './flowView.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
 import type { Debrief, PluginCatalogue, SessionSite, Snapshot } from './state.ts';
 import { AppAnswersContext, ClosingContext } from './useClosing.ts';
@@ -96,6 +98,8 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   useTools();
   // The new pages, where the address asks for them. The lock comes first there too, as it is today.
   const line = wanted && actions && !lock.locked ? { ...wanted, actions } : null;
+  // Its lock has no picture behind it: nothing of today's look is drawn with it.
+  const newLock = !!wanted && !!actions && lock.locked;
   const lastPlace = useRef<LastPlace | null>(null);
   const snapshot = useMemo(() => (last && lost ? withoutReads(last) : last), [last, lost]);
   const [opened, setOpened] = useState<string | null>(null);
@@ -179,7 +183,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
 
   // Show tips, Reduce movement and panel solidity apply to the whole document; panels are solid without a picture.
   const look = lookOf(snapshot);
-  const wallpaperDrawn = Boolean(snapshot?.wallpaper) && !line;
+  const wallpaperDrawn = Boolean(snapshot?.wallpaper) && !line && !newLock;
   useEffect(() => {
     applyRoot(document.documentElement, rootAttributes(look, wallpaperDrawn));
   }, [look.panelOpacity, look.showTips, look.reduceMotion, wallpaperDrawn]);
@@ -351,7 +355,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   };
   const shownPage = () => {
     // After all the hooks: an early return above them would crash React at the first lock.
-    if (lock.locked) return <LockScreen lock={lock} unlock={unlock} />;
+    if (lock.locked) return newLock ? <Lock lock={lock} actions={actions!} /> : <LockScreen lock={lock} unlock={unlock} />;
     if (snapshot && page === 'settings') {
       return <Settings snapshot={snapshot} lost={lost} wallpaperThumb={wallpaperThumb} {...calls} plugins={plugins} lists={lists} signIn={signIn}
         opening={then} onOpened={() => setThen(null)} />;
@@ -379,6 +383,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
+  const looked = draft ?? draftOf(snapshot?.offer), flow: FlowView = {
+    scenario: looked.picked ?? looked.scenario ?? snapshot?.setup.featured as FlowView['scenario'] | null | undefined ?? 'justFly', online: looked.online,
+    pick: (picked, online) => change((now) => ({ ...now, picked, online })),
+  };
   const closeReport = (done: boolean) => {
     if (done && reporting) drafts.current[reporting.kind] = noDraft;
     setReporting(null);
@@ -386,7 +394,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
   const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <BookContext.Provider value={newBook}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp></BookContext.Provider>
+    <BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp></FlowContext.Provider></BookContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
@@ -401,7 +409,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
                 </ArrivalContext.Provider>
               </ReportContext.Provider>
               {/* After the page: the styles find it as the page's next sibling. */}
-              {!line && <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />}
+              {!line && !newLock && <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />}
               {!line && !lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
               {line ? null : __TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
                 <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={keepReport} load={report.facts}

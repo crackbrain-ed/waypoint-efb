@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { SITE } from '../../oldNames.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SessionState } from '../../state.ts';
-import { act, close, document } from '../../testing/dom.ts';
+import { act, close, document, window } from '../../testing/dom.ts';
 import { catalogueFor } from '../../testing/plugins.ts';
 import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
-after(close);
+// A test that fails leaves its page open, and with it the clock of the page.
+after(() => { window.close(); return close(); });
 const KEY = 'not-a-real-key-4711', TAG = '<img src=x onerror=alert(1)>', usage = '/api/setup/fr24/usage';
 const full = (more = {}) => ({ ...loadSetup('vamsys-done'), ...more }) as ReturnType<typeof loadSetup>;
 const withKey = { realWorld: { hasKey: true, last4: '9876', ceiling: 2000, left: 1500, last30Days: 500 } };

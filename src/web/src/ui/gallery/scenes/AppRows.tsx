@@ -12,18 +12,25 @@ const LONG: ListedApp[] = [
   { id: 'b', name: 'UnbrokenUnbrokenUnbrokenUnbrokenUnbrokenUnbroken', on: true, state: { text: 'UnbrokenUnbrokenUnbrokenUnbrokenUnbroken' }, busy: true }, { id: 'c', name: 'Example', on: false },
 ];
 
-export const views = ['order', 'plain', 'long', 'device', 'moved'];
+const PARTS: ListedApp[] = [
+  { id: 'a', name: 'Example Weather', part: 'Before the sim', on: true, open: false, way: { earlier: null, later: 'Example Weather after the sim' } },
+  { id: 'b', name: 'Example Loader', part: 'The sim', on: false, word: 'With the sim', open: true, more: <p>What can be set for it.</p>, way: null },
+  { id: 'c', name: 'Example Tracker', part: 'After the sim', on: true, open: false, notes: ['Still open: it has a flight.'], way: { earlier: 'Example Tracker before the sim', later: 'Example Tracker later' } },
+  { id: 'd', name: 'Example Client', on: false, state: { text: 'plugin off' }, link: { text: 'Plugins', press: 'example', onPress: () => {} }, way: { earlier: 'Example Client earlier', later: null } },
+];
+
+export const views = ['order', 'plain', 'long', 'device', 'moved', 'parts'];
 /** The third app goes earlier twice: its button is at the end of the way then, and the one beside it has the focus. */
 export const keys = { moved: [...Array(6).fill('Tab'), 'Enter', 'Enter'] };
 
 export default function Scene({ view = 'order' }: { view?: string }) {
-  const [apps, setApps] = useState(view === 'long' ? LONG : list);
+  const [apps, setApps] = useState(view === 'long' ? LONG : view === 'parts' ? PARTS : list);
   const move = (id: string, by: -1 | 1) => setApps((all) => { const at = all.findIndex((a) => a.id === id), to = [...all]; to.splice(at + by, 0, ...to.splice(at, 1)); return to; });
   return (
     <div style={{ maxWidth: 720, padding: 24 }}>
       <State name={view === 'device' ? 'on a device: read only' : view === 'plain' ? 'without an order' : 'in the order they start'}>
         <div style={{ width: '100%' }}>
-          <AppRows apps={apps} press="example" switchName={(app) => `Start ${app}`} onSwitch={(id, on) => setApps((all) => all.map((a) => (a.id === id ? { ...a, on } : a)))}
+          <AppRows apps={apps} press="example" opens={view === 'parts' ? { press: 'example', onOpen: (id, open) => setApps((all) => all.map((a) => (a.id === id ? { ...a, open } : a))) } : undefined} switchName={(app) => `Start ${app}`} onSwitch={(id, on) => setApps((all) => all.map((a) => (a.id === id ? { ...a, on } : a)))}
             order={view === 'plain' ? undefined : { onMove: move, press: { earlier: 'example', later: 'example' }, earlier: (app) => `${app} earlier`, later: (app) => `${app} later` }} readOnly={view === 'device' ? { on: 'On', off: 'Off' } : undefined} />
         </div>
       </State>
