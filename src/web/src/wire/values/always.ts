@@ -9,6 +9,7 @@ export const always = {
   'more.scenario': { shows: 'How the flight is flown', reads: ['live.start'], shape: ['viewModel.scenarioName'], missing: 'hide', pace: 'once' },
   'more.airline': { shows: 'The airline, or its code', reads: ['live.listsAirline', 'live.airline'], shape: ['flyModel.airlineName'], missing: 'hide', pace: 'once' },
   'more.registration': { shows: "The aircraft's registration", reads: ['live.planRegistration', 'live.registration'], shape: ['stage/head.ts'], missing: 'hide', pace: 'once' },
+  'more.real': { shows: 'The real flight on this route with the credit of its source, or why it was not looked up', reads: ['live.realFlight'], shape: ['twin.twinLine', 'stage/realFlight.ts'], missing: 'hide', pace: 'press' },
   'more.record': {
     shows: 'The flight record: each stage, when it began or what the plan has, its asks, and what was not recorded',
     reads: ['live.stages', 'live.stage', 'live.interruption', 'live.start', 'live.asks', 'live.planOffBlocks', 'live.planTakeOff', 'live.planTopOfClimb', 'live.planTopOfDescent', 'live.planLanding', 'live.planOnBlocks'], shape: ['viewModel.stageRail', 'stage/dialogs.ts'],
