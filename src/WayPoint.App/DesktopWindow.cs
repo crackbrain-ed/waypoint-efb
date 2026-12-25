@@ -362,6 +362,7 @@ public sealed class DesktopWindow : IDisposable
             if (form != _form || !_cloaked)
             {
                 timer.Dispose();
+                KeepLate(form);
                 return;
             }
             if (asked is { IsCompletedSuccessfully: true } && Read(asked.Result) is { } drawn && free is null)
@@ -376,6 +377,7 @@ public sealed class DesktopWindow : IDisposable
                 timer.Dispose();
                 if (free is null) _log(_core is null ? "The window is shown before its browser is there." : "The window is shown before its page is drawn.");
                 Reveal(form);
+                if (free is null) KeepLate(form);
             }
             // One question at a time: a page that is busy answers late. One that a load has swallowed is asked anew.
             else if (free is null && (asked is not { IsCompleted: false } || Environment.TickCount64 - askedAt > 500))
@@ -416,6 +418,24 @@ public sealed class DesktopWindow : IDisposable
     private async void AskLook(AppForm form)
     {
         if (Read(await DrawnAsync()) is { } drawn && form == _form && !form.IsDisposed) Keep(form, drawn);
+    }
+
+    /// <summary>
+    /// For a window that came before its page: the theme is kept once the page is drawn, so the next start has it also when
+    /// the pilot never leaves this window. After half a minute to a minute only a pilot who leaves the window asks.
+    /// </summary>
+    private async void KeepLate(AppForm form)
+    {
+        for (var i = 0; i < 60; i++)
+        {
+            await Task.Delay(500);
+            if (form != _form || form.IsDisposed) return;
+            var asked = DrawnAsync();
+            // A question that a load has swallowed is never answered.
+            if (await Task.WhenAny(asked, Task.Delay(500)) != asked || Read(await asked) is not { } drawn) continue;
+            if (form == _form && !form.IsDisposed) Keep(form, drawn);
+            return;
+        }
     }
 
     private void Keep(AppForm form, Drawn drawn)

@@ -120,8 +120,15 @@ public sealed class SplashStartTests : IDisposable
         Assert.Equal(0, await start.Ended());
     }
 
+    /// <summary>A failure says what the program wrote, as its folder is gone after the test.</summary>
+    private async Task WithLog(Func<Task> test)
+    {
+        try { await test(); }
+        catch (Exception e) { throw new InvalidOperationException($"{e.Message}\nThe program's log:\n{Log}", e); }
+    }
+
     [RuntimeFact]
-    public async Task A_start_shows_the_splash_first_and_then_the_window_with_its_page()
+    public Task A_start_shows_the_splash_first_and_then_the_window_with_its_page() => WithLog(async () =>
     {
         var registered = Registered();
         var start = Start(FreePort());
@@ -140,10 +147,14 @@ public sealed class SplashStartTests : IDisposable
         // One entry in the taskbar and Alt+Tab at any time, the window's own.
         Assert.All(moments, m => Assert.Equal(m.AppMade ? ["wayPoint"] : [], m.Listed));
         Assert.DoesNotContain(moments.SkipWhile(m => m.At < app), m => !m.App);
+        // The page says its theme when it is drawn. On a busy PC that can be after the splash's longest time, 6 s: a start
+        // without the splash took 5.6 s. How long it takes is measured elsewhere (S1.21); here it has to come at all.
+        string? Theme() => new WindowFile(Kept, _ => { }).Load()?.Theme;
+        for (var clock = Stopwatch.StartNew(); Theme() is null && clock.Elapsed < TimeSpan.FromSeconds(12);) await Task.Delay(50);
         await End(start);
         Assert.DoesNotContain("start picture", Log);
-        Assert.NotNull(new WindowFile(Kept, _ => { }).Load()?.Theme);
-    }
+        Assert.NotNull(Theme());
+    });
 
     [RuntimeFact]
     public async Task A_test_run_shows_none_and_its_window_stays_unseen()

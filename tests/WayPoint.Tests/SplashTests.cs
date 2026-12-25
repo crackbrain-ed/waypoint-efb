@@ -525,6 +525,25 @@ public sealed class SplashTests : IDisposable
         End();
     }
 
+    [RuntimeTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_theme_of_a_page_that_is_drawn_after_the_window_came_is_kept_without_leaving_the_window(bool opened)
+    {
+        await using var pages = await LocalPages.Start();
+        var splash = new StandIn();
+        var window = await Waiting(splash, pages);
+        if (opened) window.Open();
+        else splash.Stands = false;
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        string? Kept() => new WindowFile(_rig.Folder, _ => { }).Load()?.Theme;
+        Assert.Null(Kept());
+        await window.ScriptAsync("document.documentElement.setAttribute('data-wl-theme', 'light')");
+        await Draws(window);
+        await DesktopRig.Until(() => Kept() == "light", "the theme");
+        End();
+    }
+
     [RuntimeFact]
     public async Task Another_open_shows_the_window_as_it_is_and_a_close_leaves_it_closed()
     {
