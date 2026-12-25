@@ -1,4 +1,5 @@
-import { FEW, freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
+import { freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
+import { fewOf, recorded } from '../lib/shown.ts';
 import { Band, BestMark, Chart, Dot, FootWords, Line, sideOf, SideWords, type Sign, type Signs } from './Chart.tsx';
 import { GATE_ROW, GateMarks, type Gate } from './GateDots.tsx';
 
@@ -101,12 +102,11 @@ function table({ head, points, also, gates = [], gateWords, score, usual, second
     })),
   };
 }
-const recorded = (points: readonly TrendPoint[]) => points.filter((p) => p.value !== null || p.other).length;
 const briefly = <T extends Name>(row: T): T => ({ ...row, name: row.short ?? row.name });
-/** The last ten, unless there is nothing to compare in them, with the short names of the rows. */
+/** The last flights that a phone has, with the short names of the rows. */
 function lately(data: Data): Data {
-  const last = data.points.slice(-FEW), { other, gates, score } = data;
-  return { ...data, points: recorded(last) < 2 ? data.points : last, other: other && briefly(other), gates: gates?.map(briefly), score: score && briefly(score) };
+  const { other, gates, score } = data;
+  return { ...data, points: fewOf(data.points), other: other && briefly(other), gates: gates?.map(briefly), score: score && briefly(score) };
 }
 const pointsOf = (data: Data) => data.points;
 

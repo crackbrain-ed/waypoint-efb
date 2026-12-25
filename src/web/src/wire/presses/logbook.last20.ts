@@ -1,7 +1,7 @@
 // The Logbook, its first tab: the last 20 flights.
-import { getDebrief } from '../../answer.ts';
 import type { PressRow } from '../rows.ts';
 
 export const logbookLast20 = {
-  'ins.20.pick': { on: 'A chosen flight', does: 'open its debrief', who: 'all', newest: true, each: ({ flight }: { flight: string }) => flight, send: ({ flight }: { flight: string }) => getDebrief(flight), until: 'H2' },
+  'ins.20.pick': { on: 'A flight in the chart', does: 'choose it; a second press opens its debrief, which reads itself', who: 'all' },
+  'ins.20.depth': { on: '"Approach in depth"', does: 'show the last approaches in depth', who: 'all' },
 } as const satisfies Record<string, PressRow>;
