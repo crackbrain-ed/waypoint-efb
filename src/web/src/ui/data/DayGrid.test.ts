@@ -37,7 +37,7 @@ test('a finger reads the day it is nearest to, the arrows go from one flown day 
   assert.equal(said(), '01-15: 2 and 0');
   chart.getBoundingClientRect = () => ({ left: 0, top: 0, width: 700, height: 152, right: 700, bottom: 152, x: 0, y: 0 }) as DOMRect;
   const left = place.querySelector('.wl-day-grid__day')!.getAttribute('x');
-  act(() => { chart.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, clientX: Number(left) + 12, clientY: 3 * 18 })); });
+  act(() => { chart.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, clientX: Number(left) + 2, clientY: 5 * 18 })); });
   assert.equal(said(), '01-09: 0 and 1');
   assert.equal(place.querySelectorAll('.wl-day-grid__chosen').length, 1);
   act(() => { chart.dispatchEvent(new window.KeyboardEvent('keydown', { bubbles: true, key: 'ArrowLeft' })); });
