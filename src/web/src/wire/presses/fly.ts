@@ -12,6 +12,21 @@ const lists = listCalls as Required<typeof listCalls>;
 interface Page { page: PcPage }
 
 export const fly = {
+  // What is chosen in the form is held by the page until Dispatch sends it.
+  'fly.pick.way': { on: 'Option in "Fly with"', does: 'choose how to fly', who: 'all', kind: 'box' },
+  'fly.pick.net': { on: 'Choice "Network"', does: 'fly on the network or offline', who: 'all', kind: 'choice' },
+  'fly.pick.where': { on: 'The field "where?"; an airport beside it', does: 'choose where to fly', who: 'all' },
+  'fly.pick.from': { on: 'Option in "From"', does: 'choose where to start', who: 'all', kind: 'box' },
+  'fly.pick.to': { on: 'Option in "To"', does: 'choose where to fly', who: 'all', kind: 'box' },
+  'fly.pick.craft': { on: 'Option in "Aircraft"', does: 'choose the aircraft', who: 'all', kind: 'box' },
+  'fly.pick.type': { on: 'Option in "Type"', does: "choose the planner's type of the aircraft", who: 'all', kind: 'box' },
+  'fly.pick.time': { on: 'Option in "Off blocks"', does: 'choose when to leave', who: 'all', kind: 'box' },
+  'fly.pick.call': { on: 'Option in "Callsign"', does: 'choose the callsign', who: 'all', kind: 'box' },
+  'fly.pick.profile': { on: "Option in the planner's profile", does: 'choose the profile', who: 'all', kind: 'box' },
+  'fly.swap': { on: 'Link "Swap From and To"', does: 'swap the two airports', who: 'all' },
+  'fly.plan.use': { on: 'Link "Use this plan"', does: 'use the plan already made, or not', who: 'all' },
+  'fly.ownRoute': { on: 'Button "Fly it with" the planner', does: 'go on with an own route to the same airport', who: 'all' },
+  'fly.missing': { on: 'Quiet "Dispatch" while something is missing', does: 'open the box that is missing; send nothing', who: 'all' },
   'fly.dispatch': { on: 'Button "Dispatch"', does: 'start the flight', who: 'all', opens: 'may', snapshot: true, works: 'act.book', send: (typed: StartRequest) => postStart(typed), until: 'E9a' },
   'fly.checkPlan': { on: 'Link "Plan already made?"', does: "one read of the planner's latest plan", who: 'all', snapshot: true, send: () => postCheckPlan(), until: 'E9a' },
   'fly.sessions': { on: 'The first screen, once a visit', does: 'look whether the pilot is signed in', who: 'all', snapshot: true, works: 'act.sessions', send: () => postCheckSessions(), until: 'E9a' },

@@ -3,7 +3,7 @@ import type { ValueRow } from '../rows.ts';
 
 
 export const before = {
-  'pre.hello': { shows: 'The greeting, with the name on the PC', reads: ['setup.callMe'], shape: ['stage/before.ts'], missing: { says: 'Hi, where do you want to go today?' }, pace: 'press', until: 'E9a' },
+  'pre.hello': { shows: 'The greeting, with the name on the PC', reads: ['setup.callMe'], shape: ['stage/form.ts'], missing: { says: 'Hi, where do you want to go today?' }, pace: 'press', until: 'E9a' },
   'pre.how': {
     shows: 'Fly with: the airline, an own route, a free flight', reads: ['live.scenarios', 'lists.airline', 'lists.airlines'], shape: ['viewModel.switchesOf', 'flyModel.airlineName'],
     missing: { says: 'a way that is not set up is not listed' }, pace: 'press', until: 'E9a',
@@ -13,14 +13,15 @@ export const before = {
   'pre.flight.dist': { shows: 'The distance in a row', reads: ['airports.icao', 'airports.lat', 'airports.lon'], shape: ['airports.distanceNm', 'stage/between.ts'], missing: 'hide', pace: 'once', until: 'E9a' },
   'pre.craft': { shows: 'Registration and type', reads: ['lists.fleet', 'live.offerAircraft'], shape: ['flyModel.fleetGroups', 'startFields.aircraftLabel'], missing: { says: 'Choose' }, pace: 'press', until: 'E9a' },
   'pre.craft.note': { shows: 'In the sim, or booked by someone', reads: ['live.offerAircraft', 'live.offerScan', 'lists.bookedByAnother'], shape: ['flyModel.isOf', 'flyModel.fitting'], missing: 'hide', pace: 'press', until: 'E9a' },
+  'pre.type': { shows: "The type the planner has for the aircraft, where the aircraft does not tell it", reads: ['live.offer'], page: 'the draft', shape: ['startFields.fieldsOf', 'startFields.typeOk'], missing: { says: 'Choose' }, pace: 'press', until: 'E9a' },
   'pre.dep': { shows: 'Off blocks, with Z', reads: ['lists.departs', 'live.offerDeparture'], shape: ['startFields.normaliseDeparture', 'startFields.departureFor'], missing: { says: "the airline's time or the offer's" }, pace: 'press', until: 'E9a' },
-  'pre.dep.options': { shows: 'As soon as possible, or with more time to prepare', reads: ['live.now'], shape: ['stage/before.ts', 'startFields.minutesFrom', 'startFields.inWords'], missing: 'never', pace: 'snap', until: 'E9a' },
+  'pre.dep.options': { shows: 'As soon as possible, or with more time to prepare', reads: ['live.now'], shape: ['stage/form.ts', 'startFields.minutesFrom', 'startFields.inWords'], missing: 'never', pace: 'snap', until: 'E9a' },
   'pre.net': { shows: 'Network', reads: ['live.scenarios'], shape: ['viewModel.isOnline', 'viewModel.switchesOf'], missing: 'never', pace: 'press', until: 'E9a' },
   'pre.from': { shows: 'From', reads: ['live.offerFrom', 'live.offerNear', 'live.offerFlown'], shape: ['flyModel.simAirport', 'flyModel.airportSays'], missing: { says: 'Choose' }, pace: 'snap', until: 'E9a' },
   'pre.to': { shows: 'To', reads: ['live.offerFlown'], page: 'the draft', shape: ['startFields.draftOf', 'flyModel.flownMatching'], missing: { says: 'Choose, or Anywhere for a free flight' }, pace: 'press', until: 'E9a' },
   'pre.call': { shows: 'Callsign', reads: ['live.offerCallsign'], page: 'the draft', shape: ['startFields.cleanCallsign', 'startFields.callsignOk'], missing: { says: 'Choose online, Not needed offline' }, pace: 'press', until: 'E9a' },
   'pre.prof': { shows: "The planner's profile of the aircraft", reads: ['profiles.listed', 'profiles.saved', 'profiles.remembered'], shape: ['useProfiles.useProfiles'], missing: { says: 'Default' }, pace: 'press', until: 'E9a' },
-  'pre.set': { shows: 'What the airline has set: passengers, level, alternate', reads: ['lists.figures'], shape: ['stage/before.ts'], missing: 'hide', pace: 'press', until: 'E9a' },
+  'pre.set': { shows: 'What the airline has set: passengers, level, alternate', reads: ['lists.figures'], shape: ['stage/form.ts'], missing: 'hide', pace: 'press', until: 'E9a' },
   'pre.mid': { shows: 'Distance and time between the airports', reads: ['live.planFixes', 'live.planTakeOff', 'live.planLanding', 'lists.duration', 'airports.lat', 'airports.lon'], shape: ['airports.distanceNm', 'stage/between.ts'], missing: 'hide', pace: 'once', until: 'E9a' },
   'pre.ideas': { shows: 'Three airports to go to from here', reads: ['lists.flights', 'live.offerFlown'], shape: ['flyModel.flownMeta'], missing: 'hide', pace: 'press', until: 'E9a' },
   'pre.case.signedOut': { shows: "Signed out of the airline's site", reads: ['live.sessions', 'lists.at'], shape: ['reading.readingWords'], missing: 'never', pace: 'press', until: 'E9b' },

@@ -69,7 +69,7 @@ export interface Form {
   /** `null`: there is no Dispatch yet. `opens`: it is quiet, and leads to the box that is missing. */
   dispatch: { opens: BoxId | null; busy: boolean; disabled: boolean } | null;
   /** The one way on beside it. */
-  way: { press: 'fly.toPlugins' | 'fly.ownRoute'; text: string; plugin?: string } | null;
+  way: { press: 'plg.toPlugins' | 'fly.ownRoute'; text: string; plugin?: string } | null;
   set: { by: string; facts: { word?: string; value: string }[] } | null;
   nothingSet: string | null;
   ideas: { label: string; codes: string[] } | null;
@@ -134,7 +134,7 @@ function wayBox({ s, fly: f }: FormTold): FormBox {
   ];
   const text = { airline: airlineOf(f), planned: 'My own route', free: 'Free flight' }[f.kind], second = f.kind === 'free' ? undefined : say(f.airline ? '{airline}' : '{planner}');
   return {
-    id: 'way', label: 'Fly with', press: airlines ? 'fly.airline.switch' : 'fly.pick.way', wire: 'pre.how', notes: 'pre.how.note', icon: icons[f.kind], value: { id: f.kind, text, second }, placeholder: 'Choose', options: all,
+    id: 'way', label: 'Fly with', press: 'fly.pick.way', wire: 'pre.how', notes: 'pre.how.note', icon: icons[f.kind], value: { id: f.kind, text, second }, placeholder: 'Choose', options: all,
     explain: airlines ? say('Another airline is changed in every {airline} window you have open.') : 'Decides who books and where the plan comes from.', ...(working && { disabled: true }),
   };
 }
@@ -340,7 +340,7 @@ export function formOf(told: FormTold): Form {
       options: [{ id: 'online', text: [...network].length > 12 ? 'Online' : network, icon: 'globe', ...(netOff(s, f.kind) && { disabled: true as const }) }, { id: 'offline', text: 'Offline', icon: 'power' }], value: f.online ? 'online' : 'offline', ...(f.busy && { disabled: true as const }),
     },
     dispatch: needs || none || (first && missing) ? null : { opens: missing, busy: f.busy, disabled: !missing && !ready },
-    way: needs ? { press: 'fly.toPlugins', text: 'Go to Plugins', plugin: needs.plugin } : none && own ? { press: 'fly.ownRoute', text: say('Fly it with {planner}') } : other.length ? { press: 'fly.toPlugins', text: 'Go to Plugins', plugin: other[0] } : null,
+    way: needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', plugin: needs.plugin } : none && own ? { press: 'fly.ownRoute', text: say('Fly it with {planner}') } : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', plugin: other[0] } : null,
     set: setOf(f), nothingSet: f.kind === 'free' ? 'Nothing is booked, planned or filed.' : null,
     ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3) } : null,
     lines: off ? [] : linesOf(told), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,

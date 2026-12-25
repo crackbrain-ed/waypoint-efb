@@ -1,0 +1,9 @@
+/* The page before a flight: the network beside the boxes, and the lines under them. The boxes and their places are the library's. */
+@layer wl-pages {
+  .wl-page-before__net { display: grid; align-content: center; }
+  .wl-page-before__label { color: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-page-before__under { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--wl-space-6); }
+  .wl-page-before__line { display: flex; align-items: center; gap: var(--wl-space-2) var(--wl-space-4); min-height: var(--wl-size-hit); color: var(--wl-color-muted); }
+  .wl-page-before__line[data-tone="caution"] { color: var(--wl-color-caution); }
+  @media (max-width: 900px) { .wl-page-before__net { grid-column: span 2; } }
+}
