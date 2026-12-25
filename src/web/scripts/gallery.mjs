@@ -9,12 +9,10 @@
 // It starts nothing of wayPoint. The page is built in memory and served on a free port of this PC, and Edge has a new
 // profile of its own, so several runs can go on side by side. It writes into gallery-shots (only with --update) and into --out.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { build } from 'vite';
+import { dirname, join } from 'node:path';
 import { sleep, startEdge } from './edge.mjs';
+import { openGallery, serveGallery, web } from './galleryPage.mjs';
 import { banded, decode, difference, differs, encode, inside, isKept, jumps, PIXELS, renewed, STAND } from './pictures.mjs';
 
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
@@ -26,7 +24,7 @@ const KEYS = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowL
 
 const args = process.argv.slice(2), update = args.includes('--update'), outAt = args.indexOf('--out');
 const only = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));
-const web = fileURLToPath(new URL('..', import.meta.url)), shots = join(web, 'gallery-shots');
+const shots = join(web, 'gallery-shots');
 let out = outAt < 0 ? null : args[outAt + 1];
 
 /** What is wrong in the scene at hand -> where: one fault often shows at every size. */
@@ -48,25 +46,7 @@ const show = (name, pictures) => {
   for (const [which, picture] of Object.entries(pictures)) if (picture) save(out, `${name.replaceAll('/', '-')}.${which}.png`, encode(picture));
 };
 
-/** gallery.html as `npm run build` would make it, in memory. */
-async function built() {
-  const { output } = await build({
-    root: web, configFile: join(web, 'vite.config.ts'), logLevel: 'error',
-    build: { write: false, minify: false, reportCompressedSize: false, chunkSizeWarningLimit: Infinity, rolldownOptions: { input: join(web, 'gallery.html') } },
-  });
-  return new Map(output.map((file) => [`/${file.fileName}`, file.type === 'chunk' ? file.code : file.source]));
-}
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ttf': 'font/ttf' };
-
-const files = await built();
-files.set('/start.css', readFileSync(join(web, 'public/start.css')));
-const server = createServer((request, answer) => {
-  const path = new URL(request.url, 'http://x').pathname, file = files.get(path);
-  if (file === undefined) return answer.writeHead(404).end();
-  answer.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream', 'Cache-Control': 'max-age=3600' }).end(file);
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const address = `http://127.0.0.1:${server.address().port}/gallery.html`;
+const { address, close } = await serveGallery();
 
 let edge, taken = 0;
 const began = Date.now(), errors = [];
@@ -78,15 +58,7 @@ try {
   await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
 
   const media = (theme, still) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: still ? 'reduce' : 'no-preference' }] });
-  const open = async (query) => {
-    errors.length = 0;
-    await page.send('Page.navigate', { url: `${address}?${new URLSearchParams(query)}` });
-    for (let t = 0; t < 15000 && !errors.length; t += 20) {
-      if (await page.evaluate('Boolean(window.gallery?.ready)').catch(() => false)) return;
-      await sleep(20);
-    }
-    throw new Error(errors[0] ?? 'the scene was not drawn in 15 s');
-  };
+  const open = (query) => openGallery(page, address, query, errors);
   /** Two frames of the page; a headless window now and then draws none. */
   const frames = `new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)`;
   const press = async (key) => {
@@ -170,8 +142,7 @@ try {
   // Edge closes by itself first, so that nothing holds its profile when it is deleted.
   await edge?.page.send('Browser.close').then(() => sleep(1000), () => {});
   await edge?.stop();
-  server.closeAllConnections();
-  server.close();
+  close();
 }
 console.log(`${taken} pictures in ${Math.round((Date.now() - began) / 1000)} s, ${faults ? `${faults} faults` : 'no fault'}${out && faults ? `; see ${out}` : ''}`);
 if (faults) process.exitCode = 1;

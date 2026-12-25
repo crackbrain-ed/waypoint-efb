@@ -40,6 +40,12 @@ export function widths(b, characters) {
   return [...characters].map((c) => b.readUInt16BE(at.hmtx + 4 * Math.min(has.get(c), last)));
 }
 
+/** The empty side before each of these characters, at a size of 1. */
+export function sides(b, characters) {
+  const at = tables(b), has = glyphs(b), units = b.readUInt16BE(at.head + 18);
+  return [...characters].map((c) => b.readInt16BE(at.hmtx + 4 * has.get(c) + 2) / units);
+}
+
 /** The pairs of these characters that the font draws closer or wider than each alone: its kern table, in the one form these files use (0). */
 export function kerned(b, characters) {
   const at = tables(b).kern, has = glyphs(b), of = new Map([...characters].map((c) => [has.get(c), c])), out = [];
