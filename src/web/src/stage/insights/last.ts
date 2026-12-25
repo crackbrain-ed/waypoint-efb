@@ -78,13 +78,13 @@ function profileOf(d: Debrief, from: string | null, to: string | null): LastProf
   const plan = d.plan ? planNodes(d.plan).map(([at, feet]) => ({ at, height: Math.max(0, feet - ground) })) : [];
   const gaps = d.profile.gaps.map((g) => ({ from: Math.max(0, minute(g.from)), to: Math.min(end, minute(g.to)), words: `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.` })).filter((g) => g.to > g.from);
   const level = d.flownLevelFt == null ? null : altitudeText(d.flownLevelFt, d.flownLevelFt), reached = level && [level.text, level.unit].filter(Boolean).join(' ');
-  const mark = (id: string, at: string | null, name: string, key: string, side: LastMark['side']): LastMark[] => {
+  const mark = (id: string, at: string | null, name: string, key: string, planKey: string, side: LastMark['side']): LastMark[] => {
     if (at === null || minute(at) < 0 || minute(at) > end) return [];
     // The point stands on the line: at the last height that was recorded before it.
-    const height = known.filter((p) => p.at <= minute(at)).at(-1)?.height, words = against(d.metrics[key]?.value ?? null, d.metrics[`${key}Plan`]?.value ?? null);
+    const height = known.filter((p) => p.at <= minute(at)).at(-1)?.height, words = against(d.metrics[key]?.value ?? null, d.metrics[planKey]?.value ?? null);
     return height === undefined ? [] : [{ id, flown: minute(at), height, text: `${name} ${formatTime(at)}`, ...(words && { words }), side }];
   };
-  const marks = [...mark('climb', d.topOfClimbAt, reached ?? 'Top of climb', 'flight.topOfClimb', 'start'), ...mark('descent', d.topOfDescentAt, 'Down', 'flight.topOfDescent', 'end')], planned = plan.length > 1;
+  const marks = [...mark('climb', d.topOfClimbAt, reached ?? 'Top of climb', 'flight.topOfClimb', 'flight.topOfClimbPlan', 'start'), ...mark('descent', d.topOfDescentAt, 'Down', 'flight.topOfDescent', 'flight.topOfDescentPlan', 'end')], planned = plan.length > 1;
   const distance = distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(distanceNm))} nm`;
   return {
     label: `${planned ? 'The height that was flown, over the plan' : 'The height that was flown'}${reached ? `: up to ${reached}` : ''}.`,
