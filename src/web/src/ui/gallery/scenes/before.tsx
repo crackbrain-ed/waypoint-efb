@@ -1,0 +1,100 @@
+import { useLayoutEffect } from 'react';
+import { Button } from '../../base/Button.tsx';
+import { Greeting } from '../../base/Greeting.tsx';
+import { Icon } from '../../base/Icon.tsx';
+import { LeadValue } from '../../base/LeadValue.tsx';
+import { Sentence } from '../../base/Sentence.tsx';
+import { ValueGrid } from '../../base/ValueGrid.tsx';
+import { WorkingRing } from '../../base/WorkingRing.tsx';
+import { Choice, type Option } from '../../form/Choice.tsx';
+import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
+import { SetBy } from '../../form/SetBy.tsx';
+import { WhereTo } from '../../form/WhereTo.tsx';
+import { Foot, Pictures, useShown, type Airport } from '../../lib/airports.tsx';
+import type { LinePicture } from '../../line/geometry.ts';
+import { Line } from '../../line/Line.tsx';
+import { AppShell } from '../../shell/AppShell.tsx';
+import { Header } from '../../shell/Header.tsx';
+import { NavRail, type Place } from '../../shell/NavRail.tsx';
+import { NetState, type NetStateProps } from '../../shell/NetState.tsx';
+import { SkyGround, type SkyColour } from '../../shell/SkyGround.tsx';
+import { Between } from '../../weather/Between.tsx';
+import { keptSizes } from '../keptSizes.ts';
+import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
+import { AIRLINER } from '../plane.ts';
+import { check as shell } from './AppShell.tsx';
+import scenes from '../../../../../../design-system/line/scenes/before.json';
+
+/**
+ * The page before a flight, from data that was worked out once: `first` with nothing chosen, `ready`, `craft`, `flights` and `ways` with a list
+ * open, `noFlight` for an airport the airline has no flight to, `own`, `plan`, `free`, `off` with a plugin off, `device` on a phone.
+ * pages/fly/beforeScene.test.ts holds the data to the page.
+ */
+interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
+interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; links: { press: string; text: string }[] }
+interface Drawn {
+  places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
+  form: {
+    first: boolean; greets: boolean; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string } | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
+    dispatch: { opens: string | null; busy: boolean; disabled: boolean } | null; way: { press: string; text: string } | null; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
+  };
+  line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; between: { nm: string | null; time: string | null } | null; airports: Airport[];
+}
+const all = scenes as unknown as Record<string, Drawn>, none = () => {};
+export const views = ['first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'off', 'device'];
+export const kept = keptSizes.before;
+
+const WORDS = { close: 'Close', reading: 'Reading the list', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
+function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { box: Box }) {
+  return <SelectBox {...box} words={WORDS} wire={{ value: wire, notes }} onPick={none} search={search ? { hint: search, ...((id === 'from' || id === 'to') && { press: 'fly.airports.find' }) } : undefined}
+    free={free ? { check: () => null, onTake: none } : undefined} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: none }} />;
+}
+
+export default function Scene({ view = 'first' }: { view?: string }) {
+  const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
+  const sky = skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true);
+  useLayoutEffect(() => { if (open) document.querySelector<HTMLElement>(`.wl-select-box[data-press="${open}"]`)?.click(); }, [open]);
+  const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} second={sentence.second}>{sentence.text}</Sentence>;
+  return (
+    <div className="wl-root">
+      <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} /> : undefined}
+        header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
+        stage={{
+          before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
+            ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" onCode={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
+            : <ValueGrid lead={<LeadValue word wire="pre.to" figure={`${form.from ?? ''} to ${form.to}`.trim()} />} />}</>,
+          sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : said),
+          actions: (dispatch || way) && <>
+            {dispatch && <Button kind={dispatch.opens ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>}
+            {way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>}
+          </>,
+          boxes: <>
+            {form.boxes.map((box) => <Drawing key={box.id} box={box} />)}
+            {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
+          </>,
+          set: (
+            <div className="wl-page-before__under">
+              {set && <SetBy by={set.by} facts={set.facts.map((f) => ({ ...f, wire: 'pre.set' }))} />}
+              {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
+              {form.lines.map(({ key, text, wire, work, tone, links }) => (
+                <div className="wl-page-before__line" data-tone={tone} key={key}>
+                  {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
+                  {links.map((l) => <Button key={l.press} kind="link" press={l.press} onPress={none}>{l.text}</Button>)}
+                </div>
+              ))}
+            </div>
+          ),
+          line: <Line model={line} label={label} list={list} drawing={AIRLINER} still />,
+          ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Brief', press: 'wx.side' }} wire="wx.brief" of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),
+          between: between && <div data-v="pre.mid"><Between {...between} /></div>,
+        }} />
+    </div>
+  );
+}
+
+/** Nothing leaves its place, and Dispatch can be reached without scrolling wherever it stands. */
+export function check(): string[] {
+  const wrong = shell('booking', false), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  if (send && (send.bottom > innerHeight || send.right > innerWidth || send.top < 0)) wrong.push(`Dispatch is out of the window: ${send.top} to ${send.bottom}`);
+  return wrong;
+}

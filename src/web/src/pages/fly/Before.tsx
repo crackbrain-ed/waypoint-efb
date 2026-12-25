@@ -3,9 +3,8 @@
 import { useMemo, type ReactNode } from 'react';
 import { useAirport } from '../../airports.ts';
 import type { FormBox, FormLine } from '../../stage/form.ts';
-import { footBefore, headBefore, lineBefore, momentOf, netBefore, wayBefore } from '../../stage/formLine.ts';
+import { aroundForm } from '../../stage/formLine.ts';
 import { endsOf } from '../../stage/light.ts';
-import { pictureOf } from '../../stage/picture.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Greeting } from '../../ui/base/Greeting.tsx';
@@ -52,17 +51,14 @@ const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line
 );
 
 function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; props: PageProps }) {
-  const { form, fly, names } = held, { sentence, dispatch, way, nets, set, ideas } = form, planned = fly.kind !== 'free';
-  const type = fly.airline ? fly.fleetEntry?.typeName ?? null : fly.type || null;
-  const line = lineBefore({ s: told, kind: fly.kind, online: fly.online, scenario: fly.scenario, type, hhmm: fly.hhmm, planMade: !!fly.plan, apps: held.apps }), head = headBefore(form, { callsign: planned && form.to ? fly.callsign : '', airline: fly.airline ? fly.identity?.name ?? null : null, type });
-  const drawing = useAircraftDrawing(type), picture = pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null);
-  const from = useAirport(form.from), to = useAirport(form.to), ends = endsOf(told, from, to), { between, heights } = wayBefore(told, ends, form.minutes, fly.airline && fly.row ? fly.departureAt : momentOf(told, fly.hhmm));
-  const towns = [form.from, form.to].map((code) => code && names(code).town).join();
-  const airports = useMemo(() => footBefore({ from: form.from, to: form.to }, (code) => names(code).town, planned).map((a): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), [form.from, form.to, towns, planned]);
-  const { shown, phone } = useShown(airports, true), net = netBefore(nets), said = sentence && !form.greets && drawSentence(sentence, lost);
+  const { form, fly, names } = held, { sentence, dispatch, way, nets, set, ideas } = form;
+  const from = useAirport(form.from), to = useAirport(form.to), { type, head, net, picture, between, heights, foot } = aroundForm({ s: told, fly, form, apps: held.apps, ends: endsOf(told, from, to), town: (code) => names(code).town });
+  const drawing = useAircraftDrawing(type), key = JSON.stringify(foot);
+  const airports = useMemo(() => foot.map((a): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), [key]);
+  const { shown, phone } = useShown(airports, true), said = sentence && !form.greets && drawSentence(sentence, lost);
   const lead: ReactNode = form.first
     ? <WhereTo key={fly.scenario} before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" onCode={held.where} onChange={held.unasked}
-      ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, names(code).town].filter(Boolean).join(', ') } : undefined} />
+      ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
     : <ValueGrid lead={<LeadValue word wire="pre.to" figure={`${form.from ?? ''} to ${form.to}`.trim()} />} />;
   return (
     <div className="wl-root" data-act={form.act ?? undefined}>

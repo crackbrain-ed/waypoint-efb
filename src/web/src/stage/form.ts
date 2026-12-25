@@ -72,7 +72,7 @@ export interface Form {
   way: { press: 'plg.toPlugins' | 'fly.ownRoute'; text: string; plugin?: string } | null;
   set: { by: string; facts: { word?: string; value: string }[] } | null;
   nothingSet: string | null;
-  ideas: { label: string; codes: string[] } | null;
+  ideas: { label: string; codes: string[]; towns: (string | null)[] } | null;
   lines: FormLine[];
   minutes: number | null;
 }
@@ -345,7 +345,7 @@ export function formOf(told: FormTold): Form {
     dispatch: needs || none || (first && missing) ? null : { opens: missing, busy: f.busy, disabled: !missing && !ready },
     way: needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', plugin: needs.plugin } : none && own ? { press: 'fly.ownRoute', text: say('Fly it with {planner}') } : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', plugin: other[0] } : null,
     set: setOf(f), nothingSet: f.kind === 'free' ? 'Nothing is booked, planned or filed.' : null,
-    ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3) } : null,
+    ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
     lines: off ? [] : linesOf(told), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
   };
 }

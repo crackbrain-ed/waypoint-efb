@@ -6,13 +6,14 @@ import { say } from '../wire/names.ts';
 import { live, setup } from '../wire/select.ts';
 import { stopAt } from './before.ts';
 import { betweenAirports, type Way } from './between.ts';
-import type { Form } from './form.ts';
+import type { Form, FormFly } from './form.ts';
 import type { StageHead } from './head.ts';
 import { heightsBefore, type Ends, type Heights } from './light.ts';
 import type { LineModel, LineNode, StopId } from './linePlace.ts';
 import { netShort, netWords, type NetState } from './net.ts';
+import { pictureOf } from './picture.ts';
 
-export interface LineTold { s: Snapshot; kind: FlightKind; online: boolean; scenario: ScenarioId; type: string | null; hhmm: string | null; planMade: boolean; /** How many apps wayPoint starts; null while nobody knows. */ apps: number | null }
+interface LineTold { s: Snapshot; kind: FlightKind; online: boolean; scenario: ScenarioId; type: string | null; hhmm: string | null; planMade: boolean; /** How many apps wayPoint starts; null while nobody knows. */ apps: number | null }
 
 /** The setup as the form uses it. The pilot's name is for the PC's own window only: a device is never given one, and none is kept if it were. */
 export const fromSetup = (view: SetupView | null, place: 'pc' | 'device'): { name: string | null; apps: number | null } => {
@@ -28,7 +29,7 @@ const AHEAD = { airline: 1.4, planned: 2, free: 2 }, first = { airline: 'book', 
 /** The whole line of the evening, from the first stop to off blocks, always in the same picture. */
 const CAMERA = { from: -11.75, to: 1.4, rise: 0.5 };
 
-export function lineBefore({ s, kind, online, scenario, type, hhmm, planMade, apps }: LineTold): LineModel {
+function lineBefore({ s, kind, online, scenario, type, hhmm, planMade, apps }: LineTold): LineModel {
   const ids: StopId[] = [...(kind === 'airline' ? ['book' as const] : []), ...(kind === 'free' ? [] : ['plan' as const]), ...(online ? ['file' as const] : []), 'start', ...(online ? ['connect' as const] : [])];
   const off = live.needs(s)?.[scenario] ?? [], nodes = ids.map((id): LineNode => {
     const { role, ...look } = looks[id], out = !!role && off.includes(withRole(role)), made = id === 'plan' && planMade;
@@ -43,26 +44,37 @@ export function lineBefore({ s, kind, online, scenario, type, hhmm, planMade, ap
 }
 
 /** The head of a flight that is not there yet: what was chosen so far. */
-export function headBefore(form: Form, { callsign, airline, type }: { callsign: string; airline: string | null; type: string | null }): Partial<StageHead> {
+function headBefore(form: Form, { callsign, airline, type }: { callsign: string; airline: string | null; type: string | null }): Partial<StageHead> {
   return { callsign: callsign || null, from: form.to ? form.from : null, to: form.to, free: null, meta: [airline, type].filter(Boolean).join(', ') };
 }
-export const netBefore = (nets: Form['nets']): { state: NetState; text: string; short?: string } | null => { const state = !nets ? null : nets.value === 'online' ? 'notYet' : 'offline'; return state && { state, text: netWords[state], short: netShort[state] }; };
+const netBefore = (nets: Form['nets']): { state: NetState; text: string; short?: string } | null => { const state = !nets ? null : nets.value === 'online' ? 'notYet' : 'offline'; return state && { state, text: netWords[state], short: netShort[state] }; };
 
 /** One airport of the foot. The core reads no weather before a flight, so nothing is said of it but when it comes. */
-export interface PlaceBefore { end: 'from' | 'to'; icao: string; word: string | null; icon: null; age: null; none: string | null; sent: null; sentAs: 'METAR'; differs: null; cells: []; picture: object; first: boolean; city: 'dim'; onLine: null }
-export function footBefore({ from, to }: Pick<Form, 'from' | 'to'>, town: (code: string) => string | null, planned: boolean): PlaceBefore[] {
+interface PlaceBefore { end: 'from' | 'to'; icao: string; word: string | null; icon: null; age: null; none: string | null; sent: null; sentAs: 'METAR'; differs: null; cells: []; picture: object; first: boolean; city: 'dim'; onLine: null }
+function footBefore({ from, to }: Pick<Form, 'from' | 'to'>, town: (code: string) => string | null, planned: boolean): PlaceBefore[] {
   const one = (end: 'from' | 'to', icao: string | null): PlaceBefore[] => (icao?.length === 4 ? [{ end, icao, word: town(icao), icon: null, age: null, none: planned ? 'Weather comes after Dispatch' : null, sent: null, sentAs: 'METAR', differs: null, cells: [], picture: {}, first: end === 'from' || !from, city: 'dim', onLine: null }] : []);
   return [...one('from', from), ...one('to', to)];
 }
 
 /** The way between the two, and the light at the time chosen: at the departure when it leaves, at the arrival when it lands. */
-export function wayBefore(s: Snapshot, ends: Ends, minutes: number | null, off: string | null): { between: Way | null; heights: Heights | null } {
+function wayBefore(s: Snapshot, ends: Ends, minutes: number | null, off: string | null): { between: Way | null; heights: Heights | null } {
   const now = Date.parse(live.now(s)), at = off ? Date.parse(off) : now;
   return { between: ends.from && ends.to ? betweenAirports(s, ends, minutes) : null, heights: ends.from ? heightsBefore(s, ends, at, minutes === null ? null : at + minutes * 60_000) : null };
 }
 /** The next moment it is that time of day, up to half a day off either way. */
-export function momentOf(s: Snapshot, hhmm: string | null): string | null {
+function momentOf(s: Snapshot, hhmm: string | null): string | null {
   if (!hhmm) return null;
   const now = Date.parse(live.now(s)), day = 86_400_000, [h, m] = hhmm.split(':').map(Number), at = Math.floor(now / day) * day + (h * 60 + m) * 60_000, near = [at - day, at, at + day].sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
   return new Date(near).toISOString();
+}
+
+/** All that stands around the form, from what is chosen in it. */
+export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot; fly: FormFly; form: Form; apps: number | null; ends: Ends; town: (code: string) => string | null }) {
+  const planned = f.kind !== 'free', type = (f.airline ? f.fleetEntry?.typeName : f.type) || null;
+  const line = lineBefore({ s, kind: f.kind, online: f.online, scenario: f.scenario, type, hhmm: f.hhmm, planMade: !!f.plan, apps });
+  return {
+    type, line, head: headBefore(form, { callsign: planned && form.to ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), net: netBefore(form.nets),
+    picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
+    ...wayBefore(s, ends, form.minutes, f.airline && f.row ? f.departureAt : momentOf(s, f.hhmm)),
+  };
 }
