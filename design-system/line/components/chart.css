@@ -5,6 +5,9 @@
 @layer wl-components {
   .wl-chart { display: block; width: 100%; height: var(--wl-size-chart); overflow: visible; touch-action: pan-y; }
   .wl-chart__place[role="slider"] { cursor: crosshair; touch-action: pan-y; }
+  /* One that is turned: a finger on it turns it and does not move the page. */
+  .wl-chart__turned { position: relative; }
+  .wl-chart__turned > .wl-chart__place { cursor: grab; touch-action: none; }
   .wl-chart__word { fill: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-chart__word--strong { fill: var(--wl-color-text); font: var(--wl-type-small-strong); }
   .wl-chart__grid { stroke: var(--wl-color-chart-grid); stroke-width: var(--wl-size-hair); }

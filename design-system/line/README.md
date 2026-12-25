@@ -15,7 +15,7 @@ One line carries the flight. Everything else is type, space and one sky. It will
 | `components/*.css` | One file per component |
 | `pages/*.css` | Where things stand on a page, nothing else |
 | `icons/*.svg`, `icons.js` | One file per icon, most of them after Lucide (`THIRD-PARTY-NOTICES.md`); the sprite is generated |
-| `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines, wayPoint's own, drawn by hand: the same as in `src/web/src/worldMap.ts` |
+| `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines, wayPoint's own, drawn by hand: the same as in `src/web/src/ui/lib/worldMap.ts` |
 | `theme-sheet.html`, `theme-sheet-light.html` | Dark and Light, each on one still page: every colour and its job, the text, the sky at every height of the sun, the weather on it. Open one in a browser. Written by `src/web/scripts/themeSheet.mjs`, which also takes pictures of them; their layout is `themeSheet.css` beside it. Not part of the program |
 | `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
