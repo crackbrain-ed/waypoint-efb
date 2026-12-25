@@ -399,6 +399,7 @@ export const insights = {
   online: (i: Insights) => i.you.online,
   blockMinutes: (i: Insights) => i.you.blockMinutes,
   airportCount: (i: Insights) => i.you.airports,
+  since: (i: Insights) => i.you.since,
   calendar: (i: Insights) => i.you.calendar.days,
   hours: (i: Insights) => i.you.hours,
   months: (i: Insights) => i.you.byAircraft,

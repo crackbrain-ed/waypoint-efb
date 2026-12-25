@@ -10,9 +10,10 @@ import { ScoreBar, type ScoreBarProps } from '../../data/ScoreBar.tsx';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { FocusPart, FormPart, NextPart, type FormData } from '../formPart.tsx';
 import { Last20Part, type Last20Data } from '../last20Part.tsx';
+import { PassportPart, RhythmPart, type PassportData } from '../passportPart.tsx';
 import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, type HowWords, type Offer } from '../bookParts.tsx';
 
-/** The top of Insights, from data that was worked out once. pages/logbook/homeScene.test.ts holds the data to the page. What is left of today's page under it is not here. */
+/** Insights whole, from data that was worked out once. pages/logbook/homeScene.test.ts holds the data to the page. */
 interface Last {
   head: string; open: string; say: string | null; noProfile: string | null; score: ScoreBarProps | null; profile: ProfileChartProps | null;
   lead: { figure: string | null; unit?: string; sign?: string };
@@ -23,6 +24,7 @@ interface Drawn {
   last?: Last;
   last20?: Last20Data;
   habits?: FormData;
+  been?: PassportData;
   how?: HowFacts & { link: string };
   start?: string;
   first?: { says: string; scores: { title: string; none: string }; coming: { title: string; rows: { name: string; when: string }[] }; offer: Offer };
@@ -52,10 +54,10 @@ const Flown = ({ head, open, say, noProfile, score, profile, lead, small, notes 
 );
 
 export default function Scene({ view = 'last' }: { view?: string }) {
-  const { last, last20, habits, how, start, first, imported } = drawn[view], begin = start && <div><Button press="log.start" onPress={nothing}>{start}</Button></div>;
+  const { last, last20, habits, been, how, start, first, imported } = drawn[view], begin = start && <div><Button press="log.start" onPress={nothing}>{start}</Button></div>;
   return (
     <BookPage frame={frame} tab="home">
-      {last && <div className="wl-page-logbook"><Flown {...last} />{last20 && <Last20Part {...last20} />}{habits && <><FormPart {...habits.form} /><FocusPart {...habits.focus} /><NextPart {...habits.next} /></>}</div>}
+      {last && <div className="wl-page-logbook"><Flown {...last} />{last20 && <Last20Part {...last20} />}{habits && <><FormPart {...habits.form} /><FocusPart {...habits.focus} /><NextPart {...habits.next} /></>}{been && <><PassportPart {...been.passport} /><RhythmPart {...been.rhythm} /></>}</div>}
       {how && <div data-v="ins.how"><div data-v="ins.g.how"><How title={how.title} measure={how.measure} said={{ ...measured, link: how.link }} /></div></div>}
       {first && (
         <>
