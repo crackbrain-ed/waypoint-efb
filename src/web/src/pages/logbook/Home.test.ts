@@ -53,7 +53,7 @@ test("a muted note stands under them until You has it, without the frame of toda
 });
 
 for (const [name, view] of [['the new page', latest], ['a muted note', mutedNote]] as const) test(`a lost connection stands over everything, once: ${name}`, async () => {
-  const { page, end } = await open(view(), { lost: true }), lines = page.all('.wp-app__banner'), last = page.find('.wl-page-insights__last');
+  const { page, end } = await open(view(), { lost: true }), lines = page.all('.wl-banner, .wp-app__banner'), last = page.find('.wl-page-insights__last');
   assert.equal(lines.length, 1);
   assert.ok(lines[0].compareDocumentPosition(last) & window.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.ok(lines[0].compareDocumentPosition(page.find('[role="tablist"]')) & window.Node.DOCUMENT_POSITION_FOLLOWING);

@@ -4,12 +4,6 @@
 .wl-page-logbook__before-part .wp-app { --app-header-h: 0px; }
 .wl-page-logbook__before-part .wp-app .wp-app__header { height: auto; min-height: 0; padding-top: 0; padding-bottom: 0; border-bottom: 0; background: none; }
 .wl-page-logbook__before-part .wp-app .wp-app__header .wp-place, .wl-page-logbook__before-part .wp-app .wp-app__header .wp-clock { display: none; }
-/* Today's lines over a page that is new altogether (TodaysLines.tsx, until E11b): the page under them takes the room that is left. */
-.wl-page-logbook__lined { display: flex; flex-direction: column; height: 100vh; }
-.wl-page-logbook__lined > .wl-root { flex: 1; min-height: 0; }
-.wl-page-logbook__lined > .wl-root > .wl-app-shell { height: 100%; }
-.wl-page-logbook__lines { flex: none; color-scheme: dark; }
-@media (prefers-color-scheme: light) { .wl-page-logbook__lines { color-scheme: light; } }
 /* What is left of today's Insights under the new sections: it takes its own height, as the page around both scrolls. Its frame stays away. */
 .wl-page-around__today .wl-page-logbook__rest .wp-app { display: block; height: auto; margin-left: 0; overflow: visible; background: none; }
 .wl-page-logbook__rest .wp-app .wp-app__header, .wl-page-logbook__rest .wp-app .ix-head, .wl-page-logbook__rest .wp-app h1 { display: none; }

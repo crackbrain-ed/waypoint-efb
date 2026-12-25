@@ -14,7 +14,7 @@ const { airportNames } = await source('/src/airports.ts') as typeof import('../.
 const open = (view: Insights, told: Snapshot = load('start-recent'), options = {}) => openLogbook({ told, insights: view, history: historyAt() }, 'Insights', options);
 const part = (page: Page, id: string) => page.text(`[aria-labelledby="${id}"]`).replace(/\s+/g, ' ');
 const chosen = (page: Page) => page.find('[role="tab"][aria-selected="true"]').textContent;
-const lines = (page: Page) => page.all('.wp-banner__title').map((t) => t.textContent!);
+const lines = (page: Page) => page.all('.wl-banner').map((b) => b.textContent);
 
 test('H4.4: "All airports" opens Airports and "Evenings" opens Evenings', async () => {
   for (const [press, tab] of [['ins.pass.all', 'Airports'], ['ins.rhythm.evenings', 'Evenings']]) {
@@ -59,18 +59,20 @@ test('risk 4: the home page and Airports count the same: one that was only left 
   end();
 });
 
-test("today's lines stand over the new page: the countdown with its press, a changed program's question and the backup's line", async () => {
-  const kept: number[] = [], closing = { ...load('start-recent'), closing: load('closing-countdown').closing };
-  const first = await open(passportViews.full(), closing, { keepOpen: async (round: number) => { kept.push(round); } });
+test("the lines about wayPoint itself stand over the new page: the countdown with its press, a changed program's question and the backup's line", async () => {
+  const closing = { ...load('start-recent'), closing: load('closing-countdown').closing };
+  const first = await open(passportViews.full(), closing);
   assert.match(lines(first.page).join(), /Closing your apps in 30 s/);
   first.page.click(first.page.button('Keep them open'));
-  assert.deepEqual(kept, [1]);
+  await settle();
+  assert.deepEqual([first.sent[0].url, first.sent[0].body], ['/api/closing/keep', { round: 1 }]);
   first.end();
 
   const asks = await open(passportViews.full(), load('app-changed-start'));
   assert.match(lines(asks.page).join(), /has changed since you added it/);
   asks.page.click(asks.page.button("Don't start"));
-  assert.deepEqual(asks.page.appAnswers.map(([, start]) => start), [false]);
+  await settle();
+  assert.equal((asks.sent[0].body as { start: boolean }).start, false);
   asks.end();
 
   const backup = await open(passportViews.full(), { ...load('start-recent'), backup: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } });
@@ -79,17 +81,17 @@ test("today's lines stand over the new page: the countdown with its press, a cha
   backup.end();
 });
 
-test("they are there on Flights and while the flights are read, never in the new frame's own tree, and nothing stands there without one", async () => {
+test("they are there once on Flights and while the flights are read, and nothing stands there without one", async () => {
   const { page, go, end } = await open(passportViews.full(), load('start-recent'), { lost: true });
-  assert.equal(page.all('.wp-app__banner').length, 1);
+  assert.equal(page.all('.wl-banner').length, 1);
   await go('Flights');
-  assert.equal(page.all('.wp-app__banner').length, 1);
-  assert.equal(page.all('.wl-root .wp-banner').length, 0);
+  assert.equal(page.all('.wl-banner').length, 1);
+  assert.equal(page.all('.wp-banner').length, 0);
   end();
   const reading = await openLogbook({ told: load('start-recent'), insights: 'reading', history: historyAt() }, null, { lost: true });
-  assert.equal(reading.page.all('.wp-app__banner').length, 1);
+  assert.equal(reading.page.all('.wl-banner').length, 1);
   reading.end();
   const calm = await open(passportViews.full());
-  assert.equal(calm.page.text('.wl-page-logbook__lines'), '');
+  assert.deepEqual(lines(calm.page), []);
   calm.end();
 });
