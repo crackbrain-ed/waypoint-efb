@@ -1,5 +1,6 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
 import type { AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
+import { airportViews } from './airportViews.ts';
 import { load } from './snapshots.ts';
 
 function pause(s: Snapshot): Snapshot {
@@ -91,4 +92,5 @@ export const stageViews = {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
     unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
   },
+  light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
 } satisfies Record<string, Views>;

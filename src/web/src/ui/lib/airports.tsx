@@ -1,0 +1,71 @@
+// The airports of a flight on its page: their words in the foot, their cities and their weather behind it or on the line, and the light under
+// the line. One picture of it for the page and for the gallery. It is given everything it says.
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { usePhone } from './phone.ts';
+import type { Box, View } from '../line/geometry.ts';
+import { WindArrow, WindArrows, type WindOver } from '../line/WindArrow.tsx';
+import { CityBackdrop } from '../weather/CityBackdrop.tsx';
+import { Conditions } from '../weather/Conditions.tsx';
+import type { Weather } from '../weather/shapes.ts';
+import { SunMark, type SunMarkProps } from '../weather/SunMark.tsx';
+import { WeatherBlock, type WeatherBlockProps, type WeatherCell } from '../weather/WeatherBlock.tsx';
+
+export interface Airport {
+  end: 'from' | 'to';
+  icao: string;
+  word: string | null; icon: string | null; age: string | null; none: string | null; sent: string | null; sentAs: string; differs: string | null;
+  cells: readonly (Omit<WeatherCell, 'icon'> & { icon?: string; wind?: { toDeg: number; kt: number; gustKt: number | null } })[];
+  picture: Weather;
+  /** The one that shows where only one has room. */
+  first: boolean;
+  city: 'bright' | 'off';
+  /** The drawing of its city. */
+  drawing: string;
+  /** Where on the line its weather is; null: behind the foot. */
+  onLine: number | null;
+}
+export interface Light { mark: { at: number; kind: 'sunset' | 'sunrise'; time: string } | null; stars: number }
+
+/** From this width of the window on both airports have room beside each other in flight: 1,305 px of page beside the places, so the tablet has one. */
+const BOTH = '(min-width: 1393px)';
+const query = () => window.matchMedia?.(BOTH);
+const onSize = (told: () => void) => { const one = query(); one?.addEventListener('change', told); return () => one?.removeEventListener('change', told); };
+/** Those that have room now. On a phone one has the whole width. */
+export function useShown(airports: readonly Airport[]): { shown: readonly Airport[]; phone: boolean } {
+  const both = useSyncExternalStore(onSize, () => query()?.matches ?? false), phone = usePhone();
+  return { shown: both ? airports : airports.filter((a) => a.first), phone };
+}
+
+const sideOf = (a: Airport) => (a.end === 'from' ? 'left' : 'right');
+
+/** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of its values. */
+export function Foot({ airports, phone, modes, wire, of }: { airports: readonly Airport[]; phone: boolean; wire: string; modes: Omit<WeatherBlockProps['modes'], 'metar'>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+  return <>
+    {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
+    {airports.map((a) => (
+      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs}
+        cells={a.cells.map(({ wind, ...c }) => ({ ...c, wire, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
+    ))}
+  </>;
+}
+
+/** Behind the foot: the city, and the weather of an airport the aircraft stands at. */
+export const Pictures = ({ airports, phone, still }: { airports: readonly Airport[]; phone: boolean; still: boolean }): ReactNode => <>
+  {airports.map((a) => <CityBackdrop key={a.end} id={a.drawing} side={phone ? 'left' : sideOf(a)} strength={a.city} />)}
+  {airports.map((a) => a.onLine === null && <Conditions key={a.end} {...a.picture} side={phone ? 'left' : sideOf(a)} move={!still} />)}
+</>;
+
+/** So far from the edge the middle of a weather stays, so far under the line its foot is, and so high it is: it gets smaller where the line has less room. */
+const EDGE = 60, UNDER = 90, TALL = 310;
+type Steps = { left: number; right: number; top: number } | null;
+/** Half of the words of the sunset. */
+const HALF = 46;
+/** Under the line: the stars, the sunset, the wind, and the weather at the two ends. */
+export function UnderLine({ view: v, steps = null, taken, light, winds, airports, still }: { view: View; steps?: Steps; taken?: readonly Box[]; light: Light; winds: readonly WindOver[]; airports: readonly Airport[]; still: boolean }) {
+  const { mark, stars } = light, x = mark ? v.x(mark.at) : 0, at: SunMarkProps['at'] = mark && { x, y: v.y(mark.at) };
+  return <>
+    <SunMark width={v.width} height={v.height} at={at} kind={mark?.kind} time={mark?.time} stars={stars} floor={steps && steps.left < x + HALF && steps.right > x - HALF ? steps.top : undefined} />
+    <WindArrows winds={winds} view={v} taken={taken} move={!still} />
+    {airports.map((a) => a.onLine !== null && <Conditions key={a.end} {...a.picture} at={{ x: Math.min(v.width - EDGE, Math.max(EDGE, v.x(a.onLine))), y: v.y(a.onLine) + UNDER, scale: Math.min(v.small ? 0.7 : 1, Math.max(0.5, (v.y(a.onLine) + UNDER) / TALL)) }} move={!still} />)}
+  </>;
+}
