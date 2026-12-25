@@ -1,4 +1,4 @@
-// What the letters of B612 measure, where a part has to end on a line and not only near it. letters.test.ts holds the figures to the typeface.
+// What the letters of the typeface measure, where a part has to end on a line and not only near it. letters.test.ts holds the figures to the typeface.
 
 /** The empty side before a figure or a capital in the bold face, in thousandths of its size. */
 const SIDE: Record<string, number> = {
@@ -10,6 +10,6 @@ export const atEdge = (text: string) => ({ position: 'relative' as const, left: 
 export const atEdges = (text: string) => ({ ...atEdge(text), marginRight: `calc(var(--wl-size-hair) - ${((SIDE[text[0]] ?? 0) + 60) / 1000}em)` });
 
 /** How wide the plain face draws a letter, in thousandths of its size. */
-const WIDTHS: Record<number, string> = { 250: ',', 300: '.:Iij', 350: ' l', 400: 'frt', 450: '-Js', 500: 'cz', 525: 'a', 550: 'FLSekvxy', 650: '0123456789ABDGRVX', 700: 'HU', 750: 'Nw', 800: 'OQ', 900: 'Mm', 950: 'W' };
+const WIDTHS: Record<number, string> = { 250: ',', 300: '.:Iij', 350: ' l', 400: 'frt', 450: '-Js', 500: 'cz', 525: 'a', 550: 'FLSekvxy', 650: '0369258147ABDGRVX', 700: 'HU', 750: 'Nw', 800: 'OQ', 900: 'Mm', 950: 'W' };
 const wide = new Map(Object.entries(WIDTHS).flatMap(([width, letters]) => [...letters].map((l) => [l, Number(width)] as const)));
 export const widthOf = (text: string, size: number) => ([...text].reduce((sum, l) => sum + (wide.get(l) ?? 600), 0) * size) / 1000;

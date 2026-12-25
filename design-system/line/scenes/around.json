@@ -2408,7 +2408,8 @@
         "p",
         {
          "class": "wl-sentence",
-         "data-tone": "caution"
+         "data-tone": "caution",
+         "data-align": "left"
         },
         [
          [
@@ -2432,20 +2433,28 @@
           []
          ],
          [
-          "svg",
+          "span",
           {
-           "class": "wl-icon",
-           "viewBox": "0 0 24 24",
-           "aria-hidden": "true"
+           "class": "wl-sentence__sign"
           },
           [
            [
-            "use",
+            "svg",
             {
-             "href": "#wl-i-needs-you",
-             "xlink:href": "#wl-i-needs-you"
+             "class": "wl-icon",
+             "viewBox": "0 0 24 24",
+             "aria-hidden": "true"
             },
-            []
+            [
+             [
+              "use",
+              {
+               "href": "#wl-i-needs-you",
+               "xlink:href": "#wl-i-needs-you"
+              },
+              []
+             ]
+            ]
            ]
           ]
          ],
@@ -3266,7 +3275,8 @@
       "p",
       {
        "class": "wl-sentence",
-       "data-tone": "failed"
+       "data-tone": "failed",
+       "data-align": "left"
       },
       [
        [
@@ -3290,20 +3300,28 @@
         ]
        ],
        [
-        "svg",
+        "span",
         {
-         "class": "wl-icon",
-         "viewBox": "0 0 24 24",
-         "aria-hidden": "true"
+         "class": "wl-sentence__sign"
         },
         [
          [
-          "use",
+          "svg",
           {
-           "href": "#wl-i-needs-you",
-           "xlink:href": "#wl-i-needs-you"
+           "class": "wl-icon",
+           "viewBox": "0 0 24 24",
+           "aria-hidden": "true"
           },
-          []
+          [
+           [
+            "use",
+            {
+             "href": "#wl-i-needs-you",
+             "xlink:href": "#wl-i-needs-you"
+            },
+            []
+           ]
+          ]
          ]
         ]
        ],
