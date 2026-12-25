@@ -1,0 +1,2055 @@
+{
+ "words": {
+  "all": "Your last 20 flights",
+  "few": "Your last 10 flights",
+  "depth": "Approach in depth",
+  "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+ },
+ "chart": {
+  "band": {
+   "from": 1.2,
+   "to": 1.5
+  },
+  "scale": {
+   "from": 1.05,
+   "to": 1.7
+  },
+  "other": {
+   "name": "ft/min"
+  },
+  "head": [
+   "Day",
+   "G at touchdown"
+  ],
+  "also": {
+   "name": "Touchdown rate",
+   "none": "Not recorded"
+  },
+  "gates": [
+   {
+    "id": "1000",
+    "name": "1,000 ft",
+    "short": "1,000"
+   },
+   {
+    "id": "500",
+    "name": "500 ft",
+    "short": "500"
+   }
+  ],
+  "score": {
+   "name": "score"
+  },
+  "gateWords": {
+   "yes": "stable",
+   "not": "not yet stable",
+   "none": "not recorded"
+  },
+  "none": "No score"
+ },
+ "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+ "drawn": {
+  "full": {
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "not",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "none",
+      "none"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "seven": {
+   "points": [
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "three": {
+   "points": [
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "one": {
+   "points": [
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "a hard one": {
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "not",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "none",
+      "none"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 2.31,
+     "inBand": false,
+     "name": "27 Dec 2025",
+     "figure": "2.31 G",
+     "also": "610 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 2.31 G, hard, 610 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "two types": {
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "not",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "none",
+      "none"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.8,
+     "inBand": false,
+     "name": "19 Dec 2025",
+     "figure": "1.80 G",
+     "also": "500 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.80 G, firm, 500 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.8,
+     "inBand": false,
+     "name": "2 Jan",
+     "figure": "1.80 G",
+     "also": "520 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.80 G, hard, 520 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "without a G": {
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "180 ft/min",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 180 ft/min, in your band, G not recorded, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "not",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "none",
+      "none"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": null,
+     "other": true,
+     "inBand": false,
+     "name": "20 Dec 2025",
+     "figure": "640 ft/min",
+     "also": "640 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 640 ft/min, outside your band, G not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "not recorded": {
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "not",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "none",
+      "none"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "none",
+      "not"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, not yet stable at 500 ft, 1,000 ft not recorded, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "none",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 500 ft, 1,000 ft not recorded, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "not",
+      "none"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, not yet stable at 1,000 ft, 500 ft not recorded, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "not",
+      "not"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "not",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 500 ft, not yet at 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "none"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, 500 ft not recorded, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "not"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, no longer at 500 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, touchdown rate not recorded, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": null,
+     "inBand": false,
+     "name": "10 Jan",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "none",
+      "none"
+     ],
+     "score": null,
+     "said": "10 Jan: landing not recorded, gates not recorded, no score."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     },
+     {
+      "at": 1.75,
+      "text": "hard"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  }
+ }
+}

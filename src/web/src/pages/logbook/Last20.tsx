@@ -1,0 +1,23 @@
+// Your last 20 flights, ten where the chart has less room: the chosen one says its figures under the chart, and opens its debrief.
+import { useState } from 'react';
+import { chart, last20, words } from '../../stage/insights/last20.ts';
+import { Button } from '../../ui/base/Button.tsx';
+import { TrendLine, useShown } from '../../ui/data/TrendLine.tsx';
+import type { TabProps } from './tab.ts';
+
+export default function Last20({ view, open, onSub }: TabProps) {
+  const last = last20(view), [picked, pick] = useState<string | null>(null), [place, { shown, few, line }] = useShown(last?.points ?? []);
+  if (!last) return null;
+  // The flight that was chosen may be none of those that are shown any more.
+  const newest = last.points.at(-1)!, chosen = shown.find((p) => p.id === picked) ?? newest;
+  return (
+    <section className="wl-page-insights__section" aria-labelledby="last-20" ref={place}>
+      <div className="wl-page-insights__head">
+        <h2 className="wl-page-logbook__title" id="last-20">{few ? words.few : words.all}</h2>
+        <Button kind="link" press="ins.20.depth" onPress={() => onSub({ tab: 'approach' })}>{words.depth}</Button>
+        <p className="wl-page-insights__sub">{words.band}</p>
+      </div>
+      <div data-v="ins.20"><div data-v="ins.20.said">{line ? <TrendLine {...chart} {...(few ? last.few : last.all)} points={last.points} value={chosen.id} press="ins.20.pick" onPick={pick} onOpen={open} /> : <p>{newest.said}</p>}</div></div>
+    </section>
+  );
+}
