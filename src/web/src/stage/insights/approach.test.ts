@@ -38,15 +38,15 @@ test('risk 2: "usually" needs five approaches before with a speed; the last flig
   assert.equal(speed([slowed(1.75), ...before(4)]), 'Last night settled by 1.8 nm.');
   assert.equal(speed([slowed(1.75), ...before(4), slowed(5, { touchdownSpeedKt: null })]), 'Last night settled by 1.8 nm.');
   assert.equal(speed([slowed(1.75, { touchdownSpeedKt: null }), ...before(5)]), 'Usually settled by 4 nm.');
-  // One that was never settled counts as settled at the runway, so the usual place is not told better than it is.
-  assert.equal(speed([slowed(-1), ...before(4), slowed(-1), slowed(-1)]), 'Usually settled by 3.3 nm.');
-  assert.equal(speed([slowed(-1), ...before(2)]), undefined);
+  // One that was never settled counts as settled at the runway, so the usual place is not told better than it is, and it is one that was flown.
+  assert.equal(speed([slowed(-1), ...before(4), slowed(-1), slowed(-1)]), 'Usually settled by 3 nm. Last night not before the runway.');
+  assert.equal(speed([slowed(-1), ...before(2)]), 'Last night not settled before the runway.');
 });
 
 test('risk 2: path, gear and flaps are said as today, "usually" from three approaches before', () => {
   for (const count of [1, 3, 4, 10]) {
     const { approaches } = someApproaches(count), { reads } = depth(approaches), today = lanes(approaches, TODAY).reads;
-    assert.deepEqual(reads.filter((r) => r.name !== 'Speed.').map((r) => `${r.name} ${r.text}`), today.map((r) => `${r.strong} ${r.text}`));
+    assert.deepEqual(reads.filter((r) => r.name !== 'Speed.').map((r) => `${r.name} ${r.text}`), today.map((r) => `${r.strong} ${r.text[0].toUpperCase()}${r.text.slice(1)}`));
     assert.equal(reads.some((r) => /^(Gear|Landing)/.test(r.name) && r.text.includes('usually')), count > 3, `${count}`);
     assert.equal(reads.some((r) => r.name === 'Speed.' && r.text.startsWith('Usually')), count > 5, `${count}`);
   }

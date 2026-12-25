@@ -10,6 +10,7 @@
  "chart": {
   "height": {
    "name": "Height against a 3 degree path",
+   "note": "geometric, to your touchdown point",
    "scale": {
     "from": -200,
     "to": 200
@@ -361,12 +362,12 @@
      {
       "icon": "arrow-down",
       "name": "Gear down.",
-      "text": "usually at 6.5 nm."
+      "text": "Usually at 6.5 nm."
      },
      {
       "icon": "gauge",
       "name": "Landing flaps.",
-      "text": "usually at 4.3 nm."
+      "text": "Usually at 4.3 nm."
      }
     ]
    },

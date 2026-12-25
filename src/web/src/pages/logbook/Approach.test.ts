@@ -29,6 +29,7 @@ test('H5.3 to H5.5: both lanes, the strip, the words at the gate, the readings a
     Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => width });
     const { page, end } = await open(approachViews.ten());
     assert.equal(lines(page), 20);
+    assert.match(page.text('.wl-page-insights__lanes svg'), /Height against a 3 degree path.*geometric, to your touchdown point/);
     assert.match(page.text('.wl-page-insights__lanes'), /about \d+ ft above/);
     assert.match(page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*your 9 before.*settled.*gate.*gear down.*your usual landing flaps/);
     assert.deepEqual(whys(page), []);

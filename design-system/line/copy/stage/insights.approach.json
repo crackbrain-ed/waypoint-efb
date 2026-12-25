@@ -4,6 +4,7 @@
   "What it shows",
   "Too little was recorded to say.",
   "Height against a 3 degree path",
+  "geometric, to your touchdown point",
   "+200 ft",
   "on path",
   "-200 ft",
@@ -40,5 +41,7 @@
   "Stable approaches",
   "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded.{}",
   "{} were stable at 1,000 ft.",
-  "Under it the speed above your own touchdown speed."
+  "Under it the speed above your own touchdown speed.",
+  "{} not settled before the runway.",
+  "{} not before the runway."
 ]

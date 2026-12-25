@@ -1,6 +1,6 @@
 // The last approaches in depth: height and speed on one axis from 10 nm to the runway, the flaps and the gear of the newest, what they show, and
 // the gates. Path, gear and landing flaps are said as today; the speed by a rule of its own. What was not recorded says so and is never a zero.
-import { APPROACH_METHOD, atGate, gatesText, lanes, median, nm, oneType, speedOf } from '../../approaches.ts';
+import { APPROACH_METHOD, atGate, gatesText, lanes, nm, oneType, speedOf } from '../../approaches.ts';
 import { dayText, plural, shareText } from '../../insights.ts';
 import type { ApproachesView, FlownApproach, Insights } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
@@ -18,7 +18,7 @@ export const words = {
 };
 /** The words and the scales of the drawing. */
 export const chart = {
-  height: { name: 'Height against a 3 degree path', scale: { from: -200, to: 200 }, zone: { from: -60, to: 60 }, side: [{ at: 175, text: '+200 ft' }, { at: 0, text: 'on path' }, { at: -175, text: '-200 ft' }] },
+  height: { name: 'Height against a 3 degree path', note: 'geometric, to your touchdown point', scale: { from: -200, to: 200 }, zone: { from: -60, to: 60 }, side: [{ at: 175, text: '+200 ft' }, { at: 0, text: 'on path' }, { at: -175, text: '-200 ft' }] },
   speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -SETTLED_KT, to: SETTLED_KT }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }] },
   gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 nm', 'runway'] as [string, string], head: 'Distance', empty: 'Your approaches show here after your first landing.',
 };
@@ -39,10 +39,13 @@ export function speedSettledAt(a: Pick<FlownApproach, 'touchdownSpeedKt' | 'poin
   return points[last + 1].nm;
 }
 
+/** Of an even count the later one: it is a place where one of them was settled. */
+const usually = (told: number[]) => [...told].sort((a, b) => a - b)[Math.floor((told.length - 1) / 2)];
+
 function speedRead([newest, ...before]: FlownApproach[], name: string): string | null {
-  const told = before.map(speedSettledAt).filter((v) => v !== null), often = told.length < USUAL_FROM ? 0 : median(told), now = speedSettledAt(newest) ?? 0;
-  if (!often) return now ? `${name} settled by ${nm(now)}.` : null;
-  return `Usually settled by ${nm(often)}.${now ? ` ${name} by ${nm(now)}.` : ''}`;
+  const told = before.map(speedSettledAt).filter((v) => v !== null), often = told.length < USUAL_FROM ? 0 : usually(told), now = speedSettledAt(newest);
+  if (!often) return now === null ? null : now ? `${name} settled by ${nm(now)}.` : `${name} not settled before the runway.`;
+  return `Usually settled by ${nm(often)}.${now === null ? '' : now ? ` ${name} by ${nm(now)}.` : ` ${name} not before the runway.`}`;
 }
 
 /** The question, its sentence and the line under it, also while the approaches are read. */
@@ -71,7 +74,7 @@ export function inDepth({ approaches }: ApproachesView, today: string) {
       why: all.missing.length ? [`${notDrawn}. ${all.missing.join(' ')}`] : [],
     },
     signs: { newest: day, before: before === 1 ? 'the one before' : `your ${before} before`, zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'your usual landing flaps' },
-    reads: [...all.reads.map(({ icon, strong, text }) => ({ icon, name: strong, text })), ...(speed ? [{ icon: 'target', name: 'Speed.', text: speed }] : [])],
+    reads: [...all.reads.map(({ icon, strong, text }) => ({ icon, name: strong, text: text[0].toUpperCase() + text.slice(1) })), ...(speed ? [{ icon: 'target', name: 'Speed.', text: speed }] : [])],
   };
 }
 
