@@ -1588,6 +1588,7 @@ public sealed partial class FlightSession
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
+            Aways = flight.State.Aways is { Count: > 0 } aways ? aways : null,
             Twin = TwinOf(flight.Id),
             AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };

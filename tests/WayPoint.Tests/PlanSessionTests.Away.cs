@@ -833,6 +833,9 @@ public sealed partial class PlanSessionTests
         var back = At(_t);
         Feeds(Pilot(), 1);
         Assert.Equal("back", Step);
+        // The page of the flight has it too, for its line.
+        var told = Assert.Single(Flight(_t).Aways!);
+        Assert.Equal((first, back), (told.From, told.To!.Value));
         // After a restart the one that is over is not noted again.
         RestartNow();
         Feeds(Pilot(), 9);
@@ -853,6 +856,7 @@ public sealed partial class PlanSessionTests
         Cruise();
         Drop();
         Assert.True(Flight(_t).Away!.Unasked);
+        Assert.Null(Assert.Single(Flight(_t).Aways!).To);
         Assert.NotNull(BackBy);
         Second(30);
         var id = _session.FlightId!;
