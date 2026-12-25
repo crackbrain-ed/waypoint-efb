@@ -11,7 +11,7 @@ import { lineOf, type Shape } from './line.ts';
 import type { StageQuestion } from './dispatch.ts';
 import type { Place } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
-import { planRow, type StageList } from './more.ts';
+import { planRow, underRows, type StageList } from './more.ts';
 import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
 import { mostUrgent, notAnswering, warningSentence, withPause, type StageSentence } from './sentence.ts';
@@ -42,7 +42,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
   const list: StageList = { title: stage.title, rows: [
     ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(call || gone || (away && !away.atc) ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
-  ] };
+  ], ...underRows(stage) };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
   // An altimeter that is wrong is wrong now, so it is said before the warning on the route, which may stand for an hour.
   const cautions = [altimeterSentence(s, page), warningSentence(s, page)];

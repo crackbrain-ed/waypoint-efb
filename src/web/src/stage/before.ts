@@ -94,6 +94,16 @@ function factsOf(s: Snapshot, id: StopId, lost: boolean): StageRow[] {
 /** The plan can be read once more where the core takes that press: a flight before it moves, with nothing read just now. */
 const again = (s: Snapshot, page: Page): StageButton[] => (live.planReadAt(s) === 'checking' || !live.plan(s) ? [] : [readPress({ flight: live.flightId(s)!, lost: page.lost })]);
 
+/**
+ * The same where the Plan stop is out of the picture: at the stand, and while it connects. As on the page of today it is there until the
+ * aircraft leaves the stand, and stays, not to be pressed, while the plan is being read.
+ */
+export const readAgain = (s: Snapshot, page: Page): Partial<StageList> => {
+  const before = live.stage(s) === null || live.stage(s) === 'prepare';
+  if (!live.plan(s) || !live.start(s) || !before || live.status(s) !== 'open' || live.interruption(s)) return {};
+  return { presses: [readPress({ flight: live.flightId(s)!, lost: page.lost || live.planReadAt(s) === 'checking' })] };
+};
+
 export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepOf(s, page)): Before | null {
   const all = stepsOf(s), [first] = all;
   if (!first) return null;

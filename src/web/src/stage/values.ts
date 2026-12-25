@@ -7,7 +7,7 @@ import { altitudeText, formatNumber, formatTime, verticalSpeedText } from '../wi
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { altimeterTag } from './altimeter.ts';
-import { ownList, type StageList } from './more.ts';
+import { ownList, underRows, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
 import { allOldSince } from './sentence.ts';
 
@@ -180,4 +180,4 @@ export const ageOf = (s: Snapshot, page: Page, v: StageValue): StageValue => age
  * stage, with its own facts at the end.
  */
 export const inOrder = (s: Snapshot, page: Page, list: StageList, ...all: (StageValue | null)[]): StageValue[] =>
-  all.filter((v) => v !== null).map((v) => ageOnce(page.lost && v.state === 'ok' ? { ...v, state: 'stale', at: live.simReadAt(s) } : v, allOldSince(s, page))).map((v, i) => (i === 0 ? { ...v, lead: true, more: { title: list.title, rows: [...list.rows, ...v.more.rows] } } : v));
+  all.filter((v) => v !== null).map((v) => ageOnce(page.lost && v.state === 'ok' ? { ...v, state: 'stale', at: live.simReadAt(s) } : v, allOldSince(s, page))).map((v, i) => (i === 0 ? { ...v, lead: true, more: { title: list.title, rows: [...list.rows, ...v.more.rows], ...underRows(list) } } : v));

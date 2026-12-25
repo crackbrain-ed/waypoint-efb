@@ -5,7 +5,7 @@ import { live } from '../wire/select.ts';
 import { calledFor } from '../wire/names.ts';
 import { heldWords } from '../startRun.ts';
 import type { AskPress, Copy } from './asks.ts';
-import { beforeOf, offBlocks, stopAt, typeOf, type Before } from './before.ts';
+import { readAgain, beforeOf, offBlocks, stopAt, typeOf, type Before } from './before.ts';
 import { drawingOf } from './drawing.ts';
 import type { StopId } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
@@ -80,12 +80,12 @@ function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
 }
 
 /** How every step stands, behind the word of the one that is there. */
-function listOf(s: Snapshot, stop: StopId, before: Before): StageList {
+function listOf(s: Snapshot, page: Page, stop: StopId, before: Before): StageList {
   const run = live.starting(s), waits = run?.held && run.heldFor ? `Waiting for ${heldWords[run.heldFor]}` : null, idle = live.trackerIdle(s);
   return { title: words[stop], rows: [
     ...before.nodes.map((n) => row('dis.state', n.label, (n.id === 'start' && waits) || before.stops[n.id].rows[0].text)), ...(idle ? [row('dis.trackerIdle', 'Not tracked yet', idle)] : []),
     ...before.stops[stop].rows.filter((r) => r.wire === 'dis.over'),
-  ] };
+  ], ...(stop === 'connect' && readAgain(s, page)) };
 }
 
 /** The page while Dispatch is at it. Null where the flight has no step to show. */
@@ -95,7 +95,7 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
   const stop = step?.stop ?? (before.nodes.at(-1)!.id as StopId), at = stopAt[stop], last = lastDone(before, stop), from = last ?? before.start;
   // The aircraft is on its way to the stop, and stands at it where the pilot's turn is or the network is asked. What went wrong did not get there.
   const moves = step ? movesOf(step, page, last, from) : null, here = !step || step.look === 'next' || step.look === 'failed' || step.look === 'stopped' ? from : step.look === 'turn' ? at : moves?.kind === 'ask' && stop !== 'connect' ? at : from;
-  const [low, high] = BEFORE[stop], list = listOf(s, stop, before);
+  const [low, high] = BEFORE[stop], list = listOf(s, page, stop, before);
   const drawing = drawingOf(s, page, {
     says: [], list, values: valuesOf(s, page, stop), none: { wire: 'dis.step', label: 'Step', sign: '' },
     place: { at: here, placed: true }, shape: { camera: [Math.max(low, before.start - 0.35), high], own: stop, ground: true, along: null, before },

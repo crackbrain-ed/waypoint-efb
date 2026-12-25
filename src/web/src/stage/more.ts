@@ -19,6 +19,8 @@ export interface StageRow { wire: string; label: string; text: string; tag?: 'pl
 export interface AppSign { icon: string; state: 'dim' | 'lit' | 'failed' }
 /** `presses` stand under the rows; `charts`: the way to the charts too. */
 export interface StageList { title: string; rows: StageRow[]; presses?: StageButton[]; charts?: boolean }
+/** What stands under the rows, for a list that is put together anew. */
+export const underRows = ({ presses, charts }: StageList): Partial<StageList> => ({ ...(presses?.length && { presses }), ...(charts && { charts }) });
 
 const kilos = (n: number) => `${formatNumber(n)} kg`;
 export const row = (wire: string, label: string, text: string): StageRow => ({ wire, label, text });

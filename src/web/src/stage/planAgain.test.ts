@@ -1,0 +1,51 @@
+// "Read plan again" at the stand, by the rule of today's page: from the plan on until the aircraft leaves the stand, and never later.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { passShown } from '../flyModel.ts';
+import type { Snapshot } from '../state.ts';
+import { load, names, planNames, vatsimNames } from '../testing/snapshots.ts';
+import { stageModel } from './model.ts';
+
+Object.assign(globalThis, { __TABLET__: false });
+/** The presses in the lists that can be opened: behind the values, and behind the stops that are in the picture. */
+function again(s: Snapshot, lost = false) {
+  const m = stageModel(s, { lost });
+  if (!m.built) return null;
+  const { from, to } = m.line.camera, seen = m.line.nodes.filter((n) => n.at >= from && n.at <= to).map((n) => m.stops[n.id]);
+  return [...m.values.map((v) => v.more), ...seen].flatMap((l) => l?.presses ?? []).filter((p) => p.press === 'dis.read');
+}
+
+test('today\'s page and the new one offer it for the same flights', () => {
+  let there = 0;
+  for (const name of [...names, ...planNames, ...vatsimNames]) {
+    const s = load(name), found = again(s);
+    if (found === null || s.flight?.planRead?.state === 'checking') continue;
+    const today = passShown(s) && !!s.flight?.plan;
+    assert.equal(found.length > 0, today, name);
+    if (today) there++;
+  }
+  assert.ok(there >= 6, `${there}`);
+});
+
+test('risk 4: not once the aircraft moves, not for a flight that is over or interrupted, and not to be pressed while it is read or without the core', () => {
+  for (const stage of ['taxiOut', 'climb', 'cruise', 'descent', 'approach', 'taxiIn'] as const) {
+    const s = load('plan-loading');
+    s.stage.id = stage;
+    assert.deepEqual(again(s), [], stage);
+  }
+  const s = load('plan-loading'), [b] = again(s)!;
+  assert.deepEqual([b.label, b.disabled, b.args], ['Read plan again', false, { flight: s.flight!.id }]);
+  assert.deepEqual(again(s, true)!.map((x) => x.disabled), [true]);
+  s.flight!.planRead!.state = 'checking';
+  assert.deepEqual(again(s)!.map((x) => x.disabled), [true]);
+  s.flight!.plan = null;
+  assert.deepEqual(again(s), []);
+});
+
+test('a read that failed says so beside the plan', () => {
+  const s = load('plan-loading');
+  Object.assign(s.flight!.planRead!, { state: 'failed', message: "SimBrief didn't answer" });
+  const m = stageModel(s, { lost: false });
+  assert.ok(m.built);
+  assert.deepEqual(m.values[0].more.rows.filter((r) => r.wire === 'more.planStatus'), [{ wire: 'more.planStatus', label: 'Read last', text: "SimBrief didn't answer." }]);
+});

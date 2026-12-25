@@ -18,7 +18,7 @@ export const dispatch = {
   'more.planRead': { shows: 'When the plan was read, and whether its weights were converted', reads: ['live.planTakenAt', 'live.planConverted'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
   'more.fuel.block': { shows: "The plan's block fuel", reads: ['live.plan'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
   'more.checks': { shows: 'How many checks match, and what is said of the one that differs', reads: ['live.checks'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'step' },
-  'more.planStatus': { shows: 'What is known of the plan the aircraft gets, while it is not this one', reads: ['live.planRead'], shape: ['text'], missing: 'hide', pace: 'step' },
+  'more.planStatus': { shows: 'What is known of the plan the aircraft gets, while it is not this one, and that the last read failed', reads: ['live.planRead'], shape: ['text'], missing: 'hide', pace: 'step' },
   'dis.conn': { shows: 'The callsign the client connects as, and the countdown', reads: ['live.askCountdown', 'live.connect'], shape: ['usePlanAsk.usePlanAsk'], missing: 'never', pace: 'snap' },
   'dis.trackerIdle': { shows: 'The tracker has not started tracking', reads: ['live.trackerIdle'], shape: ['usePlanAsk.usePlanAsk'], missing: 'never', pace: 'step' },
 } as const satisfies Record<string, ValueRow>;
