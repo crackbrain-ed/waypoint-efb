@@ -110,7 +110,9 @@ test("today's sentences stand under every landing: the band, the goal, the pilot
   assert.equal(landingsOf(youViews['without G']()).notes[1], 'Your goal is the same band.');
   assert.equal(landingsOf(youViews.few()).notes.length, 1, 'under 20 there is no range');
   const byRate = landingsOf(youViews['without G']());
-  assert.deepEqual([byRate.chart!.band, byRate.chart!.goal], [{ from: 100, to: 300 }, { from: 100, to: 300 }]);
+  assert.deepEqual([byRate.chart!.band, 'goal' in byRate.chart!], [{ from: 100, to: 300 }, false]);
+  const { chart } = landingsOf(change('without G', (v) => { Object.assign(v.coaching.goals[0], { from: 120, to: 200 }); }));
+  assert.deepEqual('goal' in chart! && chart.goal, { from: 120, to: 200 });
   assert.match(byRate.sub, /G was not recorded/);
 });
 
@@ -136,9 +138,11 @@ test('the scores, the months and the firsts have the figures of today', () => {
   assert.equal(Math.round(months.columns.reduce((n, c) => n + c.value, 0)), Math.round(view.you.byAircraft.series.flatMap((s) => s.minutes).reduce((a, b) => a + b, 0) / 60));
   assert.deepEqual(monthsOf(change('full', (v) => { v.you.byAircraft.series[1].other = true; v.you.byAircraft.series[2].name = null; })).chart!.series, ['XTWN', 'Other types', 'Type not told']);
   assert.equal(monthsOf(change('full', (v) => { v.you.blockMinutes.counted = 38; })).note, '2 flights in your logbook have no block time that can be told.');
-  const { rows } = milestonesOf(view);
-  assert.equal(rows.length, view.you.milestones.length + 1);
-  assert.match(`${rows.at(-1)!.name}, ${rows.at(-1)!.when}`, /^\d+ hours, \d+ hours? to go$/);
+  const { rows, next, few } = milestonesOf(view);
+  assert.equal(rows.length, view.you.milestones.length);
+  assert.deepEqual(few, { count: 6, all: 'Show all 14', less: 'Show the newest' });
+  assert.equal(milestonesOf(youViews.few()).few, null);
+  assert.match(`${next!.name}, ${next!.when}`, /^\d+ hours, \d+ hours? to go$/);
 });
 
 test('the muted notes: the name, until when, and what is said after', () => {

@@ -113,6 +113,7 @@ export function rolling(values: readonly (number | null)[]): (number | null)[] {
 }
 
 const rateGoal = ({ coaching }: Insights): Band | null => { const goal = coaching.goals.find((g) => g.id === 'rate'); return goal?.from != null && goal.to != null ? { from: goal.from, to: goal.to } : null; };
+const same = (a: Band, b: Band) => a.from === b.from && a.to === b.to;
 const bandText = ({ from, to }: Band) => `${numberText(from)} to ${numberText(to)} ft/min`;
 
 function dotsOf(rows: readonly LogRow[], view: Insights, byG: boolean): Dot[] {
@@ -131,7 +132,7 @@ function dotsOf(rows: readonly LogRow[], view: Insights, byG: boolean): Dot[] {
 /** The words of the drawing: on the scale of G, or on that of the rate for a logbook without G. */
 const common = { usual: 'Usual, last 10', none: 'Not yet', bestWord: 'best landing score' };
 function chartOf(rows: readonly LogRow[], view: Insights, byG: boolean) {
-  const { band } = view, goal = rateGoal(view), signs = { none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10', best: 'your best landing score' };
+  const { band } = view, asked = rateGoal(view), goal = asked && !same(asked, band) ? asked : null, signs = { none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10', best: 'your best landing score' };
   if (!byG) return {
     ...common, label: 'Touchdown rate of every landing, # in all', head: ['Day', 'Touchdown rate'] as [string, string], band, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true, ...(goal && { goal }),
     signs: { ...signs, in: 'in your band', out: 'outside your band', band: 'your band', ...(goal && { goal: 'your goal' }) },
@@ -153,7 +154,7 @@ export function landingsOf(view: Insights) {
     empty: 'A trend starts with your fifth flight and two landings that can be told.',
     notes: [
       `Your band is ${bandText(band)}. Anywhere in it is fine; softer is not better.`,
-      ...(goal ? [goal.from === band.from && goal.to === band.to ? 'Your goal is the same band.' : `Your goal is ${bandText(goal)}.`] : []),
+      ...(goal ? [same(goal, band) ? 'Your goal is the same band.' : `Your goal is ${bandText(goal)}.`] : []),
       ...(rangeFrom !== null && rangeTo !== null ? [`Your own range: ${bandText({ from: rangeFrom, to: rangeTo })}, the middle half of your last 20.`] : []),
       ...(without > 0 ? [`${plural(without, 'landing')} without a landing rate.`] : []),
     ],
@@ -263,14 +264,15 @@ export function monthsOf(view: Insights) {
 
 // ---- Milestones, and the notes that are muted
 
+/** The newest of them stand there; one of the others for each airport and type would make a long list. */
+const NEWEST = 6;
 export function milestonesOf(view: Insights) {
   const { milestones, next } = view.you;
   return {
     sub: 'Firsts, streaks and round numbers, from your own logbook.',
-    rows: [
-      ...milestones.map((m, i) => { const { icon, name, when } = milestoneText(m, view.today); return { id: `${m.kind} ${m.date} ${i}`, icon: icon === 'star' ? 'award' : icon, name, when }; }),
-      ...(next ? [{ id: 'next', icon: 'timer', name: plural(next.hours, 'hour'), when: `${plural(next.toGo, 'hour')} to go`, next: true }] : []),
-    ],
+    rows: milestones.map((m, i) => { const { icon, name, when } = milestoneText(m, view.today); return { id: `${m.kind} ${m.date} ${i}`, icon: icon === 'star' ? 'award' : icon, name, when }; }),
+    next: next ? { id: 'next', icon: 'timer', name: plural(next.hours, 'hour'), when: `${plural(next.toGo, 'hour')} to go` } : null,
+    few: milestones.length > NEWEST + 1 ? { count: NEWEST, all: `Show all ${milestones.length}`, less: 'Show the newest' } : null,
     how: { title: words.milestones, measure: measuredBy(view, `Firsts, streaks and round numbers from your own logbook. ${RUN_RULE}`) },
   };
 }

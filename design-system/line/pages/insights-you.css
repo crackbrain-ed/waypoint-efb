@@ -1,7 +1,7 @@
 /* The tab You: its sentence, the figures with a note under each, and the firsts. */
 @layer wl-pages {
   .wl-page-insights-you__say { grid-column: 1 / -1; font: var(--wl-type-lead); }
-  .wl-page-insights-you__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--wl-size-box), 1fr)); gap: var(--wl-space-5) var(--wl-space-8); padding-top: var(--wl-space-3); }
+  .wl-page-insights-you__figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--wl-size-box), 1fr)); gap: var(--wl-space-5) var(--wl-space-8); padding-top: var(--wl-space-3); }
   .wl-page-insights-you__figures > li { min-width: 0; }
   .wl-page-insights-you__note { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* By hour and by weekday stand side by side, so the row is no higher than the calendar beside it needs. */
@@ -10,5 +10,7 @@
   .wl-page-insights-you__firsts > li > svg { color: var(--wl-color-accent); }
   .wl-page-insights-you__firsts b { font: var(--wl-type-control-strong); }
   .wl-page-insights-you__firsts span { color: var(--wl-color-muted); text-align: right; }
+  @media (max-width: 1160px) { .wl-page-insights-you__hours { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1000px) { .wl-page-insights-you__hours { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 700px) { .wl-page-insights-you__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-4) var(--wl-space-5); } .wl-page-insights-you__hours { grid-template-columns: minmax(0, 1fr); } }
 }

@@ -58,6 +58,18 @@ test('each figure opens where it comes from, and closes to it', async () => {
   end();
 });
 
+test('the newest firsts stand there with the next one, and one press shows all', async () => {
+  const { page, end } = await open(youViews.full()), names = () => page.all('[data-v="you.milestones"] b').map((b) => b.textContent);
+  assert.equal(names().length, 7);
+  assert.equal(names().at(-1), '100 hours');
+  page.click(page.button('Show all 14'));
+  assert.equal(names().length, 15);
+  assert.ok(names().includes('First flight in your logbook'));
+  page.click(page.button('Show the newest'));
+  assert.equal(names().length, 7);
+  end();
+});
+
 test('a landing that is chosen is said, and Enter opens its debrief', async () => {
   const { page, end } = await open(youViews.full(), { debrief: async () => loadDebrief('example') }), chart = page.find('[data-press="you.landing"]');
   const key = (name: string) => act(() => { chart.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })); });

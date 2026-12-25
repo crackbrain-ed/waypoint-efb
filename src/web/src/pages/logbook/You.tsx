@@ -71,6 +71,19 @@ function Scores({ sub, chart, empty, how, open }: NonNullable<Told['flown']>['sc
   );
 }
 
+/** The newest, or all of them, and then the next round number of hours. */
+function Milestones({ sub, rows, next, few, how }: NonNullable<Told['flown']>['milestones']) {
+  const [all, setAll] = useState(false), shown = few && !all ? rows.slice(0, few.count) : rows;
+  return (
+    <Section id="milestones" title={words.milestones} how={how} sub={sub}>
+      <ul className="wl-page-insights-you__firsts" data-v="you.milestones">
+        {[...shown, ...(next ? [next] : [])].map(({ id, icon, name, when }) => <li key={id}><Icon name={icon} /><b>{name}</b><span>{when}</span></li>)}
+      </ul>
+      {few && <div><Button kind="link" press="you.firsts" onPress={() => setAll(!all)}>{all ? few.less : few.all}</Button></div>}
+    </Section>
+  );
+}
+
 export default function You({ view, start, open, lost, actions, change }: TabProps) {
   const { top, figures, calendar, hours, flown } = youOf(view), left = leftOut(view), { label, ...days } = calendar.chart;
   const unread = left && <p data-v="log.left">{left}</p>, begin = !flown && <div data-v="log.empty"><Button press="log.start" onPress={start}>{log.none}</Button></div>;
@@ -101,13 +114,7 @@ export default function You({ view, start, open, lost, actions, change }: TabPro
             {flown.months.note && <Notes notes={[flown.months.note]} />}
           </Section>
         )}
-        {flown && (
-          <Section id="milestones" title={words.milestones} how={flown.milestones.how} sub={flown.milestones.sub}>
-            <ul className="wl-page-insights-you__firsts" data-v="you.milestones">
-              {flown.milestones.rows.map(({ id, icon, name, when }) => <li key={id}><Icon name={icon} /><b>{name}</b><span>{when}</span></li>)}
-            </ul>
-          </Section>
-        )}
+        {flown && <Milestones {...flown.milestones} />}
         {flown && <Muted notes={flown.muted} lost={lost} actions={actions} change={change} />}
       </div>
       {begin}

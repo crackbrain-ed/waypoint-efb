@@ -14,6 +14,7 @@ import { nothing } from './bookParts.tsx';
 interface How { title: string; measure: { source: string; age?: string; method: string; footer?: string } }
 type Line = Omit<TrendLineProps, 'label' | 'value' | 'press' | 'onPick' | 'form'> & { label: string; first: string };
 interface Drawn { sub: string | null; how: How; chart: Line | null; empty: string }
+interface First { id: string; icon: string; name: string; when: string }
 type Titles = Record<'landings' | 'scores' | 'calendar' | 'hours' | 'months' | 'milestones' | 'muted' | 'on', string>;
 export interface YouData {
   words: Titles; how: { link: string; close: string; words: { source: string; age: string; method: string } }; left: string | null; start: string; first: string;
@@ -26,7 +27,7 @@ export interface YouData {
     flown: null | {
       landings: Drawn & { notes: string[] }; scores: Drawn;
       months: { sub: string; chart: BarsProps | null; empty: string; note: string | null; how: How };
-      milestones: { sub: string; rows: { id: string; icon: string; name: string; when: string }[]; how: How };
+      milestones: { sub: string; rows: First[]; next: First | null; few: { count: number; all: string } | null; how: How };
       muted: { topic: string; name: string; until: string }[];
     };
   };
@@ -80,9 +81,12 @@ export function YouPart({ words, how: { link, close, words: facts }, left, start
         {section('hours', false, hours, <><div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} /><Bars {...hours.byDay} /></div>}</div><Notes notes={[hours.note]} /></>)}
         {flown && section('months', true, flown.months, <><div data-v="you.months">{flown.months.chart ? <Bars {...flown.months.chart} /> : <Empty>{flown.months.empty}</Empty>}</div>{flown.months.note && <Notes notes={[flown.months.note]} />}</>)}
         {flown && section('milestones', false, flown.milestones, (
-          <ul className="wl-page-insights-you__firsts" data-v="you.milestones">
-            {flown.milestones.rows.map(({ id, icon, name, when }) => <li key={id}><Icon name={icon} /><b>{name}</b><span>{when}</span></li>)}
-          </ul>
+          <>
+            <ul className="wl-page-insights-you__firsts" data-v="you.milestones">
+              {[...flown.milestones.rows.slice(0, flown.milestones.few?.count), ...(flown.milestones.next ? [flown.milestones.next] : [])].map(({ id, icon, name, when }) => <li key={id}><Icon name={icon} /><b>{name}</b><span>{when}</span></li>)}
+            </ul>
+            {flown.milestones.few && <div><Button kind="link" press="you.firsts" onPress={nothing}>{flown.milestones.few.all}</Button></div>}
+          </>
         ))}
         {flown && flown.muted.length > 0 && (
           <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="muted">
@@ -90,7 +94,6 @@ export function YouPart({ words, how: { link, close, words: facts }, left, start
             <ul data-v="you.muted">{flown.muted.map(({ topic, name, until }) => <Row label={name} state={until} key={topic}><Button kind="link" press="ins.unmute" onPress={nothing}>{words.on}</Button></Row>)}</ul>
           </section>
         )}
-        {flown && <p className="wl-said" role="status" tabIndex={-1} />}
       </div>
       {begin}
     </>

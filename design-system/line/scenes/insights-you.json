@@ -2143,15 +2143,19 @@
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "15 May 2025, XQAA to XQAB"
-      },
-      {
-       "id": "next",
-       "icon": "timer",
-       "name": "100 hours",
-       "when": "31 hours to go",
-       "next": true
       }
      ],
+     "next": {
+      "id": "next",
+      "icon": "timer",
+      "name": "100 hours",
+      "when": "31 hours to go"
+     },
+     "few": {
+      "count": 6,
+      "all": "Show all 14",
+      "less": "Show the newest"
+     },
      "how": {
       "title": "Milestones",
       "measure": {
@@ -4117,15 +4121,19 @@
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "15 May 2025, XQAA to XQAB"
-      },
-      {
-       "id": "next",
-       "icon": "timer",
-       "name": "100 hours",
-       "when": "31 hours to go",
-       "next": true
       }
      ],
+     "next": {
+      "id": "next",
+      "icon": "timer",
+      "name": "100 hours",
+      "when": "31 hours to go"
+     },
+     "few": {
+      "count": 6,
+      "all": "Show all 14",
+      "less": "Show the newest"
+     },
      "how": {
       "title": "Milestones",
       "measure": {
@@ -6023,15 +6031,19 @@
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "15 May 2025, XQAA to XQAB"
-      },
-      {
-       "id": "next",
-       "icon": "timer",
-       "name": "100 hours",
-       "when": "31 hours to go",
-       "next": true
       }
      ],
+     "next": {
+      "id": "next",
+      "icon": "timer",
+      "name": "100 hours",
+      "when": "31 hours to go"
+     },
+     "few": {
+      "count": 6,
+      "all": "Show all 14",
+      "less": "Show the newest"
+     },
      "how": {
       "title": "Milestones",
       "measure": {
@@ -6633,15 +6645,15 @@
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "15 May 2025, XQAA to XQAB"
-      },
-      {
-       "id": "next",
-       "icon": "timer",
-       "name": "50 hours",
-       "when": "44 hours to go",
-       "next": true
       }
      ],
+     "next": {
+      "id": "next",
+      "icon": "timer",
+      "name": "50 hours",
+      "when": "44 hours to go"
+     },
+     "few": null,
      "how": {
       "title": "Milestones",
       "measure": {
@@ -7034,15 +7046,15 @@
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "Last night, XQAA to XQAB"
-      },
-      {
-       "id": "next",
-       "icon": "timer",
-       "name": "50 hours",
-       "when": "49 hours to go",
-       "next": true
       }
      ],
+     "next": {
+      "id": "next",
+      "icon": "timer",
+      "name": "50 hours",
+      "when": "49 hours to go"
+     },
+     "few": null,
      "how": {
       "title": "Milestones",
       "measure": {
@@ -7415,15 +7427,15 @@
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "Last night, XQAA to XQAB"
-      },
-      {
-       "id": "next",
-       "icon": "timer",
-       "name": "50 hours",
-       "when": "49 hours to go",
-       "next": true
       }
      ],
+     "next": {
+      "id": "next",
+      "icon": "timer",
+      "name": "50 hours",
+      "when": "49 hours to go"
+     },
+     "few": null,
      "how": {
       "title": "Milestones",
       "measure": {
