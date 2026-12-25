@@ -4,6 +4,8 @@
    Where: Logbook, Fly after landing. */
 @layer wl-components {
   .wl-profile-chart[role="slider"] { cursor: crosshair; touch-action: pan-y; }
+  /* The cities at its ends, behind the lines. */
+  .wl-profile-chart__city { --color-skyline-sky-top: transparent; --color-skyline-sky-bottom: transparent; --color-skyline-disc: transparent; --color-skyline-accent: transparent; --color-skyline-far: var(--wl-color-city-far); --color-skyline-mass: var(--wl-color-city-mass); --color-skyline-landmark: var(--wl-color-city-landmark); }
   .wl-profile-chart__plan { fill: none; stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 7; stroke-linecap: round; }
   .wl-profile-chart__flown { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); stroke-linecap: round; stroke-linejoin: round; }
   .wl-profile-chart__real { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); stroke-dasharray: 9 6; }

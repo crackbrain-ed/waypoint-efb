@@ -4,3 +4,14 @@
 .wl-page-logbook__before-part .wp-app { --app-header-h: 0px; }
 .wl-page-logbook__before-part .wp-app .wp-app__header { height: auto; min-height: 0; padding-top: 0; padding-bottom: 0; border-bottom: 0; background: none; }
 .wl-page-logbook__before-part .wp-app .wp-app__header .wp-place, .wl-page-logbook__before-part .wp-app .wp-app__header .wp-clock { display: none; }
+/* What is left of today's Insights under the new sections: it takes its own height, as the page around both scrolls. Its frame stays away. */
+.wl-page-around__today .wl-page-logbook__rest .wp-app { display: block; height: auto; margin-left: 0; overflow: visible; background: none; }
+.wl-page-logbook__rest .wp-app .wp-app__header, .wl-page-logbook__rest .wp-app .ix-head, .wl-page-logbook__rest .wp-app h1 { display: none; }
+.wl-page-logbook__rest .wp-app .wp-app__main { overflow: visible; padding: var(--wl-space-10) var(--wl-space-page) var(--wl-space-4); }
+.wl-page-logbook__rest .wp-app .wp-app__content { max-width: none; }
+/* The sections that have a new one, by the names of homePart.ts. The history is at the foot of the flights. */
+.wl-page-logbook__rest [aria-labelledby="history-seed"], .wl-page-logbook__rest [aria-labelledby="history-in"], .wl-page-logbook__rest [aria-label="Flights, imported"],
+.wl-page-logbook__rest[data-gone~="last"] .ix-hero, .wl-page-logbook__rest[data-gone~="last20"] [aria-labelledby="strip-title"], .wl-page-logbook__rest[data-gone~="form"] [aria-labelledby="form-title"],
+.wl-page-logbook__rest[data-gone~="focus"] [aria-labelledby="focus-title"], .wl-page-logbook__rest[data-gone~="next"] [aria-labelledby="next-title"], .wl-page-logbook__rest[data-gone~="passport"] [aria-labelledby="passport-title"],
+.wl-page-logbook__rest[data-gone~="rhythm"] [aria-labelledby="rhythm-title"], .wl-page-logbook__rest[data-gone~="muted"] [aria-labelledby="muted-title"] { display: none; }
+.wl-page-logbook__rest .ix-hero + .wp-panel { grid-column: 1 / -1; }
