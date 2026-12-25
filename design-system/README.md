@@ -394,7 +394,7 @@ Settings in a column (app commit a114e74). Gallery: Tabs, "Side tabs" and "Setti
 
 - **Side tabs** (`nav.wp-tabs.wp-tabs--side`): the same `.wp-tab` links stacked in a column; the current one (`aria-current="page"`) is semibold on `--color-highlight-bg` with a bar on its left. `.wp-tab--apart` sets an item apart under a rule (Reset, at the foot).
 - **Settings layout** (`div.wp-settings`): `nav.wp-settings__nav` (sticky) on the left, 180 to 220 px; `div.wp-settings__panel` on the right starts with `div.wp-settings__head` (`h2.wp-settings__title`, the page name, and `p.wp-settings__sub`, one line on what it holds), then the page's cards. Below 760 px the column becomes a scrolling row and the rule before the apart item turns upright.
-- **The pages, in setup order**: Appearance (was Look), Window, Notifications, Phone and tablet (the tablet and the PIN together), then Reset apart (was General; the Reset wayPoint card). The place line is "Appearance, window, notifications, phone and reset." Words in content-guide `set.bar`, `set.page` and `set.reset`.
+- **The pages, in setup order**: Appearance (was Look), Window, Notifications, Phone and tablet (the tablet and the PIN together), then Reset apart (was General; the Reset wayPoint card). The place line is "Accounts, plugins, look, window, notifications, phone and reset." Words in content-guide `set.bar`, `set.page` and `set.reset`.
 - **Gallery catch-up**: the whole events panel (`section.wp-events`, drawn in place) joins the badges and items of step 6m. Airport suggestions, "Where do I find it?", the sign-in refused in a window and the Reset sheet were already in "Airports, help and reset (round 17)".
 
 ## Added in 1.0.12: the loading in numbers that flip
