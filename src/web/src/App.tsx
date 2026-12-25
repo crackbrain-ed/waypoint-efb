@@ -10,7 +10,7 @@ import { LockScreen } from './components/LockScreen.tsx';
 import { OnThePc } from './components/OnThePc.tsx';
 import { ReportSheet } from './components/ReportSheet.tsx';
 import { Settings } from './components/Settings.tsx';
-import { PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
+import { ArrivalContext, PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
 import { DebriefScreen } from './components/DebriefScreen.tsx';
 import { InsightsPages, type InsightsCalls } from './components/InsightsPages.tsx';
 import type { HistoryCalls } from './useHistory.ts';
@@ -279,7 +279,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const book = view === 'logbook';
   useBookAddress(!!line && !!snapshot, book ? sub : null);
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
-  const [then, setThen] = useState<OpenOnArrival | null>(null);
+  const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0);
   // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
   // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
   const cameFrom = useRef<{ view: OwnPage | null; line: string } | null>(null);
@@ -297,6 +297,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     }
     setOpened(null);
     setThen(open ?? null);
+    setArrived((n) => n + 1);
     if (next === 'logbook') setSub({ tab: 'logbook' });
     setView(next);
   };
@@ -389,7 +390,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
             <ToastContext.Provider value={showToast}>
               <ReportContext.Provider value={reports}>
-                <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
+                <ArrivalContext.Provider value={{ opening: then, arrived, onOpened: () => setThen(null) }}>
+                  <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
+                </ArrivalContext.Provider>
               </ReportContext.Provider>
               {/* After the page: the styles find it as the page's next sibling. */}
               {!line && <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />}

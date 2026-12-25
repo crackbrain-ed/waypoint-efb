@@ -16,9 +16,10 @@ import { logbookLast20 } from './logbook.last20.ts';
 import { logbookPassport } from './logbook.passport.ts';
 import { logbookYou } from './logbook.you.ts';
 import { pages } from './pages.ts';
+import { plugins } from './plugins.ts';
 
 export const presses = {
-  ...fly, ...flight, ...pages,
+  ...fly, ...flight, ...pages, ...plugins,
   ...logbook, ...logbookHome, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
 } as const;
 export type Presses = typeof presses;
