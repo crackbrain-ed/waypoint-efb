@@ -6,6 +6,7 @@ import { AppShell } from '../../shell/AppShell.tsx';
 import { Header, type HeaderProps } from '../../shell/Header.tsx';
 import { NavRail, type Place } from '../../shell/NavRail.tsx';
 import settings from '../../../../../../design-system/line/scenes/settings.json';
+import { moreInBar, moreInHead } from '../more.tsx';
 import { check as rows } from './Row.tsx';
 
 /**
@@ -35,7 +36,7 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
   }, [to]);
   return (
     <div className="wl-root">
-      <AppShell title={title} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" />} header={<Header {...header} />}>
+      <AppShell title={title} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} more={moreInHead} />}>
         <div className="wl-page-settings">
           <div data-v="acct.rows"><RowGroup title="Accounts">{draw(accounts)}</RowGroup></div>
           <div data-v="plg.rows"><RowGroup title="Plugins" parts={parts.map(({ end, rows, ...part }) => ({ ...part, rows: draw(rows, { control: 'plg.use', version: 'plg.version' }), end: end && <Button kind="link" press={end.press} name={end.name} onPress={() => {}}>{end.text}</Button> }))} /></div>

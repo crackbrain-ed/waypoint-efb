@@ -17,10 +17,10 @@ const LONG = 32;
  * The one list "one press away": the facts behind a value or a stop, or all steps of an action. It stands in the panel that opened,
  * beside the value and never in it, and scrolls inside when it is long. It has no title where the panel says it.
  */
-export function MoreList({ title, rows, actions }: { title?: string; rows: MoreRow[]; actions?: ReactNode }) {
+export function MoreList({ title, rows, names, actions }: { title?: string; rows: MoreRow[]; /** The names are what is read, as of things to do, and the text beside each is the lesser. */ names?: boolean; actions?: ReactNode }) {
   const id = useId();
   return (
-    <div className="wl-more-list" data-scroll="" role={title === undefined ? undefined : 'group'} aria-labelledby={title === undefined ? undefined : id}>
+    <div className="wl-more-list" data-scroll="" data-names={names || undefined} role={title === undefined ? undefined : 'group'} aria-labelledby={title === undefined ? undefined : id}>
       {title !== undefined && <p className="wl-more-list__title" id={id}>{title}</p>}
       <dl>
         {rows.map((row, i) => (

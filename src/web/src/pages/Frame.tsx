@@ -6,11 +6,14 @@ import { Header } from '../ui/shell/Header.tsx';
 import type { Told } from './registry.ts';
 import './today.css';
 
+/** "More", at the end of every head: LineApp gives it, so that no page has to. */
+export const HeadMore = createContext<ReactNode>(null);
+
 /** Callsign, route, airline and time. `net`: the online state, where the stage gives one. */
 export function Head({ told, lost, net }: { told: Told; lost: boolean; net?: ReactNode }) {
   const { callsign, from, to, free, meta, clock } = headOf(told);
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
-  return <Header callsign={callsign ?? undefined} route={route} meta={meta || undefined} clock={clock} old={lost} net={net} />;
+  return <Header callsign={callsign ?? undefined} route={route} meta={meta || undefined} clock={clock} old={lost} net={net} more={useContext(HeadMore) ?? undefined} />;
 }
 
 /** The sim and what it does. The page of today has it in its rail, which is not drawn in the new frame. */

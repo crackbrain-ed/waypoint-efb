@@ -2,9 +2,12 @@
 // and pages/around/<name>.ts. What no page here shows is drawn by the page of today, in the new frame.
 import type { ComponentType, ReactNode, RefObject } from 'react';
 import type { PageId } from '../page.ts';
+import type { ReportKind } from '../report.ts';
+import type { Ending } from '../stage/dialogs.ts';
 import type { stageModel } from '../stage/model.ts';
 import type { LastPlace } from '../stage/values.ts';
 import type { Place as Rail } from '../ui/shell/NavRail.tsx';
+import type { ReportDraft } from '../useReport.ts';
 import type { Actions } from '../wire/actions.ts';
 import type { Place } from '../wire/place.ts';
 
@@ -34,7 +37,21 @@ export const places: (Rail & { id: PlaceId })[] = [
 export interface Part<Props> { id: string; load: () => Promise<{ default: ComponentType<Props> }> }
 /** `shows`: the pages of today it stands for. `rail`: the place that is marked with it. */
 export interface PageEntry extends Part<PageProps> { shows: readonly PageId[]; rail: PlaceId }
-export type AroundEntry = Part<Omit<PageProps, 'nav' | 'today' | 'last'>>;
+/** What a press of any page can open over all of them. App.tsx holds it, also for the page of today, and over a lock. */
+export interface Over {
+  message: { title: string; body: string; icon?: string } | null;
+  onMessageGone: () => void;
+  /** The report that is open, and what was typed for it. */
+  report: { kind: ReportKind; last: boolean; draft: ReportDraft } | null;
+  onReportKeep: (draft: ReportDraft) => void;
+  /** `done`: this report is over, and what was typed goes. */
+  onReportClose: (done: boolean) => void;
+  /** The question about dropping or ending the flight, which "More" asks. */
+  ending: Ending | null;
+  onEnding: (next: Ending | null) => void;
+}
+export type AroundProps = Omit<PageProps, 'nav' | 'today' | 'last'> & { over: Over };
+export type AroundEntry = Part<AroundProps>;
 
 /** What the files register, by id. Two with one id, or two for one page, are a fault of the build. */
 export function gathered<Entry extends { id: string; shows?: readonly string[] }>(files: Record<string, { default: Entry }>): Entry[] {
@@ -44,7 +61,7 @@ export function gathered<Entry extends { id: string; shows?: readonly string[] }
   return all.sort((a, b) => a.id.localeCompare(b.id, 'en'));
 }
 export const pages: readonly PageEntry[] = gathered(import.meta.glob<{ default: PageEntry }>('./*/page.ts', { eager: true }));
-export const around: readonly AroundEntry[] = gathered(import.meta.glob<{ default: AroundEntry }>('./around/*.ts', { eager: true }));
+export const around: readonly AroundEntry[] = gathered(import.meta.glob<{ default: AroundEntry }>(['./around/*.ts', '!./around/*.test.ts'], { eager: true }));
 
 export const entryFor = (page: PageId, all: readonly PageEntry[] = pages): PageEntry | null => all.find((e) => e.shows.includes(page)) ?? null;
 /** The place that is marked. A debrief stands in the Logbook where it was opened there, else in Fly. */

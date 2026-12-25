@@ -10,7 +10,7 @@ import { openLine } from '../testing/line.ts';
 import { allOpen, openSettings, tick } from '../testing/settings.ts';
 import { settingsViews } from '../testing/settingsViews.ts';
 import type { Snapshot } from '../state.ts';
-import { answers, sentByAll, type Answer } from '../testing/wire.ts';
+import { answers, file, sentByAll, type Answer } from '../testing/wire.ts';
 import { activities, type ActivityRow } from './activities.ts';
 import { may } from './place.ts';
 import { presses, rowOf, type PressId } from './presses/index.ts';
@@ -57,6 +57,12 @@ for (const place of ['pc', 'device'] as const) {
   const { page, end } = await openLine(answers().live.find(([n]) => /\/on-stand\.json$/.test(n))![1] as Snapshot, { lock: { here: place } });
   scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
+}
+// What lies over the page: the data of its gallery scenes, which their tests hold to the page (pages/around/Dialogs.test.ts, aroundTablet.test.ts).
+for (const [name, place] of [['around', 'pc'], ['around-tablet', 'device']] as const) {
+  for (const [view, shown] of Object.entries(JSON.parse(file(`design-system/line/scenes/${name}.json`)) as object)) {
+    scenes.push({ name: `${name}, ${view}`, place, markup: JSON.stringify(shown).replace(/"(data-(?:v|press|act))":/g, '$1=').replace(/"press":/g, 'data-press=') });
+  }
 }
 // A page with parts of its own names its scenes in a file of its own, src/testing/covered/<name>.ts.
 for (const file of readdirSync(new URL('../testing/covered/', import.meta.url)).sort()) scenes.push(...await ((await import(`../testing/covered/${file}`)) as { default: () => Promise<Scene[]> }).default());
