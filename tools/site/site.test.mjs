@@ -176,7 +176,7 @@ test('the script takes them from the example flight, and stops at a name in the 
   assert.ok(stops(script));
   for (const line of [STOP, END]) assert.ok(!stops(plant(script, line, '')), `${line} is not missed`);
   for (const name of ['Jan', 'Jan Smith', 'Captain', "Jan-Piet van 't Example", 'Łukasz']) assert.deepEqual(saidWrong(`Fly\nHi ${name}, where do you want to go today?\nDispatch`), ['a name in the greeting'], name);
-  for (const path of ['C:\\dev\\example', 'D:/example/a.exe', 'in c:\\folder\\example', '\\\\pc\\Users\\example', '/Users/example']) assert.deepEqual(saidWrong(`Settings\n${path}`), ['a path of this PC'], path);
+  for (const path of ['C:\\dev\\example', 'D:/example/a.exe', 'in c:\\folder\\example', '\\\\pc\\folder\\example', '/Users/example']) assert.deepEqual(saidWrong(`Settings\n${path}`), ['a path of this PC'], path);
   assert.deepEqual(saidWrong('Hi, where do you want to go today?\nXEXA to XEXB, 10:03Z\nhttps://example.test/a\nOff blocks: 10:03\nHigh wind, gusts 22'), []);
 });
 
