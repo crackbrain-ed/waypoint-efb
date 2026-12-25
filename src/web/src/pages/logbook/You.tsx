@@ -92,7 +92,7 @@ export default function You({ view, start, open, lost, actions, change }: TabPro
         {flown && <Scores {...flown.scores} open={open} />}
         <Section id="calendar" title={words.calendar} wide how={calendar.how} sub={calendar.sub}><div data-v="you.calendar"><DayGrid {...days} label={counted(label)} /></div></Section>
         <Section id="hours" title={words.hours} how={hours.how} sub={hours.sub}>
-          <div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <><Bars {...hours.byHour} /><Bars {...hours.byDay} /></>}</div>
+          <div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} /><Bars {...hours.byDay} /></div>}</div>
           <Notes notes={[hours.note]} />
         </Section>
         {flown && (

@@ -1,0 +1,123 @@
+// The tab You in the page (H6): its sections in every state, where a figure comes from, a landing that is chosen, and "Turn on".
+import assert from 'node:assert/strict';
+import { after, afterEach, test } from 'node:test';
+import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
+import { openLogbook, settle } from '../../testing/logbook.ts';
+import { historyAt } from '../../testing/logbookViews.ts';
+import { wholeCatalogue } from '../../testing/plugins.ts';
+import { load, loadDebrief } from '../../testing/snapshots.ts';
+import { youViews } from '../../testing/youViews.ts';
+import type { Insights } from '../../state.ts';
+
+after(close);
+afterEach(() => window.history.replaceState(null, '', '/'));
+const tools = await source('/src/tools.ts') as typeof import('../../tools.ts');
+const open = (view: Insights, options = {}) => openLogbook({ told: load('vatsim-cruise'), insights: view, history: historyAt() }, 'You', options);
+const heads = (page: Page) => page.all('.wl-page-logbook__part h2').map((h) => h.id);
+const text = (page: Page, of: string) => page.all(`[data-v="${of}"]`).map((e) => e.textContent!.replace(/\s+/g, ' ').trim()).join(' ');
+const main = (page: Page) => page.text('.wl-page-logbook__part').replace(/\s+/g, ' ');
+const turnOn = (page: Page) => page.all<HTMLButtonElement>('[data-press="ins.unmute"]');
+
+test('every section stands in its place, the muted notes last, and none of today\'s page', async () => {
+  const { page, end } = await open(youViews.full());
+  assert.deepEqual(heads(page), ['you', 'landings', 'scores', 'calendar', 'hours', 'months', 'milestones', 'muted']);
+  assert.equal(page.all('.wp-app').length, 0);
+  assert.equal(page.all('[data-press="log.measured"]').length, 7);
+  assert.match(main(page), /Your band is 100 to 300 ft\/min\. Anywhere in it is fine; softer is not better\./);
+  end();
+  const other = await open(youViews['no import']());
+  assert.equal(heads(other.page).includes('muted'), false);
+  assert.doesNotMatch(main(other.page), /imported|VATSIM/);
+  other.end();
+});
+
+test('risk 4: imports alone show the figures, the calendar and the hours; nothing at all has its sentence; both have the way to Fly', async () => {
+  const { page, end } = await open(youViews.imported());
+  assert.deepEqual(heads(page), ['you', 'calendar', 'hours']);
+  assert.deepEqual(page.all('.wl-page-insights-you__figures .wl-value__name').map((e) => e.textContent), ['On VATSIM', 'Airports']);
+  assert.match(text(page, 'ins.imported'), /imported/);
+  assert.equal(page.all('[data-press="log.start"]').length, 1);
+  end();
+  const none = await open(youViews.none());
+  assert.deepEqual(heads(none.page), []);
+  assert.match(main(none.page), /^Nothing here yet, and that is fine\..*No flights yet\. Start one\.$/);
+  none.end();
+});
+
+test('each figure opens where it comes from, and closes to it', async () => {
+  const { page, end } = await open(youViews.full()), figures = page.all<HTMLButtonElement>('[data-press="you.how"]');
+  assert.equal(figures.length, 6);
+  for (const figure of figures) {
+    figure.focus();
+    page.click(figure);
+    assert.match(document.querySelector('.wl-popover')!.textContent!, /Source.*Age.*Method.*Method insights 1/);
+    act(() => { document.activeElement!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    assert.equal(document.querySelectorAll('.wl-popover').length, 0);
+    assert.ok(document.activeElement === figure);
+  }
+  end();
+});
+
+test('a landing that is chosen is said, and Enter opens its debrief', async () => {
+  const { page, end } = await open(youViews.full(), { debrief: async () => loadDebrief('example') }), chart = page.find('[data-press="you.landing"]');
+  const key = (name: string) => act(() => { chart.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })); });
+  key('ArrowLeft');
+  assert.match(text(page, 'you.rates'), /in your band, G not recorded\./);
+  key('Enter');
+  await settle();
+  assert.deepEqual(page.asked, [youViews.full().logbook[1].id]);
+  end();
+});
+
+test('risk 3: "Turn on" is sent once, the row goes with the answer, and the focus stays where it is said', async () => {
+  const view = youViews.full(), { page, sent, end } = await open(view);
+  page.click(turnOn(page)[0]);
+  act(() => turnOn(page)[0].click());
+  assert.equal(sent.length, 1);
+  assert.deepEqual([sent[0].url, sent[0].body], ['/api/insights/mutes/remove', { topic: 'slowEarlier' }]);
+  assert.equal(turnOn(page).length, 2, 'it stands until the core has answered');
+  // The other one can go meanwhile; it was turned on in another window, and the core takes that without an error.
+  await sent[0].answer({ ...view.coaching, muted: [view.coaching.muted[1]] });
+  assert.match(text(page, 'you.muted'), /^Descent timing notes ?For good ?Turn on$/);
+  assert.equal(document.activeElement!.textContent, 'Approach speed notes are on again.');
+  page.click(turnOn(page)[0]);
+  await sent[1].answer({ ...view.coaching, muted: [] });
+  assert.equal(heads(page).includes('muted'), false);
+  assert.equal(document.activeElement!.textContent, 'Descent timing notes are on again.');
+  end();
+});
+
+test('a refusal says why at its row, and the row stays', async () => {
+  const { page, sent, end } = await open(youViews.full());
+  page.click(turnOn(page)[1]);
+  await sent[0].answer({ error: { code: 'cant-save', message: "wayPoint can't save it." } }, 500);
+  assert.match(text(page, 'you.muted'), /Descent timing notes ?For good ?wayPoint can't save it\. ?Turn on$/);
+  assert.equal(turnOn(page)[1].disabled, false);
+  end();
+});
+
+test('risk 5: the network has the name the catalogue gives it, and the plain word without one', async () => {
+  const said = async (catalogue: Parameters<typeof tools.learn>[0]) => {
+    act(() => tools.learn(catalogue));
+    let all = '';
+    for (const view of [youViews.full(), youViews.imported()]) {
+      const { page, end } = await open(view, { plugins: () => new Promise(() => {}) });
+      act(() => tools.learn(catalogue));
+      page.update(load('vatsim-cruise'));
+      all += main(page);
+      page.click(page.find('[data-v="ins.imported"] button'));
+      all += document.querySelector('.wl-popover')!.textContent;
+      end();
+    }
+    act(() => tools.learn(wholeCatalogue()));
+    return all;
+  };
+  const other = wholeCatalogue(), id = tools.withRole('network');
+  for (const one of [...other.plugins, ...other.page!.tiles, ...other.page!.about]) if (one.id === id) Object.assign(one, { name: 'Example Net', called: 'Example Net' });
+  const shipped = await said(wholeCatalogue());
+  assert.match(shipped, /On VATSIM/);
+  assert.equal(await said(other), shipped.replaceAll('VATSIM', 'Example Net'));
+  const plain = await said(null);
+  assert.match(plain, /On the network/);
+  assert.doesNotMatch(plain, /VATSIM|undefined|\{\w+\}/);
+});

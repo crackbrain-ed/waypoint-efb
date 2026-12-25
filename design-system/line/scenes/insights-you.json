@@ -101,9 +101,9 @@
       }
      },
      "label": "Rate, last 10",
-     "figure": "150",
+     "figure": "195",
      "unit": "ft/min",
-     "note": "the median; it was 158 over your first 10, so it stayed about the same"
+     "note": "the median; it was 203 over your first 10, so it stayed about the same"
     },
     {
      "id": "stable",
@@ -850,8 +850,8 @@
         "inBand": true,
         "name": "15 May 2025",
         "figure": "1.23 G",
-        "also": "128 ft/min",
-        "said": "15 May 2025: 1.23 G, good, 128 ft/min.",
+        "also": "173 ft/min",
+        "said": "15 May 2025: 1.23 G, good, 173 ft/min.",
         "usual": null,
         "best": false,
         "month": "May"
@@ -862,8 +862,8 @@
         "inBand": true,
         "name": "22 May 2025",
         "figure": "1.32 G",
-        "also": "191 ft/min",
-        "said": "22 May 2025: 1.32 G, good, 191 ft/min.",
+        "also": "236 ft/min",
+        "said": "22 May 2025: 1.32 G, good, 236 ft/min.",
         "usual": null,
         "best": false
        },
@@ -873,8 +873,8 @@
         "inBand": true,
         "name": "3 Jun 2025",
         "figure": "1.21 G",
-        "also": "119 ft/min",
-        "said": "3 Jun 2025: 1.21 G, good, 119 ft/min.",
+        "also": "164 ft/min",
+        "said": "3 Jun 2025: 1.21 G, good, 164 ft/min.",
         "usual": null,
         "best": false,
         "month": "Jun"
@@ -885,8 +885,8 @@
         "inBand": true,
         "name": "10 Jun 2025",
         "figure": "1.34 G",
-        "also": "171 ft/min",
-        "said": "10 Jun 2025: 1.34 G, good, 171 ft/min.",
+        "also": "216 ft/min",
+        "said": "10 Jun 2025: 1.34 G, good, 216 ft/min.",
         "usual": null,
         "best": false
        },
@@ -896,8 +896,8 @@
         "inBand": true,
         "name": "18 Jun 2025",
         "figure": "1.50 G",
-        "also": "284 ft/min",
-        "said": "18 Jun 2025: 1.50 G, good, 284 ft/min.",
+        "also": "329 ft/min",
+        "said": "18 Jun 2025: 1.50 G, good, 329 ft/min.",
         "usual": {
          "value": 1.32,
          "figure": "1.32 G"
@@ -910,8 +910,8 @@
         "inBand": true,
         "name": "25 Jun 2025",
         "figure": "1.25 G",
-        "also": "141 ft/min",
-        "said": "25 Jun 2025: 1.25 G, good, 141 ft/min.",
+        "also": "186 ft/min",
+        "said": "25 Jun 2025: 1.25 G, good, 186 ft/min.",
         "usual": {
          "value": 1.2850000000000001,
          "figure": "1.29 G"
@@ -924,8 +924,8 @@
         "inBand": true,
         "name": "4 Jul 2025",
         "figure": "1.30 G",
-        "also": "175 ft/min",
-        "said": "4 Jul 2025: 1.30 G, good, 175 ft/min.",
+        "also": "220 ft/min",
+        "said": "4 Jul 2025: 1.30 G, good, 220 ft/min.",
         "usual": {
          "value": 1.3,
          "figure": "1.30 G"
@@ -939,8 +939,8 @@
         "inBand": true,
         "name": "12 Jul 2025",
         "figure": "1.24 G",
-        "also": "144 ft/min",
-        "said": "12 Jul 2025: 1.24 G, good, 144 ft/min.",
+        "also": "189 ft/min",
+        "said": "12 Jul 2025: 1.24 G, good, 189 ft/min.",
         "usual": {
          "value": 1.275,
          "figure": "1.27 G"
@@ -953,8 +953,8 @@
         "inBand": true,
         "name": "19 Jul 2025",
         "figure": "1.25 G",
-        "also": "122 ft/min",
-        "said": "19 Jul 2025: 1.25 G, good, 122 ft/min.",
+        "also": "167 ft/min",
+        "said": "19 Jul 2025: 1.25 G, good, 167 ft/min.",
         "usual": {
          "value": 1.25,
          "figure": "1.25 G"
@@ -967,8 +967,8 @@
         "inBand": false,
         "name": "26 Jul 2025",
         "figure": "1.51 G",
-        "also": "284 ft/min",
-        "said": "26 Jul 2025: 1.51 G, firm, 284 ft/min.",
+        "also": "329 ft/min",
+        "said": "26 Jul 2025: 1.51 G, firm, 329 ft/min.",
         "usual": {
          "value": 1.275,
          "figure": "1.27 G"
@@ -981,8 +981,8 @@
         "inBand": true,
         "name": "3 Aug 2025",
         "figure": "1.30 G",
-        "also": "171 ft/min",
-        "said": "3 Aug 2025: 1.30 G, good, 171 ft/min.",
+        "also": "216 ft/min",
+        "said": "3 Aug 2025: 1.30 G, good, 216 ft/min.",
         "usual": {
          "value": 1.3,
          "figure": "1.30 G"
@@ -996,8 +996,8 @@
         "inBand": true,
         "name": "12 Aug 2025",
         "figure": "1.26 G",
-        "also": "148 ft/min",
-        "said": "12 Aug 2025: 1.26 G, good, 148 ft/min.",
+        "also": "193 ft/min",
+        "said": "12 Aug 2025: 1.26 G, good, 193 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1010,8 +1010,8 @@
         "inBand": true,
         "name": "19 Aug 2025",
         "figure": "1.27 G",
-        "also": "166 ft/min",
-        "said": "19 Aug 2025: 1.27 G, good, 166 ft/min.",
+        "also": "211 ft/min",
+        "said": "19 Aug 2025: 1.27 G, good, 211 ft/min.",
         "usual": {
          "value": 1.2850000000000001,
          "figure": "1.29 G"
@@ -1024,8 +1024,8 @@
         "inBand": true,
         "name": "26 Aug 2025",
         "figure": "1.18 G",
-        "also": "87 ft/min",
-        "said": "26 Aug 2025: 1.18 G, soft, 87 ft/min.",
+        "also": "132 ft/min",
+        "said": "26 Aug 2025: 1.18 G, soft, 132 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1038,8 +1038,8 @@
         "inBand": true,
         "name": "4 Sep 2025",
         "figure": "1.46 G",
-        "also": "249 ft/min",
-        "said": "4 Sep 2025: 1.46 G, good, 249 ft/min.",
+        "also": "294 ft/min",
+        "said": "4 Sep 2025: 1.46 G, good, 294 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1053,8 +1053,8 @@
         "inBand": true,
         "name": "11 Sep 2025",
         "figure": "1.36 G",
-        "also": "206 ft/min",
-        "said": "11 Sep 2025: 1.36 G, good, 206 ft/min.",
+        "also": "251 ft/min",
+        "said": "11 Sep 2025: 1.36 G, good, 251 ft/min.",
         "usual": {
          "value": 1.2850000000000001,
          "figure": "1.29 G"
@@ -1067,8 +1067,8 @@
         "inBand": true,
         "name": "19 Sep 2025",
         "figure": "1.23 G",
-        "also": "128 ft/min",
-        "said": "19 Sep 2025: 1.23 G, good, 128 ft/min.",
+        "also": "173 ft/min",
+        "said": "19 Sep 2025: 1.23 G, good, 173 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1081,8 +1081,8 @@
         "inBand": true,
         "name": "27 Sep 2025",
         "figure": "1.29 G",
-        "also": "179 ft/min",
-        "said": "27 Sep 2025: 1.29 G, good, 179 ft/min.",
+        "also": "224 ft/min",
+        "said": "27 Sep 2025: 1.29 G, good, 224 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1095,8 +1095,8 @@
         "inBand": true,
         "name": "4 Oct 2025",
         "figure": "1.14 G",
-        "also": "73 ft/min",
-        "said": "4 Oct 2025: 1.14 G, soft, 73 ft/min.",
+        "also": "118 ft/min",
+        "said": "4 Oct 2025: 1.14 G, soft, 118 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1110,8 +1110,8 @@
         "inBand": true,
         "name": "11 Oct 2025",
         "figure": "1.39 G",
-        "also": "204 ft/min",
-        "said": "11 Oct 2025: 1.39 G, good, 204 ft/min.",
+        "also": "249 ft/min",
+        "said": "11 Oct 2025: 1.39 G, good, 249 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1124,8 +1124,8 @@
         "inBand": true,
         "name": "18 Oct 2025",
         "figure": "1.42 G",
-        "also": "240 ft/min",
-        "said": "18 Oct 2025: 1.42 G, good, 240 ft/min.",
+        "also": "285 ft/min",
+        "said": "18 Oct 2025: 1.42 G, good, 285 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1138,8 +1138,8 @@
         "inBand": true,
         "name": "25 Oct 2025",
         "figure": "1.22 G",
-        "also": "120 ft/min",
-        "said": "25 Oct 2025: 1.22 G, good, 120 ft/min.",
+        "also": "165 ft/min",
+        "said": "25 Oct 2025: 1.22 G, good, 165 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1152,8 +1152,8 @@
         "inBand": true,
         "name": "1 Nov 2025",
         "figure": "1.30 G",
-        "also": "182 ft/min",
-        "said": "1 Nov 2025: 1.30 G, good, 182 ft/min.",
+        "also": "227 ft/min",
+        "said": "1 Nov 2025: 1.30 G, good, 227 ft/min.",
         "usual": {
          "value": 1.295,
          "figure": "1.29 G"
@@ -1167,8 +1167,8 @@
         "inBand": true,
         "name": "8 Nov 2025",
         "figure": "1.14 G",
-        "also": "82 ft/min",
-        "said": "8 Nov 2025: 1.14 G, soft, 82 ft/min.",
+        "also": "127 ft/min",
+        "said": "8 Nov 2025: 1.14 G, soft, 127 ft/min.",
         "usual": {
          "value": 1.295,
          "figure": "1.29 G"
@@ -1181,8 +1181,8 @@
         "inBand": true,
         "name": "14 Nov 2025",
         "figure": "1.29 G",
-        "also": "145 ft/min",
-        "said": "14 Nov 2025: 1.29 G, good, 145 ft/min.",
+        "also": "190 ft/min",
+        "said": "14 Nov 2025: 1.29 G, good, 190 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -1195,8 +1195,8 @@
         "inBand": true,
         "name": "21 Nov 2025",
         "figure": "1.45 G",
-        "also": "254 ft/min",
-        "said": "21 Nov 2025: 1.45 G, good, 254 ft/min.",
+        "also": "299 ft/min",
+        "said": "21 Nov 2025: 1.45 G, good, 299 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -1209,8 +1209,8 @@
         "inBand": true,
         "name": "27 Nov 2025",
         "figure": "1.23 G",
-        "also": "126 ft/min",
-        "said": "27 Nov 2025: 1.23 G, good, 126 ft/min.",
+        "also": "171 ft/min",
+        "said": "27 Nov 2025: 1.23 G, good, 171 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -1223,8 +1223,8 @@
         "inBand": true,
         "name": "3 Dec 2025",
         "figure": "1.29 G",
-        "also": "171 ft/min",
-        "said": "3 Dec 2025: 1.29 G, good, 171 ft/min.",
+        "also": "216 ft/min",
+        "said": "3 Dec 2025: 1.29 G, good, 216 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -1249,8 +1249,8 @@
         "inBand": true,
         "name": "14 Dec 2025",
         "figure": "1.19 G",
-        "also": "90 ft/min",
-        "said": "14 Dec 2025: 1.19 G, soft, 90 ft/min.",
+        "also": "135 ft/min",
+        "said": "14 Dec 2025: 1.19 G, soft, 135 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -1263,8 +1263,8 @@
         "inBand": true,
         "name": "19 Dec 2025",
         "figure": "1.45 G",
-        "also": "250 ft/min",
-        "said": "19 Dec 2025: 1.45 G, good, 250 ft/min.",
+        "also": "295 ft/min",
+        "said": "19 Dec 2025: 1.45 G, good, 295 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -1277,8 +1277,8 @@
         "inBand": true,
         "name": "22 Dec 2025",
         "figure": "1.27 G",
-        "also": "150 ft/min",
-        "said": "22 Dec 2025: 1.27 G, good, 150 ft/min.",
+        "also": "195 ft/min",
+        "said": "22 Dec 2025: 1.27 G, good, 195 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1291,8 +1291,8 @@
         "inBand": true,
         "name": "25 Dec 2025",
         "figure": "1.26 G",
-        "also": "149 ft/min",
-        "said": "25 Dec 2025: 1.26 G, good, 149 ft/min.",
+        "also": "194 ft/min",
+        "said": "25 Dec 2025: 1.26 G, good, 194 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -1305,8 +1305,8 @@
         "inBand": true,
         "name": "25 Dec 2025",
         "figure": "1.21 G",
-        "also": "135 ft/min",
-        "said": "25 Dec 2025: 1.21 G, good, 135 ft/min.",
+        "also": "180 ft/min",
+        "said": "25 Dec 2025: 1.21 G, good, 180 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1319,8 +1319,8 @@
         "inBand": true,
         "name": "28 Dec 2025",
         "figure": "1.11 G",
-        "also": "49 ft/min",
-        "said": "28 Dec 2025: 1.11 G, soft, 49 ft/min.",
+        "also": "94 ft/min",
+        "said": "28 Dec 2025: 1.11 G, soft, 94 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1333,8 +1333,8 @@
         "inBand": true,
         "name": "31 Dec 2025",
         "figure": "1.41 G",
-        "also": "222 ft/min",
-        "said": "31 Dec 2025: 1.41 G, good, 222 ft/min.",
+        "also": "267 ft/min",
+        "said": "31 Dec 2025: 1.41 G, good, 267 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1347,8 +1347,8 @@
         "inBand": true,
         "name": "2 Jan",
         "figure": "1.31 G",
-        "also": "174 ft/min",
-        "said": "2 Jan: 1.31 G, good, 174 ft/min.",
+        "also": "219 ft/min",
+        "said": "2 Jan: 1.31 G, good, 219 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1362,8 +1362,8 @@
         "inBand": true,
         "name": "5 Jan",
         "figure": "1.23 G",
-        "also": "126 ft/min",
-        "said": "5 Jan: 1.23 G, good, 126 ft/min.",
+        "also": "171 ft/min",
+        "said": "5 Jan: 1.23 G, good, 171 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -1376,9 +1376,9 @@
         "other": true,
         "inBand": true,
         "name": "7 Jan",
-        "figure": "186 ft/min",
-        "also": "186 ft/min",
-        "said": "7 Jan: 186 ft/min, in your band, G not recorded.",
+        "figure": "231 ft/min",
+        "also": "231 ft/min",
+        "said": "7 Jan: 231 ft/min, in your band, G not recorded.",
         "usual": null,
         "best": false
        },
@@ -1388,8 +1388,8 @@
         "inBand": true,
         "name": "9 Jan",
         "figure": "1.07 G",
-        "also": "35 ft/min",
-        "said": "9 Jan: 1.07 G, soft, 35 ft/min.",
+        "also": "80 ft/min",
+        "said": "9 Jan: 1.07 G, soft, 80 ft/min.",
         "usual": {
          "value": 1.245,
          "figure": "1.25 G"
@@ -1403,7 +1403,7 @@
      "notes": [
       "Your band is 100 to 300 ft/min. Anywhere in it is fine; softer is not better.",
       "Your goal is 120 to 200 ft/min.",
-      "Your own range: 123 to 195 ft/min, the middle half of your last 20.",
+      "Your own range: 168 to 240 ft/min, the middle half of your last 20.",
       "1 landing without a landing rate."
      ],
      "how": {
@@ -2262,9 +2262,9 @@
       }
      },
      "label": "Rate, last 10",
-     "figure": "162",
+     "figure": "207",
      "unit": "ft/min",
-     "note": "the median; it was 158 over your first 10, so it stayed about the same"
+     "note": "the median; it was 203 over your first 10, so it stayed about the same"
     },
     {
      "id": "stable",
@@ -2825,8 +2825,8 @@
         "inBand": true,
         "name": "15 May 2025",
         "figure": "1.23 G",
-        "also": "128 ft/min",
-        "said": "15 May 2025: 1.23 G, good, 128 ft/min.",
+        "also": "173 ft/min",
+        "said": "15 May 2025: 1.23 G, good, 173 ft/min.",
         "usual": null,
         "best": false,
         "month": "May"
@@ -2837,8 +2837,8 @@
         "inBand": true,
         "name": "22 May 2025",
         "figure": "1.32 G",
-        "also": "191 ft/min",
-        "said": "22 May 2025: 1.32 G, good, 191 ft/min.",
+        "also": "236 ft/min",
+        "said": "22 May 2025: 1.32 G, good, 236 ft/min.",
         "usual": null,
         "best": false
        },
@@ -2848,8 +2848,8 @@
         "inBand": true,
         "name": "3 Jun 2025",
         "figure": "1.21 G",
-        "also": "119 ft/min",
-        "said": "3 Jun 2025: 1.21 G, good, 119 ft/min.",
+        "also": "164 ft/min",
+        "said": "3 Jun 2025: 1.21 G, good, 164 ft/min.",
         "usual": null,
         "best": false,
         "month": "Jun"
@@ -2860,8 +2860,8 @@
         "inBand": true,
         "name": "10 Jun 2025",
         "figure": "1.34 G",
-        "also": "171 ft/min",
-        "said": "10 Jun 2025: 1.34 G, good, 171 ft/min.",
+        "also": "216 ft/min",
+        "said": "10 Jun 2025: 1.34 G, good, 216 ft/min.",
         "usual": null,
         "best": false
        },
@@ -2871,8 +2871,8 @@
         "inBand": true,
         "name": "18 Jun 2025",
         "figure": "1.50 G",
-        "also": "284 ft/min",
-        "said": "18 Jun 2025: 1.50 G, good, 284 ft/min.",
+        "also": "329 ft/min",
+        "said": "18 Jun 2025: 1.50 G, good, 329 ft/min.",
         "usual": {
          "value": 1.32,
          "figure": "1.32 G"
@@ -2885,8 +2885,8 @@
         "inBand": true,
         "name": "25 Jun 2025",
         "figure": "1.25 G",
-        "also": "141 ft/min",
-        "said": "25 Jun 2025: 1.25 G, good, 141 ft/min.",
+        "also": "186 ft/min",
+        "said": "25 Jun 2025: 1.25 G, good, 186 ft/min.",
         "usual": {
          "value": 1.2850000000000001,
          "figure": "1.29 G"
@@ -2899,8 +2899,8 @@
         "inBand": true,
         "name": "4 Jul 2025",
         "figure": "1.30 G",
-        "also": "175 ft/min",
-        "said": "4 Jul 2025: 1.30 G, good, 175 ft/min.",
+        "also": "220 ft/min",
+        "said": "4 Jul 2025: 1.30 G, good, 220 ft/min.",
         "usual": {
          "value": 1.3,
          "figure": "1.30 G"
@@ -2914,8 +2914,8 @@
         "inBand": true,
         "name": "12 Jul 2025",
         "figure": "1.24 G",
-        "also": "144 ft/min",
-        "said": "12 Jul 2025: 1.24 G, good, 144 ft/min.",
+        "also": "189 ft/min",
+        "said": "12 Jul 2025: 1.24 G, good, 189 ft/min.",
         "usual": {
          "value": 1.275,
          "figure": "1.27 G"
@@ -2928,8 +2928,8 @@
         "inBand": true,
         "name": "19 Jul 2025",
         "figure": "1.25 G",
-        "also": "122 ft/min",
-        "said": "19 Jul 2025: 1.25 G, good, 122 ft/min.",
+        "also": "167 ft/min",
+        "said": "19 Jul 2025: 1.25 G, good, 167 ft/min.",
         "usual": {
          "value": 1.25,
          "figure": "1.25 G"
@@ -2942,8 +2942,8 @@
         "inBand": false,
         "name": "26 Jul 2025",
         "figure": "1.51 G",
-        "also": "284 ft/min",
-        "said": "26 Jul 2025: 1.51 G, firm, 284 ft/min.",
+        "also": "329 ft/min",
+        "said": "26 Jul 2025: 1.51 G, firm, 329 ft/min.",
         "usual": {
          "value": 1.275,
          "figure": "1.27 G"
@@ -2956,8 +2956,8 @@
         "inBand": true,
         "name": "3 Aug 2025",
         "figure": "1.30 G",
-        "also": "171 ft/min",
-        "said": "3 Aug 2025: 1.30 G, good, 171 ft/min.",
+        "also": "216 ft/min",
+        "said": "3 Aug 2025: 1.30 G, good, 216 ft/min.",
         "usual": {
          "value": 1.3,
          "figure": "1.30 G"
@@ -2971,8 +2971,8 @@
         "inBand": true,
         "name": "12 Aug 2025",
         "figure": "1.26 G",
-        "also": "148 ft/min",
-        "said": "12 Aug 2025: 1.26 G, good, 148 ft/min.",
+        "also": "193 ft/min",
+        "said": "12 Aug 2025: 1.26 G, good, 193 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -2985,8 +2985,8 @@
         "inBand": true,
         "name": "19 Aug 2025",
         "figure": "1.27 G",
-        "also": "166 ft/min",
-        "said": "19 Aug 2025: 1.27 G, good, 166 ft/min.",
+        "also": "211 ft/min",
+        "said": "19 Aug 2025: 1.27 G, good, 211 ft/min.",
         "usual": {
          "value": 1.2850000000000001,
          "figure": "1.29 G"
@@ -2999,8 +2999,8 @@
         "inBand": true,
         "name": "26 Aug 2025",
         "figure": "1.18 G",
-        "also": "87 ft/min",
-        "said": "26 Aug 2025: 1.18 G, soft, 87 ft/min.",
+        "also": "132 ft/min",
+        "said": "26 Aug 2025: 1.18 G, soft, 132 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3013,8 +3013,8 @@
         "inBand": true,
         "name": "4 Sep 2025",
         "figure": "1.46 G",
-        "also": "249 ft/min",
-        "said": "4 Sep 2025: 1.46 G, good, 249 ft/min.",
+        "also": "294 ft/min",
+        "said": "4 Sep 2025: 1.46 G, good, 294 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3028,8 +3028,8 @@
         "inBand": true,
         "name": "11 Sep 2025",
         "figure": "1.36 G",
-        "also": "206 ft/min",
-        "said": "11 Sep 2025: 1.36 G, good, 206 ft/min.",
+        "also": "251 ft/min",
+        "said": "11 Sep 2025: 1.36 G, good, 251 ft/min.",
         "usual": {
          "value": 1.2850000000000001,
          "figure": "1.29 G"
@@ -3042,8 +3042,8 @@
         "inBand": true,
         "name": "19 Sep 2025",
         "figure": "1.23 G",
-        "also": "128 ft/min",
-        "said": "19 Sep 2025: 1.23 G, good, 128 ft/min.",
+        "also": "173 ft/min",
+        "said": "19 Sep 2025: 1.23 G, good, 173 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3056,8 +3056,8 @@
         "inBand": true,
         "name": "27 Sep 2025",
         "figure": "1.29 G",
-        "also": "179 ft/min",
-        "said": "27 Sep 2025: 1.29 G, good, 179 ft/min.",
+        "also": "224 ft/min",
+        "said": "27 Sep 2025: 1.29 G, good, 224 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -3070,8 +3070,8 @@
         "inBand": true,
         "name": "4 Oct 2025",
         "figure": "1.14 G",
-        "also": "73 ft/min",
-        "said": "4 Oct 2025: 1.14 G, soft, 73 ft/min.",
+        "also": "118 ft/min",
+        "said": "4 Oct 2025: 1.14 G, soft, 118 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -3085,8 +3085,8 @@
         "inBand": true,
         "name": "11 Oct 2025",
         "figure": "1.39 G",
-        "also": "204 ft/min",
-        "said": "11 Oct 2025: 1.39 G, good, 204 ft/min.",
+        "also": "249 ft/min",
+        "said": "11 Oct 2025: 1.39 G, good, 249 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -3099,8 +3099,8 @@
         "inBand": true,
         "name": "18 Oct 2025",
         "figure": "1.42 G",
-        "also": "240 ft/min",
-        "said": "18 Oct 2025: 1.42 G, good, 240 ft/min.",
+        "also": "285 ft/min",
+        "said": "18 Oct 2025: 1.42 G, good, 285 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -3113,8 +3113,8 @@
         "inBand": true,
         "name": "25 Oct 2025",
         "figure": "1.22 G",
-        "also": "120 ft/min",
-        "said": "25 Oct 2025: 1.22 G, good, 120 ft/min.",
+        "also": "165 ft/min",
+        "said": "25 Oct 2025: 1.22 G, good, 165 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -3127,8 +3127,8 @@
         "inBand": true,
         "name": "1 Nov 2025",
         "figure": "1.30 G",
-        "also": "182 ft/min",
-        "said": "1 Nov 2025: 1.30 G, good, 182 ft/min.",
+        "also": "227 ft/min",
+        "said": "1 Nov 2025: 1.30 G, good, 227 ft/min.",
         "usual": {
          "value": 1.295,
          "figure": "1.29 G"
@@ -3142,8 +3142,8 @@
         "inBand": true,
         "name": "8 Nov 2025",
         "figure": "1.14 G",
-        "also": "82 ft/min",
-        "said": "8 Nov 2025: 1.14 G, soft, 82 ft/min.",
+        "also": "127 ft/min",
+        "said": "8 Nov 2025: 1.14 G, soft, 127 ft/min.",
         "usual": {
          "value": 1.295,
          "figure": "1.29 G"
@@ -3156,8 +3156,8 @@
         "inBand": true,
         "name": "14 Nov 2025",
         "figure": "1.29 G",
-        "also": "145 ft/min",
-        "said": "14 Nov 2025: 1.29 G, good, 145 ft/min.",
+        "also": "190 ft/min",
+        "said": "14 Nov 2025: 1.29 G, good, 190 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -3170,8 +3170,8 @@
         "inBand": true,
         "name": "21 Nov 2025",
         "figure": "1.45 G",
-        "also": "254 ft/min",
-        "said": "21 Nov 2025: 1.45 G, good, 254 ft/min.",
+        "also": "299 ft/min",
+        "said": "21 Nov 2025: 1.45 G, good, 299 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -3184,8 +3184,8 @@
         "inBand": true,
         "name": "27 Nov 2025",
         "figure": "1.23 G",
-        "also": "126 ft/min",
-        "said": "27 Nov 2025: 1.23 G, good, 126 ft/min.",
+        "also": "171 ft/min",
+        "said": "27 Nov 2025: 1.23 G, good, 171 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -3198,8 +3198,8 @@
         "inBand": true,
         "name": "3 Dec 2025",
         "figure": "1.29 G",
-        "also": "171 ft/min",
-        "said": "3 Dec 2025: 1.29 G, good, 171 ft/min.",
+        "also": "216 ft/min",
+        "said": "3 Dec 2025: 1.29 G, good, 216 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -3224,8 +3224,8 @@
         "inBand": true,
         "name": "14 Dec 2025",
         "figure": "1.19 G",
-        "also": "90 ft/min",
-        "said": "14 Dec 2025: 1.19 G, soft, 90 ft/min.",
+        "also": "135 ft/min",
+        "said": "14 Dec 2025: 1.19 G, soft, 135 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -3238,8 +3238,8 @@
         "inBand": true,
         "name": "19 Dec 2025",
         "figure": "1.45 G",
-        "also": "250 ft/min",
-        "said": "19 Dec 2025: 1.45 G, good, 250 ft/min.",
+        "also": "295 ft/min",
+        "said": "19 Dec 2025: 1.45 G, good, 295 ft/min.",
         "usual": {
          "value": 1.29,
          "figure": "1.29 G"
@@ -3252,8 +3252,8 @@
         "inBand": true,
         "name": "22 Dec 2025",
         "figure": "1.27 G",
-        "also": "150 ft/min",
-        "said": "22 Dec 2025: 1.27 G, good, 150 ft/min.",
+        "also": "195 ft/min",
+        "said": "22 Dec 2025: 1.27 G, good, 195 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -3266,8 +3266,8 @@
         "inBand": true,
         "name": "25 Dec 2025",
         "figure": "1.26 G",
-        "also": "149 ft/min",
-        "said": "25 Dec 2025: 1.26 G, good, 149 ft/min.",
+        "also": "194 ft/min",
+        "said": "25 Dec 2025: 1.26 G, good, 194 ft/min.",
         "usual": {
          "value": 1.28,
          "figure": "1.28 G"
@@ -3280,8 +3280,8 @@
         "inBand": true,
         "name": "25 Dec 2025",
         "figure": "1.21 G",
-        "also": "135 ft/min",
-        "said": "25 Dec 2025: 1.21 G, good, 135 ft/min.",
+        "also": "180 ft/min",
+        "said": "25 Dec 2025: 1.21 G, good, 180 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3294,8 +3294,8 @@
         "inBand": true,
         "name": "28 Dec 2025",
         "figure": "1.11 G",
-        "also": "49 ft/min",
-        "said": "28 Dec 2025: 1.11 G, soft, 49 ft/min.",
+        "also": "94 ft/min",
+        "said": "28 Dec 2025: 1.11 G, soft, 94 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3308,8 +3308,8 @@
         "inBand": true,
         "name": "31 Dec 2025",
         "figure": "1.41 G",
-        "also": "222 ft/min",
-        "said": "31 Dec 2025: 1.41 G, good, 222 ft/min.",
+        "also": "267 ft/min",
+        "said": "31 Dec 2025: 1.41 G, good, 267 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3322,8 +3322,8 @@
         "inBand": true,
         "name": "2 Jan",
         "figure": "1.31 G",
-        "also": "174 ft/min",
-        "said": "2 Jan: 1.31 G, good, 174 ft/min.",
+        "also": "219 ft/min",
+        "said": "2 Jan: 1.31 G, good, 219 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3337,8 +3337,8 @@
         "inBand": true,
         "name": "5 Jan",
         "figure": "1.23 G",
-        "also": "126 ft/min",
-        "said": "5 Jan: 1.23 G, good, 126 ft/min.",
+        "also": "171 ft/min",
+        "said": "5 Jan: 1.23 G, good, 171 ft/min.",
         "usual": {
          "value": 1.2650000000000001,
          "figure": "1.27 G"
@@ -3351,9 +3351,9 @@
         "other": true,
         "inBand": true,
         "name": "7 Jan",
-        "figure": "186 ft/min",
-        "also": "186 ft/min",
-        "said": "7 Jan: 186 ft/min, in your band, G not recorded.",
+        "figure": "231 ft/min",
+        "also": "231 ft/min",
+        "said": "7 Jan: 231 ft/min, in your band, G not recorded.",
         "usual": null,
         "best": false
        },
@@ -3377,7 +3377,7 @@
      "empty": "A trend starts with your fifth flight and two landings that can be told.",
      "notes": [
       "Your band is 100 to 300 ft/min. Anywhere in it is fine; softer is not better.",
-      "Your own range: 126 to 213 ft/min, the middle half of your last 20.",
+      "Your own range: 171 to 258 ft/min, the middle half of your last 20.",
       "1 landing without a landing rate."
      ],
      "how": {
@@ -4209,9 +4209,9 @@
       }
      },
      "label": "Landing, last 10",
-     "figure": "150",
+     "figure": "195",
      "unit": "ft/min, in your band",
-     "note": "G not recorded, the median; it was 158 over your first 10, so it stayed about the same"
+     "note": "G not recorded, the median; it was 203 over your first 10, so it stayed about the same"
     },
     {
      "id": "stable",
@@ -4764,360 +4764,360 @@
       "points": [
        {
         "id": "example-logbook-01",
-        "value": 128,
+        "value": 173,
         "inBand": true,
         "name": "15 May 2025",
-        "figure": "128 ft/min",
-        "said": "15 May 2025: 128 ft/min, in your band.",
+        "figure": "173 ft/min",
+        "said": "15 May 2025: 173 ft/min, in your band.",
         "usual": null,
         "best": false,
         "month": "May"
        },
        {
         "id": "example-logbook-02",
-        "value": 191,
+        "value": 236,
         "inBand": true,
         "name": "22 May 2025",
-        "figure": "191 ft/min",
-        "said": "22 May 2025: 191 ft/min, in your band.",
+        "figure": "236 ft/min",
+        "said": "22 May 2025: 236 ft/min, in your band.",
         "usual": null,
         "best": false
        },
        {
         "id": "example-logbook-03",
-        "value": 119,
+        "value": 164,
         "inBand": true,
         "name": "3 Jun 2025",
-        "figure": "119 ft/min",
-        "said": "3 Jun 2025: 119 ft/min, in your band.",
+        "figure": "164 ft/min",
+        "said": "3 Jun 2025: 164 ft/min, in your band.",
         "usual": null,
         "best": false,
         "month": "Jun"
        },
        {
         "id": "example-logbook-04",
-        "value": 171,
+        "value": 216,
         "inBand": true,
         "name": "10 Jun 2025",
-        "figure": "171 ft/min",
-        "said": "10 Jun 2025: 171 ft/min, in your band.",
+        "figure": "216 ft/min",
+        "said": "10 Jun 2025: 216 ft/min, in your band.",
         "usual": null,
         "best": false
        },
        {
         "id": "example-logbook-05",
-        "value": 284,
-        "inBand": true,
+        "value": 329,
+        "inBand": false,
         "name": "18 Jun 2025",
-        "figure": "284 ft/min",
-        "said": "18 Jun 2025: 284 ft/min, in your band.",
+        "figure": "329 ft/min",
+        "said": "18 Jun 2025: 329 ft/min, outside your band.",
         "usual": {
-         "value": 171,
-         "figure": "171 ft/min"
+         "value": 216,
+         "figure": "216 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-06",
-        "value": 141,
+        "value": 186,
         "inBand": true,
         "name": "25 Jun 2025",
-        "figure": "141 ft/min",
-        "said": "25 Jun 2025: 141 ft/min, in your band.",
+        "figure": "186 ft/min",
+        "said": "25 Jun 2025: 186 ft/min, in your band.",
         "usual": {
-         "value": 156,
-         "figure": "156 ft/min"
+         "value": 201,
+         "figure": "201 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-07",
-        "value": 175,
+        "value": 220,
         "inBand": true,
         "name": "4 Jul 2025",
-        "figure": "175 ft/min",
-        "said": "4 Jul 2025: 175 ft/min, in your band.",
+        "figure": "220 ft/min",
+        "said": "4 Jul 2025: 220 ft/min, in your band.",
         "usual": {
-         "value": 171,
-         "figure": "171 ft/min"
+         "value": 216,
+         "figure": "216 ft/min"
         },
         "best": false,
         "month": "Jul"
        },
        {
         "id": "example-logbook-08",
-        "value": 144,
+        "value": 189,
         "inBand": true,
         "name": "12 Jul 2025",
-        "figure": "144 ft/min",
-        "said": "12 Jul 2025: 144 ft/min, in your band.",
+        "figure": "189 ft/min",
+        "said": "12 Jul 2025: 189 ft/min, in your band.",
         "usual": {
-         "value": 157.5,
-         "figure": "158 ft/min"
+         "value": 202.5,
+         "figure": "203 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-09",
-        "value": 122,
+        "value": 167,
         "inBand": true,
         "name": "19 Jul 2025",
-        "figure": "122 ft/min",
-        "said": "19 Jul 2025: 122 ft/min, in your band.",
+        "figure": "167 ft/min",
+        "said": "19 Jul 2025: 167 ft/min, in your band.",
         "usual": {
-         "value": 144,
-         "figure": "144 ft/min"
+         "value": 189,
+         "figure": "189 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-10",
-        "value": 284,
-        "inBand": true,
+        "value": 329,
+        "inBand": false,
         "name": "26 Jul 2025",
-        "figure": "284 ft/min",
-        "said": "26 Jul 2025: 284 ft/min, in your band.",
+        "figure": "329 ft/min",
+        "said": "26 Jul 2025: 329 ft/min, outside your band.",
         "usual": {
-         "value": 157.5,
-         "figure": "158 ft/min"
+         "value": 202.5,
+         "figure": "203 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-11",
-        "value": 171,
+        "value": 216,
         "inBand": true,
         "name": "3 Aug 2025",
-        "figure": "171 ft/min",
-        "said": "3 Aug 2025: 171 ft/min, in your band.",
+        "figure": "216 ft/min",
+        "said": "3 Aug 2025: 216 ft/min, in your band.",
         "usual": {
-         "value": 171,
-         "figure": "171 ft/min"
+         "value": 216,
+         "figure": "216 ft/min"
         },
         "best": false,
         "month": "Aug"
        },
        {
         "id": "example-logbook-12",
-        "value": 148,
+        "value": 193,
         "inBand": true,
         "name": "12 Aug 2025",
-        "figure": "148 ft/min",
-        "said": "12 Aug 2025: 148 ft/min, in your band.",
+        "figure": "193 ft/min",
+        "said": "12 Aug 2025: 193 ft/min, in your band.",
         "usual": {
-         "value": 159.5,
-         "figure": "160 ft/min"
+         "value": 204.5,
+         "figure": "205 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-13",
-        "value": 166,
+        "value": 211,
         "inBand": true,
         "name": "19 Aug 2025",
-        "figure": "166 ft/min",
-        "said": "19 Aug 2025: 166 ft/min, in your band.",
+        "figure": "211 ft/min",
+        "said": "19 Aug 2025: 211 ft/min, in your band.",
         "usual": {
-         "value": 168.5,
-         "figure": "169 ft/min"
+         "value": 213.5,
+         "figure": "214 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-14",
-        "value": 87,
-        "inBand": false,
+        "value": 132,
+        "inBand": true,
         "name": "26 Aug 2025",
-        "figure": "87 ft/min",
-        "said": "26 Aug 2025: 87 ft/min, outside your band.",
+        "figure": "132 ft/min",
+        "said": "26 Aug 2025: 132 ft/min, in your band.",
         "usual": {
-         "value": 157,
-         "figure": "157 ft/min"
+         "value": 202,
+         "figure": "202 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-15",
-        "value": 249,
+        "value": 294,
         "inBand": true,
         "name": "4 Sep 2025",
-        "figure": "249 ft/min",
-        "said": "4 Sep 2025: 249 ft/min, in your band.",
+        "figure": "294 ft/min",
+        "said": "4 Sep 2025: 294 ft/min, in your band.",
         "usual": {
-         "value": 157,
-         "figure": "157 ft/min"
+         "value": 202,
+         "figure": "202 ft/min"
         },
         "best": false,
         "month": "Sep"
        },
        {
         "id": "example-logbook-16",
-        "value": 206,
+        "value": 251,
         "inBand": true,
         "name": "11 Sep 2025",
-        "figure": "206 ft/min",
-        "said": "11 Sep 2025: 206 ft/min, in your band.",
+        "figure": "251 ft/min",
+        "said": "11 Sep 2025: 251 ft/min, in your band.",
         "usual": {
-         "value": 168.5,
-         "figure": "169 ft/min"
+         "value": 213.5,
+         "figure": "214 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-17",
-        "value": 128,
+        "value": 173,
         "inBand": true,
         "name": "19 Sep 2025",
-        "figure": "128 ft/min",
-        "said": "19 Sep 2025: 128 ft/min, in your band.",
+        "figure": "173 ft/min",
+        "said": "19 Sep 2025: 173 ft/min, in your band.",
         "usual": {
-         "value": 157,
-         "figure": "157 ft/min"
+         "value": 202,
+         "figure": "202 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-18",
-        "value": 179,
+        "value": 224,
         "inBand": true,
         "name": "27 Sep 2025",
-        "figure": "179 ft/min",
-        "said": "27 Sep 2025: 179 ft/min, in your band.",
+        "figure": "224 ft/min",
+        "said": "27 Sep 2025: 224 ft/min, in your band.",
         "usual": {
-         "value": 168.5,
-         "figure": "169 ft/min"
+         "value": 213.5,
+         "figure": "214 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-20",
-        "value": 73,
-        "inBand": false,
+        "value": 118,
+        "inBand": true,
         "name": "4 Oct 2025",
-        "figure": "73 ft/min",
-        "said": "4 Oct 2025: 73 ft/min, outside your band.",
+        "figure": "118 ft/min",
+        "said": "4 Oct 2025: 118 ft/min, in your band.",
         "usual": {
-         "value": 168.5,
-         "figure": "169 ft/min"
+         "value": 213.5,
+         "figure": "214 ft/min"
         },
         "best": false,
         "month": "Oct"
        },
        {
         "id": "example-logbook-21",
-        "value": 204,
+        "value": 249,
         "inBand": true,
         "name": "11 Oct 2025",
-        "figure": "204 ft/min",
-        "said": "11 Oct 2025: 204 ft/min, in your band.",
+        "figure": "249 ft/min",
+        "said": "11 Oct 2025: 249 ft/min, in your band.",
         "usual": {
-         "value": 168.5,
-         "figure": "169 ft/min"
+         "value": 213.5,
+         "figure": "214 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-22",
-        "value": 240,
+        "value": 285,
         "inBand": true,
         "name": "18 Oct 2025",
-        "figure": "240 ft/min",
-        "said": "18 Oct 2025: 240 ft/min, in your band.",
+        "figure": "285 ft/min",
+        "said": "18 Oct 2025: 285 ft/min, in your band.",
         "usual": {
-         "value": 172.5,
-         "figure": "173 ft/min"
+         "value": 217.5,
+         "figure": "218 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-23",
-        "value": 120,
+        "value": 165,
         "inBand": true,
         "name": "25 Oct 2025",
-        "figure": "120 ft/min",
-        "said": "25 Oct 2025: 120 ft/min, in your band.",
+        "figure": "165 ft/min",
+        "said": "25 Oct 2025: 165 ft/min, in your band.",
         "usual": {
-         "value": 172.5,
-         "figure": "173 ft/min"
+         "value": 217.5,
+         "figure": "218 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-24",
-        "value": 182,
+        "value": 227,
         "inBand": true,
         "name": "1 Nov 2025",
-        "figure": "182 ft/min",
-        "said": "1 Nov 2025: 182 ft/min, in your band.",
+        "figure": "227 ft/min",
+        "said": "1 Nov 2025: 227 ft/min, in your band.",
         "usual": {
-         "value": 180.5,
-         "figure": "181 ft/min"
+         "value": 225.5,
+         "figure": "226 ft/min"
         },
         "best": false,
         "month": "Nov"
        },
        {
         "id": "example-logbook-25",
-        "value": 82,
-        "inBand": false,
+        "value": 127,
+        "inBand": true,
         "name": "8 Nov 2025",
-        "figure": "82 ft/min",
-        "said": "8 Nov 2025: 82 ft/min, outside your band.",
+        "figure": "127 ft/min",
+        "said": "8 Nov 2025: 127 ft/min, in your band.",
         "usual": {
-         "value": 180.5,
-         "figure": "181 ft/min"
+         "value": 225.5,
+         "figure": "226 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-26",
-        "value": 145,
+        "value": 190,
         "inBand": true,
         "name": "14 Nov 2025",
-        "figure": "145 ft/min",
-        "said": "14 Nov 2025: 145 ft/min, in your band.",
+        "figure": "190 ft/min",
+        "said": "14 Nov 2025: 190 ft/min, in your band.",
         "usual": {
-         "value": 162,
-         "figure": "162 ft/min"
+         "value": 207,
+         "figure": "207 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-27",
-        "value": 254,
+        "value": 299,
         "inBand": true,
         "name": "21 Nov 2025",
-        "figure": "254 ft/min",
-        "said": "21 Nov 2025: 254 ft/min, in your band.",
+        "figure": "299 ft/min",
+        "said": "21 Nov 2025: 299 ft/min, in your band.",
         "usual": {
-         "value": 162,
-         "figure": "162 ft/min"
+         "value": 207,
+         "figure": "207 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-28",
-        "value": 126,
+        "value": 171,
         "inBand": true,
         "name": "27 Nov 2025",
-        "figure": "126 ft/min",
-        "said": "27 Nov 2025: 126 ft/min, in your band.",
+        "figure": "171 ft/min",
+        "said": "27 Nov 2025: 171 ft/min, in your band.",
         "usual": {
-         "value": 162,
-         "figure": "162 ft/min"
+         "value": 207,
+         "figure": "207 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-29",
-        "value": 171,
+        "value": 216,
         "inBand": true,
         "name": "3 Dec 2025",
-        "figure": "171 ft/min",
-        "said": "3 Dec 2025: 171 ft/min, in your band.",
+        "figure": "216 ft/min",
+        "said": "3 Dec 2025: 216 ft/min, in your band.",
         "usual": {
-         "value": 158,
-         "figure": "158 ft/min"
+         "value": 203,
+         "figure": "203 ft/min"
         },
         "best": false,
         "month": "Dec"
@@ -5134,145 +5134,145 @@
        },
        {
         "id": "example-logbook-31",
-        "value": 90,
-        "inBand": false,
+        "value": 135,
+        "inBand": true,
         "name": "14 Dec 2025",
-        "figure": "90 ft/min",
-        "said": "14 Dec 2025: 90 ft/min, outside your band.",
+        "figure": "135 ft/min",
+        "said": "14 Dec 2025: 135 ft/min, in your band.",
         "usual": {
-         "value": 158,
-         "figure": "158 ft/min"
+         "value": 203,
+         "figure": "203 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-32",
-        "value": 250,
+        "value": 295,
         "inBand": true,
         "name": "19 Dec 2025",
-        "figure": "250 ft/min",
-        "said": "19 Dec 2025: 250 ft/min, in your band.",
+        "figure": "295 ft/min",
+        "said": "19 Dec 2025: 295 ft/min, in your band.",
         "usual": {
-         "value": 158,
-         "figure": "158 ft/min"
+         "value": 203,
+         "figure": "203 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-33",
-        "value": 150,
+        "value": 195,
         "inBand": true,
         "name": "22 Dec 2025",
-        "figure": "150 ft/min",
-        "said": "22 Dec 2025: 150 ft/min, in your band.",
+        "figure": "195 ft/min",
+        "said": "22 Dec 2025: 195 ft/min, in your band.",
         "usual": {
-         "value": 147.5,
-         "figure": "148 ft/min"
+         "value": 192.5,
+         "figure": "193 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-34",
-        "value": 149,
+        "value": 194,
         "inBand": true,
         "name": "25 Dec 2025",
-        "figure": "149 ft/min",
-        "said": "25 Dec 2025: 149 ft/min, in your band.",
+        "figure": "194 ft/min",
+        "said": "25 Dec 2025: 194 ft/min, in your band.",
         "usual": {
-         "value": 149.5,
-         "figure": "150 ft/min"
+         "value": 194.5,
+         "figure": "195 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-35",
-        "value": 135,
+        "value": 180,
         "inBand": true,
         "name": "25 Dec 2025",
-        "figure": "135 ft/min",
-        "said": "25 Dec 2025: 135 ft/min, in your band.",
+        "figure": "180 ft/min",
+        "said": "25 Dec 2025: 180 ft/min, in your band.",
         "usual": {
-         "value": 147,
-         "figure": "147 ft/min"
+         "value": 192,
+         "figure": "192 ft/min"
         },
         "best": true
        },
        {
         "id": "example-logbook-36",
-        "value": 49,
+        "value": 94,
         "inBand": false,
         "name": "28 Dec 2025",
-        "figure": "49 ft/min",
-        "said": "28 Dec 2025: 49 ft/min, outside your band.",
+        "figure": "94 ft/min",
+        "said": "28 Dec 2025: 94 ft/min, outside your band.",
         "usual": {
-         "value": 147,
-         "figure": "147 ft/min"
+         "value": 192,
+         "figure": "192 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-37",
-        "value": 222,
+        "value": 267,
         "inBand": true,
         "name": "31 Dec 2025",
-        "figure": "222 ft/min",
-        "said": "31 Dec 2025: 222 ft/min, in your band.",
+        "figure": "267 ft/min",
+        "said": "31 Dec 2025: 267 ft/min, in your band.",
         "usual": {
-         "value": 149.5,
-         "figure": "150 ft/min"
+         "value": 194.5,
+         "figure": "195 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-38",
-        "value": 174,
+        "value": 219,
         "inBand": true,
         "name": "2 Jan",
-        "figure": "174 ft/min",
-        "said": "2 Jan: 174 ft/min, in your band.",
+        "figure": "219 ft/min",
+        "said": "2 Jan: 219 ft/min, in your band.",
         "usual": {
-         "value": 149.5,
-         "figure": "150 ft/min"
+         "value": 194.5,
+         "figure": "195 ft/min"
         },
         "best": false,
         "month": "Jan"
        },
        {
         "id": "example-logbook-39",
-        "value": 126,
+        "value": 171,
         "inBand": true,
         "name": "5 Jan",
-        "figure": "126 ft/min",
-        "said": "5 Jan: 126 ft/min, in your band.",
+        "figure": "171 ft/min",
+        "said": "5 Jan: 171 ft/min, in your band.",
         "usual": {
-         "value": 149.5,
-         "figure": "150 ft/min"
+         "value": 194.5,
+         "figure": "195 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-40",
-        "value": 186,
+        "value": 231,
         "inBand": true,
         "name": "7 Jan",
-        "figure": "186 ft/min",
-        "said": "7 Jan: 186 ft/min, in your band.",
+        "figure": "231 ft/min",
+        "said": "7 Jan: 231 ft/min, in your band.",
         "usual": {
-         "value": 149.5,
-         "figure": "150 ft/min"
+         "value": 194.5,
+         "figure": "195 ft/min"
         },
         "best": false
        },
        {
         "id": "example-logbook-41",
-        "value": 35,
+        "value": 80,
         "inBand": false,
         "name": "9 Jan",
-        "figure": "35 ft/min",
-        "said": "9 Jan: 35 ft/min, outside your band.",
+        "figure": "80 ft/min",
+        "said": "9 Jan: 80 ft/min, outside your band.",
         "usual": {
-         "value": 149.5,
-         "figure": "150 ft/min"
+         "value": 194.5,
+         "figure": "195 ft/min"
         },
         "best": false
        }
@@ -5283,7 +5283,7 @@
      "notes": [
       "Your band is 100 to 300 ft/min. Anywhere in it is fine; softer is not better.",
       "Your goal is the same band.",
-      "Your own range: 123 to 195 ft/min, the middle half of your last 20.",
+      "Your own range: 168 to 240 ft/min, the middle half of your last 20.",
       "1 landing without a landing rate."
      ],
      "how": {

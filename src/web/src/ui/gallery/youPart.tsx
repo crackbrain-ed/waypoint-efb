@@ -77,7 +77,7 @@ export function YouPart({ words, how: { link, close, words: facts }, left, start
         {flown && section('landings', true, flown.landings, <><Trend {...flown.landings} wire="you.rates" form="dots" press="you.landing" /><Notes notes={flown.landings.notes} /></>)}
         {flown && section('scores', false, flown.scores, <Trend {...flown.scores} wire="you.scores" form="scores" press="you.score" />)}
         {section('calendar', true, calendar, <div data-v="you.calendar"><DayGrid {...days} label={counted(label)} /></div>)}
-        {section('hours', false, hours, <><div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <><Bars {...hours.byHour} /><Bars {...hours.byDay} /></>}</div><Notes notes={[hours.note]} /></>)}
+        {section('hours', false, hours, <><div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} /><Bars {...hours.byDay} /></div>}</div><Notes notes={[hours.note]} /></>)}
         {flown && section('months', true, flown.months, <><div data-v="you.months">{flown.months.chart ? <Bars {...flown.months.chart} /> : <Empty>{flown.months.empty}</Empty>}</div>{flown.months.note && <Notes notes={[flown.months.note]} />}</>)}
         {flown && section('milestones', false, flown.milestones, (
           <ul className="wl-page-insights-you__firsts" data-v="you.milestones">

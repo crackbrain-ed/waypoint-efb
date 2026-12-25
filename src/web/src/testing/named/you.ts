@@ -2,7 +2,7 @@
 export default {
   copy: 'stage/insights.you',
   today: [
-    'On VATSIM', '{} of {} online, {} of them imported from VATSIM', '{} only filed, imported from VATSIM', '{} imported from VATSIM', 'Sessions imported from VATSIM count here too.',
+    '{} of {} online, {} of them imported from VATSIM', '{} only filed, imported from VATSIM', '{} imported from VATSIM', 'Sessions imported from VATSIM count here too.',
     'The time connected of the sessions imported from VATSIM, without those wayPoint recorded as flights. Method {}.',
   ],
 };

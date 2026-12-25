@@ -27,7 +27,7 @@ function flown(name: 'full' | 'full-imported', change: (view: Insights) => void 
   const view = loadInsights(name);
   view.logbook = view.logbook.map((row, i) => {
     const n = view.logbook.length - i, g = i === 1 || i === 11 ? null : +(1.33 + wave(n, 3) * 0.2 + n * -0.002).toFixed(2);
-    return { ...row, g, word: g === null ? null : wordOf(g), gReason: g === null ? 'notRecorded' : null, rate: i === 11 ? null : Math.round(((g ?? 1.3) - 1) * 560 + 20 * wave(n, 9)) };
+    return { ...row, g, word: g === null ? null : wordOf(g), gReason: g === null ? 'notRecorded' : null, rate: i === 11 ? null : Math.round(((g ?? 1.3) - 1) * 560 + 45 + 20 * wave(n, 9)) };
   });
   view.home.scores = view.home.scores.map((s, i) => ({ ...s, landing: i === 8 ? null : Math.round(80 + 14 * wave(i, 5)), flight: i === 8 || i === 3 ? null : Math.round(84 + 9 * wave(i, 2)) }));
   view.home.scores = view.home.scores.map((s, i, all) => { const told = all.slice(0, i + 1).flatMap((p) => (p.landing === null ? [] : [p.landing])); return { ...s, median: s.landing === null || told.length < 5 ? null : middle(told.slice(-5)) }; });
