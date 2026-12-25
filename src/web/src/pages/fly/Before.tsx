@@ -68,7 +68,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
     ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={held.where} onChange={held.typed}
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
     : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title!} />} />, { recent } = held;
-  const across = useContext(StartContext)?.events, toEvents = () => { if (!fly.busy) across?.open(flight); }, its = form.case, small = underStop(steps, phone, sentence?.text);
+  const across = useContext(StartContext)?.events, toEvents = (airport: string | null) => { if (!fly.busy) across?.open(flight, airport); }, its = form.case, small = underStop(steps, phone, sentence?.text);
   return (
     <div className="wl-root" data-act={form.act ?? undefined}>
       <AppShell title="Fly" place={place} nav={nav} sky={heights ? <SkyOf heights={heights} /> : undefined} header={<Head told={told} lost={lost} chosen={head} net={net && <NetState {...net} />} />}
@@ -88,7 +88,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           set: (
             <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={toEvents} disabled={fly.busy} /></div>
+              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
             </div>
@@ -101,7 +101,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             </section>
           ),
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} ground modes={MODES} wire="wx.brief" event={eventLines(fly.events, flight, fly.identity?.name ?? null, toEvents)} of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
+            foot: <Foot airports={shown} phone={phone} ground modes={MODES} wire="wx.brief" event={eventLines(fly.events, flight, fly.identity?.name ?? null, toEvents, fly.busy)} of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
           }),
           between: between && <div data-v="pre.mid"><Between {...between} /></div>,
         }} />

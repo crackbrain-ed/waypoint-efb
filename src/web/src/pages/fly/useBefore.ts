@@ -122,7 +122,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   };
   // The time that is preset stays the preset one, so it is sent as it is and moves on with the clock.
   const time = (hhmm: string) => { const own = hhmm === presetTime(fly) ? null : hhmm; if (fly.airline) fly.setAirline({ departure: own }); else fly.setTyped({ departure: own }); };
-  const pickFlight = (id: string) => { const row = flightOf(fly, id); if (row) { fly.setEventAirport(null); fly.pickAirline(row); } };
+  const pickFlight = (id: string) => { const row = flightOf(fly, id); if (row) fly.pickAirline(row); };
   const from = (code: string) => (code === fly.offered?.icao ? fly.standsAgain() : fly.typeFrom(code));
   const to = (id: string) => {
     const route = routeIn(id), row = route && fly.offer?.flown?.find((r) => r.from === route.from && r.to === route.to);

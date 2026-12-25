@@ -6,6 +6,7 @@ import { before, beforeViews } from '../../testing/beforeViews.ts';
 import { act, close, document, media, pageTools, window } from '../../testing/dom.ts';
 import { eventsView, eventsViews, flying, flightEvents, net, own, type EventsCase } from '../../testing/eventsViews.ts';
 import { openEvents as open, steady, wait } from '../../testing/openEvents.ts';
+import { headOf } from '../../stage/head.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 
 after(close);
@@ -39,13 +40,27 @@ test('the link says what counts, opens the page on a phone too, and the way back
 
 test('risk 7: the foot has the line of each airport above its name on a wide page, and none on a phone', async () => {
   const p = await openEvents(eventsViews.full(), { opened: false });
-  assert.deepEqual(texts(p, '.wl-event-line'), ['Example Summer TourExample Air, until 31 Jul, opens Events', 'Example MorningVATSIM, 10:00Z to 13:00Z, opens Events']);
+  assert.deepEqual(texts(p, '.wl-event-line'), ['Example Summer Touruntil 31 Jul, Example Air, opens Events', 'Example Morning10:00Z to 13:00Z, VATSIM, opens Events']);
   for (const line of p.page.all('.wl-event-line')) assert.ok(line.closest('.wl-app-shell__foot') && line.compareDocumentPosition(line.closest('.wl-weather-block')!.querySelector('.wl-weather-block__name')!) & 4, 'it stands above the name');
   await p.press('evt.open', 'Example Morning');
   assert.deepEqual(texts(p, 'h1'), ['Events']);
-  // The airport of the line is the one that is shown.
+  // The airport of the line is the one that is shown: the arrival's, and the departure's.
+  assert.match(p.main(), /XEXB: Example Morning/);
+  await p.press('evt.back');
+  await p.press('evt.open', 'Example Summer Tour');
+  assert.match(p.main(), /XEXA: Example Summer Tour/);
+  assert.equal(search(), '?p=events&key=XEXA');
+  // The link names none, so the page chooses the arrival again.
+  await p.press('evt.back');
+  await p.press('evt.open', 'Event at');
   assert.match(p.main(), /XEXB: Example Morning/);
   p.end();
+  // During a flight as well.
+  const { load } = await import('../../testing/snapshots.ts'), flight = load('vatsim-ready'), s = eventsViews.flight();
+  const going = await openEvents({ ...s, flight: { ...flight, setup: s.flight!.setup }, events: eventsView({ now: '2026-01-10T10:24:10Z', network: [], airline: { events: [own('g', 'At the gate', { airports: [String(headOf(flight).from)], start: '2026-01-01T00:00:00Z', end: '2026-01-31T00:00:00Z' })] } }) }, { opened: false });
+  await going.press('evt.open', 'At the gate');
+  assert.match(going.main(), new RegExp(`${headOf(flight).from}: At the gate`));
+  going.end();
   // The style takes it away on a phone (the scene of EventLine and that of the page measure it); the link is there.
   media.phone = true;
   const small = await openEvents(eventsViews.full(), { opened: false });
@@ -132,6 +147,27 @@ test('risk 6: the page reads the airline once as it opens; "Read again" goes whi
   limited.end();
 });
 
+test('E13.5: every sign-in while the page is open reads the events once, also after the session was dropped', async () => {
+  const one = eventsViews.full(), p = await openEvents(one), reads = () => p.sent.filter((x) => x.url === '/api/airline/events/read');
+  const session = async (now: string) => { p.page.update({ lists: { version: 'v2' }, ...one.before.snapshot, sessions: { ...one.before.snapshot.sessions, vamsys: now } } as Snapshot); await steady(); };
+  for (const [n, now, times] of [[1, 'signedIn', 1], [2, 'signedOut', 1], [3, 'signedIn', 2], [4, 'signedIn', 2], [5, 'signedOut', 2], [6, 'signedIn', 3]] as const) {
+    await session(now);
+    assert.equal(reads().length, times, `${n}: ${now}`);
+    await reads().at(-1)!.answer({}, 202);
+  }
+  p.end();
+});
+
+test('while a Dispatch runs neither the link nor the foot leads away', async () => {
+  const p = await openEvents(eventsViews.full(), { opened: false }), all = () => p.page.all<HTMLButtonElement>('[data-press="evt.open"]').map((b) => b.disabled);
+  assert.deepEqual(all(), [false, false, false]);
+  await p.press('fly.dispatch');
+  assert.deepEqual(all(), [true, true, true]);
+  await p.press('evt.open', 'Example Morning');
+  assert.equal(p.page.all('.wl-page-events').length, 0);
+  p.end();
+});
+
 test('E13.5: a sign-in made here reads the events; each other press does what it did in the panel of today', async () => {
   const one = eventsViews.failed(), p = await openEvents(one), count = () => p.sent.filter((x) => x.url === '/api/airline/events/read').length, was = count();
   await p.sent.find((x) => x.url === '/api/airline/events/read')!.answer({}, 202);
@@ -207,6 +243,10 @@ test('E13.6: "Flights to" an airport filters the airline\'s flights and opens th
   assert.deepEqual([options().length, options()[0].trim()], [3, 'XAMPLE1']);
   assert.ok(options().slice(1).every((o) => /XEXD/.test(o)), options().join(' | '));
   assert.match(texts(p, '[data-v="pre.with"]')[0], /^Only flights to and from XEXD are listed\.$/);
+  // A flight that is picked keeps the filter, as on the page of today.
+  p.page.click([...document.querySelectorAll<HTMLElement>('[role="option"]')][1]);
+  await steady();
+  assert.equal(p.page.all('[data-v="pre.with"]').length, 1);
   await p.press('fly.lists.all');
   await wait(20);
   assert.equal(p.page.all('[data-v="pre.with"]').length, 0);

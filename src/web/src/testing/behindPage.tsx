@@ -45,7 +45,8 @@ import { partsOf, pictureLight } from '../wire/pictureLight.ts';
 Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" />, debrief: () => <Debrief view="done" />,
   starting: () => <Starting view="many" />, failed: () => <Starting view="twelveFailed" />, altimeter: () => <Stages view="altimeter" />, inches: () => <Stages view="inches" />, resume: () => <Resume view="interrupted" />, flows: () => <Flows view="apps" /> });
 /** The page before a flight and the other parts of the Logbook: over some of the pictures only. */
-const parts = { events: () => <Events view="full" />, eventsFlight: () => <Events view="flight" />, eventsOff: () => <Events view="off" />, blank: () => <Before view="first" />, ready: () => <Before view="ready" />, own: () => <Before view="own" />, off: () => <Before view="off" />, form: () => <Form />, you: () => <You />, aircraft: () => <Aircraft />, airports: () => <Airports />, evenings: () => <Evenings />, last20: () => <Last20 />, passport: () => <Passport />, approach: () => <Approach /> };
+// Each view of the events is a page of its own: else its globe would still be turning from one to the next while it is measured.
+const parts = { events: () => <Events key="full" view="full" />, eventsFlight: () => <Events key="flight" view="flight" />, eventsOff: () => <Events key="off" view="off" />, blank: () => <Before view="first" />, ready: () => <Before view="ready" />, own: () => <Before view="own" />, off: () => <Before view="off" />, form: () => <Form />, you: () => <You />, aircraft: () => <Aircraft />, airports: () => <Airports />, evenings: () => <Evenings />, last20: () => <Last20 />, passport: () => <Passport />, approach: () => <Approach /> };
 Object.assign(pages, parts);
 /** What Behind.tsx says is behind the page, handed to a scene of the gallery. */
 let given: BehindNow['drawn'] = null;

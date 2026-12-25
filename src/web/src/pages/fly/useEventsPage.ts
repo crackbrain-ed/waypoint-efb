@@ -38,9 +38,11 @@ export function useEventsPage({ told, lost, actions, still }: Pick<PageProps, 't
   // As the page opens, and once the pilot has signed in: the core reads only where it holds none, or old ones. Never during a flight.
   const asked = useRef<string | null>(null), ask = may && !flightOpen && !lost && !!view && !off ? `${signedIn}` : null;
   useEffect(() => {
-    if (ask === null || asked.current === ask || (asked.current !== null && !signedIn)) return;
+    if (ask === null || asked.current === ask) return;
+    // Signed out is kept as well: the next sign-in reads again.
+    const first = asked.current === null;
     asked.current = ask;
-    from.readAirline(false);
+    if (first || signedIn) from.readAirline(false);
   });
 
   const [all, setAll] = useState(false), [turned, setTurned] = useState(0), picture = useRef<HTMLElement>(null), airline = held?.airline?.name ?? listed;

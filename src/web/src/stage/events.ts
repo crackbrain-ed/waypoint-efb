@@ -97,12 +97,14 @@ export function whenOf(e: { start: string | null; end: string | null }, now: str
 
 // ---- The line in the foot, and the link
 
-export interface FootEvent { name: string; when: string }
+/** `who` it is of goes first where there is no room. */
+export interface FootEvent { name: string; when: string; who?: string }
 /** The event above an airport's name; null while none counts there for this flight. `airline`: its name, where it is known. */
 export function footEvents(view: EventsView | null, f: EventsFlight | null, airline: string | null): { from: FootEvent | null; to: FootEvent | null } {
   const one = (end: 'from' | 'to'): FootEvent | null => {
     const e = view && f ? countsFor(view, end, f)[0] : undefined;
-    return e ? { name: e.name, when: list(e.of === 'network' ? calledFor('network') : airline, whenOf(e, view!.now).replace(/^today, /, '')) } : null;
+    const who = e && (e.of === 'network' ? calledFor('network') : airline);
+    return e ? { name: e.name, when: whenOf(e, view!.now).replace(/^today, /, ''), ...(who && { who }) } : null;
   };
   return { from: one('from'), to: one('to') };
 }

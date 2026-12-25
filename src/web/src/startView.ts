@@ -11,7 +11,8 @@ export interface EventsBetween {
   flight: EventsFlight | null;
   /** The airport that is chosen on the page. */
   airport: string | null;
-  open: (flight: EventsFlight | null) => void;
+  /** `airport`: the one whose line in the foot was pressed. */
+  open: (flight: EventsFlight | null, airport?: string | null) => void;
   show: (airport: string) => void;
   back: () => void;
   /** "Flights to" an airport leads back to Fly, which takes it from `wanted` once. */

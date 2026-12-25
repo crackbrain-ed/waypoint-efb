@@ -120,12 +120,13 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   return open ? <Opens press={`.wl-select-box[data-press="${open}"]`}>{drawn}</Opens> : drawn;
 }
 
-/** Nothing leaves its place, and Dispatch can be reached without scrolling wherever it stands. A list lies over the places while it is open, and the ten fields of an own route scroll on a phone. */
+/** Nothing leaves its place, the event in the foot has its whole name, and Dispatch can be reached without scrolling wherever it stands. A list lies over the places while it is open, and the ten fields of an own route scroll on a phone. */
 export function check(): string[] {
   const listed = !!document.querySelector('[role="listbox"]'), phone = innerWidth <= 700;
   // Under one row of boxes the link to the events alone is no part the line has to follow.
   // The last flights begin where the first screen ends, so it scrolls by them alone. With one row of boxes the line keeps its place.
   const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  for (const name of document.querySelectorAll('.wl-event-line__name')) if (name.scrollWidth > name.clientWidth) wrong.push(`the event "${name.textContent}" is cut in the foot`);
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
   const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below!.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top;

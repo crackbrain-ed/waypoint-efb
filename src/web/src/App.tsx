@@ -362,7 +362,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   };
   const between: EventsBetween = {
     ...eventsAt, wanted: eventsWanted, back: () => go(null),
-    open: (flight) => { setEventsAt({ flight, airport: null }); go('events'); },
+    open: (flight, airport = null) => { setEventsAt({ flight, airport }); go('events'); },
     show: (airport) => setEventsAt((now) => ({ ...now, airport })),
     fly: (airport) => { eventsWanted.current = airport; go(null); },
   };
