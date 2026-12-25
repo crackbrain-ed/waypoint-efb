@@ -1663,7 +1663,7 @@
         "missing": []
       },
       {
-        "id": "rate",
+        "id": "touchdown",
         "max": 25,
         "points": 25,
         "reason": null,

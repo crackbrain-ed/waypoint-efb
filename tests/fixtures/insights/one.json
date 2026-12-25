@@ -72,7 +72,17 @@
         },
         "first10": null,
         "told": 1
-      }
+      },
+      "touchdown": {
+        "last10": {
+          "value": 1.21,
+          "counted": 1,
+          "of": 1
+        },
+        "first10": null,
+        "told": 1
+      },
+      "touchdownTo": 1.5
     },
     "latest": null,
     "run": null
@@ -537,6 +547,7 @@
     "goals": [],
     "choices": [
       "stable",
+      "touchdown",
       "rate",
       "descent",
       "pushback"

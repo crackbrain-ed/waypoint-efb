@@ -302,7 +302,7 @@
         "missing": []
       },
       {
-        "id": "rate",
+        "id": "touchdown",
         "max": 25,
         "points": null,
         "reason": "noTouchdown",

@@ -2169,8 +2169,8 @@
       "of": 5,
       "parts": [
         {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
-        {"id":"rate","max":25,"points":25,"reason":null,"missing":[]},
-        {"id":"attitude","max":15,"points":15,"reason":null,"missing":["g"]},
+        {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
+        {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
         {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
         {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
       ]
@@ -2393,7 +2393,9 @@
         "approach": {"last10":{"value":0,"counted":1,"of":1},"first10":null,"told":1},
         "descent": {"last10":{"value":null,"counted":0,"of":1},"first10":null,"told":0},
         "airTime": {"last10":{"value":null,"counted":0,"of":1},"first10":null,"told":0},
-        "pushback": {"last10":{"value":3.1,"counted":1,"of":1},"first10":null,"told":1}
+        "pushback": {"last10":{"value":3.1,"counted":1,"of":1},"first10":null,"told":1},
+        "touchdown": {"last10":{"value":null,"counted":0,"of":1},"first10":null,"told":0},
+        "touchdownTo": 1.5
       },
       "latest": {
         "id": "{flight}",
@@ -2692,8 +2694,8 @@
           "of": 5,
           "parts": [
             {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
-            {"id":"rate","max":25,"points":25,"reason":null,"missing":[]},
-            {"id":"attitude","max":15,"points":15,"reason":null,"missing":["g"]},
+            {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
+            {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
             {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
             {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
           ]
@@ -2885,7 +2887,7 @@
         {"kind":"firstLanding","date":"2026-01-10","code":"XEXB","from":null,"to":null,"value":150,"count":null,"type":null},
         {"kind":"firstFlight","date":"2026-01-10","code":null,"from":"XEXA","to":"XEXB","value":null,"count":null,"type":null}
       ],
-      "next": {"hours":50,"toGo":50,"streak":{"landings":10,"toGo":9}},
+      "next": {"hours":50,"toGo":50,"streak":{"landings":10,"toGo":10}},
       "byAircraft": {
         "months": ["2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01"],
         "series": [{"name":"XTWN","other":false,"minutes":[0,0,0,0,0,0,0,0,0,0,0,44.016666666666666]}]
@@ -3011,7 +3013,7 @@
       "version": "",
       "open": false,
       "goals": [],
-      "choices": ["stable","rate","descent","pushback"],
+      "choices": ["stable","touchdown","rate","descent","pushback"],
       "bands": [{"from":100,"to":300},{"from":100,"to":250},{"from":150,"to":300},{"from":150,"to":250}],
       "muted": []
     },

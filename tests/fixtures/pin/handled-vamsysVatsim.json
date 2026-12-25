@@ -511,8 +511,8 @@
       "of": 5,
       "parts": [
         {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
-        {"id":"rate","max":25,"points":25,"reason":null,"missing":[]},
-        {"id":"attitude","max":15,"points":15,"reason":null,"missing":["g"]},
+        {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
+        {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
         {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
         {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
       ]

@@ -52,7 +52,7 @@
       {
         "id": "example-logbook-04",
         "date": "2025-06-10",
-        "landing": 99,
+        "landing": 100,
         "flight": 100,
         "median": null
       }
@@ -93,12 +93,22 @@
         },
         "first10": null,
         "told": 4
-      }
+      },
+      "touchdown": {
+        "last10": {
+          "value": 1.21,
+          "counted": 4,
+          "of": 4
+        },
+        "first10": null,
+        "told": 4
+      },
+      "touchdownTo": 1.5
     },
     "latest": null,
     "run": {
-      "now": 0,
-      "longest": 3
+      "now": 4,
+      "longest": 4
     }
   },
   "you": {
@@ -327,7 +337,7 @@
       "toGo": 44,
       "streak": {
         "landings": 10,
-        "toGo": 10
+        "toGo": 6
       }
     },
     "byAircraft": {
@@ -864,7 +874,7 @@
       "rate": 310,
       "landing": {
         "state": "scored",
-        "number": 99
+        "number": 100
       },
       "flight": {
         "state": "scored",
@@ -958,6 +968,7 @@
     "goals": [],
     "choices": [
       "stable",
+      "touchdown",
       "rate",
       "descent",
       "pushback"

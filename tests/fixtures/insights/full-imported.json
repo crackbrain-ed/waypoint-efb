@@ -52,9 +52,9 @@
       {
         "id": "example-logbook-25",
         "date": "2025-11-08",
-        "landing": 99,
+        "landing": 100,
         "flight": 100,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-26",
@@ -68,14 +68,14 @@
         "date": "2025-11-21",
         "landing": 77,
         "flight": 100,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-28",
         "date": "2025-11-27",
         "landing": 100,
         "flight": 89,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-29",
@@ -89,7 +89,7 @@
         "date": "2025-12-08",
         "landing": 77,
         "flight": 100,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-31",
@@ -205,12 +205,22 @@
         },
         "first10": 35.983333333333334,
         "told": 39
-      }
+      },
+      "touchdown": {
+        "last10": {
+          "value": 1.21,
+          "counted": 10,
+          "of": 10
+        },
+        "first10": 1.21,
+        "told": 40
+      },
+      "touchdownTo": 1.5
     },
     "latest": null,
     "run": {
-      "now": 16,
-      "longest": 16
+      "now": 40,
+      "longest": 40
     }
   },
   "you": {
@@ -1171,7 +1181,7 @@
         "from": null,
         "to": null,
         "value": null,
-        "count": 16,
+        "count": 40,
         "type": null
       },
       {
@@ -1309,8 +1319,8 @@
       "hours": 100,
       "toGo": 31,
       "streak": {
-        "landings": 20,
-        "toGo": 4
+        "landings": 50,
+        "toGo": 10
       }
     },
     "byAircraft": {
@@ -3587,7 +3597,7 @@
       "rate": 310,
       "landing": {
         "state": "scored",
-        "number": 99
+        "number": 100
       },
       "flight": {
         "state": "scored",
@@ -3837,7 +3847,7 @@
       "rate": 310,
       "landing": {
         "state": "scored",
-        "number": 76
+        "number": 77
       },
       "flight": {
         "state": "scored",
@@ -4087,7 +4097,7 @@
       "rate": 310,
       "landing": {
         "state": "scored",
-        "number": 99
+        "number": 100
       },
       "flight": {
         "state": "scored",
@@ -4198,6 +4208,7 @@
     ],
     "choices": [
       "stable",
+      "touchdown",
       "rate",
       "descent",
       "pushback"
