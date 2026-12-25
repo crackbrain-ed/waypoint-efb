@@ -36,12 +36,16 @@ const inTheAir: Rows = {
 };
 const windAloft: Rows = { 'value wind': { wires: ['air.wind'], at: 'screen' }, 'under wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true } };
 const here: Rows = { 'here windHere': { wires: ['air.wind'], at: 'screen' }, 'here airHere': { wires: ['more.oat'], at: 'list' } };
-// The weather of the airport is the foot's.
+/** The brief box: in the list of its airport. */
+const brief: Rows = {
+  'brief line': { wires: ['wx.brief'], at: 'foot' }, 'brief more': { wires: ['wx.brief'], at: 'foot' }, 'brief row': { wires: ['wx.brief'], at: 'foot' }, 'brief read': { wires: ['wx.brief'], at: 'foot' },
+};
 /** "On this sector": every warning, whether they were read, and the plan's winds. */
 const sector: Rows = {
   'sector warning': { wires: ['more.sector.warning'], at: 'list' }, 'sector said': { wires: ['more.sector'], at: 'list' }, 'sector until': { wires: ['more.sector'], at: 'list' },
   'sector read': { wires: ['more.sector.read'], at: 'list' }, 'sector wind': { wires: ['more.sector.wind'], at: 'list' }, 'sector more': { wires: ['more.sector.points'], at: 'list' },
 };
+// The weather of the airport is the foot's.
 const report: Rows = {
   'value wind': { wires: ['foot.wind'], at: 'foot' },
   'value qnh': { wires: ['foot.qnh'], at: 'foot' }, 'under qnh': { wires: ['foot.qnh', 'foot.qnh.inhg'], at: 'foot' },
@@ -60,7 +64,7 @@ const runwayDrawn: Rows = { 'drawing runway': { wires: ['std.rwy', 'air.run'], a
 
 export const flightToday: Partial<Record<StageId, Rows>> = {
   prepare: {
-    ...everywhere, ...departure, ...report,
+    ...everywhere, ...brief, ...departure, ...report,
     'value windHere': { wires: ['more.wind.sim'], at: 'list' },
     'under windHere': { wires: ['more.wind.sim'], at: 'list' },
     'value temperature': { wires: ['foot.temp'], at: 'foot' },
@@ -112,7 +116,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'drawing points': { wires: ['air.next'], at: 'list' },
   },
   descent: {
-    ...everywhere, ...inTheAir, ...windAloft, ...arrival, ...report,
+    ...everywhere, ...brief, ...inTheAir, ...windAloft, ...arrival, ...report,
     // Without a report the wind is the aircraft's own.
     'value wind': { wires: ['air.wind'], at: 'screen' }, 'under wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true },
     'under altitude': { wires: ['more.level.off'], at: 'list', freshOnly: true },
@@ -123,7 +127,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'drawing points': { wires: ['air.next'], at: 'list' },
   },
   approach: {
-    ...everywhere, ...inTheAir, ...speed, ...arrival, ...report, ...reportWind, ...runwayDrawn,
+    ...everywhere, ...brief, ...inTheAir, ...speed, ...arrival, ...report, ...reportWind, ...runwayDrawn,
     'value windHere': { wires: ['air.wind'], at: 'screen' },
     'under windHere': { wires: ['air.wind'], at: 'screen' },
     'under altitude': { wires: ['air.vs'], at: 'screen' },

@@ -2,6 +2,7 @@
 // figure. What can't be opened yet is told with the task that does it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { briefBox } from '../brief.ts';
 import { flightBand, gateRows } from '../flightBand.ts';
 import { legSector } from '../flightPage.ts';
 import type { Text } from '../flightScreen.ts';
@@ -22,8 +23,12 @@ function today(s: Snapshot, lost: boolean): Item[] {
   const leg = openLeg(s, lost), view = leg.instrument?.view;
   // The wind of the sim, where no report tells the airport's, is another value than the report's.
   const keyOf = (v: { key: string; label: string }) => (v.label === 'Wind here' ? 'windHere' : v.key);
-  const sector = legSector(leg, s, lost), whole = true;
+  const sector = legSector(leg, s, lost), whole = true, brief = briefBox(s, []);
   return [
+    ...(!brief ? [] : [
+      ...(brief.lines ?? []).flatMap((l): Item[] => [{ key: 'brief line', text: `${l.before ?? ''}${l.strong ?? ''}${l.text}`, read: true, whole }, ...(l.more ?? []).map((text): Item => ({ key: 'brief more', text, read: true, whole }))]),
+      ...brief.rows.map((r): Item => ({ key: 'brief row', text: `${r.label} ${r.value}`, read: true, whole })), ...(brief.foot ? [{ key: 'brief read', text: brief.foot, read: true, whole } as const] : []),
+    ]),
     ...(!sector ? [] : [
       ...sector.lines.map((l): Item => ({ key: l.strong ? 'sector warning' : 'sector said', text: `${l.strong ?? ''}${l.text}`, read: true, whole })),
       ...(sector.until ? [{ key: 'sector until', text: sector.until, read: true, whole } as const] : []), ...(sector.foot ? [{ key: 'sector read', text: sector.foot, read: true, whole } as const] : []), ...(sector.more ? [{ key: 'sector more', text: sector.more, read: true, whole } as const] : []),
@@ -89,7 +94,7 @@ function missing(s: Snapshot, lost: boolean, rows: Record<string, TodayRow> = fl
     if (!read && !there.length && row.at === 'foot' && footThere(s, lost, m).some((a) => a.none && a.list.rows.some((r) => r.wire === 'more.why'))) return [];
     if (!read && !there.length) return m.values.flatMap((v) => v.more.rows).some((r) => r.wire === 'more.why' && !/\d/.test(r.text.replace(why ?? '', ''))) ? [] : [`${key}: it can't be read, and nothing says why`];
     if (!there.length) return [`${key}: it is not on the new page`];
-    const bare = (t: string) => t.replaceAll(',', '');
+    const bare = (t: string) => t.replace(/[,:]/g, '').toLowerCase();
     if (whole && !there.some((t) => bare(t).includes(bare(text)) && (!plan || t.endsWith(' plan')))) return [`${key}: "${text}" is not in "${there.join(' | ')}"`];
     const said = numbers(there.join(' ')), lacks = numbers(text).filter((n) => !said.includes(n));
     return read && lacks.length ? [`${key}: ${lacks.join(' and ')} of "${text}" is not in "${there.join(' | ')}"`] : [];
@@ -111,9 +116,11 @@ const ways: [name: string, change: (s: Snapshot) => void, lost?: boolean][] = [
 /** What the sector ahead can have beside what the examples have. */
 const withSector = (change: (of: SectorWeather) => void) => (s: Snapshot) => { if (s.flight!.sector) change(s.flight!.sector); };
 const storm: SectorWeather['warnings'][number] = { kind: 'storms', near: null, aheadNm: 62, from: '2026-01-10T11:00:00+00:00', until: '2026-01-10T15:00:00+00:00', topFt: null, levelTold: false };
+const moreWarnings = (s: Snapshot) => { const all = s.flight!.brief?.lines, l = all?.find((x) => x.id === 'warnings') ?? all?.[0]; if (l) l.more = ['Thunderstorms near XAAAF, about 10:40Z, up to FL380.', 'Severe turbulence near XAAAG, about 10:42Z, level not told.']; };
 ways.push(
   ['a second warning', withSector((of) => { of.warnings.push(storm); })], ['no wind on the plan', withSector((of) => { of.winds[0].kt = null; of.more = 4; })],
   ...(['none', 'part', 'over', 'whole'] as const).map((read): [string, (s: Snapshot) => void] => [`warnings read: ${read}`, withSector((of) => { of.read = read; of.warnings = []; if (read === 'none') of.readAt = null; })]),
+  ['more warnings in the brief', moreWarnings], ['the brief as figures', (s) => { s.setup.briefFigures = true; }],
   ['the sector lost', withSector((of) => { of.warnings.push(storm); }), true], ['no sector', (s) => { s.flight!.sector = null; }],
 );
 const fixtures = [

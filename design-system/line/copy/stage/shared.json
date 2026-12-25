@@ -330,5 +330,6 @@
   { "says": "Track on {network} Radar", "reads": "Track on VATSIM Radar" },
   "warnings not read",
   "warnings not read in full",
-  "can't tell the warnings"
+  "can't tell the warnings",
+  "Also on the route"
 ]
