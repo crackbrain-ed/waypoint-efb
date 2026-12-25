@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { answerTo, within } from '../../scripts/held.mjs';
 import { isPage } from '../ui/gallery/scene.ts';
+import { beforeGets, beforeViews } from './beforeViews.ts';
 import { keptOf, notHeld, pageViews } from './pageViews.ts';
 
 const shots = new URL('../../gallery-shots/', import.meta.url);
@@ -47,6 +48,15 @@ test('risk 2: only the program itself is asked, it is only read, and what is sen
   assert.match(run, /await startProgram\(\);/);
   assert.match(held, /Fetch\.enable', \{ patterns: \[\{ urlPattern: '\*' \}\] \}/);
   assert.doesNotMatch(run + held, /Fetch\.disable/);
+});
+
+test('before a flight the run answers each read as the scene was made, so that no word comes from the example flight', () => {
+  const own = 'http://127.0.0.1:50001', reads = ['/api/airline/lists', '/api/events', '/api/simbrief/profiles?', '/api/setup'];
+  for (const [name, view] of Object.entries(beforeViews)) for (const url of reads) {
+    const said = answerTo({ url: own + url, method: 'GET' }, own, pageViews.before[name]().answers);
+    assert.ok(said?.body, `${name}: ${url} is left to the program`);
+    assert.deepEqual(JSON.parse(said.body.toString()), JSON.parse(JSON.stringify(beforeGets(view())[url]())), `${name}: ${url}`);
+  }
 });
 
 test('risk 1: only what a scene says is not its own is left out of the comparison', () => {

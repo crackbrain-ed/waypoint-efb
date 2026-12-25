@@ -87,3 +87,6 @@ export const loadInsights = (name: 'none' | 'one' | 'four' | 'full' | 'imported'
 export const loadSetup = (name: (typeof setupNames)[number]): SetupView => fixture(`setup/${name}`);
 
 const fixture = (path: string) => JSON.parse(readFileSync(new URL(`../../../../tests/fixtures/${path}.json`, import.meta.url), 'utf8'));
+
+/** A flight in cruise with the countdown to its report, which the new pages do not draw yet: it has the page of today. */
+export const ofToday = (): Snapshot => { const s = load('vatsim-cruise'); s.pegasus = { flightId: s.flight!.id, step: 'complete', round: 1, secondsLeft: 8 }; return s; };

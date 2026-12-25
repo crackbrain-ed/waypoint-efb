@@ -31,6 +31,7 @@ export const fly = {
   'fly.checkPlan': { on: 'Link "Plan already made?"', does: "one read of the planner's latest plan", who: 'all', snapshot: true, send: () => postCheckPlan() },
   'fly.sessions': { on: 'The first screen, once a visit', does: 'look whether the pilot is signed in', who: 'all', snapshot: true, works: 'act.sessions', send: () => postCheckSessions() },
   'fly.signIn': { on: 'Button "Sign in"', does: "show the site's sign-in", who: 'all', opens: 'yes', snapshot: true, send: ({ site }: { site: SessionSite }) => postSignIn(site) },
+  'fly.otherWay': { on: 'Button "Choose another way"', does: 'open "Fly with"', who: 'all' },
   'fly.lists.read': { on: 'Opening the flight list; "Read again"', does: "read the airline's lists", who: 'all', works: 'act.lists', send: ({ again }: { again: boolean }) => lists.read(again) },
   'fly.lists.aircraft': {
     on: 'Choosing a flight', does: 'read its aircraft', who: 'all', works: 'act.lists', newest: true,
@@ -38,17 +39,20 @@ export const fly = {
     send: ({ to, callsign, departs, version }: { to: string; callsign: string | null; departs: string | null; version: string }) => lists.aircraft(to, callsign, departs, version),
   },
   'fly.lists.show': { on: 'Link "Show the window" while the flights are read', does: "show wayPoint's airline window", who: 'all', opens: 'yes', send: () => lists.show() },
-  'fly.airline.open': { on: "The link that changes it at the airline's site", does: 'open the site for the pilot; never a cancel', who: 'all', opens: 'yes', snapshot: true, send: () => lists.open(), until: 'E9b' },
+  'fly.airline.open': { on: "The button that changes the booking at the airline's site; links to look at it or open it", does: 'open the site for the pilot; never a cancel', who: 'all', opens: 'yes', snapshot: true, send: () => lists.open() },
   'fly.airline.choose': { on: '"Open the window", where a switch of the airline needs the pilot', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose() },
   // The map has no window here. The core marks the route as one that opens a window, so the tablet asks.
   'fly.airline.switch': { on: 'Option in "Fly with"', does: 'switch the airline', who: 'all', kind: 'box', opens: 'yes', works: 'act.switch', send: ({ id, name }: { id: string; name: string }) => lists.switchAirline(id, name) },
   // As fly.airline.switch. "It did not go through" opens nothing.
-  'fly.jumpseat': { on: 'Button "Jumpseat"', does: 'move by jumpseat', who: 'all', opens: 'may', works: 'act.jumpseat', send: ({ icao, notThrough }: { icao: string; notThrough: boolean }) => lists.jumpseat(icao, notThrough), until: 'E9b' },
+  'fly.jumpseat': { on: 'Button "Jumpseat"', does: 'move by jumpseat', who: 'all', opens: 'may', works: 'act.jumpseat', send: ({ icao, notThrough }: { icao: string; notThrough: boolean }) => lists.jumpseat(icao, notThrough) },
+  'fly.jumpseat.other': { on: 'Link "Another airport"', does: 'choose another airport for the jumpseat, or not', who: 'all' },
+  'fly.pick.jumpseat': { on: 'Option in "Jumpseat to"', does: 'choose the airport for the jumpseat', who: 'all', kind: 'box' },
   'fly.profiles.read': { on: 'Link "Read again" in the profile list', does: "read the planner's profiles", who: 'all', send: ({ type, registration }: { type: string; registration: string }) => lists.readProfiles(type, registration) },
   'fly.events.read.airline': { on: 'Link "Read again" in Events', does: "read the airline's events", who: 'all', send: ({ again }: { again: boolean }) => lists.readEvents(again), until: 'E13' },
   'fly.events.read.network': { on: 'Link "Read again" in Events', does: "read the network's events", who: 'all', send: () => lists.readNetworkEvents(), until: 'E13' },
   'fly.airports.find': { on: 'Typing in an airport list', does: 'search airports', who: 'all', newest: true, each: ({ typed }: { typed: string }) => typed, send: ({ typed }: { typed: string }) => searchAirports(typed) },
-  'fly.reportSent': { on: 'Link "It\'s sent"', does: 'end the reminder', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'reportSent' }), until: 'E9b' },
+  'fly.reportSent': { on: 'Button "It\'s sent"', does: 'end the reminder', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'reportSent' }) },
+  'fly.recent.all': { on: 'Link "All flights"', does: 'open the Logbook', who: 'all' },
   'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
 
   'evt.open': { on: "The foot's line; the link beside \"Set by\"", does: 'open the events page', who: 'all', until: 'E13' },

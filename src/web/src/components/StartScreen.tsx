@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sameRow } from '../airlineRows.ts';
 import { airportLine, airportNames } from '../airports.ts';
 import type { ListCalls, PlanPost, StartRequest } from '../answer.ts';
@@ -13,7 +13,6 @@ import { SITE } from '../oldNames.ts';
 import { readingWords } from '../reading.ts';
 import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
 import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft, type TypedEnd } from '../startFields.ts';
-import { HeldFly } from '../startView.ts';
 import { bookLine, flyLines, hints } from '../tips.ts';
 import { toolNames } from '../tools.ts';
 import { usePageBanners } from '../useClosing.ts';
@@ -594,14 +593,8 @@ interface StartProps extends SetupCalls {
   signIn: (site: SessionSite) => Promise<void>; checkSessions: () => Promise<void>; checkPlan: () => Promise<void>; lists: ListCalls;
   draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
 }
-/** The form is its own, or the one of the new page it stands in for. */
-export function StartScreen(props: StartProps) {
-  const held = useContext(HeldFly);
-  return held ? <HeldStart {...props} fly={held} /> : <OwnStart {...props} />;
-}
-// One component each, so that the form reads before the page does.
-const OwnStart = (props: StartProps) => useStartPage(props, useFly(props));
-const HeldStart = ({ fly, ...props }: StartProps & { fly: Fly }) => useStartPage(props, fly);
+// The form reads before the page does.
+export const StartScreen = (props: StartProps) => useStartPage(props, useFly(props));
 
 function useStartPage({ snapshot, lost, onOpen, plan: planPost, draft, ...calls }: StartProps, fly: Fly) {
   const {

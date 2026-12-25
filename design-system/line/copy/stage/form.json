@@ -142,5 +142,9 @@
   "Type all four letters, or leave it empty.",
   "wayPoint knows no airport {code}.",
   "wayPoint could not look up {code}.",
-  "Type its four letters again, or choose it from a list."
+  "Type its four letters again, or choose it from a list.",
+  "Jumpseat to",
+  { "says": "{airline} moves you there. Your aircraft stays where it is.", "reads": "vAMSYS moves you there. Your aircraft stays where it is." },
+  "Jumpseat to another airport",
+  "You landed last at {airport}."
 ]
