@@ -62,13 +62,13 @@ for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scen
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene, views } = await source(`/src/ui/gallery/scenes/${scene}.tsx`);
   assert.deepEqual(views, Object.keys(told));
-  // Each mark has names of its own, and the page draws the type's own aircraft where the scene has an invented one.
+  // Each mark has names of its own, and the page draws the type's own aircraft, on its own wheels, where the scene has one for all.
   const plain = (shell: Element) => {
     const copy = shell.cloneNode(true) as Element, aircraft = copy.querySelector('.wl-aircraft');
     aircraft?.replaceChildren();
     // "More" is no part of the stage: LineApp gives it to every head and bar, and the scene around draws it.
     for (const more of copy.querySelectorAll('.wl-header__more, .wl-nav-rail__more')) more.remove();
-    aircraft?.setAttribute('transform', aircraft.getAttribute('transform')!.replace(/ scale.*/, ''));
+    aircraft?.setAttribute('transform', aircraft.getAttribute('transform')!.replace(/ scale.*/, '').replace(/(translate\(\S+) \S+\)/, '$1)'));
     // Where a warning starts depends on the nose of the drawing.
     for (const path of copy.querySelectorAll(':is([data-kind="turbulence"], [data-kind="storms"]) path')) path.removeAttribute('d');
     // The page stands still here, the scene moves.
