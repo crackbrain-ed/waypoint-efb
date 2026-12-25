@@ -343,6 +343,10 @@ test('a silent or paused sim takes no sentence of a time away, and without the s
     const all = m.step?.questions?.map((q) => q.sentence) ?? [m.sentence!];
     assert.ok(all.some((x) => x.text === before.text), name);
     assert.ok(all.some((x) => /No data from MSFS for 2 min\./.test(`${x.text} ${x.second ?? ''}`)), `${name}: the silence is said too`);
+    const held = view()[0];
+    held.sim.state = 'paused';
+    const paused = stageModel(held, { lost: false, last: null }) as StageDrawing, both = paused.step?.questions?.map((q) => q.sentence) ?? [paused.sentence!];
+    assert.ok(both.some((x) => x.text === before.text) && both.some((x) => /Sim paused\./.test(`${x.text} ${x.second ?? ''}`)), `${name}, paused`);
   }
   assert.match(said(silence(awayViews.stayOff()[0])).text, /You chose to stay off\.$/);
   for (const [s, why] of [[silence(at('away')), /No data from MSFS for 2 min\./], [simOff(at('away')), /Sim not connected\./]] as const) {
