@@ -344,7 +344,7 @@ function linesOf({ s, fly: f }: FormTold): FormLine[] {
 function eventLines({ s, fly: f }: FormTold): FormLine[] {
   if (!(f.airline ? f.row : f.to)) return [];
   return passLines(f.from, f.to, f.airline ? f.row!.scheduledAt ?? live.now(s) : live.now(s), f.events, f.online, f.served).map((l, i) => ({
-    key: `event-${i}`, wire: 'pre.events', links: [], text: (l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words).replaceAll(' · ', ', ').replace(/(?<= [A-Z][a-z]{2}|:\d\d) ?– ?(?=\d\d?( [A-Z][a-z]{2}|:\d\dZ)$)/, ' to '),
+    key: `event-${i}`, wire: 'pre.events', links: [], text: (l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words).replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`),
   }));
 }
 
