@@ -74,7 +74,7 @@ function againstPlan(s: Snapshot, page: Page): StageRow[] {
   return off === null ? [] : [row('more.level.off', 'Against the plan', Math.abs(off) < ON_PLAN ? 'On the plan' : `${formatNumber(Math.abs(off))} ft ${off > 0 ? 'above' : 'below'} the plan`)];
 }
 /** Five times the ground speed is the sink rate of a path of 3 degrees. */
-function threeDegrees(s: Snapshot, page: Page): StageRow[] {
+export function threeDegrees(s: Snapshot, page: Page): StageRow[] {
   const gs = old(s, page) ? null : number(live.groundSpeed(s));
   return gs === null || gs < 40 ? [] : [row('more.vs.three', 'For 3 degrees', `about ${formatNumber(Math.round(gs / 2) * 10)} ft/min`)];
 }

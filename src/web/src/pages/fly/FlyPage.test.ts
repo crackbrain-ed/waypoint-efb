@@ -249,7 +249,7 @@ test('risk 5: a product\'s name is text on the page, whatever is in it', async (
   for (const one of [...bad.plugins, ...bad.page!.tiles, ...bad.page!.about]) if (one.id === id) Object.assign(one, { name: '<img onerror=alert(1)>', called: '<img onerror=alert(1)>' });
   const { page, end } = await openLine(stageViews.stages.stand()[0]);
   act(() => pageTools.learn(bad));
-  assert.match(page.find('[data-v="say.text"]').parentElement!.textContent!, /If <img onerror=alert\(1\)> asks/);
+  assert.match(page.text('.wl-sentence')!, /If <img onerror=alert\(1\)> asks/);
   assert.equal(document.querySelectorAll('img[onerror]').length, 0);
   act(() => pageTools.learn(wholeCatalogue()));
   end();

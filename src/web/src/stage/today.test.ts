@@ -26,7 +26,7 @@ function today(s: Snapshot, lost: boolean): Item[] {
     ]),
     ...leg.also.map((r): Item => ({ key: `row ${r.key}`, text: r.value ?? '', read: true })),
     ...(leg.here ?? []).map((v): Item => ({ key: `here ${v.key}`, text: words(v.value), read: !!v.value })),
-    ...(leg.instrument?.ias == null ? [] : [{ key: 'drawing ias', text: String(leg.instrument.ias), read: true }]),
+    ...(leg.instrument?.ias == null ? [] : [{ key: 'drawing ias', text: String(Math.round(leg.instrument.ias)), read: true }]),
     ...(leg.instrument?.mach ? [{ key: 'drawing mach', text: leg.instrument.mach, read: true }] : []),
     ...(view?.kind === 'route' && view.marks.length ? [{ key: 'drawing points', text: view.marks.map((p) => `${p.ident} ${Math.round(p.nm)}`).join(' '), read: true }] : []),
     ...(view?.kind === 'path' && view.levels.length ? [{ key: 'drawing points', text: view.levels.map((p) => `${Math.round(p.nm)} ${level(p.ft)}`).join(' '), read: true }] : []),
@@ -44,16 +44,17 @@ function today(s: Snapshot, lost: boolean): Item[] {
 }
 
 /** What the new page has under an id, where: on the screen, on the line, in a list. */
-function found(d: StageDrawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
+function found(d: StageDrawing, key: string, { wires, at, aside }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}`);
   if (at === 'list') return rows;
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
-  return [
+  const shown = [
     ...(has('say.text') && d.sentence ? [[d.sentence.text, d.sentence.second].join(' ')] : []),
     // The wind's direction is its arrow, and in words in its list.
     ...d.values.flatMap((v) => [...(has(v.wire) ? [[/^Runway /.test(v.label) && v.label, v.figure, v.unit, v.sign].filter(Boolean).join(' '), ...v.more.rows.filter((r) => r.wire === v.wire).map((r) => r.text)] : []), ...(v.under && has(v.under.wire) ? [v.under.text] : [])]),
   ];
+  return shown.length || !aside ? shown : rows;
 }
 const numbers = (text: string) => text.match(/\d(?:[\d,.:]*\d)?/g) ?? [];
 
@@ -85,6 +86,7 @@ const ways: [name: string, change: (s: Snapshot) => void, lost?: boolean][] = [
   ['nothing of a place', (s) => { s.flight!.place = null; }], ['paused', pause], ['lost', () => {}, true],
   ['the autopilot not seen on', (s) => set(s, 'autopilot', { value: null, state: 'unavailable', reason: 'notDriven' })],
   ['no autopilot', (s) => set(s, 'autopilot', { value: null, state: 'unavailable', reason: 'notReported' })],
+  ['a report with inches', (s) => { const w = s.flight!.weather; for (const end of [w?.departure, w?.arrival]) if (end?.report) end.report.qnhInHg = 29.8; }],
   ['no report', (s) => { s.flight!.weather = null; }], ['no network', (s) => { s.flight!.network = null; }],
   ['no runway at all', (s) => { s.flight!.network = null; if (s.flight!.plan) Object.assign(s.flight!.plan, { originRunway: null, destinationRunway: null }); }],
   ...['groundSpeed', 'windFrom', 'windSpeed', 'temperature', 'indicatedSpeed', 'verticalSpeed', 'flaps', 'flapName'].map((n): [string, (s: Snapshot) => void] => [`no ${n}`, (s) => set(s, n, { value: null, state: 'unavailable', reason: 'notReported' })]),

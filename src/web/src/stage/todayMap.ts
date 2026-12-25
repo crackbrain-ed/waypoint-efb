@@ -11,6 +11,8 @@ export interface TodayRow {
   until?: string;
   /** Left out while the reading is old: what it compares is of now. */
   freshOnly?: true;
+  /** In the list of the stage while the aircraft can't be placed and its value is gone. */
+  aside?: true;
 }
 type Rows = Record<string, TodayRow>;
 
@@ -25,9 +27,9 @@ const everywhere: Rows = {
   // Seen, an estimate or the plan's, and how late: the list of the stop.
   'about a gate': { wires: ['line.stop.more'], at: 'list' },
 };
+const speed: Rows = { 'value groundSpeed': { wires: ['air.gs'], at: 'screen' } };
 const inTheAir: Rows = {
   'value altitude': { wires: ['air.level'], at: 'screen' },
-  'value groundSpeed': { wires: ['air.gs'], at: 'screen' },
   'value autopilot': { wires: ['air.autopilot'], at: 'list' },
   'row air': { wires: ['more.air'], at: 'list' },
   'row flown': { wires: ['more.flown'], at: 'list' },
@@ -38,9 +40,10 @@ const windAloft: Rows = { 'value wind': { wires: ['air.wind'], at: 'screen' }, '
 const here: Rows = { 'here windHere': { wires: ['air.wind'], at: 'screen' }, 'here airHere': { wires: ['more.oat'], at: 'list' } };
 // The weather of the airport is the foot's.
 const report: Rows = {
-  'value wind': { wires: ['wx.wind'], at: 'screen', until: 'E12' }, 'under wind': { wires: ['wx.wind'], at: 'screen', until: 'E12' },
+  'value wind': { wires: ['wx.wind'], at: 'screen', until: 'E12' },
   'value qnh': { wires: ['wx.metar'], at: 'screen', until: 'E12' }, 'under qnh': { wires: ['wx.metar'], at: 'screen', until: 'E12' },
 };
+const reportWind: Rows = { 'under wind': { wires: ['wx.wind'], at: 'screen', until: 'E12' } };
 const departure: Rows = {
   'value runway': { wires: ['std.rwy'], at: 'screen' },
   'under runway': { wires: ['more.rwy.note'], at: 'list' },
@@ -50,7 +53,7 @@ const arrival: Rows = {
   'row alternate': { wires: ['more.alternate'], at: 'list' },
   'value flaps': { wires: ['air.flaps'], at: 'list' },
 };
-const runwayDrawn: Rows = { 'drawing runway': { wires: ['std.rwy', 'air.run'], at: 'screen' }, 'drawing wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true } };
+const runwayDrawn: Rows = { 'drawing runway': { wires: ['std.rwy', 'air.run'], at: 'screen', aside: true }, 'drawing wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true } };
 
 export const flightToday: Partial<Record<StageId, Rows>> = {
   prepare: {
@@ -72,7 +75,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'row checks': { wires: ['dis.facts'], at: 'screen', until: 'E7' },
   },
   taxiOut: {
-    ...everywhere, ...departure, ...report, ...runwayDrawn,
+    ...everywhere, ...departure, ...report, ...reportWind, ...runwayDrawn,
     'value windHere': { wires: ['txo.wind'], at: 'screen' },
     'under windHere': { wires: ['txo.wind'], at: 'screen' },
     'value squawk': { wires: ['txo.squawk'], at: 'screen' },
@@ -84,7 +87,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'row first': { wires: ['more.first'], at: 'list' },
   },
   climb: {
-    ...everywhere, ...inTheAir, ...windAloft, ...here,
+    ...everywhere, ...inTheAir, ...speed, ...windAloft, ...here,
     'under altitude': { wires: ['more.cruise'], at: 'list' },
     'value verticalSpeed': { wires: ['air.vs'], at: 'screen' },
     'value flaps': { wires: ['air.flaps'], at: 'list' },
@@ -94,7 +97,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'drawing top': { wires: ['more.cruise'], at: 'list' },
   },
   cruise: {
-    ...everywhere, ...inTheAir, ...windAloft, ...here,
+    ...everywhere, ...inTheAir, ...speed, ...windAloft, ...here,
     'value toGo': { wires: ['air.togo'], at: 'screen' },
     'under toGo': { wires: ['more.togo.in'], at: 'list' },
     'under altitude': { wires: ['air.level.plan'], at: 'screen' },
@@ -112,12 +115,12 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'under altitude': { wires: ['more.level.off'], at: 'list', freshOnly: true },
     'value verticalSpeed': { wires: ['air.vs'], at: 'screen' },
     'under verticalSpeed': { wires: ['air.gs'], at: 'screen' },
-    'value runway': { wires: ['air.run'], at: 'screen' },
+    'value runway': { wires: ['air.run'], at: 'screen', aside: true },
     'under runway': { wires: ['more.rwy.note'], at: 'list' },
     'drawing points': { wires: ['air.next'], at: 'list' },
   },
   approach: {
-    ...everywhere, ...inTheAir, ...arrival, ...report, ...runwayDrawn,
+    ...everywhere, ...inTheAir, ...speed, ...arrival, ...report, ...reportWind, ...runwayDrawn,
     'value windHere': { wires: ['air.wind'], at: 'screen' },
     'under windHere': { wires: ['air.wind'], at: 'screen' },
     'under altitude': { wires: ['air.vs'], at: 'screen' },

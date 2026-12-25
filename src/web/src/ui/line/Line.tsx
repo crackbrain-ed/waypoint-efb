@@ -99,7 +99,7 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
         {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: size.axis, y: foot }} to={{ x: end, y: foot }} />}
         {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
-        {all.points.map(({ mark, x: px, y: py, words }) => <g key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" />{words && <text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>}</g>)}
+        {all.points.map(({ mark, x: px, y: py, words }) => <g key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" /><text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text></g>)}
         {all.stops.map((s) => <LineNode key={s.stop.id} {...s} />)}
         {lines.map(({ kind, words, i }) => words && LOOKS[kind] && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
         {all.sectors.map((s) => <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} />)}

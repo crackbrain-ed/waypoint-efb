@@ -12,7 +12,7 @@ export const tick = () => act(async () => { await new Promise((ok) => setTimeout
 
 /** The page's code comes when it is first shown. */
 export async function shown(page: Page) {
-  for (let i = 0; i < 200 && !page.all('.wl-app-shell, .wl-page-around__today > *, .wp-app').length; i++) await tick();
+  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('.wl-app-shell, .wl-page-around__today > *, .wp-app').length;) await tick();
   await tick();
 }
 

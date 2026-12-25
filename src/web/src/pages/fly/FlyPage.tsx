@@ -11,6 +11,7 @@ import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { NetState } from '../../ui/shell/NetState.tsx';
 import { may } from '../../wire/place.ts';
 import type { SentId } from '../../wire/presses/index.ts';
+import { useTools } from '../../tools.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
@@ -39,7 +40,8 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
 
 export default function FlyPage(props: PageProps) {
   const { told, lost, last, today } = props;
-  const model = useMemo(() => stageModel(told, { lost, last: last.current }), [told, lost, last]);
+  // The names in its sentences come with the catalogue, after the first picture.
+  const names = useTools(), model = useMemo(() => stageModel(told, { lost, last: last.current }), [told, lost, last, names]);
   useEffect(() => { last.current = remember(told, model, last.current); }, [told, model, last]);
   return model.built ? <Stage {...props} drawing={model} /> : today;
 }
