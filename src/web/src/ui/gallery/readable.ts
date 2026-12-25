@@ -34,11 +34,15 @@ export function endsOf(pixels: ArrayLike<number>): Colour[] {
   }
   return [darkest, lightest];
 }
-function picture(image: HTMLImageElement): Colour[] {
-  const canvas = document.createElement('canvas'), pen = canvas.getContext('2d')!;
-  [canvas.width, canvas.height] = [1280, 800];
-  pen.drawImage(image, 0, 0, 1280, 800);
-  return endsOf(pen.getImageData(0, 0, 1280, 800).data);
+/** The two ends of a picture behind a place, as it fills the window from its middle. */
+function picture(image: HTMLImageElement): (at: Place) => Colour[] {
+  const canvas = document.createElement('canvas'), pen = canvas.getContext('2d', { willReadFrequently: true })!, wide = image.naturalWidth || innerWidth, high = image.naturalHeight || innerHeight, by = Math.max(innerWidth / wide, innerHeight / high);
+  [canvas.width, canvas.height] = [innerWidth, innerHeight];
+  pen.drawImage(image, (innerWidth - wide * by) / 2, (innerHeight - high * by) / 2, wide * by, high * by);
+  return ({ left, top, right, bottom }) => {
+    const x = Math.min(innerWidth - 1, Math.max(0, Math.floor(left))), y = Math.min(innerHeight - 1, Math.max(0, Math.floor(top)));
+    return endsOf(pen.getImageData(x, y, Math.max(1, Math.min(innerWidth, Math.ceil(right)) - x), Math.max(1, Math.min(innerHeight, Math.ceil(bottom)) - y)).data);
+  };
 }
 
 /** How far a picture is faded behind a place, 0 to 1, as it is drawn: the least of the fade's points in it and right around it. */
@@ -61,9 +65,9 @@ function sky(): (at: Place) => Colour[] {
   const own = (part: string) => ground && colourOf(ground.style.getPropertyValue(`--wl-sky-ground-${part}`)), flat = ground && colourOf(getComputedStyle(ground).backgroundColor), tone = own('tone');
   const skies = ['left', 'middle', 'right'].map(own).filter((c) => c !== null), veil = image ? Number(ground!.style.getPropertyValue('--wl-sky-ground-veil')) : 1;
   if (!tone || skies.length < 3) return () => [flat ?? [0, 0, 0, 1]];
-  const under = image ? picture(image) : [], faded = fade();
+  const ends = image && picture(image), faded = fade();
   return (at) => {
-    const top: Colour = [tone[0], tone[1], tone[2], toneAt((at.top + at.bottom) / 2 / innerHeight)], share = (1 - veil) * (under.length ? 1 - faded(at) : 1);
+    const under = ends ? ends(at) : [], top: Colour = [tone[0], tone[1], tone[2], toneAt((at.top + at.bottom) / 2 / innerHeight)], share = (1 - veil) * (under.length ? 1 - faded(at) : 1);
     return skies.map((c) => over(top, c)).flatMap((c) => (under.length ? under.map((from) => over([c[0], c[1], c[2], 1 - share], from)) : [c]));
   };
 }
