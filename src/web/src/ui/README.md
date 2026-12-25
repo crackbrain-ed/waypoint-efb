@@ -43,7 +43,11 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 | `edges(data, width, height)` | The room for words beside the plot; `sideOf` gives what the words at the side need |
 
 - Where something stands comes from `lib/chart.ts`: `xAt` for a flight, `yAt` for a value, `shareOf` on a tape or a bar, `freeRoom` for words that must not touch.
-- What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `straight` for many points) and `Dot`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
+- What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `dash` for a second measure or an aim, `straight` for many points), `Dot`, `BestMark` over a point, and `Bar`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
+- `TrendLine` has three forms: the last flights as a line, every landing as dots, and scores. Its scale, the words at the side, the rows of gates and scores under it and its key come by props. A landing without the measure of the scale has `other`: it stands in its own row under the scale, never on it.
+- `Bars` takes `rows`, or `columns` over time: plain, stacked by `series` (at most four), with a `line` over them, one of them `marked`. A column of 0 is a thin mark; null is a small point.
+- With `onOpen` a click of the mouse opens the flight it shows, and a second tap of a finger the one the first tap chose, as Enter does. A drag and the mouse on its way only choose.
+- `signs` as a function of the data names only what is drawn, on a phone too.
 - Only the chart colours. In the band a point is filled, not in it hollow in the same colour, not recorded small and muted, the newest one white. Never amber or red.
 - A line draws itself once when its chart enters. That is in the style; nothing else moves. Less movement, by Windows or by the setting, stands on the root as `data-wl-motion="still"`, as for every part.
 - A word from a flight is a text of React, in the SVG and in the table.
@@ -53,7 +57,7 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 
 ## Scenes
 
-A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large, `smooth` for the views that are only a sky and may show no band, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
+A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large, `smooth` for the views that are only a sky and may show no band, `stillAlike` for a chart whose still picture is the same and not kept, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
 
 To look at them: `npm run dev`, then `/gallery.html`. `?scene=Button&view=long&theme=light&still` shows one.
 

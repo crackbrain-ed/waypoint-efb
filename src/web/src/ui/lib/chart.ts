@@ -50,6 +50,9 @@ export function curve(points: readonly Point[]): string {
 export const runs = <T>(all: readonly (T | null)[]): T[][] =>
   all.reduce<T[][]>((found, one) => { if (one === null) found.push([]); else found.at(-1)!.push(one); return found; }, [[]]).filter((run) => run.length > 0);
 
+/** For a line without points of its own: a value alone between two gaps becomes a short piece of it, so that it is seen. */
+export const pieces = (spots: readonly (Point | null)[]) => spots.flatMap((s, i) => (s && !spots[i - 1] && !spots[i + 1] ? [null, { x: s.x - 5, y: s.y }, { x: s.x + 5, y: s.y }, null] : [s]));
+
 /** About how wide a word of the small text is, in pixels. */
 export const wordWidth = (text: string, strong = false) => text.length * (strong ? STRONG : LETTER);
 
