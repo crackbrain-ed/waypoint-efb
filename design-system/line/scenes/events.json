@@ -81,7 +81,7 @@
        "name": "Example Bonus Field",
        "when": "until 24 Jun",
        "note": "Focus airport, 50 points more",
-       "link": "https://example.test/e1",
+       "link": "example.test/e1",
        "page": [
         "airline-event",
         "e1"
@@ -110,7 +110,7 @@
        "name": "Example Summer Tour",
        "when": "until 31 Jul",
        "note": "Tour, VATSIM needed, on when you leave",
-       "link": "https://example.test/e2",
+       "link": "example.test/e2",
        "page": [
         "airline-event",
         "e2"
@@ -155,7 +155,7 @@
        "name": "Example Morning",
        "when": "today, 10:00Z to 13:00Z",
        "note": "starts in 10 min, on when you land",
-       "link": "https://example.test/7",
+       "link": "example.test/7",
        "page": [
         "vatsim-event",
         "7"
@@ -312,7 +312,7 @@
        "name": "Example Bonus Field",
        "when": "until 24 Jun",
        "note": "Focus airport, 50 points more",
-       "link": "https://example.test/e1",
+       "link": "example.test/e1",
        "page": [
         "airline-event",
         "e1"
@@ -341,7 +341,7 @@
        "name": "Example Summer Tour",
        "when": "until 31 Jul",
        "note": "Tour, VATSIM needed, on when you leave",
-       "link": "https://example.test/e2",
+       "link": "example.test/e2",
        "page": [
         "airline-event",
         "e2"
@@ -386,7 +386,7 @@
        "name": "Example Morning",
        "when": "today, 10:00Z to 13:00Z",
        "note": "starts in 10 min, on when you land",
-       "link": "https://example.test/7",
+       "link": "example.test/7",
        "page": [
         "vatsim-event",
         "7"
@@ -410,7 +410,7 @@
        "name": "Example Crossing",
        "when": "today, 11:00Z to 15:00Z",
        "note": "starts in 1 h 10",
-       "link": "https://example.test/8",
+       "link": "example.test/8",
        "page": [
         "vatsim-event",
         "8"
@@ -699,7 +699,7 @@
        "name": "Example Bonus Field",
        "when": "until 24 Jun",
        "note": "Focus airport, 50 points more",
-       "link": "https://example.test/e1",
+       "link": "example.test/e1",
        "page": [
         "airline-event",
         "e1"
@@ -728,7 +728,7 @@
        "name": "Example Summer Tour",
        "when": "until 31 Jul",
        "note": "Tour, VATSIM needed, on when you leave",
-       "link": "https://example.test/e2",
+       "link": "example.test/e2",
        "page": [
         "airline-event",
         "e2"
@@ -918,7 +918,7 @@
        "name": "Example Bonus Field",
        "when": "until 24 Jun",
        "note": "Focus airport, 50 points more",
-       "link": "https://example.test/e1",
+       "link": "example.test/e1",
        "page": [
         "airline-event",
         "e1"
@@ -947,7 +947,7 @@
        "name": "Example Summer Tour",
        "when": "until 31 Jul",
        "note": "Tour, VATSIM needed, on when you leave",
-       "link": "https://example.test/e2",
+       "link": "example.test/e2",
        "page": [
         "airline-event",
         "e2"
@@ -991,7 +991,7 @@
        "name": "Example Morning",
        "when": "today, 10:00Z to 13:00Z",
        "note": "starts in 10 min, on when you land",
-       "link": "https://example.test/7",
+       "link": "example.test/7",
        "page": [
         "vatsim-event",
         "7"
@@ -1239,7 +1239,7 @@
        "name": "An event with a name that is much longer than most of the others and goes on for a while",
        "when": "today, 10:00Z to 13:00Z",
        "note": "starts in 10 min, on when you land",
-       "link": "https://example.test/7",
+       "link": "example.test/7",
        "page": [
         "vatsim-event",
         "7"
@@ -1443,7 +1443,7 @@
        "name": "Example Bonus Field",
        "when": "until 31 Jan",
        "note": "Focus airport, 50 points more",
-       "link": "https://example.test/e1",
+       "link": "example.test/e1",
        "page": [
         "airline-event",
         "e1"
@@ -1472,7 +1472,7 @@
        "name": "Example Summer Tour",
        "when": "until 31 Jan",
        "note": "Tour, VATSIM needed",
-       "link": "https://example.test/e2",
+       "link": "example.test/e2",
        "page": [
         "airline-event",
         "e2"
@@ -1516,7 +1516,7 @@
        "name": "Example Morning",
        "when": "today, 10:00Z to 13:00Z",
        "note": "on now, on when you land",
-       "link": "https://example.test/7",
+       "link": "example.test/7",
        "page": [
         "vatsim-event",
         "7"

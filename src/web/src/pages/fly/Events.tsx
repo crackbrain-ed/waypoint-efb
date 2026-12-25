@@ -58,7 +58,7 @@ function Events({ told, lost, place, actions, still, nav }: PageProps) {
           <div className="wl-page-events__top">
             <div><Button kind="link" icon="chevron-left" press="evt.back" onPress={back}>{words.back}</Button></div>
             <p className="wl-page-events__title" aria-hidden="true">{words.title}</p>
-            {page && page.way.length > 0 && <p className="wl-page-events__way" data-v="evt.way">{words.way} {page.way.map((w, i) => <span key={w.id}>{i > 0 && '; '}<b>{w.name}</b> {w.where}</span>)}.</p>}
+            {page && page.way.length > 0 && <p className="wl-page-events__way" data-v="evt.way">{words.way} {page.way.map((w, i) => <span key={w.id}>{i > 0 && '; '}<b className="wl-page-events__on">{w.name}</b> {w.where}</span>)}.</p>}
           </div>
           {said && <div className="wl-page-events__top"><State said={said} lost={lost} onPress={onPress} /></div>}
           {page && (

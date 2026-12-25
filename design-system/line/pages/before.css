@@ -10,7 +10,7 @@
   .wl-page-before__links { display: flex; flex: none; gap: var(--wl-space-3); white-space: nowrap; }
   .wl-page-before__line[data-tone="caution"] { grid-column: 1 / -1; color: var(--wl-color-text); }
   /* Beside an event with a link to its page there is no room for them in one line. */
-  .wl-page-before__under:has(.wl-page-before__line a) .wl-page-before__set { grid-column: 1 / -1; }
+  .wl-page-before__under[data-linked="true"] .wl-page-before__set { grid-column: 1 / -1; }
   @media (max-width: 900px) {
     .wl-page-before__net { grid-column: span 2; justify-items: stretch; }
     .wl-page-before__under { grid-template-columns: repeat(2, minmax(0, max-content)); }

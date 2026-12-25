@@ -94,13 +94,13 @@ export default function Scene({ view = 'first' }: { view?: string }) {
             {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
           </>,
           set: (
-            <div className="wl-page-before__under">
+            <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
               <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={link} press="evt.open" onEvents={none} /></div>
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map(({ key, text, wire, work, tone, links }) => (
                 <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
                   {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
-                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
+                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
                 </div>
               ))}
             </div>

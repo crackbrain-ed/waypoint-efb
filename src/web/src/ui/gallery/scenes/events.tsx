@@ -45,7 +45,7 @@ const List = ({ part: { title, read, again, beside, state, rows, none: no, more 
     </div>
     {beside && <div data-v="evt.state"><Sentence tone={beside.reads ? 'working' : 'plain'} icon={beside.reads ? 'calendar' : undefined}>{beside.text}</Sentence></div>}
     {state && <State said={state} />}
-    <EventList rows={rows.map(({ link, page: _, ...row }) => ({ ...row, ...(link && { href: link }) }))} picked={picked} onPick={none} onOpen={none} press={{ airport: 'evt.pick', open: 'evt.site' }} />
+    <EventList rows={rows.map(({ link, page: _, ...row }) => ({ ...row, ...(link && { href: `https://${link}` }) }))} picked={picked} onPick={none} onOpen={none} press={{ airport: 'evt.pick', open: 'evt.site' }} />
     {no && <p className="wl-page-events__quiet">{no}</p>}
     {more && <p className="wl-page-events__quiet">{more}</p>}
   </section>
@@ -61,7 +61,7 @@ export default function Scene({ view = 'full' }: { view?: string }) {
           <div className="wl-page-events__top">
             <div><Button kind="link" icon="chevron-left" press="evt.back" onPress={none}>{words.back}</Button></div>
             <p className="wl-page-events__title" aria-hidden="true">{words.title}</p>
-            {page && page.way.length > 0 && <p className="wl-page-events__way" data-v="evt.way">{words.way} {page.way.map((w, i) => <span key={w.id}>{i > 0 && '; '}<b>{w.name}</b> {w.where}</span>)}.</p>}
+            {page && page.way.length > 0 && <p className="wl-page-events__way" data-v="evt.way">{words.way} {page.way.map((w, i) => <span key={w.id}>{i > 0 && '; '}<b className="wl-page-events__on">{w.name}</b> {w.where}</span>)}.</p>}
           </div>
           {said && <div className="wl-page-events__top"><State said={said} /></div>}
           {page && <div className="wl-page-events__lists"><List part={page.airline} id="airline" picked={picked} whose={null} /><List part={page.network} id="network" picked={picked} whose={page.whose} /></div>}

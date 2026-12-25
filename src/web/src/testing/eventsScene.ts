@@ -31,5 +31,6 @@ async function dataOf(one: EventsCase) {
 export async function drawnEvents() {
   const drawn: Record<string, unknown> = {};
   for (const [name, make] of Object.entries(eventsViews)) drawn[name] = await dataOf(make());
-  return JSON.parse(JSON.stringify({ places, words, globe, drawn }));
+  // The files of the design hold no address of the net: the scene puts it before the name again.
+  return JSON.parse(JSON.stringify({ places, words, globe, drawn }).replaceAll('"https://', '"'));
 }

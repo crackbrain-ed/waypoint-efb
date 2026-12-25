@@ -86,7 +86,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options as [Option, Option]} value={nets.value} disabled={nets.disabled} onPick={held.network} /></div>}
           </>,
           set: (
-            <div className="wl-page-before__under">
+            <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
               <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={toEvents} disabled={fly.busy} /></div>
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}

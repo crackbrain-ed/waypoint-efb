@@ -48,7 +48,7 @@ async function dataOf(view: BeforeView) {
     places, place, open: view.open ?? null, header: { callsign: callsign ?? undefined, from: from ?? undefined, to: to ?? undefined, free: free ?? undefined, meta: meta || undefined, clock }, net: around.net, form, recent: held.recent, activity: around.activity, steps: around.steps && { wide: small(false), phone: small(true) },
     line: around.picture.model, label: around.picture.label, list: around.picture.list, sky: around.heights && { dark: skyAcross('dark', around.heights), light: skyAcross('light', around.heights) }, between: around.between, link: linkWords(fly.events, fly.served, around.flight), events: footEvents(fly.events, around.flight, fly.identity?.name ?? null),
     airports: around.foot.map((a) => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })),
-  }).replaceAll('"url":"https://', '"url":"'));
+  }).replace(/"(url|href)":"https:\/\//g, '"$1":"'));
 }
 const plain = (all: Element[]) => all.map((e) => e.outerHTML).join('').replace(/<\w+[^>]*>/g, (tag) => { const [name, ...rest] = tag.slice(1, -1).match(/[^\s="]+(="[^"]*")?/g)!; return `<${[name, ...rest.sort()].join(' ')}>`; }).replace(/ (id|for|aria-(labelledby|describedby|controls|activedescendant))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/<path d="M[^"]*"/g, '<path d="M"').split(/(?=<)/);
 
