@@ -512,7 +512,7 @@ States: soft or good, firm or hard, the middle one, no landing recorded. Where: 
 
 A square for each day, filled when you flew. Use it for half a year at a time. Not for hours or distance.
 
-States: none, flown, imported, both, two or more. Where: Logbook.
+States: none, flown, imported, both, two or more, chosen. Where: Logbook.
 
 ### Globe
 

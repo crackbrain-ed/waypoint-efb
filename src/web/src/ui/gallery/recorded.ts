@@ -169,7 +169,7 @@ const flownDay = ({ date, week, day }: DayAt): FlownDay[] => {
   return [{ date, flights, imported, name: `${+date.slice(8)} ${CALENDAR.months[+date.slice(5, 7) - 1]}`, held: [...some(flights, 'flight'), ...some(imported, 'imported session')].join(', ') }];
 };
 /** A year of days up to 10 January. */
-export const year: Omit<DayGridProps, 'label'> = { from: '2025-01-11', to: '2026-01-10', ...CALENDAR, days: daysOf('2025-01-11', '2026-01-10').flatMap(flownDay), head: ['Day', 'Flown'], signs: { flown: 'a day you flew', imported: 'an imported session', both: 'both on one day', more: 'two or more' } };
+export const year: Omit<DayGridProps, 'label' | 'press'> = { from: '2025-01-11', to: '2026-01-10', ...CALENDAR, days: daysOf('2025-01-11', '2026-01-10').flatMap(flownDay), head: ['Day', 'Flown'], signs: { flown: 'a day you flew', imported: 'an imported session', both: 'both on one day', more: 'two or more' } };
 
 const strip = (id: string, name: string, usual: number, count: number, limit: number, firm: readonly number[] = []): StripType => {
   const values = [...Array.from({ length: count - firm.length }, (_, i) => +Math.min(1.5, Math.max(1.06, usual + wave(i + usual * 90, 4) * 0.22)).toFixed(2)), ...firm];
