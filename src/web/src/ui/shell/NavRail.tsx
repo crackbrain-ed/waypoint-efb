@@ -40,7 +40,7 @@ export interface NavRailProps {
   label: string;
   mark: string;
   /** The last entry of the bar on a phone, where the head has no room for it. It is no place: it opens a sheet. */
-  more?: { text: string; press: string; onPress: (from: HTMLElement) => void; open?: boolean };
+  more?: { text: string; press: string; onPress: (from: HTMLElement) => void; open?: boolean; /** What waits in it, and the words for a screen reader. */ count?: { n: number; words: string } };
 }
 
 /** The places at the left, at the bottom on a phone. The one shown has bold words and a stroke beside it, so its colour is not its only sign. */
@@ -58,6 +58,7 @@ export function NavRail({ places, value, onPick, press, label, mark, more }: Nav
         <button type="button" className="wl-nav-rail__place wl-nav-rail__more" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open ?? false} onClick={(e) => more.onPress(e.currentTarget)}>
           <Icon name="more" />
           {more.text}
+          {more.count && <span className="wl-nav-rail__count">{more.count.n}<span className="wl-said"> {more.count.words}</span></span>}
         </button>
       )}
     </nav>

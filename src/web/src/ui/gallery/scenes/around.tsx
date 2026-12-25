@@ -39,8 +39,8 @@ export default function Scene({ view = 'closed' }: { view?: string }) {
   return (
     <Opens now={shown?.kind === 'panel'} press=".wl-header__more button"><div className="wl-root">
       <AppShell title="Cruise" place="pc"
-        nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={{ text: 'More', press: 'more.open', onPress: none, open }} />}
-        header={<Header callsign="WWW88WW" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example flight, XTWN" clock="10:24Z" more={<span ref={(e) => { opener.current = e?.querySelector('button') ?? null; }}><Button kind="quiet" press="more.open" onPress={() => setOpen(true)}>More</Button></span>} />}
+        nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={{ text: 'More', press: 'more.open', onPress: none, open, count: view === 'before' || view === 'closed' ? { n: 2, words: 'more for you' } : undefined }} />}
+        header={<Header callsign="WWW88WW" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example flight, XTWN" clock="10:24Z" more={<span ref={(e) => { opener.current = e?.querySelector('button') ?? null; }}><Button kind="quiet" press="more.open" onPress={() => setOpen(true)}>More{(view === 'before' || view === 'closed') && <> <span className="wl-page-around__count">2<span className="wl-said"> more for you</span></span></>}</Button></span>} />}
         stage={{ line: null }} />
       {shown?.kind === 'panel' && <Popover anchor={opener} open={open} onClose={() => setOpen(false)} title={shown.title} heading close="Close">{shown.inside.map(draw)}</Popover>}
       {shown?.kind === 'dialog' && <Dialog title={shown.title} actions={shown.answers!.map(({ leads, ...a }) => ({ ...a, href: leads ? 'https://example.test/' : undefined, onPress: none }))}>{shown.inside.map(draw)}</Dialog>}
@@ -52,9 +52,14 @@ export default function Scene({ view = 'closed' }: { view?: string }) {
 export function check(view = 'closed'): string[] {
   if (view === 'closed') return [];
   const kind = all[view].kind, wrong = inWindow(kind === 'panel' ? (innerWidth <= 700 ? '.wl-bottom-sheet' : '.wl-popover') : kind === 'dialog' ? '.wl-dialog' : '.wl-toast');
+  // A message lies on no place of the bar.
+  const bar = document.querySelector('.wl-nav-rail')!.getBoundingClientRect(), message = document.querySelector('.wl-toast')?.getBoundingClientRect();
+  if (innerWidth <= 700 && message && message.bottom > bar.top) wrong.push('the message lies on the places');
   // The whole callsign and route, at 360 wide too.
   const whole = document.querySelector('.wl-page-around__whole');
   if (view === 'more' && !whole) wrong.push('the callsign is not there');
+  const panel = document.querySelector('.wl-popover')?.getBoundingClientRect(), opener = document.querySelector('.wl-header__more button')!.getBoundingClientRect();
+  if (view === 'counting' && panel && innerHeight >= 1000 && panel.top - opener.bottom > 8) wrong.push('the panel stands off its button');
   if (whole && whole.scrollWidth > whole.clientWidth) wrong.push('the callsign is cut');
   for (const answer of document.querySelectorAll('.wl-dialog__actions > *, .wl-menu__item')) if (answer.getBoundingClientRect().height < 43.5) wrong.push(`"${answer.textContent}" is too low for a finger`);
   return wrong;

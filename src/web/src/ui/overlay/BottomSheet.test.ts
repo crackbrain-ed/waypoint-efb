@@ -42,3 +42,14 @@ test('risk 11: it ends under a caution, stands over a phone\'s keyboard, and has
   delete (window as any).visualViewport;
   delete (root as any).clientHeight;
 });
+
+test('a caution inside the sheet itself takes no room from it, and the page stays dimmed', () => {
+  const root = window.document.documentElement, { again } = draw(null);
+  Object.defineProperty(root, 'clientHeight', { value: 844, configurable: true });
+  const words = (e: HTMLElement | null) => { if (e) e.getBoundingClientRect = () => ({ top: 300, bottom: 335, left: 20, right: 300 }) as DOMRect; };
+  const caution = h('p', { className: 'wl-sentence', 'data-tone': 'caution' }, h('span', { className: 'wl-sentence__words', ref: words }, 'Closing in 30 s'));
+  again(h(BottomSheet, { open: true, title: 'Record', close: 'Close', onClose: () => {} }, caution));
+  assert.deepEqual([at('.wl-bottom-sheet').style.maxHeight, at('.wl-scrim').style.background], ['', '']);
+  again(null);
+  delete (root as any).clientHeight;
+});
