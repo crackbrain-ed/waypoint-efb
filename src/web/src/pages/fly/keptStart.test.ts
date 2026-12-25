@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { ListsAt } from '../../state.ts';
-import { airlineLists, away, before, caseViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
+import { airlineLists, away, before, beforeViews, caseViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { close, document, media } from '../../testing/dom.ts';
 import { openBefore } from '../../testing/openBefore.ts';
 import { flyLines, hints } from '../../tips.ts';
@@ -38,6 +38,26 @@ test('risk 3: a time that has gone by is said as gone by', async () => {
   const gone = await openBefore(before('simbriefVatsim', { ...own, departureTime: '09:45' }));
   assert.equal(plain(box(gone, 'fly.pick.time').querySelector('.wl-select-box__second')), '5 min ago');
   gone.end();
+});
+
+const offBlocks = async (view: BeforeView) => { const b = await openBefore(view), said = plain(box(b, 'fly.pick.time').querySelector('.wl-select-box__value')); b.end(); return said; };
+test('risk 3: a plan says its time and that it is the plan\'s, never how long until then, whatever its day', async () => {
+  for (const day of ['2026-06-09', '2026-06-10', '2026-06-11']) {
+    const view = beforeViews.plan();
+    view.snapshot.offer!.plan!.departs = `${day}T10:15:00Z`;
+    assert.equal(await offBlocks(view), '10:15Z plan', day);
+  }
+});
+
+test('risk 3: a flight of the airline counts to its own day, also with midnight between, and nothing past 12 hours', async () => {
+  const at = async (now: string, scheduledAt: string) => {
+    const departs = scheduledAt.slice(11, 16), booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs } }, view = before('vamsysVatsim', booked), lists = airlineLists();
+    view.snapshot.now = now;
+    return offBlocks({ ...view, lists: { ...lists, flights: [{ ...lists.flights[0], departs, scheduledAt }] } });
+  };
+  assert.equal(await at('2026-06-10T09:50:00Z', '2026-06-10T10:15:00Z'), '10:15Z in 25 min');
+  assert.equal(await at('2026-06-10T09:50:00Z', '2026-06-11T10:15:00Z'), '10:15Z');
+  assert.equal(await at('2026-06-10T23:50:00Z', '2026-06-11T00:15:00Z'), '00:15Z in 25 min');
 });
 
 test('F16: a route flown before says its distance, its time and the day it was flown last', async () => {

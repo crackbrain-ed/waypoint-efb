@@ -248,11 +248,13 @@ const later = (now: string, minutes: number) => clock(departureFor(null, new Dat
 /** The time that is preset: the airline's own while it is ahead, else the one wayPoint offers. */
 export const presetTime = (f: Pick<FormFly, 'airline' | 'departureAt' | 'offer'>): string | null => (f.airline ? clock(f.departureAt) : f.offer ? clock(f.offer.departureTime) : null);
 function depBox({ s, fly: f }: FormTold): FormBox {
-  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = f.row?.scheduledAt, until = f.hhmm ? inWords(minutesFrom(now, f.hhmm)) : undefined;
-  if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: list('plan', until), keep: true }, options: [], disabled: true };
+  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = f.row?.scheduledAt;
+  if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
+  // The airline's time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
+  const until = (id: string) => { const m = f.airline && f.departureAt && id === own ? Math.round((Date.parse(f.departureAt) - Date.parse(now)) / 60_000) : minutesFrom(now, id); return Math.abs(m) > 720 ? undefined : inWords(m); };
   const ahead = !!listed && Date.parse(listed) > Date.parse(now), all: [string | null, string][] = [[own, f.airline ? (ahead ? "the airline's time" : 'as soon as possible') : 'time to prepare'], [later(now, SOON), 'as soon as possible'], [later(now, MORE), 'more time to prepare']];
-  const seen = new Set<string>(), options = all.flatMap(([id, second]): FormOption[] => { if (!id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${id} Z`, second, note: inWords(minutesFrom(now, id)), find: id.replace(':', '') }]; });
-  return { ...base, value: f.hhmm ? { id: f.hhmm, text: f.hhmm, unit: 'Z', second: until, keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: tip(s, 'When you leave the stand, in UTC.') };
+  const seen = new Set<string>(), options = all.flatMap(([id, second]): FormOption[] => { if (!id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${id} Z`, second, note: until(id), find: id.replace(':', '') }]; });
+  return { ...base, value: f.hhmm ? { id: f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: tip(s, 'When you leave the stand, in UTC.') };
 }
 
 function fromBox({ s, fly: f, place }: FormTold): FormBox {
