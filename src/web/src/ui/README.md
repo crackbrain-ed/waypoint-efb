@@ -40,11 +40,15 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 | `draw(data, box)` | The shapes, in pixels. `box` holds the width, the height and the edges of the plot |
 | `table(data)` | The same data in words. Not recorded says so there |
 | `short(data)` | Under 560 px: the last ten, shorter names. Drawing, table and keys all take it |
+| `under(data, box)` | What stands under the drawing and follows from its room, as the words that have none in it |
 | `edges(data, width, height)` | The room for words beside the plot; `sideOf` gives what the words at the side need |
 
 - Where something stands comes from `lib/chart.ts`: `xAt` for a flight, `yAt` for a value, `shareOf` on a tape or a bar, `freeRoom` for words that must not touch.
 - What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `dash` for a second measure or an aim, `straight` for many points), `Dot`, `BestMark` over a point, and `Bar`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
 - `TrendLine` has three forms: the last flights as a line, every landing as dots, and scores. Its scale, the words at the side, the rows of gates and scores under it and its key come by props. A landing without the measure of the scale has `other`: it stands in its own row under the scale, never on it.
+- `ApproachLanes` lays the last approaches over each other, the newest first: height against the path and speed against each one's own touchdown speed. A lane without data is not drawn and says its `why`; without a touchdown speed there is no speed line. `lib/approach.ts` has the figures, also those at a gate.
+- `DayGrid` tells by the form of a square whether a day was flown, imported or both; a phone has the last 26 weeks, and `label` gets the count of what is shown. `TypeStrips` has a strip for each aircraft type with its own limit, `EveningLine` the pieces from Start to pushback. A piece of the evening without room for its word has it under the line.
+- `Stamps` is a list with the city drawings that are in the page already, not a chart; it shows all it gets, home too.
 - `Bars` takes `rows`, or `columns` over time: plain, stacked by `series` (at most four), with a `line` over them, one of them `marked`. A column of 0 is a thin mark; null is a small point.
 - With `onOpen` a click of the mouse opens the flight it shows, and a second tap of a finger the one the first tap chose, as Enter does. A drag and the mouse on its way only choose.
 - `signs` as a function of the data names only what is drawn, on a phone too.
@@ -55,11 +59,11 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 - A word from a flight is a text of React, in the SVG and in the table.
 - In the scene, `check()` starts with `apart()` of `gallery/apart.ts`: no word outside, no two on each other.
 
-`ProfileChart` and `ApproachChart` came before this. They share the measuring and the room for words, and draw in percent until their own turn. No new chart does.
+`ProfileChart` came before this. It shares the measuring and the room for words, and draws in percent until its own turn. No new chart does.
 
 ## Scenes
 
-A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large, `smooth` for the views that are only a sky and may show no band, `stillAlike` for a chart whose still picture is the same and not kept, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
+A scene's default export draws it. A file named like a component shows that component; any other name, as `themes/cruise.tsx`, is a whole page. `gallery/scene.ts` holds what a scene may say beside that: `views` for several pictures, `sizes` for more window sizes, `keys` pressed before the picture, `kept` for the sizes whose pictures are kept where they are large or alike, for all views or by the name of a view, `smooth` for the views that are only a sky and may show no band, `stillAlike` for a chart whose still picture is the same and not kept, and `check()`, which measures the drawn scene and gives a sentence for each thing that is wrong. `scenes/Button.tsx` uses most of it. `State` puts a name over one state. A scene that needs a layout of its own imports its own `.css` beside it.
 
 To look at them: `npm run dev`, then `/gallery.html`. `?scene=Button&view=long&theme=light&still` shows one.
 

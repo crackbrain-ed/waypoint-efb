@@ -5,8 +5,7 @@
 @layer wl-components {
   .wl-how-measured { min-height: var(--wl-size-hit); color: var(--wl-color-accent); }
   .wl-how-measured:hover { color: var(--wl-color-accent-strong); }
-  .wl-how-measured__sheet { max-width: var(--wl-size-row); padding: var(--wl-space-2) 0 var(--wl-space-3); }
-  .wl-how-measured__title { padding-bottom: var(--wl-space-1); font: var(--wl-type-body-strong); }
+  .wl-how-measured__sheet { padding: 0 var(--wl-space-3) var(--wl-space-3); }
   .wl-how-measured__name { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-how-measured__text { display: flex; align-items: center; gap: var(--wl-space-2); padding-bottom: var(--wl-space-2); }
 }
