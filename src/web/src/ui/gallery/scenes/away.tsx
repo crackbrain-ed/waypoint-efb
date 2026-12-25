@@ -6,7 +6,7 @@ import { checkStage, StagePage, type Drawn } from '../stagePage.tsx';
 const all = away as unknown as Record<string, Drawn>;
 export const views = ['leave', 'leaveByHand', 'away', 'soon', 'checking', 'taken', 'connectedAs', 'coordinate', 'cantTellAtc', 'connecting', 'connectByHand', 'lookingForPlan', 'planChanged', 'planGone', 'filing', 'back', 'called', 'untold', 'asked', 'stayOff', 'stayOffOther', 'other', 'later', 'lost'];
 export const kept = keptSizes.away;
-export const sizes: [number, number][] = [[360, 640], [1024, 500]];
+export const sizes: [number, number][] = [[360, 640], [1024, 500], [1024, 600]];
 /** With three presses, or a long sentence, a phone has no room for the whole weather under the steps. */
 const LONG = ['taken', 'planGone', 'filing', 'other'];
 
