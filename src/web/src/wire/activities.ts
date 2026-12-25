@@ -126,13 +126,13 @@ export const activities = {
   },
   'act.leave': {
     does: 'Leave the network', under: 'the aircraft', state: 'away', shares: true, steps: [{ name: 'Disconnect', at: ['leaving'] }], done: ['away'], yours: ['askLeave', 'leaveByHand'], failed: [], stopped: [],
-    reads: ['live.awayStep', 'live.awayLine'], moves: { rings: 'the aircraft' }, until: 'E5',
+    reads: ['live.awayStep', 'live.awayLine'], moves: { rings: 'the aircraft' },
   },
   'act.back': {
     does: 'Come back', under: 'the aircraft', state: 'away', shares: true,
     steps: [{ name: 'Callsign is free', at: ['checking'] }, { name: 'Connect', at: ['connecting'] }, { name: 'Flight plan found', at: ['lookingForPlan'] }, { name: 'File it again', at: ['filing'] }],
-    done: ['back'], yours: ['taken', 'connectedAs', 'coordinate', 'observer', 'connectByHand', 'planByHand', 'planWaits'],
-    failed: ['cantTellAtc', 'planUnread', 'planChanged', 'planGone', 'filingUnknown'], stopped: [], reads: ['live.awayStep', 'live.awayLine'], moves: { rings: 'the aircraft' }, until: 'E5',
+    done: ['back'], yours: ['taken', 'coordinate', 'observer', 'connectByHand', 'planByHand', 'planWaits', 'planChanged'],
+    failed: ['connectedAs', 'cantTellAtc', 'planUnread', 'planGone', 'filingUnknown'], stopped: [], reads: ['live.awayStep', 'live.awayLine'], moves: { rings: 'the aircraft' },
   },
   'act.report': {
     does: 'Send the report', under: 'Landing', state: 'tracker', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Press in the tracker', at: ['pressed'] }], done: ['done'], yours: ['held', 'waiting'],

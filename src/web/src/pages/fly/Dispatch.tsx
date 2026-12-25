@@ -17,11 +17,12 @@ import { Popover } from '../../ui/overlay/Popover.tsx';
 import { ReportContext } from '../../useReport.ts';
 import { ToastContext } from '../../useToast.ts';
 import { may } from '../../wire/place.ts';
-import type { PressId, SentId } from '../../wire/presses/index.ts';
+import type { PressId } from '../../wire/presses/index.ts';
 import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
 import { OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import { drawSentence } from '../stageParts.tsx';
+import { useChain } from './chain.ts';
 import { panels, panelsOf, underStop, wordsOf, type Panel } from './steps.ts';
 
 type Kind = 'filled' | 'quiet' | 'link';
@@ -48,7 +49,7 @@ export interface Asks {
 }
 
 export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: StageDrawing, { told, lost, place, actions, front }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front'>): Asks {
-  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions);
+  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions);
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
     switch (b.press) {
@@ -56,13 +57,13 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
       case 'dis.later': return front.putAway(b.args.flight as string);
       case 'plg.toPlugins': return go('settings', { plugin: b.args.plugin as string });
       case 'report.open': return report('problem');
-      default: return void (actions.press as (id: SentId, args: unknown) => Promise<unknown>)(b.press as SentId, b.args);
+      default: return chain.run(b);
     }
   };
   // On a phone the presses lie under the thumb: one that can't be taken back asks once more.
   const pressed = (b: AskPress) => { if (phone && b.again) setSure(b); else run(b); };
-  const busy = (b: AskPress) => running.some((r) => r.id === b.press);
-  const off = (b: AskPress) => b.disabled || (!busy(b) && running.length > 0 && (actions.waits as (id: PressId, args: unknown) => boolean)(b.press as PressId, b.args));
+  const busy = (b: AskPress) => (chain.at ? b.press === chain.at : running.some((r) => r.id === b.press));
+  const off = (b: AskPress) => b.disabled || (!!chain.at && !busy(b)) || (!busy(b) && running.length > 0 && (actions.waits as (id: PressId, args: unknown) => boolean)(b.press as PressId, b.args));
   const press = (kind: Kind, b: AskPress, key: string = kind) => <Button key={key} kind={kind} icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
   const here = (b: StageButton | null): b is StageButton => !!b && may(b.press as PressId, place);
 
@@ -97,7 +98,7 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
   };
 
   const rows = (steps: readonly SmallStep[]) => steps.map(({ press: b, app: _, said: __, ...s }) => ({ ...s, ...(b && here(b) && { press: { id: b.press, label: b.label, icon: b.icon ?? undefined, disabled: off(b), busy: busy(b), run: () => pressed(b) } }) }));
-  const under = underStop(step, phone, sentence?.text), listed = (step?.steps.length ?? 0) > 1;
+  const under = underStop(step, phone, sentence?.text, sentence?.second), listed = (step?.steps.length ?? 0) > 1;
   const steps: LineProps['steps'] = under ? {
     ...under, words: wordsOf(step!.act), steps: rows(under.steps),
     ...(listed && { onAll: () => { opener.current = document.querySelector('[data-press="steps.all"]'); setOpen({ panel: 'steps', of: ONE }); } }),

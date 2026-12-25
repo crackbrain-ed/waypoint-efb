@@ -4,14 +4,14 @@ import { beforeEach, test } from 'node:test';
 import type { PluginCatalogue, Snapshot, StartingTool } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
-import { alone, lacks, startingViews } from '../testing/startingViews.ts';
+import { lacks, startingViews } from '../testing/startingViews.ts';
 import { answers } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
 import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import { shortened, type Activities } from './activity.ts';
 import { stageModel, type StageDrawing } from './model.ts';
-import { appSigns, runOpen } from './starting.ts';
+import { appSigns } from './starting.ts';
 
 beforeEach(() => learn(wholeCatalogue()));
 const now = (s: Snapshot, lost = false): StageDrawing => { const m = stageModel(s, { lost, acts: activities as Activities }); assert.ok(m.built); return m; };
@@ -159,7 +159,7 @@ test('held for a step it is that step\'s; for one that was skipped the pilot\'s 
 test('something else is asked: the run stands beside it only with a fault, and the count and the signs go on', () => {
   const d = view('asked');
   assert.equal(d.step!.questions, undefined);
-  assert.deepEqual([d.values.find((v) => v.wire === 'dis.apps')!.figure, d.apps!.length], ['2', 4]);
+  assert.deepEqual([d.line.nodes.find((n) => n.id === 'start')!.note, d.apps!.length], ['2 of 4', 4]);
   const fault = now(load('starting-one-failed'));
   assert.deepEqual(fault.step!.questions!.map((q) => q.key), ['submitFiling', 'apps']);
   assert.match(fault.step!.questions![1].sentence.second!, /vPilot didn't start\./);
@@ -169,5 +169,4 @@ test('the signs never stand beside the small steps, and without the core nothing
   for (const name of Object.keys(startingViews) as (keyof typeof startingViews)[]) { const d = view(name); assert.ok(!(d.apps && d.step?.under === 'start' && d.step.steps.length), name); }
   const lost = view('lost');
   assert.deepEqual([lost.step!.work, lost.step!.moves, lost.values.find((v) => v.wire === 'dis.apps')!.state], [false, null, 'stale']);
-  assert.equal(runOpen(alone(load('vatsim-connect'))), false);
 });

@@ -88,8 +88,6 @@ export function appsValue(s: Snapshot, page: Page): StageValue | null {
   if (!run || run.of === 0) return null;
   return { wire: 'dis.apps', label: 'Apps', figure: String(run.up), unit: `of ${run.of}`, ...(page.lost ? { state: 'stale' as const, at: live.now(s) } : { state: 'ok' as const }), more: appList(s) };
 }
-/** It has something to tell: it goes on, stands still, or lacks one. */
-export const runOpen = (s: Snapshot): boolean => { const run = live.starting(s); return !!run && (run.live || runHalted(run) || runShort(run)); };
 
 /** What will not happen without it. Only what is sure whatever else is done; an app without a line here gets no sentence. */
 const without = (id: string): { alone: string; short: string } | null => {
@@ -157,6 +155,8 @@ const small = (s: Snapshot, run: Starting, press?: AskPress | null): SmallStep[]
 };
 const activity = (state: Activity['state']): Activity => ({ state, steps: [], moves: state === 'work' ? { dots: 'Start' } : 'nothing' });
 const TURN = 'Your turn';
+/** The way on without the app stands beside the button. */
+const apart = (step: StageStep): Pick<StageStep, 'ways' | 'link'> => { const link = step.ways.find((w) => w.press === 'dis.skip'); return { ways: step.ways.filter((w) => w !== link), ...(link && { link }) }; };
 
 /** The ask for what is missing: the sentence names it, the core's line says why, and what will not happen without it stands before the press. */
 export function ofRest(s: Snapshot, ask: PlanAsk, step: StageStep): StageStep {
@@ -165,7 +165,7 @@ export function ofRest(s: Snapshot, ask: PlanAsk, step: StageStep): StageStep {
   const all = missingIn(run), failed = run.sim === 'notReady' || run.sim === 'closed' || all.some((t) => t.state === 'didntStart'), alone = all.length === 1 ? all[0] : null;
   const second = [whyOf(run, ask.line), lost(all)].filter(Boolean).join(' ');
   const sentence: StageSentence = { tone: failed ? 'failed' : 'turn', icon: failed ? 'failed' : 'hand', text: lacks(run), ...(second && { second }), ...(alone && { app: alone.id }), ...(!failed && { tag: TURN }) };
-  return { ...step, look: failed ? 'failed' : 'turn', sentence, activity: activity(failed ? 'failed' : 'turn'), steps: small(s, run, alone && step.filled?.press === 'dis.startRest' ? step.filled : null) };
+  return { ...step, ...apart(step), look: failed ? 'failed' : 'turn', sentence, activity: activity(failed ? 'failed' : 'turn'), steps: small(s, run, alone && step.filled?.press === 'dis.startRest' ? step.filled : null) };
 }
 
 /** One app alone, which the pilot brought forward: its ask says as well what will not happen without it. */

@@ -7,7 +7,7 @@ import type { StageValue } from './values.ts';
 export type Kind = 'wind' | 'across' | 'visibility' | 'cloud' | 'runway' | 'qnh' | 'atis';
 export type AirportFact = `${'dep' | 'arr'}.${Kind}`;
 /** Of the flight and the aircraft itself. The setting of its altimeter and the wind around it are not those of a report. */
-type OwnFact = `own.${'toGo' | 'level' | 'altimeter' | 'airspeed' | 'groundSpeed' | 'wind' | 'vertical' | 'fuel' | 'cargo' | 'passengers' | 'squawk' | 'offBlocks' | 'takeOff' | 'onBlocks' | 'touchdown' | 'step' | 'apps' | 'type' | 'network' | 'radio'}`;
+type OwnFact = `own.${'toGo' | 'level' | 'altimeter' | 'airspeed' | 'groundSpeed' | 'wind' | 'vertical' | 'fuel' | 'cargo' | 'passengers' | 'squawk' | 'offBlocks' | 'takeOff' | 'onBlocks' | 'touchdown' | 'step' | 'apps' | 'type' | 'network' | 'radio' | 'backBy' | 'descent' | 'nextAtc' | 'away'}`;
 export type Fact = AirportFact | OwnFact | 'zulu';
 
 export const factAt = (end: End, kind: Kind): AirportFact => `${end === 'from' ? 'dep' : 'arr'}.${kind}`;
@@ -21,6 +21,7 @@ const FACTS: Partial<Record<string, readonly Fact[]>> = {
   'air.togo': ['own.toGo'], 'air.run': ['arr.runway', 'own.toGo'], 'air.level': ['own.level', 'own.altimeter'], 'air.ias': ['own.airspeed'], 'air.gs': ['own.groundSpeed'], 'air.wind': ['own.wind'], 'air.vs': ['own.vertical'],
   'air.fuel': ['own.fuel'], 'air.eta': ['zulu'],
   'atc.calls': ['own.radio'], 'atc.here': ['own.radio'], 'atc.next': ['own.radio'], 'atc.none': ['own.radio'], 'atc.lost': ['own.radio'], 'txi.freq': ['own.radio'],
+  'away.need': ['own.backBy'], 'air.tod': ['own.descent'], 'away.natc': ['own.nextAtc'], 'away.gone': ['own.away'], 'away.squawk': ['own.squawk'],
   'txi.onb': ['own.onBlocks'], 'txi.land': ['own.touchdown'], 'txi.fuel': ['own.fuel'],
 };
 /** What a value of the page tells; empty for one that has no key yet, which the test refuses. */

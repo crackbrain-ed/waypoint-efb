@@ -26,10 +26,16 @@ function twelve(s: Snapshot, failed = false): Snapshot {
 }
 const refused = () => lacks(load('starting-one-refused'), ['pegasus'], "Still to start: vAMSYS Pegasus. wayPoint started it, but didn't see it running.");
 
+/** Twelve that are through, and one of them didn't start. */
+function twelveRest(): Snapshot {
+  const s = twelve(load('starting-one-refused')), id = s.flight!.starting!.tools[8].id;
+  return lacks(s, [id], "Still to start: Pegasus. wayPoint started it, but didn't see it running.");
+}
+
 export const startingViews = {
   start: () => [alone(load('starting-tools')), false], failed: () => [refused(), false],
   // One has failed while the others go on, the sim that is waited for, and twelve apps.
-  goes: () => [alone(load('starting-one-failed')), false], waits: () => [load('starting-waits-sim'), false], twelve: () => [alone(twelve(load('starting-tools'))), false], twelveFailed: () => [alone(twelve(load('starting-tools'), true)), false],
+  goes: () => [alone(load('starting-one-failed')), false], waits: () => [load('starting-waits-sim'), false], twelve: () => [alone(twelve(load('starting-tools'))), false], twelveRest: () => [twelveRest(), false], twelveFailed: () => [alone(twelve(load('starting-tools'), true)), false],
   notReady: () => [load('starting-sim-not-ready'), false], closed: () => [load('starting-sim-closed'), false], admin: () => [load('starting-ask'), false], many: () => [load('starting-gone'), false],
   unknown: () => [lacks(load('starting-one-refused'), ['vpilot'], "Still to start: vPilot. wayPoint can't tell if it is running, so it started nothing.", { state: 'cantTell', why: null }), false],
   held: () => [load('starting-held-skipped'), false], just: () => [load('starting-just-fly'), false],

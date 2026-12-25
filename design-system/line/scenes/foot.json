@@ -92,6 +92,7 @@
    "heights": [],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": -6,
@@ -1085,6 +1086,7 @@
     }
    ],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": -10,
@@ -2257,6 +2259,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -3358,6 +3361,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -4472,6 +4476,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -5616,6 +5621,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -6800,6 +6806,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -7939,6 +7946,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
+   "away": null,
    "stretches": [
     {
      "from": 0,

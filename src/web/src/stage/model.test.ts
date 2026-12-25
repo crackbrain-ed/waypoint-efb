@@ -191,8 +191,6 @@ test('what has no place in the drawing yet goes to the page of today', () => {
   const cases: [string, (s: Snapshot) => void][] = [
     ['a wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setStandard'; }], ['another wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setQnh'; }],
     ['a countdown to a press', (s) => { s.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 }; }],
-    ['the time away', (s) => { s.flight!.away = { step: 'askLeave' } as never; }],
-    ['a connection that ended while the core does more than ask', (s) => { s.flight!.away = { step: 'connecting', unasked: true } as never; }],
     ['a silent sim', (s) => { s.sim.state = 'noData'; }], ['no sim', (s) => { s.sim.state = 'off'; }], ['a failed recorder', (s) => { s.recorder.state = 'failed'; }],
     ['another stage', (s) => { s.stage.id = 'onStand'; }],
   ];

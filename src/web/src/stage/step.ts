@@ -36,7 +36,7 @@ export interface StageStep {
   activity: Activity | null;
   /** What hangs under the stop. */
   steps: SmallStep[];
-  filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; copies: Copy[];
+  filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; /** The way on without it, beside the button and not in the menu. */ link?: AskPress; copies: Copy[];
   /** What stands beside it at the same time, each with its own sentence and presses. */
   also?: StageStep[];
 }

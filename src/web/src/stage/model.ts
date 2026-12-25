@@ -9,9 +9,8 @@ import type { StageButton, StageButtons } from './buttons.ts';
 import { nearLanding, type StageAtc } from './atc.ts';
 import { climb } from './climb.ts';
 import { cruise } from './cruise.ts';
-import { dispatch, withStep, type StageAsk } from './dispatch.ts';
+import { dispatch, withCall, withStep, type StageAsk, type StageQuestion } from './dispatch.ts';
 import { approach, descent } from './descent.ts';
-import { awayElsewhere } from './dropped.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageList } from './more.ts';
 import type { StageNet } from './net.ts';
@@ -48,6 +47,8 @@ export interface StageDrawing {
   step?: StageAsk;
   /** The apps wayPoint starts, as signs under their stop, before and after they start. */
   apps?: StageApp[];
+  /** A controller's call during a time away, while connected: it stands beside what the time away asks. */
+  over?: StageQuestion;
   /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
   route?: number | null;
 }
@@ -62,8 +63,6 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
  */
 const elsewhere = (s: Snapshot): boolean => [
   live.status(s) !== 'open' || !!live.interruption(s),
-  // Off the network by choice, and the steps of the way back.
-  awayElsewhere(s),
   !!live.altimeter(s)?.wrong,
   // The countdown to the report is the end's.
   !!live.trackerCountdown(s) && !trackerSteps.includes(live.trackerStep(s)!),
@@ -75,7 +74,7 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
   if (!draw || elsewhere(s)) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...(early ?? withStep(s, page, draw(s, page))) };
+  return { built: true, stage, ...withCall(early ?? withStep(s, page, draw(s, page))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */
