@@ -15,7 +15,7 @@ const { chart, last20, words } = await source('/src/stage/insights/last20.ts') a
 test('the scene has the data of the page, and draws what the page draws', async () => {
   Object.assign(globalThis, { ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } });
   const file = new URL('../../../../../design-system/line/scenes/insights-last20.json', import.meta.url), { label, ...rest } = chart;
-  const now = JSON.parse(JSON.stringify({ words, chart: rest, label: label(0).replace('last 0', 'last #'), drawn: Object.fromEntries(Object.entries(last20Views).map(([name, view]) => [name, last20(view())])) }));
+  const now = JSON.parse(JSON.stringify({ words: { ...words, many: words.title(0).replace('0', '#'), one: words.title(1) }, chart: rest, label: label(0).replace('last 0', 'last #'), drawn: Object.fromEntries(Object.entries(last20Views).map(([name, view]) => [name, last20(view())])) }));
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene } = await source('/src/ui/gallery/scenes/insights-last20.tsx');

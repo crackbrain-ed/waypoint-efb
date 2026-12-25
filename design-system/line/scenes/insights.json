@@ -763,10 +763,10 @@
   },
   "last20": {
    "words": {
-    "all": "Your last 20 flights",
-    "few": "Your last 10 flights",
     "depth": "Approach in depth",
-    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
    },
    "chart": {
     "band": {
@@ -2077,10 +2077,10 @@
   },
   "last20": {
    "words": {
-    "all": "Your last 20 flights",
-    "few": "Your last 10 flights",
     "depth": "Approach in depth",
-    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
    },
    "chart": {
     "band": {
@@ -3396,10 +3396,10 @@
   },
   "last20": {
    "words": {
-    "all": "Your last 20 flights",
-    "few": "Your last 10 flights",
     "depth": "Approach in depth",
-    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
    },
    "chart": {
     "band": {
@@ -4709,10 +4709,10 @@
   },
   "last20": {
    "words": {
-    "all": "Your last 20 flights",
-    "few": "Your last 10 flights",
     "depth": "Approach in depth",
-    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
    },
    "chart": {
     "band": {
@@ -5955,10 +5955,10 @@
   },
   "last20": {
    "words": {
-    "all": "Your last 20 flights",
-    "few": "Your last 10 flights",
     "depth": "Approach in depth",
-    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
    },
    "chart": {
     "band": {
@@ -6534,10 +6534,10 @@
   },
   "last20": {
    "words": {
-    "all": "Your last 20 flights",
-    "few": "Your last 10 flights",
     "depth": "Approach in depth",
-    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
    },
    "chart": {
     "band": {

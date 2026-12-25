@@ -71,6 +71,17 @@ test('H2.2: ten flights and their heading where the chart is narrow, and a fligh
   close20();
 });
 
+test('the heading has as many flights as are shown', async () => {
+  for (const [flights, says] of [[7, 'Your last 7 flights'], [1, 'Your last flight']] as const) for (const width of [560, 390]) {
+    wide(width);
+    const view = last20Views.full();
+    view.logbook = view.logbook.slice(0, flights);
+    const { page, end } = await open(view);
+    assert.equal(page.text('#last-20'), says);
+    end();
+  }
+});
+
 test('H2.4: Enter opens the debrief of the chosen flight', async () => {
   const { page, end } = await open(last20Views.full());
   key(chart(page), 'ArrowLeft');

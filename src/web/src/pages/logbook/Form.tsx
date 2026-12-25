@@ -9,7 +9,7 @@ export default function Form({ view }: TabProps) {
   const { signs, rows } = formOf(view);
   return (
     <section className="wl-page-insights__section" aria-labelledby="form">
-      <h2 className="wl-page-logbook__title" id="form">{words.title}</h2>
+      <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="form">{words.title}</h2></div>
       <ChartKey signs={signs} />
       <ul className="wl-page-insights-form__rows" data-v="ins.form">
         {rows.map(({ id, before, value, after, tag, ...tape }) => (

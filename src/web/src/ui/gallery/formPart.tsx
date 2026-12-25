@@ -6,7 +6,6 @@ import { ChartKey, type Signs } from '../data/Chart.tsx';
 import { FormTape, type FormTapeProps } from '../data/FormTape.tsx';
 import { Progress } from '../data/Progress.tsx';
 import { SelectBox } from '../form/SelectBox.tsx';
-import { TextField } from '../form/TextField.tsx';
 import { Popover } from '../overlay/Popover.tsx';
 import { nothing } from './bookParts.tsx';
 
@@ -18,31 +17,30 @@ export interface FormData {
 }
 type Named = { id: string; text: string };
 export interface SheetData {
-  words: { title: string; close: string; first: string; second: string; firstExplain: string; secondExplain: string; choose: string; noSecond: string; from: string; to: string; save: string; pick: string; cancel: string; reading: string; none: string };
+  words: { title: string; close: string; first: string; second: string; firstExplain: string; secondExplain: string; choose: string; noSecond: string; band: string; bandExplain: string; save: string; pick: string; cancel: string; reading: string; none: string };
   first: Named; second: Named; firsts: Named[]; seconds: Named[];
-  band?: { from: string; to: string; say: string; fault: { at: string; text: string } | null };
+  band?: Named; bands?: Named[];
   said?: { why: string; now?: string };
 }
 
 export const FormPart = ({ title, signs, rows }: FormData['form']) => (
   <div className="wl-page-logbook__narrow">
     <section className="wl-page-insights__section" aria-labelledby="form">
-      <h2 className="wl-page-logbook__title" id="form">{title}</h2>
+      <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="form">{title}</h2></div>
       <ChartKey signs={signs} />
       <ul className="wl-page-insights-form__rows" data-v="ins.form">{rows.map(({ id, before, value, after, tag, ...tape }) => <li key={id}><FormTape {...tape}>{before}{value && <> <b>{value}</b></>}{after}{tag && <> <Tag>{tag}</Tag></>}</FormTape></li>)}</ul>
     </section>
   </div>
 );
 
-function Sheet({ words, first, second, firsts, seconds, band, said, head, onClose }: SheetData & { head: React.RefObject<HTMLDivElement | null>; onClose: () => void }) {
+function Sheet({ words, first, second, firsts, seconds, band, bands, said, head, onClose }: SheetData & { head: React.RefObject<HTMLDivElement | null>; onClose: () => void }) {
   const anchor = useMemo(() => ({ get current() { return head.current?.querySelector('button') ?? null; } }), [head]), list = { close: words.close, reading: words.reading, none: words.none, most: '', count: String };
-  const field = (at: 'from' | 'to') => <TextField label={words[at]} kind="number" most={4} value={band![at]} press={`ins.goals.${at}`} error={band!.fault?.at === at ? band!.fault.text : undefined} />;
   return (
     <Popover anchor={anchor} open onClose={onClose} title={words.title} heading close={words.close}>
       <div className="wl-page-insights-form__sheet" data-v="ins.focus.form">
         <SelectBox label={words.first} explain={words.firstExplain} placeholder={words.choose} value={first} options={firsts} words={list} press="ins.goals.first" onPick={nothing} />
         <SelectBox label={words.second} explain={words.secondExplain} placeholder={words.noSecond} value={second} options={seconds} words={list} press="ins.goals.second" onPick={nothing} />
-        {band && <div className="wl-page-insights-form__band">{field('from')}{field('to')}<p className="wl-page-insights-form__bands">{band.say}</p></div>}
+        {band && <SelectBox label={words.band} explain={words.bandExplain} placeholder={words.choose} value={band} options={bands!} words={list} press="ins.goals.band" onPick={nothing} />}
         {said && <Sentence tone="failed" icon="failed" second={said.now}>{said.why}</Sentence>}
         <div className="wl-page-insights-form__presses">
           <Button press="ins.goals.save" onPress={nothing}>{words.save}</Button>
@@ -81,7 +79,7 @@ export function FocusPart({ title, change, goals, sheet }: FormData['focus'] & {
 export const NextPart = ({ title, rows }: FormData['next']) => (
   <div className="wl-page-logbook__wide">
     <section className="wl-page-insights__section" aria-labelledby="next">
-      <h2 className="wl-page-logbook__title" id="next">{title}</h2>
+      <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="next">{title}</h2></div>
       <ul className="wl-page-insights-form__rows" data-v="ins.next">{rows.map(({ id, ...row }) => <li key={id}><Progress {...row} /></li>)}</ul>
     </section>
   </div>

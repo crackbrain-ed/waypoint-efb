@@ -14,7 +14,7 @@ export default function Last20({ view, open, onSub }: TabProps) {
   return (
     <section className="wl-page-insights__section" aria-labelledby="last-20" ref={place}>
       <div className="wl-page-insights__head">
-        <h2 className="wl-page-logbook__title" id="last-20">{few ? words.few : words.all}</h2>
+        <h2 className="wl-page-logbook__title" id="last-20">{words.title(line ? shown.length : 1)}</h2>
         <Button kind="link" press="ins.20.depth" onPress={() => onSub({ tab: 'approach' })}>{words.depth}</Button>
         <p className="wl-page-insights__sub">{words.band}</p>
       </div>

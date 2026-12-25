@@ -20,7 +20,7 @@ export function check(view = 'full'): string[] {
   const wrong = [...checkBook(), ...apart()], { points } = drawn[view], svg = document.querySelector('svg.wl-chart'), count = svg?.querySelectorAll('.wl-chart__dot:not([data-chosen])').length ?? 0;
   if (points.length < 2) return svg ? [...wrong, 'one landing has a chart'] : wrong;
   const ten = document.querySelector('.wl-chart__place')!.clientWidth < 560, says = document.querySelector('#last-20')!.textContent!;
-  if (!says.includes(ten ? '10' : '20')) wrong.push(`"${says}" stands over ${count / 3} flights`);
+  if (!says.includes(` ${count / 3} `)) wrong.push(`"${says}" stands over ${count / 3} flights`);
   if (count !== Math.min(points.length, ten ? 10 : 20) * 3) wrong.push(`${count} points`);
   return wrong;
 }

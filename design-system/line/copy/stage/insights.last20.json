@@ -1,6 +1,6 @@
 [
-  "Your last 20 flights",
-  "Your last 10 flights",
+  "Your last flight",
+  "Your last {shown} flights",
   "Approach in depth",
   "G at touchdown. Soft is under {} G, good up to {}. Softer is not better.",
   "G at touchdown, stable at 1,000 and 500 ft, and score of your last {} flights",
