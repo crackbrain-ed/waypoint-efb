@@ -1,12 +1,16 @@
-// The page of scripts/behindWords.mjs: the scenes of the gallery over any picture, with the light the page itself measures and the limits it sets.
+// The page of scripts/behindWords.mjs: the scenes of the gallery over any picture, as pages/Behind.tsx really gives it: with the light it measures and the limits it sets.
+import { useContext, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { shippedWallpapers } from '../components/Wallpaper.tsx';
-import { limitsOf, LINE_AHEAD, MOST_SHOWN, showLimit, tintOf } from '../stage/behind.ts';
+import { Behind, BehindContext, type BehindNow } from '../pages/Behind.tsx';
+import type { Told } from '../pages/registry.ts';
+import { limitsOf, MOST_SHOWN, strengthOf, showLimit, tintOf } from '../stage/behind.ts';
 import { setTheme } from '../ui/base/theme.ts';
 import { MOST_FADE_STEP, stepsOf } from '../ui/gallery/fadeStep.ts';
 import { groundsOf } from '../ui/gallery/readable.ts';
 import { keyOf } from '../ui/gallery/keptLimits.ts';
+import { Over } from '../ui/gallery/over.ts';
 import bright from '../ui/gallery/pictures/bright.svg?no-inline';
 import busy from '../ui/gallery/pictures/busy.svg?no-inline';
 import dark from '../ui/gallery/pictures/dark.svg?no-inline';
@@ -15,19 +19,41 @@ import morning from '../ui/gallery/pictures/morning.svg?no-inline';
 import Away from '../ui/gallery/scenes/away.tsx';
 import Debrief from '../ui/gallery/scenes/debrief.tsx';
 import Starting from '../ui/gallery/scenes/starting.tsx';
+import Flows from '../ui/gallery/scenes/flows.tsx';
+import Aircraft from '../ui/gallery/scenes/insights-aircraft.tsx';
+import Airports from '../ui/gallery/scenes/insights-airports.tsx';
+import Approach from '../ui/gallery/scenes/insights-approach.tsx';
+import Evenings from '../ui/gallery/scenes/insights-evenings.tsx';
+import Form from '../ui/gallery/scenes/insights-form.tsx';
+import Last20 from '../ui/gallery/scenes/insights-last20.tsx';
+import Passport from '../ui/gallery/scenes/insights-passport.tsx';
+import You from '../ui/gallery/scenes/insights-you.tsx';
+import Resume from '../ui/gallery/scenes/resume.tsx';
+import Stages from '../ui/gallery/scenes/stages.tsx';
+import { Ground } from '../ui/shell/AppShell.tsx';
+import { Sky } from '../ui/gallery/weather.tsx';
 import { OverPicture, pages } from '../ui/gallery/scenes/behind.tsx';
 import { CELL, sharesOf } from '../ui/lib/fade.ts';
 import type { LimitsUnder } from '../ui/shell/SkyGround.tsx';
 import { partsOf, pictureLight } from '../wire/pictureLight.ts';
 
-// More pages than the gallery keeps: a time away, one with two questions at once, the apps being started, and the debrief, which is some screens long.
+// More pages than the gallery keeps: a time away, one with two questions at once, the apps being started, the tag of a wrong altimeter setting, a flight that was interrupted, Flows, and those that are some screens long.
 Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" />, debrief: () => <Debrief view="done" />,
-  starting: () => <Starting view="many" />, failed: () => <Starting view="twelveFailed" /> });
+  starting: () => <Starting view="many" />, failed: () => <Starting view="twelveFailed" />, altimeter: () => <Stages view="altimeter" />, inches: () => <Stages view="inches" />, resume: () => <Resume view="interrupted" />, flows: () => <Flows view="apps" /> });
+/** The other parts of the Logbook: over some of the pictures only. */
+const parts = { form: () => <Form />, you: () => <You />, aircraft: () => <Aircraft />, airports: () => <Airports />, evenings: () => <Evenings />, last20: () => <Last20 />, passport: () => <Passport />, approach: () => <Approach /> };
+Object.assign(pages, parts);
+/** What Behind.tsx says is behind the page, handed to a scene of the gallery. */
+let given: BehindNow['drawn'] = null;
+function Through({ children }: { children: ReactNode }) {
+  given = useContext(BehindContext).drawn;
+  return <Over.Provider value={given && { ...given, picture: given.src }}><Ground.Provider value={<Sky lights={['day']} />}>{children}</Ground.Provider></Over.Provider>;
+}
+const noThumb = () => Promise.resolve(null);
 const root = createRoot(document.getElementById('gallery')!), pause = (ms: number) => new Promise((ok) => { setTimeout(ok, ms); });
-let limits: LimitsUnder | null = null;
 let longest = 0, here = '';
 /** The longest time anything held the page up while a picture was measured. */
-async function lightOf(src: string) {
+async function lightOf(src: string, id = src) {
   let last = performance.now(), on = true;
   const beat = () => { const now = performance.now(); longest = Math.max(longest, now - last); last = now; if (on) setTimeout(beat, 0); };
   const image = new Image();
@@ -36,7 +62,7 @@ async function lightOf(src: string) {
   longest = 0;
   last = performance.now();
   beat();
-  const ends = await pictureLight(src, src);
+  const ends = await pictureLight(id, src);
   on = false;
   return ends;
 }
@@ -82,8 +108,8 @@ async function changes(): Promise<string[]> {
 }
 /** How long it takes to work out the fade, in ms: the middle of 21. */
 function cost(): number {
-  if (!limits) return 0;
-  const under = limits(null);
+  if (!given?.limits) return 0;
+  const under = given.limits(null);
   return Array.from({ length: 21 }, () => { const from = performance.now(); sharesOf(under, MOST_SHOWN / 100, innerWidth, innerHeight); return performance.now() - from; }).sort((a, b) => a - b)[10];
 }
 /** What the gallery has to know of its own pictures (ui/gallery/keptLimits.ts): for each sky its pages have, in parts four times as large. */
@@ -105,17 +131,19 @@ async function kept(): Promise<Record<string, string>> {
 const accents = ['theme', 'blue', 'amber'] as const;
 window.behind = {
   accents, changes, cost, kept, moves: () => document.getAnimations().filter((a) => a.effect instanceof KeyframeEffect && a.effect.target?.closest('.wl-sky-ground')).length,
-  pages: Object.keys(pages), shipped: shippedWallpapers.map(({ id, src }) => [id, src]),
+  pages: Object.keys(pages), parts: Object.keys(parts), shipped: shippedWallpapers.map(({ id, src }) => [id, src]),
   async show(page, src, theme, accent = 'theme') {
     setTheme(document.documentElement, theme);
-    const tint = tintOf(accent, theme), ends = await lightOf(src), words = showLimit(ends, theme, tint), parts = partsOf(src)!;
-    limits = words < MOST_SHOWN ? (sky) => limitsOf(parts, ends, theme, tint, sky) : null;
-    const now = limits;
+    const own = !shippedWallpapers.some((one) => one.src === src), id = own ? src : shippedWallpapers.find((one) => one.src === src)!.id;
+    await lightOf(src, id);
+    // The slider at its highest.
+    const told = { wallpaper: { id, own, strength: strengthOf(MOST_SHOWN), tint: accent, showAircraft: false }, look: { panelOpacity: 100 } } as unknown as Told, pictures = { ownUrl: own ? src : undefined, thumb: noThumb };
     here = page;
-    putPage = (name) => flushSync(() => root.render(<OverPicture key={src + theme + accent} page={name} src={src} most={MOST_SHOWN} words={words} limits={now} tint={tint} ahead={LINE_AHEAD[theme]} />));
+    putPage = (name) => flushSync(() => root.render(<Behind key={src + theme + accent} told={told} pictures={pictures}><Through>{pages[name]()}</Through></Behind>));
     putPage(page);
     await Promise.all([...document.fonts].map((face) => face.load()));
     await pause(50);
+    if (given?.src !== src || given.veil !== 1 - MOST_SHOWN / 100) throw new Error(`${page}: another picture is behind it`);
     await document.querySelector<HTMLImageElement>('.wl-sky-ground__picture')!.decode();
     return { longest };
   },
@@ -125,6 +153,6 @@ window.behind = {
 };
 declare global {
   interface Window {
-    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; further: () => boolean; turned: () => string[]; moves: () => number };
+    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; parts: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; further: () => boolean; turned: () => string[]; moves: () => number };
   }
 }

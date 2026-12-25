@@ -163,7 +163,8 @@ export function groundsOf(): Read[] {
     range.selectNodeContents(node);
     for (const box of one instanceof SVGElement ? [one.getBoundingClientRect()] : range.getClientRects()) put(one, box as DOMRect, `"${text}"`, LEAST, colourOf(one instanceof SVGElement ? style.fill : style.color));
   }
-  for (const sign of shell.querySelectorAll('.wl-icon, .wl-line__path, .wl-line-node__mark, .wl-aircraft, .wl-line__start, .wl-line__point')) {
+  // The aircraft of a flight that has stopped is drawn at 40 % on purpose: over the bare sky it has no 3 to 1 either, and the sentence says it.
+  for (const sign of shell.querySelectorAll('.wl-icon, .wl-line__path, .wl-line-node__mark, .wl-aircraft:not([data-dim="true"]), .wl-line__start, .wl-line__point')) {
     // A sign on the mark of a stop lies on that mark.
     if (sign.closest(left) || sign.closest('.wl-line-node__sign') || !sign.checkVisibility()) continue;
     const style = getComputedStyle(sign), colour = colourOf(sign instanceof HTMLElement || sign.matches('.wl-icon') ? style.color : style.stroke === 'none' ? style.fill : style.stroke), path = sign.matches('.wl-line__path');

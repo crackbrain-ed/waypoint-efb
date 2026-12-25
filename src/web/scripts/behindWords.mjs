@@ -1,4 +1,4 @@
-// The words over a picture, by the pixels of a real browser: every page of the gallery's scene "behind", and a time away with one question and with two, is drawn over each of the shipped pictures and
+// The words over a picture, by the pixels of a real browser: the pages of the gallery (testing/behindPage.tsx), with what pages/Behind.tsx gives them, are drawn over each of the shipped pictures and
 // over hard ones of a pilot's own, at the slider's highest value, with the light the page itself measures. Then the words are hidden, and every pixel that
 // was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. A page that scrolls is measured from its top to its foot.
 // An accent is mixed in over some of the pictures too. It also looks for an edge in the fade, and changes, moves and scrolls the words, opens lists, puts another
@@ -82,7 +82,10 @@ try {
   const chosen = (names) => { const some = names.filter((n) => only.includes(Array.isArray(n) ? n[0] : n)); return some.length ? some : names; };
   // An accent changes the sky and not the picture: over a white and a black one, and two that ship.
   const accents = await page.evaluate('window.behind.accents'), TINTED = ['white', 'black', 'golden-coast', 'winter-dawn'];
+  // The other parts of the Logbook have the words and signs of the pages before: over the hard pictures and three that ship.
+  const parts = await page.evaluate('window.behind.parts'), FOR_PARTS = ['white', 'black', 'checkered', 'golden-coast', 'winter-dawn', 'night-approach'];
   if (!args.includes('--keep')) for (const [picture, src] of chosen(pictures)) for (const accent of TINTED.includes(picture) ? accents : accents.slice(0, 1)) for (const theme of ['dark', 'light']) for (const name of chosen(pages)) {
+    if (parts.includes(name) && (accent !== 'theme' || !FOR_PARTS.includes(picture)) && !only.includes(name)) continue;
     await page.size(...SIZES[0], false);
     await page.evaluate(frames);
     const { longest: held } = await page.evaluate(`window.behind.show('${name}', '${src}', '${theme}', '${accent}')`);
