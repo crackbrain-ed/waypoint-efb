@@ -233,6 +233,20 @@ test('a notice of the core reads the backups again, and a PIN set elsewhere clos
   end();
 });
 
+test('while a copy is made the page looks again until it is there, and then no more', async () => {
+  const { holds, text, all, end } = await open({ backup: backupNow({ state: 'making' }) }), count = () => holds.reads.filter((r) => r === 'backup').length;
+  const later = () => act(async () => { await new Promise((ok) => { setTimeout(ok, 1200); }); });
+  await later();
+  assert.equal(count(), 2);
+  Object.assign(all, { backup: backupNow() });
+  await later();
+  assert.equal(count(), 3);
+  await later();
+  assert.equal(count(), 3);
+  assert.match(text('backup-on'), /Last copy/);
+  end();
+});
+
 test('risk 5: Erase everything needs the word and the second press; a refusal stands in the question', async () => {
   const { press, sent, end } = await open();
   await press('reset-everything', 'set.reset.open');

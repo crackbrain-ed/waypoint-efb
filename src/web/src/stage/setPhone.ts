@@ -107,6 +107,6 @@ function pinRows(told: PhoneTold): SettingRow[] {
 }
 
 export function phoneAndPin(told: PhoneTold): SettingRow[] {
-  if (told.where === 'tablet') return [pcRow(ON.key, ON.label), pcRow(PIN_ROW.key, 'PIN, and when wayPoint locks')];
+  if (told.where === 'tablet') return [pcRow(ON.key, ON.label), pcRow(PIN_ROW.key, 'PIN, and when wayPoint locks'), pcRow('tablet-app', "In the sim's tablet")];
   return [...phoneRows(told), ...pinRows(told)];
 }

@@ -17,9 +17,9 @@ export function Phone(group: GroupProps) {
   const { held, page: { actions, lost } } = group, where = whereOf(group), { pinSet } = useContext(LockContext), send = actions.press;
   const may = where !== 'tablet' && !lost;
   const phone = useAnswer(may ? (turn) => send('set.phone.read', { turn }) : null, held.run), pin = useAnswer(may ? (turn) => send('set.pin.read', { turn }) : null, held.run);
-  const tablet = useAnswer(where === 'pc' && !lost ? (turn) => send('set.tablet.read', { turn }) : null, held.run);
+  const tablet = useAnswer(where === 'pc' && !lost ? (turn) => send('set.tablet.read', { turn }) : null, held.run, () => LOOK);
   const [area, setArea] = useState<PinArea | null>(null), [wrong, setWrong] = useState<{ field: number; text: string } | null>(null), [wait, setWait] = useState(0), [copied, setCopied] = useState<string | null>(null);
-  const { read: readPhone } = phone, { read: readPin } = pin, { read: readTablet } = tablet;
+  const { read: readPhone } = phone, { read: readPin } = pin;
   const show = (next: PinArea | null) => {
     setArea(next);
     setWrong(null);
@@ -33,11 +33,6 @@ export function Phone(group: GroupProps) {
     readPhone();
     readPin();
   }, [pinSet, readPhone, readPin]);
-  useEffect(() => {
-    if (where !== 'pc') return;
-    const id = window.setInterval(readTablet, LOOK);
-    return () => window.clearInterval(id);
-  }, [where, readTablet]);
   useEffect(() => {
     if (wait <= 0) return;
     const id = window.setTimeout(() => setWait((w) => Math.max(0, w - 1)), 1000);

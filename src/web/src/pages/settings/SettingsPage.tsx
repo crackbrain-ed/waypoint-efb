@@ -43,7 +43,7 @@ export default function SettingsPage(props: PageProps) {
           {/* The one group that is still to come. Its place is here, and today's page has its settings until then. */}
           {!isWhole(groups) && (
             <RowGroup title="Look">
-              <Row label="Wallpaper, tips and movement" note="Also what wayPoint calls you, and the Charts button."><Button kind="link" press="set.today" onPress={() => setOldAt(arrived)}>The other settings, as today</Button></Row>
+              <Row label="Wallpaper, tips and movement" note="Also the colours over the wallpaper, and the Charts button."><Button kind="link" press="set.today" onPress={() => setOldAt(arrived)}>The other settings, as today</Button></Row>
             </RowGroup>
           )}
           {groups.map(({ id, draw: Group }) => <Group key={id} page={page} held={held} />)}

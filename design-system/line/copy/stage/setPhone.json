@@ -49,5 +49,6 @@
   "Remove: PIN",
   "After this long without a press wayPoint asks for the PIN again.",
   "No time",
-  "PIN, and when wayPoint locks"
+  "PIN, and when wayPoint locks",
+  "In the sim's tablet"
 ]

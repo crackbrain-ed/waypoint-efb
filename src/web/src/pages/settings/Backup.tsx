@@ -12,7 +12,7 @@ const LOOK = 1000;
 
 export function Backup(group: GroupProps) {
   const { held, page: { actions: { press: send }, lost, told } } = group, where = whereOf(group), go = useContext(PlacesContext);
-  const { view, why, read, change } = useAnswer(where !== 'tablet' && !lost ? (turn) => send('set.backup.read', { turn }) : null, held.run);
+  const { view, why, read, change } = useAnswer(where !== 'tablet' && !lost ? (turn) => send('set.backup.read', { turn }) : null, held.run, (now) => (now?.state === 'making' ? LOOK : null));
   const [back, setBack] = useState<number | null>(null), said = noticeKey(told), making = view?.state === 'making';
   const heard = useRef(said);
   // The core has something new to say of a backup.
@@ -21,11 +21,6 @@ export function Backup(group: GroupProps) {
     heard.current = said;
     read();
   }, [read, said]);
-  useEffect(() => {
-    if (!making) return;
-    const id = window.setInterval(read, LOOK);
-    return () => window.clearInterval(id);
-  }, [making, read]);
   const press = async (key: string, id: string, args: Record<string, unknown>, value: unknown) => {
     switch (id) {
       case 'set.backup.read': return read();

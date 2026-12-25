@@ -50,7 +50,7 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
     <div className="wl-root">
       <AppShell title={title} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" />} header={<Header {...header} />}>
         <div className="wl-page-settings">
-          <RowGroup title="Look"><Row label="Wallpaper, tips and movement" note="Also what wayPoint calls you, and the Charts button."><Button kind="link" press="set.today" onPress={() => {}}>The other settings, as today</Button></Row></RowGroup>
+          <RowGroup title="Look"><Row label="Wallpaper, tips and movement" note="Also the colours over the wallpaper, and the Charts button."><Button kind="link" press="set.today" onPress={() => {}}>The other settings, as today</Button></Row></RowGroup>
           <div data-v="set.rows"><RowGroup title="Window">{draw(own)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="Notifications" parts={[{ title: 'In flight', rows: draw(notify.flight) }]}>{draw(notify.rows)}</RowGroup></div>
           <div data-v="acct.rows"><RowGroup title="Accounts">{draw(accounts)}</RowGroup></div>
