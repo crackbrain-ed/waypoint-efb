@@ -563,6 +563,114 @@
         [
          "div",
          {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "In the air"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "more.air"
+           },
+           [
+            "16 min"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Flown"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "more.flown"
+           },
+           [
+            "92 nm"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Track, true"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "more.track"
+           },
+           [
+            "090°"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Autopilot, not known"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "more.why"
+           },
+           [
+            "MSFS isn't running."
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
           "class": "wl-more-list__row",
           "data-long": "true"
          },
@@ -947,7 +1055,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "second": "In MSFS, on the world map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.",
+   "second": "Start MSFS, wayPoint keeps listening for it. Then load it on the world map. The time from 10:24Z stays marked as not recorded.",
    "words": "Load your aircraft at the last position."
   },
   "values": [

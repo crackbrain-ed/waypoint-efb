@@ -612,6 +612,337 @@
    ]
   ]
  },
+ "apps": {
+  "kind": "panel",
+  "title": "Apps",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name",
+           "data-sign": ""
+          },
+          [
+           [
+            "svg",
+            {
+             "class": "wl-app-icon",
+             "data-state": "lit",
+             "viewBox": "0 0 24 24",
+             "aria-hidden": "true"
+            },
+            [
+             [
+              "use",
+              {
+               "href": "#wl-app-msfs2024",
+               "xlink:href": "#wl-app-msfs2024"
+              },
+              []
+             ]
+            ]
+           ],
+           "MSFS 2024"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "dis.apps.row"
+          },
+          [
+           "Running"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name",
+           "data-sign": ""
+          },
+          [
+           [
+            "svg",
+            {
+             "class": "wl-app-icon",
+             "data-state": "lit",
+             "viewBox": "0 0 24 24",
+             "aria-hidden": "true"
+            },
+            [
+             [
+              "use",
+              {
+               "href": "#wl-app-gsx",
+               "xlink:href": "#wl-app-gsx"
+              },
+              []
+             ]
+            ]
+           ],
+           "GSX"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "dis.apps.row"
+          },
+          [
+           "Running"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name",
+           "data-sign": ""
+          },
+          [
+           [
+            "svg",
+            {
+             "class": "wl-app-icon",
+             "data-state": "lit",
+             "viewBox": "0 0 24 24",
+             "aria-hidden": "true"
+            },
+            [
+             [
+              "use",
+              {
+               "href": "#wl-app-any2gsx",
+               "xlink:href": "#wl-app-any2gsx"
+              },
+              []
+             ]
+            ]
+           ],
+           "Any2GSX"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "dis.apps.row"
+          },
+          [
+           "Running"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name",
+           "data-sign": ""
+          },
+          [
+           [
+            "svg",
+            {
+             "class": "wl-app-icon",
+             "data-state": "lit",
+             "viewBox": "0 0 24 24",
+             "aria-hidden": "true"
+            },
+            [
+             [
+              "use",
+              {
+               "href": "#wl-app-activeSky",
+               "xlink:href": "#wl-app-activeSky"
+              },
+              []
+             ]
+            ]
+           ],
+           "Active Sky"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "dis.apps.row"
+          },
+          [
+           "Running"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name",
+           "data-sign": ""
+          },
+          [
+           [
+            "svg",
+            {
+             "class": "wl-app-icon",
+             "data-state": "lit",
+             "viewBox": "0 0 24 24",
+             "aria-hidden": "true"
+            },
+            [
+             [
+              "use",
+              {
+               "href": "#wl-app-vpilot",
+               "xlink:href": "#wl-app-vpilot"
+              },
+              []
+             ]
+            ]
+           ],
+           "vPilot"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "dis.apps.row"
+          },
+          [
+           "Running"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name",
+           "data-sign": ""
+          },
+          [
+           [
+            "svg",
+            {
+             "class": "wl-app-icon",
+             "data-state": "lit",
+             "viewBox": "0 0 24 24",
+             "aria-hidden": "true"
+            },
+            [
+             [
+              "use",
+              {
+               "href": "#wl-app-simbrief",
+               "xlink:href": "#wl-app-simbrief"
+              },
+              []
+             ]
+            ]
+           ],
+           "SimBrief"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "dis.apps.row"
+          },
+          [
+           "Plan read"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row",
+         "data-long": "true"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flight tracking"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.tracking"
+          },
+          [
+           "Tracking, saved just now. Since 10:00Z. It stops when you are parked with engines off."
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
  "record": {
   "kind": "panel",
   "title": "Flight record",
