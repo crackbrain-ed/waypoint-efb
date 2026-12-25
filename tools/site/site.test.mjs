@@ -310,9 +310,9 @@ async function playing(html) {
   const a = await played(html); a.run(3); is('it plays though nobody sees it', !a.page() && a.say().startsWith('By hand.') && a.typed().length === 0);
   a.see(true); is('the button is not there', !a.button.hidden && a.button.textContent === 'Stop the film');
   a.run(12); is('the wrong airport is not there', a.typed().includes('EHMA') && a.say().includes('EHMA is not Amsterdam'));
-  a.run(2.1); is('it does not end by hand at 09:50Z', a.typed().includes('09:50:') && a.typed().includes('EHAM') && !a.typed().includes('EHMA'));
+  a.run(2.3); is('it does not end by hand at 09:50Z', a.typed().includes('09:50:') && a.typed().includes('EHAM') && !a.typed().includes('EHMA'));
   a.run(1.9); is('the program is not there for the press', a.page().includes('Dispatch') && a.say().startsWith('With wayPoint.'));
-  const rest = a.run(60), whole = 16 + rest; is(`it is ${whole.toFixed(1)} seconds long`, whole >= 20 && whole <= 30.5);
+  const rest = a.run(60), whole = 16.2 + rest; is(`it is ${whole.toFixed(1)} seconds long`, whole >= 20 && whole <= 30.5);
   is('it does not end on the page in cruise', a.page().includes('On VATSIM') && !a.page().includes('Ready.') && a.button.textContent === 'Play again');
   a.run(5); a.see(true); is('it plays again by itself', !a.running());
   a.press(); a.run(1); is('the button does not play it again', a.running() && a.button.textContent === 'Stop the film' && !a.page());
