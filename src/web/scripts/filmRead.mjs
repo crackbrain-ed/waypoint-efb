@@ -45,6 +45,8 @@ export function readPage({ low, foot, clock }) {
     if (e.nodeType === 3) return words(e);
     if (e.nodeType !== 1 || e.matches(NOT)) return;
     const c = getComputedStyle(e); if (c.display === 'none') return;
+    // A small step stands whole, or not at all.
+    if (e.tagName === 'LI' && steps?.contains(e) && e.getBoundingClientRect().top + 18 > low) return;
     if (e.matches('.wl-nav-rail__mark')) { const b = e.getBoundingClientRect(); return void (b.width && add(e, 'mark', b.left, b.top, { size: b.width })); }
     if (e.matches('.wl-city-backdrop')) {
       const b = e.getBoundingClientRect(), id = e.querySelector('use')?.getAttribute('href').slice(1), drawing = id && document.getElementById(id);

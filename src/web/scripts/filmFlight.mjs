@@ -81,6 +81,8 @@ const network = () => ({ ...structuredClone(pageViews.dispatch.filed().told.flig
 const nothingFiled = (n) => ({ ...n, filing: { ...n.filing, state: 'none', filedAt: null, seenAt: null, callsign: null, differences: [] } });
 const seconds = (s, n) => { const a = s.flight.asks.find((x) => x.state === 'current').activity; s.now = new Date(Date.parse(a.since) + n * 1000).toISOString(); return s; };
 const page = (told) => ({ told: flight(told), until: '.wl-line', keeps: { 'wl-weather-from': 'brief', 'wl-weather-to': 'brief' } });
+/** Without the note on an older booking, which this flight has not: it is about Pegasus, and only for a pilot who has one open. */
+const noOlder = (s) => { s.flight.flow = s.flight.flow.filter((x) => x !== 'pegasus'); return s; };
 const planned = () => { const s = alone(load('starting-tools')); delete s.flight.starting; for (const t of s.tools) t.state = 'notRunning'; s.flight.network = nothingFiled(network()); return s; };
 
 /** `small`: on a phone who is online would push the line of the page down, so there it is not read. */
@@ -121,8 +123,8 @@ export const flownAlready = (held) => { const { told, answers } = named({ ...hel
 /** The pages of the film, in their order. vPilot's own page is not one of them: it counts down to off blocks, and so would say how long all this took. */
 export const PAGES = {
   ready,
-  book: () => { const s = load('vamsys-window-setting'); s.flight.network = nothingFiled(network()); return page(seconds(s, 3)); },
-  plan: () => { const s = load('vamsys-window-booked'); s.flight.network = nothingFiled(network()); return page(seconds(s, 4)); },
+  book: () => { const s = load('vamsys-window-setting'); s.flight.network = nothingFiled(network()); return page(noOlder(seconds(s, 3))); },
+  plan: () => { const s = load('vamsys-window-booked'); s.flight.network = nothingFiled(network()); return page(noOlder(seconds(s, 4))); },
   file: () => { const s = planned(), filing = load('vatsim-file-working').flight.asks.find((a) => a.state === 'current'); s.flight.asks = [...s.flight.asks.filter((a) => a.id !== filing.id), filing]; return page(seconds(s, 3)); },
   start: () => { const s = alone(load('starting-tools')), n = network(); s.flight.network = { ...n, filing: { ...n.filing, state: 'seen', differences: [] } }; return page(s); },
   cruise: () => cruising(372),
