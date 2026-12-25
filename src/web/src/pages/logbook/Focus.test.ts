@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { act, close, document, media, source, window, type Page } from '../../testing/dom.ts';
-import { type } from '../../testing/flows.ts';
 import { few, formViews, goal, newer, slower } from '../../testing/formViews.ts';
 import { tick } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
@@ -20,7 +19,6 @@ const press = (id: string, n = 0) => act(() => one(id, n).click());
 const sheet = () => document.querySelector('[data-v="ins.focus.form"]');
 const pick = (id: string, text: string) => { press(id); act(() => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent!.trim() === text)!.click()); };
 const said = () => sheet()?.querySelector('.wl-sentence__words')?.textContent;
-const errors = () => [...sheet()!.querySelectorAll('.wl-text-field__error')].map((e) => e.textContent).join('');
 const withGoals = (goals: GoalView[], more: Partial<Coaching> = {}) => { const view = formViews.full(); view.coaching = { ...view.coaching, goals, ...more }; return view; };
 const five = [true, true, true, true, true];
 const REFUSED = { error: { code: 'coaching-changed', message: 'Your goals have changed since this page showed them. Nothing was saved: check them and try again.' } };
@@ -53,8 +51,7 @@ test('H3.4: Save sends the goals with the version that was shown, and they stand
   assert.deepEqual([...sheet()!.querySelectorAll('.wl-select-box__value')].map((v) => v.textContent), ['Stable by 1,000 ft', 'No second goal']);
   pick('ins.goals.first', 'Soft or good touchdown');
   pick('ins.goals.second', 'Landing rate in a band');
-  type(one('ins.goals.from') as unknown as HTMLInputElement, '150');
-  type(one('ins.goals.to') as unknown as HTMLInputElement, '250');
+  pick('ins.goals.band', '150 to 250 ft/min');
   press('ins.goals.save');
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, '/api/insights/goals');
@@ -106,6 +103,28 @@ test('risk 1: a stale version is refused, the sheet shows the newer goals and ke
   end();
 });
 
+test('risk 1: a change of the draft before the newer goals are read hides neither the refusal nor what is set now', async () => {
+  const first = formViews.full(), read = Promise.withResolvers<Insights>();
+  let reads = 0;
+  const { sent, end } = await open(first, { insights: () => (reads++ ? read.promise : Promise.resolve(structuredClone(first))) });
+  press('ins.focus.change');
+  pick('ins.goals.first', 'Soft or good touchdown');
+  press('ins.goals.save');
+  await sent[0].answer(REFUSED, 409);
+  pick('ins.goals.second', 'Stable by 1,000 ft');
+  assert.equal(said(), REFUSED.error.message);
+  await act(async () => { read.resolve({ ...first, coaching: newer(first) }); await read.promise; });
+  await settle();
+  const now = `${REFUSED.error.message} Now set: Top of descent within 2 min of plan and Pushback within 45 min of Start.`;
+  assert.equal(said(), now);
+  pick('ins.goals.second', 'No second goal');
+  assert.equal(said(), now, 'it stays until the next Save');
+  press('ins.goals.save');
+  assert.equal(said(), undefined);
+  assert.equal((sent[1].body as { version: string }).version, 'v2');
+  end();
+});
+
 test('risk 1: goals that arrive while the sheet is open do not make its draft current', async () => {
   const first = formViews.full(), told = load('vatsim-cruise'), next = structuredClone(told);
   let reads = 0;
@@ -120,39 +139,39 @@ test('risk 1: goals that arrive while the sheet is open do not make its draft cu
   end();
 });
 
-test('risk 2: a band that makes no sense is refused with words, and nothing goes out', async () => {
-  const { sent, end } = await open(withGoals([goal('rate', five, { from: 100, to: 250 })]));
-  press('ins.focus.change');
-  const band = (from: string, to: string) => { type(one('ins.goals.from') as unknown as HTMLInputElement, from); type(one('ins.goals.to') as unknown as HTMLInputElement, to); assert.equal(errors(), ''); press('ins.goals.save'); return errors(); };
-  assert.equal(band('300', '100'), 'The second number must be the higher one.');
-  assert.equal(band('200', '200'), 'The second number must be the higher one.');
-  assert.equal(band('-100', '250'), 'A landing rate is never under 0 here.');
-  assert.equal(band('', '250'), 'Type a whole number.');
-  assert.equal(band('100', '2x'), 'Type a whole number.');
-  assert.match(band('120', '260'), /^wayPoint has no such band\. One of these: 100 to 300, 100 to 250, 150 to 300, 150 to 250\.$/);
-  assert.equal(sent.length, 0);
-  assert.equal(band('100', '300'), '');
-  assert.deepEqual((sent[0].body as { goals: unknown }).goals, [{ id: 'rate', from: 100, to: 300 }]);
-  end();
+test('risk 2: the band is one of those the core takes, and each goes out as it was chosen', async () => {
+  const view = withGoals([goal('rate', five, { from: 100, to: 250 })]), { bands } = view.coaching;
+  assert.equal(bands.length, 4);
+  for (const { from, to } of bands) {
+    const { sent, end } = await open(view);
+    press('ins.focus.change');
+    assert.equal(document.querySelectorAll('[data-v="ins.focus.form"] input').length, 0, 'nothing is typed');
+    press('ins.goals.band');
+    assert.deepEqual([...document.querySelectorAll('[role="option"] .wl-select-box__text')].map((o) => o.textContent), bands.map((b) => `${b.from} to ${b.to} ft/min`));
+    act(() => [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent!.trim() === `${from} to ${to} ft/min`)!.click());
+    press('ins.goals.save');
+    assert.deepEqual((sent[0].body as { goals: unknown }).goals, [{ id: 'rate', from, to }]);
+    end();
+  }
 });
 
-test("risk 2: the core's refusal is shown as given, and what was typed stays", async () => {
+test("risk 2: the core's refusal is shown as given, and what was chosen stays", async () => {
   const { page, sent, end } = await open(withGoals([goal('rate', five, { from: 100, to: 250 })]));
   press('ins.focus.change');
-  type(one('ins.goals.to') as unknown as HTMLInputElement, '300');
+  pick('ins.goals.band', '100 to 300 ft/min');
   press('ins.goals.save');
   await sent[0].answer({ error: { code: 'bad-goal', message: 'Pick one or two goals from the list. Nothing was changed.' } }, 400);
   assert.equal(said(), 'Pick one or two goals from the list. Nothing was changed.');
-  assert.equal((one('ins.goals.to') as unknown as HTMLInputElement).value, '300');
+  assert.equal(one('ins.goals.band').querySelector('.wl-select-box__value')!.textContent, '100 to 300 ft/min');
   assert.equal(focus(page)[0], 'Landing rate 100 to 250 ft/min');
   assert.equal(one('ins.goals.save').disabled, false);
   end();
 });
 
-test('a lost connection keeps the sheet and what was typed, says why, and Save comes back with it', async () => {
+test('a lost connection keeps the sheet and what was chosen, says why, and Save comes back with it', async () => {
   const told = load('vatsim-cruise'), { page, sent, end } = await open(withGoals([goal('rate', five, { from: 100, to: 250 })]));
   press('ins.focus.change');
-  type(one('ins.goals.to') as unknown as HTMLInputElement, '300');
+  pick('ins.goals.band', '100 to 300 ft/min');
   act(() => page.update(told, true));
   await tick();
   assert.equal(said(), "wayPoint isn't answering. Nothing was changed.");
@@ -160,13 +179,13 @@ test('a lost connection keeps the sheet and what was typed, says why, and Save c
   act(() => page.update(told, false));
   await tick();
   assert.equal(said(), undefined);
-  assert.equal((one('ins.goals.to') as unknown as HTMLInputElement).value, '300');
+  assert.equal(one('ins.goals.band').querySelector('.wl-select-box__value')!.textContent, '100 to 300 ft/min');
   const was = globalThis.fetch;
   Object.assign(globalThis, { fetch: () => Promise.reject(new TypeError('gone')) });
   press('ins.goals.save');
   await tick();
   assert.match(said()!, /^wayPoint isn't answering/);
-  assert.equal((one('ins.goals.to') as unknown as HTMLInputElement).value, '300');
+  assert.equal(one('ins.goals.band').querySelector('.wl-select-box__value')!.textContent, '100 to 300 ft/min');
   Object.assign(globalThis, { fetch: was });
   press('ins.goals.save');
   assert.equal(sent.length, 1);

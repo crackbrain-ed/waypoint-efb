@@ -987,10 +987,10 @@
   },
   "last20": {
    "words": {
-    "all": "Your last 20 flights",
-    "few": "Your last 10 flights",
     "depth": "Approach in depth",
-    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
    },
    "chart": {
     "band": {
@@ -1538,8 +1538,8 @@
     "choose": "Choose",
     "firstExplain": "What wayPoint looks for in each of your flights.",
     "secondExplain": "A second thing to look for, beside the first.",
-    "from": "Band from, ft/min",
-    "to": "Band to, ft/min",
+    "band": "Band",
+    "bandExplain": "A landing rate in it counts. Softer is not better.",
     "save": "Save",
     "pick": "Use wayPoint's pick",
     "cancel": "Cancel",
@@ -1791,8 +1791,8 @@
     "choose": "Choose",
     "firstExplain": "What wayPoint looks for in each of your flights.",
     "secondExplain": "A second thing to look for, beside the first.",
-    "from": "Band from, ft/min",
-    "to": "Band to, ft/min",
+    "band": "Band",
+    "bandExplain": "A landing rate in it counts. Softer is not better.",
     "save": "Save",
     "pick": "Use wayPoint's pick",
     "cancel": "Cancel",
@@ -1854,14 +1854,27 @@
     }
    ],
    "band": {
-    "from": "100",
-    "to": "90",
-    "say": "One of these: 100 to 300, 100 to 250, 150 to 300, 150 to 250.",
-    "fault": {
-     "at": "to",
-     "text": "The second number must be the higher one."
+    "id": "150-300",
+    "text": "150 to 300 ft/min"
+   },
+   "bands": [
+    {
+     "id": "100-300",
+     "text": "100 to 300 ft/min"
+    },
+    {
+     "id": "100-250",
+     "text": "100 to 250 ft/min"
+    },
+    {
+     "id": "150-300",
+     "text": "150 to 300 ft/min"
+    },
+    {
+     "id": "150-250",
+     "text": "150 to 250 ft/min"
     }
-   }
+   ]
   }
  },
  "sheet refused": {
@@ -2044,8 +2057,8 @@
     "choose": "Choose",
     "firstExplain": "What wayPoint looks for in each of your flights.",
     "secondExplain": "A second thing to look for, beside the first.",
-    "from": "Band from, ft/min",
-    "to": "Band to, ft/min",
+    "band": "Band",
+    "bandExplain": "A landing rate in it counts. Softer is not better.",
     "save": "Save",
     "pick": "Use wayPoint's pick",
     "cancel": "Cancel",
@@ -2107,11 +2120,27 @@
     }
    ],
    "band": {
-    "from": "100",
-    "to": "300",
-    "say": "One of these: 100 to 300, 100 to 250, 150 to 300, 150 to 250.",
-    "fault": null
+    "id": "100-300",
+    "text": "100 to 300 ft/min"
    },
+   "bands": [
+    {
+     "id": "100-300",
+     "text": "100 to 300 ft/min"
+    },
+    {
+     "id": "100-250",
+     "text": "100 to 250 ft/min"
+    },
+    {
+     "id": "150-300",
+     "text": "150 to 300 ft/min"
+    },
+    {
+     "id": "150-250",
+     "text": "150 to 250 ft/min"
+    }
+   ],
    "said": {
     "why": "Your goals have changed since this page showed them. Nothing was saved: check them and try again.",
     "now": "Now set: Top of descent within 2 min of plan and Pushback within 45 min of Start."

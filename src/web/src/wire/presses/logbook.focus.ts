@@ -8,7 +8,6 @@ export const logbookFocus = {
   'ins.focus.change': { on: '"Change" at the goals', does: 'open the goal sheet', who: 'all' },
   'ins.goals.first': { on: 'The first goal in the sheet', does: 'choose it; nothing is saved before Save', who: 'all' },
   'ins.goals.second': { on: 'The second goal in the sheet, or none', does: 'choose it; nothing is saved before Save', who: 'all' },
-  'ins.goals.from': { on: 'The lower end of the band in the sheet', does: 'type it; nothing is saved before Save', who: 'all' },
-  'ins.goals.to': { on: 'The upper end of the band in the sheet', does: 'type it; nothing is saved before Save', who: 'all' },
+  'ins.goals.band': { on: 'The band of the landing rate in the sheet', does: 'choose one of the four; nothing is saved before Save', who: 'all' },
   'ins.goals.cancel': { on: '"Cancel" in the sheet', does: 'close it without saving', who: 'all' },
 } as const satisfies Record<string, PressRow>;
