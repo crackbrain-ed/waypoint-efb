@@ -109,6 +109,7 @@
    "tone": "working",
    "icon": "ticket",
    "words": "wayPoint books XEXA to XEXB in vAMSYS.",
+   "second": "Pegasus flies your oldest open booking first.",
    "time": "0:01",
    "work": true
   },
@@ -126,7 +127,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -140,7 +145,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -152,6 +161,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -195,7 +210,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -204,12 +230,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -220,6 +272,16 @@
       "wire": "dis.state",
       "label": "State",
       "text": "at work"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
      },
      {
       "wire": "dis.dep",
@@ -250,6 +312,11 @@
       "wire": "dis.facts",
       "label": "Aircraft",
       "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
      }
     ]
    },
@@ -537,6 +604,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -647,7 +721,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -661,7 +739,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "Offline"
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -673,6 +755,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -701,7 +789,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -710,12 +809,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -796,6 +921,11 @@
        "icon": "simbrief",
        "state": "dim"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    }
@@ -960,6 +1090,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -1070,7 +1207,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -1084,7 +1225,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "Offline"
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -1096,6 +1241,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -1124,7 +1275,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -1133,12 +1295,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -1219,6 +1407,11 @@
        "icon": "simbrief",
        "state": "dim"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    }
@@ -1383,6 +1576,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -1501,8 +1701,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -1516,7 +1725,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -1528,6 +1741,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -1580,7 +1799,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -1589,12 +1820,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -1703,6 +1960,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -1756,7 +2025,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -1840,6 +2110,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -2089,6 +2364,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -2287,7 +2563,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -2439,6 +2716,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -2546,8 +2834,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -2561,7 +2858,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -2580,6 +2881,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -2632,7 +2939,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -2641,12 +2960,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -2755,6 +3100,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -2808,7 +3165,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -2892,6 +3250,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -3141,6 +3504,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -3339,7 +3703,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -3491,6 +3856,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -3609,8 +3985,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -3624,7 +4009,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -3636,6 +4025,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -3688,7 +4083,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -3697,12 +4104,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -3811,6 +4244,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -3864,7 +4309,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -3953,6 +4399,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -4202,6 +4653,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -4400,7 +4852,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -4552,6 +5005,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -4753,6 +5217,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -4799,8 +5275,25 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -5029,6 +5522,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -5082,7 +5587,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -5425,6 +5931,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -5616,7 +6123,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -5768,6 +6276,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -5980,6 +6499,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -6026,8 +6557,25 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -6257,6 +6805,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -6310,7 +6870,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -6653,6 +7214,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -6808,7 +7370,8 @@
         "label": "Temperature",
         "text": "3 °C"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -6871,6 +7434,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -6960,7 +7534,9 @@
    "tone": "turn",
    "icon": "hand",
    "words": "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it.",
+   "second": "Nothing is read until you press.",
    "tag": "Your turn",
+   "ends": true,
    "work": true
   },
   "lead": {
@@ -6977,7 +7553,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -6991,7 +7571,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "Offline"
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -7010,6 +7594,12 @@
     "icon": "more"
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -7038,7 +7628,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -7047,12 +7648,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -7063,6 +7690,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "Nothing is read until you press."
      },
      {
       "wire": "dis.facts",
@@ -7133,6 +7765,11 @@
        "icon": "simbrief",
        "state": "dim"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    }
@@ -7299,6 +7936,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -7405,7 +8049,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -7419,7 +8067,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "Offline"
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -7438,6 +8090,12 @@
     "icon": "more"
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -7466,7 +8124,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -7475,12 +8144,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -7561,6 +8256,11 @@
        "icon": "simbrief",
        "state": "dim"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    }
@@ -7725,6 +8425,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -7813,6 +8520,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "The page changed, so wayPoint did not press. wayPoint looks for a booking first.",
+   "second": "Pegasus flies your oldest open booking first. wayPoint sees the booking.",
    "work": true
   },
   "lead": {
@@ -7829,7 +8537,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -7843,7 +8555,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -7869,6 +8585,12 @@
     "icon": "more"
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -7912,7 +8634,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -7921,12 +8654,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -7937,6 +8696,16 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
      },
      {
       "wire": "dis.dep",
@@ -7967,6 +8736,11 @@
       "wire": "dis.facts",
       "label": "Aircraft",
       "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
      }
     ]
    },
@@ -8254,6 +9028,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -8345,6 +9126,8 @@
    "tone": "failed",
    "icon": "failed",
    "words": "vPilot says it is already connected: look in vPilot.",
+   "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
   },
   "lead": {
@@ -8466,6 +9249,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -8512,8 +9307,25 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -8742,6 +9554,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -8795,7 +9619,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -8899,6 +9724,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.conn",
@@ -9138,6 +9968,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -9329,7 +10160,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -9481,6 +10313,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -9569,6 +10412,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "Can't tell if the booking was made.",
+   "second": "Pegasus flies your oldest open booking first.",
    "work": true
   },
   "lead": {
@@ -9585,7 +10429,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -9599,7 +10447,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -9625,6 +10477,12 @@
     "icon": "more"
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -9668,7 +10526,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -9677,12 +10546,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -9693,6 +10588,16 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
      },
      {
       "wire": "dis.dep",
@@ -9723,6 +10628,11 @@
       "wire": "dis.facts",
       "label": "Aircraft",
       "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
      }
     ]
    },
@@ -10010,6 +10920,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -10101,6 +11018,8 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
+   "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
   },
   "lead": {
@@ -10116,8 +11035,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -10131,7 +11059,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -10150,6 +11082,12 @@
     "icon": "more"
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -10202,7 +11140,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -10211,12 +11161,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -10325,6 +11301,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -10378,7 +11366,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -10387,6 +11376,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.facts",
@@ -10462,6 +11456,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -10711,6 +11710,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -10909,7 +11909,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -11061,6 +12062,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -11149,6 +12161,7 @@
    "tone": "turn",
    "icon": "stopped",
    "words": "vAMSYS's page is closed. Press Open vAMSYS again to go on.",
+   "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
   },
@@ -11166,7 +12179,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -11180,7 +12197,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -11206,6 +12227,12 @@
     "icon": "more"
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -11249,7 +12276,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -11258,12 +12296,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -11274,6 +12338,16 @@
       "wire": "dis.state",
       "label": "State",
       "text": "stopped"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
      },
      {
       "wire": "dis.dep",
@@ -11304,6 +12378,11 @@
       "wire": "dis.facts",
       "label": "Aircraft",
       "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
      }
     ]
    },
@@ -11591,6 +12670,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -11704,7 +12790,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Submit the filing.",
-     "second": "myVATSIM opens, filled in from your plan, and Submit there files it.",
+     "second": "myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
      "tag": "Your turn",
      "work": true
     },
@@ -11739,8 +12825,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -11754,10 +12849,20 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -11810,7 +12915,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -11819,12 +12936,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -11933,6 +13076,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -11986,7 +13141,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -12090,6 +13246,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XMP123."
      }
     ]
    }
@@ -12319,6 +13480,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -12517,7 +13679,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -12669,6 +13832,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -12891,6 +14065,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -12937,8 +14123,25 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -13167,6 +14370,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -13220,7 +14435,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -13568,6 +14784,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -13759,7 +14976,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -13911,6 +15129,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -14031,7 +15260,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+     "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly. wayPoint will see it.",
      "tag": "Your turn",
      "work": true
     },
@@ -14059,8 +15288,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -14074,10 +15312,20 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -14140,7 +15388,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -14149,12 +15409,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -14273,6 +15559,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -14326,7 +15624,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -14430,6 +15729,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -14679,6 +15983,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -14877,7 +16182,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -15029,6 +16335,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -15099,7 +16416,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Load the XTWN at XEXA.",
-   "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+   "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly. wayPoint will see it.",
    "tag": "Your turn",
    "work": true
   },
@@ -15110,7 +16427,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+     "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly. wayPoint will see it.",
      "tag": "Your turn",
      "work": true
     },
@@ -15150,8 +16467,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -15165,10 +16491,20 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "Offline"
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "calls": false,
@@ -15207,7 +16543,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -15216,12 +16564,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -15232,6 +16606,11 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:03Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The flight opens, at the stand."
      }
     ]
    },
@@ -15345,6 +16724,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -15398,7 +16789,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "start": {
     "title": "Start",
@@ -15661,6 +17053,7 @@
    "The aircraft is between Start and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -15768,7 +17161,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -15831,6 +17225,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -15964,7 +17365,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+     "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly. wayPoint will see it.",
      "tag": "Your turn",
      "work": true
     },
@@ -15992,8 +17393,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -16007,10 +17417,20 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -16063,7 +17483,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -16072,12 +17504,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -16196,6 +17654,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -16249,7 +17719,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -16373,6 +17844,11 @@
       "wire": "dis.facts",
       "label": "Type",
       "text": "XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Connecting to VATSIM as XMP123."
      }
     ]
    }
@@ -16602,6 +18078,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -16800,7 +18277,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -16952,6 +18430,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -17054,7 +18543,9 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Paste the callsign and the type in vPilot, then press Connect.",
+     "second": "wayPoint will see it.",
      "tag": "Your turn",
+     "ends": true,
      "work": true
     },
     "presses": [
@@ -17193,6 +18684,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -17234,7 +18737,19 @@
       "text": "3 of 4 match",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.off": {
     "title": "Off blocks",
@@ -17244,6 +18759,11 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
     ]
    },
@@ -17455,6 +18975,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -17508,7 +19040,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -17612,6 +19145,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.conn",
@@ -17851,6 +19389,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -18006,7 +19545,8 @@
         "label": "Temperature",
         "text": "3 °C"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -18069,6 +19609,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -18160,6 +19711,8 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
+   "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
   },
   "questions": [
@@ -18169,6 +19722,8 @@
      "tone": "failed",
      "icon": "failed",
      "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
+     "second": "wayPoint will see it.",
+     "ends": true,
      "work": true
     },
     "presses": [
@@ -18225,8 +19780,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -18240,10 +19804,20 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -18320,7 +19894,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -18329,12 +19915,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -18443,6 +20055,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -18496,7 +20120,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -18505,6 +20130,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.facts",
@@ -18580,6 +20210,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -18829,6 +20464,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -19027,7 +20663,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -19179,6 +20816,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -19250,7 +20898,9 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Paste the callsign and the type in vPilot, then press Connect.",
+   "second": "wayPoint will see it.",
    "tag": "Your turn",
+   "ends": true,
    "work": true
   },
   "questions": [
@@ -19260,7 +20910,9 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Paste the callsign and the type in vPilot, then press Connect.",
+     "second": "wayPoint will see it.",
      "tag": "Your turn",
+     "ends": true,
      "work": true
     },
     "presses": [
@@ -19406,6 +21058,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -19452,8 +21116,25 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -19663,6 +21344,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -19716,7 +21409,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -19820,6 +21514,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.conn",
@@ -20059,6 +21758,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -20214,7 +21914,8 @@
         "label": "Temperature",
         "text": "3 °C"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -20277,6 +21978,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -20395,8 +22107,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -20410,7 +22131,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -20422,6 +22147,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -20474,7 +22205,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -20483,12 +22226,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -20597,6 +22366,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -20650,7 +22431,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -20734,6 +22516,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -20983,6 +22770,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -21136,7 +22924,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -21288,6 +23077,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {
     "from": "metar"
    }
@@ -21408,8 +23208,17 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
-    "unit": "Z"
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -21423,7 +23232,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -21435,6 +23248,12 @@
     "disabled": false
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -21487,7 +23306,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -21496,12 +23327,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -21610,6 +23467,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -21663,7 +23532,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -21747,6 +23617,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -21996,6 +23871,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -22203,7 +24079,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -22355,6 +24232,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -22443,6 +24331,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "You are not signed in to vAMSYS. wayPoint goes on by itself after that.",
+   "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
   },
@@ -22460,7 +24349,11 @@
     "wire": "dis.dep",
     "label": "Off blocks",
     "figure": "11:00",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -22474,7 +24367,11 @@
    {
     "wire": "dis.net",
     "label": "Network",
-    "figure": "VATSIM"
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [
@@ -22500,6 +24397,12 @@
     "icon": "more"
    }
   ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
   "atc": null,
   "next": null,
   "waits": {
@@ -22543,7 +24446,18 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -22552,12 +24466,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -22568,6 +24508,16 @@
       "wire": "dis.state",
       "label": "State",
       "text": "your turn"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
      },
      {
       "wire": "dis.dep",
@@ -22598,6 +24548,11 @@
       "wire": "dis.facts",
       "label": "Aircraft",
       "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
      }
     ]
    },
@@ -22887,6 +24842,559 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "byHand": {
+  "act": "act.book",
+  "steps": {
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book your flight in vAMSYS",
+      "state": "turn",
+      "press": {
+       "press": "dis.read",
+       "label": "I've booked it",
+       "icon": "check",
+       "args": {
+        "flight": "example"
+       },
+       "disabled": false
+      }
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book your flight in vAMSYS",
+      "state": "turn",
+      "press": {
+       "press": "dis.read",
+       "label": "I've booked it",
+       "icon": "check",
+       "args": {
+        "flight": "example"
+       },
+       "disabled": false
+      }
+     }
+    ],
+    "work": false,
+    "all": false
+   }
+  },
+  "moves": null,
+  "title": "Booking",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "words": "Book your flight in vAMSYS.",
+   "second": "Pick your flight in your browser, set network Offline and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan. Pegasus flies your oldest open booking first.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Booking",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "figure": "11:00",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 2,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "dis.step": {
+    "title": "Booking",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Book",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "to come"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "book": {
+    "title": "Book",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Pegasus",
+      "text": "Running",
+      "app": {
+       "icon": "pegasus",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "No plan yet",
+      "app": {
+       "icon": "simbrief",
+       "state": "dim"
+      }
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": null,
+     "time": null,
+     "state": "turn",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "own": "book",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": -10,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -10,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -10,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [
+   "The aircraft is between Book and Plan"
+  ],
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "10:00 Zulu, now"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -23031,9 +25539,18 @@
    {
     "wire": "dis.dep",
     "label": "Off blocks",
-    "figure": "11:00",
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
     "unit": "Z",
-    "old": "read 10:00Z"
+    "old": "read 10:00Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "dis.type",
@@ -23049,7 +25566,11 @@
     "wire": "dis.net",
     "label": "Network",
     "figure": "VATSIM",
-    "old": "read 10:00Z"
+    "old": "read 10:00Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "buttons": [],
@@ -23091,7 +25612,19 @@
    },
    "dis.dep": {
     "title": "Off blocks",
-    "rows": []
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
    },
    "dis.type": {
     "title": "Aircraft",
@@ -23100,12 +25633,38 @@
       "wire": "more.registration",
       "label": "Registration",
       "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
      }
     ]
    },
    "dis.net": {
     "title": "Network",
-    "rows": []
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
    }
   },
   "stops": {
@@ -23214,6 +25773,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -23267,7 +25838,8 @@
       "disabled": true
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -23351,6 +25923,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
      }
     ]
    },
@@ -23600,6 +26177,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -23777,7 +26355,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -23906,6 +26485,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  }

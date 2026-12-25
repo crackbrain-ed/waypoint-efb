@@ -62,6 +62,7 @@ export const flight = {
     over: (s: Snapshot, args: Flight & { at: string }) => another(s, args) || Date.parse(live.now(s)) - Date.parse(args.at) > 60000,
   },
   'out.charts': { on: 'Link "Charts" in the head, in the menu and at the Plan stop', does: 'open the route in the charts outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight] },
+  'out.ofp': { on: 'Link "Open the OFP" in the list of the plan and of the departure', does: 'open the plan as its maker prints it, outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['ofp', flight] },
   'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }) },
 
   'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }) },

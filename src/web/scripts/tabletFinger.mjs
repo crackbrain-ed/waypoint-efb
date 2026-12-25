@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { crowded } from './crowded.mjs';
 import { sleep, startEdge } from './edge.mjs';
 import { linePlaces, SEARCH } from './linePlaces.mjs';
-import { measured } from './measure.mjs';
+import { measured, NAMES } from './measure.mjs';
 import { tryPlanted } from './planted.mjs';
 import { chosen, startProgram } from './views.mjs';
 import { lookOf } from './whichLook.mjs';
@@ -33,7 +33,7 @@ const SMALL = line ? {} : {
 };
 /** What a run reads by its names. The pages of today write "Changes saved." and such for a screen reader alone, and so do the new ones. */
 const HERE = line
-  ? { all: '#root *, body > .wl-root *', unread: '.wl-said', main: 'main', toast: '.wl-toast', still: /^(stages|stages-list|cruise|dispatch|starting|light)\// }
+  ? { all: '#root *, body > .wl-root *', unread: '.wl-said', gives: NAMES.line.gives, main: 'main', toast: '.wl-toast', still: /^(stages|stages-list|carried|carried-list|cruise|dispatch|starting|light)\// }
   : { all: '#root *', unread: '.wp-visually-hidden', main: '.wp-app__main', toast: '.wp-toast__title', still: /^stage-/ };
 
 /** In the page: every control in sight with its box; what a style puts over it to be pressed counts. */
@@ -65,7 +65,7 @@ function controls(small) {
 }
 
 /** In the page: words and controls that no scrolling brings into sight. */
-function lost({ all, unread }) {
+function lost({ all, unread, gives }) {
   const out = new Set();
   const label = (el) => `${el.tagName.toLowerCase()}${[...el.classList].map((c) => `.${c}`).join('')} "${(el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32)}"`;
   for (const el of document.querySelectorAll(all)) {
@@ -80,6 +80,8 @@ function lost({ all, unread }) {
       if (how !== 'hidden' && how !== 'clip') continue;
       // A box shut on purpose, and a line of words whose letters stand out a little.
       if (r.height <= 1) { top = r.top; bottom = r.bottom; break; }
+      // A word that has given way whole (measure.mjs).
+      if (gives && el.matches(gives) && top >= r.bottom - 1) { top = r.top; bottom = r.bottom; continue; }
       if (top < r.top - 3 || bottom > r.bottom + 3) { out.add(`${label(el)} is cut off by ${label(box)}: ${Math.round(top)}..${Math.round(bottom)} in ${Math.round(r.top)}..${Math.round(r.bottom)}`); break; }
     }
     if (top < -1 || bottom > innerHeight + 1) out.add(`${label(el)} is out of the page: ${Math.round(top)}..${Math.round(bottom)} of ${innerHeight}`);

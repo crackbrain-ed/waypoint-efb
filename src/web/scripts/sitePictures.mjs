@@ -16,9 +16,11 @@ import { parseArgs } from 'node:util';
 import { pageViews } from '../src/testing/pageViews.ts';
 import { catalogueFor } from '../src/testing/plugins.ts';
 import { load, loadSetup } from '../src/testing/snapshots.ts';
+import { aircraftSeen } from '../src/ui/gallery/readable.ts';
 import { startEdge } from './edge.mjs';
 import { atSize, guard, hasRead, openHeld } from './held.mjs';
 import { saidWrong } from './saidWrong.mjs';
+import { STAND } from './pictures.mjs';
 import { startProgram } from './views.mjs';
 
 /** The sizes the page has them in: a window on the PC, and a phone. */
@@ -76,7 +78,7 @@ const stand = `(async () => {
   await document.fonts.ready;
   const drawn = () => new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
   await drawn();
-  for (const a of document.getAnimations()) { if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 400; } else a.finish(); }
+  ${STAND};
   await drawn();
 })()`;
 
@@ -99,6 +101,7 @@ try {
     await hasRead(page, now);
     await page.evaluate(stand);
     wrongs.push(...saidWrong(await page.evaluate('document.body.innerText')).map((why) => `${name}: ${why}`));
+    wrongs.push(...(await page.evaluate(`(${aircraftSeen})()`)).map((why) => `${name} ${width} by ${height}: ${why}`));
     if (wrongs.length) break;
     writeFileSync(join(folder, `${name}${kind === 'phone' ? '-phone' : ''}.png`), await page.shot());
     console.log(`ok   ${name} ${width} by ${height}`);

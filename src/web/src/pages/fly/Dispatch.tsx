@@ -19,9 +19,9 @@ import { ToastContext } from '../../useToast.ts';
 import { may } from '../../wire/place.ts';
 import type { PressId } from '../../wire/presses/index.ts';
 import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
-import { OutLink, useOutside } from '../outside.tsx';
+import { OfpLink, OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
-import { drawSentence } from '../stageParts.tsx';
+import { drawSentence, useEarly } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
 import { panels, panelsOf, underStop, wordsOf, type Panel } from './steps.ts';
 
@@ -48,8 +48,8 @@ export interface Asks {
   panels: ReactNode;
 }
 
-export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: StageDrawing, { told, lost, place, actions, front }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front'>): Asks {
-  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions);
+export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
+  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
     switch (b.press) {
@@ -91,8 +91,15 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
     return phone && !!step && !many && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
+  // Today's "Stop": the same question as in More, which says what goes and what stays. Nothing is sent before it is answered.
+  const ends = stop && (stop.kind === 'cancel' ? 'more.cancel' : 'more.end'), halt = ends && may(ends, place) ? [<Button key="stop" kind="link" icon="x" press={ends} onPress={() => onEnding(stop)}>Stop Dispatch</Button>] : [];
+  // On a phone it shares the row of a link. A button keeps its width, so that its words stay on one line.
+  const beside = phone && !many && halt.length > 0 && drawn[drawn.length - 1]?.key === 'link';
   const filledIn = asked.findIndex((q) => q.filled);
-  const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: drawSentence(q.sentence, lost), presses: drawnOf(asked[i], i === filledIn) }));
+  const pressRows = step?.questions?.map((_, i) => drawnOf(asked[i], i === filledIn)) ?? [];
+  // With several questions a phone has no row to spare: it goes where one press stands alone, the last of them first, else under the last question.
+  const lone = pressRows.map((r) => r.length).lastIndexOf(1), within = phone && pressRows.length > 0 && halt.length > 0 ? (lone < 0 ? pressRows.length - 1 : lone) : -1;
+  const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: drawSentence(q.sentence, lost, phone), presses: i === within ? [...pressRows[i], ...halt] : pressRows[i] }));
   const copy = async (name: string, text: string) => {
     // A clipboard that refuses, as on a phone in the home network, says nothing: "Copied" would be untrue.
     try { await navigator.clipboard.writeText(text); } catch { return; }
@@ -112,25 +119,28 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
   const its = sure && asked.find((q) => [...q.ways, q.filled, q.quiet, q.link].some((b) => b?.press === sure.press && b.label === sure.label && b.args.ask === sure.args.ask)), still = !!its;
   useEffect(() => { if (sure && !still) setSure(null); }, [still]);
   const menu = (of?.ways ?? []).map((b): MenuItem => ({ icon: b.icon ?? 'check', text: b.label, press: b.press, disabled: off(b) || busy(b), onPress: () => pressed(b) }));
-  const values = (of?.copies ?? []).map((c): MenuItem => ({ icon: 'copy', text: c.name, note: c.shown, press: 'dis.copy', onPress: () => void copy(c.name, c.copied) }));
+  const values = (of?.copies ?? []).flatMap(({ name, shown, copied }): MenuItem[] => (copied === null ? [] : [{ icon: 'copy', text: name, note: shown, press: 'dis.copy', onPress: () => void copy(name, copied) }]));
+  // What is pressed there after them, which nobody copies.
+  const then = (of?.copies ?? []).filter((c) => c.copied === null);
   // Of several the menu says which one it answers.
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: drawn, questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
-    underList: ({ presses = [], charts: led }) => {
+    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
-      return its.length > 0 || (led && charts) ? (
+      return its.length > 0 || (led && charts) || ofp ? (
         <>
-          {its.map((b) => <Button key={b.press} kind="link" icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>)}
+          {its.map((b) => b.press === 'dis.read' && early !== null ? <p key={b.press} className="wl-more-list__wait" role="status">{early}</p> : <Button key={b.press} kind="link" icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>)}
           {led && charts?.href && <OutLink className="wl-button wl-button--link" href={charts.href} press="out.charts" onOpen={() => void outside('out.charts', { flight: charts.args.flight as string })}>{charts.text}</OutLink>}
+          {ofp && <OfpLink ofp={ofp} actions={actions} />}
         </>
       ) : undefined;
     },
     panels: (
       <>
         <Popover anchor={opener} open={open?.panel === 'ways' && there} onClose={close} {...titled('ways')} close="Close" narrow list><Menu label={panels.ways.label} items={menu} onClose={close} /></Popover>
-        <Popover anchor={opener} open={open?.panel === 'values' && there} onClose={close} {...titled('values')} close="Close" narrow list><Menu label={panels.values.label} items={values} onClose={close} /></Popover>
+        <Popover anchor={opener} open={open?.panel === 'values' && there} onClose={close} {...titled('values')} close="Close" narrow list><Menu label={panels.values.label} items={values} onClose={close} />{then.map((c) => <p className="wl-page-around__then" key={c.name}>{c.name} <b>{c.shown}</b></p>)}</Popover>
         <Popover anchor={opener} open={open?.panel === 'steps' && there} onClose={close} title={wordsOf(step?.act).all} heading close="Close">{step && <MoreList rows={step.steps.map((s) => ({ label: s.name, text: s.said ?? wordsOf(step.act).states[s.state], app: s.app }))} names />}</Popover>
         <Popover anchor={opener} open={still} onClose={() => setSure(null)} title={`${sure?.label ?? ''}?`} heading close="Close">
           {sure && <div className="wl-page-around__sure">{many && <p>{its?.text}</p>}<p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button><Button press={sure.press} disabled={off(sure)} onPress={() => { setSure(null); run(sure); }}>{sure.label}</Button></div>}

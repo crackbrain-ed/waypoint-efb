@@ -1,0 +1,48 @@
+// The page of the events as the tablet in the sim has it: what would open on the PC asks first, and no link leads out of the page.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+
+process.env.WAYPOINT_PAGE = 'tablet';
+const { act, close, document } = await import('../../testing/dom.ts');
+const { tick } = await import('../../testing/line.ts');
+const { eventsViews } = await import('../../testing/eventsViews.ts');
+const { openEvents } = await import('../../testing/openEvents.ts');
+
+after(close);
+const dialog = () => document.querySelector('.wl-dialog');
+const answer = async (n: number) => { const all = [...dialog()!.querySelectorAll<HTMLButtonElement>('.wl-dialog__actions button')]; act(() => { all.at(n)!.click(); }); await tick(); };
+
+test("the tablet: each event's name opens the page that today's panel opens, on the PC; under a chosen flight as well", async () => {
+  const p = await openEvents(eventsViews.full(), { lock: { here: 'device' }, opened: false }), sent = () => p.sent.filter((x) => !/events|sessions\/check|airline\/read/.test(x.url)).map((x) => [x.url, x.body]);
+  try {
+    assert.equal(p.page.all('a[href^="http"]').length, 0, 'its browser follows no link');
+    const press = async (names: string[]) => { for (const name of names) { const at = p.page.all('[data-press="evt.site"]').find((e) => (e.getAttribute('aria-label') ?? e.textContent!).includes(name)); assert.ok(at, name); p.page.click(at); await tick(); await answer([...dialog()!.querySelectorAll('.wl-dialog__actions button')].findIndex((b) => b.textContent !== 'Not now')); await p.sent.at(-1)!.answer({}, 202); await tick(); } };
+    await press(['Example Summer Tour', 'Example Morning']);
+    await p.press('evt.open', 'Event at');
+    await press(['Example Bonus Field', 'Example Summer Tour', 'Example Morning']);
+    // By its name, as components/EventsPanel.tsx has the PC open it (onThePc.test.ts): never by an address.
+    const page = (name: string, id: string) => ['/api/pc/open', { name, id }], tour = page('airline-event', 'e2'), morning = page('vatsim-event', '7');
+    assert.deepEqual(sent(), [tour, morning, page('airline-event', 'e1'), tour, morning]);
+  } finally { p.end(); }
+});
+
+test("the tablet: an event's page and the sign-in open on the PC, once the question is answered", async () => {
+  const p = await openEvents(eventsViews.failed(), { lock: { here: 'device' } }), posts = () => p.posts().filter((url) => !/events|sessions\/check|airline\/read/.test(url));
+  try {
+    assert.equal(p.page.all('.wl-page-events a').length, 0);
+    for (const press of ['fly.signIn', 'evt.site']) {
+      const was = posts().length;
+      await p.press(press);
+      assert.ok(dialog(), `${press} asks`);
+      assert.equal(posts().length, was, `${press}: nothing before the answer`);
+      const labels = [...dialog()!.querySelectorAll('.wl-dialog__actions button')].map((b) => b.textContent!), no = labels.indexOf('Not now'), yes = 1 - no;
+      assert.ok(no >= 0 && labels.length === 2, labels.join());
+      await answer(no);
+      assert.deepEqual([posts().length, !!dialog()], [was, false], press);
+      await p.press(press);
+      await answer(yes);
+      assert.equal(p.posts().length > was && !dialog(), true, press);
+    }
+    assert.ok(p.posts().some((url) => /sign-in/.test(url)) && p.posts().some((url) => /pages|open/.test(url)), p.posts().join());
+  } finally { p.end(); }
+});

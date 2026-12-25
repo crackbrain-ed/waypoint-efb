@@ -1,4 +1,5 @@
 // What stands around the form before a flight: the stops on the line, the two airports in the foot, the way between them and the light.
+import type { EventsFlight } from '../events.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { withRole, type Role } from '../tools.ts';
 import type { FlightKind, ScenarioId } from '../viewModel.ts';
@@ -72,13 +73,15 @@ function momentOf(s: Snapshot, hhmm: string | null): string | null {
 /** All that stands around the form, from what is chosen in it. */
 export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot; fly: FormFly; form: Form; apps: number | null; ends: Ends; town: (code: string) => string | null }) {
   const { steps } = form, at = steps?.look, book = form.case?.id === 'booked' ? 'done' : !at || at === 'done' ? 'ahead' : at === 'stopped' ? 'turn' : at;
-  const planned = f.kind !== 'free', type = (f.airline ? f.fleetEntry?.typeName : f.type) || null;
+  const planned = f.kind !== 'free', off = f.airline && f.row ? f.departureAt : momentOf(s, f.hhmm), type = (f.airline ? f.fleetEntry?.typeName : f.type) || null;
   const line = lineBefore({ s, book, kind: f.kind, online: f.online, scenario: f.scenario, type, hhmm: f.hhmm, planMade: !!f.plan, apps });
   return {
     // Dots run to the stop only while wayPoint is at it.
     activity: steps?.work ? { kind: 'run' as const, work: true, from: line.start, to: stopAt.book, doneAt: null } : null, steps: steps && steps.steps.length > 0 ? { under: form.steps!.stop, act: 'act.jumpseat', steps: steps.steps, work: steps.work } : null,
     type, line, head: headBefore(form, { callsign: planned && form.to ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), net: netBefore(form.nets),
     picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
-    ...wayBefore(s, ends, form.minutes, f.airline && f.row ? f.departureAt : momentOf(s, f.hhmm)),
+    ...wayBefore(s, ends, form.minutes, off),
+    // What an event is held against: the time that is chosen, and how long the flight takes.
+    flight: form.to ? { from: form.from, to: form.to, departs: off, lands: off && form.minutes !== null ? new Date(Date.parse(off) + form.minutes * 60_000).toISOString() : null, online: f.online, left: false, landed: false } satisfies EventsFlight : null,
   };
 }

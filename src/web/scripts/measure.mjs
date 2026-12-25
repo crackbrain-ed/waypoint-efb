@@ -24,6 +24,8 @@ export const NAMES = {
     // Two stops of the line can be closer than a finger is wide: then one button makes room above the line, each keeps a third of its 44 by 44 px for itself,
     // and the list each of them opens has a full press for the others. The list of the small steps under them lies under the stops, and keeps 44 by 44 px.
     stops: '.wl-line__press', steps: '.wl-steps-under__all',
+    // Whose event it is, in the foot: it gives way whole to the event's name, and the page of the events says it.
+    gives: '.wl-event-line__word',
     // A small choice beside a name, and a row of a list that is a press; the ::after is the finger's target.
     reach: ['.wl-choice--small .wl-choice__option, .wl-more-list__press', '::after'],
     line: '.wl-app-shell__line .wl-line',
@@ -89,6 +91,8 @@ export function measure(phoneWidth, names) {
     const c = clipper(el);
     const box = c ? c.getBoundingClientRect() : { left: 0, right: W };
     const inner = c ? { left: box.left + c.clientLeft, right: box.left + c.clientLeft + c.clientWidth } : box;
+    // A word that goes whole where it has no room, by design: it stands under the one row that is seen. A part of it seen is cut off.
+    if (names.gives && el.matches(names.gives) && c && r.top >= box.bottom - 1) continue;
     if (r.right > inner.right + 1 || r.left < inner.left - 1) {
       // Drawn on purpose outside its box but hidden there (a visually hidden heading) is not cut off.
       if (r.width <= 1 || r.height <= 1 || inner.right - inner.left <= 2 || getComputedStyle(el).position === 'fixed') continue;

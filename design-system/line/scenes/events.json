@@ -1,0 +1,1688 @@
+{
+ "places": [
+  {
+   "id": "fly",
+   "name": "Fly",
+   "icon": "flight"
+  },
+  {
+   "id": "flows",
+   "name": "Flows",
+   "icon": "flows"
+  },
+  {
+   "id": "logbook",
+   "name": "Logbook",
+   "icon": "logbook"
+  },
+  {
+   "id": "settings",
+   "name": "Settings",
+   "icon": "settings"
+  }
+ ],
+ "words": {
+  "title": "Events",
+  "back": "Fly",
+  "way": "On your way:",
+  "all": "All events",
+  "mine": "Only my airports",
+  "globe": "On the globe",
+  "own": "Your airline",
+  "again": "Read again",
+  "lands": "on when you land",
+  "leaves": "on when you leave"
+ },
+ "globe": {
+  "label": "A globe with the airports of the events",
+  "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The lists of events say the same in words.",
+  "larger": "Closer",
+  "smaller": "Further away",
+  "head": [
+   "Airport",
+   "Event"
+  ],
+  "empty": "No event has an airport that wayPoint can place.",
+  "press": {
+   "turn": "evt.turn",
+   "larger": "evt.larger",
+   "smaller": "evt.smaller"
+  }
+ },
+ "drawn": {
+  "full": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [
+     {
+      "id": "to",
+      "name": "Example Morning",
+      "where": "at XEXB, on when you land"
+     },
+     {
+      "id": "from",
+      "name": "Example Summer Tour",
+      "where": "at XEXA, on when you leave"
+     }
+    ],
+    "airline": {
+     "title": "Example Air",
+     "rows": [
+      {
+       "id": "ae1",
+       "icon": "pin",
+       "name": "Example Bonus Field",
+       "when": "until 24 Jun",
+       "note": "Focus airport, 50 points more",
+       "link": "example.test/e1",
+       "page": [
+        "airline-event",
+        "e1"
+       ],
+       "airports": [
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        },
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        }
+       ]
+      },
+      {
+       "id": "ae2",
+       "icon": "route-plane",
+       "name": "Example Summer Tour",
+       "when": "until 31 Jul",
+       "note": "Tour, VATSIM needed, on when you leave",
+       "link": "example.test/e2",
+       "page": [
+        "airline-event",
+        "e2"
+       ],
+       "airports": [
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXF",
+         "label": "XEXF, show it on the globe"
+        },
+        {
+         "code": "XEXD",
+         "name": "Demo Bay",
+         "label": "XEXD, Demo Bay, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "none": null,
+     "more": null,
+     "read": "read 09:46Z",
+     "again": {
+      "does": "again",
+      "text": "Read again",
+      "press": "fly.events.read.airline"
+     },
+     "beside": null,
+     "state": null
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": "One more elsewhere.",
+     "none": null,
+     "rows": [
+      {
+       "id": "n7",
+       "icon": "calendar",
+       "name": "Example Morning",
+       "when": "today, 10:00Z to 13:00Z",
+       "note": "starts in 10 min, on when you land",
+       "link": "example.test/7",
+       "page": [
+        "vatsim-event",
+        "7"
+       ],
+       "airports": [
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        },
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "read": "read 09:48Z",
+     "again": {
+      "does": "network",
+      "text": "Read again",
+      "press": "fly.events.read.network"
+     },
+     "beside": null,
+     "state": null
+    },
+    "globe": {
+     "places": [
+      {
+       "code": "XEXB",
+       "lat": 50.9,
+       "lon": 7.1,
+       "visits": 0,
+       "name": "Sampleville",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXC",
+       "lat": 50,
+       "lon": 8.6,
+       "visits": 0,
+       "name": "Testford upon Example",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXA",
+       "lat": 42.7,
+       "lon": 23.4,
+       "visits": 0,
+       "name": "Exampleton",
+       "figure": "Example Bonus Field, Example Summer Tour"
+      },
+      {
+       "code": "XEXF",
+       "lat": null,
+       "lon": null,
+       "visits": 0,
+       "figure": "Example Summer Tour"
+      },
+      {
+       "code": "XEXD",
+       "lat": 64,
+       "lon": -22.6,
+       "visits": 0,
+       "name": "Demo Bay",
+       "figure": "Example Summer Tour"
+      }
+     ],
+     "kinds": [
+      {
+       "code": "XEXB",
+       "kind": "network"
+      },
+      {
+       "code": "XEXC",
+       "kind": "focus"
+      },
+      {
+       "code": "XEXA",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXF",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXD",
+       "kind": "tour"
+      }
+     ],
+     "value": "XEXB",
+     "lines": [
+      {
+       "a": "XEXC",
+       "b": "XEXA",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      },
+      {
+       "a": "XEXC",
+       "b": "XEXB",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      }
+     ],
+     "said": "XEXB: Example Morning, today, 10:00Z to 13:00Z. Example Bonus Field, until 24 Jun.",
+     "signs": {
+      "focus": "Focus airport",
+      "event": "Example Air event",
+      "tour": "Tour",
+      "network": "Event on VATSIM",
+      "airport": "Goes there",
+      "dash": "Connected airport"
+     },
+     "missing": "Not on the map: XEXF."
+    },
+    "whose": {
+     "all": false
+    }
+   },
+   "said": null,
+   "flights": "XEXB",
+   "picked": null
+  },
+  "all": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [
+     {
+      "id": "to",
+      "name": "Example Morning",
+      "where": "at XEXB, on when you land"
+     },
+     {
+      "id": "from",
+      "name": "Example Summer Tour",
+      "where": "at XEXA, on when you leave"
+     }
+    ],
+    "airline": {
+     "title": "Example Air",
+     "rows": [
+      {
+       "id": "ae1",
+       "icon": "pin",
+       "name": "Example Bonus Field",
+       "when": "until 24 Jun",
+       "note": "Focus airport, 50 points more",
+       "link": "example.test/e1",
+       "page": [
+        "airline-event",
+        "e1"
+       ],
+       "airports": [
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        },
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        }
+       ]
+      },
+      {
+       "id": "ae2",
+       "icon": "route-plane",
+       "name": "Example Summer Tour",
+       "when": "until 31 Jul",
+       "note": "Tour, VATSIM needed, on when you leave",
+       "link": "example.test/e2",
+       "page": [
+        "airline-event",
+        "e2"
+       ],
+       "airports": [
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXF",
+         "label": "XEXF, show it on the globe"
+        },
+        {
+         "code": "XEXD",
+         "name": "Demo Bay",
+         "label": "XEXD, Demo Bay, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "none": null,
+     "more": null,
+     "read": "read 09:46Z",
+     "again": {
+      "does": "again",
+      "text": "Read again",
+      "press": "fly.events.read.airline"
+     },
+     "beside": null,
+     "state": null
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": null,
+     "none": null,
+     "rows": [
+      {
+       "id": "n7",
+       "icon": "calendar",
+       "name": "Example Morning",
+       "when": "today, 10:00Z to 13:00Z",
+       "note": "starts in 10 min, on when you land",
+       "link": "example.test/7",
+       "page": [
+        "vatsim-event",
+        "7"
+       ],
+       "airports": [
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        },
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        }
+       ]
+      },
+      {
+       "id": "n8",
+       "icon": "calendar",
+       "name": "Example Crossing",
+       "when": "today, 11:00Z to 15:00Z",
+       "note": "starts in 1 h 10",
+       "link": "example.test/8",
+       "page": [
+        "vatsim-event",
+        "8"
+       ],
+       "airports": [
+        {
+         "code": "XEXE",
+         "name": "Mockham",
+         "label": "XEXE, Mockham, show it on the globe"
+        },
+        {
+         "code": "XTWB",
+         "name": "Placeholder",
+         "label": "XTWB, Placeholder, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "read": "read 09:48Z",
+     "again": {
+      "does": "network",
+      "text": "Read again",
+      "press": "fly.events.read.network"
+     },
+     "beside": null,
+     "state": null
+    },
+    "globe": {
+     "places": [
+      {
+       "code": "XEXB",
+       "lat": 50.9,
+       "lon": 7.1,
+       "visits": 0,
+       "name": "Sampleville",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXC",
+       "lat": 50,
+       "lon": 8.6,
+       "visits": 0,
+       "name": "Testford upon Example",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXE",
+       "lat": 25.3,
+       "lon": 55.4,
+       "visits": 0,
+       "name": "Mockham",
+       "figure": "Example Crossing"
+      },
+      {
+       "code": "XTWB",
+       "lat": 36.7,
+       "lon": -4.5,
+       "visits": 0,
+       "name": "Placeholder",
+       "figure": "Example Crossing"
+      },
+      {
+       "code": "XEXA",
+       "lat": 42.7,
+       "lon": 23.4,
+       "visits": 0,
+       "name": "Exampleton",
+       "figure": "Example Bonus Field, Example Summer Tour"
+      },
+      {
+       "code": "XEXF",
+       "lat": null,
+       "lon": null,
+       "visits": 0,
+       "figure": "Example Summer Tour"
+      },
+      {
+       "code": "XEXD",
+       "lat": 64,
+       "lon": -22.6,
+       "visits": 0,
+       "name": "Demo Bay",
+       "figure": "Example Summer Tour"
+      }
+     ],
+     "kinds": [
+      {
+       "code": "XEXB",
+       "kind": "network"
+      },
+      {
+       "code": "XEXC",
+       "kind": "focus"
+      },
+      {
+       "code": "XEXE",
+       "kind": "network"
+      },
+      {
+       "code": "XEXA",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXF",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXD",
+       "kind": "tour"
+      }
+     ],
+     "value": "XEXB",
+     "lines": [
+      {
+       "a": "XEXE",
+       "b": "XTWB",
+       "figure": "Example Crossing"
+      },
+      {
+       "a": "XEXC",
+       "b": "XEXA",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      },
+      {
+       "a": "XEXC",
+       "b": "XEXB",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      }
+     ],
+     "said": "XEXB: Example Morning, today, 10:00Z to 13:00Z. Example Bonus Field, until 24 Jun.",
+     "signs": {
+      "focus": "Focus airport",
+      "event": "Example Air event",
+      "tour": "Tour",
+      "network": "Event on VATSIM",
+      "airport": "Goes there",
+      "dash": "Connected airport"
+     },
+     "missing": "Not on the map: XEXF."
+    },
+    "whose": {
+     "all": true
+    }
+   },
+   "said": null,
+   "flights": "XEXB",
+   "picked": null
+  },
+  "none": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [],
+    "airline": {
+     "title": "Example Air",
+     "rows": [],
+     "none": null,
+     "more": null,
+     "read": "read 09:46Z",
+     "again": {
+      "does": "again",
+      "text": "Read again",
+      "press": "fly.events.read.airline"
+     },
+     "beside": null,
+     "state": {
+      "text": "Example Air has no events on now.",
+      "reads": false,
+      "links": []
+     }
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": null,
+     "none": "None at your airline's airports, on now or within 2 hours.",
+     "rows": [],
+     "read": "read 09:48Z",
+     "again": {
+      "does": "network",
+      "text": "Read again",
+      "press": "fly.events.read.network"
+     },
+     "beside": null,
+     "state": null
+    },
+    "globe": null,
+    "whose": {
+     "all": false
+    }
+   },
+   "said": null,
+   "flights": null,
+   "picked": null
+  },
+  "unread": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [],
+    "airline": {
+     "title": "Example Air",
+     "rows": [],
+     "none": null,
+     "more": null,
+     "read": null,
+     "again": null,
+     "beside": null,
+     "state": {
+      "text": "Not read yet.",
+      "reads": false,
+      "links": [
+       {
+        "does": "read",
+        "text": "Read now",
+        "press": "fly.events.read.airline"
+       }
+      ]
+     }
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": null,
+     "none": null,
+     "rows": [],
+     "read": null,
+     "again": null,
+     "beside": null,
+     "state": {
+      "text": "Not read yet.",
+      "reads": false,
+      "links": [
+       {
+        "does": "network",
+        "text": "Read now",
+        "press": "fly.events.read.network"
+       }
+      ]
+     }
+    },
+    "globe": null,
+    "whose": {
+     "all": false
+    }
+   },
+   "said": null,
+   "flights": null,
+   "picked": null
+  },
+  "failed": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [
+     {
+      "id": "from",
+      "name": "Example Summer Tour",
+      "where": "at XEXA, on when you leave"
+     }
+    ],
+    "airline": {
+     "title": "Example Air",
+     "rows": [
+      {
+       "id": "ae1",
+       "icon": "pin",
+       "name": "Example Bonus Field",
+       "when": "until 24 Jun",
+       "note": "Focus airport, 50 points more",
+       "link": "example.test/e1",
+       "page": [
+        "airline-event",
+        "e1"
+       ],
+       "airports": [
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        },
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        }
+       ]
+      },
+      {
+       "id": "ae2",
+       "icon": "route-plane",
+       "name": "Example Summer Tour",
+       "when": "until 31 Jul",
+       "note": "Tour, VATSIM needed, on when you leave",
+       "link": "example.test/e2",
+       "page": [
+        "airline-event",
+        "e2"
+       ],
+       "airports": [
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXF",
+         "label": "XEXF, show it on the globe"
+        },
+        {
+         "code": "XEXD",
+         "name": "Demo Bay",
+         "label": "XEXD, Demo Bay, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "none": null,
+     "more": null,
+     "read": "read 09:46Z",
+     "again": null,
+     "beside": null,
+     "state": {
+      "text": "Couldn't read again: you're signed out of vAMSYS. Showing what was read 09:46Z.",
+      "reads": false,
+      "links": [
+       {
+        "does": "signIn",
+        "text": "Sign in",
+        "press": "fly.signIn"
+       },
+       {
+        "does": "again",
+        "text": "Read again",
+        "press": "fly.events.read.airline"
+       }
+      ]
+     }
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": null,
+     "none": null,
+     "rows": [],
+     "read": null,
+     "again": null,
+     "beside": null,
+     "state": {
+      "text": "VATSIM's events could not be read.",
+      "reads": false,
+      "links": [
+       {
+        "does": "network",
+        "text": "Read again",
+        "press": "fly.events.read.network"
+       }
+      ]
+     }
+    },
+    "globe": {
+     "places": [
+      {
+       "code": "XEXC",
+       "lat": 50,
+       "lon": 8.6,
+       "visits": 0,
+       "name": "Testford upon Example",
+       "figure": "Example Bonus Field"
+      },
+      {
+       "code": "XEXA",
+       "lat": 42.7,
+       "lon": 23.4,
+       "visits": 0,
+       "name": "Exampleton",
+       "figure": "Example Bonus Field, Example Summer Tour"
+      },
+      {
+       "code": "XEXB",
+       "lat": 50.9,
+       "lon": 7.1,
+       "visits": 0,
+       "name": "Sampleville",
+       "figure": "Example Bonus Field"
+      },
+      {
+       "code": "XEXF",
+       "lat": null,
+       "lon": null,
+       "visits": 0,
+       "figure": "Example Summer Tour"
+      },
+      {
+       "code": "XEXD",
+       "lat": 64,
+       "lon": -22.6,
+       "visits": 0,
+       "name": "Demo Bay",
+       "figure": "Example Summer Tour"
+      }
+     ],
+     "kinds": [
+      {
+       "code": "XEXC",
+       "kind": "focus"
+      },
+      {
+       "code": "XEXA",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXF",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXD",
+       "kind": "tour"
+      }
+     ],
+     "value": "XEXB",
+     "lines": [
+      {
+       "a": "XEXC",
+       "b": "XEXA",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      },
+      {
+       "a": "XEXC",
+       "b": "XEXB",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      }
+     ],
+     "said": "XEXB: Example Bonus Field, until 24 Jun.",
+     "signs": {
+      "focus": "Focus airport",
+      "event": "Example Air event",
+      "tour": "Tour",
+      "network": "Event on VATSIM",
+      "airport": "Goes there",
+      "dash": "Connected airport"
+     },
+     "missing": "Not on the map: XEXF."
+    },
+    "whose": {
+     "all": false
+    }
+   },
+   "said": null,
+   "flights": null,
+   "picked": null
+  },
+  "waits": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [
+     {
+      "id": "to",
+      "name": "Example Morning",
+      "where": "at XEXB, on when you land"
+     },
+     {
+      "id": "from",
+      "name": "Example Summer Tour",
+      "where": "at XEXA, on when you leave"
+     }
+    ],
+    "airline": {
+     "title": "Example Air",
+     "rows": [
+      {
+       "id": "ae1",
+       "icon": "pin",
+       "name": "Example Bonus Field",
+       "when": "until 24 Jun",
+       "note": "Focus airport, 50 points more",
+       "link": "example.test/e1",
+       "page": [
+        "airline-event",
+        "e1"
+       ],
+       "airports": [
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        },
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        }
+       ]
+      },
+      {
+       "id": "ae2",
+       "icon": "route-plane",
+       "name": "Example Summer Tour",
+       "when": "until 31 Jul",
+       "note": "Tour, VATSIM needed, on when you leave",
+       "link": "example.test/e2",
+       "page": [
+        "airline-event",
+        "e2"
+       ],
+       "airports": [
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXF",
+         "label": "XEXF, show it on the globe"
+        },
+        {
+         "code": "XEXD",
+         "name": "Demo Bay",
+         "label": "XEXD, Demo Bay, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "none": null,
+     "more": null,
+     "read": "read 09:46Z",
+     "again": null,
+     "beside": {
+      "text": "wayPoint reads this page again at 09:58Z.",
+      "reads": false
+     },
+     "state": null
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": "One more elsewhere.",
+     "none": null,
+     "rows": [
+      {
+       "id": "n7",
+       "icon": "calendar",
+       "name": "Example Morning",
+       "when": "today, 10:00Z to 13:00Z",
+       "note": "starts in 10 min, on when you land",
+       "link": "example.test/7",
+       "page": [
+        "vatsim-event",
+        "7"
+       ],
+       "airports": [
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        },
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "read": "read 09:48Z",
+     "again": {
+      "does": "network",
+      "text": "Read again",
+      "press": "fly.events.read.network"
+     },
+     "beside": null,
+     "state": null
+    },
+    "globe": {
+     "places": [
+      {
+       "code": "XEXB",
+       "lat": 50.9,
+       "lon": 7.1,
+       "visits": 0,
+       "name": "Sampleville",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXC",
+       "lat": 50,
+       "lon": 8.6,
+       "visits": 0,
+       "name": "Testford upon Example",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXA",
+       "lat": 42.7,
+       "lon": 23.4,
+       "visits": 0,
+       "name": "Exampleton",
+       "figure": "Example Bonus Field, Example Summer Tour"
+      },
+      {
+       "code": "XEXF",
+       "lat": null,
+       "lon": null,
+       "visits": 0,
+       "figure": "Example Summer Tour"
+      },
+      {
+       "code": "XEXD",
+       "lat": 64,
+       "lon": -22.6,
+       "visits": 0,
+       "name": "Demo Bay",
+       "figure": "Example Summer Tour"
+      }
+     ],
+     "kinds": [
+      {
+       "code": "XEXB",
+       "kind": "network"
+      },
+      {
+       "code": "XEXC",
+       "kind": "focus"
+      },
+      {
+       "code": "XEXA",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXF",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXD",
+       "kind": "tour"
+      }
+     ],
+     "value": "XEXB",
+     "lines": [
+      {
+       "a": "XEXC",
+       "b": "XEXA",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      },
+      {
+       "a": "XEXC",
+       "b": "XEXB",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      }
+     ],
+     "said": "XEXB: Example Morning, today, 10:00Z to 13:00Z. Example Bonus Field, until 24 Jun.",
+     "signs": {
+      "focus": "Focus airport",
+      "event": "Example Air event",
+      "tour": "Tour",
+      "network": "Event on VATSIM",
+      "airport": "Goes there",
+      "dash": "Connected airport"
+     },
+     "missing": "Not on the map: XEXF."
+    },
+    "whose": {
+     "all": false
+    }
+   },
+   "said": null,
+   "flights": "XEXB",
+   "picked": null
+  },
+  "off": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [],
+    "airline": {
+     "title": "Example Air",
+     "rows": [],
+     "none": null,
+     "more": null,
+     "read": null,
+     "again": null,
+     "beside": null,
+     "state": {
+      "text": "Plugin off.",
+      "reads": false,
+      "links": [
+       {
+        "does": "plugin",
+        "text": "Go to Plugins",
+        "press": "plg.toPlugins",
+        "plugin": "vamsys"
+       }
+      ]
+     }
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": null,
+     "none": null,
+     "rows": [],
+     "read": null,
+     "again": null,
+     "beside": null,
+     "state": {
+      "text": "Plugin off.",
+      "reads": false,
+      "links": [
+       {
+        "does": "plugin",
+        "text": "Go to Plugins",
+        "press": "plg.toPlugins",
+        "plugin": "vatsim"
+       }
+      ]
+     }
+    },
+    "globe": null,
+    "whose": null
+   },
+   "said": null,
+   "flights": null,
+   "picked": null
+  },
+  "long": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": {
+    "way": [
+     {
+      "id": "to",
+      "name": "An event with a name that is much longer than most of the others and goes on for a while",
+      "where": "at XEXB, on when you land"
+     }
+    ],
+    "airline": {
+     "title": "Example Air",
+     "rows": [
+      {
+       "id": "ae1",
+       "icon": "calendar",
+       "name": "UnbrokenUnbrokenUnbrokenUnbrokenUnbroken",
+       "when": "until 30 Jun",
+       "note": "Event, 1500 points more, VATSIM needed",
+       "link": null,
+       "page": [
+        "airline-event",
+        "e1"
+       ],
+       "airports": [
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "none": null,
+     "more": null,
+     "read": "read 09:46Z",
+     "again": {
+      "does": "again",
+      "text": "Read again",
+      "press": "fly.events.read.airline"
+     },
+     "beside": null,
+     "state": null
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": null,
+     "none": null,
+     "rows": [
+      {
+       "id": "n7",
+       "icon": "calendar",
+       "name": "An event with a name that is much longer than most of the others and goes on for a while",
+       "when": "today, 10:00Z to 13:00Z",
+       "note": "starts in 10 min, on when you land",
+       "link": "example.test/7",
+       "page": [
+        "vatsim-event",
+        "7"
+       ],
+       "airports": [
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        },
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        },
+        {
+         "code": "XEXD",
+         "name": "Demo Bay",
+         "label": "XEXD, Demo Bay, show it on the globe"
+        },
+        {
+         "code": "XEXE",
+         "name": "Mockham",
+         "label": "XEXE, Mockham, show it on the globe"
+        },
+        {
+         "code": "XTWA",
+         "name": "Trialby",
+         "label": "XTWA, Trialby, show it on the globe"
+        },
+        {
+         "code": "XTWB",
+         "name": "Placeholder",
+         "label": "XTWB, Placeholder, show it on the globe"
+        },
+        {
+         "code": "XTWC",
+         "name": "Draftwick",
+         "label": "XTWC, Draftwick, show it on the globe"
+        },
+        {
+         "code": "XEXF",
+         "label": "XEXF, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "read": "read 09:48Z",
+     "again": {
+      "does": "network",
+      "text": "Read again",
+      "press": "fly.events.read.network"
+     },
+     "beside": null,
+     "state": null
+    },
+    "globe": {
+     "places": [
+      {
+       "code": "XEXB",
+       "lat": 50.9,
+       "lon": 7.1,
+       "visits": 0,
+       "name": "Sampleville",
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while"
+      },
+      {
+       "code": "XEXC",
+       "lat": 50,
+       "lon": 8.6,
+       "visits": 0,
+       "name": "Testford upon Example",
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while, UnbrokenUnbrokenUnbrokenUnbrokenUnbroken"
+      },
+      {
+       "code": "XEXD",
+       "lat": 64,
+       "lon": -22.6,
+       "visits": 0,
+       "name": "Demo Bay",
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while"
+      },
+      {
+       "code": "XEXE",
+       "lat": 25.3,
+       "lon": 55.4,
+       "visits": 0,
+       "name": "Mockham",
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while"
+      },
+      {
+       "code": "XTWA",
+       "lat": 60.2,
+       "lon": 11.1,
+       "visits": 0,
+       "name": "Trialby",
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while"
+      },
+      {
+       "code": "XTWB",
+       "lat": 36.7,
+       "lon": -4.5,
+       "visits": 0,
+       "name": "Placeholder",
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while"
+      },
+      {
+       "code": "XTWC",
+       "lat": 38.8,
+       "lon": -9.1,
+       "visits": 0,
+       "name": "Draftwick",
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while"
+      },
+      {
+       "code": "XEXF",
+       "lat": null,
+       "lon": null,
+       "visits": 0,
+       "figure": "An event with a name that is much longer than most of the others and goes on for a while"
+      }
+     ],
+     "kinds": [
+      {
+       "code": "XEXB",
+       "kind": "network"
+      },
+      {
+       "code": "XEXC",
+       "kind": "event"
+      },
+      {
+       "code": "XEXD",
+       "kind": "network"
+      },
+      {
+       "code": "XEXE",
+       "kind": "network"
+      },
+      {
+       "code": "XTWA",
+       "kind": "network"
+      },
+      {
+       "code": "XTWB",
+       "kind": "network"
+      },
+      {
+       "code": "XTWC",
+       "kind": "network"
+      },
+      {
+       "code": "XEXF",
+       "kind": "network"
+      }
+     ],
+     "value": "XEXB",
+     "lines": [],
+     "said": "XEXB: An event with a name that is much longer than most of the others and goes on for a while, today, 10:00Z to 13:00Z.",
+     "signs": {
+      "focus": "Focus airport",
+      "event": "Example Air event",
+      "tour": "Tour",
+      "network": "Event on VATSIM",
+      "airport": "Goes there",
+      "dash": "Connected airport"
+     },
+     "missing": "Not on the map: XEXF."
+    },
+    "whose": {
+     "all": false
+    }
+   },
+   "said": null,
+   "flights": "XEXB",
+   "picked": null
+  },
+  "flight": {
+   "header": {
+    "callsign": "XAMPLE1",
+    "from": "XEXA",
+    "to": "XEXB",
+    "free": null,
+    "meta": "Example flight, XTWN",
+    "clock": "10:24Z"
+   },
+   "page": {
+    "way": [
+     {
+      "id": "to",
+      "name": "Example Morning",
+      "where": "at XEXB, on when you land"
+     }
+    ],
+    "airline": {
+     "title": "Example Air",
+     "rows": [
+      {
+       "id": "ae1",
+       "icon": "pin",
+       "name": "Example Bonus Field",
+       "when": "until 31 Jan",
+       "note": "Focus airport, 50 points more",
+       "link": "example.test/e1",
+       "page": [
+        "airline-event",
+        "e1"
+       ],
+       "airports": [
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        },
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        }
+       ]
+      },
+      {
+       "id": "ae2",
+       "icon": "route-plane",
+       "name": "Example Summer Tour",
+       "when": "until 31 Jan",
+       "note": "Tour, VATSIM needed",
+       "link": "example.test/e2",
+       "page": [
+        "airline-event",
+        "e2"
+       ],
+       "airports": [
+        {
+         "code": "XEXA",
+         "name": "Exampleton",
+         "label": "XEXA, Exampleton, show it on the globe"
+        },
+        {
+         "code": "XEXF",
+         "label": "XEXF, show it on the globe"
+        },
+        {
+         "code": "XEXD",
+         "name": "Demo Bay",
+         "label": "XEXD, Demo Bay, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "none": null,
+     "more": null,
+     "read": "read 09:46Z",
+     "again": null,
+     "beside": {
+      "text": "vAMSYS is read again after this flight.",
+      "reads": false
+     },
+     "state": null
+    },
+    "network": {
+     "title": "VATSIM",
+     "more": null,
+     "none": null,
+     "rows": [
+      {
+       "id": "n7",
+       "icon": "calendar",
+       "name": "Example Morning",
+       "when": "today, 10:00Z to 13:00Z",
+       "note": "on now, on when you land",
+       "link": "example.test/7",
+       "page": [
+        "vatsim-event",
+        "7"
+       ],
+       "airports": [
+        {
+         "code": "XEXB",
+         "name": "Sampleville",
+         "label": "XEXB, Sampleville, show it on the globe"
+        },
+        {
+         "code": "XEXC",
+         "name": "Testford upon Example",
+         "label": "XEXC, Testford upon Example, show it on the globe"
+        }
+       ]
+      }
+     ],
+     "read": "read 10:20Z",
+     "again": {
+      "does": "network",
+      "text": "Read again",
+      "press": "fly.events.read.network"
+     },
+     "beside": null,
+     "state": null
+    },
+    "globe": {
+     "places": [
+      {
+       "code": "XEXB",
+       "lat": 50.9,
+       "lon": 7.1,
+       "visits": 0,
+       "name": "Sampleville",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXC",
+       "lat": 50,
+       "lon": 8.6,
+       "visits": 0,
+       "name": "Testford upon Example",
+       "figure": "Example Morning, Example Bonus Field"
+      },
+      {
+       "code": "XEXA",
+       "lat": 42.7,
+       "lon": 23.4,
+       "visits": 0,
+       "name": "Exampleton",
+       "figure": "Example Bonus Field, Example Summer Tour"
+      },
+      {
+       "code": "XEXF",
+       "lat": null,
+       "lon": null,
+       "visits": 0,
+       "figure": "Example Summer Tour"
+      },
+      {
+       "code": "XEXD",
+       "lat": 64,
+       "lon": -22.6,
+       "visits": 0,
+       "name": "Demo Bay",
+       "figure": "Example Summer Tour"
+      }
+     ],
+     "kinds": [
+      {
+       "code": "XEXB",
+       "kind": "network"
+      },
+      {
+       "code": "XEXC",
+       "kind": "focus"
+      },
+      {
+       "code": "XEXA",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXF",
+       "kind": "tour"
+      },
+      {
+       "code": "XEXD",
+       "kind": "tour"
+      }
+     ],
+     "value": "XEXC",
+     "lines": [
+      {
+       "a": "XEXC",
+       "b": "XEXA",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      },
+      {
+       "a": "XEXC",
+       "b": "XEXB",
+       "dash": true,
+       "figure": "Example Bonus Field"
+      }
+     ],
+     "said": "XEXC: Example Morning, today, 10:00Z to 13:00Z. Example Bonus Field, until 31 Jan.",
+     "signs": {
+      "focus": "Focus airport",
+      "event": "Example Air event",
+      "tour": "Tour",
+      "network": "Event on VATSIM",
+      "airport": "Goes there",
+      "dash": "Connected airport"
+     },
+     "missing": "Not on the map: XEXF."
+    },
+    "whose": {
+     "all": false
+    }
+   },
+   "said": null,
+   "flights": null,
+   "picked": "XEXC"
+  },
+  "reading": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": null,
+   "said": {
+    "text": "Reading events",
+    "reads": true,
+    "links": []
+   },
+   "flights": null,
+   "picked": null
+  },
+  "gone": {
+   "header": {
+    "callsign": "XMP123",
+    "from": null,
+    "to": null,
+    "free": "Free flight",
+    "meta": "Example flight, XTWN",
+    "clock": "09:50Z"
+   },
+   "page": null,
+   "said": {
+    "text": "Couldn't read events.",
+    "reads": false,
+    "links": [
+     {
+      "does": "load",
+      "text": "Try again",
+      "press": "evt.again"
+     }
+    ]
+   },
+   "flights": null,
+   "picked": null
+  }
+ }
+}

@@ -209,6 +209,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -1101,6 +1129,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -1330,6 +1362,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -2243,6 +2303,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -2433,6 +2497,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -3319,6 +3411,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -3509,6 +3605,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -4395,6 +4519,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -4636,6 +4764,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -5561,6 +5717,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -5803,6 +5963,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -6687,6 +6875,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -6923,6 +7115,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -7807,6 +8027,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -8046,6 +8270,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -8925,6 +9177,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -9159,6 +9415,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -10045,6 +10329,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -10286,6 +10574,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -11211,6 +11527,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -11447,6 +11767,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -12333,6 +12681,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -12572,6 +12924,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -13492,6 +13872,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -13744,6 +14128,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -14662,6 +15074,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -14920,6 +15336,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -15838,6 +16282,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -16097,6 +16545,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -17015,6 +17491,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -17249,6 +17729,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -18176,6 +18684,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -18460,6 +18972,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -19363,6 +19903,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -19543,6 +20087,34 @@
       "wire": "more.why",
       "label": "To go, not read now",
       "text": "The aircraft is more than 50 nm from the plan route."
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -20279,6 +20851,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -20365,7 +20941,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Submit the filing.",
-   "second": "myVATSIM opens, filled in from your plan, and Submit there files it.",
+   "second": "myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
    "tag": "Your turn",
    "work": true
   },
@@ -20376,7 +20952,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Submit the filing.",
-     "second": "myVATSIM opens, filled in from your plan, and Submit there files it.",
+     "second": "myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
      "tag": "Your turn",
      "work": true
     },
@@ -20564,6 +21140,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -21450,6 +22054,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -21654,6 +22262,34 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -22579,6 +23215,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -22786,6 +23426,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -23709,6 +24377,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -23922,6 +24594,34 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -24845,6 +25545,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -25984,6 +26688,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -26128,6 +26836,29 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min, last read 10:24Z"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. Can't tell the warnings now."
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -26920,6 +27651,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  }

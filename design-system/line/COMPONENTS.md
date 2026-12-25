@@ -548,7 +548,7 @@ States: with a time, with an end date. Where: Events page, from Fly.
 
 An event at an airport, in one line above its weather. Use it when an event counts at that airport for this flight. A press opens the Events page. Not for the full list, not after landing, and not on a phone.
 
-States: one event. Where: Fly.
+States: one event, not pressable. Where: Fly.
 
 ### Greeting
 

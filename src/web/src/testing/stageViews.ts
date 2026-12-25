@@ -1,8 +1,12 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
+import type { EventsView } from '../events.ts';
 import type { AltimeterSetting, AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
+import { quiet } from './beforeViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
+import { carriedViews } from './carriedViews.ts';
+import { flightEvents } from './eventsViews.ts';
 import { footViews, type Modes } from './footViews.ts';
 import { missingViews } from './missingViews.ts';
 import { load } from './snapshots.ts';
@@ -109,7 +113,7 @@ export const stageViews = {
     inches: () => [setting(stations(load('vatsim-cruise')), { hpa: 1010.8, wrong: 'setStandard', qnhHpa: 1011, qnhInHg: 29.85 }), false],
     around: () => [around(setting(only(load('vatsim-approach')), {})), false],
   },
-  dispatch: dispatchViews, starting: startingViews,
+  dispatch: dispatchViews, starting: startingViews, carried: carriedViews(online),
   // Who is online, and what comes from there.
   atc: {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
@@ -121,3 +125,8 @@ export const stageViews = {
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),
 } satisfies Record<string, Views>;
+
+/** The scenes with an event at each airport. The others have none, so that both are kept. */
+const WITH_EVENTS = ['cruise', 'stages', 'dispatch'];
+/** What the core holds of the events in a scene, by the clock of its flight. */
+export const eventsOf = (scene: string, s: Snapshot): EventsView => ({ ...(WITH_EVENTS.includes(scene) ? flightEvents() : quiet), now: s.now });

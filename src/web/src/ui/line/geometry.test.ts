@@ -270,3 +270,15 @@ test('on a phone the stops of a flight that has not begun have their names where
   assert.ok(named(false).includes('start') && named(false).includes('connect'), named(false).join());
   assert.ok(!named(true).includes('start'));
 });
+
+test('on the narrowest phone the words of a short stretch between two stops lie over neither of their names nor times', () => {
+  const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/carried.json', import.meta.url), 'utf8')).unread.line as LinePicture;
+  for (const width of [360, 390]) {
+    const { all } = laid(p, { width, height: 124 }), said = [...all.stretches.values()];
+    assert.ok(said.some((w) => w.text === 'No ATC seen online'), `${width}`);
+    for (const w of said) for (const s of all.stops) {
+      const words = wordsOf(s), box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
+      assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}`);
+    }
+  }
+});

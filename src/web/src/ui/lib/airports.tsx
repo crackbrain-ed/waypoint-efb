@@ -1,7 +1,9 @@
 // The airports of a flight on its page: their words in the foot, their cities and their weather behind it or on the line, and the light under
 // the line. One picture of it for the page and for the gallery. It is given everything it says.
 import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { useWeather } from './moves.ts';
 import { usePhone } from './phone.ts';
+import { useQuiet } from './quiet.ts';
 import type { Box, View } from '../line/geometry.ts';
 import { WindArrow, WindArrows, type WindOver } from '../line/WindArrow.tsx';
 import { CityBackdrop } from '../weather/CityBackdrop.tsx';
@@ -41,21 +43,21 @@ export function useShown(airports: readonly Airport[], ground: boolean): { shown
 const sideOf = (a: Airport) => (a.end === 'from' ? 'left' : 'right');
 
 /** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of a value that names none of its own. In flight each has two columns, which are lower. */
-export function Foot({ airports, phone, ground, modes, wire, wires, of }: { airports: readonly Airport[]; phone: boolean; ground: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+export function Foot({ airports, phone, ground, modes, wire, wires, event, of }: { airports: readonly Airport[]; phone: boolean; ground: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; /** What stands above an airport's name: an event there. */ event?: Partial<Record<Airport['end'], ReactNode>>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
     {airports.map((a) => (
-      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={ground ? 1 : 2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires}
+      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={ground ? 1 : 2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires} event={event?.[a.end]} room={ground && !phone}
         cells={a.cells.map(({ wind, ...c }) => ({ wire, ...c, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;
 }
 
 /** Behind the foot: the city, and the weather of an airport the aircraft stands at. `bare`: a picture is behind the page, and no city is drawn over it. */
-export const Pictures = ({ airports, phone, still, bare = false }: { airports: readonly Airport[]; phone: boolean; still: boolean; bare?: boolean }): ReactNode => <>
+export const Pictures = ({ airports, phone, still, bare = false }: { airports: readonly Airport[]; phone: boolean; still: boolean; bare?: boolean }): ReactNode => { const move = useWeather(still); return <>
   {!bare && airports.map((a) => <CityBackdrop key={a.end} id={a.drawing} side={phone ? 'left' : sideOf(a)} strength={a.city} />)}
-  {airports.map((a) => a.onLine === null && <Conditions key={a.end} {...a.picture} side={phone ? 'left' : sideOf(a)} move={!still} />)}
-</>;
+  {airports.map((a) => a.onLine === null && <Conditions key={a.end} {...a.picture} side={phone ? 'left' : sideOf(a)} move={move} />)}
+</>; };
 
 /** So far from the edge the middle of a weather stays, so far under the line its foot is, and so high it is: it gets smaller where the line has less room. */
 const EDGE = 60, UNDER = 90, TALL = 310;
@@ -63,12 +65,12 @@ type Steps = { left: number; right: number; top: number } | null;
 /** Half of the words of the sunset. */
 const HALF = 46;
 /** Under the line: the stars, the sunset, the wind, and the weather at the two ends. */
-export function UnderLine({ view: v, steps = null, taken, light, winds, airports, still }: { view: View; steps?: Steps; taken?: readonly Box[]; light: Light; winds: readonly WindOver[]; airports: readonly Airport[]; still: boolean }) {
-  const { mark, stars } = light, x = mark ? v.x(mark.at) : 0, at: SunMarkProps['at'] = mark && { x, y: v.y(mark.at) };
+export function UnderLine({ view: v, steps = null, taken, aircraft, light, winds: blowing, airports, still }: { view: View; steps?: Steps; /** Where the aircraft is drawn: the winds move with it. */ aircraft?: number; taken?: readonly Box[]; light: Light; winds: readonly WindOver[]; airports: readonly Airport[]; still: boolean }) {
+  const winds = useQuiet(blowing, still ? 1 / (v.x(1) - v.x(0)) : 0, aircraft), move = useWeather(still), { mark, stars } = light, x = mark ? v.x(mark.at) : 0, at: SunMarkProps['at'] = mark && { x, y: v.y(mark.at) };
   const floor = steps && steps.left < x + HALF && steps.right > x - HALF ? steps.top : undefined, sun = sunPlace({ width: v.width, height: v.height, at, floor, taken });
   return <>
     <SunMark width={v.width} height={v.height} at={at} kind={mark?.kind} time={mark?.time} stars={stars} taken={taken} floor={floor} />
-    <WindArrows winds={winds} view={v} taken={sun ? [...(taken ?? []), sun.box] : taken} move={!still} />
-    {airports.map((a) => a.onLine !== null && <Conditions key={a.end} {...a.picture} at={{ x: Math.min(v.width - EDGE, Math.max(EDGE, v.x(a.onLine))), y: v.y(a.onLine) + UNDER, scale: Math.min(v.small ? 0.7 : 1, Math.max(0.5, (v.y(a.onLine) + UNDER) / TALL)) }} move={!still} />)}
+    <WindArrows winds={winds} view={v} taken={sun ? [...(taken ?? []), sun.box] : taken} move={move} />
+    {airports.map((a) => a.onLine !== null && <Conditions key={a.end} {...a.picture} at={{ x: Math.min(v.width - EDGE, Math.max(EDGE, v.x(a.onLine))), y: v.y(a.onLine) + UNDER, scale: Math.min(v.small ? 0.7 : 1, Math.max(0.5, (v.y(a.onLine) + UNDER) / TALL)) }} move={move} />)}
   </>;
 }

@@ -1,4 +1,5 @@
 // What scripts/gallery.mjs measures in a drawn scene, at every size.
+import { aircraftSeen } from './readable.ts';
 import { isPage, type Scene } from './scene.ts';
 
 const HIT = 44;
@@ -28,5 +29,5 @@ export function look(name: string, scene: Scene, view: string | undefined, width
     if (!document.getElementById(at.slice(1))) wrong.push(`the sign ${at} is not there`);
     if (at.startsWith('#wl-') && use.getAttribute('xlink:href') !== at) wrong.push(`the sign ${at} has no xlink:href for the tablet`);
   }
-  return [...wrong, ...(scene.check?.(view) ?? [])];
+  return [...wrong, ...aircraftSeen(), ...(scene.check?.(view) ?? [])];
 }

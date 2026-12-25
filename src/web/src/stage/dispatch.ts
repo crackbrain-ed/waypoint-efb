@@ -4,8 +4,11 @@ import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import { calledFor } from '../wire/names.ts';
 import { heldWords } from '../startRun.ts';
-import type { AskPress, Copy } from './asks.ts';
-import { beforeOf, offBlocks, stopAt, typeOf, type Before } from './before.ts';
+import { isOnline } from '../viewModel.ts';
+import { endingOf } from './dialogs.ts';
+import { ofPlan } from './more.ts';
+import { pluginOff, type AskPress, type Copy } from './asks.ts';
+import { ENDS, readAgain, beforeOf, offBlocks, passedOn, sourceOf, stopAt, typeOf, type Before } from './before.ts';
 import { drawingOf } from './drawing.ts';
 import type { StopId } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
@@ -13,7 +16,7 @@ import { row, type StageList, type StageRow } from './more.ts';
 import { planTag } from './runway.ts';
 import { asUrgent, mostUrgent, withPause, type StageSentence } from './sentence.ts';
 import { appSigns, appsValue } from './starting.ts';
-import { stepOf, words, type SmallStep, type StageStep } from './step.ts';
+import { stepOf, stepsOf, words, type SmallStep, type StageStep } from './step.ts';
 import type { Page, StageValue } from './values.ts';
 
 /** One of several that stand at once: its sentence, and the presses that answer it. */
@@ -65,6 +68,13 @@ const BEFORE: Record<StopId, [number, number]> = { book: [-11.75, -1], plan: [-1
 /** The last stop that is behind the step: where the aircraft is while wayPoint is on its way to the next. */
 const lastDone = (b: Before, stop: StopId): number | null => b.nodes.filter((n) => n.at < stopAt[stop] && (n.state === 'done' || n.state === 'skipped')).at(-1)?.at ?? null;
 
+/** What becomes of the flight plan on the network this flight is flown on. */
+function files(s: Snapshot, on: boolean): string {
+  const at = live.filingState(s), done = stepsOf(s).find((x) => x.stop === 'file')?.state;
+  if (!on || at === 'skipped' || done === 'off') return 'Nothing is filed';
+  return at === 'seen' ? 'Filed' : pluginOff(s, 'file') ? 'You file it yourself' : 'The plan will be filed';
+}
+
 function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
   const off = offBlocks(s), type = typeOf(s), reg = live.registration(s)?.value, net = live.flownOn(s)?.value, on = !!net && net !== 'offline', name = calledFor('network'), z = off && /^(.*\d)Z$/.exec(off.at);
   const tag = planTag('plan', 'dis.dep'), good = page.lost ? { state: 'stale', at: live.now(s) } : { state: 'ok' };
@@ -73,19 +83,30 @@ function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
   const value = (wire: string, label: string, figure: string, rows: StageRow[], more: Partial<StageValue> = {}): StageValue => ({ wire, label, figure, ...good, more: { title: label, rows }, ...more } as StageValue);
   return [
     value('dis.step', 'Step', words[stop], [], { word: true }),
-    ...(apps ? [apps] : []), ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, [], { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
-    ...(type || reg ? [value('dis.type', 'Aircraft', String(type ?? reg), type && reg ? [row('more.registration', 'Registration', String(reg))] : [], { code: true })] : []),
-    ...(apps ? [] : [value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [], { code: true })]),
+    ...(apps ? [apps] : []), ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, off.plan ? [...ofPlan(s), ...(off.given ? [row('dis.dep', 'Before the plan', [off.given, sourceOf(live.departureTime(s))].filter(Boolean).join(', '))] : [])] : passedOn(sourceOf(live.departureTime(s))), { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
+    ...(type || reg ? [value('dis.type', 'Aircraft', String(type ?? reg), [...(type && reg ? [row('more.registration', 'Registration', String(reg))] : []), ...passedOn(sourceOf(live.aircraftType(s)?.value ? live.aircraftType(s) : type ? null : live.registration(s)))], { code: true })] : []),
+    ...(apps ? [] : [value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [row('dis.facts', 'Flight plan', files(s, on)), ...passedOn(sourceOf(live.flownOn(s)) ?? 'your choice on Fly')], { code: true })]),
   ];
 }
 
 /** How every step stands, behind the word of the one that is there. */
-function listOf(s: Snapshot, stop: StopId, before: Before): StageList {
+function listOf(s: Snapshot, page: Page, stop: StopId, before: Before): StageList {
   const run = live.starting(s), waits = run?.held && run.heldFor ? `Waiting for ${heldWords[run.heldFor]}` : null, idle = live.trackerIdle(s);
   return { title: words[stop], rows: [
     ...before.nodes.map((n) => row('dis.state', n.label, (n.id === 'start' && waits) || before.stops[n.id].rows[0].text)), ...(idle ? [row('dis.trackerIdle', 'Not tracked yet', idle)] : []),
     ...before.stops[stop].rows.filter((r) => r.wire === 'dis.over'),
-  ] };
+  ], ...(stop === 'connect' && readAgain(s, page)) };
+}
+
+/** What comes after the step that is there, for the list of the stop where it happens. Of one that is under way already its own list tells. */
+function nextOf(s: Snapshot, before: Before, stop: StopId, unread: boolean): { id: string; row: StageRow } | null {
+  const at = before.nodes.findIndex((n) => n.id === stop), next = before.nodes.slice(at + 1).find((n) => n.state !== 'done' && n.state !== 'skipped'), online = isOnline(live.start(s)?.scenario), net = calledFor('network'), as = live.callsign(s)?.value ?? live.planCallsign(s);
+  if (next && next.state !== 'ahead') return null;
+  const id = next ? next.id : 'off', says: Record<string, string> = {
+    plan: 'The plan. It brings the cruise level, the fuel and the runway.', file: `Filing on ${net}, with ${live.plan(s) ? 'this' : "the plan's"} level and route.`,
+    start: 'Your apps start.', connect: `Connecting to ${net}${as ? ` as ${as}` : ''}.`, off: 'The flight opens, at the stand.',
+  };
+  return (id === 'file' || id === 'connect') && !online ? null : { id, row: row('dis.facts', 'Next', unread ? 'Nothing until the plan is read.' : says[id]) };
 }
 
 /** The page while Dispatch is at it. Null where the flight has no step to show. */
@@ -95,18 +116,28 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
   const stop = step?.stop ?? (before.nodes.at(-1)!.id as StopId), at = stopAt[stop], last = lastDone(before, stop), from = last ?? before.start;
   // The aircraft is on its way to the stop, and stands at it where the pilot's turn is or the network is asked. What went wrong did not get there.
   const moves = step ? movesOf(step, page, last, from) : null, here = !step || step.look === 'next' || step.look === 'failed' || step.look === 'stopped' ? from : step.look === 'turn' ? at : moves?.kind === 'ask' && stop !== 'connect' ? at : from;
-  const [low, high] = BEFORE[stop], list = listOf(s, stop, before);
+  const [low, high] = BEFORE[stop], list = listOf(s, page, stop, before);
   const drawing = drawingOf(s, page, {
     says: [], list, values: valuesOf(s, page, stop), none: { wire: 'dis.step', label: 'Step', sign: '' },
     place: { at: here, placed: true }, shape: { camera: [Math.max(low, before.start - 0.35), high], own: stop, ground: true, along: null, before },
   });
+  const next = nextOf(s, before, stop, !live.plan(s) && live.planReadAt(s) === 'failed'), its = next && drawing.stops[next.id], stops = its ? { ...drawing.stops, [next.id]: { ...its, rows: [...its.rows, next.row] } } : drawing.stops;
   // Never beside the small steps, which name the apps themselves.
   const signs = step && step.stop === 'start' && step.steps.length ? [] : appSigns(s, page.lost);
-  return led(s, page, { ...drawing, ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
+  return led(s, page, { ...drawing, stops, stop: page.lost ? null : endingOf(s), ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
+}
+
+/** How it ends may be left out of the sentence only where a stop on the line has it in its list. */
+function listed<T extends Pick<StageStep, 'sentence'>>(d: StageDrawing, step: T): T {
+  const said = step.sentence;
+  if (!said?.ends || d.line.nodes.some((n) => d.stops[n.id]?.rows.some((r) => r.label === ENDS && r.text === said.second))) return step;
+  const { ends: _, ...sentence } = said;
+  return { ...step, sentence };
 }
 
 /** One button and one more as a link. The others are in the menu beside them. */
-function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, last: number | null): StageDrawing {
+function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, last: number | null): StageDrawing {
+  const step = its && { ...listed(d, its), ...(its.also && { also: its.also.map((x) => listed(d, x)) }) };
   const here = d.line.aircraft.at, whole = { ...d, route: here < 0 ? routeOf(s, step) : null };
   if (!step) return whole;
   // What a time away is at goes on beside the ask: its steps stand where the ask has none, its values to copy are with its own sentence.

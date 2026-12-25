@@ -5,6 +5,7 @@ import { atc } from './atc.ts';
 import { before } from './before.ts';
 import { debrief } from './debrief.ts';
 import { dispatch } from './dispatch.ts';
+import { events } from './events.ts';
 import { flying } from './flying.ts';
 import { logbook } from './logbook.ts';
 import { logbookAircraft } from './logbook.aircraft.ts';
@@ -22,7 +23,7 @@ import { settings } from './settings.ts';
 import { weather } from './weather.ts';
 
 export const values = {
-  ...always, ...before, ...dispatch, ...flying, ...atc, ...debrief, ...weather, ...pages, ...plugins, ...settings,
+  ...always, ...before, ...events, ...dispatch, ...flying, ...atc, ...debrief, ...weather, ...pages, ...plugins, ...settings,
   ...logbook, ...logbookHome, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
 } as const;
 export type ValueId = keyof typeof values;

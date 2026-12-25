@@ -48,5 +48,5 @@ export const dispatchViews = {
   // A foot with much to say under the small steps: a very long ATIS as it was sent, and wind shear.
   longAtis: () => { const s = after('vatsim-file-working', 6); s.flight!.weather!.departure!.text = LONG; return [s, false, { from: 'metar' }]; },
   shear: () => { const s = after('vatsim-file-working', 6); s.flight!.weather!.departure!.report!.windShear = ['16']; return [s, false]; },
-  asks: () => [load('vamsys-window-stopped'), false], lost: () => [after('vatsim-file-working', 6), true],
+  asks: () => [load('vamsys-window-stopped'), false], byHand: () => [load('vamsys-book-offline'), false], lost: () => [after('vatsim-file-working', 6), true],
 } satisfies Record<string, () => [Snapshot, boolean, Modes?]>;

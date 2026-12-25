@@ -2,13 +2,30 @@
 // and the way from an answer of the new presses to what useFly.ts waits for.
 import { createContext } from 'react';
 import { CoreError, type ListCalls } from './answer.ts';
+import type { EventsFlight } from './events.ts';
 import { emptyDraft, type StartDraft } from './startFields.ts';
+
+/** What goes between Fly and the page of the events. It outlives both. */
+export interface EventsBetween {
+  /** The flight that was chosen on Fly when the page was opened. Null: none was, or the window was opened anew. */
+  flight: EventsFlight | null;
+  /** The airport that is chosen on the page. */
+  airport: string | null;
+  /** `airport`: the one whose line in the foot was pressed. */
+  open: (flight: EventsFlight | null, airport?: string | null) => void;
+  show: (airport: string) => void;
+  back: () => void;
+  /** "Flights to" an airport leads back to Fly, which takes it from `wanted` once. */
+  fly: (airport: string) => void;
+  wanted: { current: string | null };
+}
 
 export interface StartView {
   draft: StartDraft;
   change: (next: (now: StartDraft) => StartDraft) => void;
   /** What the core holds already. Neither asks a service for anything. */
   reads: Pick<ListCalls, 'view' | 'profiles' | 'events'>;
+  events?: EventsBetween;
   /** "Fly on from here" led here: the cursor goes to where to. The page that has done so takes it back. */
   flownOn?: { current: boolean };
 }

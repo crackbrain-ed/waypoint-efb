@@ -11,6 +11,7 @@ import { airportsViews, directory } from './airportsViews.ts';
 import { approachViews } from './approachViews.ts';
 import { beforeGets, beforeViews, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, type DebriefView } from './debriefViews.ts';
+import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
 import { eveningsViews } from './eveningsViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
@@ -25,7 +26,7 @@ import { passportViews } from './passportViews.ts';
 import { catalogueFor } from './plugins.ts';
 import { settingsViews, type SettingsView } from './settingsViews.ts';
 import { load, loadSetup } from './snapshots.ts';
-import { stageViews } from './stageViews.ts';
+import { eventsOf, stageViews } from './stageViews.ts';
 import { interruptedViews, standing, type Standing } from './standingViews.ts';
 import { youViews } from './youViews.ts';
 
@@ -80,12 +81,12 @@ const OPEN = '.wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-toast', more = '.wl
 const namesOf = (all: { icao: string }[]) => Object.fromEntries(all.map((a) => [a.icao, a]));
 
 /** A stage of a flight. How each airport is told is this browser's own choice. */
-const stage = (make: () => [Snapshot, boolean, Modes?]) => (): Held => {
+const stage = (scene: string, make: () => [Snapshot, boolean, Modes?]) => (): Held => {
   const [told, lost, modes = {}] = make();
   // A line that lost the core before it was drawn has no part that has just changed: the page is left and opened again.
-  return { told, lost, until: '.wl-line', presses: lost ? [place('Settings'), { wait: '.wl-page-settings' }, place('Fly'), { wait: '.wl-line' }] : undefined, keeps: { 'wl-weather-from': modes.from ?? 'brief', 'wl-weather-to': modes.to ?? 'brief' } };
+  return { told, lost, answers: { events: eventsOf(scene, told) }, until: '.wl-line', presses: lost ? [place('Settings'), { wait: '.wl-page-settings' }, place('Fly'), { wait: '.wl-line' }] : undefined, keeps: { 'wl-weather-from': modes.from ?? 'brief', 'wl-weather-to': modes.to ?? 'brief' } };
 };
-const stages = Object.fromEntries(Object.entries(stageViews).map(([scene, views]) => [scene, Object.fromEntries(Object.entries(views).map(([view, make]) => [view, stage(make)]))])) as Record<keyof typeof stageViews, Views>;
+const stages = Object.fromEntries(Object.entries(stageViews).map(([scene, views]) => [scene, Object.fromEntries(Object.entries(views).map(([view, make]) => [view, stage(scene, make)]))])) as Record<keyof typeof stageViews, Views>;
 const listOf = (view: () => Held, press: string): (() => Held) => () => ({ ...view(), opens: [press] });
 const valueList = (wire: string) => `[data-press="more.value"][data-v="${wire}"]`;
 
@@ -97,6 +98,17 @@ const beforeOne = (view: BeforeView): Held => {
     told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
     answers: { 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
     presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
+  };
+};
+
+/** The page of the events: by its link before a flight, during one by its address. */
+const eventsOne = (one: EventsCase): Held => {
+  const view = one.before, base = beforeOne(view), says = eventsGets(one), told: Snapshot = one.flight ? { ...one.flight, lists: { version: 'v1', at: null } } : base.told!;
+  return {
+    ...base, told, flat: true, until: one.flight ? '.wl-page-events' : '.wl-select-box', at: one.flight ? `&p=events&key=${one.picked}` : undefined,
+    answers: { ...base.answers, 'airline/': lists(one), events: one.events === 'reading' ? 'waits' : one.events === 'gone' ? { refuse: { error: { code: 'x', message: 'no answer' } }, status: 500 } : one.events, 'sessions/check': told, 'airports/names': says[`/api/airports/names?${directory.map((a) => a.icao).join()}`]() as object },
+    // The flight is chosen once the airline's list is read. Before that the link leads to the page without one. Signed out, only its box says it.
+    presses: one.flight ? undefined : [view.snapshot.sessions?.vamsys === 'signedOut' ? { wait: '.wl-select-box__value', text: 'XAMPLE1' } : { wait: '[data-v="pre.set"]' }, '[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
   };
 };
 
@@ -185,9 +197,14 @@ export const pageViews: Record<string, Views> = {
   'cruise-list': { stage: listOf(stages.cruise.flying, valueList('air.togo')), wind: listOf(stages.cruise.flying, valueList('air.wind')) },
   // On a phone Off blocks, Taxi out and Take-off lie so close that each one's list leads to the others.
   'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]'), crowd: listOf(stages.stages.stand, '[data-press="more.stop"][aria-label^="Off blocks"]') },
+  'carried-list': {
+    plan: listOf(stages.carried.stand, valueList('std.off')), departure: listOf(stages.carried.stand, '[data-press="wx.more"]'),
+    warnings: listOf(stages.carried.warnings, valueList('air.togo')), unread: listOf(stages.carried.unread, valueList('air.togo')),
+  },
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
   // The last flights are under the first screen: their picture is of the page scrolled to its end.
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
+  events: each(eventsViews as Record<string, () => EventsCase>, (make) => eventsOne(make())),
   debrief: debriefs,
   'debrief-whole': each(some(debriefs, ['done', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
   logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {

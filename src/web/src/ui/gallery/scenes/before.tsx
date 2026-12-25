@@ -6,6 +6,7 @@ import { Sentence } from '../../base/Sentence.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import { WorkingRing } from '../../base/WorkingRing.tsx';
 import { Choice, type Option } from '../../form/Choice.tsx';
+import { EventLine, type EventLineProps } from '../../data/EventLine.tsx';
 import { FlightList, type ListedFlight } from '../../data/FlightList.tsx';
 import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
 import { SetBy } from '../../form/SetBy.tsx';
@@ -23,6 +24,7 @@ import { Between } from '../../weather/Between.tsx';
 import { keptSizes } from '../keptSizes.ts';
 import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import { Over } from '../over.ts';
+import { eventsFree } from '../weather.tsx';
 import { Opens } from '../Opens.tsx';
 import { AIRLINER } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
@@ -37,7 +39,7 @@ import scenes from '../../../../../../design-system/line/scenes/before.json';
  */
 interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
 interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; links: Link[] }
-interface Link { press: string; text: string; icon?: string; disabled?: true; args?: object }
+interface Link { press: string; text: string; icon?: string; disabled?: true; args?: object; href?: string; name?: string }
 interface Drawn {
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
   form: {
@@ -45,7 +47,7 @@ interface Drawn {
     dispatch: { opens: string | null; busy: boolean; disabled: boolean; quiet?: true } | null; way: Link | null; more: Link[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
   };
   recent: { rows: ListedFlight[]; says: string | null }; activity: ComponentProps<typeof Line>['activity']; steps: Record<'wide' | 'phone', { under: string; steps: Step[]; work: boolean; before?: string; after?: string; words: StepsWords }> | null;
-  line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[];
+  line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[]; link: string; events: Record<'from' | 'to', EventLineProps['event'] | null>;
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
 export const views = ['signedOut', 'asks', 'unsent', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'unknownWay', 'same', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'off', 'device'];
@@ -58,7 +60,7 @@ function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { bo
 }
 
 export default function Scene({ view = 'first' }: { view?: string }) {
-  const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
+  const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps, link, events } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
   const sky = skies && skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = steps && steps[phone ? 'phone' : 'wide'];
   // The rows are under the first screen: their picture is of the page scrolled to its end.
   useEffect(() => {
@@ -70,6 +72,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
     for (const part of stage.children) sizes.observe(part);
     return () => sizes.disconnect();
   }, [view]);
+  const eventAt = (end: 'from' | 'to') => events[end] && <EventLine event={events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={none} />;
   const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const drawn = (
@@ -92,13 +95,14 @@ export default function Scene({ view = 'first' }: { view?: string }) {
             {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
           </>,
           set: (
-            <div className="wl-page-before__under">
-              {set && <div className="wl-page-before__set"><SetBy by={set.by} facts={set.facts.map((f) => ({ ...f, wire: 'pre.set' }))} /></div>}
+            <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
+              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : link} press="evt.open" onEvents={none} /></div>}
+              {phone && <div className="wl-page-before__line" data-said={form.lines.every((l) => l.text)} data-v="evt.link"><Button kind="link" press="evt.open" onPress={none}>{link}</Button></div>}
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map(({ key, text, wire, work, tone, links }) => (
                 <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
                   {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
-                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={none}>{l.text}</Button>)}</span>}
+                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
                 </div>
               ))}
             </div>
@@ -110,7 +114,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
               {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
             </section>
           ),
-          ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Brief', press: 'wx.side' }} wire="wx.brief" of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),
+          ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Brief', press: 'wx.side' }} wire="wx.brief" event={{ from: eventAt('from'), to: eventAt('to') }} of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),
           between: between && <div data-v="pre.mid"><Between {...between} /></div>,
         }} />
     </div>
@@ -118,11 +122,14 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   return open ? <Opens press={`.wl-select-box[data-press="${open}"]`}>{drawn}</Opens> : drawn;
 }
 
-/** Nothing leaves its place, and Dispatch can be reached without scrolling wherever it stands. A list lies over the places while it is open, and the ten fields of an own route scroll on a phone. */
+/** Nothing leaves its place, the event in the foot has its whole name, and Dispatch can be reached without scrolling wherever it stands. A list lies over the places while it is open, and the ten fields of an own route scroll on a phone. */
 export function check(): string[] {
   const listed = !!document.querySelector('[role="listbox"]'), phone = innerWidth <= 700;
+  // Under one row of boxes the link to the events alone is no part the line has to follow.
   // The last flights begin where the first screen ends, so it scrolls by them alone. With one row of boxes the line keeps its place.
-  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-page-before__under')?.childElementCount)), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line:not([data-v="evt.link"])'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  for (const name of document.querySelectorAll('.wl-event-line__name')) if (name.scrollWidth > name.clientWidth) wrong.push(`the event "${name.textContent}" is cut in the foot`);
+  wrong.push(...eventsFree());
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
   const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below!.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top;

@@ -5,7 +5,7 @@
 const SIZES = [
   { upTo: 700, height: 844, rows: 6 },
   { upTo: 900, height: 1280, rows: 16 },
-  { upTo: 1160, height: 768, rows: 5 },
+  { upTo: 1160, height: 768, rows: 6 },
   { upTo: Infinity, height: 800, rows: 7 },
 ];
 /** One step in one line: its words and the space under them. */

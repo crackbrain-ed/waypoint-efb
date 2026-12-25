@@ -10,8 +10,9 @@ export interface ListedEvent {
   /** Kind, points and what it asks for. */
   note?: string;
   airports?: readonly { code: string; /** Its name, where it is known. */ name?: string; /** What a press on it does. */ label: string }[];
-  /** Its own page can be opened. */
+  /** Its own page can be opened: by a press, or by the browser where it has the address. The tablet follows no address. */
   opens?: boolean;
+  href?: string;
 }
 export interface EventListProps {
   rows: readonly ListedEvent[];
@@ -32,10 +33,12 @@ export function EventList({ rows, picked, onPick, onOpen, press }: EventListProp
       {rows.map((e) => (
         <li className="wl-event-list__row" key={e.id}>
           <span className="wl-event-list__sign"><Icon name={e.icon ?? 'calendar'} /></span>
-          {e.opens && onOpen
+          {!__TABLET__ && e.href
+            ? <a className="wl-event-list__name wl-event-list__open" href={e.href} target="_blank" rel="noopener noreferrer" data-press={press.open}><span>{e.name}</span><Icon name="external" size={18} /></a>
+            : e.opens && onOpen
             ? <button type="button" className="wl-event-list__name wl-event-list__open" data-press={press.open} onClick={() => onOpen(e.id)}><span>{e.name}</span><Icon name="external" size={18} /></button>
             : <span className="wl-event-list__name">{e.name}</span>}
-          <span className="wl-event-list__time">{e.when}</span>
+          {e.when && <span className="wl-event-list__time">{e.when}</span>}
           {e.note && <span className="wl-event-list__note">{e.note}</span>}
           {e.airports && e.airports.length > 0 && (
             <span className="wl-event-list__places">

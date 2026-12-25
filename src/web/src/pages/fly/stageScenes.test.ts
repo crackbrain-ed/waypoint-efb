@@ -8,34 +8,36 @@ import { panels, panelsOf, underStop } from './steps.ts';
 import type { StageSentence } from '../../stage/sentence.ts';
 import type { Snapshot } from '../../state.ts';
 import type { Modes } from '../../testing/footViews.ts';
-import { stageViews } from '../../testing/stageViews.ts';
+import { eventsOf, stageViews } from '../../testing/stageViews.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
-import { openLine } from '../../testing/line.ts';
+import { openLine, tick } from '../../testing/line.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
 const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
+const { flightTime } = await source('/src/stage/planFacts.ts') as typeof import('../../stage/planFacts.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
 const { footOf } = await source('/src/stage/foot.ts') as typeof import('../../stage/foot.ts');
 const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
+const { airlineName, flightNow, footEvents } = await source('/src/stage/events.ts') as typeof import('../../stage/events.ts');
 const { write } = await source('/src/wire/keep.ts') as typeof import('../../wire/keep.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
-function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
+function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
   const m = stageModel(s, { lost, acts: activities });
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
-  const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, app: x.app, words: x.text, second: x.second, tag: x.tag, share: x.share, time: x.time, work: !lost });
+  const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, app: x.app, words: x.text, second: x.second, tag: x.tag, share: x.share, time: x.time, ends: x.ends, work: !lost });
   type Pressed = { press: string; label: string; icon: string | null; disabled: boolean };
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   // The two that open the other presses stand before the link.
   const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, said, ...x }) => x), all: m.step!.steps.length > 1 }; };
   const ordered = <B extends { kind: string }>(own: B[]) => [...own.filter((b) => b.kind !== 'link'), ...opens, ...own.filter((b) => b.kind === 'link')];
-  // The address itself stays out of the design system.
+  // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
@@ -48,16 +50,17 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
     }) }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     buttons: ordered((['filled', 'quiet', 'link'] as const).flatMap((kind) => drawn(kind, buttons[kind]))),
+    ...(m.stop && { stop: { kind: 'link', icon: 'x', label: 'Stop Dispatch', press: m.stop.kind === 'cancel' ? 'more.cancel' : 'more.end' } }),
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
-    outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
+    outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined, ...(w.why && { note: w.why, disabled: true }) })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
-    around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, modes },
-  }));
+    around: { ...(m.stage === 'prepare' && flightTime(s) && { time: flightTime(s) }), sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, events: footEvents(eventsOf(scene, s), flightNow(s, m.stage), airlineName(s)), modes },
+  }, (key, value) => (key === 'ofp' && value ? '#' : value)));
 }
 
 for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scene has the data of the page, and draws what the page draws`, async () => {
   const file = new URL(`../../../../../design-system/line/scenes/${scene}.json`, import.meta.url);
-  const now = Object.fromEntries(Object.entries(told).map(([view, make]) => [view, dataOf(make())]));
+  const now = Object.fromEntries(Object.entries(told).map(([view, make]) => [view, dataOf(scene, make())]));
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene, views } = await source(`/src/ui/gallery/scenes/${scene}.tsx`);
@@ -80,7 +83,9 @@ for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scen
     const [snapshot, lost, modes]: [Snapshot, boolean, Modes?] = make();
     write('weatherFrom', modes?.from ?? null);
     write('weatherTo', modes?.to ?? null);
-    const { page, end } = await openLine(snapshot, { lost });
+    const { page, end } = await openLine(snapshot, { lost, lists: { view: () => new Promise(() => {}), profiles: () => new Promise(() => {}), events: async () => eventsOf(scene, snapshot) } });
+    // The foot has the events a moment after the line.
+    await tick();
     const drawn = plain(page.find('.wl-app-shell'));
     end();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);
