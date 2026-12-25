@@ -103,7 +103,7 @@ test('risk 12: the way for the fields of the state is no wider than that', () =>
   assert.equal(wrong(planted('wire/second.ts', `export const planted = (s: never) => s.${field};\n`)).length, 1, 'a second file');
   const list = (change: (now: string[]) => string[]) => wrong(planted(LISTED, JSON.stringify(change(listed))));
   assert.ok(list((l) => [...l.slice(1), `${one}Nowhere`]).some((w) => w.endsWith('is no field of state.ts')));
-  assert.ok(list((l) => [...l.slice(1), 'startedAt']).some((w) => w.endsWith('nobody reads startedAt')), 'a field that nobody here reads');
+  assert.ok(list((l) => [...l.slice(1), 'keptFlights']).some((w) => w.endsWith('nobody reads keptFlights')), 'a field that nobody here reads');
   assert.ok(list((l) => [...l, 'now']).some((w) => w.endsWith(`${LONGEST} is the most`)));
 });
 

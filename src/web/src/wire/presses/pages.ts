@@ -1,10 +1,10 @@
-// The presses of the other pages: Flows, Accounts, Plugins, Settings and the first start. Those of the setup send the version the page
+// The presses of the other pages: Flows, Settings and the first start. Accounts and Plugins have their own file (plugins.ts). Those of the setup send the version the page
 // showed with them: the core refuses a write over a setup it has since changed.
 import {
-  backupCalls, getAppChoices, ownFolder, postAppBrowse, postPlugin, postSetup, postSignIn, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
+  backupCalls, getAppChoices, postAppBrowse, postSetup, resetCalls, tabletCalls, type SetupPost,
 } from '../../answer.ts';
-import { KEY, SITE } from '../../oldNames.ts';
-import type { AppMoment, PluginRoute, SessionSite, SetupView, WallpaperTint } from '../../state.ts';
+import { SITE } from '../../oldNames.ts';
+import type { AppMoment, SetupView, WallpaperTint } from '../../state.ts';
 import type { Session } from '../../session.ts';
 import { withRole } from '../../tools.ts';
 import type { PressRow } from '../rows.ts';
@@ -51,35 +51,6 @@ export const pages = {
   'flows.startTool.close': { ...ofSetup, on: 'Switch "Close after the flight" of a tool', does: 'close the tool afterwards', kind: 'switch', send: ({ version, id, close }: Shown & { id: string; close: boolean }) => postSetup(version, 'closing/tool', { id, close }), until: 'F1' },
   'flows.closing': { ...ofSetup, on: 'Switch "Close my apps when MSFS closes"', does: 'on or off', kind: 'switch', send: (on: On) => turn('closing', on), until: 'F1' },
 
-  'acct.save.planner': { ...ofSetup, on: "Field with Save: the planner's name", does: 'save it', kind: 'field', send: ({ version, value, from }: Typed & { from: 'firstRun' | 'connections' }) => postSetup(version, SITE.planner, { value, from }), until: 'F7' },
-  'acct.save.network': { ...ofSetup, on: "Field with Save: the network's ID", does: 'save it', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, SITE.network, { value }), until: 'F7' },
-  'acct.save.airline': { ...ofSetup, on: "Field with Save: the airline's site", does: 'save it', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, 'airline', { value }), until: 'F7' },
-  'acct.skip.planner': { ...ofSetup, on: "Link \"Skip\" at the planner's name", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.planner}/skip`), until: 'F7' },
-  'acct.skip.network': { ...ofSetup, on: "Link \"Skip\" at the network's ID", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.network}/skip`), until: 'F7' },
-  'acct.skip.airline': { ...ofSetup, on: "Link \"Skip\" at the airline's site", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, 'airline/skip'), until: 'F7' },
-  'acct.browser': { ...ofSetup, on: "Switch at the planner's account", does: "the planner's page in the pilot's own browser", kind: 'switch', send: (on: On) => turn(`${SITE.planner}/browser`, on), until: 'F7' },
-  // The map names the routes of "do it for me" here, which are flows.switch. A site is signed in to by the sessions' own press, open to a
-  // device as on the first screen. The core has no sign-out.
-  'acct.sign': { on: '"Sign in" at an account', does: "show the site's sign-in", who: 'all', opens: 'yes', snapshot: true, send: ({ site }: { site: SessionSite }) => postSignIn(site), until: 'F7' },
-  'acct.key.save': { ...ofApps, on: '"Add key" of the real flights', does: 'save the key; it never comes back', kind: 'field', send: ({ version, key }: Shown & { key: string }) => postSetup(version, KEY.save, { token: key }), until: 'F7' },
-  'acct.key.remove': { ...ofApps, on: '"Remove" at the key', does: 'take the key away', send: ({ version }: Shown) => postSetup(version, `${KEY.save}/remove`), until: 'F7' },
-  'acct.key.usage': { ...ofSetup, on: '"Read again" at the usage', does: 'read what was used', send: ({ version }: Shown) => postSetup(version, KEY.usage), until: 'F7' },
-  'acct.key.limit': { ...ofSetup, on: 'Field of the monthly limit', does: 'save the limit', kind: 'field', send: ({ version, ceiling }: Shown & { ceiling: number }) => postSetup(version, KEY.ceiling, { ceiling }), until: 'F7' },
-
-  'plg.use.app': {
-    on: "Switch of an app's row", does: 'wayPoint may use the apps that are ticked', who: 'pc', with: 'setup', kind: 'switch', pageOnly: 'The Plugins page draws no switch on a device, for any plugin.',
-    send: ({ version, ticked }: Shown & { ticked: string[] }) => postSetup(version, 'tools', { ticked }), until: 'F7',
-  },
-  // Route and body are the row's own, as the core gave them, for every plugin but an app.
-  'plg.use.plugin': {
-    on: "Switch of a plugin's row", does: 'wayPoint may use it, or not', who: 'pc', with: 'setup', kind: 'switch',
-    send: ({ use: { route, with: more, field }, on }: { use: PluginRoute; on: boolean }) => postPlugin(route, { ...more, [field ?? 'value']: on }), until: 'F7',
-  },
-  // Not in the map: the press beside the pilot's own aircraft profiles, a plugin's setting that opens a window.
-  'plg.folder': { on: '"Open the folder" of the aircraft profiles', does: "show the folder in Windows", who: 'pc', opens: 'yes', send: () => postPlugin(ownFolder, { key: 'open' }), until: 'F7' },
-  'plg.toAccount': { on: 'The state of a row that is not set up', does: 'open Accounts at that row', who: 'all', until: 'F7' },
-  'plg.toPlugins': { on: '"plugin off" anywhere', does: 'open Plugins at that row', who: 'all', until: 'F7' },
-
   'set.window.onTop': { ...ofApps, on: 'Switch "Keep wayPoint on top"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { on }), until: 'F3' },
   'set.window.keepAwake': { ...ofApps, on: 'Switch "Keep the PC awake during a flight"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { keepAwake: on }), until: 'F3' },
   'set.notify': { ...ofSetup, on: 'Switches of Notifications', does: 'one kind, on or off', kind: 'switch', send: ({ version, which, on }: On & { which: keyof SetupView['notifications'] }) => postSetup(version, 'notifications', { [which]: on }), until: 'F3' },
@@ -98,7 +69,7 @@ export const pages = {
   'set.look.motion': { ...ofSetup, on: 'Choice "Movement"', does: 'full or less', kind: 'choice', send: ({ version, less }: Shown & { less: boolean }) => postSetup(version, 'wallpaper', { reduceMotion: less }), until: 'F6' },
   'set.theme': { on: 'Choice "Dark", "Light", "As Windows"', does: 'the theme; kept in the browser', who: 'all', kind: 'choice', until: 'F6' },
   'set.chartsButton': { ...ofSetup, on: 'Switch "Show the Charts button"', does: 'on or off', kind: 'switch', send: (on: On) => turn('charts', on), until: 'F6' },
-  'more.figures': { ...ofSetup, on: 'Choice "Text", "Figures"', does: 'how the brief is shown', kind: 'choice', send: (on: On) => turn('briefing', on), until: 'E11a' },
+  'more.figures': { ...ofSetup, on: 'Choice "Text", "Figures"', does: 'how the brief is shown', kind: 'choice', send: (on: On) => turn('briefing', on) },
 
   'set.pin.set': { on: 'PIN set or changed', does: 'save the PIN', who: 'pc', kind: 'field', send: ({ pin, current }: { pin: string; current?: string }, session: Session) => session.pin.set(pin, current), until: 'F3' },
   'set.pin.remove': { on: 'PIN removed', does: 'take the PIN away', who: 'pc', send: ({ current }: { current: string }, session: Session) => session.pin.remove(current), until: 'F3' },
@@ -116,15 +87,6 @@ export const pages = {
   'set.tablet.add': { on: "Button \"Add\" of the sim's tablet", does: 'put wayPoint into the tablet', who: 'pc', send: () => tabletCalls.add(), until: 'F3' },
   'set.tablet.remove': { on: "Button \"Remove\" of the sim's tablet", does: 'take wayPoint out of the tablet', who: 'pc', send: () => tabletCalls.remove(), until: 'F3' },
   'set.tablet.folder': { on: 'Button that chooses the folder', does: "Windows' folder window", who: 'pc', opens: 'yes', send: () => tabletCalls.folder(), until: 'F3' },
-
-  'hist.question.change': {
-    on: 'Dialog "You have imported" history: Keep it, Remove it', does: 'answer with the change of the ID', who: 'pc', with: 'setup', pageOnly: 'The history is taken away on the PC only.',
-    send: ({ version, value, history }: Typed & { history: HistoryChoice }) => postSetup(version, SITE.network, { value, history }), until: 'F7',
-  },
-  'hist.question.skip': {
-    on: 'The same dialog, with the ID left out', does: 'answer with the ID taken away', who: 'pc', with: 'setup', pageOnly: 'The history is taken away on the PC only.',
-    send: ({ version, history }: Shown & { history: HistoryChoice }) => postSetup(version, `${SITE.network}/skip`, { history }), until: 'F7',
-  },
 
   'first.save.scenarios': { ...ofSetup, on: 'Next at "How do you fly?"', does: 'save the ways to fly', kind: 'choice', send: ({ version, scenarios }: Shown & { scenarios: string[] }) => postSetup(version, 'scenarios', { scenarios }), until: 'F4' },
   'first.save.tools': { ...ofSetup, on: 'Next at the found apps', does: 'save the ticks', kind: 'switch', send: ({ version, ticked }: Shown & { ticked: string[] }) => postSetup(version, 'tools', { ticked }), until: 'F4' },

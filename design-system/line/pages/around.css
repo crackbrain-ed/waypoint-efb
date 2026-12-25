@@ -5,7 +5,28 @@
   .wl-page-around__sim { display: grid; justify-items: center; padding: 0 var(--wl-space-1) var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-small); text-align: center; }
   .wl-page-around__sim-state { color: var(--wl-color-text); font: var(--wl-type-small-strong); }
   .wl-page-around__head { grid-column: 2; min-width: 0; padding-bottom: var(--wl-space-2); }
+  .wl-page-around__back { padding: 0 var(--wl-space-page); }
   .wl-page-around__today { grid-column: 2; min-width: 0; min-height: 0; overflow: hidden; }
+  /* More: the facts of the flight, then its presses. */
+  .wl-page-around__whole { padding: var(--wl-space-2) var(--wl-space-3); overflow-wrap: anywhere; }
+  .wl-page-around__count { display: inline-grid; place-items: center; min-width: var(--wl-size-icon); min-height: var(--wl-size-icon); padding: 0 var(--wl-space-1); border-radius: var(--wl-radius-s); background: var(--wl-color-picked); font: var(--wl-type-label-strong); }
+  .wl-page-around__first { padding: var(--wl-space-1) var(--wl-space-3) 0; }
+  .wl-page-around__brief { padding: 0 var(--wl-space-3); }
+  .wl-page-around__entries { padding: var(--wl-space-1) 0; border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-page-around__why { padding: 0 var(--wl-space-3) var(--wl-space-2); color: var(--wl-color-muted); }
+
+  /* The words inside the dialogs. */
+  .wl-page-around__limits { display: grid; gap: var(--wl-space-2); padding-top: var(--wl-space-3); }
+  .wl-page-around__limit { display: flex; gap: var(--wl-space-2); }
+  .wl-page-around__name { color: var(--wl-color-text); font: var(--wl-type-control-strong); }
+  .wl-page-around__refused { padding-top: var(--wl-space-3); }
+  .wl-page-around__counting { display: grid; justify-items: start; gap: var(--wl-space-2); padding-bottom: var(--wl-space-4); }
+  .wl-page-around__report { display: grid; gap: var(--wl-space-4); }
+  .wl-page-around__long { padding: var(--wl-space-2) var(--wl-space-4); resize: vertical; }
+  .wl-page-around__added { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: var(--wl-space-4); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-page-around__fact { min-width: 0; padding: var(--wl-space-2) 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .wl-page-around__reading { display: flex; align-items: center; gap: var(--wl-space-2); }
+
   @media (max-width: 700px) {
     .wl-page-around { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
     .wl-page-around__nav { grid-row: 3; }

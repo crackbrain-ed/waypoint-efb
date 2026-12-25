@@ -5,13 +5,18 @@ import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
 import type { StageList } from '../stage/more.ts';
 import type { StageValue } from '../stage/values.ts';
+import type { StageWay } from '../stage/ways.ts';
 import { Button } from '../ui/base/Button.tsx';
 import { MoreList } from '../ui/base/MoreList.tsx';
 import { Sentence } from '../ui/base/Sentence.tsx';
 import type { ValueProps } from '../ui/base/Value.tsx';
 import type { LineStop } from '../ui/line/geometry.ts';
+import { Menu, type MenuItem } from '../ui/overlay/Menu.tsx';
 import { Popover } from '../ui/overlay/Popover.tsx';
+import type { Out } from '../ui/shell/Header.tsx';
+import { NetState } from '../ui/shell/NetState.tsx';
 import type { Actions } from '../wire/actions.ts';
+import { may, type Place } from '../wire/place.ts';
 import type { SentId } from '../wire/presses/index.ts';
 
 /** A value of the model as the component takes it. An old one goes with its age, always: its own, or the one the sentence says for all. `said`: that sentence is drawn. */
@@ -26,9 +31,10 @@ export function valueProps(v: StageValue, now: string, lost: boolean, said = tru
 
 /**
  * The lists of a stage, behind its values and the stops of its line: what makes each of them the button of its list, and the one that is open.
- * It follows the readings, and closes when what it belongs to is gone or the stage is another one.
+ * It follows the readings, and closes when what it belongs to is gone or the stage is another one. `clear`: what stands under the list of the
+ * large value, where the messages are.
  */
-export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; drawn: ReactNode } {
+export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; drawn: ReactNode } {
   type Asked = { stage: string; kind: 'value' | 'stop'; id: string };
   const [asked, setAsked] = useState<Asked | null>(null), opener = useRef<HTMLElement>(null);
   const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
@@ -39,7 +45,7 @@ export function useMore({ list: { title: stage }, values, stops }: Pick<StageDra
     // One with nothing behind it is no button.
     of: (v) => (v.more.rows.length ? { press: 'more.value', open: isOpen('value', v.wire), onPress: open('value', v.wire) } : undefined),
     stop: (id) => (stops[id] ? { id: 'more.stop', open: isOpen('stop', id), run: open('stop', id) } : undefined),
-    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} />}</Popover>,
+    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id ? clear : undefined} />}</Popover>,
   };
 }
 
@@ -51,9 +57,30 @@ export function Press({ button, kind, actions }: { button: StageButton; kind: 'f
   return <Button kind={kind} icon={button.icon ?? undefined} press={id} disabled={button.disabled} busy={running.some((r) => r.id === id)} onPress={() => void press(id, button.args)}>{button.label}</Button>;
 }
 
+/** The ways that may be used here: a link that the device's own browser follows, and in the tablet, which follows none, the press for it. */
+function useWays(all: StageWay[], place: Place, actions: Actions) {
+  const press = actions.press as (id: SentId, args: unknown) => Promise<unknown>;
+  return all.filter((w) => may(w.press as SentId, place)).map((w) => ({ way: w, goes: w.href && !__TABLET__ ? { href: w.href } : { onPress: () => void press(w.press as SentId, w.args) } }));
+}
+/** Those in the head. */
+export const useOuts = (outs: StageWay[], place: Place, actions: Actions): Out[] => useWays(outs, place, actions).map(({ way, goes }) => ({ text: way.text, press: way.press, ...goes }));
+
+/** The online state beside the callsign, and the menu it opens. With nothing to press it is only told. */
+export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, actions: Actions): { state: ReactNode; menu: ReactNode } {
+  const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), close = () => setOpen(false);
+  const items = useWays(menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...goes })), there = items.length > 0;
+  useEffect(() => { if (!there) close(); }, [there]);
+  return {
+    state: <NetState state={net.state} text={net.text} short={net.short} old={net.stale} work={!net.stale} {...(there && { open, press: 'net.menu', onPress: (from) => { opener.current = from; setOpen(true); } })} />,
+    menu: <Popover anchor={opener} open={open && there} onClose={close} title={net.text} close="Close" narrow list><Menu label={net.text} items={items} onClose={close} /></Popover>,
+  };
+}
+
+/** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
+const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear'];
 /** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. */
 export function useSaid({ sentence, buttons }: StageDrawing, lost: boolean, actions: Actions): { drawn: ReactNode; refused: boolean } {
-  const ids = Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : []));
+  const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
   const refused = useSyncExternalStore(actions.subscribe, () => ids.map(actions.refusal).find((r) => r !== null) ?? null);
   if (refused && !lost) return { refused: true, drawn: <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence> };
   return { refused: false, drawn: sentence && <Sentence tone={sentence.tone} icon={sentence.icon} second={sentence.second} tag={sentence.tag} share={sentence.share} work={!lost}>{sentence.text}</Sentence> };

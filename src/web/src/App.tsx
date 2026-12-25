@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { reportCalls, type CoreError, type ListCalls, type LockState, type PlanPost, type StartRequest } from './answer.ts';
+import { BookContext, type Book } from './book.ts';
+import { bookFrom, useBookAddress } from './bookAddress.ts';
 import type { AppCalls } from './components/AddApp.tsx';
 import { FlowsPage } from './components/FlowsPage.tsx';
 import { FirstRun, type SetupCalls } from './components/FirstRun.tsx';
@@ -8,7 +10,7 @@ import { LockScreen } from './components/LockScreen.tsx';
 import { OnThePc } from './components/OnThePc.tsx';
 import { ReportSheet } from './components/ReportSheet.tsx';
 import { Settings } from './components/Settings.tsx';
-import { PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
+import { ArrivalContext, PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
 import { DebriefScreen } from './components/DebriefScreen.tsx';
 import { InsightsPages, type InsightsCalls } from './components/InsightsPages.tsx';
 import type { HistoryCalls } from './useHistory.ts';
@@ -29,7 +31,7 @@ import { AppAnswersContext, ClosingContext } from './useClosing.ts';
 import { useOwnPictures } from './useOwnPictures.ts';
 import { useInputReports } from './useInputReports.ts';
 import { noDraft, ReportContext, type ReportCalls, type ReportDraft } from './useReport.ts';
-import { useTools } from './tools.ts';
+import { useTools, withRole } from './tools.ts';
 import { ToastContext, useToast } from './useToast.ts';
 import { aircraftFor } from './wallpaperAircraft.ts';
 import { useLiveState } from './useLiveState.ts';
@@ -97,9 +99,11 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const lastPlace = useRef<LastPlace | null>(null);
   const snapshot = useMemo(() => (last && lost ? withoutReads(last) : last), [last, lost]);
   const [opened, setOpened] = useState<string | null>(null);
-  const [view, setView] = useState<OwnPage | null>(null);
+  // Only the new pages have a place in the address.
+  const [addressed] = useState(() => (wanted ? bookFrom(window.location.search) : null));
+  const [view, setView] = useState<OwnPage | null>(addressed && 'logbook');
   // Where in Insights the pilot is lives here: a debrief or a lock unmounts the page.
-  const [sub, setSub] = useState<Sub>({ tab: 'logbook' });
+  const [sub, setSub] = useState<Sub>(addressed ?? { tab: 'logbook' });
   // What was typed on Start lives here, above the lock: it is in memory only and never sent.
   // Null until something is touched: the card then shows what the offer says, such as what a cancel kept.
   const [draft, setDraft] = useState<StartDraft | null>(null);
@@ -146,7 +150,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
 
   // An alert is told once and on every page, by its title: the first of those new in a snapshot. What is there as the
   // page opens is not, nor what came while locked: the Windows notification told that.
-  const { toast, show: showToast, hide: hideToast } = useToast();
+  const { toast, show: showToast, hide: hideToast } = useToast(!line);
   const alerted = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (lock.locked) {
@@ -273,8 +277,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const appCalls = { appChoices, browseApp };
   const historyCalls = { history, readHistory, bringIn, dropHistory, removeHistory };
   const book = view === 'logbook';
+  useBookAddress(!!line && !!snapshot, book ? sub : null);
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
-  const [then, setThen] = useState<OpenOnArrival | null>(null);
+  const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0);
   // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
   // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
   const cameFrom = useRef<{ view: OwnPage | null; line: string } | null>(null);
@@ -292,6 +297,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     }
     setOpened(null);
     setThen(open ?? null);
+    setArrived((n) => n + 1);
     if (next === 'logbook') setSub({ tab: 'logbook' });
     setView(next);
   };
@@ -337,6 +343,12 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     setOpened(told.open === 'debrief' ? told.id : null);
   }), []);
 
+  const insightsCalls = { insights, approaches, saveGoals, mute, unmute };
+  const logbook = (calls: Partial<InsightsCalls>) => (snapshot
+    ? <InsightsPages snapshot={snapshot} lost={lost} sub={sub} onSub={setSub} onOpen={setOpened} onStart={() => go(null)} {...insightsCalls} {...calls} {...historyCalls} /> : null);
+  const newBook: Book = {
+    ...insightsCalls, history, sub, onSub: setSub, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }), today: logbook,
+  };
   const shownPage = () => {
     // After all the hooks: an early return above them would crash React at the first lock.
     if (lock.locked) return <LockScreen lock={lock} unlock={unlock} />;
@@ -349,8 +361,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
         draft={draft ?? draftOf(snapshot.offer)} change={change} opening={then} onOpened={() => setThen(null)} />;
     }
     if (snapshot && page === 'logbook') {
-      return <InsightsPages snapshot={snapshot} lost={lost} sub={sub} onSub={setSub} onOpen={setOpened} onStart={() => go(null)}
-        insights={insights} approaches={approaches} saveGoals={saveGoals} mute={mute} unmute={unmute} {...historyCalls} />;
+      return logbook({});
     }
     if (snapshot && page === 'firstRun') return <FirstRun {...calls} {...appCalls} {...historyCalls} />;
     if (snapshot && page === 'start') {
@@ -368,8 +379,14 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
+  const closeReport = (done: boolean) => {
+    if (done && reporting) drafts.current[reporting.kind] = noDraft;
+    setReporting(null);
+  };
+  const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
+  const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <LineApp told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp>
+    <BookContext.Provider value={newBook}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp></BookContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
@@ -379,17 +396,16 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
             <ToastContext.Provider value={showToast}>
               <ReportContext.Provider value={reports}>
-                <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
+                <ArrivalContext.Provider value={{ opening: then, arrived, onOpened: () => setThen(null) }}>
+                  <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
+                </ArrivalContext.Provider>
               </ReportContext.Provider>
               {/* After the page: the styles find it as the page's next sibling. */}
               {!line && <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />}
-              {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
-              {__TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
-                <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = { ...now, last: reporting.last }; }} load={report.facts}
-                  snapshot={snapshot} lost={lost} onClose={(done) => {
-                    if (done) drafts.current[reporting.kind] = noDraft;
-                    setReporting(null);
-                  }} />
+              {!line && !lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
+              {line ? null : __TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
+                <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={keepReport} load={report.facts}
+                  snapshot={snapshot} lost={lost} onClose={closeReport} />
               )}
             </ToastContext.Provider>
           </PlacesContext.Provider>

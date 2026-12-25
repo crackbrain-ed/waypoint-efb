@@ -13,10 +13,14 @@
   .wl-line__path--ahead { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-stroke); opacity: .7; }
   .wl-line__path--none { stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 8; opacity: .8; }
   .wl-line__path--unknown { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 8; }
+  /* A stretch whose ATC has changed: once, and not when the page opens. */
+  .wl-line__path[data-new] { animation: wl-line-new var(--wl-motion-mid) var(--wl-motion-ease); }
+  [data-wl-motion="still"] .wl-line__path[data-new] { animation: none; }
   .wl-line__start { fill: var(--wl-color-ground); stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); }
   .wl-line__start[data-done="true"] { fill: var(--wl-color-accent); stroke: var(--wl-color-accent); }
   .wl-line__point { fill: var(--wl-color-ground); stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); }
   .wl-line__word { fill: var(--wl-color-muted); text-anchor: middle; }
   .wl-line__press { position: absolute; width: var(--wl-size-hit); height: var(--wl-size-hit); margin: calc(var(--wl-size-hit) / -2) 0 0 calc(var(--wl-size-hit) / -2); }
   .wl-line__steps { position: absolute; }
+  @keyframes wl-line-new { from { opacity: 0; } }
 }

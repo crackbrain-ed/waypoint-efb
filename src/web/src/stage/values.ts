@@ -30,8 +30,8 @@ interface Drawn {
 /** A figure, or a short sign in its place. */
 export type StageValue = Drawn & (({ figure: string; unit?: string; sign?: undefined } & Good) | { figure: null; unit?: undefined; state: 'sign'; sign: string });
 
-/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). */
-export interface LastPlace { flight: string; at: number }
+/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. */
+export interface LastPlace { flight: string; at: number; near?: number }
 /** What the page knows beside the snapshot. `lost`: it has no connection to the core. */
 export interface Page { lost: boolean; last?: LastPlace | null }
 
@@ -167,6 +167,9 @@ function ageOnce(v: StageValue, since: string | null | undefined): StageValue {
   if (v.state !== 'stale' || v.at === null || !since) return v;
   return Math.abs(Date.parse(since) - Date.parse(v.at)) < TOGETHER ? { ...v, said: true } : v;
 }
+
+/** The same for a value beside the others. */
+export const ageOf = (s: Snapshot, page: Page, v: StageValue): StageValue => ageOnce(v, allOldSince(s, page));
 
 /**
  * Those that are there, in their order. Without the core nothing is of now, also what no sim gives, such as the runway. The first of them is the large one: without a way to go that is the level. It carries the list of the

@@ -38,8 +38,8 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   const { at } = line.aircraft;
   assert.ok(at > 6.2 && at < 6.4, `${at}`);
   assert.deepEqual([line.aircraft.pitch, line.aircraft.type, line.start], [2.5, 'XTWN', 0]);
-  assert.deepEqual(line.stretches.map((s) => [s.kind, s.label]), [['flown', null], ['aheadUnknown', null], ['turbulence', 'turbulence']]);
-  const [flown, ahead, rough] = line.stretches;
+  assert.deepEqual(line.stretches.map((s) => [s.kind, s.label]), [['flown', null], ['aheadAtc', null], ['aheadUnknown', null], ['turbulence', 'turbulence']]);
+  const [flown, ahead, , rough] = line.stretches;
   assert.ok(flown.to === at && ahead.from === at && rough.from > at && rough.to > rough.from && rough.to < 8.2);
   assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 4.4), line.heights.at(-1)], [[0, 0], [4.4, 1], [12.6, 0]]);
 });
@@ -196,8 +196,8 @@ test('what has no place in the drawing yet goes to the page of today', () => {
     ['the apps closing', (s) => { s.closing = { state: 'countdown', round: 1, secondsLeft: 9, tools: [] } as never; }],
     ['a run that is not through', run('starting-tools', { live: true })], ['a run that lacks one', run('starting-tools', { live: false, held: false, up: 1, of: 2 })],
     ['an open ask', (s) => { s.flight!.asks![0].state = 'current'; }], ['one that waits', (s) => { s.flight!.asks![0].state = 'waiting'; }],
-    ['the time away', (s) => { s.flight!.away = { step: 'askLeave' } as never; }], ['a lost network', (s) => { s.flight!.offSince = s.now; }],
-    ['a message', (s) => { s.flight!.messages = [{ n: 1, kind: 'private', from: 'XEXA_CTR', at: s.now }]; }],
+    ['the time away', (s) => { s.flight!.away = { step: 'askLeave' } as never; }],
+    ['a connection that ended while the core does more than ask', (s) => { s.flight!.away = { step: 'connecting', unasked: true } as never; }],
     ['a silent sim', (s) => { s.sim.state = 'noData'; }], ['no sim', (s) => { s.sim.state = 'off'; }], ['a failed recorder', (s) => { s.recorder.state = 'failed'; }],
     ['another stage', (s) => { s.stage.id = 'onStand'; }],
   ];

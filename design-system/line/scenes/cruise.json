@@ -33,7 +33,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "caution",
@@ -122,12 +123,63 @@
     }
    }
   ],
-  "button": {
-   "icon": "coffee",
-   "label": "Step away",
-   "press": "away.leave",
-   "disabled": false
+  "buttons": [
+   {
+    "kind": "quiet",
+    "icon": "coffee",
+    "label": "Step away",
+    "press": "away.leave",
+    "disabled": false
+   }
+  ],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Step away",
+    "press": "away.leave",
+    "icon": "coffee"
+   }
+  ],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -306,6 +358,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -610,6 +692,22 @@
    ],
    "marks": [
     {
+     "at": 9.907870728851785,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 11.181658032355449,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    },
+    {
      "at": 6.424418426015772,
      "kind": "point",
      "label": "XAAAC, 2 nm"
@@ -663,6 +761,24 @@
     },
     {
      "from": 6.310402129717301,
+     "to": 8.859871810250109,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 8.859871810250109,
+     "to": 9.907870728851785,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 9.907870728851785,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -709,7 +825,10 @@
   "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
+   "No ATC seen online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
    "Wind at XAAAC, plan: 18 kt from behind",
@@ -954,7 +1073,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "caution",
@@ -1051,12 +1171,63 @@
     }
    }
   ],
-  "button": {
-   "icon": "coffee",
-   "label": "Step away",
-   "press": "away.leave",
-   "disabled": false
+  "buttons": [
+   {
+    "kind": "quiet",
+    "icon": "coffee",
+    "label": "Step away",
+    "press": "away.leave",
+    "disabled": false
+   }
+  ],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Step away",
+    "press": "away.leave",
+    "icon": "coffee"
+   }
+  ],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -1225,6 +1396,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -1529,6 +1730,22 @@
    ],
    "marks": [
     {
+     "at": 9.907870728851785,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 11.181658032355449,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    },
+    {
      "at": 5.6746667718577495,
      "kind": "point",
      "label": "XAAAC, 2 nm"
@@ -1582,6 +1799,24 @@
     },
     {
      "from": 5.512506302403137,
+     "to": 8.859871810250109,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 8.859871810250109,
+     "to": 9.907870728851785,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 9.907870728851785,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -1628,7 +1863,10 @@
   "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
+   "No ATC seen online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
    "Wind at XAAAC, plan: 18 kt from behind",
@@ -1874,7 +2112,8 @@
   "net": {
    "state": "online",
    "text": "On VATSIM",
-   "old": true
+   "old": true,
+   "work": false
   },
   "sentence": {
    "tone": "caution",
@@ -1970,12 +2209,31 @@
     }
    }
   ],
-  "button": {
-   "icon": "coffee",
-   "label": "Step away",
-   "press": "away.leave",
-   "disabled": true
+  "buttons": [
+   {
+    "kind": "quiet",
+    "icon": "coffee",
+    "label": "Step away",
+    "press": "away.leave",
+    "disabled": true
+   }
+  ],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "old": true,
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -2144,6 +2402,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -2769,7 +3057,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "caution",
@@ -2838,12 +3127,59 @@
     }
    }
   ],
-  "button": {
-   "icon": "coffee",
-   "label": "Step away",
-   "press": "away.leave",
-   "disabled": false
+  "buttons": [
+   {
+    "kind": "quiet",
+    "icon": "coffee",
+    "label": "Step away",
+    "press": "away.leave",
+    "disabled": false
+   }
+  ],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Step away",
+    "press": "away.leave",
+    "icon": "coffee"
+   }
+  ],
   "lists": {
    "air.level": {
     "title": "Cruise",
@@ -2985,6 +3321,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Tower",
+      "text": "122.100, at arrival"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Approach",
+      "text": "124.200, at arrival"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -3547,7 +3913,8 @@
   },
   "net": {
    "state": "offline",
-   "text": "Offline"
+   "text": "Offline",
+   "work": true
   },
   "sentence": null,
   "lead": {
@@ -3597,7 +3964,13 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
   "lists": {
    "air.level": {
     "title": "Cruise",

@@ -1,14 +1,17 @@
 // Every row of the maps is drawn, or waits for its task, and what is drawn has a row. The pages are drawn here from the pinned answers;
 // each page task adds its own and takes its marks off.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '../testing/coverage.ts';
 import { airportViews } from '../testing/airportViews.ts';
 import { stageViews } from '../testing/stageViews.ts';
 import { close, document, media } from '../testing/dom.ts';
 import { openLine } from '../testing/line.ts';
+import { allOpen, openSettings, tick } from '../testing/settings.ts';
+import { settingsViews } from '../testing/settingsViews.ts';
 import type { Snapshot } from '../state.ts';
-import { answers, sentByAll, type Answer } from '../testing/wire.ts';
+import { answers, file, sentByAll, type Answer } from '../testing/wire.ts';
 import { activities, type ActivityRow } from './activities.ts';
 import { may } from './place.ts';
 import { presses, rowOf, type PressId } from './presses/index.ts';
@@ -25,6 +28,7 @@ const flights: [string, unknown][] = [
   ...answers().live.filter(([n]) => /(cruise|vatsim-(taxi-out|climb|descent|approach|taxi-in))\.json$/.test(n)), ['a cruise off its route', stageViews.cruise.offroute()[0]],
   ['at the stand', stageViews.stages.stand()[0]], ['at the stand without a report', noReport(stageViews.stages.stand()[0])], ['a landing with its G', stageViews.stages.taxiIn()[0]],
   ...Object.entries(airportViews).map(([name, make]): [string, unknown] => [`the light or the weather: ${name}`, make()]),
+  ...Object.entries(stageViews.atc).map(([name, view]): [string, unknown] => [`ATC: ${name}`, view()[0]]),
 ];
 for (const [name, answer] of flights) for (const place of ['pc', 'device'] as const) {
   const { page, end } = await openLine(answer as Snapshot, { lock: { here: place } });
@@ -54,6 +58,11 @@ for (const [name, answer] of flights) for (const place of ['pc', 'device'] as co
     scenes.push({ name: `${name} on ${place}, as it was sent`, place, markup: page.app.outerHTML });
     page.click(page.find('[data-press="wx.side"][value="brief"]'));
   }
+  for (const opens of page.all('[data-press="net.menu"]').slice(0, 1)) {
+    page.click(opens);
+    scenes.push({ name: `${name} on ${place}, the menu of the online state`, place, markup: document.querySelector('.wl-popover')!.outerHTML });
+    page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  }
   if (place === 'pc' && page.all('[data-press="away.leave"]').length) {
     page.click(page.button('Step away'));
     scenes.push({ name: `${name}, a press on its way`, place, markup: page.app.outerHTML });
@@ -66,6 +75,45 @@ for (const place of ['pc', 'device'] as const) {
   scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
 }
+// What lies over the page: the data of its gallery scenes, which their tests hold to the page (pages/around/Dialogs.test.ts, aroundTablet.test.ts).
+for (const [name, place] of [['around', 'pc'], ['around-tablet', 'device']] as const) {
+  for (const [view, shown] of Object.entries(JSON.parse(file(`design-system/line/scenes/${name}.json`)) as object)) {
+    scenes.push({ name: `${name}, ${view}`, place, markup: JSON.stringify(shown).replace(/"(data-(?:v|press|act))":/g, '$1=').replace(/"press":/g, 'data-press=') });
+  }
+}
+// A page with parts of its own names its scenes in a file of its own, src/testing/covered/<name>.ts.
+for (const file of readdirSync(new URL('../testing/covered/', import.meta.url)).sort()) scenes.push(...await ((await import(`../testing/covered/${file}`)) as { default: () => Promise<Scene[]> }).default());
+// Settings with every row open, its two questions, and the settings that could not be read.
+for (const place of ['pc', 'device'] as const) {
+  const { snapshot, view, catalogue } = settingsViews[place === 'pc' ? 'accounts' : 'device']();
+  snapshot.lists = { version: 'v1', at: 'read', airline: { name: 'Example Air', list: [{ id: '1', name: 'Example Air', prefix: 'XEA', current: true }, { id: '2', name: 'Example Wings', prefix: 'XWN', current: false }], switch: { at: 'chooseInWindow' } } } as unknown as Snapshot['lists'];
+  const real = catalogue.plugins.find((p) => p.id === 'real')!;
+  if (place === 'pc') Object.assign(real.settings![0], { value: 'set', ending: '1234', remove: { route: '/api/setup/fr24/remove' } });
+  view.realWorld = { hasKey: true, last4: '1234', ceiling: 2000 } as typeof view.realWorld;
+  const { page, sent, press, type, end } = await openSettings({ snapshot, holds: { view, catalogue, reads: [] }, lock: { here: place } });
+  await allOpen(page);
+  const add = (name: string) => scenes.push({ name: `Settings on ${place}, ${name}`, place, markup: document.body.innerHTML });
+  add('all open');
+  if (place === 'pc') {
+    await press('account-real-key-saved', 'acct.key.remove');
+    add('a key to be taken away');
+    page.click([...document.querySelectorAll<HTMLElement>('.wl-dialog button')].at(0)!);
+  }
+  type('account-live-id', '9000002');
+  // The question of what was used is on its way, and the change waits for it.
+  while (sent.length && sent.at(-1)!.url.endsWith('/usage')) await sent.pop()!.answer(view);
+  await press('account-live-id', 'acct.save');
+  await sent.at(-1)!.answer({ error: { code: 'history-question', message: 'Choose what happens to it.' } }, 409);
+  await tick();
+  add('the question of the history');
+  page.click([...document.querySelectorAll<HTMLElement>('.wl-dialog button')].at(0)!);
+  page.click(page.button('The other settings, as today'));
+  add("today's page with the way back");
+  end();
+}
+const unread = await openSettings({ holds: { ...settingsViews.accounts(), reads: [], fails: { setup: Response.json({ error: { code: 'x', message: 'The file is locked.' } }, { status: 500 }) } } });
+scenes.push({ name: 'Settings that could not be read', place: 'pc', markup: unread.page.app.outerHTML });
+unread.end();
 /** At G1a nothing waits any more: then this becomes true. */
 const NOTHING_WAITS = false;
 

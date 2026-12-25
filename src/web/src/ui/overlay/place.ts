@@ -51,15 +51,15 @@ export function viewNow(): Size & { under: number } {
   return { width: root.clientWidth, height, under: whole - height };
 }
 
-/** The cautions and failures the page says just now. */
-export const cautions = (): Rect[] => [...document.querySelectorAll('.wl-sentence[data-tone="caution"] .wl-sentence__words, .wl-sentence[data-tone="failed"] .wl-sentence__words')]
-  .map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > r.top);
+/** The cautions and failures the page says just now; not those of the panel itself. */
+export const cautions = (panel?: Element): Rect[] => [...document.querySelectorAll('.wl-sentence[data-tone="caution"] .wl-sentence__words, .wl-sentence[data-tone="failed"] .wl-sentence__words')]
+  .filter((e) => !panel?.contains(e)).map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > r.top);
 
 /** Measures and places a panel. What was scrolled in it stays where it was. */
 export function put(box: HTMLElement, opener: Element) {
   const lists = [box, ...box.querySelectorAll('[data-scroll]')].map((e) => ({ e, at: e.scrollTop })), view = viewNow();
   box.style.maxHeight = '';
-  const at = place(opener.getBoundingClientRect(), { width: box.offsetWidth, height: box.offsetHeight }, view, cautions());
+  const at = place(opener.getBoundingClientRect(), { width: box.offsetWidth, height: box.offsetHeight }, view, cautions(box));
   box.style.left = `${at.left}px`;
   box.style.top = `${at.top}px`;
   box.style.maxHeight = `${at.height}px`;
@@ -68,7 +68,7 @@ export function put(box: HTMLElement, opener: Element) {
 
 /** A sheet stands on the lower edge, over a phone's keyboard, and ends under a caution where there is room for both. Then the page is not dimmed, so that the caution can be read. */
 export function putSheet(box: HTMLElement, scrim: HTMLElement) {
-  const { height, under } = viewNow(), from = Math.max(0, ...cautions().filter((k) => k.top < height).map((k) => k.bottom + GAP)), room = Math.floor(height - from), both = from > 0 && room >= LEAST;
+  const { height, under } = viewNow(), from = Math.max(0, ...cautions(box).filter((k) => k.top < height).map((k) => k.bottom + GAP)), room = Math.floor(height - from), both = from > 0 && room >= LEAST;
   scrim.style.background = both ? 'none' : '';
   box.style.bottom = under ? `${under}px` : '';
   box.style.maxHeight = both ? `${Math.min(room, Math.floor(height * 0.8))}px` : under ? `${Math.floor(height * 0.8)}px` : '';

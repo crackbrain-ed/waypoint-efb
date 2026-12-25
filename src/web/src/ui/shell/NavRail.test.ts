@@ -25,7 +25,8 @@ test('risk 5: the place shown is told by aria-current, by its weight and by a st
   const css = readFileSync(new URL('../../../../../design-system/line/components/nav-rail.css', import.meta.url), 'utf8');
   assert.match(css, /__place\[aria-current="page"\] \{[^}]*--wl-type-small-strong/);
   assert.match(css, /__place\[aria-current="page"\]::before \{[^}]*width: var\(--wl-size-line\)[^}]*background: currentColor/);
-  assert.equal(css.match(/background|border/g)!.length, 1);
+  // The count on More is no place, and has its own.
+  assert.equal(css.replace(/\.wl-nav-rail__count \{[^}]*\}/, '').match(/background|border/g)!.length, 1);
 });
 
 /** The drawing without its names, which each mark has of its own. */
@@ -70,4 +71,9 @@ test('More is the last entry on a phone: a press that opens a sheet, and never t
 test('without a way to pick, the places are only shown', () => {
   const { place } = draw(rail({ onPick: undefined, value: undefined }));
   assert.ok([...place.querySelectorAll('button')].every((b) => b.disabled && !b.hasAttribute('aria-current')));
+});
+
+test('what waits in More is counted on it, in words too', () => {
+  const { place } = draw(rail({ more: { text: 'More', press: 'more', onPress() {}, count: { n: 2, words: 'more for you' } } }));
+  assert.equal(place.querySelector('.wl-nav-rail__more')!.textContent, 'More 2 more for you');
 });

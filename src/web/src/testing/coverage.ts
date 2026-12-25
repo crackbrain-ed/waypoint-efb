@@ -12,6 +12,9 @@ const drawnIn = (markup: string, mark: string) => [...markup.matchAll(new RegExp
 /** The line is one drawing and writes no ids, and neither does the sentence: what is found in them stands for their rows. */
 const onTheLine: Record<string, RegExp> = {
   'say.text': /class="wl-sentence"/,
+  // The row of its own is the same drawing: the frame gives it one in a narrow window.
+  'atc.row': /wl-app-shell__side--atc/, 'atc.line': /wl-line__path--(ahead|none)"/, 'atc.mark': /class="wl-sector-mark"/,
+  'out.charts.show': /data-press="out\.charts"/, 'out.radar.show': /data-press="net\.track"/,
   'line.position': /class="wl-aircraft"[^>]* transform="translate\(\d/, 'line.pitch': /class="wl-aircraft"[^>]* rotate\(/, 'line.aircraft': /<g class="wl-aircraft"[^>]*><path d="M/,
   'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i,
   'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
