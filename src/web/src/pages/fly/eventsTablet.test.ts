@@ -12,6 +12,20 @@ after(close);
 const dialog = () => document.querySelector('.wl-dialog');
 const answer = async (n: number) => { const all = [...dialog()!.querySelectorAll<HTMLButtonElement>('.wl-dialog__actions button')]; act(() => { all.at(n)!.click(); }); await tick(); };
 
+test("the tablet: each event's name opens the page that today's panel opens, on the PC; under a chosen flight as well", async () => {
+  const p = await openEvents(eventsViews.full(), { lock: { here: 'device' }, opened: false }), sent = () => p.sent.filter((x) => !/events|sessions\/check|airline\/read/.test(x.url)).map((x) => [x.url, x.body]);
+  try {
+    assert.equal(p.page.all('a[href^="http"]').length, 0, 'its browser follows no link');
+    const press = async (names: string[]) => { for (const name of names) { const at = p.page.all('[data-press="evt.site"]').find((e) => (e.getAttribute('aria-label') ?? e.textContent!).includes(name)); assert.ok(at, name); p.page.click(at); await tick(); await answer([...dialog()!.querySelectorAll('.wl-dialog__actions button')].findIndex((b) => b.textContent !== 'Not now')); await p.sent.at(-1)!.answer({}, 202); await tick(); } };
+    await press(['Example Summer Tour', 'Example Morning']);
+    await p.press('evt.open', 'Event at');
+    await press(['Example Bonus Field', 'Example Summer Tour', 'Example Morning']);
+    // By its name, as components/EventsPanel.tsx has the PC open it (onThePc.test.ts): never by an address.
+    const page = (name: string, id: string) => ['/api/pc/open', { name, id }], tour = page('airline-event', 'e2'), morning = page('vatsim-event', '7');
+    assert.deepEqual(sent(), [tour, morning, page('airline-event', 'e1'), tour, morning]);
+  } finally { p.end(); }
+});
+
 test("the tablet: an event's page and the sign-in open on the PC, once the question is answered", async () => {
   const p = await openEvents(eventsViews.failed(), { lock: { here: 'device' } }), posts = () => p.posts().filter((url) => !/events|sessions\/check|airline\/read/.test(url));
   try {
