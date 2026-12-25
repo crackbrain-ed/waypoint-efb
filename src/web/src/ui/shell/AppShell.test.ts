@@ -82,7 +82,7 @@ test('risk 4: the shell is as high as the window and cuts, and the page inside i
 
 test('before the flight the line has its own height under the form and the foot takes the rest; in flight the line takes it', () => {
   assert.equal(styles('__stage[data-before="true"]')['grid-template-rows'], 'min-content var(--wl-size-stops) minmax(min-content, 1fr)');
-  assert.equal(styles('__stage')['grid-template'], 'min-content minmax(var(--wl-size-foot), 1fr) auto / minmax(0, 1fr)');
+  assert.equal(styles('__stage')['grid-template'], 'min-content minmax(var(--wl-size-foot), 1fr) min-content / minmax(0, 1fr)');
   assert.equal(draw(h(AppShell, { ...frame, stage: { line: 'line', before: true } })).find('main').dataset.before, 'true');
 });
 

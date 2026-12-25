@@ -8,7 +8,7 @@ const NONE = { sign: 'No report' } as const;
 
 export const weather = {
   'wx.name': { shows: 'Airport code and name', reads: ['live.weatherIcao', 'airports.name'], page: "the draft's airports, before a flight", shape: ['airports.airportLine'], missing: { says: 'the code only' }, pace: 'once' },
-  'wx.brief': { shows: 'Wind, runway, visibility, cloud and QNH, with icons and words', reads: ['live.weatherFrom', 'live.weatherTo', 'live.weatherReport', 'live.weatherWhy', 'live.brief'], shape: ['stage/weather.ts'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s' },
+  'wx.brief': { shows: 'Wind, runway, visibility, cloud and QNH, with icons and words', reads: ['live.weatherFrom', 'live.weatherTo', 'live.weatherReport', 'live.weatherWhy', 'live.brief'], shape: ['stage/foot.ts', 'stage/footList.ts'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s' },
   'wx.metar': { shows: 'The original text', reads: ['live.weatherText'], shape: ['text'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s' },
   'wx.source': { shows: 'Source and age', reads: ['live.weatherSource', 'live.weatherAt', 'live.weatherReadAt', 'live.weatherLetter'], shape: ['stage/weather.ts', 'wire/names.ts', 'wire/format.ts'], missing: 'hide', pace: '15 s' },
   'wx.differs': { shows: 'The sim differs from the report', reads: ['live.weatherDiffers'], shape: ['weatherWords.differsWords'], missing: 'hide', pace: '15 s' },
@@ -30,20 +30,23 @@ export const weather = {
   'wx.city': { shows: 'City picture behind the airport', reads: ['live.weatherIcao'], shape: ['skyline.skylineOf'], missing: { says: 'the airfield drawing' }, pace: 'once' },
 
   'foot.local': {
-    shows: 'Local time at the airport', reads: ['live.now', 'live.zoneFrom', 'live.zoneTo'], shape: ['wire/zone.ts'], missing: { says: 'Zulu only' }, pace: 'minute', until: 'E12',
+    shows: 'Local time at the airport', reads: ['live.now', 'live.zoneFrom', 'live.zoneTo'], shape: ['wire/zone.ts'], missing: { says: 'Zulu only' }, pace: 'minute',
   },
-  'foot.zulu': { shows: 'Zulu time at the airport: now, and the landing', reads: ['live.now', 'live.landingAbout', 'live.planLanding'], shape: ['stage/foot.ts'], missing: { says: 'now, with the word "now"' }, pace: 'minute', until: 'E12' },
-  'foot.daydark': { shows: 'Landing by day, in the dark, with the sun just up or going down', reads: ['live.now', 'live.landingAbout', 'airports.lat', 'airports.lon', 'live.simTime'], shape: ['stage/foot.ts', 'stage/sun.ts'], missing: { says: 'only "landing"' }, pace: 'minute', until: 'E12' },
+  'foot.zulu': { shows: 'Zulu time at the airport: now, and the landing', reads: ['live.now', 'live.landingAbout', 'live.planLanding'], shape: ['stage/foot.ts'], missing: { says: 'now, with the word "now"' }, pace: 'minute' },
+  'foot.daydark': { shows: 'Landing by day, in the dark, with the sun just up or going down', reads: ['live.now', 'live.landingAbout', 'airports.lat', 'airports.lon', 'live.simTime'], shape: ['stage/foot.ts', 'stage/sun.ts'], missing: { says: 'only "landing"' }, pace: 'minute' },
+  'foot.temp': { shows: 'Temperature and dew point, in the list of the foot', reads: ['live.weatherReport'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
+  'foot.qnh.inhg': { shows: 'QNH in inHg where the report gives it, in the list of the foot', reads: ['live.weatherReport'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
+  'foot.said': { shows: 'What else the report says, in words: wind shear as a caution, there and on the page, what comes next, what was before, what was not measured or not read, and what kind of report it is', reads: ['live.weatherReport', 'live.weatherUnread'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
   'foot.wind': {
     shows: 'Wind, gusts, and the part across the runway', reads: ['live.wind', 'live.windKt', 'live.windGust', 'live.windAcross', 'live.windAcrossGust', 'live.windAcrossSide'],
-    shape: ['stage/foot.ts', 'weatherWords.windWords'], missing: 'hide', pace: '15 s', until: 'E12',
+    shape: ['stage/foot.ts', 'weatherWords.windWords'], missing: 'hide', pace: '15 s',
   },
-  'foot.vis': { shows: 'Visibility', reads: ['live.visibility', 'live.visibilityLowest'], shape: ['weatherWords.visibilityWords'], missing: 'hide', pace: '15 s', until: 'E12' },
-  'foot.cloud': { shows: 'Cloud: the lowest broken or overcast base', reads: ['live.clouds'], shape: ['weatherWords.cloudWords'], missing: 'hide', pace: '15 s', until: 'E12' },
-  'foot.then': { shows: 'What the forecast has for the landing, where it differs', reads: ['live.weatherAtLanding'], shape: ['stage/foot.ts'], missing: { says: 'nothing beside it' }, pace: '15 s', until: 'E12' },
-  'foot.rwy': { shows: 'Runway and approach', reads: ['live.weatherReport', 'live.approaches', 'live.atisFrom', 'live.atisTo'], shape: ['weatherWords.approachWords', 'openLeg.runwayOf'], missing: 'hide', pace: '15 s', until: 'E12' },
-  'foot.qnh': { shows: 'QNH, with the transition level at the destination', reads: ['live.qnh', 'live.transitionLevel'], shape: ['weatherWords.weatherCard'], missing: 'hide', pace: '15 s', until: 'E12' },
-  'foot.atis': { shows: 'ATIS letter, and that it is new', reads: ['live.weatherLetter', 'live.weatherWas', 'live.weatherSource'], shape: ['stage/foot.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: '15 s', until: 'E12' },
+  'foot.vis': { shows: 'Visibility', reads: ['live.visibility', 'live.visibilityLowest'], shape: ['weatherWords.visibilityWords'], missing: 'hide', pace: '15 s' },
+  'foot.cloud': { shows: 'Cloud: the lowest broken or overcast base', reads: ['live.clouds'], shape: ['weatherWords.cloudWords'], missing: 'hide', pace: '15 s' },
+  'foot.then': { shows: 'What the forecast has for the landing, where it differs', reads: ['live.weatherAtLanding'], shape: ['stage/foot.ts'], missing: { says: 'nothing beside it' }, pace: '15 s' },
+  'foot.rwy': { shows: 'Runway and approach', reads: ['live.weatherReport', 'live.approaches', 'live.atisFrom', 'live.atisTo'], shape: ['weatherWords.approachWords', 'openLeg.runwayOf'], missing: 'hide', pace: '15 s' },
+  'foot.qnh': { shows: 'QNH, with the transition level at the destination', reads: ['live.qnh', 'live.transitionLevel'], shape: ['weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
+  'foot.atis': { shows: 'ATIS letter, and that it is new', reads: ['live.weatherLetter', 'live.weatherWas', 'live.weatherSource', 'live.online'], shape: ['stage/foot.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: '15 s' },
 
   'sky.page': {
     shows: 'The one sky behind the whole page', reads: ['live.planFixes', 'live.planFixPlaces', 'live.planFixMinutes', 'airports.lat', 'airports.lon', 'live.simTime'], shape: ['stage/sun.ts', 'stage/light.ts', 'stage/sky.ts'],
