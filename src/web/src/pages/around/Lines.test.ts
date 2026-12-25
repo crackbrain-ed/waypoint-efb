@@ -110,8 +110,7 @@ test('on every page a lost core is said once, the clock is old, and the sim is n
     if (place !== 'Fly') page.click(page.all('.wl-nav-rail__place').find((b) => b.textContent!.includes(place))!);
     page.update(load(name), true);
     await shown(page);
-    // Settings of today and Flows of today name the loss a second time where their own content could not be read.
-    assert.equal(count("wayPoint isn't answering") - count("wayPoint isn't answering. Your settings are read"), 1, `${name} ${place}: ${document.body.textContent}`);
+    assert.equal(count("wayPoint isn't answering"), 1, `${name} ${place}: ${document.body.textContent}`);
     assert.equal(page.find('.wl-header__clock').dataset.state, 'stale');
     for (const sim of page.all('.wl-page-around__sim')) assert.equal(sim.dataset.state, 'stale');
     assert.equal(page.all('[data-press="head.time"]').length, 1);

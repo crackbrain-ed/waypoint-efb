@@ -1,0 +1,55 @@
+// Which notifications Windows shows. Each is on until the pilot switches it off: one the core does not name yet is on too.
+import type { SetupView, Snapshot } from '../state.ts';
+import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
+import { say } from '../wire/names.ts';
+import { setup } from '../wire/select.ts';
+import { orUnread, switchRow, type SettingRow } from './settings.ts';
+
+type Kind = keyof SetupView['notifications'];
+/** The words of today, by the place of each in its list. A product's name comes from the catalogue. */
+const first: Record<(typeof noteSettings)[number]['key'], [label: string, note: string]> = {
+  needsYou: ['wayPoint needs you', 'Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.'],
+  countdown: ['Countdown starting', 'Before wayPoint connects or starts something by itself. Stop is on the notification.'],
+  flightDone: ['Flight done', 'The report was sent through {tracker}, with the landing rate and the flight time.'],
+  updates: ['Updates', 'A newer wayPoint is out.'],
+};
+const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
+  atcAhead: ['ATC ahead', 'About 10 minutes before a sector with ATC online, and when you leave one.'],
+  atcOnline: ['ATC online or offline', 'A station on the rest of your route or at your airports comes or goes.'],
+  atcMessages: ['ATC messages me', 'A controller writes to you, names your callsign or sends a SELCAL.'],
+  away: ["While I'm away", 'After Step away: before top of descent and before ATC.'],
+};
+/** The one whose key has a product's name in it: it is the kind that has no words above. */
+const lost: [label: string, note: string] = ['Connection to {network} lost', 'The connection ended during a flight and wayPoint did not end it.'];
+
+const row = (view: SetupView, which: Kind, [label, note]: [string, string]): SettingRow => switchRow({
+  key: `notify-${which}`, label: say(label), note: say(note), on: setup.notifications(view)?.[which] ?? true, press: 'set.notify', args: { which },
+});
+
+export const SAMPLES = 'notify-samples';
+const sample = (title: string, body: string, when: string, ...buttons: string[]) => ({ app: 'wayPoint', title: say(title), body: say(body), when, buttons, label: `Windows notification: ${say(title)}. ${say(body)}` });
+const samples = () => [
+  sample('wayPoint needs you', 'Import the plan in your aircraft. Loading fuel waits for it.', '19:21', 'Open wayPoint'),
+  sample('Connecting {client} in 10 s', 'XAMPLE1 goes on {network} unless you stop it.', '19:37', 'Stop', 'Open wayPoint'),
+  sample('Flight done · XAMPLE1', 'Report sent through {tracker}. Landing 182 ft/min, flight time 2 h 31 min.', '22:19', 'Open debrief'),
+  sample('wayPoint 1.0.2 is ready', 'Restart wayPoint to update. Your flights and settings stay.', '09:05', 'Open wayPoint'),
+];
+
+export interface Notices { rows: SettingRow[]; flight: SettingRow[] }
+export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<string>): Notices {
+  const opens = open.has(SAMPLES);
+  return {
+    rows: orUnread(s, noteSettings.map(({ key }) => row(view, key, first[key]))),
+    flight: [
+      ...orUnread(s, [
+        ...flightNotes.map(({ key }) => row(view, key, inFlight[key] ?? lost)),
+        row(view, 'wrongAltimeter', ['Wrong altimeter setting', 'The altimeter should be on standard, or on the QNH of the airport, and is not.']),
+      ]),
+      {
+        key: SAMPLES, label: 'How they look in Windows', control: { kind: 'button', press: 'set.notify.samples', args: {}, text: opens ? 'Close' : 'Show', name: `${opens ? 'Close' : 'Show'}: How they look in Windows`, opens },
+        ...(opens && { under: [{ key: `${SAMPLES}-open`, label: '', samples: samples() }] }),
+      },
+      { key: 'notify-foot', label: '', text: noteFoot },
+    ],
+  };
+}

@@ -75,10 +75,9 @@ export function key(name: string) {
   if (goes && name === 'Enter' && on.tagName === 'BUTTON') act(() => on.click());
 }
 
-/** Today's Settings, behind its button on the new page, until its last group is built (F3). */
-export async function todaysSettings(page: Page) {
-  const button = () => page.all('[data-press="set.today"]')[0];
-  for (let i = 0; i < 100 && !button(); i++) await tick();
-  page.click(button());
-  for (let i = 0; i < 100 && !page.all('.wp-tab').length; i++) await tick();
+/** The press in Settings that opens the report. */
+export async function reportPress(page: Page, name = 'Report a problem') {
+  const button = () => page.all<HTMLButtonElement>('[data-press="report.open"]').find((b) => b.textContent === name);
+  for (let i = 0; i < 1000 && !button(); i++) await tick();
+  return button()!;
 }

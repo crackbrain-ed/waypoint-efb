@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { ReportFact } from '../../report.ts';
 import type { Snapshot } from '../../state.ts';
-import { focused, hold, key, load, openLine, openMore, pressThere, shownNow, tick, todaysSettings, wide, type Shown } from '../../testing/aroundViews.ts';
+import { focused, hold, key, load, openLine, openMore, pressThere, shownNow, reportPress, tick, wide, type Shown } from '../../testing/aroundViews.ts';
 import { act, clipboard, close, document, media, window, type Page } from '../../testing/dom.ts';
 
 after(close);
@@ -37,15 +37,13 @@ const answersReads = () => {
     ? new Promise<Response>((ok) => { reads.push({ url, answer: async (body, status = 200) => { ok(Response.json(body, { status })); await tick(); } }); })
     : was(url, init))) as typeof fetch;
 };
-/** The report of the page: its button is in today's Settings until F3, and opens the new dialog. */
+/** The report of the page: its button is in Settings. */
 async function reportRead(name?: string, read: ReportFact[] | null = facts, s?: Snapshot) {
   const opened = await openLine(s ?? load('start-empty'));
   answersReads();
   opened.page.click(opened.page.all('.wl-nav-rail__place').find((e) => e.textContent === 'Settings')!);
   await tick();
-  await todaysSettings(opened.page);
-  opened.page.click(opened.page.all('.wp-tab').find((a) => a.textContent!.trim() === 'About')!);
-  const opener = opened.page.button(name ?? 'Report a problem');
+  const opener = await reportPress(opened.page, name);
   opener.focus();
   opened.page.click(opener);
   await tick();
