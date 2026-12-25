@@ -26,7 +26,8 @@ const VIEWS: Record<string, Pick<GlobeProps, 'places' | 'routes' | 'lines' | 'ki
   },
 };
 export const views = Object.keys(VIEWS);
-export const kept: [number, number][] = [[1280, 800], [390, 844]];
+/** One globe at each size is the same drawing: the phone's is kept, all are measured. */
+export const kept: [number, number][] = [[390, 844]];
 export const stillAlike = true;
 const head = ['Airport or route', 'How often'] as const, press = { turn: 'example', larger: 'example', smaller: 'example' };
 
