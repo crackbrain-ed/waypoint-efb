@@ -1,0 +1,286 @@
+// The groups Window, Notifications, Phone and tablet, Logbook and wayPoint: each setting of today has its row, goes through today's route,
+// and stands as the core said it last.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import type { BackupNotice, UpdateView } from '../../state.ts';
+import type { TabletView } from '../../answer.ts';
+import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
+import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
+import { type as into } from '../../testing/flows.ts';
+import { board, openSettings, tick } from '../../testing/settings.ts';
+import { backupNow, FIX, others, phoneOff, phoneOn, resetNow, type Others } from '../../testing/settingsOthers.ts';
+import { settingsViews } from '../../testing/settingsViews.ts';
+
+after(close);
+const { TabletCard, TabletContext } = await source('/src/components/TabletCard.tsx');
+const { AboutCard } = await source('/src/components/AboutCard.tsx');
+const { backupWords } = await source('/src/useBackup.ts') as typeof import('../../useBackup.ts');
+const { tabletWords } = await source('/src/stage/setTablet.ts') as typeof import('../../stage/setTablet.ts');
+const { noticeWords } = await source('/src/stage/setBackup.ts') as typeof import('../../stage/setBackup.ts');
+const { about } = await source('/src/pages/settings/legal.ts') as typeof import('./legal.ts');
+
+const PIN = { pin: { pinSet: true, lockAfterMinutes: 15 }, phone: phoneOn() };
+const refusal = (code: string, message: string, more: object = {}) => ({ error: { code, message }, ...more });
+async function open(here: Partial<Others> = {}, { device = false, update, fails, flying = false }: { device?: boolean; update?: Partial<UpdateView>; fails?: object; flying?: boolean } = {}) {
+  const { snapshot, view, catalogue } = settingsViews.top(), all = others(here);
+  if (update) snapshot.update = { state: 'latest', version: null, build: null, newBuild: false, inApp: true, prompt: false, failed: false, checkedAt: null, couldNotCheck: false, ...update };
+  if (!flying) snapshot.flight = null;
+  const opened = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others: all, fails }, lock: { here: device ? 'device' : 'pc', pinSet: all.pin.pinSet } });
+  const has = (key: string) => !!document.getElementById(key), on = (key: string) => opened.row(key).querySelector('[role="switch"]')?.getAttribute('aria-checked');
+  const fields = (at: string) => [...opened.row(at).querySelectorAll<HTMLInputElement>('.wl-pin-form input')], save = (at: string) => opened.page.click(opened.row(at).querySelector('.wl-pin-form .wl-button')!);
+  const pick = async (key: string, text: string) => {
+    opened.page.click(opened.row(key).querySelector('.wl-select-box__button, button')!);
+    await tick();
+    opened.page.click([...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent!.includes(text))!);
+    await tick();
+  };
+  return { ...opened, has, on, fields, save, pick, all };
+}
+const dialog = () => document.querySelector<HTMLElement>('.wl-dialog')!;
+const answer = (text: string) => [...dialog().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === text)!;
+
+// The two sentences with a product's name are held in testing/named.
+test('risk 1: every setting of today has its row and its sentences', async () => {
+  const { page, press, end } = await open({ ...PIN });
+  await press('notify-samples', 'set.notify.samples');
+  await press('pin', 'set.pin.open', 'Change');
+  const text = page.app.textContent!;
+  const today = [
+    ...[...noteSettings, ...flightNotes].flatMap(({ title, help }) => [title, help]).filter((words) => !/VATSIM|Pegasus/.test(words)), noteFoot, 'How they look in Windows', 'Keep wayPoint on top', 'Keep the PC awake during a flight',
+    'From Dispatch until 30 minutes after you park. The screen may still turn off.', 'Open wayPoint on my phone or tablet', 'Open this on the phone', 'Signed-in phones and tablets', 'Sign out all', 'Current PIN', 'New PIN', '4 to 8 digits.', 'Repeat the PIN',
+    'Lock after', 'Back up after every completed flight', 'A backup holds the same as your logbook', 'It stays on this PC and is never sent.', 'Open the folder', 'Reset settings', 'Erase everything',
+    'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.', 'The same, plus the logbook, its backups, recorded flights and logs.', 'Report a problem', 'Suggest an improvement', 'MIT licence', 'build 1',
+  ];
+  assert.deepEqual(today.filter((words) => !text.includes(words)), []);
+  end();
+  const host = document.body.appendChild(document.createElement('div')), root = createRoot(host);
+  act(() => root.render(createElement(AboutCard, {})));
+  assert.ok(about.legal.startsWith(host.querySelector('.wp-about__note')!.textContent!), 'the note of today, letter for letter');
+  const links = (from: Element) => [...from.querySelectorAll('a')].map((a) => a.getAttribute('href')).sort();
+  assert.deepEqual(links(host), about.links.map((l) => l.url).sort());
+  act(() => root.unmount());
+});
+
+test('a switch of the window or of a notification goes through its route with the version, and turns when the core says so', async () => {
+  const { holds, sent, press, on, text, end } = await open();
+  assert.equal(on('notify-wrongAltimeter'), 'true', 'a core that does not name it has it on');
+  for (const [key, id, url, body] of [
+    ['window-onTop', 'set.window.onTop', '/api/setup/window', { on: !holds.view.window.onTop }], ['window-keepAwake', 'set.window.keepAwake', '/api/setup/window', { keepAwake: !holds.view.window.keepAwake }],
+    ['notify-wrongAltimeter', 'set.notify', '/api/setup/notifications', { wrongAltimeter: false }], ['notify-needsYou', 'set.notify', '/api/setup/notifications', { needsYou: false }],
+  ] as const) {
+    const was = on(key);
+    await press(key, id);
+    const post = sent.pop()!;
+    assert.deepEqual([post.url, post.body], [url, { version: holds.view.version, ...body }]);
+    assert.equal(on(key), was, `${key} waits for the core`);
+    await post.answer(refusal('x', 'Not saved.'), 409);
+    await tick();
+    assert.deepEqual([on(key), /Not saved\./.test(text(key))], [was, true]);
+  }
+  holds.view = { ...holds.view, notifications: { ...holds.view.notifications, wrongAltimeter: false } };
+  await press('notify-wrongAltimeter', 'set.notify');
+  await sent.pop()!.answer(holds.view);
+  await tick();
+  assert.equal(on('notify-wrongAltimeter'), 'false');
+  end();
+});
+
+test('risk 3 and 9: a phone changes only the notifications, reads no reset and no tablet, and says where the rest is changed', async () => {
+  const { page, holds, has, on, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
+  const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
+  assert.deepEqual([...new Set(own)].sort(), ['set.copy', 'set.notify', 'set.notify.samples', 'set.page', 'set.report', 'set.toLogbook', 'set.today']);
+  assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
+  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, true, 'true']);
+  for (const key of ['window-onTop', 'window-keepAwake', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);
+  assert.match(text('pin-after'), /15 minutes/);
+  end();
+});
+
+test('risk 2: the first PIN is set and the phone turned on; the PIN goes out once and is never on the page', async () => {
+  const { page, row, press, sent, fields, save, holds, all, end } = await open();
+  assert.ok(row('phone-on').querySelector<HTMLButtonElement>('[role="switch"]')!.disabled, 'not without a PIN');
+  await press('phone-on', 'set.pin.open');
+  const [first, second] = fields('phone-on');
+  into(first, '2580'); into(second, '2581');
+  save('phone-on');
+  assert.deepEqual([sent.length, row('phone-on').textContent!.includes('The two PINs are different.')], [0, true]);
+  into(second, '2580');
+  save('phone-on');
+  assert.ok(!document.documentElement.outerHTML.includes('2580'));
+  const post = sent.pop()!;
+  assert.deepEqual([post.url, post.body], ['/api/settings/pin', { pin: '2580' }]);
+  Object.assign(all, { pin: { pinSet: true, lockAfterMinutes: 15 }, phone: { ...phoneOff, pinSet: true } });
+  await post.answer({ pinSet: true, lockAfterMinutes: 15, token: 'example' });
+  for (let i = 0; i < 5; i++) await tick();
+  const turn = sent.pop()!;
+  assert.deepEqual([turn.url, turn.body], ['/api/settings/phone', { on: true }]);
+  holds.others = { ...all, phone: phoneOn() };
+  await turn.answer(phoneOn());
+  await tick();
+  assert.ok(row('phone-address').textContent!.includes('http://192.168.0.20:48800'));
+  assert.equal(page.all('.wl-pin-form').length, 0);
+  assert.ok(!document.documentElement.outerHTML.includes('2580'));
+  end();
+});
+
+test('risk 2: Change and Remove ask for the PIN of now; a wrong one stands at its field, a wait closes the fields, closing forgets', async () => {
+  const { row, press, sent, fields, save, end } = await open(PIN);
+  await press('pin', 'set.pin.open', 'Change');
+  fields('pin').forEach((one, i) => into(one, ['1111', '2580', '2580'][i]));
+  save('pin');
+  const post = sent.pop()!;
+  assert.deepEqual(post.body, { pin: '2580', current: '1111' });
+  await post.answer(refusal('wrong-pin', 'Wrong PIN.'), 403);
+  await tick();
+  assert.equal(row('pin').querySelector('.wl-pin-field__error')!.textContent, 'Wrong PIN.');
+  assert.ok(!document.documentElement.outerHTML.includes('1111'));
+  save('pin');
+  await sent.pop()!.answer(refusal('pin-wait', 'Wait.', { waitSeconds: 30 }), 429);
+  await tick();
+  assert.match(row('pin').textContent!, /Wait 30 s, then try again\./);
+  assert.ok(fields('pin').every((f) => f.disabled));
+  await press('pin', 'set.pin.open', 'Close');
+  await press('pin', 'set.pin.open', 'Remove');
+  assert.deepEqual(fields('pin').map((f) => f.value), ['']);
+  end();
+});
+
+test('when the page locks is a list with all times of today, and a press sends the one that was chosen', async () => {
+  const { row, sent, pick, all, end } = await open(PIN);
+  await pick('pin-after', '1 hour');
+  const post = sent.pop()!;
+  assert.deepEqual([post.url, post.body], ['/api/settings/lock-after', { minutes: 60 }]);
+  assert.match(row('pin-after').textContent!, /15 minutes/, 'as the core has it');
+  Object.assign(all.pin, { lockAfterMinutes: 60 });
+  await post.answer({ pinSet: true, lockAfterMinutes: 60 });
+  await tick();
+  assert.match(row('pin-after').textContent!, /1 hour/);
+  end();
+});
+
+test('the phone: a refusal has its fix and changes nothing, another address is sent, the address and the command are copied', async () => {
+  const { press, sent, on, text, pick, end } = await open({ ...PIN, phone: phoneOn({ addresses: [{ address: '192.168.0.20', name: 'Wi-Fi', preferred: true }, { address: '192.168.0.21', name: 'Ethernet', preferred: false }], firewall: 'likely-blocked', fix: FIX }) });
+  await press('phone-on', 'set.phone.on');
+  assert.deepEqual(sent.at(-1)!.body, { on: false });
+  await sent.pop()!.answer(refusal('port', 'The port is taken.', { fix: 'Close the other program.' }), 409);
+  await tick();
+  assert.deepEqual([on('phone-on'), /The port is taken\. Close the other program\./.test(text('phone-on'))], ['true', true]);
+  await pick('phone-pick', 'Ethernet');
+  assert.deepEqual(sent.at(-1)!.body, { on: true, address: '192.168.0.21' });
+  await sent.pop()!.answer(phoneOn({ address: '192.168.0.21' }));
+  await tick();
+  assert.match(text('phone-address'), /no longer this PC's/);
+  await press('phone-address', 'set.copy');
+  assert.equal(board.text, 'http://192.168.0.20:48800');
+  await press('phone-devices', 'set.phone.signOut');
+  assert.equal(sent.pop()!.url, '/api/settings/phone/sign-out');
+  end();
+});
+
+test('risk 9: each state of the tablet has the sentence of today, letter for letter, and the presses of today', async () => {
+  const states: TabletView[] = (['off', 'adds', 'updates', 'removes', 'added', 'notFound', 'foreign', 'failed', 'someLeft', 'leftOut'] as const).flatMap((state) => [true, false].flatMap((wanted) => [true, false].map((unsure) => (
+    { state, wanted, unsure, removing: !wanted, reason: 'Access is denied.', folder: 'waypoint-efb' }))));
+  for (const view of states) {
+    const host = document.body.appendChild(document.createElement('div')), root = createRoot(host);
+    await act(async () => root.render(createElement(TabletContext.Provider, { value: { get: () => Promise.resolve(view) } }, createElement(TabletCard))));
+    assert.equal(tabletWords(view), host.querySelector('[role="status"]')!.textContent, view.state);
+    const old = [...host.querySelectorAll('button')].map((b) => b.textContent).sort();
+    act(() => root.unmount());
+    host.remove();
+    const { row, end } = await open({ tablet: view });
+    assert.deepEqual([...row('tablet-app').querySelectorAll('button')].map((b) => b.textContent).sort(), old, view.state);
+    assert.ok(row('tablet-app').textContent!.includes(tabletWords(view)));
+    end();
+  }
+});
+
+test('a press on the tablet goes to its route, and its answer is what stands', async () => {
+  const { press, sent, text, end } = await open();
+  await press('tablet-app', 'set.tablet.add');
+  assert.equal(sent.at(-1)!.url, '/api/tablet/add');
+  await sent.pop()!.answer({ state: 'added', wanted: true, unsure: false });
+  await tick();
+  assert.match(text('tablet-app'), /Added\. MSFS shows it after its next start\..*Remove it here before you uninstall wayPoint\./);
+  end();
+});
+
+test('the backups: the words of today, Use it with the backup that was shown, and what came back', async () => {
+  const at = '2026-01-02T10:00:00Z', notices: BackupNotice[] = [{ state: 'failed', why: 'noRoom', flight: 'XAMPLE1' }, { state: 'failed', why: 'cantWrite', flight: '' }, { state: 'failed', why: 'notWhole' }, { state: 'damaged', at, flights: 1 }, { state: 'replacing', at, flights: 12 }, { state: 'stuck', file: 'x.sqlite' }, { state: 'beside', file: 'x.sqlite' }];
+  for (const n of notices) assert.deepEqual(noticeWords(n), backupWords(n), n.state);
+  const { press, sent, text, control, end } = await open({ backup: backupNow({ notice: { state: 'damaged', at, flights: 12 } }) });
+  assert.ok(control('backup-notice', 'set.backup.leave', 'Leave it'));
+  await press('backup-notice', 'set.backup.use');
+  assert.deepEqual([sent.at(-1)!.url, sent.at(-1)!.body], ['/api/backup/use', { at }]);
+  await sent.pop()!.answer(backupNow());
+  await tick();
+  assert.match(text('backup-back'), /Your flights are back12 from the backup\. The damaged file is kept\./);
+  await press('backup-on', 'set.backup.on');
+  assert.deepEqual([sent.at(-1)!.url, sent.at(-1)!.body], ['/api/backup/switch', { on: false }]);
+  end();
+});
+
+test('risk 5: Erase everything needs the word and the second press; a refusal stands in the question', async () => {
+  const { press, sent, end } = await open();
+  await press('reset-everything', 'set.reset.open');
+  assert.match(dialog().textContent!, /Goes.*Your settings.*Never touched.*nothing is cancelled/);
+  assert.ok(!dialog().textContent!.includes('Stays'));
+  answer('Erase everything').click();
+  assert.deepEqual([sent.length, answer('Erase everything').disabled], [0, true]);
+  into(dialog().querySelector('input')!, 'eras');
+  assert.ok(answer('Erase everything').disabled);
+  into(dialog().querySelector('input')!, ' Erase ');
+  act(() => dialog().querySelector<HTMLElement>('[role="switch"]')!.click());
+  act(() => answer('Erase everything').click());
+  assert.deepEqual([sent.at(-1)!.url, sent.at(-1)!.body], ['/api/reset', { kind: 'everything', word: ' Erase ', copy: true }]);
+  await sent.pop()!.answer(refusal('copy', 'The copy could not be written.'), 409);
+  await tick();
+  assert.match(dialog().textContent!, /The copy could not be written\./);
+  act(() => answer('Erase everything').click());
+  await sent.pop()!.answer({ restarting: true, copy: null });
+  await tick();
+  assert.match(dialog().textContent!, /wayPoint is restarting into its first-run setup/);
+  assert.ok(answer('Keep everything').disabled);
+  end();
+});
+
+test('a reset is off in a flight, with the reason of the core', async () => {
+  const { row, page, end } = await open({ reset: resetNow(false) });
+  assert.ok(['reset-settings', 'reset-everything'].every((key) => row(key).querySelector('button')!.disabled));
+  assert.match(page.app.textContent!, /Reset is off during a flight\./);
+  end();
+});
+
+test('the version: a check that comes too early waits, an update is put in on the PC, and in flight it waits', async () => {
+  const { press, sent, text, control, end } = await open({}, { update: { state: 'newer', version: '1.0.15', build: 1 } });
+  assert.match(text('waypoint-version'), /wayPoint 1\.0\.15 is out/);
+  await press('waypoint-version', 'update.press', 'Check now');
+  assert.equal(sent.at(-1)!.url, '/api/update/check');
+  await sent.pop()!.answer(refusal('too-early', 'Asked a moment ago.', { waitSeconds: 60 }), 429);
+  await tick();
+  assert.deepEqual([/Asked a moment ago\./.test(text('waypoint-version')), !!control('waypoint-version', 'update.press', 'Check now')], [true, false]);
+  await press('waypoint-version', 'update.press', 'Update and restart');
+  assert.equal(sent.pop()!.url, '/api/update/install');
+  end();
+  const flying = await open({}, { update: { state: 'newer', version: '1.0.15', build: 1 }, flying: true });
+  assert.match(flying.text('waypoint-version'), /It can wait until after the flight\./);
+  assert.equal(!!flying.control('waypoint-version', 'update.press', 'Update and restart'), false);
+  flying.end();
+});
+
+test('what can\'t be read says so at its row with the reason, and Read again reads it', async () => {
+  const failed = () => Response.json(refusal('x', 'The file is locked.'), { status: 500 }), fails: Record<string, Response> = Object.fromEntries(['phone', 'pin', 'backup', 'tablet', 'reset'].map((k) => [k, failed()]));
+  const { text, press, on, end } = await open({}, { fails });
+  for (const key of ['phone-on', 'pin', 'backup-on', 'tablet-app', 'reset']) assert.match(text(key), /Could not be read.*The file is locked\./, key);
+  delete fails.backup;
+  await press('backup-on', 'set.backup.read');
+  await tick();
+  assert.equal(on('backup-on'), 'true');
+  end();
+});
+
+test('without the setup the phone, the backup, the report and the reset are there all the same', async () => {
+  const { has, page, end } = await open({}, { fails: { setup: Response.json(refusal('x', 'Broken.'), { status: 500 }) } });
+  assert.deepEqual([has('window-onTop'), has('phone-on'), has('backup-on'), has('reset-settings')], [false, true, true, true]);
+  assert.ok(page.button('Report a problem') && page.button('Suggest an improvement'));
+  end();
+});

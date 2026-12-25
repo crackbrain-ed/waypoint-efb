@@ -420,40 +420,418 @@
      }
     ]
    }
+  ],
+  "to": "Accounts",
+  "window": [
+   {
+    "key": "window-onTop",
+    "label": "Keep wayPoint on top",
+    "control": {
+     "kind": "switch",
+     "press": "set.window.onTop",
+     "args": {},
+     "name": "Keep wayPoint on top",
+     "on": false
+    }
+   },
+   {
+    "key": "window-keepAwake",
+    "label": "Keep the PC awake during a flight",
+    "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
+    "control": {
+     "kind": "switch",
+     "press": "set.window.keepAwake",
+     "args": {},
+     "name": "Keep the PC awake during a flight",
+     "on": true
+    }
+   }
+  ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    }
+   ],
+   "foot": "Shown only when the wayPoint window is not in front."
+  },
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "control": {
+     "kind": "switch",
+     "press": "set.phone.on",
+     "args": {},
+     "name": "Open wayPoint on my phone or tablet",
+     "on": false
+    },
+    "still": true,
+    "more": "Set a PIN first: phones and tablets need it.",
+    "links": [
+     {
+      "press": "set.pin.open",
+      "args": {
+       "area": "phone"
+      },
+      "text": "Set PIN",
+      "name": "Set PIN and turn on",
+      "opens": false
+     }
+    ]
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "Off",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "control": {
+     "kind": "button",
+     "press": "set.pin.open",
+     "args": {
+      "area": "set"
+     },
+     "text": "Set",
+     "name": "Set: PIN",
+     "opens": false
+    }
+   }
+  ],
+  "tablet": [
+   {
+    "key": "tablet-app",
+    "label": "In the sim's tablet",
+    "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "set.tablet.add",
+     "args": {},
+     "text": "Add to the tablet",
+     "name": "Add to the tablet: In the sim's tablet"
+    }
+   }
+  ],
+  "logbook": [
+   {
+    "key": "backup-on",
+    "label": "Back up after every completed flight",
+    "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
+    "control": {
+     "kind": "switch",
+     "press": "set.backup.on",
+     "args": {},
+     "name": "Back up after every completed flight",
+     "on": true
+    }
+   },
+   {
+    "key": "backup-folder",
+    "label": "A backup holds the same as your logbook",
+    "note": "It stays on this PC and is never sent.",
+    "control": {
+     "kind": "button",
+     "press": "set.backup.folder",
+     "args": {},
+     "text": "Open the folder"
+    }
+   },
+   {
+    "key": "history",
+    "label": "Bring in my Example Network history",
+    "note": "This is done in the Logbook, under Flights.",
+    "control": {
+     "kind": "button",
+     "press": "set.toLogbook",
+     "args": {},
+     "text": "Open the Logbook"
+    }
+   }
+  ],
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "set.report",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "set.report",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "still": false,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "settings"
+     },
+     "text": "Reset",
+     "name": "Reset settings"
+    }
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "still": false,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "everything"
+     },
+     "text": "Erase",
+     "name": "Erase everything"
+    }
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
   ]
  },
  "open": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
   "accounts": [
    {
     "key": "account-site",
@@ -652,352 +1030,9 @@
      }
     ]
    }
-  ],
-  "parts": [
-   {
-    "title": "Networks",
-    "note": "The online services wayPoint works with.",
-    "rows": [
-     {
-      "key": "plugin-site",
-      "label": "Example Airlines",
-      "sign": {
-       "icon": "ticket"
-      },
-      "note": "Your airline's booking page.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "site"
-       },
-       "name": "Use Example Airlines",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-site"
-        },
-        "text": "Details",
-        "name": "Details: Example Airlines",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-plans",
-      "label": "Example Plans",
-      "sign": {
-       "icon": "route"
-      },
-      "note": "The plan and its waypoints.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "plans"
-       },
-       "name": "Use Example Plans",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "plans"
-        },
-        "text": "Sign-in needed",
-        "name": "Sign-in needed: Example Plans"
-       }
-      ]
-     },
-     {
-      "key": "plugin-live",
-      "label": "Example Network",
-      "sign": {
-       "icon": "globe"
-      },
-      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "live"
-       },
-       "name": "Use Example Network",
-       "on": false
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-real",
-      "label": "Example Flights",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "The real flight on your route.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "real"
-       },
-       "name": "Use Example Flights",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "real"
-        },
-        "text": "No key",
-        "name": "No key: Example Flights"
-       }
-      ]
-     },
-     {
-      "key": "plugin-sky",
-      "label": "Example Forecast",
-      "sign": {
-       "icon": "cloud"
-      },
-      "note": "The forecast and the warnings.",
-      "version": "plugin 1.0.14",
-      "state": "Failed",
-      "tone": "caution",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "sky"
-       },
-       "name": "Use Example Forecast",
-       "on": true
-      },
-      "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you."
-     }
-    ]
-   },
-   {
-    "title": "Apps on this PC",
-    "end": {
-     "press": "plg.toFlows",
-     "text": "Start and order: Flows"
-    },
-    "rows": [
-     {
-      "key": "plugin-load",
-      "label": "Example Loader",
-      "sign": {
-       "app": "load"
-      },
-      "note": "Boarding and fuel.",
-      "version": "plugin 1.0.14",
-      "detail": "2.4.1",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "load"
-       },
-       "name": "Use Example Loader",
-       "on": true
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-track",
-      "label": "Example Tracker",
-      "sign": {
-       "app": "track"
-      },
-      "note": "Follows your flight for your airline.",
-      "version": "plugin 1.0.14",
-      "detail": "2.4.1",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "track"
-       },
-       "name": "Use Example Tracker",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toPlugins",
-        "args": {
-         "plugin": "live"
-        },
-        "text": "needs Example Network",
-        "name": "Example Tracker needs Example Network"
-       }
-      ]
-     },
-     {
-      "key": "plugin-wx",
-      "label": "Example Weather for the whole of the simulated world",
-      "sign": {
-       "app": "wx"
-      },
-      "note": "Weather of the hour.",
-      "version": "plugin 1.0.14-beta.3+build.202…",
-      "detail": "12.0.4711.20261225-prev…",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "wx"
-       },
-       "name": "Use Example Weather for the whole of the simulated world",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-wx"
-        },
-        "text": "Details",
-        "name": "Details: Example Weather for the whole of the simulated world",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-chat",
-      "label": "Example Client",
-      "sign": {
-       "app": "chat"
-      },
-      "note": "Connects you to the network.",
-      "version": "plugin 1.0.14",
-      "state": "Not found on this PC",
-      "links": []
-     }
-    ]
-   },
-   {
-    "title": "Aircraft",
-    "end": {
-     "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
-    },
-    "rows": [
-     {
-      "key": "plugin-xtwn",
-      "label": "Example XTWN",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "Types: XTWN",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "xtwn"
-       },
-       "name": "Use Example XTWN",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-xtwn"
-        },
-        "text": "Details",
-        "name": "Details: Example XTWN",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-own-xjet",
-      "label": "Example XJET",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "Types: XJET",
-      "state": "Yours",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "own-xjet"
-       },
-       "name": "Use Example XJET",
-       "on": false
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-yours.2",
-      "label": "broken.json",
-      "sign": {
-       "icon": "plane"
-      },
-      "state": "Yours, not used",
-      "tone": "caution",
-      "links": [],
-      "more": "It has a field wayPoint doesn't know."
-     },
-     {
-      "key": "own-profiles",
-      "label": "Your own profiles are files in one folder",
-      "control": {
-       "kind": "button",
-       "press": "plg.folder",
-       "args": {},
-       "text": "Open the folder"
-      }
-     }
-    ]
-   }
   ]
  },
  "keys": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
   "accounts": [
    {
     "key": "account-site",
@@ -1515,37 +1550,7 @@
   ]
  },
  "keysOnDevice": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
   "place": "device",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
   "accounts": [
    {
     "key": "account-site",
@@ -1913,40 +1918,178 @@
      }
     ]
    }
+  ],
+  "window": [
+   {
+    "key": "window-onTop",
+    "label": "Keep wayPoint on top",
+    "state": "Off",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "window-keepAwake",
+    "label": "Keep the PC awake during a flight",
+    "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
+    "state": "On",
+    "more": "Change this on the PC."
+   }
+  ],
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "state": "Off",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "Off",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "more": "Change this on the PC."
+   }
+  ],
+  "tablet": null,
+  "logbook": [
+   {
+    "key": "backup-on",
+    "label": "Back up after every completed flight",
+    "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "backup-folder",
+    "label": "A backup holds the same as your logbook",
+    "note": "It stays on this PC and is never sent."
+   },
+   {
+    "key": "history",
+    "label": "Bring in my Example Network history",
+    "note": "This is done in the Logbook, under Flights.",
+    "control": {
+     "kind": "button",
+     "press": "set.toLogbook",
+     "args": {},
+     "text": "Open the Logbook"
+    }
+   }
+  ],
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "set.report",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "set.report",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
   ]
  },
  "kept": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
   "accounts": [
    {
     "key": "account-site",
@@ -2362,539 +2505,9 @@
   ]
  },
  "plugins": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
-  "accounts": [
-   {
-    "key": "account-site",
-    "label": "Example Airlines",
-    "sign": {
-     "icon": "ticket"
-    },
-    "note": "example-air.example, signed in",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-site",
-      "plugin": "site"
-     },
-     "text": "Change",
-     "name": "Change: Example Airlines account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-plans",
-    "label": "Example Plans",
-    "sign": {
-     "icon": "route"
-    },
-    "note": "example-pilot, not signed in",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-plans",
-      "plugin": "plans"
-     },
-     "text": "Change",
-     "name": "Change: Example Plans account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-live",
-    "label": "Example Network",
-    "sign": {
-     "icon": "globe"
-    },
-    "note": "Plugin is off. 9000001",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-live",
-      "plugin": "live"
-     },
-     "text": "Change",
-     "name": "Change: Example Network account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-real",
-    "label": "Example Flights",
-    "sign": {
-     "icon": "plane"
-    },
-    "note": "No key. The real flight on your route.",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-real",
-      "plugin": "real"
-     },
-     "text": "Add key",
-     "name": "Add key: Example Flights account",
-     "opens": false
-    }
-   }
-  ],
-  "parts": [
-   {
-    "title": "Networks",
-    "note": "The online services wayPoint works with.",
-    "rows": [
-     {
-      "key": "plugin-site",
-      "label": "Example Airlines",
-      "sign": {
-       "icon": "ticket"
-      },
-      "note": "Your airline's booking page.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "site"
-       },
-       "name": "Use Example Airlines",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-site"
-        },
-        "text": "Details",
-        "name": "Details: Example Airlines",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-plans",
-      "label": "Example Plans",
-      "sign": {
-       "icon": "route"
-      },
-      "note": "The plan and its waypoints.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "plans"
-       },
-       "name": "Use Example Plans",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "plans"
-        },
-        "text": "Sign-in needed",
-        "name": "Sign-in needed: Example Plans"
-       }
-      ]
-     },
-     {
-      "key": "plugin-live",
-      "label": "Example Network",
-      "sign": {
-       "icon": "globe"
-      },
-      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "live"
-       },
-       "name": "Use Example Network",
-       "on": false
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-real",
-      "label": "Example Flights",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "The real flight on your route.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "real"
-       },
-       "name": "Use Example Flights",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "real"
-        },
-        "text": "No key",
-        "name": "No key: Example Flights"
-       }
-      ]
-     },
-     {
-      "key": "plugin-sky",
-      "label": "Example Forecast",
-      "sign": {
-       "icon": "cloud"
-      },
-      "note": "The forecast and the warnings.",
-      "version": "plugin 1.0.14",
-      "state": "Failed",
-      "tone": "caution",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "sky"
-       },
-       "name": "Use Example Forecast",
-       "on": true
-      },
-      "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you."
-     }
-    ]
-   },
-   {
-    "title": "Apps on this PC",
-    "end": {
-     "press": "plg.toFlows",
-     "text": "Start and order: Flows"
-    },
-    "rows": [
-     {
-      "key": "plugin-load",
-      "label": "Example Loader",
-      "sign": {
-       "app": "load"
-      },
-      "note": "Boarding and fuel.",
-      "version": "plugin 1.0.14",
-      "detail": "2.4.1",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "load"
-       },
-       "name": "Use Example Loader",
-       "on": true
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-track",
-      "label": "Example Tracker",
-      "sign": {
-       "app": "track"
-      },
-      "note": "Follows your flight for your airline.",
-      "version": "plugin 1.0.14",
-      "detail": "2.4.1",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "track"
-       },
-       "name": "Use Example Tracker",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toPlugins",
-        "args": {
-         "plugin": "live"
-        },
-        "text": "needs Example Network",
-        "name": "Example Tracker needs Example Network"
-       }
-      ]
-     },
-     {
-      "key": "plugin-wx",
-      "label": "Example Weather for the whole of the simulated world",
-      "sign": {
-       "app": "wx"
-      },
-      "note": "Weather of the hour.",
-      "version": "plugin 1.0.14-beta.3+build.202…",
-      "detail": "12.0.4711.20261225-prev…",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "wx"
-       },
-       "name": "Use Example Weather for the whole of the simulated world",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-wx"
-        },
-        "text": "Details",
-        "name": "Details: Example Weather for the whole of the simulated world",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-chat",
-      "label": "Example Client",
-      "sign": {
-       "app": "chat"
-      },
-      "note": "Connects you to the network.",
-      "version": "plugin 1.0.14",
-      "state": "Not found on this PC",
-      "links": []
-     }
-    ]
-   },
-   {
-    "title": "Aircraft",
-    "end": {
-     "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
-    },
-    "rows": [
-     {
-      "key": "plugin-xtwn",
-      "label": "Example XTWN",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "Types: XTWN",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "xtwn"
-       },
-       "name": "Use Example XTWN",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-xtwn"
-        },
-        "text": "Details",
-        "name": "Details: Example XTWN",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-own-xjet",
-      "label": "Example XJET",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "Types: XJET",
-      "state": "Yours",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "own-xjet"
-       },
-       "name": "Use Example XJET",
-       "on": false
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-yours.2",
-      "label": "broken.json",
-      "sign": {
-       "icon": "plane"
-      },
-      "state": "Yours, not used",
-      "tone": "caution",
-      "links": [],
-      "more": "It has a field wayPoint doesn't know."
-     },
-     {
-      "key": "own-profiles",
-      "label": "Your own profiles are files in one folder",
-      "control": {
-       "kind": "button",
-       "press": "plg.folder",
-       "args": {},
-       "text": "Open the folder"
-      }
-     }
-    ]
-   }
-  ],
   "to": "Networks"
  },
  "apps": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
-  "accounts": [
-   {
-    "key": "account-site",
-    "label": "Example Airlines",
-    "sign": {
-     "icon": "ticket"
-    },
-    "note": "example-air.example, signed in",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-site",
-      "plugin": "site"
-     },
-     "text": "Change",
-     "name": "Change: Example Airlines account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-plans",
-    "label": "Example Plans",
-    "sign": {
-     "icon": "route"
-    },
-    "note": "example-pilot, not signed in",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-plans",
-      "plugin": "plans"
-     },
-     "text": "Change",
-     "name": "Change: Example Plans account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-live",
-    "label": "Example Network",
-    "sign": {
-     "icon": "globe"
-    },
-    "note": "Plugin is off. 9000001",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-live",
-      "plugin": "live"
-     },
-     "text": "Change",
-     "name": "Change: Example Network account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-real",
-    "label": "Example Flights",
-    "sign": {
-     "icon": "plane"
-    },
-    "note": "No key. The real flight on your route.",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-real",
-      "plugin": "real"
-     },
-     "text": "Add key",
-     "name": "Add key: Example Flights account",
-     "opens": false
-    }
-   }
-  ],
   "parts": [
    {
     "title": "Networks",
@@ -3225,461 +2838,10 @@
   "to": "Apps on this PC"
  },
  "aircraft": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
-  "accounts": [
-   {
-    "key": "account-site",
-    "label": "Example Airlines",
-    "sign": {
-     "icon": "ticket"
-    },
-    "note": "example-air.example, signed in",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-site",
-      "plugin": "site"
-     },
-     "text": "Change",
-     "name": "Change: Example Airlines account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-plans",
-    "label": "Example Plans",
-    "sign": {
-     "icon": "route"
-    },
-    "note": "example-pilot, not signed in",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-plans",
-      "plugin": "plans"
-     },
-     "text": "Change",
-     "name": "Change: Example Plans account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-live",
-    "label": "Example Network",
-    "sign": {
-     "icon": "globe"
-    },
-    "note": "Plugin is off. 9000001",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-live",
-      "plugin": "live"
-     },
-     "text": "Change",
-     "name": "Change: Example Network account",
-     "opens": false
-    }
-   },
-   {
-    "key": "account-real",
-    "label": "Example Flights",
-    "sign": {
-     "icon": "plane"
-    },
-    "note": "No key. The real flight on your route.",
-    "control": {
-     "kind": "button",
-     "press": "acct.open",
-     "args": {
-      "key": "account-real",
-      "plugin": "real"
-     },
-     "text": "Add key",
-     "name": "Add key: Example Flights account",
-     "opens": false
-    }
-   }
-  ],
-  "parts": [
-   {
-    "title": "Networks",
-    "note": "The online services wayPoint works with.",
-    "rows": [
-     {
-      "key": "plugin-site",
-      "label": "Example Airlines",
-      "sign": {
-       "icon": "ticket"
-      },
-      "note": "Your airline's booking page.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "site"
-       },
-       "name": "Use Example Airlines",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-site"
-        },
-        "text": "Details",
-        "name": "Details: Example Airlines",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-plans",
-      "label": "Example Plans",
-      "sign": {
-       "icon": "route"
-      },
-      "note": "The plan and its waypoints.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "plans"
-       },
-       "name": "Use Example Plans",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "plans"
-        },
-        "text": "Sign-in needed",
-        "name": "Sign-in needed: Example Plans"
-       }
-      ]
-     },
-     {
-      "key": "plugin-live",
-      "label": "Example Network",
-      "sign": {
-       "icon": "globe"
-      },
-      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "live"
-       },
-       "name": "Use Example Network",
-       "on": false
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-real",
-      "label": "Example Flights",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "The real flight on your route.",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "real"
-       },
-       "name": "Use Example Flights",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "real"
-        },
-        "text": "No key",
-        "name": "No key: Example Flights"
-       }
-      ]
-     },
-     {
-      "key": "plugin-sky",
-      "label": "Example Forecast",
-      "sign": {
-       "icon": "cloud"
-      },
-      "note": "The forecast and the warnings.",
-      "version": "plugin 1.0.14",
-      "state": "Failed",
-      "tone": "caution",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "sky"
-       },
-       "name": "Use Example Forecast",
-       "on": true
-      },
-      "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you."
-     }
-    ]
-   },
-   {
-    "title": "Apps on this PC",
-    "end": {
-     "press": "plg.toFlows",
-     "text": "Start and order: Flows"
-    },
-    "rows": [
-     {
-      "key": "plugin-load",
-      "label": "Example Loader",
-      "sign": {
-       "app": "load"
-      },
-      "note": "Boarding and fuel.",
-      "version": "plugin 1.0.14",
-      "detail": "2.4.1",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "load"
-       },
-       "name": "Use Example Loader",
-       "on": true
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-track",
-      "label": "Example Tracker",
-      "sign": {
-       "app": "track"
-      },
-      "note": "Follows your flight for your airline.",
-      "version": "plugin 1.0.14",
-      "detail": "2.4.1",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "track"
-       },
-       "name": "Use Example Tracker",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.toPlugins",
-        "args": {
-         "plugin": "live"
-        },
-        "text": "needs Example Network",
-        "name": "Example Tracker needs Example Network"
-       }
-      ]
-     },
-     {
-      "key": "plugin-wx",
-      "label": "Example Weather for the whole of the simulated world",
-      "sign": {
-       "app": "wx"
-      },
-      "note": "Weather of the hour.",
-      "version": "plugin 1.0.14-beta.3+build.202…",
-      "detail": "12.0.4711.20261225-prev…",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.app",
-       "args": {
-        "plugin": "wx"
-       },
-       "name": "Use Example Weather for the whole of the simulated world",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-wx"
-        },
-        "text": "Details",
-        "name": "Details: Example Weather for the whole of the simulated world",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-chat",
-      "label": "Example Client",
-      "sign": {
-       "app": "chat"
-      },
-      "note": "Connects you to the network.",
-      "version": "plugin 1.0.14",
-      "state": "Not found on this PC",
-      "links": []
-     }
-    ]
-   },
-   {
-    "title": "Aircraft",
-    "end": {
-     "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
-    },
-    "rows": [
-     {
-      "key": "plugin-xtwn",
-      "label": "Example XTWN",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "Types: XTWN",
-      "version": "plugin 1.0.14",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "xtwn"
-       },
-       "name": "Use Example XTWN",
-       "on": true
-      },
-      "links": [
-       {
-        "press": "plg.details",
-        "args": {
-         "key": "plugin-xtwn"
-        },
-        "text": "Details",
-        "name": "Details: Example XTWN",
-        "opens": false
-       }
-      ]
-     },
-     {
-      "key": "plugin-own-xjet",
-      "label": "Example XJET",
-      "sign": {
-       "icon": "plane"
-      },
-      "note": "Types: XJET",
-      "state": "Yours",
-      "control": {
-       "kind": "switch",
-       "press": "plg.use.plugin",
-       "args": {
-        "plugin": "own-xjet"
-       },
-       "name": "Use Example XJET",
-       "on": false
-      },
-      "links": []
-     },
-     {
-      "key": "plugin-yours.2",
-      "label": "broken.json",
-      "sign": {
-       "icon": "plane"
-      },
-      "state": "Yours, not used",
-      "tone": "caution",
-      "links": [],
-      "more": "It has a field wayPoint doesn't know."
-     },
-     {
-      "key": "own-profiles",
-      "label": "Your own profiles are files in one folder",
-      "control": {
-       "kind": "button",
-       "press": "plg.folder",
-       "args": {},
-       "text": "Open the folder"
-      }
-     }
-    ]
-   }
-  ],
   "to": "Aircraft"
  },
  "device": {
-  "title": "Settings",
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
   "place": "device",
-  "header": {
-   "callsign": "XMP123",
-   "route": "Free flight",
-   "meta": "Example flight, XTWN",
-   "clock": "10:01Z",
-   "old": false
-  },
   "accounts": [
    {
     "key": "account-site",
@@ -4011,6 +3173,2182 @@
     ]
    }
   ],
-  "to": "Networks"
+  "to": "Networks",
+  "window": [
+   {
+    "key": "window-onTop",
+    "label": "Keep wayPoint on top",
+    "state": "Off",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "window-keepAwake",
+    "label": "Keep the PC awake during a flight",
+    "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
+    "state": "On",
+    "more": "Change this on the PC."
+   }
+  ],
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "state": "Off",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "Off",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "more": "Change this on the PC."
+   }
+  ],
+  "tablet": null,
+  "logbook": [
+   {
+    "key": "backup-on",
+    "label": "Back up after every completed flight",
+    "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "backup-folder",
+    "label": "A backup holds the same as your logbook",
+    "note": "It stays on this PC and is never sent."
+   },
+   {
+    "key": "history",
+    "label": "Bring in my Example Network history",
+    "note": "This is done in the Logbook, under Flights.",
+    "control": {
+     "kind": "button",
+     "press": "set.toLogbook",
+     "args": {},
+     "text": "Open the Logbook"
+    }
+   }
+  ],
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "set.report",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "set.report",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
+  ]
+ },
+ "top": {
+  "to": null
+ },
+ "samples": {
+  "to": "In flight",
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Close",
+      "name": "Close: How they look in Windows",
+      "opens": true
+     },
+     "under": [
+      {
+       "key": "notify-samples-open",
+       "label": "",
+       "samples": [
+        {
+         "app": "wayPoint",
+         "title": "wayPoint needs you",
+         "body": "Import the plan in your aircraft. Loading fuel waits for it.",
+         "when": "19:21",
+         "buttons": [
+          "Open wayPoint"
+         ],
+         "label": "Windows notification: wayPoint needs you. Import the plan in your aircraft. Loading fuel waits for it."
+        },
+        {
+         "app": "wayPoint",
+         "title": "Connecting Example Client in 10 s",
+         "body": "XAMPLE1 goes on Example Network unless you stop it.",
+         "when": "19:37",
+         "buttons": [
+          "Stop",
+          "Open wayPoint"
+         ],
+         "label": "Windows notification: Connecting Example Client in 10 s. XAMPLE1 goes on Example Network unless you stop it."
+        },
+        {
+         "app": "wayPoint",
+         "title": "Flight done · XAMPLE1",
+         "body": "Report sent through Example Tracker. Landing 182 ft/min, flight time 2 h 31 min.",
+         "when": "22:19",
+         "buttons": [
+          "Open debrief"
+         ],
+         "label": "Windows notification: Flight done · XAMPLE1. Report sent through Example Tracker. Landing 182 ft/min, flight time 2 h 31 min."
+        },
+        {
+         "app": "wayPoint",
+         "title": "wayPoint 1.0.2 is ready",
+         "body": "Restart wayPoint to update. Your flights and settings stay.",
+         "when": "09:05",
+         "buttons": [
+          "Open wayPoint"
+         ],
+         "label": "Windows notification: wayPoint 1.0.2 is ready. Restart wayPoint to update. Your flights and settings stay."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "foot": "Shown only when the wayPoint window is not in front."
+  }
+ },
+ "phoneOff": {
+  "to": "Phone and tablet",
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "control": {
+     "kind": "switch",
+     "press": "set.phone.on",
+     "args": {},
+     "name": "Open wayPoint on my phone or tablet",
+     "on": false
+    },
+    "still": true,
+    "more": "Set a PIN first: phones and tablets need it.",
+    "links": [
+     {
+      "press": "set.pin.open",
+      "args": {
+       "area": "phone"
+      },
+      "text": "Close",
+      "name": "Close: Set PIN and turn on",
+      "opens": true
+     }
+    ],
+    "under": [
+     {
+      "key": "pin-fields",
+      "label": "",
+      "pins": {
+       "press": "set.pin.set",
+       "fields": [
+        {
+         "id": "new",
+         "label": "New PIN",
+         "help": "4 to 8 digits."
+        },
+        {
+         "id": "repeat",
+         "label": "Repeat the PIN"
+        }
+       ],
+       "text": "Save PIN and turn on",
+       "keys": {
+        "label": "Keys for the PIN",
+        "clear": "Clear",
+        "back": "Delete"
+       },
+       "wrong": null
+      }
+     }
+    ]
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "Off",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "control": {
+     "kind": "button",
+     "press": "set.pin.open",
+     "args": {
+      "area": "set"
+     },
+     "text": "Set",
+     "name": "Set: PIN",
+     "opens": false
+    }
+   }
+  ]
+ },
+ "phone": {
+  "to": "Phone and tablet",
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "control": {
+     "kind": "switch",
+     "press": "set.phone.on",
+     "args": {},
+     "name": "Open wayPoint on my phone or tablet",
+     "on": true
+    }
+   },
+   {
+    "key": "phone-address",
+    "label": "Open this on the phone",
+    "note": "{phone}",
+    "control": {
+     "kind": "button",
+     "press": "set.copy",
+     "args": {
+      "text": "{phone}",
+      "what": "address"
+     },
+     "text": "Copy",
+     "name": "Copy the address"
+    },
+    "under": [
+     {
+      "key": "phone-code",
+      "label": "",
+      "code": {
+       "text": "{phone}",
+       "label": "The address as a code for the phone's camera: {phone}"
+      }
+     }
+    ]
+   },
+   {
+    "key": "phone-pick",
+    "label": "Address",
+    "wide": true,
+    "control": {
+     "kind": "box",
+     "press": "set.phone.on",
+     "args": {},
+     "value": "192.168.0.20",
+     "hint": "Pick an address",
+     "explain": "The address your phone opens wayPoint at.",
+     "options": [
+      {
+       "id": "192.168.0.20",
+       "text": "Wi-Fi: 192.168.0.20"
+      },
+      {
+       "id": "192.168.0.21",
+       "text": "Ethernet: 192.168.0.21"
+      }
+     ],
+     "close": "Close",
+     "none": "No address"
+    }
+   },
+   {
+    "key": "phone-firewall",
+    "label": "Windows Firewall",
+    "note": "Windows Firewall will probably stop phones. In an administrator terminal, run:",
+    "control": {
+     "kind": "button",
+     "press": "set.copy",
+     "args": {
+      "text": "netsh advfirewall firewall add rule name=\"wayPoint\" dir=in action=allow protocol=TCP localport=48800",
+      "what": "command"
+     },
+     "text": "Copy",
+     "name": "Copy the command"
+    },
+    "under": [
+     {
+      "key": "phone-command",
+      "label": "",
+      "text": "netsh advfirewall firewall add rule name=\"wayPoint\" dir=in action=allow protocol=TCP localport=48800"
+     },
+     {
+      "key": "phone-private",
+      "label": "",
+      "text": "If this Wi-Fi is a public network in Windows, set it as a private network too."
+     }
+    ]
+   },
+   {
+    "key": "phone-devices",
+    "label": "Signed-in phones and tablets",
+    "state": "2",
+    "still": false,
+    "control": {
+     "kind": "button",
+     "press": "set.phone.signOut",
+     "args": {},
+     "text": "Sign out all"
+    }
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "On",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "control": {
+     "kind": "button",
+     "press": "set.pin.open",
+     "args": {
+      "area": "change"
+     },
+     "text": "Change",
+     "name": "Change: PIN",
+     "opens": false
+    },
+    "links": [
+     {
+      "press": "set.pin.open",
+      "args": {
+       "area": "remove"
+      },
+      "text": "Remove",
+      "name": "Remove: PIN",
+      "opens": false
+     }
+    ]
+   },
+   {
+    "key": "pin-after",
+    "label": "Lock after",
+    "wide": true,
+    "control": {
+     "kind": "box",
+     "press": "set.pin.lockAfter",
+     "args": {},
+     "value": "15",
+     "hint": "15 minutes",
+     "explain": "After this long without a press wayPoint asks for the PIN again.",
+     "options": [
+      {
+       "id": "1",
+       "text": "1 minute"
+      },
+      {
+       "id": "5",
+       "text": "5 minutes"
+      },
+      {
+       "id": "15",
+       "text": "15 minutes"
+      },
+      {
+       "id": "30",
+       "text": "30 minutes"
+      },
+      {
+       "id": "60",
+       "text": "1 hour"
+      },
+      {
+       "id": "0",
+       "text": "Never"
+      }
+     ],
+     "close": "Close",
+     "none": "No time"
+    }
+   }
+  ]
+ },
+ "pin": {
+  "to": "Phone and tablet",
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "control": {
+     "kind": "switch",
+     "press": "set.phone.on",
+     "args": {},
+     "name": "Open wayPoint on my phone or tablet",
+     "on": true
+    },
+    "more": "wayPoint found no address for your phone. Is this PC on your network?"
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "On",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "control": {
+     "kind": "button",
+     "press": "set.pin.open",
+     "args": {
+      "area": "change"
+     },
+     "text": "Close",
+     "name": "Close: Change: PIN",
+     "opens": true
+    },
+    "links": [
+     {
+      "press": "set.pin.open",
+      "args": {
+       "area": "remove"
+      },
+      "text": "Remove",
+      "name": "Remove: PIN",
+      "opens": false
+     }
+    ],
+    "under": [
+     {
+      "key": "pin-fields",
+      "label": "",
+      "pins": {
+       "press": "set.pin.set",
+       "fields": [
+        {
+         "id": "current",
+         "label": "Current PIN"
+        },
+        {
+         "id": "new",
+         "label": "New PIN",
+         "help": "4 to 8 digits."
+        },
+        {
+         "id": "repeat",
+         "label": "Repeat the PIN"
+        }
+       ],
+       "text": "Save",
+       "keys": {
+        "label": "Keys for the PIN",
+        "clear": "Clear",
+        "back": "Delete"
+       },
+       "wrong": null
+      }
+     }
+    ]
+   },
+   {
+    "key": "pin-after",
+    "label": "Lock after",
+    "wide": true,
+    "control": {
+     "kind": "box",
+     "press": "set.pin.lockAfter",
+     "args": {},
+     "value": "15",
+     "hint": "15 minutes",
+     "explain": "After this long without a press wayPoint asks for the PIN again.",
+     "options": [
+      {
+       "id": "1",
+       "text": "1 minute"
+      },
+      {
+       "id": "5",
+       "text": "5 minutes"
+      },
+      {
+       "id": "15",
+       "text": "15 minutes"
+      },
+      {
+       "id": "30",
+       "text": "30 minutes"
+      },
+      {
+       "id": "60",
+       "text": "1 hour"
+      },
+      {
+       "id": "0",
+       "text": "Never"
+      }
+     ],
+     "close": "Close",
+     "none": "No time"
+    }
+   }
+  ]
+ },
+ "logbook": {
+  "to": "Logbook",
+  "tablet": [
+   {
+    "key": "tablet-app",
+    "label": "In the sim's tablet",
+    "note": "Windows did not let wayPoint write there: Access is denied.",
+    "more": "Remove it here before you uninstall wayPoint.",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "set.tablet.add",
+     "args": {},
+     "text": "Try again",
+     "name": "Try again: In the sim's tablet"
+    },
+    "links": [
+     {
+      "press": "set.tablet.remove",
+      "args": {},
+      "text": "Remove",
+      "name": "Remove: In the sim's tablet"
+     }
+    ]
+   }
+  ],
+  "logbook": [
+   {
+    "key": "backup-on",
+    "label": "Back up after every completed flight",
+    "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
+    "control": {
+     "kind": "switch",
+     "press": "set.backup.on",
+     "args": {},
+     "name": "Back up after every completed flight",
+     "on": true
+    }
+   },
+   {
+    "key": "backup-notice",
+    "label": "The backup after XAMPLE1 could not be made.",
+    "note": "The disk has too little free space. Your flights are safe in the main file.",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "set.backup.again",
+     "args": {},
+     "text": "Try again"
+    },
+    "links": [
+     {
+      "press": "set.backup.leave",
+      "args": {},
+      "text": "Not now"
+     }
+    ]
+   },
+   {
+    "key": "backup-upgrade",
+    "label": "Copy from before an upgrade",
+    "state": "Kept"
+   },
+   {
+    "key": "backup-folder",
+    "label": "A backup holds the same as your logbook",
+    "note": "It stays on this PC and is never sent.",
+    "control": {
+     "kind": "button",
+     "press": "set.backup.folder",
+     "args": {},
+     "text": "Open the folder"
+    }
+   },
+   {
+    "key": "history",
+    "label": "Bring in my Example Network history",
+    "note": "This is done in the Logbook, under Flights.",
+    "control": {
+     "kind": "button",
+     "press": "set.toLogbook",
+     "args": {},
+     "text": "Open the Logbook"
+    }
+   }
+  ]
+ },
+ "waypoint": {
+  "header": {
+   "route": null,
+   "meta": "Example flight, Example Twinjet",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "to": "wayPoint",
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence",
+    "note": "wayPoint 1.0.15 is out. You have 1.0.13.",
+    "more": "Last checked 10:00Z",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "update.press",
+     "args": {
+      "press": "install"
+     },
+     "text": "Update and restart"
+    },
+    "links": [
+     {
+      "press": "update.press",
+      "args": {
+       "press": "check"
+      },
+      "text": "Check now"
+     }
+    ]
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "set.report",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "set.report",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "still": false,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "settings"
+     },
+     "text": "Reset",
+     "name": "Reset settings"
+    }
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "still": false,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "everything"
+     },
+     "text": "Erase",
+     "name": "Erase everything"
+    }
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
+  ]
+ },
+ "topOnDevice": {
+  "place": "device",
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Plans",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Plans account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Change",
+     "name": "Change: Example Flights account",
+     "opens": false
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Plans",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Plans"
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "state": "Off",
+      "links": [],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours, off",
+      "links": [],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "more": "Change this on the PC."
+     }
+    ]
+   }
+  ],
+  "to": null,
+  "window": [
+   {
+    "key": "window-onTop",
+    "label": "Keep wayPoint on top",
+    "state": "Off",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "window-keepAwake",
+    "label": "Keep the PC awake during a flight",
+    "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
+    "state": "On",
+    "more": "Change this on the PC."
+   }
+  ],
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "state": "Off",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "Off",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "more": "Change this on the PC."
+   }
+  ],
+  "tablet": null,
+  "logbook": [
+   {
+    "key": "backup-on",
+    "label": "Back up after every completed flight",
+    "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "backup-folder",
+    "label": "A backup holds the same as your logbook",
+    "note": "It stays on this PC and is never sent."
+   },
+   {
+    "key": "history",
+    "label": "Bring in my Example Network history",
+    "note": "This is done in the Logbook, under Flights.",
+    "control": {
+     "kind": "button",
+     "press": "set.toLogbook",
+     "args": {},
+     "text": "Open the Logbook"
+    }
+   }
+  ],
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "set.report",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "set.report",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
+  ]
+ },
+ "phoneOnDevice": {
+  "place": "device",
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Plans",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Plans account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Change",
+     "name": "Change: Example Flights account",
+     "opens": false
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Plans",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Plans"
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "state": "Off",
+      "links": [],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours, off",
+      "links": [],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "more": "Change this on the PC."
+     }
+    ]
+   }
+  ],
+  "to": "Phone and tablet",
+  "window": [
+   {
+    "key": "window-onTop",
+    "label": "Keep wayPoint on top",
+    "state": "Off",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "window-keepAwake",
+    "label": "Keep the PC awake during a flight",
+    "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
+    "state": "On",
+    "more": "Change this on the PC."
+   }
+  ],
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "phone-address",
+    "label": "Open this on the phone",
+    "note": "{phone}",
+    "control": {
+     "kind": "button",
+     "press": "set.copy",
+     "args": {
+      "text": "{phone}",
+      "what": "address"
+     },
+     "text": "Copy",
+     "name": "Copy the address"
+    },
+    "under": [
+     {
+      "key": "phone-code",
+      "label": "",
+      "code": {
+       "text": "{phone}",
+       "label": "The address as a code for the phone's camera: {phone}"
+      }
+     }
+    ]
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "On",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "pin-after",
+    "label": "Lock after",
+    "state": "15 minutes",
+    "more": "Change this on the PC."
+   }
+  ],
+  "tablet": null,
+  "logbook": [
+   {
+    "key": "backup-on",
+    "label": "Back up after every completed flight",
+    "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "backup-folder",
+    "label": "A backup holds the same as your logbook",
+    "note": "It stays on this PC and is never sent."
+   },
+   {
+    "key": "history",
+    "label": "Bring in my Example Network history",
+    "note": "This is done in the Logbook, under Flights.",
+    "control": {
+     "kind": "button",
+     "press": "set.toLogbook",
+     "args": {},
+     "text": "Open the Logbook"
+    }
+   }
+  ],
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "set.report",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "set.report",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
+  ]
+ },
+ "waypointInFlight": {
+  "to": "wayPoint",
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence",
+    "note": "wayPoint 1.0.15 is out. It can wait until after the flight.",
+    "more": "Last checked 10:00Z",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "update.press",
+     "args": {
+      "press": "check"
+     },
+     "text": "Check now"
+    }
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "set.report",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "set.report",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "still": true,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "settings"
+     },
+     "text": "Reset",
+     "name": "Reset settings"
+    }
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "still": true,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "everything"
+     },
+     "text": "Erase",
+     "name": "Erase everything"
+    }
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Reset is off during a flight. Finish it, or end it on Fly, under More."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
+  ]
  }
 }

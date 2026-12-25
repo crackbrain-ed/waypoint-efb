@@ -10,10 +10,6 @@ export const pages = {
   'flows.options': { shows: "A step's options", reads: ['setup.apps', 'setup.starting', 'setup.closing', 'setup.tracker', 'setup.client'], shape: ['AppControls.AppControls'], missing: 'never', pace: 'press', until: 'F1' },
   'flows.apps': { shows: 'The found apps: switch and order', reads: ['setup.apps', 'setup.detected'], shape: ['YourApps.YourApps'], missing: { says: 'Not found, with its mark' }, pace: 'press', until: 'F1' },
 
-  'set.rows': {
-    shows: 'Every setting', reads: ['setup.window', 'setup.notifications', 'pin.set', 'pin.lockAfter', 'phone.on', 'phone.address', 'reset.allowed', 'reset.reason', 'backup.on', 'backup.last', 'live.update'],
-    shape: ['Settings.Settings'], missing: { says: 'a masked value stays masked' }, pace: 'press', until: 'F3',
-  },
   'set.theme': { shows: 'Theme', reads: [], page: 'the kept choice', shape: ['wire/keep.ts'], missing: { says: 'As Windows; Dark where the browser cannot say' }, pace: 'press', until: 'F6' },
   'set.name': { shows: 'What wayPoint calls the pilot', reads: ['setup.callMe'], shape: ['text'], missing: { says: 'nothing; the row is not shown on a device' }, pace: 'press', until: 'F6' },
   'set.bg.picture': { shows: 'Behind the page: the sky, the pictures, own pictures', reads: ['setup.picture', 'setup.ownPictures'], shape: ['stage/behind.ts'], missing: { says: 'the sky is chosen' }, pace: 'press', until: 'F6' },

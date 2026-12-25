@@ -1,0 +1,71 @@
+// wayPoint itself: its version and the update, the report, the two resets, and the pages about it.
+import { DOWNLOAD, updateWords } from '../update.ts';
+import type { Snapshot } from '../state.ts';
+import { BUILD, VERSION } from '../version.ts';
+import { formatTime } from '../wire/format.ts';
+import { say } from '../wire/names.ts';
+import { live, reset as readReset } from '../wire/select.ts';
+import { ON_THE_PC, pcRow, unreadRow, type OutLink, type RowPress, type SettingRow, type Where } from './settings.ts';
+
+export type ResetView = Parameters<typeof readReset.allowed>[0];
+export type ResetKind = 'settings' | 'everything';
+export const VERSION_ROW = 'waypoint-version';
+export interface WaypointTold {
+  s: Snapshot;
+  where: Where;
+  reset: ResetView | null;
+  why: string | null;
+  /** The core was asked too early: what it said, for as long as it holds. */
+  early: string | null;
+}
+
+/** During a flight an update waits: the row tells of it and has no press that puts it in. */
+function versionRow({ s, where, early }: WaypointTold): SettingRow {
+  const update = live.update(s), row: SettingRow = { key: VERSION_ROW, label: 'Version', state: `${VERSION}, build ${BUILD}, MIT licence` };
+  if (where === 'tablet' || !update) return { ...row, ...(where === 'tablet' && { note: ON_THE_PC }) };
+  const { state, checkedAt, couldNotCheck } = update, flying = live.flightId(s) != null, pc = where === 'pc', { title, body } = updateWords(update), later = 'It can wait until after the flight.';
+  const says = state === 'newer' ? `${title}. ${flying ? later : body}`
+    : state === 'installing' ? `Getting wayPoint ${update.version}. It closes and starts again by itself.`
+      : state === 'ready' ? `Version ${update.version} is ready. ${flying ? later : 'Restart to update.'}`
+        : couldNotCheck ? null : state === 'latest' ? 'This is the latest version.' : state === 'ahead' ? 'This build is newer than the published one.' : null;
+  const idle = state !== 'installing' && state !== 'ready', puts = !flying && (state === 'ready' || (state === 'newer' && update.inApp));
+  const press = (what: 'check' | 'install', text: string): RowPress => ({ press: 'update.press', args: { press: what }, text });
+  const look = pc && idle && !early ? press('check', 'Check now') : null, install = pc && puts ? press('install', state === 'ready' ? 'Restart' : 'Update and restart') : null;
+  const note = [says, couldNotCheck && (early ? "Couldn't check." : "Couldn't check. Try again later."), early, puts && !pc && ON_THE_PC].filter(Boolean).join(' ');
+  return {
+    ...row, note: note || undefined, ...(idle && checkedAt && { more: `Last checked ${formatTime(checkedAt)}` }),
+    ...((install || look) && { control: { kind: 'button', quiet: true, ...(install ?? look)! } }), ...(install && look && { links: [look] }),
+    ...(!flying && state === 'newer' && !update.inApp && { under: [{ key: 'waypoint-download', label: '', outs: [{ url: DOWNLOAD, words: 'Open the download page', press: 'set.page', page: ['about-releases'] }] }] }),
+  };
+}
+
+const RESETS: readonly { kind: ResetKind; label: string; text: string; note: string }[] = [
+  { kind: 'settings', label: 'Reset settings', text: 'Reset', note: 'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.' },
+  { kind: 'everything', label: 'Erase everything', text: 'Erase', note: 'The same, plus the logbook, its backups, recorded flights and logs.' },
+];
+export const resetKey = (kind: ResetKind) => `reset-${kind}`;
+export const resetTitle = (kind: ResetKind): string => RESETS.find((r) => r.kind === kind)!.label;
+export const resetSays = (kind: ResetKind): string => (kind === 'everything' ? 'wayPoint deletes everything it keeps on this PC and starts again at its first-run setup.'
+  : 'wayPoint goes back to its first start and opens the first-run setup. Your flights stay.');
+
+function resetRows({ where, reset, why }: WaypointTold): SettingRow[] {
+  if (where === 'tablet') return [pcRow('reset', 'Reset wayPoint')];
+  const pc = where === 'pc';
+  if (pc && !reset) return [unreadRow('reset', 'Reset wayPoint', why, 'set.reset.read')];
+  const may = !!reset && readReset.allowed(reset), reason = pc && !may ? readReset.reason(reset!) : null;
+  return [
+    ...RESETS.map(({ kind, label, text, note }): SettingRow => ({ key: resetKey(kind), label, note, ...(pc ? { still: !may, control: { kind: 'button', press: 'set.reset.open', args: { kind }, text, name: label } } : { more: ON_THE_PC }) })),
+    { key: 'reset-never', label: '', text: reason ?? say('Nothing on {airline}, {planner} or {network} is cancelled. The sim, your tools and the {client} plugin stay.') },
+  ];
+}
+
+/** `about`: the pages about wayPoint and its data, and what the law asks for. The page gives them: products are named there. */
+export function waypointRows(told: WaypointTold, about: { links: OutLink[]; legal: string }): SettingRow[] {
+  return [
+    versionRow(told),
+    { key: 'waypoint-report', label: 'Problems and ideas', control: { kind: 'button', press: 'set.report', args: { kind: 'problem' }, text: 'Report a problem' }, links: [{ press: 'set.report', args: { kind: 'idea' }, text: 'Suggest an improvement' }] },
+    ...resetRows(told),
+    { key: 'waypoint-pages', label: '', outs: about.links },
+    { key: 'waypoint-legal', label: '', text: about.legal },
+  ];
+}

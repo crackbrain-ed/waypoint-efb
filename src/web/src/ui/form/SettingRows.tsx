@@ -2,6 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { AppIcon } from '../base/AppIcon.tsx';
 import { Button } from '../base/Button.tsx';
 import { Icon } from '../base/Icon.tsx';
+import { QrCode } from '../data/QrCode.tsx';
+import { WindowsNote, type WindowsNoteProps } from '../data/WindowsNote.tsx';
+import { PinForm, type PinPart } from './PinForm.tsx';
 import { Row } from './Row.tsx';
 import { SelectBox } from './SelectBox.tsx';
 import { Switch } from './Switch.tsx';
@@ -14,7 +17,10 @@ export type SettingControl =
   | ({ kind: 'button'; quiet?: boolean } & SettingPress)
   /** `check` gives what is sent, or why it is not. */
   | { kind: 'field'; press: string; args: Record<string, unknown>; type: 'text' | 'number' | 'secret'; value: string; hint?: string; text: string; name: string; check?: (typed: string) => { value: string | number } | { says: string } }
-  | { kind: 'box'; press: string; args: Record<string, unknown>; value: string | null; hint: string; options: readonly { id: string; text: string }[]; close: string; none: string };
+  | { kind: 'box'; press: string; args: Record<string, unknown>; value: string | null; hint: string; /** What the choice changes, over the list. */ explain?: string; options: readonly { id: string; text: string }[]; close: string; none: string };
+
+/** A page outside. `press`: its id in the maps, where it is not the link of the steps. */
+export interface SettingLink { url: string; words: string; press?: string }
 
 export interface Setting {
   /** Its own on the page. The label can take the focus under it. */
@@ -34,6 +40,12 @@ export interface Setting {
   control?: SettingControl;
   /** Steps that are read, not set: a press that opens them, and a link to where they are done. */
   steps?: { press: SettingPress; list: readonly string[]; cant: string; link: { url: string; words: string } | null };
+  /** In place of a row: the fields of a PIN; an address for a phone's camera; pages outside; a paragraph; what Windows shows. */
+  pins?: PinPart;
+  code?: { text: string; label: string };
+  outs?: readonly SettingLink[];
+  text?: string;
+  samples?: readonly WindowsNoteProps[];
   /** The rows that are open under it. */
   under?: readonly Setting[];
 }
@@ -49,8 +61,10 @@ export interface SettingRowsProps {
   kept?: string | null;
   words: { saving: string; saved: string };
   onPress: (key: string, press: string, args: Record<string, unknown>, value?: string | number | boolean) => void;
-  /** The link under the steps, where the page draws it another way. */
-  link?: (link: { url: string; words: string }, args: Record<string, unknown>) => ReactNode;
+  /** What was typed into the fields of a PIN, in their order. It is handed on once and kept nowhere. */
+  onPins?: (key: string, press: string, typed: readonly string[]) => void;
+  /** A link to a page outside, where the page draws it another way. */
+  link?: (link: SettingLink, args: Record<string, unknown>) => ReactNode;
   /** The ids of the values in the wiring: the switch and the versions of a row. */
   wires?: { control: string; version: string };
 }
@@ -83,7 +97,7 @@ function Control(p: One & { control: SettingControl }) {
     case 'field': return <Field {...p} control={control} />;
     case 'box': {
       const now = control.options.find((o) => o.id === control.value);
-      return <SelectBox label={row.label} value={now && { id: now.id, text: now.text }} placeholder={control.hint} options={control.options} words={{ close: control.close, reading: words.saving, none: control.none, most: '', count: String }}
+      return <SelectBox label={row.label} value={now && { id: now.id, text: now.text }} placeholder={control.hint} explain={control.explain} options={control.options} words={{ close: control.close, reading: words.saving, none: control.none, most: '', count: String }}
         press={control.press} disabled={row.still || works} onPick={(id) => onPress(row.key, control.press, control.args, id)} />;
     }
   }
@@ -104,9 +118,24 @@ function Steps({ row: { key }, steps: { press, list, cant, link }, onPress, link
   );
 }
 
+/** What stands between the rows and has no control of a row. */
+function Part({ row, busy, said, onPins, link: other }: One) {
+  const { key, pins, code, outs, text, samples } = row;
+  return (
+    <li className="wl-setting-rows__part" id={key}>
+      {pins && <PinForm {...pins} busy={busy?.has(key)} says={said?.key === key ? said.text : undefined} onDone={(typed) => onPins?.(key, pins.press, typed)} />}
+      {code && <QrCode text={code.text} label={code.label} />}
+      {outs && <span className="wl-setting-rows__outs">{outs.map((one) => <span key={one.url}>{other?.(one, {})}</span>)}</span>}
+      {text && <p className="wl-setting-rows__words">{text}</p>}
+      {samples && <span className="wl-setting-rows__samples">{samples.map((one) => <WindowsNote key={one.title} {...one} />)}</span>}
+    </li>
+  );
+}
+
 function One(p: One) {
   const { row, said, busy, onPress, wires } = p, { control, under } = row, version = (text: string | undefined) => (text && wires ? <span data-v={wires.version}>{text}</span> : text);
   if (row.steps) return <Steps {...p} steps={row.steps} />;
+  if (row.pins || row.code || row.outs || row.text || row.samples) return <Part {...p} />;
   // A field says by itself why it was refused.
   const says = said?.key === row.key && control?.kind !== 'field' ? said.text : undefined;
   return (

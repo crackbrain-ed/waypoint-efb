@@ -97,7 +97,7 @@ export const flight = {
   'report.open': { on: 'Link "Report a problem"', does: 'read what wayPoint adds to a report', who: 'all', send: ({ kind, last }: { kind: ReportKind; last: boolean }) => reportCalls.facts(kind, last), until: 'E11a' },
   'report.site': { on: 'Button "Open on GitHub" in the report', does: "open the report's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ kind }: { kind: ReportKind }) => [`report-${kind}`], until: 'E11a' },
   'report.crashSeen': { on: 'Closing the crash question', does: 'mark it seen', who: 'all', send: () => reportCalls.crashSeen(), until: 'E11a' },
-  'update.press': { on: 'Buttons Check, Later, Install', does: 'look for an update, close its line, or put it in', who: 'pc', works: 'act.update', send: ({ press }: { press: UpdatePress }) => postUpdate(press), until: 'E11b' },
+  'update.press': { on: 'Buttons Check, Later, Install', does: 'look for an update, close its line, or put it in', who: 'pc', works: 'act.update', send: ({ press }: { press: UpdatePress }) => postUpdate(press) },
   'wx.side': { on: 'Choice "Brief", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice', until: 'E12' },
   'more.stop': { on: 'A stop of the line', does: 'open or close its list', who: 'all' },
   'more.value': { on: 'A value with a list', does: 'open or close its list', who: 'all' },
