@@ -6,9 +6,21 @@ import type { PressRow } from '../rows.ts';
 import { flight } from './flight.ts';
 import { fly } from './fly.ts';
 import { logbook } from './logbook.ts';
+import { logbookAircraft } from './logbook.aircraft.ts';
+import { logbookAirports } from './logbook.airports.ts';
+import { logbookApproach } from './logbook.approach.ts';
+import { logbookEvenings } from './logbook.evenings.ts';
+import { logbookFocus } from './logbook.focus.ts';
+import { logbookHome } from './logbook.home.ts';
+import { logbookLast20 } from './logbook.last20.ts';
+import { logbookPassport } from './logbook.passport.ts';
+import { logbookYou } from './logbook.you.ts';
 import { pages } from './pages.ts';
 
-export const presses = { ...fly, ...flight, ...pages, ...logbook } as const;
+export const presses = {
+  ...fly, ...flight, ...pages,
+  ...logbook, ...logbookHome, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
+} as const;
 export type Presses = typeof presses;
 export type PressId = keyof Presses;
 

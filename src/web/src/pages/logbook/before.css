@@ -1,0 +1,2 @@
+/* Today's part under the new tabs: its own row of tabs stays away, and what else stood in that row keeps its place. */
+.wl-page-logbook__before-part .wp-app .ix-tabs { display: none; }
