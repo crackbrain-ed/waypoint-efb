@@ -12,7 +12,7 @@ export const ROWS = 200;
 
 const ALONE = 2.2, THROUGH = 1;
 /** What each step of red, green and blue adds to the light, worked out once: a picture has millions of points. */
-const STEPS = [ALONE, THROUGH].map((by) => [0.2126, 0.7152, 0.0722].map((part) => Float64Array.from({ length: 256 }, (_, v) => part * (v / 255) ** by)));
+const STEPS = [ALONE, THROUGH].map((by) => [0.2126, 0.7152, 0.0722].map((part) => Array.from({ length: 256 }, (_, v) => part * (v / 255) ** by)));
 
 interface Found { light: number; colour: Colour }
 const nothing = (): Found[] => STEPS.flatMap(() => [{ light: Infinity, colour: [0, 0, 0] as const }, { light: -Infinity, colour: [0, 0, 0] as const }]);

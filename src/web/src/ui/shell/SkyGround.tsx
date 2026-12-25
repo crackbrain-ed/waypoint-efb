@@ -86,7 +86,7 @@ export function SkyGround({ colors, ground, picture, veil = 1, words = veil, tin
   return (
     <div className="wl-sky-ground" data-sky={sky ? undefined : 'none'} style={style as CSSProperties} aria-hidden="true">
       {shown && <img className="wl-sky-ground__picture" src={shown} alt="" onError={() => setFailed(shown)} />}
-      {fades && <Fade sky={sky && sky.map(mixed)} tone={sky && mixed(ground!)} most={1 - (1 - behind) / (1 - empty)} onFail={() => setWhole(true)} />}
+      {!__TABLET__ && fades && <Fade sky={sky && sky.map(mixed)} tone={sky && mixed(ground!)} most={1 - (1 - behind) / (1 - empty)} onFail={() => setWhole(true)} />}
       <div className="wl-sky-ground__veil">
         <div className="wl-sky-ground__sky" />
         <div className="wl-sky-ground__top" />
