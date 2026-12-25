@@ -113,6 +113,7 @@ function started({ width = 1280, query = '', seen = false, storage = true, less 
     innerWidth: width, matchMedia: () => ({ matches: less }),
     setTimeout: (run: () => void, ms: number) => { waiting.set(++next, { at: now + ms, run }); return next; },
     clearTimeout: (id: number) => waiting.delete(id),
+    requestAnimationFrame: (run: () => void) => { waiting.set(++next, { at: now + 16, run }); return next; },
   });
   if (browser) Object.defineProperty(window.navigator, 'userAgent', { value: browser });
   Object.defineProperty(window.performance, 'now', { value: () => now });
@@ -161,6 +162,8 @@ test('the program\'s own window has a splash of its own: no picture here, and th
   assert.equal(s.there(), false);
   assert.equal(s.root.hasAttribute('data-drawn'), false);
   end();
+  assert.equal(s.root.hasAttribute('data-drawn'), false, 'not before its frame');
+  s.pass(40);
   assert.equal(s.root.hasAttribute('data-drawn'), true);
   const never = started({ browser });
   never.pass(4999);
@@ -173,13 +176,16 @@ test('the root says that the page is drawn, with a picture, after it and without
   const s = started(), end = s.takeOver();
   assert.equal(s.root.hasAttribute('data-drawn'), false);
   end();
+  s.pass(40);
   assert.equal(s.root.hasAttribute('data-drawn'), true);
   const long = started(), late = long.takeOver();
   long.pass(9000);
   assert.equal(long.root.hasAttribute('data-drawn'), false, 'the picture is gone, the page has still drawn nothing');
   late();
+  long.pass(9040);
   assert.equal(long.root.hasAttribute('data-drawn'), true);
   const bare = new JSDOM('<div id="root"></div>').window;
+  Object.assign(bare, { requestAnimationFrame: (run: () => void) => run() });
   startPicture(bare as unknown as Window & typeof globalThis)();
   assert.equal(bare.document.documentElement.hasAttribute('data-drawn'), true);
 });
@@ -256,7 +262,7 @@ test('with less movement, still, on a phone and on a second load it goes without
 });
 
 test('a page without the picture, and a browser that keeps nothing, work the same', () => {
-  const bare = new JSDOM('<div id="root"></div>').window;
+  const bare = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true }).window;
   startPicture(bare as unknown as Window & typeof globalThis)();
   const s = started({ storage: false }), end = s.takeOver();
   end();

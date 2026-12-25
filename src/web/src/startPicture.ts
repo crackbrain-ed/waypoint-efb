@@ -10,8 +10,8 @@ const FADE = 260;
 export function startPicture(window: Window & typeof globalThis): () => void {
   const { document } = window, root = document.documentElement, picture = document.getElementById('start');
   root.setAttribute('data-start-page', '');
-  /** The program asks for it while its splash stands. */
-  const drawn = () => root.setAttribute('data-drawn', '');
+  /** The program asks for it while its splash stands, and then shows its window: said once the frame is on its way to the screen. */
+  const drawn = () => { window.requestAnimationFrame(() => window.requestAnimationFrame(() => root.setAttribute('data-drawn', ''))); };
   if (!picture) return drawn;
 
   const timers: number[] = [];

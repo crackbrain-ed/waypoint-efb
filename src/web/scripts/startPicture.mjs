@@ -300,7 +300,7 @@ cases['the program\'s own window: no picture before the first paint, and the lat
   assert.equal(await shown('.start-now'), false);
   await page.until(`window.__start.drawn !== null`, 'the page');
   assert.equal((await seen()).most, 0, 'nothing moves');
-  assert.equal(await page.evaluate(`document.documentElement.hasAttribute('data-drawn')`), true);
+  await page.until(`document.documentElement.hasAttribute('data-drawn')`, 'the word that it is drawn', 500);
   await open({ script: false });
   assert.equal((await seen()).firstState, 'off');
   await page.until(`document.documentElement.getAttribute('data-start') === 'late'`, 'late', 7000);

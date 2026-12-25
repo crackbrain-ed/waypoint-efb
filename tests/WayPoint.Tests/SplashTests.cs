@@ -272,7 +272,7 @@ public sealed class SplashTests : IDisposable
         await Draws(window);
         await DesktopRig.Until(() => window.OnScreen, "the window");
         Assert.InRange(clock.ElapsedMilliseconds, 0, 400);
-        Assert.Equal(1, splash.Ends);
+        await DesktopRig.Until(() => splash.Ends == 1, "the splash to go");
         var kept = new WindowFile(_rig.Folder, _ => { }).Load();
         Assert.Equal(("light", true), (kept?.Theme, kept?.LessMovement));
         // The test's own cloak is never lifted.
@@ -332,7 +332,7 @@ public sealed class SplashTests : IDisposable
         var window = await Waiting(splash, pages);
         window.Open();
         await DesktopRig.Until(() => window.OnScreen, "the window");
-        Assert.Equal(1, splash.Ends);
+        await DesktopRig.Until(() => splash.Ends == 1, "the splash to go");
         End();
 
         var second = new StandIn();
