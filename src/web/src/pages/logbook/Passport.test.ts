@@ -54,7 +54,7 @@ test('risk 4: the home page and Airports count the same: one that was only left 
   };
   const { page, go, end } = await open(view), home = /(\d+) airports/.exec(part(page, 'passport'))![1];
   await go('Airports');
-  assert.equal(/(\d+) airports/.exec(page.text('#map-title + p, .wp-panel__sub'))![1], home);
+  assert.equal(/(\d+) airports/.exec(page.text('[data-v="ap.top"] h2'))![1], home);
   assert.equal(home, '4');
   end();
 });

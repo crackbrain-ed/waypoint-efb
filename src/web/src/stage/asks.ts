@@ -119,7 +119,6 @@ const startRest = (c: AskCase): AskPresses => {
   const run = live.starting(c.s), many = (run?.missing.length ?? 0) > 1, runs = done(c, many ? 'They run already' : 'It runs already');
   const single = many ? (live.asks(c.s) ?? []).filter((a) => a.inRest).map((a) => bring(c, a)) : [];
   if (c.works) return { ways: [skip(c)] };
-  if (c.works) return { ways: [skip(c)] };
   return run?.canRest ? { filled: press(c, 'dis.startRest', 'Start the rest', 'refresh'), ways: [...single, runs, skip(c)] } : { filled: runs, ways: [...single, skip(c)] };
 };
 
