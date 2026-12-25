@@ -44,24 +44,36 @@ function flight(told, now) {
   }
   return s;
 }
+/** Miles to go a little before this point. */
+export const before = (ident) => Math.round(whole - flown[FIXES.findIndex(([name]) => name === ident)]) + 12;
 /** In cruise over Germany, `toGo` miles before Amsterdam, with nothing to worry about. */
-function cruising(toGo) {
-  const held = pageViews.cruise.flying(), done = whole - toGo, m = TAKE_OFF + minutes(done), now = time(clock(Math.floor(m))), s = flight(held.told, now), f = s.flight, next = FIXES.map(([ident], i) => ({ ident, distanceNm: flown[i] - done, altitudeFt: height(flown[i]) })).filter((x) => x.distanceNm > 0);
+export function cruising(toGo, held = pageViews.cruise.flying(), warned = false) {
+  const fuel = Math.round((2700 + 5.9 * toGo) / 100) * 100, done = whole - toGo, m = TAKE_OFF + minutes(done), now = time(clock(Math.floor(m))), s = flight(held.told, now), f = s.flight, next = FIXES.map(([ident], i) => ({ ident, distanceNm: flown[i] - done, altitudeFt: height(flown[i]) })).filter((x) => x.distanceNm > 0);
   const all = [...next, { ident: 'TOD', distanceNm: TOD - done, altitudeFt: 36000 }].sort((a, b) => a.distanceNm - b.distanceNm).map((x) => ({ ...x, minutes: x.distanceNm / 7.35 }));
-  Object.assign(f.place, { next: all[0], upcoming: all.slice(0, 3), lastIdent: FLIGHT.to, toGoNm: toGo, toGoMinutes: minutes(whole) - minutes(done), landingAbout: when(whole), todNm: TOD - done, todMinutes: (TOD - done) / 7.35, todAbout: when(TOD), plannedLevelFt: 36000, planFuelHereKg: 4900 });
+  Object.assign(f.place, { next: all[0], upcoming: all.slice(0, 3), lastIdent: FLIGHT.to, toGoNm: toGo, toGoMinutes: minutes(whole) - minutes(done), landingAbout: when(whole), todNm: TOD - done, todMinutes: (TOD - done) / 7.35, todAbout: when(TOD), plannedLevelFt: 36000, planFuelHereKg: fuel });
   const v = s.values, put = (key, value) => { v[key].value = value; };
   for (const one of Object.values(v)) one.at &&= now;
   for (const key of ['pressureAltitude', 'altitude']) put(key, 36000);
-  put('heightAboveGround', 34800); put('indicatedSpeed', 262); put('mach', null); put('groundSpeed', 438); put('heading', 312); put('windFrom', 268); put('windSpeed', 34); put('fuel', 4880); put('simTime', now);
+  put('heightAboveGround', 34800); put('indicatedSpeed', 262); put('mach', null); put('groundSpeed', 438); put('heading', 312); put('windFrom', 268); put('windSpeed', 34); put('fuel', fuel - 20); put('simTime', now);
   s.sim.lastSampleAt = now;
   f.stages = f.stages.map((e) => ({ ...e, at: { taxiOut: time(FLIGHT.offBlocks), climb: when(0), cruise: when(TOC) }[e.id] ?? e.at }));
   Object.assign(f.figures, { offBlocksAt: time(FLIGHT.offBlocks), takeOffAt: when(0), distanceNm: done });
   f.profile.points = Array.from({ length: 60 }, (_, i) => { const nm = done * i / 59; return { at: when(nm), heightFt: height(nm), altitudeFt: height(nm), pressureAltitudeFt: height(nm), onGround: !i }; });
-  f.warning = null; Object.assign(f.sector, { warnings: [], winds: all.slice(0, 3).map(({ ident }) => ({ ident, fromDeg: 268, kt: 34 })) });
+  if (!warned) { f.warning = null; f.sector.warnings = []; }
+  else if (f.warning) { const near = next[0].ident, ahead = next[0].distanceNm; Object.assign(f.warning, { near, fromNm: ahead, toNm: ahead + 14, text: f.warning.text.replaceAll('XAAAC', near) }); for (const w of f.sector.warnings) Object.assign(w, { near, aheadNm: ahead, topFt: 38000 }); }
+  Object.assign(f.sector, { winds: all.slice(0, 3).map(({ ident }) => ({ ident, fromDeg: 268, kt: 34 })) });
   // Rhein where it is, then Schiphol's Approach and Tower.
-  const { here, spans, next: later } = f.atc; Object.assign(here[0], { callsign: 'EDUU_CTR' });
-  const from = [0, toGo - 62, toGo - 11]; f.atc.spans = spans.filter((x) => x.kind === 'station').map((x, i) => ({ ...x, fromNm: from[i], toNm: i ? toGo : from[1] }));
-  later.forEach((x, i) => Object.assign(x, { distanceNm: from[i + 1], minutes: Math.round(from[i + 1] / 6.9) }));
+  const { here, spans, next: later } = f.atc; if (here[0]) here[0].callsign = 'EDUU_CTR';
+  // What is not online here stays as it is: nobody seen up to where Approach begins.
+  const starts = [toGo - 62, toGo - 11], stations = spans.filter((x) => x.kind === 'station' && !x.here), first = spans.find((x) => x.here);
+  f.atc.spans = [{ ...first, fromNm: 0, toNm: starts[0] }, ...stations.map((x, n) => ({ ...x, fromNm: starts[n], toNm: toGo }))];
+  later.forEach((x, n) => Object.assign(x, { distanceNm: starts[n], minutes: Math.round(starts[n] / 6.9) }));
+  // Away since three minutes ago, and back by the top of descent.
+  if (f.away) {
+    const since = new Date(Date.parse(now) - 180000).toISOString();
+    Object.assign(f.away, { since, callsign: FLIGHT.callsign, type: FLIGHT.type, backBy: { ...f.away.backBy, about: f.place.todAbout, nm: TOD - done } });
+    f.aways = f.aways.map((x) => ({ ...x, from: since, fromShare: (done - 22) / whole }));
+  }
   return { ...held, told: s };
 }
 
@@ -72,7 +84,7 @@ const page = (told) => ({ told: flight(told), until: '.wl-line', keeps: { 'wl-we
 const planned = () => { const s = alone(load('starting-tools')); delete s.flight.starting; for (const t of s.tools) t.state = 'notRunning'; s.flight.network = nothingFiled(network()); return s; };
 
 /** `small`: on a phone who is online would push the line of the page down, so there it is not read. */
-function ready(small) {
+export function ready(small) {
   const held = pageViews.before.ready(), earlier = (value) => JSON.parse(JSON.stringify(renamed(value)).replace(/T09:(50|49|48):00/g, (_, m) => `T09:${m - 10}:00`));
   const answers = earlier(held.answers), lists = answers['airline/'], told = earlier(held.told);
   if (small) answers.events = 'gone';
@@ -82,6 +94,30 @@ function ready(small) {
   for (const value of Object.values(answers)) for (const p of Object.values(value ?? {})) if (p && spot[p.icao]) [p.lat, p.lon] = spot[p.icao];
   return { ...held, told, answers };
 }
+/** The moments of the example flight, and when this one has them. */
+const MOMENTS = [['10:00:00', '09:56:00'], ['10:03:09', '10:03:00'], ['10:07:51', when(0).slice(11, 19)], ['10:19:56', when(TOC).slice(11, 19)], ['10:29:23', when(TOD).slice(11, 19)], ['10:44:20', when(whole).slice(11, 19)], ['10:47:10', '12:48:00'], ['10:48:00', '12:49:00']].map((pair) => pair.map((x) => Date.parse(`${DAY}${x}Z`)));
+/** A flight that is over, as long and as high as this one: the example's times and heights, stretched between its moments. */
+const over = (value) => JSON.parse(JSON.stringify(value).replace(/2026-01-10T10:\d\d:\d\d[^"]*/g, (text) => {
+  const now = Date.parse(text), n = MOMENTS.findIndex(([was], i) => i && now <= was);
+  if (n < 1) return text;
+  const [[a, b], [c, d]] = [MOMENTS[n - 1], MOMENTS[n]];
+  return new Date(b + (now - a) / (c - a) * (d - b)).toISOString().replace('.000Z', '+00:00');
+}), (key, x) => (/^(height|altitude|pressureAltitude)Ft$/.test(key) && x > 3000 ? 3000 + (x - 3000) * 33000 / 22000 : key === 'distanceNm' && x > 190 && x < 200 ? Math.round(whole) : x));
+/** Any other page of the program, with this flight's codes and names in place of the example's: for the pictures of the website. */
+export const named = (held) => { const told = flight(held.told); return { ...held, told, answers: held.answers && renamed(held.answers) }; };
+export const flownAlready = (held) => { const { told, answers } = named({ ...held, told: over(held.told), answers: over(held.answers) }), plan = told.flight.plan, air = minutes(whole);
+  // The flight's own record, on the debrief and first in the logbook, says the same.
+  for (const one of [answers['flights/'], answers.insights?.home.latest]) if (one) {
+    Object.assign(one.plan, { times: plan.times, fixes: plan.fixes, initialAltitudeFt: 36000, durations: { taxiOutMin: 11, airMin: Math.round(air), taxiInMin: 7, blockMin: Math.round(air) + 18 } });
+    one.flownLevelFt &&= 36000;
+    const say = { airTime: air, airTimePlan: air, airTimeExpected: air, topOfClimb: minutes(TOC), topOfClimbPlan: minutes(TOC), topOfDescent: minutes(TOD), topOfDescentPlan: minutes(TOD), level: 36000, levelPlan: 36000 };
+    for (const [key, value] of Object.entries(say)) if (one.metrics?.[`flight.${key}`]) one.metrics[`flight.${key}`].value = value;
+    const row = answers.insights?.logbook[0];
+    if (row) Object.assign(row, { from: FLIGHT.from, to: FLIGHT.to, g: one.figures.touchdown.g, blockMinutes: Math.round(air) + 18 });
+  }
+  told.now = time('12:49');
+  return { ...held, told, answers };
+};
 /** The pages of the film, in their order. vPilot's own page is not one of them: it counts down to off blocks, and so would say how long all this took. */
 export const PAGES = {
   ready,
