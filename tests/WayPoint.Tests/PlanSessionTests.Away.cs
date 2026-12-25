@@ -113,6 +113,7 @@ public sealed partial class PlanSessionTests
         Return();
         Feeds(Pilot(), 1);
         Assert.Equal(("back", "4021"), (Step, Flight(_t).Away!.Squawk));
+        Assert.True(Flight(_t).Away!.Attached);
         Assert.Equal([], Flight(_t).Away!.Online!);
         Second(120);
         Assert.Null(Flight(_t).Away);
@@ -660,6 +661,7 @@ public sealed partial class PlanSessionTests
         Second();
         Assert.Equal(CommandResult.Ok, Press(AwayPress.End));
         Assert.Equal("back", Step);
+        Assert.False(Flight(_t).Away!.Attached);
         _setup = _setup with { FileForMe = true };
         Feeds(NoPlan, 12);
         Assert.Null(Flight(_t).Away);

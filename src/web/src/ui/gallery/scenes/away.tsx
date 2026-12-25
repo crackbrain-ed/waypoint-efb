@@ -18,5 +18,7 @@ export function check(view = 'away'): string[] {
     if (drawn('.wl-sun-mark') > 0) wrong.push('the sunset stands beside the place to be back by');
   }
   if (!['leave', 'leaveByHand', 'other', 'lost'].includes(view) && drawn('.wl-line__path--away') !== 1) wrong.push('the part flown offline is not on the line');
+  const [mark, steps] = ['.wl-away-mark', '.wl-steps-under'].map((s) => document.querySelector(s)?.getBoundingClientRect());
+  if (mark && steps && mark.left < steps.right && mark.right > steps.left && mark.top < steps.bottom && mark.bottom > steps.top) wrong.push('the place to be back by stands on the small steps');
   return wrong;
 }

@@ -20,7 +20,9 @@
   "Your turn",
   "All steps",
   "Values to copy",
-  "{what} copied",
+  "{count} to come",
+  "{count} done",
+  "{value} copied",
   "It can't be taken back.",
   "Go back"
 ]

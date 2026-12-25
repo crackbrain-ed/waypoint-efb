@@ -70,7 +70,7 @@ test('on a phone what cannot be taken back asks once more', async () => {
     assert.match(over()!.textContent!, /Carry on without it\?.*It can't be taken back\./);
     page.click(over()!.querySelector<HTMLElement>('[data-press="dis.again"]')!);
     await tick();
-    assert.deepEqual([over(), sent.length], [null, 0]);
+    assert.ok(over() === null && sent.length === 0);
     page.click(button(page, 'away.end'));
     page.click(over()!.querySelector<HTMLElement>('[data-press="away.end"]')!);
     await tick();
@@ -104,4 +104,11 @@ test('without the look of the line the page of today has the time away', () => {
   assert.equal(page.all('[class*="wl-"]').length, 0);
   assert.equal(page.all('#away').length, 1);
   page.unmount();
+});
+
+test('on a phone a step that waits for the pilot takes the page, and the weather is back with the answer', async () => {
+  const seen = async (view: keyof typeof all) => { const { page, end } = await open(view), n = page.all('.wl-weather-block').length; end(); return n > 0; };
+  assert.deepEqual([await seen('taken'), await seen('away')], [true, true]);
+  media.phone = true;
+  try { assert.deepEqual([await seen('taken'), await seen('connectByHand'), await seen('checking'), await seen('away')], [false, false, true, true]); } finally { media.phone = false; }
 });

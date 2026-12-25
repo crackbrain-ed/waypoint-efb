@@ -1,12 +1,10 @@
 // What a time away has on the page beside its sentence and its values: its buttons, the values to copy, the small steps under the aircraft and
 // the rings around it. It draws what the stage model gives. A press goes out once, through the maps.
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import type { StepState } from '../../stage/activity.ts';
 import type { StageButton } from '../../stage/buttons.ts';
 import type { StageDrawing } from '../../stage/model.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import type { LineProps } from '../../ui/line/Line.tsx';
-import type { StepsWords } from '../../ui/line/StepsUnder.tsx';
 import { usePhone } from '../../ui/lib/phone.ts';
 import { Menu, type MenuItem } from '../../ui/overlay/Menu.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
@@ -14,12 +12,15 @@ import { ToastContext } from '../../useToast.ts';
 import { may } from '../../wire/place.ts';
 import type { SentId } from '../../wire/presses/index.ts';
 import type { PageProps } from '../registry.ts';
+import { awayWords, underAircraft } from './awaySteps.ts';
 
-const states: Record<StepState, string> = { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' };
-const stepWords: StepsWords = { states, turn: 'Your turn', all: 'All steps' };
 export const COPIES = { press: 'dis.values', label: 'Values to copy', icon: 'copy' } as const;
 
-export interface AwayParts { buttons: ReactNode[]; steps: LineProps['steps']; activity: LineProps['activity']; panels: ReactNode }
+export interface AwayParts {
+  /** On a phone a step that waits for the pilot takes the whole page: the weather is back with the answer. */
+  fills: boolean;
+  buttons: ReactNode[]; steps: LineProps['steps']; activity: LineProps['activity']; panels: ReactNode;
+}
 
 /** Null without a time away. */
 export function useAway({ buttons, step }: StageDrawing, { lost, place, actions }: Pick<PageProps, 'lost' | 'place' | 'actions'>): AwayParts | null {
@@ -42,14 +43,14 @@ export function useAway({ buttons, step }: StageDrawing, { lost, place, actions 
     try { await navigator.clipboard.writeText(text); } catch { return; }
     toast({ title: `${name} copied`, body: text });
   };
-  const values = copies.map((c): MenuItem => ({ icon: 'copy', text: c.name, note: c.shown, press: 'dis.copy', onPress: () => void copy(c.name, c.copied) }));
+  const under = underAircraft(step, phone), values = copies.map((c): MenuItem => ({ icon: 'copy', text: c.name, note: c.shown, press: 'dis.copy', onPress: () => void copy(c.name, c.copied) }));
   return {
-    buttons: [
+    fills: phone && !!under && !!(buttons.filled || buttons.quiet || there), buttons: [
       ...draw('filled'), ...draw('quiet'),
       ...(there ? [<Button key="copies" kind="quiet" icon={COPIES.icon} press={COPIES.press} opens={open} onPress={() => { opener.current = document.querySelector(`[data-press="${COPIES.press}"]`); setOpen(!open); }}>{COPIES.label}</Button>] : []),
       ...draw('link'),
     ],
-    steps: step.steps.length ? { under: step.under, words: stepWords, steps: step.steps, work: step.work } : null, activity: step.moves && { ...step.moves, work: step.work },
+    steps: under && { ...under, words: awayWords }, activity: step.moves && { ...step.moves, work: step.work },
     panels: (
       <>
         <Popover anchor={opener} open={open && there} onClose={() => setOpen(false)} title={COPIES.label} close="Close" narrow list><Menu label={COPIES.label} items={values} onClose={() => setOpen(false)} /></Popover>

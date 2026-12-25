@@ -124,7 +124,10 @@
     }
    }
   ],
-  "steps": null,
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
   "moves": null,
   "buttons": [
    {
@@ -737,12 +740,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -780,7 +777,6 @@
   "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
-   "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -1120,18 +1116,34 @@
   ],
   "act": "act.leave",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Disconnect",
-     "state": "turn"
-    },
-    {
-     "name": "Off VATSIM",
-     "state": "toCome"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Disconnect",
+      "state": "turn"
+     },
+     {
+      "name": "Off VATSIM",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Disconnect",
+      "state": "turn"
+     },
+     {
+      "name": "Off VATSIM",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   }
   },
   "moves": null,
   "buttons": [
@@ -1751,12 +1763,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -1795,7 +1801,6 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -2045,9 +2050,9 @@
    "work": true
   },
   "sentence": {
-   "tone": "caution",
-   "icon": "turbulence",
-   "words": "Severe turbulence near XAAAC in about 5 min.",
+   "tone": "plain",
+   "icon": "coffee",
+   "words": "You are away. wayPoint watches the flight and calls you.",
    "work": true
   },
   "lead": {
@@ -2122,7 +2127,10 @@
     }
    }
   ],
-  "steps": null,
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
   "moves": null,
   "buttons": [
    {
@@ -2713,12 +2721,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -2758,7 +2760,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -3086,7 +3087,10 @@
     }
    }
   ],
-  "steps": null,
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
   "moves": null,
   "buttons": [
    {
@@ -3677,12 +3681,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.89195202865512,
-     "to": 7.737918783701182,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -3722,7 +3720,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -4061,22 +4058,35 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "work"
-    },
-    {
-     "name": "Connect",
-     "state": "toCome"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": true
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "work"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "after": "2 to come"
+   }
   },
   "moves": {
    "kind": "ask",
@@ -4712,12 +4722,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -4757,7 +4761,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -5087,22 +5090,35 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "turn"
-    },
-    {
-     "name": "Connect",
-     "state": "toCome"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "turn"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "after": "2 to come"
+   }
   },
   "moves": null,
   "buttons": [
@@ -5707,12 +5723,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -5752,7 +5762,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -6083,22 +6092,42 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "failed"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   }
   },
   "moves": null,
   "buttons": [
@@ -6696,12 +6725,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -6741,7 +6764,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -7072,22 +7094,42 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "turn"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   }
   },
   "moves": null,
   "buttons": [
@@ -7684,12 +7726,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -7728,7 +7764,6 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -8059,22 +8094,35 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "failed"
-    },
-    {
-     "name": "Connect",
-     "state": "toCome"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "failed"
+     },
+     {
+      "name": "Connect",
+      "state": "toCome"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "failed"
+     }
+    ],
+    "work": false,
+    "after": "2 to come"
+   }
   },
   "moves": null,
   "buttons": [
@@ -8672,12 +8720,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -8717,7 +8759,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -9056,22 +9097,42 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "work"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": true
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "work"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "work"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": true
+   }
   },
   "moves": {
    "kind": "ask",
@@ -9707,12 +9768,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -9752,7 +9807,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -10084,23 +10138,43 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "failed",
-     "words": "vPilot says it is already connected: look in vPilot."
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed",
+      "words": "vPilot says it is already connected: look in vPilot."
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "failed"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   }
   },
   "moves": null,
   "buttons": [
@@ -10698,12 +10772,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -10743,7 +10811,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -11082,22 +11149,35 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "done"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "work"
-    }
-   ],
-   "work": true
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "work"
+     }
+    ],
+    "work": true
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Flight plan found",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "before": "2 done"
+   }
   },
   "moves": {
    "kind": "ask",
@@ -11727,12 +11807,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -11772,7 +11846,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -12112,22 +12185,35 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "done"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "turn"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "turn"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Flight plan found",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "before": "2 done"
+   }
   },
   "moves": null,
   "buttons": [
@@ -12766,12 +12852,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -12811,7 +12891,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -13151,22 +13230,35 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "done"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "failed"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "failed"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Flight plan found",
+      "state": "failed"
+     }
+    ],
+    "work": false,
+    "before": "2 done"
+   }
   },
   "moves": null,
   "buttons": [
@@ -13811,12 +13903,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -13856,7 +13942,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -14196,26 +14281,43 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "done"
-    },
-    {
-     "name": "File it again",
-     "state": "turn"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "toCome"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "File it again",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "File it again",
+      "state": "turn"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "toCome"
+     }
+    ],
+    "work": false,
+    "before": "2 done"
+   }
   },
   "moves": null,
   "buttons": [
@@ -14853,12 +14955,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -14898,7 +14994,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -15236,26 +15331,39 @@
   ],
   "act": "act.back",
   "steps": {
-   "under": "aircraft",
-   "steps": [
-    {
-     "name": "Look who is online",
-     "state": "done"
-    },
-    {
-     "name": "Connect",
-     "state": "done"
-    },
-    {
-     "name": "File it again",
-     "state": "done"
-    },
-    {
-     "name": "Flight plan found",
-     "state": "done"
-    }
-   ],
-   "work": false
+   "wide": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Look who is online",
+      "state": "done"
+     },
+     {
+      "name": "Connect",
+      "state": "done"
+     },
+     {
+      "name": "File it again",
+      "state": "done"
+     },
+     {
+      "name": "Flight plan found",
+      "state": "done"
+     }
+    ],
+    "work": false
+   },
+   "phone": {
+    "under": "aircraft",
+    "steps": [
+     {
+      "name": "Flight plan found",
+      "state": "done"
+     }
+    ],
+    "work": false,
+    "before": "3 done"
+   }
   },
   "moves": null,
   "buttons": [],
@@ -15306,6 +15414,11 @@
    "air.togo": {
     "title": "Cruise",
     "rows": [
+     {
+      "wire": "away.step",
+      "label": "Online here",
+      "text": "XEXC_CTR 126.700"
+     },
      {
       "wire": "more.togo.in",
       "label": "To go",
@@ -15874,12 +15987,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -15919,7 +16026,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -16169,9 +16275,9 @@
    "work": true
   },
   "sentence": {
-   "tone": "caution",
-   "icon": "turbulence",
-   "words": "Severe turbulence near XAAAC in about 5 min.",
+   "tone": "plain",
+   "icon": "headset",
+   "words": "Off VATSIM since 10:21Z. You chose to stay off.",
    "work": true
   },
   "lead": {
@@ -16255,7 +16361,10 @@
     }
    }
   ],
-  "steps": null,
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
   "moves": null,
   "buttons": [
    {
@@ -16890,12 +16999,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -16935,7 +17038,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -17917,12 +18019,6 @@
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
-    },
-    {
-     "from": 6.3926385276952296,
-     "to": 7.069098559796632,
-     "kind": "turbulence",
-     "label": "turbulence"
     }
    ],
    "aircraft": {
@@ -17962,7 +18058,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Turbulence between Top of climb and Top of descent",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
@@ -19293,7 +19388,10 @@
     }
    }
   ],
-  "steps": null,
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
   "moves": null,
   "buttons": [
    {

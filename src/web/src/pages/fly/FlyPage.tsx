@@ -37,7 +37,7 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
             // Rings leave the aircraft while a controller waits.
             activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : away?.activity ?? null} steps={away?.steps}>{around.under}</Line>,
-          ...around.bands,
+          ...(away?.fills ? {} : around.bands),
         }} />
       {more.drawn}{around.drawn}
       {online.menu}

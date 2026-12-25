@@ -36,7 +36,7 @@ export interface Drawn {
   values: ValueProps[];
   /** The action at work, its small steps, and the rings around the aircraft. */
   act?: string;
-  steps?: (Omit<StepsUnderProps, 'words'> & { under: string }) | null;
+  steps?: Record<'wide' | 'phone', (Omit<StepsUnderProps, 'words'> & { under: string }) | null>;
   moves?: { kind: 'ask'; from: number; to: number; doneAt: null; work: boolean } | null;
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
   atc: ValueProps | null;
@@ -66,7 +66,7 @@ const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ..
 export function StagePage({ drawn }: { drawn: Drawn }) {
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, moves, around } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
-  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports);
+  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports), hung = steps?.[phone ? 'phone' : 'wide'];
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
@@ -82,8 +82,8 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
           actions: buttons.length > 0 && buttons.map(({ label, ...b }) => <Button key={b.press} {...b} onPress={() => {}}>{label}</Button>),
-          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={steps && { ...steps, words: stepWords }}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
-          ...(shown.length > 0 && {
+          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung && { ...hung, words: stepWords }}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          ...(shown.length > 0 && !(phone && hung && buttons.some((b) => b.kind !== 'link')) && {
             foot: <Foot airports={shown} phone={phone} modes={modes} wire="wx.brief" of={({ end }) => ({ mode: 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: <Pictures airports={shown} phone={phone} still={false} />,
           }),
@@ -96,7 +96,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
 
 /** The page as it stands, for every stage. */
 export function checkStage(): string[] {
-  const wrong = [...shell('cruise'), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+  const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
   const labels = tops('.wl-value__label .wl-value__name'), lead = tops('.wl-lead-value__name')[0], small = labels[0];
   // The labels of a row stand on one line, a tag beside one or not.
   for (const a of labels) for (const b of labels) if (Math.abs(a.top - b.top) > 0.1 && Math.abs(a.top - b.top) < 12) wrong.push(`two labels of a row are ${Math.abs(a.top - b.top)} px apart`);
