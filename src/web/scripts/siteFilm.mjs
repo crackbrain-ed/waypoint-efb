@@ -43,7 +43,7 @@ const planned = () => { const s = alone(load('starting-tools')); delete s.flight
 
 const MOMENTS = {
   ready: () => pageViews.before.ready(),
-  book: () => { const s = same(load('vamsys-window-setting')); s.flight.network = nothingFiled(network()); return page(seconds(s, 3)); },
+  book: () => { const s = same(load('vamsys-window-finding')); s.flight.network = nothingFiled(network()); return page(seconds(s, 3)); },
   plan: () => { const s = same(load('vamsys-window-booked')); s.flight.network = nothingFiled(network()); return page(seconds(s, 4)); },
   file: () => { const s = same(planned()), filing = load('vatsim-file-working').flight.asks.find((a) => a.state === 'current'); s.flight.asks = [...s.flight.asks.filter((a) => a.id !== filing.id), filing]; return page(seconds(s, 3)); },
   start: () => { const s = same(alone(load('starting-tools'))), n = network(); s.flight.network = { ...n, filing: { ...n.filing, state: 'seen', differences: [] } }; return page(s); },
@@ -51,10 +51,10 @@ const MOMENTS = {
   stand: () => { const held = pageViews.atc.stand(); same(held.told); return held; },
   climb: () => { const held = pageViews.stages.climb(); same(held.told); held.told.flight.warning = null; return held; },
 };
-/** The window of the program, how high it is in the air, where the line needs room, and how much of it is in the film: the foot with the weather is not. */
-const CUTS = { wide: { size: [1008, 620], air: 640, low: 604 }, phone: { size: [360, 780], air: 860, low: 628 } };
+/** The window of the program, and how much of it is in the film: low enough for the whole film to stand in a window. The foot with the weather is not in it. */
+const CUTS = { wide: { size: [1008, 480], low: 478 }, mid: { size: [690, 640], low: 545 }, phone: { size: [356, 640], low: 545 } };
 
-const wrongs = [], pages = { wide: {}, phone: {} }, program = await startProgram({ exe });
+const wrongs = [], pages = Object.fromEntries(Object.keys(CUTS).map((cut) => [cut, {}])), program = await startProgram({ exe });
 let edge;
 try {
   edge = await startEdge({ args: ['--disable-gpu', '--disable-lcd-text', '--force-color-profile=srgb'] });
@@ -63,10 +63,10 @@ try {
   await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await tab.send('Emulation.setTimezoneOverride', { timezoneId: 'Europe/Amsterdam' });
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-  for (const [cut, { size: [width, height], air, low }] of Object.entries(CUTS)) for (const [name, make] of Object.entries(MOMENTS)) {
+  for (const [cut, { size: [width, height], low }] of Object.entries(CUTS)) for (const [name, make] of Object.entries(MOMENTS)) {
     const held = { ...make(), flat: undefined, hides: undefined };
     held.answers = { ...held.answers, setup: { ...(held.answers?.setup ?? loadSetup('done')), callMe: null } };
-    await tab.size(width, ['stand', 'climb'].includes(name) ? air : height, width <= 700);
+    await tab.size(width, height, width <= 600);
     await openHeld(tab, program.url, held, now);
     await atSize(tab, program.url, held, now, true);
     await hasRead(tab, now);

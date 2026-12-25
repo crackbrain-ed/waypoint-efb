@@ -14,7 +14,8 @@ export function readPage(low) {
   const nodes = [...document.querySelectorAll('.wl-line-node')].map((n) => { const m = (n.querySelector('.wl-line-node__mark') ?? n).getBoundingClientRect(); return { n, id: n.querySelector('use')?.getAttribute('href').slice(6) ?? n.textContent, x: m.left + m.width / 2, y: m.top + m.height / 2, state: n.dataset.state }; });
   const steps = document.querySelector('.wl-line__steps'), under = steps && nodes.filter((n) => ['working', 'at', 'turn'].includes(n.state)).sort((a, b) => Math.abs(a.x - steps.getBoundingClientRect().left) - Math.abs(b.x - steps.getBoundingClientRect().left))[0];
   const holder = (e) => { const n = nodes.find((o) => o.n.contains(e)) ?? (steps?.contains(e) ? under : null); return n && { id: `stop ${n.id}`, x: round(n.x), y: round(n.y) }; };
-  const add = (e, kind, x, y, more) => { if (y < low) parts.push({ kind, x: round(x), y: round(y), of: holder(e), opacity: round(seen(e)), press: !!e.closest?.('[data-press="fly.dispatch"], .wl-button:not(.wl-button--quiet, .wl-button--link)'), ...more }); };
+  /** What does not stand whole above `low` is left out, a stop with all its words. */
+  const add = (e, kind, x, y, more) => { const of = holder(e), foot = y + (kind === 'circle' ? Math.max(more.r, 13) : ['sign', 'mark'].includes(kind) ? more.size : kind === 'box' && more.h < 40 ? more.h : kind === 'tick' ? 9 : 0); if (foot < low && !(of && of.y + 16 > low)) parts.push({ kind, x: round(x), y: round(y), of, opacity: round(seen(e)), press: !!e.closest?.('[data-press="fly.dispatch"], .wl-button:not(.wl-button--quiet, .wl-button--link)'), ...more }); };
   const box = (e, c, b, more = {}) => {
     const fill = hex(c.backgroundColor), w = parseFloat(c.borderTopWidth), edge = w && c.borderTopStyle !== 'none' ? hex(c.borderLeftColor) : null, top = w ? hex(c.borderTopColor) : null;
     if ((!fill && !edge) || !b.width || !b.height || cut(e, b)) return;
@@ -30,7 +31,7 @@ export function readPage(low) {
     if ((!b.width && !b.height) || cut(e.parentElement, b)) return;
     const look = { fill: fill?.color ?? null, stroke: stroke?.color ?? null, width: stroke ? parseFloat(c.strokeWidth) : 0, dash: stroke && c.strokeDasharray !== 'none' ? c.strokeDasharray.replaceAll('px', '').replaceAll(',', '') : null, cap: c.strokeLinecap === 'round' && stroke ? 1 : 0 };
     if (e.tagName === 'circle') return void add(e, 'circle', m.a * e.cx.baseVal.value + m.c * e.cy.baseVal.value + m.e, m.b * e.cx.baseVal.value + m.d * e.cy.baseVal.value + m.f, { r: round(e.r.baseVal.value * Math.hypot(m.a, m.b)), turn: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI), per: e.pathLength?.baseVal || null, ...look, width: round(look.width * Math.hypot(m.a, m.b)) });
-    if (e.matches('.wl-line__path')) return void lines.push({ kind: [...e.classList].find((n) => n.startsWith('wl-line__path--'))?.slice(15), d: e.getAttribute('d'), dx: m.e, dy: m.f, opacity: round(seen(e)), ...look });
+    if (e.matches('.wl-line__path')) return void (+/^M\s*[\d.-]+[ ,]([\d.-]+)/.exec(e.getAttribute('d'))[1] + m.f + 13 < low && lines.push({ kind: [...e.classList].find((n) => n.startsWith('wl-line__path--'))?.slice(15), d: e.getAttribute('d'), dx: m.e, dy: m.f, opacity: round(seen(e)), ...look }));
     if (e.closest('.wl-aircraft')) return void add(e, 'aircraft', m.e, m.f, { d: e.getAttribute('d'), turn: round(Math.atan2(m.b, m.a) * 180 / Math.PI), scale: Math.hypot(m.a, m.b), ...look, of: { id: 'aircraft', x: round(m.e), y: round(m.f) } });
     const d = e.getAttribute('d'); if (d) add(e, 'path', m.e, m.f, { d, turn: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI), scale: Math.round(Math.hypot(m.a, m.b) * 1000) / 1000, ...look });
   };
