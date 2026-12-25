@@ -21,7 +21,7 @@ export interface WeatherCell {
   label?: string;
 }
 /** The rows of the clocks and of what is forecast, for the wiring. */
-export interface WeatherWires { local: string; zulu: string; light: string; then: string }
+export interface WeatherWires { local: string; zulu: string; light: string; then: string; caution?: string }
 
 export interface WeatherBlockProps {
   /** The airport, as "XEXA". A long name goes on in a second line. */
@@ -46,6 +46,8 @@ export interface WeatherBlockProps {
   age?: string | null;
   /** Where the report is from, when it is not the airport's own. */
   source?: string | null;
+  /** A danger the report tells of, as one line. It stands in the brief and beside the report as it was sent. */
+  caution?: string | null;
   /** What the sim has otherwise than the report, as one line. */
   differs?: string | null;
   /** Makes the name a button that opens the list of what else is known, with a small arrow down. The list itself is drawn outside the block. */
@@ -76,13 +78,14 @@ const Cells = ({ cells, whole, then }: { cells: readonly WeatherCell[]; whole: n
   : <div className="wl-weather-block__cells" data-closed={cells.length < whole || undefined}>{cells.map((c) => <Cell key={c.key} cell={c} then={then} />)}</div>);
 
 /** One airport's weather, clocks, runway and ATIS: exactly what it is given, in words or as the report was sent. */
-export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, metar, atis, mode, onMode, modes, age, source, differs, more, none, event, columns = 1 }: WeatherBlockProps) {
+export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, metar, atis, mode, onMode, modes, age, source, caution, differs, more, none, event, columns = 1 }: WeatherBlockProps) {
   const sent = metar || atis, raw = mode === 'metar' && !!sent, wind = cells.find((c) => kindOf(c) === 'wind');
   const first = cells.filter((c) => FIRST.includes(kindOf(c))), rest = cells.filter((c) => c !== wind && !first.includes(c)), long = name.length > CODE;
   const title = <><span className="wl-weather-block__name" data-long={long || undefined}>{name}</span>{word && `${long ? ' ' : ', '}${word}`}</>;
   return (
     <section className={`wl-weather-block${columns === 2 ? ' wl-weather-block--two' : ''}`} data-old={!!age || undefined} data-raw={raw || undefined} aria-label={name}>
       {event && <div className="wl-weather-block__event">{event}</div>}
+      {caution && <p className="wl-weather-block__caution" data-v={wires?.caution}><Icon name="wind" size={18} />{caution}</p>}
       <div className="wl-weather-block__head">
         {icon && <Icon name={icon} />}
         <h3 className="wl-weather-block__title">{more

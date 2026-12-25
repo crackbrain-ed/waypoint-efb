@@ -77,7 +77,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           actions: buttons.length > 0 && buttons.map(({ label, ...b }) => <Button key={b.kind} {...b} onPress={() => {}}>{label}</Button>),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : null}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
+            foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: <Pictures airports={shown} phone={phone} still={false} />,
           }),
         }} />

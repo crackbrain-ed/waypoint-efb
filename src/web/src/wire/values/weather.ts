@@ -36,7 +36,7 @@ export const weather = {
   'foot.daydark': { shows: 'Landing by day, in the dark, with the sun just up or going down', reads: ['live.now', 'live.landingAbout', 'airports.lat', 'airports.lon', 'live.simTime'], shape: ['stage/foot.ts', 'stage/sun.ts'], missing: { says: 'only "landing"' }, pace: 'minute' },
   'foot.temp': { shows: 'Temperature and dew point, in the list of the foot', reads: ['live.weatherReport'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
   'foot.qnh.inhg': { shows: 'QNH in inHg where the report gives it, in the list of the foot', reads: ['live.weatherReport'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
-  'foot.said': { shows: 'What else the report says, in words: wind shear as a caution, what comes next, what was before, what was not measured or not read, and what kind of report it is', reads: ['live.weatherReport', 'live.weatherUnread'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
+  'foot.said': { shows: 'What else the report says, in words: wind shear as a caution, there and on the page, what comes next, what was before, what was not measured or not read, and what kind of report it is', reads: ['live.weatherReport', 'live.weatherUnread'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
   'foot.wind': {
     shows: 'Wind, gusts, and the part across the runway', reads: ['live.wind', 'live.windKt', 'live.windGust', 'live.windAcross', 'live.windAcrossGust', 'live.windAcrossSide'],
     shape: ['stage/foot.ts', 'weatherWords.windWords'], missing: 'hide', pace: '15 s',

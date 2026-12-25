@@ -9,7 +9,7 @@ export default function Scene({ view = 'brief' }: { view?: string }) {
     <div className="g-states g-states--one">
       <State name="Two columns in flight"><Block of={RAIN} columns={2} /></State>
       <State name="What the top of the page says is left out, a new ATIS"><Block of={RAIN} columns={2} cells={RAIN.block.cells.filter((c) => !/runway/.test(c.key)).map((c) => (/atis/.test(c.key) ? { ...c, text: 'ATIS L', mark: 'new' } : c))} /></State>
-      <State name="As it was sent"><Block of={RAIN} columns={2} mode="metar" /></State>
+      <State name="Wind shear, as it was sent"><Block of={RAIN} columns={2} mode="metar" caution="Wind shear reported: runway 34" /></State>
     </div>
   );
   if (view === 'more') return (

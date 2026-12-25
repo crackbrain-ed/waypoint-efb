@@ -7,7 +7,7 @@ import { degreesText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { localAt } from '../wire/zone.ts';
 import { factAt, factsOfAll, type AirportFact, type Fact, type Kind } from './facts.ts';
-import { listOf, type AirportList } from './footList.ts';
+import { listOf, shearOf, type AirportList } from './footList.ts';
 import { headOf } from './head.ts';
 import { heightAt, isDark, type Ends } from './light.ts';
 import { gateAt, type LineModel } from './linePlace.ts';
@@ -37,6 +37,8 @@ export interface AirportView {
   sent: string | null;
   /** What it is, for the switch that shows it. */
   sentAs: 'METAR' | 'ATIS';
+  /** Wind shear, which nobody should have to look for. */
+  caution?: string;
   differs: string | null;
   picture: Picture;
   list: AirportList;
@@ -98,6 +100,7 @@ export function airportAt(s: Snapshot, end: End, icao: string | null, name: stri
   const forecast = end === 'to' && r && !old && !landed ? thenOf(w, r) : null;
   const cell = (kind: Kind, of: Told | null): Cell | null => { const key = factAt(end, kind); return of && !top.has(key) ? { key, ...of } : null; };
   const wind = r && cell('wind', windOf(r, top.has(factAt(end, 'across')) ? null : w.acrossKt)), level = end === 'to' && r?.transitionLevel != null ? `, TL ${r.transitionLevel}` : '';
+  const shear = shearOf(w);
   const cells = raw && w.text ? [] : [
     ...(wind ? [wind] : []),
     ...rowOf([cell('visibility', r && sightOf(r)), cell('cloud', r && { ...cloudOf(w, r), ...(forecast?.cloud && { then: `then ${forecast.cloud}` }) })]),
@@ -110,7 +113,7 @@ export function airportAt(s: Snapshot, end: End, icao: string | null, name: stri
   ];
   return {
     end, icao: w.icao, ...(old ? { word: null, icon: null } : wordOf(w, dark)), age: old ? (lost && w.at && madeAt(w) === w.at ? `report of ${formatTime(w.at)}` : oldText(madeAt(w), now, lost)) : null, none: r ? null : 'No report',
-    forecast: forecast?.weather ?? null, cells, sent: w.text, sentAs: fromProgram(w) ? 'METAR' : 'ATIS', differs: lost ? null : differsWords(w), picture: lost ? {} : pictureOf(w, now), list: listOf(s, end, w, name, lost),
+    forecast: forecast?.weather ?? null, cells, sent: w.text, sentAs: fromProgram(w) ? 'METAR' : 'ATIS', ...(shear && { caution: shear }), differs: lost ? null : differsWords(w), picture: lost ? {} : pictureOf(w, now), list: listOf(s, end, w, name, lost),
   };
 }
 

@@ -1,6 +1,6 @@
 /* WeatherBlock: One airport's weather, time, runway and ATIS.
    Use one per airport, at the foot of the page. Not for a value already shown at the top.
-   States: brief, METAR, Zulu only, no report, old, the sim differs, opens a list, one or two columns.
+   States: brief, METAR, Zulu only, no report, old, wind shear, the sim differs, opens a list, one or two columns.
    Where: Fly. */
 @layer wl-components {
   /* Its middle is the airport's axis: as far from its inner edge as from the page's. */
@@ -30,7 +30,8 @@
   .wl-weather-block--two .wl-weather-block__time, .wl-weather-block--two .wl-weather-block__word { display: inline-block; margin-right: var(--wl-space-2); }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
   .wl-weather-block[data-old="true"] .wl-weather-block__cell, .wl-weather-block[data-old="true"] .wl-weather-block__metar { color: var(--wl-color-muted); }
-  .wl-weather-block__differs { display: flex; align-items: center; gap: var(--wl-space-1); font: var(--wl-type-label); }
+  .wl-weather-block__caution { grid-column: 1 / -1; color: var(--wl-color-caution); }
+  .wl-weather-block__caution, .wl-weather-block__differs { display: flex; align-items: center; gap: var(--wl-space-1); font: var(--wl-type-label); }
   .wl-weather-block__metar { font: var(--wl-type-code); overflow-wrap: anywhere; }
   .wl-weather-block--two .wl-weather-block__event { grid-column: 1 / -1; grid-row: 1; }
   .wl-weather-block--two .wl-weather-block__head { grid-column: 1; grid-row: 2; }

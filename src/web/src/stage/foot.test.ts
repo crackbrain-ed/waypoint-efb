@@ -152,6 +152,8 @@ test('wind shear stands first in the list, as a caution', () => {
   const [, to] = both(wholeReport(load('vatsim-cruise')));
   assert.deepEqual(to.list.rows[0], { wire: 'foot.said', label: 'Wind shear reported', text: 'runway 34', tag: 'caution', tone: 'caution', icon: 'wind' });
   assert.equal(to.list.rows.filter((r) => r.tone).length, 1);
+  // It is on the page too, told in words or as it was sent, and only at the airport that has it.
+  for (const modes of [{}, { to: 'metar' as const }]) assert.deepEqual(both(wholeReport(load('vatsim-cruise')), { modes }).map((a) => a.caution), [undefined, 'Wind shear reported: runway 34']);
 });
 
 test('an ATIS that gives no weather can still be read as it was sent', () => {

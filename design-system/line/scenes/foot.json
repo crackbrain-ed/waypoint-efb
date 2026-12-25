@@ -5625,6 +5625,7 @@
      ],
      "sent": "XEXB 100950Z AUTO 29012G22KT 250V320 6000 1200SW R34/0600U -SHRA BR FEW008 BKN018////// 07/05 Q1012 A2988 RETS WS R34 R34/290195 TEMPO 3000 TSRA BKN010CB RMK EXAMPLE",
      "sentAs": "ATIS",
+     "caution": "Wind shear reported: runway 34",
      "differs": null,
      "picture": {
       "clouds": [
@@ -6761,6 +6762,7 @@
      "cells": [],
      "sent": "XEXB 100950Z AUTO 29012G22KT 250V320 6000 1200SW R34/0600U -SHRA BR FEW008 BKN018////// 07/05 Q1012 A2988 RETS WS R34 R34/290195 TEMPO 3000 TSRA BKN010CB RMK EXAMPLE",
      "sentAs": "ATIS",
+     "caution": "Wind shear reported: runway 34",
      "differs": null,
      "picture": {
       "clouds": [

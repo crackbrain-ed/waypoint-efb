@@ -48,9 +48,10 @@ function reportRows(w: AirportWeather): Rows {
     return [wire && label ? { wire, label, text } : split('foot.said', text)];
   });
 }
+export const shearOf = (w: AirportWeather): string | null => weatherCard(w, ['runway']).more.find((r) => r.key === 'shear')?.text ?? null;
 function shearRow(w: AirportWeather): Rows {
-  const row = weatherCard(w, ['runway']).more.find((r) => r.key === 'shear');
-  return row ? [{ ...split('foot.said', row.text), tag: 'caution', tone: 'caution', icon: 'wind' }] : [];
+  const text = shearOf(w);
+  return text ? [{ ...split('foot.said', text), tag: 'caution', tone: 'caution', icon: 'wind' }] : [];
 }
 /** The part of the wind across the runway, as the core gives it: with its gusts and the side it comes from. */
 function acrossRow(w: AirportWeather): Rows {

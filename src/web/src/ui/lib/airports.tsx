@@ -13,7 +13,7 @@ import { WeatherBlock, type WeatherBlockProps, type WeatherCell, type WeatherWir
 export interface Airport {
   end: 'from' | 'to';
   icao: string;
-  word: string | null; icon: string | null; age: string | null; none: string | null; sent: string | null; sentAs: string; differs: string | null;
+  word: string | null; icon: string | null; age: string | null; none: string | null; sent: string | null; sentAs: string; caution?: string; differs: string | null;
   cells: readonly (Omit<WeatherCell, 'icon'> & { icon?: string; wind?: { toDeg: number; kt: number; gustKt: number | null } })[];
   /** Its clocks, and the weather the forecast has for the landing. */
   times?: WeatherBlockProps['times']; forecast?: string | null;
@@ -45,7 +45,7 @@ export function Foot({ airports, phone, ground, modes, wire, wires, of }: { airp
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
     {airports.map((a) => (
-      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={ground ? 1 : 2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires}
+      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={ground ? 1 : 2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires}
         cells={a.cells.map(({ wind, ...c }) => ({ wire, ...c, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;
