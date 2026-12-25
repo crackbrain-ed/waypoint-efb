@@ -179,7 +179,7 @@ public sealed class WindowPlaceTests : IDisposable
         file.Save(saved!);
         var written = File.ReadAllText(path);
         Assert.InRange(written.Length, 1, 300);
-        Assert.Equal(kept is not null, written.Contains($"\"theme\": \"{kept}\""));
+        Assert.Equal(kept is not null, written.Replace(" ", "").Contains($"\"theme\":\"{kept}\""));
         if (kept is null && told != "null") Assert.DoesNotContain("theme", written);
     }
 }

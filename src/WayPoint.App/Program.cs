@@ -17,6 +17,9 @@ using WayPoint.Core.Stages;
 
 internal static class Program
 {
+    /// <summary>The start picture's window while it stands; none in a start that shows none.</summary>
+    private static Splash? _splash;
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -63,7 +66,11 @@ internal static class Program
             second.Ask();
             return 0;
         }
-        CrashLine.Watch(log.Write);
+        CrashLine.Watch(log.Write, () => _splash?.End());
+        // Before any window handle exists, or it fails.
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        // On a thread of its own from here on; nothing of the start waits for it.
+        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: true, UnseenWindows.On), options.DataFolder, options.Port, log.Write);
         if (options.Reset) reset.Ask(ResetKind.Settings);
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
@@ -82,8 +89,6 @@ internal static class Program
         // A file that is only locked is tried again while running; live values work either way.
         using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write, rules: kept), log.Write))
         {
-            // Before any window handle exists, or it fails.
-            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             var post = Poster();
             var services = Services.Build(options, fixture, log.Write, post: post);
             var source = services.Sim;
@@ -201,7 +206,7 @@ internal static class Program
             using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
             {
                 window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
-                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write));
+                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash };
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
@@ -285,6 +290,7 @@ internal static class Program
 
     private static int Fail(int code, string message, FileLog? log)
     {
+        _splash?.End();
         log?.Write(message);
         if (Console.IsErrorRedirected) Console.Error.WriteLine(message);
         else

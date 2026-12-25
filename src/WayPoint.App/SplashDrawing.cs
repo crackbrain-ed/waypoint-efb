@@ -78,6 +78,19 @@ internal static class SplashDrawing
         graphics.FillRectangles(frame, [new(0, 0, size.Width, 1), new(0, size.Height - 1, size.Width, 1), new(0, 0, 1, size.Height), new(size.Width - 1, 0, 1, size.Height)]);
     }
 
+    /// <summary>The one sentence of a window whose browser is not there yet, in the middle of the page's area.</summary>
+    public static void DrawStarting(Graphics graphics, Rectangle area, int dpi, Colours colours, SplashFont font)
+    {
+        var before = graphics.Save();
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        graphics.PixelOffsetMode = PixelOffsetMode.Half;
+        var size = 16f * dpi / 96;
+        using var words = font.Outline("wayPoint is starting", FontStyle.Regular, size, area.X + area.Width / 2f, area.Y + area.Height / 2f + size / 3);
+        using var brush = new SolidBrush(colours.Word);
+        graphics.FillPath(brush, words);
+        graphics.Restore(before);
+    }
+
     /// <summary>From the page's box to the splash's pixels.</summary>
     public static Matrix Box(Size size)
     {

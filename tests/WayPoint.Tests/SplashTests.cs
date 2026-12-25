@@ -1,0 +1,468 @@
+using System.Diagnostics;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows.Forms;
+using WayPoint.App;
+
+namespace WayPoint.Tests;
+
+/// <summary>What Windows says of the windows, of any program and desktop.</summary>
+internal static class Win
+{
+    public sealed record Found(IntPtr Handle, string Title, bool Visible, bool Cloaked, long Style, uint Process)
+    {
+        public bool Seen => Visible && !Cloaked;
+        public bool Tool => (Style & 0x80) != 0;
+        public bool NoActivate => (Style & 0x08000000) != 0;
+        public bool Topmost => (Style & 0x8) != 0;
+        /// <summary>Windows' own rule for the taskbar and Alt+Tab: visible, no owner, no tool window, can be activated, or marked for it.</summary>
+        public bool Listed => Visible && (Style & 0x40000 | (Tool || NoActivate || GetWindow(Handle, 4) != IntPtr.Zero ? 0 : 1)) != 0;
+    }
+
+    public static Found Of(IntPtr window)
+    {
+        var text = new StringBuilder(200);
+        _ = GetWindowText(window, text, text.Capacity);
+        _ = GetWindowThreadProcessId(window, out var process);
+        _ = DwmGetWindowAttribute(window, 14, out var cloaked, 4);
+        return new(window, text.ToString(), IsWindowVisible(window), cloaked != 0, GetWindowLong(window, -20).ToInt64(), process);
+    }
+
+    public static List<Found> Mine()
+    {
+        var all = new List<Found>();
+        EnumWindows((w, l) =>
+        {
+            _ = GetWindowThreadProcessId(w, out var process);
+            if (process == (uint)Environment.ProcessId) all.Add(Of(w));
+            return true;
+        }, IntPtr.Zero);
+        return all;
+    }
+
+    /// <summary>The windows of a desktop no screen shows; none before it is there.</summary>
+    public static List<Found> On(string desktop)
+    {
+        var all = new List<Found>();
+        var handle = OpenDesktop(desktop, 0, false, 0x41);
+        if (handle == IntPtr.Zero) return all;
+        EnumDesktopWindows(handle, (w, _) => { all.Add(Of(w)); return true; }, IntPtr.Zero);
+        CloseDesktop(handle);
+        return all;
+    }
+
+    private delegate bool Each(IntPtr window, IntPtr l);
+    [DllImport("user32.dll")] private static extern bool EnumWindows(Each each, IntPtr l);
+    [DllImport("user32.dll", EntryPoint = "OpenDesktopW", CharSet = CharSet.Unicode)] private static extern IntPtr OpenDesktop(string name, uint flags, bool inherit, uint access);
+    [DllImport("user32.dll")] private static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("user32.dll")] private static extern bool EnumDesktopWindows(IntPtr desktop, Each each, IntPtr l);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint which);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("user32.dll", EntryPoint = "GetWindowTextW", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr window, StringBuilder text, int most);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLong(IntPtr window, int index);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
+}
+
+/// <summary>
+/// The splash's own window, and how wayPoint's window waits behind it. The windows are real and unseen, as every test's:
+/// what is seen and what is not is asked of a program without the test's switch in <see cref="SplashStartTests"/>.
+/// </summary>
+[Collection(WebView2Tests.Shown)]
+public sealed class SplashTests : IDisposable
+{
+    private readonly DesktopRig _rig = new();
+    private readonly List<string> _log = [];
+    private Splash? _splash;
+
+    public void Dispose()
+    {
+        _splash?.End();
+        _rig.Dispose();
+    }
+
+    private static readonly Rectangle Place = new(200, 200, 608, 246);
+
+    private Splash Begin(bool refused = false, Action? shown = null, Action? draw = null) => _splash = Splash.Begin(
+        new Splash.Look(() => new(Place, true, false, refused), (graphics, size, at, colours, font, still) =>
+        {
+            draw?.Invoke();
+            SplashDrawing.Draw(graphics, size, at, colours, font, still);
+        }) { Shown = shown }, line => { lock (_log) _log.Add(line); });
+
+    private static List<Win.Found> Shown() => Win.Mine().Where(w => w.Title == Splash.Title).ToList();
+    private static async Task<Win.Found> Window()
+    {
+        await DesktopRig.Until(() => Shown().Count == 1 && Shown()[0].Visible, "the splash");
+        return Shown()[0];
+    }
+    private static Task Gone() => DesktopRig.Until(() => Shown().Count == 0, "the splash to go");
+
+    private sealed class StandIn : ISplash
+    {
+        public volatile bool Stands = true;
+        public bool Standing => Stands;
+        public TimeSpan Hold { get; set; }
+        public int Ends;
+        public void End() { Stands = false; Interlocked.Increment(ref Ends); }
+    }
+
+    private DesktopWindow Behind(ISplash splash, Uri address, Func<string>? runtime = null)
+    {
+        var window = new DesktopWindow(address, _rig.Folder, _rig.Ui.Post, _rig.Opener, localOnly: true,
+            line => { lock (_rig.Log) _rig.Log.Add(line); }, text => { lock (_rig.Told) _rig.Told.Add(text); },
+            () => { Assert.False(splash.Standing); Interlocked.Increment(ref _rig.Browser); }, runtime) { Splash = splash };
+        _windows.Add(window);
+        return window;
+    }
+    private readonly List<DesktopWindow> _windows = [];
+
+    private async Task<DesktopWindow> Waiting(ISplash splash, LocalPages pages)
+    {
+        var window = Behind(splash, pages.Origin);
+        window.Open();
+        await DesktopRig.Page(window, $"location.port === '{pages.Origin.Port}' && document.readyState === 'complete'");
+        return window;
+    }
+
+    private void End() => _rig.On(() => { foreach (var window in _windows) window.Dispose(); });
+    private static Task Draws(DesktopWindow window, string root = "document.documentElement") => window.ScriptAsync($"{root}.setAttribute('data-drawn', '')");
+
+    [Theory]
+    [InlineData(true, true, false, true)]
+    [InlineData(false, true, false, false)]
+    [InlineData(true, false, false, false)]
+    [InlineData(true, true, true, false)]
+    public void Only_a_first_start_that_opens_the_window_for_a_pilot_has_one(bool first, bool shows, bool unseen, bool wanted) =>
+        Assert.Equal(wanted, Splash.Wanted(new(first, shows, unseen)));
+
+    [Fact]
+    public void With_the_tests_switch_no_thread_is_started()
+    {
+        Assert.True(UnseenWindows.On);
+        Assert.Null(Splash.Begin(new(true, true, UnseenWindows.On), _rig.Folder, 0, _log.Add));
+    }
+
+    [RuntimeFact]
+    public async Task It_is_no_entry_anywhere_never_on_top_and_takes_no_focus()
+    {
+        var front = Foreground();
+        (IntPtr Active, IntPtr Focus) had = (1, 1);
+        Begin(shown: () => had = (GetActiveWindow(), GetFocus()));
+        var window = await Window();
+        await DesktopRig.Until(() => had.Active != 1, "its first frame");
+        Assert.Equal((IntPtr.Zero, IntPtr.Zero), had);
+        Assert.True(window is { Tool: true, NoActivate: true, Topmost: false, Listed: false });
+        GetWindowRect(window.Handle, out var at);
+        Assert.Equal((Place.Left, Place.Top, Place.Right, Place.Bottom), (at.Left, at.Top, at.Right, at.Bottom));
+        // Windows asks whether a press activates it: no.
+        Assert.Equal(3, SendMessage(window.Handle, 0x21, IntPtr.Zero, 0x02010001));
+        Assert.NotEqual(window.Handle, Foreground());
+        if (front != IntPtr.Zero) Assert.NotEqual((uint)Environment.ProcessId, Win.Of(Foreground()).Process);
+    }
+
+    [RuntimeFact]
+    public async Task A_press_ends_it_at_once()
+    {
+        Begin();
+        var window = await Window();
+        Assert.True(_splash!.Standing);
+        DesktopRig.PostMessage(window.Handle, 0x0201, 1, 0x00100010);
+        await DesktopRig.Until(() => !_splash.Standing, "the end");
+        await Gone();
+        Assert.Empty(_log);
+    }
+
+    [RuntimeFact]
+    public async Task It_ends_by_itself_after_its_longest_time_and_not_before()
+    {
+        // Nothing asks it to: as while the main thread is blocked.
+        var clock = new Stopwatch();
+        Begin(shown: clock.Start);
+        await Window();
+        await DesktopRig.Until(() => clock.Elapsed > TimeSpan.FromSeconds(5.7), "most of its time");
+        Assert.True(_splash!.Standing);
+        Assert.Single(Shown());
+        await Gone();
+        Assert.InRange(clock.Elapsed.TotalSeconds, 5.9, 6.6);
+        Assert.False(_splash.Standing);
+    }
+
+    [RuntimeFact]
+    public async Task An_exception_while_it_paints_ends_it_with_one_line_and_nothing_else()
+    {
+        foreach (var good in new[] { 0, 5 })
+        {
+            _log.Clear();
+            var painted = 0;
+            Begin(draw: () => { if (painted++ >= good) throw new InvalidOperationException("example"); });
+            await DesktopRig.Until(() => !_splash!.Standing, "the end");
+            await Gone();
+            await Task.Delay(100);
+            Assert.Equal("The start picture ended early: InvalidOperationException", Assert.Single(_log));
+        }
+    }
+
+    [RuntimeFact]
+    public async Task Its_own_thread_standing_still_holds_nobody()
+    {
+        using var free = new ManualResetEventSlim();
+        try
+        {
+            Begin(shown: () => free.Wait());
+            await using var pages = await LocalPages.Start();
+            var clock = Stopwatch.StartNew();
+            var window = await Waiting(_splash!, pages);
+            await Draws(window);
+            await DesktopRig.Until(() => window.OnScreen, "the window");
+            Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5.5);
+            Assert.False(_splash!.Standing);
+            clock.Restart();
+            _splash.End();
+            Assert.InRange(clock.ElapsedMilliseconds, 0, 50);
+            // And when nobody ends it, its time is over all the same.
+            free.Set();
+            await Gone();
+        }
+        finally { free.Set(); }
+        End();
+    }
+
+    [RuntimeFact]
+    public async Task A_refused_one_makes_no_window_and_an_end_before_it_shows_neither()
+    {
+        Begin(refused: true);
+        await DesktopRig.Until(() => !_splash!.Standing, "the end");
+        Assert.Empty(Shown());
+        Begin().End();
+        Assert.False(_splash!.Standing);
+        await Task.Delay(400);
+        Assert.Empty(Shown());
+        Assert.Empty(_log);
+    }
+
+    [Theory]
+    [InlineData("SimClass", 0, 0, 0, 1920, 1080, true)]
+    [InlineData("SimClass", 0, -10, -10, 1940, 1100, true)]
+    [InlineData("SimClass", 0, 0, 0, 1920, 1040, false)]
+    [InlineData("SimClass", 0x00CF0000, -8, -8, 1936, 1096, false)]
+    [InlineData("SimClass", 0, 1920, 0, 1920, 1080, false)]
+    [InlineData("Progman", 0, 0, 0, 1920, 1080, false)]
+    [InlineData("WorkerW", 0, 0, 0, 1920, 1080, false)]
+    public void Only_a_window_that_fills_the_screen_without_a_caption_covers_it(string name, int style, int x, int y, int width, int height, bool covers) =>
+        Assert.Equal(covers, Splash.Fills(new(0, 0, 1920, 1080), new(x, y, width, height), name, style));
+
+    [RuntimeFact]
+    public async Task The_window_waits_unseen_until_its_page_is_drawn()
+    {
+        await using var pages = await LocalPages.Start();
+        var splash = new StandIn();
+        var window = await Waiting(splash, pages);
+        Assert.True(DesktopRig.IsWindowVisible(_rig.Handle(window)));
+        Assert.Equal("\"visible\"", await window.ScriptAsync("document.visibilityState"));
+        await Task.Delay(300);
+        Assert.False(window.OnScreen);
+        Assert.Equal(0, splash.Ends);
+        var active = _rig.On(() => Form.ActiveForm);
+        Assert.Null(active);
+
+        await window.ScriptAsync("document.documentElement.setAttribute('data-wl-theme', 'light'); document.documentElement.setAttribute('data-motion', 'reduced')");
+        var clock = Stopwatch.StartNew();
+        await Draws(window);
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        Assert.InRange(clock.ElapsedMilliseconds, 0, 400);
+        Assert.Equal(1, splash.Ends);
+        var kept = new WindowFile(_rig.Folder, _ => { }).Load();
+        Assert.Equal(("light", true), (kept?.Theme, kept?.LessMovement));
+        // The test's own cloak is never lifted.
+        Assert.True(Win.Of(_rig.Handle(window)).Cloaked);
+        End();
+    }
+
+    [RuntimeFact]
+    public async Task A_page_that_is_ready_early_is_held_for_what_is_missing_only()
+    {
+        await using var pages = await LocalPages.Start();
+        var splash = new StandIn { Hold = TimeSpan.FromMilliseconds(500) };
+        var window = await Waiting(splash, pages);
+        var clock = Stopwatch.StartNew();
+        await Draws(window);
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        Assert.InRange(clock.ElapsedMilliseconds, 480, 900);
+        End();
+    }
+
+    [RuntimeFact]
+    public async Task What_it_holds_is_the_rest_of_its_shortest_time()
+    {
+        var clock = new Stopwatch();
+        Begin(shown: clock.Start);
+        await DesktopRig.Until(() => clock.IsRunning, "its first frame");
+        Assert.InRange(_splash!.Hold.TotalMilliseconds, 1, 700);
+        Assert.InRange(_splash.Hold.TotalMilliseconds + clock.ElapsedMilliseconds, 600, 760);
+        await DesktopRig.Until(() => clock.ElapsedMilliseconds > 700, "it");
+        Assert.Equal(TimeSpan.Zero, _splash.Hold);
+        Assert.True(_splash.Standing);
+        _splash.End();
+        Assert.Equal(TimeSpan.Zero, _splash.Hold);
+    }
+
+    [RuntimeFact]
+    public async Task A_page_that_is_never_drawn_comes_as_it_is_when_the_splash_is_over()
+    {
+        await using var pages = await LocalPages.Start();
+        var splash = new StandIn();
+        var window = await Waiting(splash, pages);
+        Assert.False(window.OnScreen);
+        splash.Stands = false;
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        // A window made later is never unseen.
+        End();
+        var later = await Waiting(splash, pages);
+        Assert.True(later.OnScreen);
+        End();
+    }
+
+    [RuntimeFact]
+    public async Task Another_open_shows_the_window_as_it_is_and_a_close_leaves_it_closed()
+    {
+        await using var pages = await LocalPages.Start();
+        var splash = new StandIn();
+        var window = await Waiting(splash, pages);
+        window.Open();
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        Assert.Equal(1, splash.Ends);
+        End();
+
+        var second = new StandIn();
+        var closed = await Waiting(second, pages);
+        await _rig.PressClose(closed);
+        await DesktopRig.Until(() => second.Ends > 0, "the splash to go");
+        await Task.Delay(200);
+        Assert.False(closed.OnScreen);
+        Assert.False(DesktopRig.IsWindowVisible(_rig.Handle(closed)));
+        closed.Open();
+        await DesktopRig.Until(() => closed.OnScreen, "the window again");
+        End();
+    }
+
+    [RuntimeFact]
+    public async Task Every_failure_ends_it_before_the_browser_opens()
+    {
+        // The browser's stand-in itself asserts that the splash is over.
+        var splash = new StandIn();
+        Behind(splash, new("http://127.0.0.1:1/"), () => throw new InvalidOperationException("no runtime")).Open();
+        await DesktopRig.Until(() => _rig.Browser == 1, "the browser");
+        Assert.True(splash.Ends > 0);
+
+        splash = new StandIn();
+        Behind(splash, new("http://127.0.0.1:1/")).Open();
+        await DesktopRig.Until(() => _rig.Browser == 2, "the browser again");
+        Assert.True(splash.Ends > 0);
+
+        await using var pages = await LocalPages.Start();
+        splash = new StandIn();
+        var window = await Waiting(splash, pages);
+        using (var process = Process.GetProcessById((int)_rig.On(() => window.BrowserProcessId))) process.Kill();
+        await DesktopRig.Until(() => _rig.Browser == 3, "the browser a third time");
+        Assert.True(splash.Ends > 0);
+        End();
+    }
+
+    [RuntimeTheory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task The_window_comes_in_its_own_size_and_the_page_is_not_resized_on_the_way(bool maximised, bool full)
+    {
+        await using var pages = await LocalPages.Start();
+        var saved = new SavedWindow(120, 90, 1100, 780, maximised, full, true);
+        new WindowFile(_rig.Folder, _ => { }).Save(saved);
+        var splash = new StandIn();
+        var window = await Waiting(splash, pages);
+        Assert.Null(_rig.On(() => Form.ActiveForm));
+        await window.ScriptAsync("window.sizes = 0; addEventListener('resize', function () { sizes++; })");
+        var before = _rig.On(() => window.PageBounds);
+        await Draws(window);
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        Assert.Equal(before, _rig.On(() => window.PageBounds));
+        Assert.Equal((maximised, full), (DesktopRig.IsZoomed(_rig.Handle(window)), _rig.On(() => window.FullScreen)));
+        await Task.Delay(150);
+        Assert.Equal("0", await window.ScriptAsync("sizes"));
+        if (maximised)
+        {
+            // Back to the normal place it had before, not to the one it waited in.
+            _rig.On(() => _rig.Form(window).WindowState = FormWindowState.Normal);
+            var bounds = _rig.On(() => _rig.Form(window).Bounds);
+            Assert.InRange(bounds.X, 118, 122);
+            Assert.InRange(bounds.Width / (_rig.On(() => _rig.Form(window).DeviceDpi) / 96.0), 1090, 1130);
+        }
+        End();
+        var kept = new WindowFile(_rig.Folder, _ => { }).Load()!;
+        Assert.Equal((120, 90, full), (kept.X, kept.Y, kept.FullScreen));
+        Assert.InRange(kept.Width, 1099, 1101);
+    }
+
+    [Theory]
+    [InlineData("\"dark full\"", "dark", false)]
+    [InlineData("\"light less\"", "light", true)]
+    [InlineData("\"none full\"", null, false)]
+    public void The_pages_answer_is_one_of_the_fixed_words(string answer, string? theme, bool less) =>
+        Assert.Equal(new DesktopWindow.Drawn(theme, less), DesktopWindow.Read(answer));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("null")]
+    [InlineData("\"waits\"")]
+    [InlineData("dark full")]
+    [InlineData("\"dark full \"")]
+    [InlineData("\"C:\\\\x\"")]
+    [InlineData("\"\\u003cb>dark full\\u003c/b>\"")]
+    [InlineData("{\"theme\":\"dark\"}")]
+    public void Any_other_answer_is_none(string? answer)
+    {
+        Assert.Null(DesktopWindow.Read(answer));
+        Assert.Null(DesktopWindow.Read(new string('d', 100_000)));
+    }
+
+    [RuntimeFact]
+    public async Task A_page_that_answers_something_else_is_neither_logged_nor_kept()
+    {
+        await using var pages = await LocalPages.Start();
+        var splash = new StandIn();
+        var window = await Waiting(splash, pages);
+        // The script's own means, turned: it now answers a long text of the page's.
+        await window.ScriptAsync("Element.prototype.hasAttribute = function () { return true; }; Element.prototype.getAttribute = function () { return { toString: function () { return 'planted'; } }; }");
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        Assert.DoesNotContain("planted", string.Join('\n', _rig.Log));
+        var file = Path.Combine(_rig.Folder, "window.json");
+        if (File.Exists(file)) Assert.DoesNotContain("planted", File.ReadAllText(file));
+        End();
+    }
+
+    [Fact]
+    public void The_font_is_asked_for_by_nothing_in_a_test_run()
+    {
+        // Both places that load it are behind the switch: the splash's thread, and the sentence of a window without a page.
+        var source = File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "DesktopWindow.cs"));
+        Assert.Equal(2, source.Split("new SplashFont(").Length);
+        Assert.Contains("if (!_waits || _quiet || UnseenWindows.On) return;", source);
+    }
+
+    private static string Root()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
+        return root!.FullName;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Edges { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll", EntryPoint = "GetForegroundWindow")] private static extern IntPtr Foreground();
+    [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
+    [DllImport("user32.dll")] private static extern IntPtr GetFocus();
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out Edges area);
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")] private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wide, IntPtr @long);
+}

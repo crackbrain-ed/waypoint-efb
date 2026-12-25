@@ -10,7 +10,9 @@ const FADE = 260;
 export function startPicture(window: Window & typeof globalThis): () => void {
   const { document } = window, root = document.documentElement, picture = document.getElementById('start');
   root.setAttribute('data-start-page', '');
-  if (!picture) return () => {};
+  /** The program asks for it while its splash stands. */
+  const drawn = () => root.setAttribute('data-drawn', '');
+  if (!picture) return drawn;
 
   const timers: number[] = [];
   let over = false;
@@ -39,6 +41,7 @@ export function startPicture(window: Window & typeof globalThis): () => void {
   else timers.push(window.setTimeout(end, Math.max(0, LONGEST - window.performance.now())));
 
   return () => {
+    drawn();
     if (over) return;
     if (still()) return end();
     const now = window.performance.now();

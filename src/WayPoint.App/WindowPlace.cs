@@ -25,7 +25,7 @@ public static class WindowPlace
     public static Placed For(SavedWindow? saved, IReadOnlyList<ScreenArea> screens, Func<int, Size> frame)
     {
         var its = Its(saved, screens, frame);
-        var screen = its ?? Main(screens);
+        var screen = its ?? Primary(screens);
         var work = screen.Work;
         var minimum = Capped(Outer(screen, MinimumWidth, MinimumHeight, frame), work);
         var size = Capped(Outer(screen, Math.Max(saved?.Width ?? PageWidth, MinimumWidth),
@@ -42,13 +42,13 @@ public static class WindowPlace
     /// </summary>
     public static Rectangle Splash(SavedWindow? saved, IReadOnlyList<ScreenArea> screens, Func<int, Size> frame)
     {
-        var screen = Its(saved, screens, frame) ?? Main(screens);
+        var screen = Its(saved, screens, frame) ?? Primary(screens);
         var (work, scale) = (screen.Work, screen.Dpi / 96.0);
         var size = Capped(new((int)Math.Round(SplashDrawing.Width * scale), (int)Math.Round(SplashDrawing.Height * scale)), work);
         return new(new(work.X + (work.Width - size.Width) / 2, work.Y + (work.Height - size.Height) / 2), size);
     }
 
-    private static ScreenArea Main(IReadOnlyList<ScreenArea> screens) => screens.FirstOrDefault(s => s.Primary) ?? screens[0];
+    private static ScreenArea Primary(IReadOnlyList<ScreenArea> screens) => screens.FirstOrDefault(s => s.Primary) ?? screens[0];
 
     /// <summary>The screen the saved window stands on most; null when it is on none there is.</summary>
     private static ScreenArea? Its(SavedWindow? saved, IReadOnlyList<ScreenArea> screens, Func<int, Size> frame) => saved is null ? null : screens
@@ -96,12 +96,19 @@ public sealed class WindowFile(string folder, Action<string> log)
     {
         try
         {
-            var read = JsonSerializer.Deserialize<SavedWindow>(File.ReadAllText(File_), Json);
+            var read = JsonSerializer.Deserialize<SavedWindow>(Text(), Json);
             _held = read is { Width: > 0, Height: > 0 } && double.IsFinite(read.Width) && double.IsFinite(read.Height) ? read : null;
             // Any other word is none. What is held stays as the file has it, so the next save writes it clean.
             return _held is { Theme: not (null or "dark" or "light") } ? _held with { Theme = null } : _held;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
+    /// <summary>The splash reads it while a reset may delete it: reading stops nobody.</summary>
+    private string Text()
+    {
+        using var reader = new StreamReader(new FileStream(File_, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+        return reader.ReadToEnd();
     }
 
     /// <summary>Written only when it changed.</summary>

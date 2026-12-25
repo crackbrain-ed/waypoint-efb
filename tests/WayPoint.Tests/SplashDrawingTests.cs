@@ -204,7 +204,9 @@ public sealed class SplashDrawingTests : IDisposable
         for (var i = 1; i < SplashDrawing.Stops.Count; i++)
         {
             var (from, to) = (OnScreen(SplashDrawing.Stops[i - 1].At, size), OnScreen(SplashDrawing.Stops[i].At, size));
-            Assert.Equal(SplashDrawing.Dark.Line.ToArgb(), picture.GetPixel((int)((from.X + to.X) / 2), (int)((from.Y + to.Y) / 2)).ToArgb());
+            var (x, y) = ((int)((from.X + to.X) / 2), (int)((from.Y + to.Y) / 2));
+            // The line is two pixels wide at 100 %, so none of them need be all of its colour.
+            Assert.Contains(Enumerable.Range(0, 9), n => picture.GetPixel(x - 1 + n % 3, y - 1 + n / 3) is { R: > 95, G: > 140, B: > 175 });
         }
         Assert.Equal(SplashDrawing.Mark, SplashDrawing.LineAt(SplashDrawing.End)[^1]);
     }

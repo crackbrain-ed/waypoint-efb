@@ -6,12 +6,18 @@ namespace WayPoint.App;
 internal static class CrashLine
 {
     /// <summary>Called on the thread of the windows, as Windows Forms keeps its handler per thread.</summary>
-    public static void Watch(Action<string> log)
+    /// <param name="first">Run before anything is shown or ended: the splash goes.</param>
+    public static void Watch(Action<string> log, Action? first = null)
     {
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Try(() => log($"Crashed: {e.ExceptionObject}"));
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Try(() => first?.Invoke());
+            Try(() => log($"Crashed: {e.ExceptionObject}"));
+        };
         // An exception on the windows' thread never gets there: Windows Forms catches it and asks the pilot.
         Application.ThreadException += (_, e) =>
         {
+            Try(() => first?.Invoke());
             Try(() => log($"Crashed: {e.Exception}"));
             Ask(e.Exception);
             Try(() => log(LastRun.WentOn));
