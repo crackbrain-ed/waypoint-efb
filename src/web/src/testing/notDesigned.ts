@@ -128,6 +128,7 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['01 f10', '01 f11'], selector: '.wp-list-row:nth-of-type(2) .wp-icon-tile:nth-of-type(2)', kind: 'omitted', reason: 'Fenix is not looked for.' },
 
   // The scores, the notes, the approach and the first flight.
+  { frames: ['11 f3 notes'], selector: '.wp-coach[data-kind="good"] > .wp-coach__history', kind: 'omitted', reason: 'A run in the healthy band: a landing with a G is counted in the run by the G, in Insights.' },
   { frames: ['11 f2 landing', '11 f8 landing', '11 f6'], selector: '.wp-score__part:nth-of-type(n+4) .wp-score__max, .wp-score__part:nth-of-type(n+4) .wp-score__fill', kind: 'omitted', reason: 'Aiming zone and centreline are left out without runway data: no points and no filled bar.' },
   { frames: ['11 f2 landing', '11 f8 landing', '11 f6'], selector: '.wp-score__part:nth-of-type(n+4) .wp-score__points > .wp-icon', kind: 'added', reason: 'A left out part carries the icon of what cannot be told.' },
   { frames: ['11 f2 landing', '11 f2 flight', '11 f8 landing', '11 f8 flight', '11 f6'], selector: '.wp-score__cond > li:nth-of-type(n+2)', kind: 'omitted', reason: 'Gusts and weather need a runway and a METAR; being online is said as the reason On time is left out.' },
