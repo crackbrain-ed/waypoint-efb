@@ -3,6 +3,7 @@ import type { PcPage } from '../../onThePc.ts';
 import type { Session } from '../../session.ts';
 import type { Snapshot } from '../../state.ts';
 import type { PressRow } from '../rows.ts';
+import { events } from './events.ts';
 import { flight } from './flight.ts';
 import { fly } from './fly.ts';
 import { logbook } from './logbook.ts';
@@ -20,7 +21,7 @@ import { plugins } from './plugins.ts';
 import { settings } from './settings.ts';
 
 export const presses = {
-  ...fly, ...flight, ...pages, ...plugins, ...settings,
+  ...fly, ...events, ...flight, ...pages, ...plugins, ...settings,
   ...logbook, ...logbookHome, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
 } as const;
 export type Presses = typeof presses;

@@ -1,2 +1,17 @@
-/* The Events page. Its rules come with the page. */
-@layer wl-pages {}
+/* The Events page: its two lists and beside them the globe, under them where the window is narrow. */
+@layer wl-pages {
+  .wl-page-events { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: var(--wl-space-8) var(--wl-space-12); }
+  .wl-page-events__top { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
+  .wl-page-events__title { font: var(--wl-type-title); }
+  .wl-page-events__way { color: var(--wl-color-muted); overflow-wrap: anywhere; }
+  .wl-page-events__way b { color: var(--wl-color-text); }
+  .wl-page-events__lists { grid-column: span 5; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-10); }
+  .wl-page-events__globe { grid-column: span 7; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
+  .wl-page-events__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-2); }
+  .wl-page-events__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--wl-space-4); }
+  .wl-page-events__name { min-width: 0; overflow-wrap: anywhere; font: var(--wl-type-lead-strong); }
+  .wl-page-events__read { grid-column: 1 / -1; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-page-events__links { display: flex; flex-wrap: wrap; gap: 0 var(--wl-space-5); }
+  .wl-page-events__quiet { color: var(--wl-color-muted); }
+  @media (max-width: 1000px) { .wl-page-events { grid-template-columns: minmax(0, 1fr); } .wl-page-events__lists, .wl-page-events__globe { grid-column: 1 / -1; } }
+}

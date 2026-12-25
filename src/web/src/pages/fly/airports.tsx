@@ -39,7 +39,7 @@ function useSame<T>(now: T): T {
   return kept.current;
 }
 
-export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
+export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }, event?: Parameters<typeof Foot>[0]['event']): AroundStage {
   const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: placeLine(infos.from), to: placeLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
@@ -48,12 +48,12 @@ export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost'
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
   const bands = useMemo((): AroundStage['bands'] => (shown.length === 0 ? {} : {
-    foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
+    foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} event={event} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
       mode: modes[end], onMode: (mode) => write(kept[end], mode),
       more: { press: 'wx.more', open: open === end, onPress: (from) => { opener.current = from; setOpen(end); } },
     })} />,
     pictures: <Pictures airports={shown} phone={phone} still={still} bare={bare} />,
-  }), [shown, phone, stage, modes, open, still, bare]);
+  }), [shown, phone, stage, modes, open, still, bare, event]);
   return {
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,

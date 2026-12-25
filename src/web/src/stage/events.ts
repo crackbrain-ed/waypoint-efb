@@ -7,9 +7,11 @@ import {
 } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
 import type { ScreenStage } from '../flightScreen.ts';
-import type { Snapshot } from '../state.ts';
+import { SITE } from '../oldNames.ts';
+import type { StartDraft } from '../startFields.ts';
+import type { AirlineLists, Snapshot } from '../state.ts';
 import { withRole } from '../tools.ts';
-import { shortDate } from '../viewModel.ts';
+import { knowsWay, shortDate, switchesOf, type ScenarioId } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { events as read, live } from '../wire/select.ts';
@@ -37,7 +39,17 @@ export interface EventsFlight {
 export function flightNow(s: Snapshot, stage: ScreenStage): EventsFlight | null {
   if (!live.flightId(s)) return null;
   const { from, to } = headOf(s), ground = stage === 'prepare' || stage === 'taxiOut', on = live.flownOn(s)?.value;
-  return { from, to, departs: live.planOffBlocks(s) ?? null, lands: (unheard(s) ? null : live.landingAbout(s)) ?? (ground ? live.planLanding(s) : null) ?? null, online: !!on && on !== 'offline', landed: stage === 'taxiIn' };
+  return { from, to, departs: live.planOffBlocks(s) ?? null, lands: (unheard(s) ? null : live.landingAbout(s)) ?? (ground ? live.planLanding(s) : null) ?? null, online: !!on && on !== 'offline', landed: stage === 'taxiIn' || stage === 'onStand' };
+}
+
+/** What "Flights to" an airport does on Fly: the airline's flights with it, or where the pilot's own route goes. Null: nothing can be chosen with it there, or a flight is open. */
+export function goesTo(s: Snapshot, set: Snapshot['setup'], draft: Pick<StartDraft, 'scenario'>, held: AirlineLists | null): 'flights' | 'to' | null {
+  const way = draft.scenario ?? set.featured;
+  if (!live.offer(s) || (way && !knowsWay(way))) return null;
+  const { kind, online } = way ? switchesOf(way as ScenarioId) : { kind: set.airline === 'saved' ? 'airline' : set.simbrief === 'saved' ? 'planned' : 'free', online: false };
+  if (online && set.vatsim !== 'saved') return null;
+  if (kind !== 'airline') return kind === 'free' || set.simbrief === 'saved' ? 'to' : null;
+  return held?.flights.length && live.sessions(s)?.[SITE.airline] !== 'signedOut' && held.at !== 'signedOut' ? 'flights' : null;
 }
 
 // ---- One event, whoever's it is
@@ -282,3 +294,5 @@ export function eventsPage(told: EventsTold): EventsPage {
 
 /** What wayPoint itself says of the events before any are there. */
 export const loading = (failed: boolean): EventsSay => (failed ? { text: "Couldn't read events.", reads: false, links: [{ does: 'load', text: 'Try again', press: 'evt.again' }] } : { text: 'Reading events', reads: true, links: [] });
+/** The airline's plugin is off or does not work: nothing is asked of it. */
+export const airlineOff = (s: Snapshot, view: EventsView): boolean => isOff(s, 'airline') || read.airlineAt(view) === 'notInUse';

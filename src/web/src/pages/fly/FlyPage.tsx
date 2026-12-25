@@ -19,11 +19,12 @@ import { activities } from '../../wire/activities.ts';
 import { useMore, useNet, useOuts, useSaid, valueProps } from '../stageParts.tsx';
 import { useAround } from './airports.tsx';
 import { useDispatch } from './Dispatch.tsx';
+import { useFootEvents } from './footEvents.tsx';
 import { signWords } from './steps.ts';
 
 function Stage({ told, lost, place, actions, still, nav, front, drawing }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front });
-  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), around = useAround({ told, lost, still }, drawing), { nodes } = picture.model;
+  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), around = useAround({ told, lost, still }, drawing, useFootEvents(told, drawing.stage)), { nodes } = picture.model;
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   return (
     <div className="wl-root" data-act={drawing.step?.act ?? undefined}>

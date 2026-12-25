@@ -34,6 +34,7 @@ export const before = {
   'pre.case.stillConnected': { shows: 'The callsign that is still connected after flying on', reads: ['live.stillConnected'], shape: ['StartScreen.StartScreen'], missing: 'never', pace: 'step' },
   'pre.recent': { shows: 'Recent flights', reads: ['live.recent'], shape: ['RecentFlights.RecentFlights'], missing: { says: "wayPoint can't read the flight file." }, pace: 'step' },
 
+  'pre.with': { shows: 'That only the flights with the airport of an event are listed, or that there is none', reads: ['lists.flights'], shape: ['stage/form.ts'], missing: 'hide', pace: 'press' },
   'pre.events': { shows: "The marks of an event at a flight's row, and the lines under a chosen flight", reads: ['events.airline', 'events.network'], shape: ['events.rowBadges', 'events.passLines'], missing: 'hide', pace: 'press' },
   'evt.foot': { shows: "The event above the airport's name in the foot", reads: ['events.airline', 'events.network', 'live.departureTime', 'live.landingAbout'], shape: ['stage/events.ts', 'events.passLines'], missing: { says: 'no line' }, pace: 'press', until: 'E13' },
   'evt.link': { shows: 'The link to the events, with how many', reads: ['events.airline', 'events.network'], shape: ['stage/events.ts', 'events.current', 'events.onNow'], missing: { says: 'Events' }, pace: 'press', until: 'E13' },

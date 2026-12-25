@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { reportCalls, type CoreError, type ListCalls, type LockState, type PlanPost, type StartRequest } from './answer.ts';
 import { BookContext, type Book } from './book.ts';
 import { DebriefContext, type OpenDebrief } from './debriefPage.ts';
-import { bookFrom, useBookAddress } from './bookAddress.ts';
+import { bookFrom, eventsFrom, useBookAddress } from './bookAddress.ts';
 import type { AppCalls } from './components/AddApp.tsx';
 import { FlowsPage } from './components/FlowsPage.tsx';
 import { FirstRun, type SetupCalls } from './components/FirstRun.tsx';
@@ -29,7 +29,7 @@ import { Lock } from './pages/around/Lock.tsx';
 import type { ReportKind } from './report.ts';
 import { FlowContext, type FlowView } from './flowView.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
-import { StartContext } from './startView.ts';
+import { StartContext, type EventsBetween } from './startView.ts';
 import type { Debrief, PluginCatalogue, SessionSite, Snapshot } from './state.ts';
 import { AppAnswersContext, ClosingContext } from './useClosing.ts';
 import { useOwnPictures } from './useOwnPictures.ts';
@@ -107,7 +107,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const [opened, setOpened] = useState<string | null>(null);
   // Only the new pages have a place in the address.
   const [addressed] = useState(() => (wanted ? bookFrom(window.location.search) : null));
-  const [view, setView] = useState<OwnPage | null>(addressed && 'logbook');
+  const [toEvents] = useState(() => (wanted ? eventsFrom(window.location.search) : null));
+  const [view, setView] = useState<OwnPage | null>(addressed ? 'logbook' : toEvents && 'events');
+  // The page of the events: the flight it was opened for, the airport it says, and the one that goes back to Fly.
+  const [eventsAt, setEventsAt] = useState<Pick<EventsBetween, 'flight' | 'airport'>>({ flight: null, airport: toEvents?.events ?? null }), eventsWanted = useRef<string | null>(null);
   // Where in Insights the pilot is lives here: a debrief or a lock unmounts the page.
   const [sub, setSub] = useState<Sub>(addressed ?? { tab: 'logbook' });
   // What was typed on Start lives here, above the lock: it is in memory only and never sent.
@@ -137,6 +140,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   if (!lock.locked && snapshot && taken !== wasTaken) {
     setWasTaken(taken);
     if (taken && draft !== null) setDraft(null);
+    if (taken) setEventsAt((now) => ({ ...now, flight: null }));
   }
 
   // "Fly on from here" was pressed: Fly opens with the cursor in To.
@@ -284,7 +288,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const appCalls = { appChoices, browseApp };
   const historyCalls = { history, readHistory, bringIn, dropHistory, removeHistory };
   const book = view === 'logbook';
-  useBookAddress(!!line && !!snapshot, book ? sub : null);
+  useBookAddress(!!line && !!snapshot, useMemo(() => (book ? sub : view === 'events' ? { events: eventsAt.airport } : null), [book, sub, view, eventsAt.airport]));
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
   const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0);
   // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
@@ -356,6 +360,12 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const newBook: Book = {
     ...insightsCalls, history, sub, onSub: setSub, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }), today: logbook,
   };
+  const between: EventsBetween = {
+    ...eventsAt, wanted: eventsWanted, back: () => go(null),
+    open: (flight) => { setEventsAt({ flight, airport: null }); go('events'); },
+    show: (airport) => setEventsAt((now) => ({ ...now, airport })),
+    fly: (airport) => { eventsWanted.current = airport; go(null); },
+  };
   const flyNext = () => {
     flownOn.current = true;
     setDraft(null);
@@ -363,6 +373,8 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   };
   const openDebrief: OpenDebrief = { id: opened, load: debrief, close: () => setOpened(null), flyOn: flyNext };
   const shownPage = () => {
+    // The events have a page of their own only in the new look: where it can't be shown, today's page of the same place stands.
+    const page = pageFor(snapshot, opened, view === 'events' ? null : view);
     // After all the hooks: an early return above them would crash React at the first lock.
     if (lock.locked) return newLock ? <Lock lock={lock} actions={actions!} /> : <LockScreen lock={lock} unlock={unlock} />;
     if (snapshot && page === 'settings') {
@@ -399,7 +411,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
   const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn }}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
+    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn, events: between }}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
