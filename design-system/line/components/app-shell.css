@@ -18,6 +18,8 @@
   .wl-app-shell__now { display: grid; align-content: start; gap: var(--wl-space-4); min-width: 0; }
   /* Read out after the sentence, seen before it. */
   .wl-app-shell__values { order: -1; min-width: 0; }
+  /* Two presses that open something stand beside each other on a phone. */
+  .wl-app-shell__pair { display: contents; }
   .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
   .wl-app-shell__form { display: grid; grid-column: 1 / -1; gap: var(--wl-space-3); }
@@ -47,6 +49,8 @@
     .wl-app-shell__pictures { left: 0; }
     .wl-app-shell__page { padding: var(--wl-space-4) var(--wl-space-page); }
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
+    .wl-app-shell__pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wl-space-2); }
+    .wl-app-shell__pair > .wl-button { padding-inline: var(--wl-space-2); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
     .wl-app-shell__boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); }
     .wl-app-shell__between { justify-self: start; margin: var(--wl-space-3) 0 var(--wl-space-5); }

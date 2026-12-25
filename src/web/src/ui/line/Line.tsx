@@ -88,10 +88,16 @@ function useCome(stretches: LinePicture['stretches']): Come[] {
   return seen.current.come;
 }
 
-function Picture({ model, label, drawing = null, steps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
+function Picture({ model, label, drawing = null, steps: given, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
   const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
-  const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, units = unitsOf(drawing) || undefined;
-  const view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units), { x, y } = view, come = useCome(model.stretches), newKey = keysOf();
+  const units = unitsOf(drawing) || undefined, laid = (steps: LineProps['steps']) => {
+    const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units);
+    return { steps, hanging, view, all, over: !!all.steps && !!hanging && all.steps.top + hanging.height > size.height };
+  };
+  // Where the list has no room with its press, the press is only among the buttons over the line: it is the same one.
+  let fits = laid(given);
+  if (given && fits.over) fits = laid({ ...given, steps: given.steps.map(({ press, ...s }) => s) });
+  const { steps, hanging, view, all } = fits, { x, y } = view, come = useCome(model.stretches), newKey = keysOf();
   const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, all.aircraft, all.stops), words: all.stretches.get(i), i }));
   const on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = model.heights.length ? Math.max(0, 1 - (view.ground - y(now.at)) / 24) : Number(aircraft.gear);
   // On a phone one airport is shown, so the route spans the page.

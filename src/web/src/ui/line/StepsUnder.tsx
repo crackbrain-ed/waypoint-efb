@@ -7,7 +7,7 @@ export interface Step {
   state: StepState;
   /** Why it failed, or what the pilot has to do. */
   words?: string;
-  press?: { id: string; label: string; icon?: string; run: () => void };
+  press?: { id: string; label: string; icon?: string; run: () => void; disabled?: boolean; busy?: boolean };
 }
 /** The list has no words of its own. */
 export interface StepsWords {
@@ -59,7 +59,7 @@ export function StepsUnder({ steps, words, before, after, work, onAll, left = fa
             <div className="wl-steps-under__words">
               <p className="wl-steps-under__name">{s.state === 'turn' && <span className="wl-steps-under__turn"><Tag tone="turn">{words.turn}</Tag> </span>}<span className="wl-steps-under__cut">{s.name}</span>{SEEN.includes(s.state) ? <span className="wl-steps-under__state">, {words.states[s.state]}</span> : s.state !== 'turn' && <span className="wl-said">, {words.states[s.state]}</span>}</p>
               {s.words && <p className="wl-steps-under__why">{s.words}</p>}
-              {s.press && <div className="wl-steps-under__press" onClick={(e) => e.stopPropagation()}><Button kind="quiet" icon={s.press.icon} press={s.press.id} onPress={s.press.run}>{s.press.label}</Button></div>}
+              {s.press && <div className="wl-steps-under__press" onClick={(e) => e.stopPropagation()}><Button kind="quiet" icon={s.press.icon} press={s.press.id} disabled={s.press.disabled} busy={s.press.busy} onPress={s.press.run}>{s.press.label}</Button></div>}
             </div>
           </li>
         ))}
