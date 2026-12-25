@@ -33,6 +33,7 @@ import Stages from '../ui/gallery/scenes/stages.tsx';
 import { Ground } from '../ui/shell/AppShell.tsx';
 import { Sky } from '../ui/gallery/weather.tsx';
 import { OverPicture, pages } from '../ui/gallery/scenes/behind.tsx';
+import { draw, places } from './paleParts.ts';
 import { CELL, sharesOf } from '../ui/lib/fade.ts';
 import type { LimitsUnder } from '../ui/shell/SkyGround.tsx';
 import { partsOf, pictureLight } from '../wire/pictureLight.ts';
@@ -45,9 +46,11 @@ const parts = { form: () => <Form />, you: () => <You />, aircraft: () => <Aircr
 Object.assign(pages, parts);
 /** What Behind.tsx says is behind the page, handed to a scene of the gallery. */
 let given: BehindNow['drawn'] = null;
+/** The page as it was: one veil, as thin as the words allow, over all of the picture. */
+let before = false;
 function Through({ children }: { children: ReactNode }) {
   given = useContext(BehindContext).drawn;
-  return <Over.Provider value={given && { ...given, picture: given.src }}><Ground.Provider value={<Sky lights={['day']} />}>{children}</Ground.Provider></Over.Provider>;
+  return <Over.Provider value={given && { picture: given.src, veil: before ? given.words : given.veil, words: given.words, limits: before ? null : given.limits, tint: given.tint }}><Ground.Provider value={<Sky lights={['day']} />}>{children}</Ground.Provider></Over.Provider>;
 }
 const noThumb = () => Promise.resolve(null);
 const root = createRoot(document.getElementById('gallery')!), pause = (ms: number) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -149,10 +152,22 @@ window.behind = {
   },
   /** One screen further down. False at the end of the page, and then it is at its top again. */
   further: () => { const page = main(), more = page.scrollHeight - page.clientHeight - page.scrollTop > 1; page.scrollTop = more ? page.scrollTop + page.clientHeight * 0.9 : 0; return more; },
+  /** The quiet parts of the page, now or as it was before the picture was stronger. */
+  pale(what, was) {
+    if (before !== was) {
+      before = was;
+      document.documentElement.toggleAttribute('data-wl-behind', !was);
+      const down = main().scrollTop;
+      putPage(here);
+      main().scrollTop = down;
+    }
+    draw(what);
+    return what === 'all' && !was ? places() : [];
+  },
   turned: () => turned.splice(0), words: () => groundsOf(), step: () => [stepsOf(), MOST_FADE_STEP],
 };
 declare global {
   interface Window {
-    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; parts: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; further: () => boolean; turned: () => string[]; moves: () => number };
+    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; parts: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; further: () => boolean; pale: (what: Parameters<typeof draw>[0], was: boolean) => ReturnType<typeof places>; turned: () => string[]; moves: () => number };
   }
 }

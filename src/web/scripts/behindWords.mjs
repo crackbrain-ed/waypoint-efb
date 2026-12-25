@@ -60,6 +60,39 @@ function leastOf({ at: [left, top, right, bottom], colour: [r, g, b, a], grounds
   return least;
 }
 
+/** How far two colours are from each other for an eye (CIE 1976); 2.3 is the least it notices. */
+const labs = new Map(), lab = (d, i) => {
+  const key = d[i] * 65536 + d[i + 1] * 256 + d[i + 2];
+  let is = labs.get(key);
+  if (!is) {
+    const [r, g, b] = [d[i], d[i + 1], d[i + 2]].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)), f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089);
+    labs.set(key, is = [116 * y - 16, 500 * (x - y), 200 * (y - z), 0.2126 * r + 0.7152 * g + 0.0722 * b]);
+  }
+  return is;
+};
+/** A quiet part may stand out from its ground by this much less than before, and not more; a part that keeps 3 to 1 is seen anyway. */
+const LESS = 2, BLOCK = 16;
+/** The parts that stand out less than before, in blocks of the page. Each picture of the page is taken with the parts and without them. */
+function paler(places, [was, wasGround, now, ground], per) {
+  const { width, height } = now, wide = Math.ceil(width / BLOCK), blocks = new Map(), out = new Map();
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = (y * width + x) * per, apart = (a, b) => { const p = lab(a.data, i), q = lab(b.data, i); return [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), (Math.max(p[3], q[3]) + 0.05) / (Math.min(p[3], q[3]) + 0.05)]; };
+    const [a] = apart(was, wasGround), [b, contrast] = apart(now, ground);
+    if (a < 1 && b < 1) continue;
+    const at = Math.floor(y / BLOCK) * wide + Math.floor(x / BLOCK), one = blocks.get(at) ?? blocks.set(at, { n: 0, a: 0, b: 0, contrast: 0 }).get(at);
+    one.n++; one.a += a; one.b += b; one.contrast = Math.max(one.contrast, contrast);
+  }
+  for (const [at, { n, a, b, contrast }] of blocks) {
+    const less = (a - b) / n;
+    if (n < 6 || contrast >= 3 || less <= LESS) continue;
+    const x = (at % wide) * BLOCK + BLOCK / 2, y = Math.floor(at / wide) * BLOCK + BLOCK / 2, size = ({ at: [l, t, r, b] }) => (r - l) * (b - t);
+    const what = places.filter(({ at: [l, t, r, b] }) => x > l - BLOCK / 2 && x < r + BLOCK / 2 && y > t - BLOCK / 2 && y < b + BLOCK / 2).sort((p, q) => size(p) - size(q))[0]?.what ?? 'something', had = out.get(what);
+    if (!had || less > had.less) out.set(what, { less, was: a / n, now: b / n });
+  }
+  return out;
+}
+
 let edge, taken = 0, failed = 0, looked = 0, lowest = { words: Infinity, signs: Infinity }, step = 0, longest = 0, slowest = 0;
 const fail = (what) => { failed++; if (failed <= 60) console.log(`FAIL ${what}`); };
 try {
@@ -84,6 +117,8 @@ try {
   const accents = await page.evaluate('window.behind.accents'), TINTED = ['white', 'black', 'golden-coast', 'winter-dawn'];
   // The other parts of the Logbook have the words and signs of the pages before: over the hard pictures and three that ship.
   const parts = await page.evaluate('window.behind.parts'), FOR_PARTS = ['white', 'black', 'checkered', 'golden-coast', 'winter-dawn', 'night-approach'];
+  // The quiet parts: over a picture that ships, a bright one and a dark one.
+  const PALE = ['white', 'black', 'golden-coast'];
   if (!args.includes('--keep')) for (const [picture, src] of chosen(pictures)) for (const accent of TINTED.includes(picture) ? accents : accents.slice(0, 1)) for (const theme of ['dark', 'light']) for (const name of chosen(pages)) {
     if (parts.includes(name) && (accent !== 'theme' || !FOR_PARTS.includes(picture)) && !only.includes(name)) continue;
     await page.size(...SIZES[0], false);
@@ -112,6 +147,16 @@ try {
         const ground = decode(await page.shot()), per = ground.data.length / (ground.width * ground.height);
         await page.evaluate(`document.getElementById('bare').remove()`);
         taken++;
+        if (accent === 'theme' && (PALE.includes(picture) || only.includes(picture))) {
+          const shots = [], at = [];
+          for (const [what, was] of [['all', true], ['hidden', true], ['hidden', false], ['all', false]]) {
+            at.push(...await page.evaluate(`window.behind.pale('${what}', ${was})`));
+            await page.evaluate(frames);
+            shots.push(decode(await page.shot()));
+          }
+          await page.evaluate("window.behind.pale('done', false)");
+          for (const [what, one] of paler(at, [shots[0], shots[1], shots[3], shots[2]], per)) fail(`${where}${screen ? `, ${screen} screens down` : ''}: ${what} stands out by ${one.now.toFixed(1)}, before by ${one.was.toFixed(1)}`);
+        }
         for (const one of read) {
           const least = leastOf(one, ground, per), kind = one.least > 3 ? 'words' : 'signs';
           looked++;
