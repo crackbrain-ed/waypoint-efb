@@ -103,7 +103,7 @@ public sealed class VersionTests : IDisposable
         var setup = Setup();
         var said = JsonSerializer.Serialize(Shown(setup), Snapshot.Json) + JsonSerializer.Serialize(setup.View(), Snapshot.Json);
         Assert.Contains("\"programVersion\":\"4.5.6\"", said);
-        foreach (var place in new[] { Path.GetFileName(_pc.Outside), "Roaming", ".exe", "InstallLocation", @"\\" }) Assert.DoesNotContain(place, said);
+        foreach (var place in new[] { MadeUpPc.User, "Roaming", ".exe", "InstallLocation", @"\\" }) Assert.DoesNotContain(place, said);
         Assert.DoesNotMatch(@"\b[A-Za-z]:[\\/](?!/)", said);
     }
 
