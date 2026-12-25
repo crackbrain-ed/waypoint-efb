@@ -175,7 +175,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -378,7 +378,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -682,7 +682,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -994,7 +994,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -1315,7 +1315,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -1630,7 +1630,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -1947,7 +1947,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -2262,7 +2262,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -2505,7 +2505,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -2740,7 +2740,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -2945,7 +2945,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -3148,7 +3148,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -3359,7 +3359,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -3568,7 +3568,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -3857,7 +3857,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
@@ -4150,7 +4150,7 @@
     {
      "key": "look-tips",
      "label": "Show tips",
-     "note": "The explanations under Phone and tablet.",
+     "note": "The line under a page's name, and the explanations under Phone and tablet.",
      "control": {
       "kind": "switch",
       "press": "set.look.tips",
