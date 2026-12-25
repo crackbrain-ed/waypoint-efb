@@ -79,7 +79,7 @@ function veilsOf(sky: SkyNow | null, theme: Theme, tint: Colour | null): readonl
 /** How much of each part of a picture may show behind words and signs under this sky, and how much everywhere, each 0 to 0.6. */
 export function limitsOf({ least, most, ...rest }: PartsOf, ends: Ends | null, theme: Theme, tint: Colour | null = null, sky: SkyNow | null = null) {
   const veils = veilsOf(sky, theme, tint), hard = theme === 'dark' ? most : least, to = (v: number) => (theme === 'dark' ? Math.min(255, Math.ceil(v / ALIKE) * ALIKE) : Math.floor(v / ALIKE) * ALIKE), had = new Map<number, number>();
-  const shares = Float32Array.from({ length: rest.cols * rest.rows }, (_, i) => {
+  const shares = Array.from({ length: rest.cols * rest.rows }, (_, i) => {
     const colour = [0, 1, 2].map((c) => to(hard[i * 3 + c])) as unknown as Colour, key = colour[0] * 65536 + colour[1] * 256 + colour[2];
     let share = had.get(key);
     if (share === undefined) had.set(key, share = showLimit([colour], theme, tint, veils, true) / 100);

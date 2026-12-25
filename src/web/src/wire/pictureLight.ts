@@ -17,7 +17,7 @@ const ALONE = 2.2, THROUGH = 1;
 const STEPS = [ALONE, THROUGH].map((by) => [0.2126, 0.7152, 0.0722].map((part) => Array.from({ length: 256 }, (_, v) => part * (v / 255) ** by)));
 
 /** The least and the most of red, green and blue in each part of a picture, across from the top, three numbers for each. `side`: so many points a part is wide and high. A part is never darker or lighter than these. */
-export interface Parts { cols: number; rows: number; side: number; wide: number; high: number; least: Uint8ClampedArray; most: Uint8ClampedArray }
+export interface Parts { cols: number; rows: number; side: number; wide: number; high: number; least: number[]; most: number[] }
 /** Goes on with the rows from `top` on. */
 function furtherParts({ cols, side, least, most }: Parts, points: ArrayLike<number>, wide: number, top: number): void {
   for (let i = 0, y = top, x = 0, to = 0; i + 3 < points.length; i += 4) {
@@ -69,7 +69,7 @@ async function read(id: string, image: HTMLImageElement): Promise<Ends | null> {
     const pen = canvas.getContext('2d', { willReadFrequently: true });
     if (!pen) return null;
     const side = Math.max(1, Math.ceil(wide / PARTS)), cols = Math.ceil(wide / side), rows = Math.ceil(high / side), size = cols * rows * 3;
-    const found = nothing(), parts: Parts = { cols, rows, side, wide, high, least: new Uint8ClampedArray(size).fill(255), most: new Uint8ClampedArray(size) };
+    const found = nothing(), parts: Parts = { cols, rows, side, wide, high, least: new Array<number>(size).fill(255), most: new Array<number>(size).fill(0) };
     for (let top = 0; top < high; top += ROWS) {
       if (top) await pause();
       pen.drawImage(image, 0, -top, wide, high);
