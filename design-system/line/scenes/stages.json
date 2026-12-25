@@ -136,6 +136,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -188,7 +200,19 @@
       "label": "How it is measured",
       "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -405,6 +429,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -458,7 +494,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "start": {
     "title": "Start",
@@ -721,6 +758,7 @@
    "The aircraft is between Start and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -876,7 +914,8 @@
         "label": "Temperature",
         "text": "5 °C"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -2106,6 +2145,22 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "161 nm, in 26 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of climb. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of climb",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -7568,6 +7623,22 @@
       "text": "161 nm, in 26 min"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of climb. No storm or turbulence warnings on this stretch."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of climb",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -8715,6 +8786,41 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min"
+     },
+     {
+      "wire": "more.sector.warning",
+      "label": "Severe turbulence",
+      "text": "near XAAAC, up to FL300, until 14:00Z",
+      "iconSaid": "caution",
+      "icon": "turbulence"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
      },
      {
       "wire": "air.autopilot",
@@ -9869,6 +9975,11 @@
       "wire": "more.togo.in",
       "label": "To go",
       "text": "6 nm, in 1 min"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "wayPoint can't place you on the plan route."
      },
      {
       "wire": "air.autopilot",
