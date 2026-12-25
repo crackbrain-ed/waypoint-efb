@@ -56,7 +56,7 @@ export const Apps = ({ apps, held, open, onOpen, onApp, onMove, onPress }: AppsP
     apps={apps.map((a) => {
       const key = appKey(a.id), more = a.says.length + a.rows.length > 0, opened = open === a.id;
       return {
-        id: a.id, icon: a.id, name: a.name, on: a.on, part: a.part, state: a.state, notes: notesOf(key, a.notes, held), way: a.way, busy: held.busy.has(key), press: a.press, word: a.word, link: a.link && linkOf(key, a.link, onPress),
+        id: a.id, icon: a.id, name: a.name, on: a.on, part: a.part, state: a.state, notes: notesOf(key, a.notes, held), way: a.way, busy: held.busy.has(key), press: a.press, switchName: a.switchName, word: a.word, link: a.link && linkOf(key, a.link, onPress),
         open: more ? opened : undefined, more: more && opened ? <>{texts(a.says)}<Rows rows={a.rows} held={held} onPress={onPress} /></> : undefined,
       };
     })} />

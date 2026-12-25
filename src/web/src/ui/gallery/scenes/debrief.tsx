@@ -22,7 +22,7 @@ import { checkStage, type Drawn } from '../stagePage.tsx';
 /** The debrief as pages/debrief draws it, from data that was worked out once. pages/debrief/debriefScene.test.ts holds the data to the page. */
 type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
   questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; outs: { text: string; press: string }[]; menus: boolean;
-  header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; below: Below; ends: { from: string | null; to: string | null };
+  header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; below: Below; ends: { from: string | null; to: string | null }; names: { from: string | null; to: string | null };
   waits?: Drawn['waits']; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
 };
@@ -34,7 +34,7 @@ export const kept: Record<string, [number, number][]> = Object.fromEntries(views
 
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
-  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, words, measured, approach, stops, outs, menus, questions, waits, empty } = all[view], [open, setOpen] = useState<string | null>(null);
+  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty } = all[view], [open, setOpen] = useState<string | null>(null);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
@@ -49,7 +49,7 @@ export default function Scene({ view = 'done' }: { view?: string }) {
           actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
           line: <Line model={{ ...line, nodes: line.nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={AIRLINER} steps={steps} activity={activity}>
             {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
-          below: <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
+          below: <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
         }} />
     </div>
   );

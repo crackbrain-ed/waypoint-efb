@@ -7,9 +7,9 @@ import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
 import { roleOf, SIM, toolNames, toolOf, toolsOf, withRole, type Role } from '../tools.ts';
 import { hasPlan, isAirline, isOnline, scenarioName } from '../viewModel.ts';
 import { calledFor, nameOf, plain, say } from '../wire/names.ts';
-import { setup } from '../wire/select.ts';
+import { plugins, setup } from '../wire/select.ts';
 import { flowOf, help, type FlowApp } from './flows.ts';
-import type { SettingRow } from './settings.ts';
+import { settingsUnread, type SettingRow } from './settings.ts';
 
 export type StopId = 'pc' | 'you' | 'planner' | 'network' | 'phone';
 /** One question. A stop has one or more of them. */
@@ -62,27 +62,47 @@ const found = (view: SetupView) => setup.detected(view).filter((d) => d.found);
 /** What is ticked where nobody has chosen yet: every app that was found, as the first run has always done. */
 export const ticksOf = (view: SetupView): string[] => (view.toolsChosen ? setup.tools(view).filter((t) => t.ticked) : found(view)).map((t) => t.id);
 
+/** The ticks with one app used or not: every other one keeps what it has. */
+export const usedWith = (view: SetupView, app: string, on: boolean): string[] => [...ticksOf(view).filter((id) => id !== app), ...(on ? [app] : [])];
+
+const WITH_SIM: readonly (Role | undefined)[] = ['handling', 'loading'];
+const comesWithSim = (id: string) => WITH_SIM.includes(roleOf(id));
+/** The apps that come with the sim stand right after it, as the core has them, whether they are used or not: a press moves no row. */
+function afterSim<Line extends { id: string }>(lines: readonly Line[]): Line[] {
+  const rest = lines.filter((line) => !comesWithSim(line.id)), at = rest.findIndex((line) => line.id === SIM) + 1 || rest.length;
+  return [...rest.slice(0, at), ...WITH_SIM.flatMap((role) => lines.filter((line) => roleOf(line.id) === role)), ...rest.slice(at)];
+}
+
 /** Before a choice the core tells every tick as off. What it will do once the found apps are ticked is shown in its place. */
 export function asFound(view: SetupView): SetupView {
-  if (view.toolsChosen) return view;
   const there = found(view).map((d) => d.id), all = view.flows?.[SCENARIO.airlineOnline] ?? [];
+  const withFlow = (lines: typeof all) => ({ ...view.flows, [SCENARIO.airlineOnline]: afterSim(lines) }) as SetupView['flows'];
+  // The core has no line for one that comes with the sim and is not ticked.
+  const lineOf = (id: string): (typeof all)[number] => ({ id, name: nameOf(id), does: 'It starts with the sim', byWayPoint: false, state: 'found', control: null, group: null, place: null });
+  const unlisted = there.filter((id) => !all.some((line) => line.id === id));
+  if (view.toolsChosen) return { ...view, flows: withFlow([...all, ...unlisted.filter(comesWithSim).map(lineOf)]) };
   const lines = all.map((line) => (there.includes(line.id) && line.place && line.control ? { ...line, control: { ...line.control, on: true } } : line));
-  // The core has no line yet for one that comes with the sim.
-  const more = there.filter((id) => !all.some((line) => line.id === id)).map((id): (typeof all)[number] => ({ id, name: nameOf(id), does: 'It starts with the sim', byWayPoint: false, state: 'found', control: null, group: null, place: null }));
   return {
-    ...view, tools: there.map((id) => ({ id, found: true, ticked: true })) as SetupView['tools'], flows: { ...view.flows, [SCENARIO.airlineOnline]: [...lines, ...more] } as SetupView['flows'],
+    ...view, tools: there.map((id) => ({ id, found: true, ticked: true })) as SetupView['tools'], flows: withFlow([...lines, ...unlisted.map(lineOf)]),
     starting: { ...view.starting, tools: lines.filter((line) => line.place && there.includes(line.id)).map((line) => ({ id: line.id, start: true })) },
   };
 }
 
 export interface FirstTold { s: Snapshot; view: SetupView; catalogue: PluginCatalogue; lost: boolean; place: 'pc' | 'device'; tablet: boolean; open: ReadonlySet<string> }
+/** Whether wayPoint uses an app that comes with the sim: nobody starts it, so its switch is that of Plugins, and where Plugins has none there is none here. */
+const usable = ({ s, catalogue }: FirstTold, view: SetupView, id: string) => comesWithSim(id) && found(view).some((d) => d.id === id) && !settingsUnread(s) && plugins.rows(catalogue).some((p) => p.id === id && p.ticked !== undefined);
+
 /** The apps that are on this PC, each as Flows has it, with what it does for a flight. They have no order here. */
 export function appsOf(at: FirstTold): FlowApp[] {
   const view = asFound(at.view), all = flowOf({ ...at, view, scenario: SCENARIO.airlineOnline }).steps.find((step) => step.id === 'start')?.apps ?? [], seen = found(view);
-  return all.filter((app) => app.state?.text !== 'Not found').map((app) => {
+  // One that comes with the sim and is not ticked is here for its switch: without one it is left out, as Flows does.
+  const idle = (id: string) => comesWithSim(id) && !setup.tools(view).some((t) => t.id === id && t.ticked) && !usable(at, view, id);
+  return all.filter((app) => app.state?.text !== 'Not found' && !idle(app.id)).map((app) => {
     const via = seen.find((d) => d.id === app.id)?.via, does = roleOf(app.id) || app.id === SIM ? toolOf(app.id).benefit : '';
+    const ticked = setup.tools(view).some((t) => t.id === app.id && t.ticked);
+    if (usable(at, view, app.id)) return { ...app, on: ticked, state: (ticked && app.state) || { text: 'With the sim' }, word: undefined, press: 'plg.use.app', switchName: `Use ${app.name}`, link: undefined, part: undefined, way: null, says: [...(does ? [does] : []), ...app.says] };
     // Unticked by another page: its switch ticks it again. What leads to Settings waits until the first start is over.
-    const off = !at.tablet && seen.some((d) => d.id === app.id) && !setup.tools(view).some((t) => t.id === app.id && t.ticked);
+    const off = !at.tablet && seen.some((d) => d.id === app.id) && !ticked;
     return { ...app, ...(off && { state: undefined, press: 'first.save.tools' as const }), link: undefined, part: undefined, way: null, says: [...(does ? [does] : []), ...app.says, ...(via && app.word !== 'With the sim' ? [`Found: ${via}.`] : [])] };
   });
 }

@@ -13,6 +13,7 @@ import { RouteArc } from '../../../line/LineActivity.tsx';
 import { PLACES } from '../../frame.ts';
 import { STAGES } from '../../flight.ts';
 import { InPage } from '../../line.tsx';
+import { AIRLINER } from '../../plane.ts';
 import evening from '../../pictures/evening.svg?no-inline';
 import { Block, CONDITIONS, DRY, measureFoot, other, RAIN, Sky, type Airport, type Light } from '../../weather.tsx';
 
@@ -36,7 +37,7 @@ export const sizes: [number, number][] = [[1920, 1080], [2000, 1100]];
 
 const drawings = ({ from, to, route, picture }: Look, one: boolean): ReactNode => <>
   {([['left', from], ['right', one ? undefined : to]] as const).map(([side, a]) => a && <CityBackdrop key={side} id={a.city} side={side} strength={picture ? 'off' : 'dim'} />)}
-  {!!route && <RouteArc share={route} />}
+  {!!route && <RouteArc share={route} drawing={AIRLINER} />}
   {([['left', from], ['right', one ? undefined : to]] as const).map(([side, a]) => a && <Conditions key={side} {...a.weather} side={side} move />)}
 </>;
 

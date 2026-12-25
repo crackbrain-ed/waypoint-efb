@@ -13,6 +13,7 @@ const log = await source('/src/stage/logbook.ts') as typeof import('../../stage/
 const hist = await source('/src/stage/history.ts') as typeof import('../../stage/history.ts');
 const { measured } = await source('/src/stage/insights/measured.ts') as typeof import('../../stage/insights/measured.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
+const { placeLine } = await source('/src/stage/placeLine.ts') as typeof import('../../stage/placeLine.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
 
@@ -21,7 +22,7 @@ const nameOf = (code: string) => airportLine(airports.find((a) => a.icao === cod
 
 function frameOf(told: Snapshot) {
   const { callsign, from, to, meta, clock } = headOf(told);
-  return { title: log.words.title, places, header: { callsign, from, to, meta, clock, old: false }, tabs: Object.entries(log.tabNames).map(([id, text]) => ({ id, text })), tabsLabel: log.words.tabs };
+  return { title: log.words.title, about: placeLine(told, 'logbook'), places, header: { callsign, from, to, meta, clock, old: false }, tabs: Object.entries(log.tabNames).map(([id, text]) => ({ id, text })), tabsLabel: log.words.tabs };
 }
 function drawnOf({ insights: view, history, asks }: LogbookView) {
   if (view === 'reading') return { waiting: readingWords('logbook') };

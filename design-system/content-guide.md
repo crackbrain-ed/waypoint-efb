@@ -896,7 +896,7 @@ A tip opens on hover with a mouse (after 500 ms, as a tooltip, §8), on tap, and
 | place.fly | Fly | Place line | Choose how you fly, pick the flight, press Dispatch. | SimBrief: Choose how you fly, set the route, press Dispatch. Free flight: Choose how you fly, say where from, press Dispatch. |
 | place.flows | Flows | Place line | What wayPoint does for this kind of flight, in order. | |
 | place.logbook | Logbook | Place line | Every flight you flew, and what they show over time. | |
-| place.settings | Settings | Place line | Appearance, window, notifications, phone and reset. | |
+| place.settings | Settings | Place line | Accounts, plugins, look, window, notifications, phone and reset. | |
 | hint.fly.routes | Fly, Flown before (SimBrief, free flight) | Hint | Press one to fill in From and To. | |
 | hint.fly.to | Fly, Where to (free flight) | Hint | Type the airport you fly to. Its name shows when wayPoint knows it. | |
 | hint.fly.aircraft | Fly, aircraft list (airline) | Hint | Allowed on this flight. Your last one comes first. | |

@@ -4,6 +4,7 @@ import { BannerPlace } from '../../bannerPlace.ts';
 import { BookContext, type Book, type Tab } from '../../book.ts';
 import { readingWords } from '../../reading.ts';
 import { newestOf, tabNames, words } from '../../stage/logbook.ts';
+import { placeLine } from '../../stage/placeLine.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { tabId, Tabs } from '../../ui/form/Tabs.tsx';
@@ -39,6 +40,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     if ((document.activeElement ?? document.body) === document.body) page.current?.querySelector<HTMLElement>(byTab ? '[role="tab"][aria-selected="true"]' : 'h1')?.focus();
   });
   const tabs = <Tabs tabs={TABS} value={chosen} label={words.tabs} panel={PANEL} press="log.tab" onPick={(id) => book.onSub({ tab: id as Tab })} />, label = tabId(PANEL, chosen);
+  const about = placeLine(told, 'logbook'), aboutLine = about && <p className="wl-app-shell__about" data-v="tips">{about}</p>;
   const head = <Head told={told} lost={lost} />, headOfToday = <><Newer told={told} lost={lost} place={place} page="logbook" />{head}</>;
   const unread = failed && (
     <div className="wl-page-logbook__group" data-v="log.unread">
@@ -47,7 +49,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     </div>
   );
   // Until the flights are read every part says the same. Today's page draws what has no part of its own, or whose code did not come.
-  if (today) return <div ref={page}><Today nav={nav} head={headOfToday} sim={<Sim told={told} />}><Before today={book.today} calls={calls} tabs={tabs} panel={PANEL} label={label} /></Today></div>;
+  if (today) return <div ref={page}><Today nav={nav} head={headOfToday} sim={<Sim told={told} />}><Before today={book.today} calls={calls} tabs={<>{aboutLine}{tabs}</>} panel={PANEL} label={label} /></Today></div>;
   const { onSub, open, start, network, approaches, history } = book;
   const props = { view: view!, lost, place, actions, still, onSub, open, start, network, approaches, history, again, change, code: sub.key };
   // The new part above and the rest of today's under it, in one page that scrolls.
@@ -58,7 +60,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
           <div className="wl-page-logbook__both">
             {/* A lost connection, the countdown and a question stand over everything, also over the new part. */}
             <div className="wl-page-logbook__both-lines" ref={setAbove} />
-            <div className="wl-root wl-page-logbook__both-new wl-page-logbook__both-tabs"><h1 className="wl-said" tabIndex={-1}>{words.title}</h1>{tabs}</div>
+            <div className="wl-root wl-page-logbook__both-new wl-page-logbook__both-tabs"><h1 className="wl-said" tabIndex={-1}>{words.title}</h1>{aboutLine}{tabs}</div>
             <div id={PANEL} role="tabpanel" aria-labelledby={label}>
               {unread && <div className="wl-root wl-page-logbook__both-new">{unread}</div>}
               {Part && <Part {...props} rest={<BannerPlace value={above}><Rest today={book.today} calls={calls} gone={gone} /></BannerPlace>} />}
@@ -70,7 +72,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   }
   return (
     <div className="wl-root" ref={page}>
-      <AppShell title={words.title} place={place} nav={nav} header={head}>
+      <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>
         <div className="wl-page-logbook__tabs">{tabs}</div>
         <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={label}>
           {unread}
