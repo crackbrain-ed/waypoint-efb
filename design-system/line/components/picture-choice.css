@@ -7,7 +7,7 @@
   .wl-picture-choice__place { min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-picture-choice__option { display: block; width: 100%; min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* 16 by 10: half the height above and half below the middle, as shares of the width, less the border. */
-  .wl-picture-choice__picture { position: relative; display: grid; place-items: center; align-content: center; height: 0; padding: calc(31.25% - var(--wl-size-hair)) 0; margin-bottom: var(--wl-space-2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel) center / cover no-repeat; }
+  .wl-picture-choice__picture { position: relative; display: grid; place-items: center; align-content: center; height: 0; padding: calc(31.25% - var(--wl-size-hair)) 0; margin-bottom: var(--wl-space-2); border: var(--wl-size-hair) solid var(--wl-behind-ring, var(--wl-color-edge)); border-radius: var(--wl-radius-m); background: var(--wl-color-panel) center / cover no-repeat; }
   .wl-picture-choice__image { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--wl-radius-m); object-fit: cover; }
   .wl-picture-choice__sky { position: absolute; inset: 0; z-index: var(--wl-layer-sky); overflow: hidden; border-radius: var(--wl-radius-m); }
   .wl-picture-choice__name { display: block; overflow-wrap: break-word; }

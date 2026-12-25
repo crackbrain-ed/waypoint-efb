@@ -177,11 +177,11 @@ test('risk 1: over the plain ground a see-through fill or rule has the colour th
   }
 });
 
-test('every mark drawn on the ground takes the colour of the rings over a picture, and only the frames of controls and boxes keep the plain edge', () => {
+test('every mark drawn on the ground takes the colour of the rings over a picture, and only what opens over the page keeps the plain edge', () => {
   const folder = new URL('../../../../design-system/line/components/', import.meta.url), plain: string[] = [];
   for (const file of readdirSync(folder)) for (const [, selector, inside] of readFileSync(new URL(file, folder), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g))
     if (/(?<!--wl-behind-ring, )var\(--wl-color-edge\)/.test(inside)) plain.push(selector.trim());
-  const FRAMES = /^\.wl-(bottom-sheet|button|choice|dialog|globe__button|picture-choice|pin-field|popover|select-box|switch|tag|text-field|toast)/;
-  assert.deepEqual(plain.filter((selector) => !FRAMES.test(selector)), []);
-  assert.ok(plain.length > 10);
+  const OPENS = /^\.wl-(bottom-sheet|dialog|popover|select-box__(swatch|search|read)|toast)/;
+  assert.deepEqual(plain.filter((selector) => !OPENS.test(selector)), []);
+  assert.ok(plain.length > 4);
 });

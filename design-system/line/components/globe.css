@@ -16,6 +16,6 @@
   .wl-globe__word { fill: var(--wl-color-text); stroke: var(--wl-color-sea); stroke-width: var(--wl-size-line); stroke-linejoin: round; paint-order: stroke; font: var(--wl-type-label); }
   .wl-globe__word[data-chosen] { font: var(--wl-type-label-strong); }
   .wl-globe__size { position: absolute; right: 0; bottom: 0; display: grid; gap: var(--wl-space-2); }
-  .wl-globe__button { display: grid; place-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); }
+  .wl-globe__button { display: grid; place-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); border: var(--wl-size-hair) solid var(--wl-behind-ring, var(--wl-color-edge)); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); }
   .wl-globe__button:hover { border-color: var(--wl-color-edge-strong); }
 }
