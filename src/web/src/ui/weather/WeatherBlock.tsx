@@ -105,10 +105,10 @@ export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, 
           </span>
         </div>
       )}
+      {!raw && forecast && <p className="wl-weather-block__later" data-v={wires?.then}>{forecast}</p>}
       <div className="wl-weather-block__report">
         {none && <p className="wl-weather-block__none">{none}</p>}
         {raw ? <p className="wl-weather-block__metar">{sent}</p> : <>
-          {forecast && <p className="wl-weather-block__then" data-v={wires?.then}>{forecast}</p>}
           {wind && <Cell cell={wind} />}
           <Cells cells={first} whole={2} then={wires?.then} />
         </>}
