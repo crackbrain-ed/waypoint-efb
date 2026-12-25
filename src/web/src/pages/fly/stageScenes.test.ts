@@ -18,13 +18,17 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
   const m = stageModel(s, { lost });
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
-  const { sentence, buttons: { quiet }, net: { state, text, short, stale }, picture } = m;
+  const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
+  // The address itself stays out of the design system.
+  const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
   return JSON.parse(JSON.stringify({
-    title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined },
-    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, share: sentence.share, work: !lost },
+    title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
+    sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, share: sentence.share, work: !lost },
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
-    button: quiet && { icon: quiet.icon, label: quiet.label, press: quiet.press, disabled: quiet.disabled },
-    lists: Object.fromEntries(m.values.map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: picture.list,
+    buttons: (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }),
+    atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
+    outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
+    lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: picture.list,
   }));
 }
 
@@ -46,6 +50,7 @@ for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scen
     for (const path of copy.querySelectorAll(':is([data-kind="turbulence"], [data-kind="storms"]) path')) path.removeAttribute('d');
     // The page stands still here, the scene moves.
     for (const arrow of copy.querySelectorAll('.wl-wind-arrow')) { arrow.removeAttribute('data-move'); arrow.removeAttribute('style'); }
+    for (const link of copy.querySelectorAll('a[href]')) link.setAttribute('href', 'https://example.test/');
     return copy.outerHTML.replace(/(id="|url\(#)[^")]*/g, '$1').split(/(?=<)/);
   };
   for (const [view, make] of Object.entries(told)) {

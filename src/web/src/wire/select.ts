@@ -170,6 +170,8 @@ export const live = {
   notPlaced: (s: Snapshot) => (s.flight?.place && 'cantTell' in s.flight.place ? s.flight.place.cantTell : null),
 
   online: (s: Snapshot) => s.flight?.network?.state,
+  networkWhy: (s: Snapshot) => s.flight?.network?.why,
+  mayTrack: (s: Snapshot) => s.flight?.network?.canTrack,
   onlineReadAt: (s: Snapshot) => s.flight?.network?.readAt,
   filing: (s: Snapshot) => s.flight?.network?.filing,
   filingState: (s: Snapshot) => s.flight?.network?.filing.state,
