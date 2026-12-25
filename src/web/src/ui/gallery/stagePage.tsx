@@ -7,6 +7,7 @@ import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
 import type { LinePicture } from '../line/geometry.ts';
 import { Line } from '../line/Line.tsx';
+import { Menu } from '../overlay/Menu.tsx';
 import { Popover } from '../overlay/Popover.tsx';
 import { AppShell } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
@@ -15,6 +16,7 @@ import { NetState, type NetStateProps } from '../shell/NetState.tsx';
 import { WindArrows, type WindOver } from '../line/WindArrow.tsx';
 import { measure } from './line.tsx';
 import { check as shell } from './scenes/AppShell.tsx';
+import { moreInBar, moreInHead } from './more.tsx';
 
 /**
  * The page of a flight in one of its stages, from data that was worked out once. pages/fly/stageScenes.test.ts holds the data to the page.
@@ -27,7 +29,15 @@ export interface Drawn {
   sentence: (Omit<SentenceProps, 'children'> & { words: string }) | null;
   lead?: ValueProps;
   values: ValueProps[];
-  button: { icon: string; label: string; press: string; disabled: boolean } | null;
+  buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled: boolean }[];
+  atc: ValueProps | null;
+  next: ValueProps['next'] | null;
+  /** A controller waits: rings leave the aircraft. */
+  calls: boolean;
+  /** The press under the list of the large value. */
+  clear: { label: string; press: string; disabled: boolean } | null;
+  outs: { text: string; press: string; href?: string }[];
+  menu: { icon: string; text: string; press: string; href?: string; outside?: string }[];
   /** The list behind each value, by its id. */
   lists: Record<string, { title: string; rows: MoreRow[] }>;
   /** The list behind each stop of the line. */
@@ -37,22 +47,29 @@ export interface Drawn {
   list: string[];
 }
 
+/** A link where the page has one, to nowhere, and a press that does nothing here. */
+const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
+
 export function StagePage({ drawn }: { drawn: Drawn }) {
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, button, lists, stops, line, label, list } = drawn;
-  const [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list } = drawn;
+  const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
   return (
     <div className="wl-root">
-      <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" />}
-        header={<Header {...header} route={<><b>{from}</b> to <b>{to}</b></>} net={<NetState {...net} />} />}
+      <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
+        header={<Header {...header} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+          net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
-          actions: button && <Button kind="quiet" icon={button.icon} press={button.press} disabled={button.disabled} onPress={() => {}}>{button.label}</Button>,
-          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null}>{(place) => <WindArrows winds={line.winds} view={place} move />}</Line>,
+          atc: atc && <Value {...opens(atc)} call />,
+          next: next && <Value wire="atc.next" next={next} />,
+          actions: buttons.length > 0 && buttons.map(({ label, ...b }) => <Button key={b.kind} {...b} onPress={() => {}}>{label}</Button>),
+          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : null}>{(place) => <WindArrows winds={line.winds} view={place} move />}</Line>,
         }} />
-      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} />}</Popover>
+      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={clear && open.id === lead?.wire && <Button kind="quiet" press={clear.press} onPress={() => {}}>{clear.label}</Button>} />}</Popover>
+      <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
     </div>
   );
 }

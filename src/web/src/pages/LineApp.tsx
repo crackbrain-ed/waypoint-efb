@@ -2,12 +2,14 @@
 // page of its own has the page of today in the new frame.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import type { OwnPage, PageId } from '../page.ts';
+import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
 import { NavRail } from '../ui/shell/NavRail.tsx';
 import type { Actions } from '../wire/actions.ts';
 import { placeOf } from '../wire/place.ts';
-import { Head, Sim, Today } from './Frame.tsx';
-import { around, entryFor, placeFor, places, type PageProps, type Part, type PlaceId, type Told } from './registry.ts';
+import { useMoreEntry } from './fly/More.tsx';
+import { Head, HeadMore, Sim, Today } from './Frame.tsx';
+import { around, entryFor, placeFor, places, type Over, type PageProps, type Part, type PlaceId, type Told } from './registry.ts';
 
 type Load = Part<never>['load'];
 const loaded = new Map<Load, ComponentType<never>>();
@@ -41,11 +43,14 @@ export interface LineAppProps {
   still: boolean;
   /** It outlives a lock, which takes this whole part away. */
   last: RefObject<LastPlace | null>;
+  over: Omit<Over, 'ending' | 'onEnding'>;
+  /** The version of the setup now, for a press that changes it. */
+  setupVersion: () => Promise<string>;
   /** The page of today for this place. */
   children: ReactNode;
 }
 
-export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, still: asked, last, children }: LineAppProps) {
+export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, still: asked, last, over, setupVersion, children }: LineAppProps) {
   const entry = entryFor(page), still = asked || __TABLET__ || windowsStill();
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -59,17 +64,21 @@ export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, stil
     shown.current = page;
   }, [page, actions]);
 
+  const [ending, onEnding] = useState<Ending | null>(null);
+  const more = useMoreEntry({ told: page === 'firstRun' ? null : told, lost, pinSet: !!lock?.pinSet, actions, onFlows: () => go('flows'), onEnding, setupVersion });
+
   // Before the core has told anything, and in the first steps, there is no other place to go to.
   const pick = told && page !== 'firstRun' ? (id: string) => go(id === 'fly' ? null : id as Exclude<PlaceId, 'fly'>) : undefined;
-  const nav = <NavRail places={places} value={placeFor(page, fromLogbook, entry)} onPick={pick} press="nav.place" label="Places" mark="wayPoint" />;
+  const nav = <NavRail places={places} value={placeFor(page, fromLogbook, entry)} onPick={pick} press="nav.place" label="Places" mark="wayPoint" more={more?.bar} />;
   const inFrame = (what: ReactNode) => <Today nav={nav} head={told && <Head told={told} lost={lost} />} sim={told && <Sim told={told} />}>{what}</Today>;
   if (!told) return inFrame(children);
   const common = { told, lost, place: placeOf(lock), actions, still };
   const props: PageProps = { ...common, nav, last, today: inFrame(children) };
   return (
-    <>
+    <HeadMore.Provider value={more?.button}>
       {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={props.today} /> : props.today}
-      {around.map(({ id, load }) => <Loaded key={id} load={load} props={common} />)}
-    </>
+      {around.map(({ id, load }) => <Loaded key={id} load={load} props={{ ...common, over: { ...over, ending, onEnding } }} />)}
+      {more?.panel}
+    </HeadMore.Provider>
   );
 }

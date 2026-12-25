@@ -151,7 +151,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
 
   // An alert is told once and on every page, by its title: the first of those new in a snapshot. What is there as the
   // page opens is not, nor what came while locked: the Windows notification told that.
-  const { toast, show: showToast, hide: hideToast } = useToast();
+  const { toast, show: showToast, hide: hideToast } = useToast(!line);
   const alerted = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (lock.locked) {
@@ -384,8 +384,14 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     scenario: looked.picked ?? looked.scenario ?? snapshot?.setup.featured as FlowView['scenario'] | null | undefined ?? 'justFly', online: looked.online,
     pick: (picked, online) => change((now) => ({ ...now, picked, online })),
   };
+  const closeReport = (done: boolean) => {
+    if (done && reporting) drafts.current[reporting.kind] = noDraft;
+    setReporting(null);
+  };
+  const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
+  const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><LineApp told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp></FlowContext.Provider></BookContext.Provider>
+    <BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp></FlowContext.Provider></BookContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
@@ -401,13 +407,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
               </ReportContext.Provider>
               {/* After the page: the styles find it as the page's next sibling. */}
               {!line && <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />}
-              {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
-              {__TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
-                <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = { ...now, last: reporting.last }; }} load={report.facts}
-                  snapshot={snapshot} lost={lost} onClose={(done) => {
-                    if (done) drafts.current[reporting.kind] = noDraft;
-                    setReporting(null);
-                  }} />
+              {!line && !lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
+              {line ? null : __TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
+                <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={keepReport} load={report.facts}
+                  snapshot={snapshot} lost={lost} onClose={closeReport} />
               )}
             </ToastContext.Provider>
           </PlacesContext.Provider>

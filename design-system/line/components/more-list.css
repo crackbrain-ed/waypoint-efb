@@ -10,5 +10,7 @@
   .wl-more-list__text { min-width: 0; padding: var(--wl-space-2) 0; overflow-wrap: break-word; text-align: right; }
   .wl-more-list__row[data-long="true"] { display: block; padding: var(--wl-space-2) var(--wl-space-3); }
   .wl-more-list__row[data-long="true"] .wl-more-list__text { padding: 0; font: var(--wl-type-body); text-align: left; }
+  .wl-more-list[data-names="true"] .wl-more-list__name { flex: initial; color: var(--wl-color-text); }
+  .wl-more-list[data-names="true"] .wl-more-list__text { color: var(--wl-color-muted); }
   .wl-more-list__actions { display: flex; gap: var(--wl-space-4); padding: var(--wl-space-2) var(--wl-space-3); }
 }

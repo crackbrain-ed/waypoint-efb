@@ -1,7 +1,7 @@
 // The line of a stage as the page draws it: its times and states in words, and the whole of it as sentences for who can't see it.
 import { formatNumber, formatTime } from '../wire/format.ts';
 import type { StageHead } from './head.ts';
-import type { LineModel, LineNode, LineStretch } from './linePlace.ts';
+import type { LineMark, LineModel, LineNode, LineStretch } from './linePlace.ts';
 
 /** The words of the looks. The line has none of its own. */
 export const lineWords = {
@@ -17,10 +17,17 @@ function beside(nodes: LineNode[], at: number): [string, string] | null {
 }
 
 /** What is said of a stretch. One that claims nothing has nothing to say. */
-function stretchSaid(nodes: LineNode[], { from, to, label }: LineStretch): string[] {
-  if (!label) return [];
-  const [a] = beside(nodes, from) ?? [], [, b] = beside(nodes, to) ?? [], what = label[0].toUpperCase() + label.slice(1);
+function stretchSaid(nodes: LineNode[], { from, to, kind, label }: LineStretch): string[] {
+  const said = label ?? (kind === 'aheadNoAtc' ? lineWords.stretches[kind] : null);
+  if (!said) return [];
+  const [a] = beside(nodes, from) ?? [], [, b] = beside(nodes, to) ?? [], what = said[0].toUpperCase() + said.slice(1);
   return [a && b ? `${what} between ${a} and ${b}` : what];
+}
+
+/** Where a sector begins, as words. */
+function sectorSaid(nodes: LineNode[], { at, label, frequency, likely }: LineMark): string {
+  const between = beside(nodes, at), name = [label, frequency, likely && lineWords.likely].filter(Boolean).join(', ');
+  return between ? `Sector ahead: ${name}, between ${between[0]} and ${between[1]}` : `Sector ahead: ${name}`;
 }
 
 export interface StagePicture { model: Omit<LineModel, 'nodes'> & { words: typeof lineWords; nodes: (Omit<LineNode, 'time'> & { time: string | null })[] }; label: string; list: string[] }
@@ -31,10 +38,12 @@ export function pictureOf(line: LineModel, head: StageHead, toGoNm: number | nul
   return {
     model: { ...line, words: lineWords, nodes: nodes.map((n) => ({ ...n, time: n.time && formatTime(n.time.at) })) },
     label: aircraft.placed && toGoNm !== null ? `${way}, ${formatNumber(toGoNm)} nm to go` : way,
-    list: [
+    // What reads the same is said once.
+    list: [...new Set([
       ...(!aircraft.placed ? ["The aircraft can't be placed on the line now"] : between ? [`The aircraft is between ${between[0]} and ${between[1]}`] : []),
       ...stretches.flatMap((s) => stretchSaid(nodes, s)),
-      ...marks.filter((m) => m.label).map((m) => `Next point ${m.label}`), ...new Set(winds.map((w) => w.label)),
-    ],
+      ...marks.filter((m) => m.kind === 'sector').map((m) => sectorSaid(nodes, m)),
+      ...marks.filter((m) => m.kind === 'point' && m.label).map((m) => `Next point ${m.label}`), ...winds.map((w) => w.label),
+    ])],
   };
 }

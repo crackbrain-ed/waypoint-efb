@@ -3,7 +3,7 @@
    States: filled, quiet, link, busy, disabled.
    Where: all pages. */
 @layer wl-components {
-  .wl-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit-wide); padding: var(--wl-space-2) var(--wl-space-5) var(--wl-space-2) var(--wl-space-4); border-radius: var(--wl-radius-m); background: var(--wl-color-accent); color: var(--wl-color-on-accent); font: var(--wl-type-control-strong); text-align: center; transition: background var(--wl-motion-short), border-color var(--wl-motion-short), transform var(--wl-motion-short) var(--wl-motion-ease); }
+  .wl-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit-wide); padding: var(--wl-space-2) var(--wl-space-5) var(--wl-space-2) var(--wl-space-4); border-radius: var(--wl-radius-m); background: var(--wl-color-accent); color: var(--wl-color-on-accent); font: var(--wl-type-control-strong); text-align: center; text-decoration: none; transition: background var(--wl-motion-short), border-color var(--wl-motion-short), transform var(--wl-motion-short) var(--wl-motion-ease); }
   .wl-button:hover { background: var(--wl-color-accent-strong); }
   .wl-button:active { transform: scale(.97); }
   .wl-button--quiet { border: var(--wl-size-hair) solid var(--wl-color-edge); background: none; color: var(--wl-color-text); }

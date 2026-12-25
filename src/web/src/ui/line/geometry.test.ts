@@ -103,9 +103,20 @@ test('a sector mark beside a stop moves its words, and is left out where nothing
   assert.equal(laid(at(5, 'XEXB Tower'), ROOMS[0]).all.sectors.length, 0);
 });
 
-test('on a phone the frequency gives way before the station does', () => {
-  const p = { ...STAGES.cruise.model, marks: [{ at: 10.9, kind: 'sector' as const, label: 'Example Long Approach', frequency: '122.100', station: 'approach' as const }] };
-  for (const { mark, frequency, words } of laid(p, ROOMS[4]).all.sectors) assert.equal(words.text, frequency ? `${mark.label}, ${frequency}` : mark.label);
+test('on a phone a sector keeps its frequency: beside the name, under it, or a little further from the line', () => {
+  const at = (x: number, from: number, to: number) => ({ ...flight(-0.7, [from, to, 0.75]), marks: [{ at: x, kind: 'sector' as const, label: 'Example Control', frequency: '126.700', station: 'control' as const, likely: true }] });
+  let two = 0;
+  for (let x = 1.4; x <= 4; x += 0.2) {
+    const { v, all: { sectors: [one], stops } } = laid(at(x, -1.6, 5.4), ROOMS[4]);
+    assert.ok(one, `a mark at ${x}`);
+    assert.equal(one.frequency, '126.700', `${x}`);
+    assert.equal(one.words.text, one.two ? 'Example Control' : 'Example Control, 126.700');
+    const box = { left: one.words.x, right: one.words.x + wide(one.two ? '126.700, likely' : 'Example Control, 126.700, likely'), top: one.words.y - 11, bottom: one.words.y + 4 + (one.two ? 17 : 0) };
+    assert.ok(box.left >= v.inn && box.right <= v.end + 1, `inside at ${x}`);
+    for (const stop of stops) { const words = wordsOf(stop); if (words) assert.ok(!meet(words, box), `${x}: ${stop.stop.label}`); }
+    two += Number(!!one.two);
+  }
+  assert.ok(two > 0);
 });
 
 test('risk 10: the list goes to the left of a stop near the right edge', () => {

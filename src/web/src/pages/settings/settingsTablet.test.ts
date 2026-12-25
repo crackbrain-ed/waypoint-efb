@@ -23,6 +23,7 @@ test('risk 5 and 10: the tablet has no field for a key and no switch of a servic
   assert.equal(page.all('a[data-press="acct.find"]').length, 0, 'its own browser follows no link: the PC opens it');
   assert.ok(page.all('button[data-press="acct.find"]').length > 0);
   await press('account-vatsim-signIn', 'acct.sign');
-  assert.deepEqual([sent.length, !!document.querySelector('#pc-question')], [0, true]);
+  assert.equal(sent.length, 0);
+  assert.match(document.querySelector('.wl-dialog')!.textContent!, /Open on the PC\?/);
   end();
 });
