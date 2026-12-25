@@ -1,6 +1,7 @@
 {
  "accounts": {
   "title": "Settings",
+  "about": "Accounts, plugins, look, window, notifications, phone and reset.",
   "places": [
    {
     "id": "fly",
@@ -573,7 +574,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The explanations under the controls and in their lists, on every page.",
+    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -2227,7 +2228,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The explanations under the controls and in their lists, on every page.",
+    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -3634,7 +3635,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The explanations under the controls and in their lists, on every page.",
+    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -5203,7 +5204,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The explanations under the controls and in their lists, on every page.",
+    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -5859,7 +5860,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The explanations under the controls and in their lists, on every page.",
+    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",

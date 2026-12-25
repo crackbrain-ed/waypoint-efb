@@ -45,6 +45,8 @@ export interface ProfileChartProps {
   from: string;
   to: string;
   lineWords: string;
+  /** The names of the two places, under where it begins and ends. Null: nobody knows it. */
+  names?: { from: string | null; to: string | null };
   /** The city drawings at its two ends, by the drawing's name as "sofia". Only decoration; null: there is none. */
   cities?: { from: string | null; to: string | null };
   /** Instead of the lines, where there is nothing to draw. */
@@ -147,7 +149,7 @@ const shownOf = (gaps: Drawn['gaps'], scale: Scale) => gaps.filter((g) => g.to >
 
 /** The height that was flown, over the height that was planned, for one whole flight. */
 export function ProfileChart(props: ProfileChartProps) {
-  const { label, scale, flown, plan = [], real = [], gaps = [], marks = [], stages = [], levels = [], ticks = [], from, to, lineWords, cities, empty, reading } = props;
+  const { label, scale, flown, plan = [], real = [], gaps = [], marks = [], stages = [], levels = [], ticks = [], from, to, lineWords, names, cities, empty, reading } = props;
   const [place, measured] = useWidth<HTMLDivElement>(), width = measured || USUAL, high = usual(width), up = upTo(high), floor = up(GROUND), pinned = useRef(false);
   const data = useSame<Drawn>({ scale, flown, plan, real, gaps, marks, stages, levels, ticks, cities, empty });
   const spots = useMemo(() => placed(data, width, upTo(high)), [data, width, high]), drawing = useMemo(() => draw(data, spots, width, high), [data, spots, width, high]);
@@ -183,6 +185,7 @@ export function ProfileChart(props: ProfileChartProps) {
           }}>{picture}</div>
       ) : <div className="wl-profile-chart" ref={place} role="img" aria-label={label}>{picture}</div>}
       <p className="wl-profile-chart__foot"><span>{from}</span><span className="wl-profile-chart__key">{lineWords}</span><span>{to}</span></p>
+      {(names?.from || names?.to) && <p className="wl-profile-chart__names"><span>{names.from}</span><span>{names.to}</span></p>}
       {tight.length + lost.length > 0 && <ul className="wl-profile-chart__notes">{tight.map((m) => <li key={m.id}><b>{m.text}</b> {m.words}</li>)}{lost.map((g) => <li key={g.from}>{g.words}</li>)}</ul>}
       {reading && <p className="wl-profile-chart__said" role="status">{now && <><b>{now.name}</b> {now.text}</>}</p>}
       {over.length > 0 && <ul className="wl-said">{over.map((text) => <li key={text}>{text}</li>)}</ul>}
