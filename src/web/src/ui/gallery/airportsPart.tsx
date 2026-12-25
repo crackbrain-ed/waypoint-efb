@@ -69,7 +69,7 @@ export function AirportsPart({ tab, begin, words, few, start, first, how }: Airp
                     {a.landing && <span className="wl-page-insights-airports__cell" data-v={a.landing.by === 'g' ? 'ins.g' : undefined}><span className={a.landing.by ? 'wl-page-insights-airports__figure' : 'wl-page-logbook__quiet'}>{a.landing.figure}</span> <Under>{a.landing.under}</Under></span>}
                     {a.filed && <span className="wl-page-insights-airports__under wl-page-insights-airports__filed">{a.filed}</span>}
                   </button>
-                  <button type="button" className="wl-page-insights-airports__open" aria-label={a.opens} data-press="ap.open" onClick={nothing}><Icon name="chevron-right" size={18} /></button>
+                  <button type="button" className="wl-page-insights-airports__open" aria-label={a.opens} data-press="ap.open" data-code={a.code} onClick={nothing}><Icon name="chevron-right" size={18} /></button>
                 </li>
               ))}
             </ul>
@@ -108,7 +108,7 @@ export function OneAirportPart({ one: { code, name, visits, filed, figures, taxi
         <div className="wl-page-insights__head"><div><Button kind="link" icon="chevron-left" press="ap.back" onPress={nothing}>{words.back}</Button></div>{figures.length > 0 && <How {...told} said={how} />}</div>
         <div className="wl-page-insights-airports__place" data-v="ap.one">
           <svg className="wl-page-insights-airports__city" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><use href={`#${city}`} xlinkHref={`#${city}`} width="400" height="120" /></svg>
-          <h2 className="wl-page-insights-airports__title" id="one-airport">{code}</h2>
+          <h2 className="wl-page-insights-airports__title" id="one-airport" tabIndex={-1}>{code}</h2>
           {name && <p className="wl-page-insights-airports__say">{name}</p>}
           <p className="wl-page-insights__sub">{visits}</p>
           {filed && <p className="wl-page-insights__sub">{filed}</p>}
@@ -126,7 +126,7 @@ export function OneAirportPart({ one: { code, name, visits, filed, figures, taxi
             <div className="wl-page-insights-airports__ways">
               {taxi.ways.map(({ title, chart, none }) => <div key={title}><h3 className="wl-page-insights-airports__way">{title}</h3>{chart ? <Bars {...chart} /> : <p className="wl-page-insights__empty">{none}</p>}</div>)}
             </div>
-          ) : <p className="wl-page-insights__empty">{words.fewTaxi}</p>}
+          ) : <p className="wl-page-logbook__quiet">{words.fewTaxi}</p>}
         </div>
       </section>
     </div>

@@ -138,7 +138,7 @@ export function airportsOf(view: Insights, infoOf: InfoOf) {
   const drawnRoutes = routes.length - undrawn - routes.filter((r) => r.local).length, mapTitle = flown ? 'Where you have flown' : 'On the globe';
   return {
     top: {
-      title: airportsSay(view, (code) => infoOf(code)?.country ?? null) ?? 'Airports', say: leadSay(view) ?? (flown ? null : `${NO_VISIT} yet.`),
+      title: airportsSay(view, (code) => infoOf(code)?.country ?? null) ?? (flown ? 'Airports' : 'Where you have filed'), say: leadSay(view) ?? (flown ? null : `${NO_VISIT} yet.`),
       note: imported.length ? say(`${flown ? `${plural(imported.length, 'more airport')}` : plural(imported.length, 'airport')} only filed, imported from {network}`) : null,
     },
     map: {

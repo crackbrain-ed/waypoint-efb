@@ -13,7 +13,10 @@
   "No position is known for these airports yet, so there is no globe.",
   "No recorded visit",
   "{} and {}",
-  { "says": "{} filed, imported from {network}", "reads": "{} filed, imported from VATSIM" },
+  {
+    "says": "{} filed, imported from {network}",
+    "reads": "{} filed, imported from VATSIM"
+  },
   "{} {} new.",
   "{} is home{}.",
   ", with {}",
@@ -26,11 +29,17 @@
   "{}, local",
   "Not on the globe, as no position is known: {}{}.",
   ", and so {}",
-  { "says": "only filed, imported from {network}", "reads": "only filed, imported from VATSIM" },
+  {
+    "says": "only filed, imported from {network}",
+    "reads": "only filed, imported from VATSIM"
+  },
   "Where you have flown",
   "On the globe",
   "{} yet.",
-  { "says": "{} only filed, imported from {network}", "reads": "{} only filed, imported from VATSIM" },
+  {
+    "says": "{} only filed, imported from {network}",
+    "reads": "{} only filed, imported from VATSIM"
+  },
   "more airport",
   "Turn it with a finger, the mouse or the arrow keys.{}",
   "A thicker line is a route flown more often.",
@@ -58,5 +67,6 @@
   "Your figures at {}",
   "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. {} {} {}",
   "Median {}, {}{}.",
-  "Taxi times"
+  "Taxi times",
+  "Where you have filed"
 ]

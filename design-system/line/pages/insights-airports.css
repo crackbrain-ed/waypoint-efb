@@ -1,5 +1,6 @@
 /* The tab Airports and the page of one airport: the globe with the rows beside it, the city, and the taxi times. */
 @layer wl-pages {
+  .wl-page-insights-airports__title:focus-visible { outline: none; }
   .wl-page-insights-airports__title { font: var(--wl-type-title); }
   .wl-page-insights-airports__say { font: var(--wl-type-lead); }
   .wl-page-insights-airports__beside { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-8); }

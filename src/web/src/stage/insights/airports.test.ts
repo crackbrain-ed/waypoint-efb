@@ -31,7 +31,7 @@ test('H8.2: the sentence says what is new and what is home, each only with its s
 test('H8.2: the count is of recorded flights alone, and the countries go where one is not known', () => {
   assert.deepEqual(tab().top, { title: '7 airports in 4 countries', say: 'XTWA is new. XEXA is home, with 8 visits.', note: '2 more airports only filed, imported from VATSIM' });
   assert.equal(tab(airportsViews['a place not known']().view).top.title, '3 airports');
-  assert.deepEqual(tab(airportsViews.imported().view).top, { title: 'Airports', say: 'No recorded visit yet.', note: '5 airports only filed, imported from VATSIM' });
+  assert.deepEqual(tab(airportsViews.imported().view).top, { title: 'Where you have filed', say: 'No recorded visit yet.', note: '5 airports only filed, imported from VATSIM' });
 });
 
 test('risk 1: an airport that was only filed is no visit and has no figure, in the list, on the globe and on its page', () => {

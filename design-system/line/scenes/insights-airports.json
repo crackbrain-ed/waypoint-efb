@@ -1273,7 +1273,7 @@
   "imported": {
    "tab": {
     "top": {
-     "title": "Airports",
+     "title": "Where you have filed",
      "say": "No recorded visit yet.",
      "note": "5 airports only filed, imported from VATSIM"
     },
@@ -1447,7 +1447,7 @@
   "imported, no place": {
    "tab": {
     "top": {
-     "title": "Airports",
+     "title": "Where you have filed",
      "say": "No recorded visit yet.",
      "note": "1 airport only filed, imported from VATSIM"
     },
