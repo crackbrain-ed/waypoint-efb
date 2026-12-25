@@ -96,6 +96,7 @@ export const flight = {
   'more.asks': { on: '"Asks and steps in this flight"', does: 'open their list', who: 'all' },
   'more.apps': { on: '"Apps"', does: 'open the list of the apps', who: 'all' },
   'more.record': { on: '"Flight record"', does: 'open the list of the stages', who: 'all' },
+  'more.key': { on: '"Enter a new key", where the key for the real flights was refused', does: 'go to the field for it in Settings', who: 'pc' },
   'more.flows': { on: '"Change the start order in Flows"', does: 'go to Flows', who: 'all' },
   'more.keep': { on: 'Button "Keep the flight" in both dialogs', does: 'close the dialog', who: 'all' },
   'pc.open': { on: 'Button "Open on the PC" in the question of the tablet', does: 'let the press go out', who: 'all' },
