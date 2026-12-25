@@ -12,6 +12,7 @@ import { Head, Sim, Today } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
 import { Before, Rest } from './Before.tsx';
 import { markedFor, placeIn, tabFor } from './tab.ts';
+import { TodaysLines } from './TodaysLines.tsx';
 import { usePart } from './usePart.ts';
 import { useView } from './useView.ts';
 
@@ -68,15 +69,17 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     );
   }
   return (
-    <div className="wl-root" ref={page}>
-      <AppShell title={words.title} place={place} nav={nav} header={head}>
-        <div className="wl-page-logbook__tabs">{tabs}</div>
-        <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={label}>
-          {unread}
-          {view ? Part && <Part {...props} /> : !failed && <Waiting lost={lost} />}
-        </div>
-      </AppShell>
-    </div>
+    <TodaysLines told={told} lost={lost}>
+      <div className="wl-root" ref={page}>
+        <AppShell title={words.title} place={place} nav={nav} header={head}>
+          <div className="wl-page-logbook__tabs">{tabs}</div>
+          <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={label}>
+            {unread}
+            {view ? Part && <Part {...props} /> : !failed && <Waiting lost={lost} />}
+          </div>
+        </AppShell>
+      </div>
+    </TodaysLines>
   );
 }
 
