@@ -161,15 +161,17 @@ const middle = async (selector) => {
 
 /** What the mouse alone brings into sight, over each kind of control that no place before had: a finger, which never lies over a
  *  thing, must bring the same words, and a press that is not there without the mouse is always a fault. */
-async function hover(seen, anew) {
+async function hover(seen, anew, live = false) {
+  // The example flight goes on in a live place: a figure that has moved on is no other word.
+  const shown = async () => (await page.evaluate(`(${visible})()`)).map((one) => (live ? one.replace(/[\d.,:]+/g, '0') : one));
   const { problems, kinds } = await page.evaluate(`(${hoverable})()`);
   for (const kind of kinds.filter((k) => !seen.has(k))) {
     const [x, y] = await middle(`[data-kind="${kind}"]`);
     await mouse('mouseMoved', 1, 1);
-    const before = await page.evaluate(`(${visible})()`);
+    const before = await shown();
     await mouse('mouseMoved', x, y);
     await sleep(120);
-    const more = async () => { const now = await page.evaluate(`(${visible})()`); for (const one of before) { const at = now.indexOf(one); if (at >= 0) now.splice(at, 1); } return now; };
+    const more = async () => { const now = await shown(); for (const one of before) { const at = now.indexOf(one); if (at >= 0) now.splice(at, 1); } return now; };
     let only = await more();
     if (only.length) {
       await anew();
@@ -221,7 +223,7 @@ try {
       }
       await page.size(...OWN, false);
       await sleep(150);
-      if (line) { await reopen(); problems.push(...await hover(hovered, () => open(reach)), ...wrongs.splice(0)); }
+      if (line) { await reopen(); problems.push(...await hover(hovered, () => open(reach), name.startsWith('live/')), ...wrongs.splice(0)); }
       for (const t of (line ? [] : await page.evaluate(`(${titles})()`)).filter((x) => !told.has(x.kind))) {
         told.set(t.kind, t.button ? t.opens ? 'its press opens the same' : 'its press does the same' : 'told by a press');
         if (t.button) continue;
