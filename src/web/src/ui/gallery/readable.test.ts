@@ -38,7 +38,7 @@ test('risk 2: a word that is hard to read is found, on a ground of its own and o
   assert.deepEqual(page('<button disabled style="color: rgb(90, 90, 90)">Send</button><span class="wl-said" style="color: rgb(90, 90, 90)">Send</span>', DUSK), []);
 });
 
-test('a picture counts with its darkest and its lightest tenth, not with its middle', () => {
-  const pixels = Array.from({ length: 100 }, (_, i) => (i < 10 ? [0, 0, 0, 255] : i < 90 ? [120, 120, 120, 255] : [255, 255, 255, 255])).flat();
+test('a picture counts with its darkest and its lightest point, however small, not with its middle', () => {
+  const pixels = Array.from({ length: 100 }, (_, i) => (i < 1 ? [0, 0, 0, 255] : i < 99 ? [120, 120, 120, 255] : [255, 255, 255, 255])).flat();
   assert.deepEqual(endsOf(pixels), [[0, 0, 0, 1], [255, 255, 255, 1]]);
 });

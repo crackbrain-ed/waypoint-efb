@@ -52,7 +52,7 @@ export default function Scene({ view = 'ready' }: { view?: string }) {
   const nav = <NavRail places={PLACES} value="fly" onPick={() => {}} press="example" label="Places" mark="wayPoint" more={{ text: 'More', ...press }} />;
   return (
     <AppShell place="pc" nav={nav} header={<Header callsign="XAMPLE1" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example Air, XTWN" clock="09:50Z" />} stage={stage}
-      sky={picture ? <Sky lights={lights} picture={evening} veil={0.6} /> : <Sky lights={lights} />} />
+      sky={picture ? <Sky lights={lights} picture={evening} veil={0.93} /> : <Sky lights={lights} />} />
   );
 }
 

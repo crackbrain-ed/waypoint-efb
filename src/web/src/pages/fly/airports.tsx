@@ -1,6 +1,6 @@
 // The light and the weather on the page of a flight: the sky behind it, what stands under the line, and the airports in the foot with the
 // list behind each name. The words come from stage/, the choice Brief or METAR is this browser's.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { airportLine } from '../../airports.ts';
 import { footOf } from '../../stage/foot.ts';
 import { endsOf } from '../../stage/light.ts';
@@ -14,6 +14,7 @@ import { Popover } from '../../ui/overlay/Popover.tsx';
 import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
 import { Foot, Pictures, UnderLine, useShown, type Airport } from '../../ui/lib/airports.tsx';
 import { read, subscribe, write } from '../../wire/keep.ts';
+import { BehindContext } from '../Behind.tsx';
 import { SkyOf, useAirportsOf } from '../PageSky.tsx';
 import type { PageProps } from '../registry.ts';
 
@@ -39,7 +40,7 @@ function useSame<T>(now: T): T {
 }
 
 export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
-  const infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
+  const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: airportLine(infos.from), to: airportLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
   const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
@@ -51,8 +52,8 @@ export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost'
       mode: modes[end], onMode: (mode) => write(kept[end], mode),
       more: { press: 'wx.more', open: open === end, onPress: (from) => { opener.current = from; setOpen(end); } },
     })} />,
-    pictures: <Pictures airports={shown} phone={phone} still={still} />,
-  }), [shown, phone, stage, modes, open, still]);
+    pictures: <Pictures airports={shown} phone={phone} still={still} bare={bare} />,
+  }), [shown, phone, stage, modes, open, still, bare]);
   return {
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,
