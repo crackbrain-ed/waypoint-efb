@@ -59,6 +59,7 @@ function fade(): (at: Place) => number {
   };
 }
 
+const PIECE = 32;
 /** The colours that can lie behind a word at its place: the three of the sky with the tone over them, and under them what is left of the picture's two ends. */
 function sky(): (at: Place) => Colour[] {
   const ground = document.querySelector<HTMLElement>('.wl-sky-ground'), image = ground?.querySelector('img');
@@ -66,10 +67,12 @@ function sky(): (at: Place) => Colour[] {
   const skies = ['left', 'middle', 'right'].map(own).filter((c) => c !== null), veil = image ? Number(ground!.style.getPropertyValue('--wl-sky-ground-veil')) : 1;
   if (!tone || skies.length < 3) return () => [flat ?? [0, 0, 0, 1]];
   const ends = image && picture(image), faded = fade();
-  return (at) => {
+  const here = (at: Place): Colour[] => {
     const under = ends ? ends(at) : [], top: Colour = [tone[0], tone[1], tone[2], toneAt((at.top + at.bottom) / 2 / innerHeight)], share = (1 - veil) * (under.length ? 1 - faded(at) : 1);
     return skies.map((c) => over(top, c)).flatMap((c) => (under.length ? under.map((from) => over([c[0], c[1], c[2], 1 - share], from)) : [c]));
   };
+  // Over a picture a long word is looked at in pieces: its brightest point does not lie under the thinnest fade when they are far apart.
+  return (at) => (ends ? Array.from({ length: Math.max(1, Math.ceil((at.right - at.left) / PIECE)) }, (_, i) => here({ top: at.top, bottom: at.bottom, left: at.left + i * PIECE, right: Math.min(at.right, at.left + (i + 1) * PIECE) })).flat() : here(at));
 }
 
 /** What lies behind an element: the grounds of its own and of those around it, over the first that is solid, or over every colour of the sky. */
