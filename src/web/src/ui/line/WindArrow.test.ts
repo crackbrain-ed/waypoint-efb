@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 
 const WindArrow = await part('line/WindArrow');
+const WindArrows = await part('line/WindArrow', 'WindArrows');
 const arrow = (props: object) => draw(h(WindArrow, { toDeg: 90, kt: 20, ...props })).place.firstElementChild;
 const heads = (kt: number) => arrow({ kt })?.querySelectorAll('.wl-wind-arrow__head').length ?? 0;
 
@@ -50,4 +51,13 @@ test('the arrows of one sky never fade all at once, and each keeps its moment', 
   }
   assert.equal(moment(3), moment(3, { kt: 44, toDeg: 200 }), 'a new reading changes nothing of it');
   assert.equal(arrow({ sky: { x: 0, y: 0, nth: 2 } })!.getAttribute('style'), null, 'without movement there is none');
+});
+
+test('the winds over the line stand clear of the words over its stops, and only over their own part', () => {
+  const view = { width: 400, height: 300, inn: 0, end: 400, x: (at: number) => at * 40, y: () => 130 }, base = { plan: true, old: false, label: 'Wind at XAAAC, plan: 20 kt from behind' };
+  const svg = draw(h('svg', null, h(WindArrows, { view, move: false, winds: [{ ...base, from: 1, to: 4, kt: -20 }, { ...base, from: 4, to: 9, kt: 40 }] }))).place;
+  const arrows = [...svg.querySelectorAll('.wl-wind-arrow')].map((a) => ({ x: Number(a.getAttribute('x')) + Number(a.getAttribute('width')) / 2, y: Number(a.getAttribute('y')) + Number(a.getAttribute('height')) / 2, turn: a.querySelector('g')!.getAttribute('transform') }));
+  assert.deepEqual(arrows.map((a) => Math.round(a.x)), [100, 260]);
+  for (const a of arrows) assert.ok(a.y <= 130 - 72 && a.y >= 8);
+  assert.deepEqual(arrows.map((a) => a.turn), ['rotate(0)', 'rotate(180)'], 'from behind it points ahead, on the nose back');
 });

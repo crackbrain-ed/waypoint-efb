@@ -115,6 +115,8 @@ try {
       await page.size(width, height, width <= PHONE);
       await page.evaluate(frames);
       const moving = await page.evaluate(stand);
+      // What was stopped is drawn at its moment before the picture is taken.
+      if (moving) await page.evaluate(frames);
       if (still && moving) fail(where, `${moving} parts move in still mode`);
       for (const what of await page.evaluate(`window.gallery.look(${width}, ${height})`)) fail(where, what);
       const png = (await page.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })).data, same = moved?.get(name);

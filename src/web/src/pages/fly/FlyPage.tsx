@@ -6,10 +6,12 @@ import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
 import { Line } from '../../ui/line/Line.tsx';
+import { WindArrows } from '../../ui/line/WindArrow.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { NetState } from '../../ui/shell/NetState.tsx';
 import { may } from '../../wire/place.ts';
 import type { SentId } from '../../wire/presses/index.ts';
+import { useTools } from '../../tools.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
@@ -17,7 +19,7 @@ import { Press, useMore, useSaid, valueProps } from '../stageParts.tsx';
 
 function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & { drawing: StageDrawing }) {
   const { values, buttons, picture, net } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type);
-  const more = useMore(drawing.list.title, values);
+  const more = useMore(drawing), { winds, nodes } = picture.model;
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [<Press key={kind} kind={kind} button={b} actions={actions} />] : []; });
   return (
@@ -29,7 +31,7 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           actions: pressed.length > 0 && pressed,
           // The type's own drawing is there in a moment; another one is never shown before it.
-          line: plane !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={plane} still={still} />,
+          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={picture.list} drawing={plane} still={still}>{(view) => <WindArrows winds={winds} view={view} move={!still} />}</Line>,
         }} />
       {more.drawn}
     </div>
@@ -38,7 +40,8 @@ function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & 
 
 export default function FlyPage(props: PageProps) {
   const { told, lost, last, today } = props;
-  const model = useMemo(() => stageModel(told, { lost, last: last.current }), [told, lost, last]);
+  // The names in its sentences come with the catalogue, after the first picture.
+  const names = useTools(), model = useMemo(() => stageModel(told, { lost, last: last.current }), [told, lost, last, names]);
   useEffect(() => { last.current = remember(told, model, last.current); }, [told, model, last]);
   return model.built ? <Stage {...props} drawing={model} /> : today;
 }

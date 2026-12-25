@@ -81,7 +81,7 @@ const drawn = (m: Built): string[] => [
   ...[m.buttons.filled, m.buttons.quiet, m.buttons.link].map((b) => b?.label),
   ...m.line.nodes.flatMap((n) => [n.label, n.note]), ...m.line.stretches.map((s) => s.label), ...m.line.marks.map((k) => k.label),
   ...(m.activity?.steps.map((s) => s.name) ?? []),
-].filter((t): t is string => !!t);
+].filter((t): t is string => /\p{L}/u.test(t ?? ''));
 
 /** An entry as a pattern: what is filled in may be anything that is there. */
 const pattern = (says: string) => new RegExp(`^${say(says).split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
@@ -111,15 +111,15 @@ test('what a stage draws is in its own file of the inventory or in the shared on
   }
   assert.ok(seen >= 40, `${seen}`);
 
-  const m = stageModel(load('vatsim-cruise'), here) as Built, all = inventory();
+  const m = stageModel(load('vatsim-cruise'), here) as Built, stand = stageModel(load('plan-loading'), here) as Built, all = inventory();
   assert.deepEqual(unlisted(m, all.map((c) => ({ ...c, entries: c.entries.filter((e) => e.says !== 'turbulence') }))), ['turbulence'], 'one that is missing is found');
-  assert.ok(unlisted(m, all.map((c) => (c.name === 'cruise' ? { ...c, name: 'climb' } : c))).length > 5, "another stage's file does not count");
+  assert.ok(unlisted(stand, all.map((c) => (c.name === 'prepare' ? { ...c, name: 'climb' } : c))).length > 5, "another stage's file does not count");
 });
 
 test('the warning ahead says what the inventory has, and nothing of that is left over', () => {
   const said = (['turbulence', 'storms'] as const).flatMap((kind) => [null, 'XAAAC'].flatMap((near) => [-4, 40].flatMap((fromNm) =>
     [null, 420].map((gs) => warningSay({ kind, near, fromNm, toNm: 90, text: '' }, gs)))));
-  const listed = inventory().find((c) => c.name === 'cruise')!.entries.filter((e) => e.from === 'brief.ts' && e.says.endsWith('.'));
+  const listed = inventory().find((c) => c.folder === 'stage' && c.name === 'shared')!.entries.filter((e) => e.from === 'brief.ts' && e.says.endsWith('.'));
   // The narrower entries first: "near {place}." would take a sentence with minutes too.
   const byLength = listed.map((e) => e.says).sort((a, b) => b.length - a.length), used = new Set(said.map((text) => byLength.find((says) => pattern(says).test(text)) ?? `? ${text}`));
   assert.deepEqual([...used].sort(), [...byLength].sort());
@@ -140,7 +140,7 @@ const signed: { what: string; rows: ValueId[]; sign: string; drawnBy?: (m: Built
   { what: 'Altimeter setting', rows: ['air.alt'], sign: 'not read', drawnBy: (m) => ({ shown: m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: null }) },
   { what: 'ATC that', rows: ['atc.here', 'atc.row'], sign: "Can't see ATC" },
   { what: 'Network state', rows: ['head.net'], sign: '{network}?', drawnBy: (m) => ({ shown: m.net.text, figure: null }) },
-  { what: 'Squawk', rows: ['txo.squawk', 'away.squawk'], sign: 'Squawk: ask ATC' },
+  { what: 'Squawk', rows: ['away.squawk'], sign: 'Squawk: ask ATC' },
 ];
 /** What is wrong with what stands there while the value can't be read. */
 const signFault = (sign: string, { shown, figure }: { shown: string; figure: string | null }): string | null =>

@@ -1,14 +1,15 @@
-// The new pages in the real program, in headless Edge: the flight in cruise is held against the gallery's kept pictures at the check
+// The new pages in the real program, in headless Edge: the flight in each of its stages is held against the gallery's kept pictures at the check
 // sizes, Dark and Light. The program loads the styles of today too, the gallery does not: a rule of today that reaches a new page shows here.
 // It also looks that the pages of today keep the browser's own parts in the theme of Windows, with the new look and without it.
 //
 //   npm run test:line                       starts the built program on the example flight
 //   npm run test:line -- --out <folder>     keeps every picture there; else only those of a failure, in a new folder of the temp folder
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cruiseViews } from '../src/testing/cruiseViews.ts';
+import { stageViews } from '../src/testing/stageViews.ts';
+import { keptSizes } from '../src/ui/gallery/keptSizes.ts';
 import { startEdge } from './edge.mjs';
 import { decode, difference, encode, PIXELS } from './pictures.mjs';
 import { fed, startProgram } from './views.mjs';
@@ -18,12 +19,15 @@ const outAt = process.argv.indexOf('--out'), keep = outAt > 0, out = keep ? proc
 const shots = fileURLToPath(new URL('../gallery-shots/', import.meta.url));
 mkdirSync(out, { recursive: true });
 
+const frames = 'await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });';
 const stand = `(async () => {
   await document.fonts.ready;
   // Until the catalogue is there the network has no name, and a busy PC takes a moment for it.
   for (let i = 0; i < 100 && /On the network/.test(document.body.textContent); i++) await new Promise((ok) => setTimeout(ok, 100));
-  await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
+  ${frames}
   for (const a of document.getAnimations()) { if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 400; } else a.finish(); }
+  // What was stopped is drawn at its moment before the picture is taken.
+  ${frames}
   return true;
 })()`;
 
@@ -39,6 +43,7 @@ try {
 
   /** Holds the page as it stands against the kept picture of a scene. */
   const hold = async (scene, name) => {
+    if (!existsSync(join(shots, scene, `${name}.png`))) return fail(`${scene}/${name}: no picture is kept`);
     await page.evaluate(stand);
     const png = await page.shot(), off = difference(decode(readFileSync(join(shots, scene, `${name}.png`))), decode(png)), pixels = off?.pixels ?? 0;
     if (keep || pixels > PIXELS) writeFileSync(join(out, `${name}.png`), png);
@@ -48,15 +53,17 @@ try {
   };
 
   // Without the core is not here: the page would have to lose the program.
-  for (const view of Object.keys(cruiseViews).filter((v) => v !== 'lost')) for (const theme of ['dark', 'light']) {
+  for (const [scene, views] of Object.entries(stageViews)) for (const view of Object.keys(views).filter((v) => v !== 'lost')) for (const theme of ['dark', 'light']) {
     await windows(theme);
     await page.size(1280, 800, false);
     page.url = `${program.url}?look=line`;
-    await fed('vatsim-cruise.json', '.wl-line', () => cruiseViews[view]()[0])(page);
+    await fed('vatsim-cruise.json', '.wl-line', () => views[view]()[0])(page);
     for (const [width, height] of SIZES) {
       const at = `${width}x${height}-${theme}`;
+      // A scene keeps its pictures at some sizes only; one that is missing at those fails.
+      if (keptSizes[scene] && !keptSizes[scene].some(([w, h]) => w === width && h === height)) continue;
       await page.size(width, height, width <= 700);
-      await hold('cruise', `${view}-${at}`);
+      await hold(scene, `${view}-${at}`);
       if (view !== 'flying') continue;
       // With the list of the stage open.
       await page.evaluate(`document.querySelector('[data-press="more.value"][data-v="air.togo"]').click()`);
