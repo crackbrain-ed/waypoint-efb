@@ -11,8 +11,14 @@ internal static class UnseenWindows
     public const string Variable = "WAYPOINT_TEST_UNSEEN_WINDOWS";
     private const int CloakAttribute = 13;
 
-    /// <summary>A test run: windows are not drawn, and no notification reaches Windows.</summary>
+    /// <summary>For a test's start on a desktop no screen shows: the windows are drawn, and all else stays as in a test run.</summary>
+    public const string Drawn = "drawn";
+
+    /// <summary>A test run whose windows are not drawn.</summary>
     internal static readonly bool On = Environment.GetEnvironmentVariable(Variable) == "1";
+
+    /// <summary>A test run: no notification reaches Windows, and nothing is written into its settings.</summary>
+    internal static readonly bool Test = On || Environment.GetEnvironmentVariable(Variable) == Drawn;
 
     public static void Apply(Form form)
     {

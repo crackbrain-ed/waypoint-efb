@@ -75,7 +75,7 @@ internal static class Program
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
         {
-            if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
+            if (done.Kind == ResetKind.Everything && !UnseenWindows.Test) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
             if (done.Unread.Count > 0)
                 log.Write($"Reset: what {string.Join(", ", done.Unread)} declares can't be read, so its files stayed{(done.Left.Count > 0 ? $"; one may be a saved key: {string.Join(", ", done.Left)}" : "")}.");
@@ -230,7 +230,7 @@ internal static class Program
                         shown.Open();
                         shown.Tell(System.Text.Json.JsonSerializer.Serialize(told, System.Text.Json.JsonSerializerOptions.Web));
                     });
-                if (UnseenWindows.On) toasts.Sender = new LoggedToasts(log.Write);
+                if (UnseenWindows.Test) toasts.Sender = new LoggedToasts(log.Write);
                 else
                 {
                     WindowsToasts.Register(Path.Combine(AppContext.BaseDirectory, "wayPoint.png"), log.Write);

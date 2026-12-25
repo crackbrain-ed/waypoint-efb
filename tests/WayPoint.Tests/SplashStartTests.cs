@@ -90,12 +90,18 @@ public sealed class SplashStartTests : IDisposable
         var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "WayPoint.WindowRounds.exe"))
             { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
         foreach (var arg in new[] { "hidden", Path.Combine(AppContext.BaseDirectory, "WayPoint.App.exe") }.Concat(args)) start.ArgumentList.Add(arg);
-        start.Environment[UnseenWindows.Variable] = unseen ? "1" : "0";
+        start.Environment[UnseenWindows.Variable] = unseen ? "1" : UnseenWindows.Drawn;
         start.Environment["DOTNET_STARTUP_HOOKS"] = Path.Combine(AppContext.BaseDirectory, "WayPoint.WindowRounds.dll");
         start.Environment["WAYPOINT_TEST_ORDERS"] = orders;
         var started = new Started(start, orders);
         _starts.Add(started);
         return started;
+    }
+
+    private static string? Registered()
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey($@"Software\Classes\AppUserModelId\{WindowsToasts.AppId}");
+        return key?.GetValue("IconUri") as string;
     }
 
     private static int FreePort()
@@ -117,10 +123,13 @@ public sealed class SplashStartTests : IDisposable
     [RuntimeFact]
     public async Task A_start_shows_the_splash_first_and_then_the_window_with_its_page()
     {
+        var registered = Registered();
         var start = Start(FreePort());
         await AppSeen(start);
         await DesktopRig.Until(() => !start.Moments[^1].Splash, "the splash to go");
         await Task.Delay(300);
+        // The pilot's own wayPoint keeps its entry in Windows: these starts write none.
+        Assert.Equal(registered, Registered());
         var moments = start.Moments;
         var (first, last, app) = (moments.First(m => m.Splash).At, moments.Last(m => m.Splash).At, moments.First(m => m.App).At);
         Assert.True(first < app);
