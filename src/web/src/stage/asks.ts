@@ -18,8 +18,8 @@ import { missingNames, restLabel, withoutLabel } from './starting.ts';
 
 /** `again`: it can't be taken back, so a phone asks once more. */
 export interface AskPress extends StageButton { again?: true }
-/** A value the pilot types or pastes elsewhere: its name, what is shown, and what is copied where that is another. */
-export interface Copy { name: string; shown: string; copied: string }
+/** A value the pilot types or pastes elsewhere: its name, what is shown, and what is copied where that is another. Null: it is to be pressed there, not copied. */
+export interface Copy { name: string; shown: string; copied: string | null }
 /** How a step stands. `next`: nothing goes on there yet. */
 export type Look = 'work' | 'turn' | 'failed' | 'stopped' | 'next';
 export interface AskPresses { filled?: AskPress | null; ways: (AskPress | false | null | undefined)[]; copies?: Copy[] }
@@ -49,12 +49,15 @@ const scenario = (s: Snapshot) => live.start(s)?.scenario;
 const unseen = (ask: PlanAsk) => ask.kind === 'done';
 const copy = (name: string, shown: string | null | undefined, copied = shown): Copy[] => (shown && copied ? [{ name, shown, copied }] : []);
 
-/** What the airline's booking needs, in the order of its form. */
-function bookingCopies(s: Snapshot): Copy[] {
+/** One booking is there, or may be: nothing names the press that makes another. */
+const BOOKS: readonly string[] = ['pressed', 'booked', 'noPlanYet', 'cantTell', 'alreadyBooked', 'bookingOpen'];
+/** What the airline's booking needs, in the order of its form, and the press there that comes after it where the pilot finishes what wayPoint began. */
+function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   const off = live.departureTime(s)?.value;
   return [
     ...copy('From', live.from(s)?.value), ...copy('To', live.to(s)?.value), ...copy('Reg', live.registration(s)?.value), ...copy('Type', live.aircraftType(s)?.value),
     ...(off ? copy('Departure', `${shortDate(off)} ${formatTime(off)}`, clock(off)) : []), ...copy('Network', isOnline(scenario(s)) ? nameFor('network') : 'Offline'),
+    ...(ask.window === 'stopped' && !ask.mayBeBooked && !BOOKS.includes(ask.activity?.at ?? '') ? [{ name: 'Then press', shown: 'Create Booking', copied: null }] : []),
   ];
 }
 
@@ -64,7 +67,7 @@ const makePlan = (c: AskCase): AskPresses => {
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external'), read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = ask.open ? open : retry ?? read;
   return {
-    filled, copies: airline ? bookingCopies(s) : [],
+    filled, copies: airline ? bookingCopies(s, ask) : [],
     ways: [
       ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), ...[open, retry, read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
@@ -186,6 +189,30 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   if (ask.amber) return { text: `Parking brake released. ${line}` };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (ask.window || ask.activity || ask.said) return { text: line };
-  const remind = ask.id === 'makePlan' && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null;
-  return { text: `${ask.title.replace(/\.$/, '')}.`, second: [line, remind].filter(Boolean).join(' ') || undefined };
+  return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
+}
+
+/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. */
+export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
+  (ask.id === 'makePlan' && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
+
+/** Of the booking: wayPoint has no page of the airline open, so it sees none. */
+const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];
+const SEES = 'wayPoint will see it.', UNSEEN = "wayPoint can't see it: press Done.";
+/**
+ * How what is asked ends: wayPoint sees it, or the pilot says it. Only where the core really looks (`kind`), and not beside a line that says so.
+ * Null while wayPoint works, and without the core, which sees nothing then.
+ */
+export function closes({ s, ask, lost, works }: AskCase): string | null {
+  if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest' || /\bpress Done\b|wayPoint (sees|will see|goes on by itself|files after that)/i.test(ask.line)) return null;
+  if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
+  if (ask.id === 'makePlan') {
+    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.fact ?? '') ? null : 'Nothing is read until you press.';
+    const at = ask.activity?.at;
+    return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint sees the booking.' : null;
+  }
+  if (unseen(ask)) return ask.amber ? "wayPoint can't see this." : ask.canDone ? UNSEEN : null;
+  // The network's data can't be read now, and nobody knows when it can.
+  if ((ask.id === 'submitFiling' || ask.id === 'connect' || ask.id === 'disconnect') && live.networkWhy(s)) return null;
+  return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after Submit.' : SEES;
 }

@@ -8,12 +8,12 @@ import { UNTIL_TOLD } from '../oldNames.ts';
 import { overFlight } from '../planScreen.ts';
 import type { PlanAsk, Snapshot } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
-import { simComing } from '../viewModel.ts';
+import { isAirline, simComing } from '../viewModel.ts';
 import { calledFor, nameOf, say } from '../wire/names.ts';
 import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
-import { askSays, lookOf, nameFor, pluginOff, readPress, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
+import { askSays, closes, lookOf, nameFor, pluginOff, readPress, remind, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
 import type { StageButton } from './buttons.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
@@ -92,11 +92,12 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null;
   const said = askSays(c, row, filled?.label), since = ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
   const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
-  const text = counts ?? (works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : unread ?? said.text), second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? (ask.anyway === false ? said.second : undefined) : unread ? [said.text, said.second].filter(Boolean).join(' ') : said.second;
+  const text = counts ?? (works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
+  const second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? joined(slow ? LONGER : ask.anyway === false && said.second, older) : unread ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(said.second, older, closes(c));
   // Where it stopped and only the pilot goes on, it is their turn.
   const waits = stands === 'turn' || (stands === 'stopped' && !!filled), icon = stands === 'work' ? row.icon : ask.anyway ? 'users' : marks[stands as keyof typeof marks];
   const sentence: StageSentence = {
-    tone: waits ? 'turn' : tones[stands], icon, text, ...(slow ? { second: LONGER } : second && { second }), ...(waits && { tag: TURN }),
+    tone: waits ? 'turn' : tones[stands], icon, text, ...(second && { second }), ...(waits && { tag: TURN }),
     ...(works && !counts && workedFor(since, live.now(s)) && { time: workedFor(since, live.now(s))! }),
   };
   // The press is made, so what is waited for is that the network has it. Only its own data says that it does.
@@ -164,13 +165,15 @@ function ofChain(s: Snapshot, page: Page, flight: string): StageStep | null {
   if (live.planReadAt(s) === 'failed' && !live.plan(s)) return notRead(s, page, flight, step('', { stop: 'plan' }));
   return step(throughSays(s) ?? 'Nothing for you now.');
 }
+/** The plan did not come, and the booking is made all the same. */
+const kept = (s: Snapshot): string | null => (isAirline(live.start(s)?.scenario) && stepsOf(s).some((x) => x.stop === 'book' && x.state === 'done') ? 'Your booking is kept.' : null);
 const reads = (s: Snapshot, acts: Activities | undefined, step: StageStep): StageStep => {
   const activity = activityOf(acts?.['act.read'] ?? NO_STEPS, 'checking')!;
   return { ...step, act: 'act.read', look: 'work', activity, steps: activity.steps, filled: null, sentence: { tone: 'working', icon: 'route-plane', text: working(s, undefined, 'act.read', null, '') } };
 };
 const notRead = (s: Snapshot, page: Page, flight: string, step: StageStep): StageStep => {
   const filled = readPress({ flight, lost: page.lost }), text = live.planRead(s)?.message ?? 'The plan could not be read.';
-  return { ...step, act: 'act.read', look: 'failed', activity: { state: 'failed', steps: [], moves: 'nothing' }, steps: [{ name: 'Read the plan', state: 'failed', words: text, press: filled }], filled, sentence: { tone: 'failed', icon: 'failed', text } };
+  return { ...step, act: 'act.read', look: 'failed', activity: { state: 'failed', steps: [], moves: 'nothing' }, steps: [{ name: 'Read the plan', state: 'failed', words: text, press: filled }], filled, sentence: { tone: 'failed', icon: 'failed', text, ...(kept(s) && { second: kept(s)! }) } };
 };
 
 /** The page's own ask, while no sim runs. */
