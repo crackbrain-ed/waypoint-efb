@@ -11,7 +11,7 @@
   /* With a second line the figure stays the line the row stands on, and the second hangs below it. */
   .wl-value--under .wl-value__figure { float: none; }
   .wl-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  /* What is longer than its place ends in dots; its list holds it in full. */
+  /* A label longer than its place ends in dots; its list holds it in full. */
   .wl-value__label, .wl-value__figure, .wl-value__under, .wl-value__next { max-width: 100%; }
   .wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .wl-value__tag, .wl-value__arrow, .wl-value__opens { flex: none; }
@@ -33,6 +33,9 @@
   /* On a phone "Level", a caution and the arrow down stand whole beside two other values. */
   @media (max-width: 700px) {
     .wl-value__unit { font: var(--wl-type-small); }
+    /* A figure is never cut: its unit, or what stands under it, goes on in a second line. */
+    .wl-value__unit, .wl-value__under { white-space: normal; }
+    .wl-value__unit, .wl-value__under .wl-value__name { overflow: visible; }
     .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
     .wl-value__opens { margin: 0 calc(var(--wl-space-2) * -1) 0 calc(var(--wl-space-1) * -1 - var(--wl-size-stroke)); }
   }

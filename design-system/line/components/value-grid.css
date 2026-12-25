@@ -28,5 +28,7 @@
     .wl-value-grid, .wl-value-grid--row { justify-content: space-between; gap: var(--wl-space-2); }
     /* With long units: two columns, so that none is cut. */
     .wl-value-grid--two { grid-template-columns: repeat(2, auto); }
+    /* A value alone in its row of three has the whole of it. */
+    .wl-value-grid:not(.wl-value-grid--two) .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(3n + 2):last-child { grid-column: 1 / -1; }
   }
 }

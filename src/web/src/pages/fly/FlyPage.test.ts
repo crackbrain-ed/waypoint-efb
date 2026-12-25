@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot, Value } from '../../state.ts';
-import { close, document, media, render, source, type Page } from '../../testing/dom.ts';
+import { act, close, document, media, pageTools, render, source, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
+import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load } from '../../testing/snapshots.ts';
+import { stageViews } from '../../testing/stageViews.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
@@ -52,7 +54,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
   assert.match(stage['Outside air'], /\d+ °C/);
   assert.match(stage['Read from'], /^the plan's route and the sim's position/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
-  assert.match(readable(page, 'air.fuel')['Landing fuel, plan'], /^[\d,]+ kg$/);
+  assert.match(readable(page, 'air.fuel')['Landing fuel'], /^[\d,]+ kg plan$/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   const wind = readable(page, 'air.wind');
   assert.match(wind['Against the track'], /\d/);
@@ -167,7 +169,7 @@ test('while the core\'s refusal stands in the sentence, each old value has its a
 
 test('the sim\'s state stands beside every page of today in the new frame', async () => {
   for (const [state, says] of [['paused', 'Paused'], ['running', 'Running'], ['off', 'Off']] as const) {
-    const s = load('climb');
+    const s = load('on-stand');
     s.sim.state = state;
     const { page, end } = await openLine(s);
     assert.equal(page.text('.wl-page-around__nav [data-v="sim.state"]').replace(/.* /, ''), says);
@@ -242,8 +244,29 @@ test('an aircraft that cannot be placed any more stands where it was last, and d
   end();
 });
 
-test('every other stage is the page of today in the new frame', async () => {
-  for (const name of ['climb', 'start-empty'] as const) {
+test('risk 5: a product\'s name is text on the page, whatever is in it', async () => {
+  const bad = structuredClone(wholeCatalogue()), id = bad.page!.about.find((a) => a.role === 'handling')!.id;
+  for (const one of [...bad.plugins, ...bad.page!.tiles, ...bad.page!.about]) if (one.id === id) Object.assign(one, { name: '<img onerror=alert(1)>', called: '<img onerror=alert(1)>' });
+  const { page, end } = await openLine(stageViews.stages.stand()[0]);
+  act(() => pageTools.learn(bad));
+  assert.match(page.text('.wl-sentence')!, /If <img onerror=alert\(1\)> asks/);
+  assert.equal(document.querySelectorAll('img[onerror]').length, 0);
+  act(() => pageTools.learn(wholeCatalogue()));
+  end();
+});
+
+test('risk 2: a caution lies over the wind arrows and the marks of the line', async () => {
+  const { page, end } = await openLine(stageViews.stages.warned()[0]);
+  const svg = page.find('svg.wl-line'), nodes = [...svg.querySelectorAll('*')], first = (of: string) => nodes.findIndex((n) => n.matches(of)), last = (of: string) => nodes.findLastIndex((n) => n.matches(of));
+  const caution = first('.wl-stretch[data-kind="turbulence"]');
+  assert.ok(caution > 0 && last('.wl-wind-arrow') >= 0 && last('.wl-line__point') >= 0);
+  assert.ok(caution > last('.wl-wind-arrow *') && caution > last('.wl-line__point'), 'drawn after them');
+  assert.ok([...svg.querySelectorAll('text')].some((t) => t.textContent === 'turbulence'));
+  end();
+});
+
+test('what is not built here yet is the page of today in the new frame', async () => {
+  for (const name of ['on-stand', 'start-empty'] as const) {
     const { page, end } = await openLine(load(name));
     assert.equal(page.all('.wl-page-around__today .wp-app').length, 1, name);
     assert.equal(page.all('.wl-nav-rail').length, 1, name);
