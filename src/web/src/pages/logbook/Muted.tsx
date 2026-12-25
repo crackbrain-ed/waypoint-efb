@@ -1,0 +1,40 @@
+// The notes that are muted, each with its end and "Turn on". A row goes only when the core has said that the note is on again.
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { onAgain, words, type MutedNote } from '../../stage/insights/you.ts';
+import type { MuteTopic } from '../../state.ts';
+import { Button } from '../../ui/base/Button.tsx';
+import { Row } from '../../ui/form/Row.tsx';
+import type { TabProps } from './tab.ts';
+
+export function Muted({ notes, lost, actions, change }: Pick<TabProps, 'lost' | 'actions' | 'change'> & { notes: readonly MutedNote[] }) {
+  const [why, setWhy] = useState<{ topic: MuteTopic; says: string } | null>(null), [on, setOn] = useState(''), said = useRef<HTMLParagraphElement>(null);
+  const running = useSyncExternalStore(actions.subscribe, actions.running).filter((r) => r.id === 'ins.unmute').map((r) => (r.args as { topic: MuteTopic }).topic);
+  const turnOn = async (topic: MuteTopic) => {
+    setWhy(null);
+    const out = await actions.press('ins.unmute', { topic });
+    if (out.end === 'done') {
+      setOn(onAgain(topic));
+      // The button that was pressed goes with its row: the focus stays here, where it is said.
+      said.current?.focus();
+      change({ coaching: out.answer });
+    } else if (out.end === 'refused') setWhy({ topic, says: out.says });
+    else if (out.end === 'lost') setWhy({ topic, says: words.lost });
+  };
+  return (
+    <>
+      {notes.length > 0 && (
+        <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="muted">
+          <h2 className="wl-page-logbook__title" id="muted">{words.muted}</h2>
+          <ul data-v="you.muted">
+            {notes.map(({ topic, name, until }) => (
+              <Row label={name} state={until} says={why?.topic === topic ? why.says : undefined} key={topic}>
+                <Button kind="link" press="ins.unmute" busy={running.includes(topic)} disabled={lost || running.includes(topic)} onPress={() => void turnOn(topic)}>{words.on}</Button>
+              </Row>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="wl-said" role="status" tabIndex={-1} ref={said}>{on}</p>
+    </>
+  );
+}

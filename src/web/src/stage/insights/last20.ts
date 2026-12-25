@@ -50,14 +50,16 @@ function pointOf(row: LogRow, view: Insights): LastPoint {
 }
 
 /** From where all of these landings are hard. Null where their types differ in it, or a landing has another word than that height would give it. */
-function hardFrom(rows: readonly LogRow[], view: Insights): number | null {
+export function hardFrom(rows: readonly LogRow[], view: Insights): number | null {
   const landed = rows.filter((r) => r.g !== null && r.word !== null), limits = new Set(landed.map((r) => view.types.find((t) => t.key === (r.aircraft ?? ''))?.limit.g)), [limit] = limits;
   return limits.size === 1 && limit !== undefined && landed.every((r) => (r.g! >= limit) === (r.word === 'hard')) ? limit : null;
 }
+/** The words beside the scale of G. */
+export const sidesFor = (hard: number | null) => [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: hard === null ? 1.6 : Math.min(1.6, (GOOD.to + hard) / 2), text: 'firm' }, ...(hard === null ? [] : [{ at: hard, text: 'hard' }])];
 function besideOf(rows: readonly LogRow[], view: Insights): Beside {
   const hard = hardFrom(rows, view), byRate = rows.some((r) => touchOf(r, view.band)?.by === 'rate');
   return {
-    side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: hard === null ? 1.6 : Math.min(1.6, (GOOD.to + hard) / 2), text: 'firm' }, ...(hard === null ? [] : [{ at: hard, text: 'hard' }])],
+    side: sidesFor(hard),
     signs: { in: byRate ? 'soft, good or in your band, stable' : 'soft or good, stable', out: byRate ? 'firm, hard or not in it, not yet stable' : 'firm or hard, not yet stable', none: 'not recorded', newest: 'the last flight' },
   };
 }
