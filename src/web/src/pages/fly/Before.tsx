@@ -48,7 +48,7 @@ const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line
   <div className="wl-page-before__line" data-tone={tone} data-said={!!text}>
     {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}
     {text && <span role={work ? 'status' : undefined} data-v={wire} data-act={act}>{text}</span>}
-    {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.text} kind="link" press={l.press} onPress={() => onPress(l)}>{l.text}</Button>)}</span>}
+    {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={() => onPress(l)}>{l.text}</Button>)}</span>}
   </div>
 );
 

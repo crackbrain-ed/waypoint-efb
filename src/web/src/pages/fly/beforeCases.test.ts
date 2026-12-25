@@ -290,3 +290,38 @@ test('the last flights stand under the first screen: three rows, a finished one 
   }
   assert.equal(recent.length, 4);
 });
+
+test('risk 2: while a Dispatch runs no press beside it sends anything, whatever case stands or comes', async () => {
+  const signedOut = (v: BeforeView) => { Object.assign(v.snapshot, { sessions: { ...v.snapshot.sessions, vamsys: 'signedOut', simbrief: 'signedOut' } }); return v; };
+  const jumps = Object.fromEntries(JUMPS.map((at) => [`jumpseat ${at}`, () => jumpsTo(at)]));
+  const comes: Record<string, () => BeforeView> = { ...caseViews, 'two at once': () => { const v = away(); Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9' }); return v; }, 'signed out twice': () => signedOut(before('vamsysVatsim', booked)), ...jumps };
+  // From each view that can be dispatched, and from a plain one that changes into the case while it runs.
+  for (const [name, view] of Object.entries(comes)) for (const inFront of [true, false]) {
+    const start = inFront ? view() : before('vamsysVatsim', booked), b = await openBefore(start), go = dispatch(b);
+    if (inFront && (!go || go.disabled || go.dataset.press !== 'fly.dispatch')) { b.end(); continue; }
+    b.page.click(go);
+    await tick();
+    assert.equal(b.starts().length, 1, name);
+    if (!inFront) { b.page.update(Object.assign(structuredClone(view().snapshot), { offer: structuredClone(start.snapshot.offer) })); await tick(); await tick(); }
+    const was = posts(b).length;
+    for (const press of [...document.querySelectorAll<HTMLButtonElement>('.wl-page-before__under button, .wl-app-shell__side button, .wl-page-before__ask button')]) { assert.ok(press.disabled, `${name}: ${press.textContent}`); b.page.click(press); }
+    await tick();
+    assert.equal(posts(b).length, was, name);
+    b.end();
+  }
+});
+test('risk 2: the wrong airport and an unsent report, then Dispatch: the jumpseat of the line is not sent after the start', async () => {
+  const row = { to: 'XEXC', callsign: 'XAMPLE4', departs: '10:40' }, from = away({ fleet: { ...airlineLists().fleet!, flight: row, from: 'XEXD' } }), view = { ...before('vamsysVatsim', { to: 'XEXC', row, registration: 'XX-AAA' }), lists: from.lists };
+  Object.assign(view.snapshot, { sim: from.snapshot.sim, unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9' });
+  const b = await openBefore(view), jump = () => b.page.all<HTMLButtonElement>('.wl-page-before__under [data-press="fly.jumpseat"]')[0];
+  assert.ok(jump() && !jump().disabled);
+  assert.deepEqual([b.value('fly.lists.aircraft'), b.value('fly.pick.craft'), dispatch(b).dataset.press], ['XAMPLE4', 'XX-AAA XTWN', 'fly.dispatch']);
+  assert.ok(!dispatch(b).disabled);
+  b.page.click(dispatch(b));
+  await tick();
+  assert.match(text(b, '.wl-page-before__under'), /your aircraft is at XEXA/, 'its words stay');
+  b.page.click(jump());
+  await tick();
+  assert.deepEqual(posts(b).map(([url]) => url), ['/api/flights']);
+  b.end();
+});

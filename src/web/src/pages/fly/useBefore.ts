@@ -173,7 +173,8 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   };
   return {
     form, fly, checks, apps, looking, names, recent: recentOf(told, (code) => names(code).town), open: (id: string) => book?.open(id), pick, take, where, airports, again,
-    typed: (text: string) => setKept({ text, at: 'short', kind: fly.kind }), network: (id: string) => fly.pickScenario(scenarioFor(fly.kind, id === 'online')), press: ({ press: id, args = {} }: FormLink) => presses[id]?.(args),
+    typed: (text: string) => setKept({ text, at: 'short', kind: fly.kind }), network: (id: string) => fly.pickScenario(scenarioFor(fly.kind, id === 'online')), // While a Dispatch runs nothing else of this page is sent. The Logbook only opens.
+    press: ({ press: id, args = {} }: FormLink) => { if (!fly.busy || id === 'fly.recent.all') presses[id]?.(args); },
     /** Quiet, it opens the box that is missing. Else it sends the form as it is shown, once. */
     dispatch: () => { if (form.dispatch?.opens) document.querySelector<HTMLElement>(NEED)?.click(); else if (form.dispatch && !form.dispatch.disabled) void send(); },
   };

@@ -89,7 +89,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
               {form.lines.map(({ key, text, wire, work, tone, links }) => (
                 <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
                   {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
-                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.text} kind="link" press={l.press} onPress={none}>{l.text}</Button>)}</span>}
+                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={none}>{l.text}</Button>)}</span>}
                 </div>
               ))}
             </div>
