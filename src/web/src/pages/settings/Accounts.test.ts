@@ -317,6 +317,8 @@ test('a help link is drawn only over https to a host its plugin declares', async
 test('"Enter a new key" opens the account with the focus in the field for it, on a device with the focus on its name', async () => {
   const snapshot = load('ambiguous');
   snapshot.flight!.twin = { ...load('twin-cant-tell').flight!.twin!, why: 'badKey' };
+  // The key is asked for in the head of today, so this is a flight that still has today's page.
+  snapshot.flight!.altimeter = { ...snapshot.flight!.altimeter, wrong: 'setQnh' } as never;
   for (const here of ['pc', 'device'] as const) {
     const { page, row, end } = await openSettings({ snapshot, holds: core(full(withKey), undefined, snapshot, here === 'device'), lock: { here } });
     page.click(page.button('Fly'));

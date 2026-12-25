@@ -21,6 +21,7 @@ import type { StageSentence } from './sentence.ts';
 import { prepare } from './stand.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
 import { trackerSteps } from './step.ts';
+import { untold } from './untold.ts';
 import type { StageWays } from './ways.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
 
@@ -46,29 +47,28 @@ export interface StageDrawing {
   activity: Activity | null;
   /** What is asked, or what wayPoint is at: its small steps, and the presses that have no button. */
   step?: StageAsk;
-  /** A controller's call during a time away, while connected: it stands beside what the time away asks. */
-  over?: StageQuestion;
+  /** What stands beside the sentence and hides nothing: a controller's call during a time away, while connected, and what is wrong with wayPoint itself. */
+  over?: StageQuestion[];
   /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
   route?: number | null;
 }
 /** One that is not built here yet is drawn by the page of today. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
 
-const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn };
+const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn, unknown: untold };
 
 /**
  * What needs the pilot and has no place in the drawing yet. Today's page shows it, with its presses, so nothing is lost
  * meanwhile. The task that draws one takes its line away.
  */
 const elsewhere = (s: Snapshot): boolean => [
-  live.status(s) !== 'open' || !!live.interruption(s),
+  // Without a start and before anything moves there is no page of a flight.
+  live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s)),
   !!live.altimeter(s)?.wrong,
   // The programs: a run that is not through, and one that is missing. One that is held for a step of Dispatch is that step's. A notice of one and the closing of them stand over the head (around.ts).
   !waitsForStep(s) && (runShown(live.starting(s)) || runShort(live.starting(s))),
   // The countdown to the report is the end's.
   !!live.trackerCountdown(s) && !trackerSteps.includes(live.trackerStep(s)!),
-  // Before it moves there is no sim yet, and the page says so.
-  screenStage(s) === 'prepare' ? !live.start(s) : !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
 ].some(Boolean);
 
 export function stageModel(s: Snapshot, page: Page): StageModel {
