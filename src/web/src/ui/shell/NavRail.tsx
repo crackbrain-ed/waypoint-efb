@@ -58,7 +58,7 @@ export function NavRail({ places, value, onPick, press, label, mark, more }: Nav
         <button type="button" className="wl-nav-rail__place wl-nav-rail__more" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open ?? false} onClick={(e) => more.onPress(e.currentTarget)}>
           <Icon name="more" />
           {more.text}
-          {more.count && <span className="wl-nav-rail__count">{more.count.n}<span className="wl-said"> {more.count.words}</span></span>}
+          {more.count && <>{' '}<span className="wl-nav-rail__count">{more.count.n}<span className="wl-said"> {more.count.words}</span></span></>}
         </button>
       )}
     </nav>

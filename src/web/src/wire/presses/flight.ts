@@ -91,7 +91,7 @@ export const flight = {
   'close.keep': {
     on: 'Link "Keep them open"', does: 'stop closing the apps', who: 'all', snapshot: true, newest: true, each: ({ round }: { round: number }) => String(round),
     over: (s: Snapshot, { round }: { round: number }) => !asked.includes(live.closingState(s) ?? '') || live.closingRound(s) !== round,
-    send: ({ round }: { round: number }) => postKeepOpen(round), until: 'E11b',
+    send: ({ round }: { round: number }) => postKeepOpen(round),
   },
   'app.answer': {
     on: 'Buttons on an app notice', does: 'start it, or not', who: 'pc', snapshot: true, each: ({ key }: { key: string; start: boolean }) => key,

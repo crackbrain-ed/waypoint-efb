@@ -1259,74 +1259,82 @@
    [
     "div",
     {
-     "class": "wl-page-around__counting"
+     "class": "wl-page-around__first"
     },
     [
      [
-      "p",
+      "div",
       {
-       "class": "wl-sentence",
-       "data-tone": "caution"
+       "class": "wl-page-around__counting"
       },
       [
        [
-        "span",
+        "p",
         {
-         "class": "wl-said",
-         "role": "status",
-         "aria-live": "polite"
-        },
-        [
-         "MSFS closed. Closing your apps in 30 s"
-        ]
-       ],
-       [
-        "span",
-        {
-         "class": "wl-said",
-         "role": "alert",
-         "aria-live": "assertive"
-        },
-        []
-       ],
-       [
-        "svg",
-        {
-         "class": "wl-icon",
-         "viewBox": "0 0 24 24",
-         "aria-hidden": "true"
+         "class": "wl-sentence",
+         "data-tone": "caution"
         },
         [
          [
-          "use",
+          "span",
           {
-           "href": "#wl-i-needs-you",
-           "xlink:href": "#wl-i-needs-you"
+           "class": "wl-said",
+           "role": "status",
+           "aria-live": "polite"
+          },
+          [
+           "MSFS closed. Closing your apps in 30 s"
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-said",
+           "role": "alert",
+           "aria-live": "assertive"
           },
           []
+         ],
+         [
+          "svg",
+          {
+           "class": "wl-icon",
+           "viewBox": "0 0 24 24",
+           "aria-hidden": "true"
+          },
+          [
+           [
+            "use",
+            {
+             "href": "#wl-i-needs-you",
+             "xlink:href": "#wl-i-needs-you"
+            },
+            []
+           ]
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-sentence__words"
+          },
+          [
+           "MSFS closed. Closing your apps in 30 s"
+          ]
          ]
         ]
        ],
        [
-        "span",
+        "button",
         {
-         "class": "wl-sentence__words"
+         "type": "button",
+         "class": "wl-button wl-button--quiet",
+         "data-press": "close.keep"
         },
         [
-         "MSFS closed. Closing your apps in 30 s"
+         "Keep them open"
         ]
        ]
-      ]
-     ],
-     [
-      "button",
-      {
-       "type": "button",
-       "class": "wl-button wl-button--quiet",
-       "data-press": "close.keep"
-      },
-      [
-       "Keep them open"
       ]
      ]
     ]
