@@ -46,3 +46,10 @@ test('a list: the large value first, the row for the frequency last, and a missi
   assert.match(place.querySelector('li')!.className, /__lead$/);
   assert.match([...place.querySelectorAll('li')].at(-1)!.className, /__under$/);
 });
+
+test('two long units take two columns on a phone, one or a short one do not', () => {
+  const grid = (...units: string[]) => draw(h(ValueGrid, { lead: value(0) }, units.map((unit, i) => h(Value, { wire: `x.${i}`, label: 'Value', figure: '1', unit, key: i })))).find('ul').className;
+  assert.match(grid('of 5,900 kg', 'wind 3 kt from the right', 'kt', 'kg'), /wl-value-grid--two/);
+  assert.doesNotMatch(grid('of 5,900 kg', 'kt', 'kg', 'nm'), /--two/);
+  assert.doesNotMatch(grid('kt, M .70', 'kt', 'kg', 'nm'), /--two/);
+});

@@ -34,14 +34,14 @@ export interface ValueProps {
 /** What rolls: a number, a time, a level. A code or a word does not. */
 const ROLLS = /^(about |FL)?[+-]?\d[\d,.:]*$/;
 
-/** Whether anything is drawn: a figure, or the sign in its place. */
-export const isDrawn = ({ state, figure, sign }: Pick<ValueProps, 'state' | 'figure' | 'sign'>) => Boolean(sign || (state !== 'sign' && figure));
+/** Whether anything is drawn: a figure, the sign in its place, or the station after it alone. */
+export const isDrawn = ({ state, figure, sign, next }: Pick<ValueProps, 'state' | 'figure' | 'sign' | 'next'>) => Boolean(sign || next || (state !== 'sign' && figure));
 
 /** The parts of a small and of the large value. The last visible one is always the last child: the height and the line a row stands on come from it. */
 export function Reading({ block, kind, wire, label, figure, unit, tag, icon, state = 'ok', sign, old, under, toDeg, more, next }: ValueProps & {
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
-  if (!isDrawn({ state, figure, sign })) return null;
+  if (!isDrawn({ state, figure, sign, next })) return null;
   const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), aged = typeof old === 'string' && stale, second = aged ? { wire: undefined, text: old } : under;
   // After the label or its tag, at every size; after the figure only where there is neither.
   const opens = more && <span className={`${block}__opens`}><Icon name="chevron-down" size={18} /></span>;
@@ -63,7 +63,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
           {toDeg !== undefined && <span className={`${block}__arrow`} style={{ transform: `rotate(${toDeg}deg)` }}><Icon name="wind-arrow" /></span>}
           {!label && !tag && opens}
         </span>
-      ) : <span className={`${block}__sign`}>{sign}</span>}
+      ) : sign && <span className={`${block}__sign`}>{sign}</span>}
       {second && (
         <span className={`${block}__under`} data-v={second.wire}>
           {' '}{aged && <Icon name="stale" size={18} />}<span className={`${block}__name`}>{second.text}</span>
@@ -78,7 +78,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
     </>
   );
   const name = [block, kind && `${block}--${kind}`, second && `${block}--under`, more && `${block}--more`].filter(Boolean).join(' ');
-  const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown ? 'ok' : 'sign' };
+  const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
   return more
     ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}>{inside}</button>
     : <div {...said}>{inside}</div>;

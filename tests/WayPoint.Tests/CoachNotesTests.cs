@@ -78,8 +78,21 @@ public class CoachNotesTests
         var note = Kind(Notes(Stable(), Enumerable.Repeat(Good, earlier).ToArray()), "good")!;
         Assert.Equal(history, note.History);
         Assert.Equal(history is null ? null : earlier + 1, note.Count);
-        var landing = Kind(Notes(Made.Metrics(), Enumerable.Repeat(Good, earlier).ToArray()), "good")!;
+        var landing = Kind(Notes(Made.Metrics(("landing.g", null)), Enumerable.Repeat(Good, earlier).ToArray()), "good")!;
         Assert.Equal(("inBand", history), (landing.Topic, landing.History));
+    }
+
+    [Theory]
+    [InlineData(1.05, true)]
+    [InlineData(1.5, true)]
+    [InlineData(1.51, false)]
+    [InlineData(1.62, false)]
+    [InlineData(2.4, false)]
+    public void With_a_g_a_firm_or_hard_landing_is_not_praised_for_its_rate_and_no_band_run_is_told(double g, bool praised)
+    {
+        var note = Kind(Notes(Made.Metrics(("landing.g", g)), Enumerable.Repeat(Good, 9).ToArray()), "good");
+        Assert.Equal(praised ? "inBand" : null, note?.Topic);
+        Assert.Equal((null, null), (note?.History, note?.Count));
     }
 
     [Fact]

@@ -1,17 +1,22 @@
 // What the flight's page shows, from the snapshot alone: one sentence, the values in their order, the buttons, the line, the online state
 // and what is at work. Pure: the same snapshot gives the same drawing, and the only time is the snapshot's own.
+import { overFlight } from '../planScreen.ts';
 import { screenStage, type ScreenStage } from '../flightScreen.ts';
 import { runShort, runShown } from '../startRun.ts';
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import type { Activity } from './activity.ts';
 import type { StageButtons } from './buttons.ts';
+import { climb } from './climb.ts';
 import { cruise } from './cruise.ts';
+import { approach, descent } from './descent.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageList } from './more.ts';
 import type { StageNet } from './net.ts';
 import type { StagePicture } from './picture.ts';
 import type { StageSentence } from './sentence.ts';
+import { prepare } from './stand.ts';
+import { taxiIn, taxiOut } from './taxi.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
 
 export interface StageDrawing {
@@ -19,6 +24,8 @@ export interface StageDrawing {
   values: StageValue[];
   /** All that has no value of its own on the screen. The large value carries it; where no value is there it is the only way to it. */
   list: StageList;
+  /** What is one press away on each stop of the line, by its id. */
+  stops: Record<string, StageList>;
   buttons: StageButtons;
   line: LineModel;
   /** The line in words and times, for the page to draw. */
@@ -29,10 +36,10 @@ export interface StageDrawing {
 /** One that is not built here yet is drawn by the page of today. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
 
-const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { cruise };
+const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn };
 
 /**
- * What needs the pilot in cruise and has no place in the drawing yet. Today's page shows it, with its presses, so nothing is lost
+ * What needs the pilot and has no place in the drawing yet. Today's page shows it, with its presses, so nothing is lost
  * meanwhile. The task that draws one takes its line away.
  */
 const elsewhere = (s: Snapshot): boolean => [
@@ -44,6 +51,11 @@ const elsewhere = (s: Snapshot): boolean => [
   // The programs: a run that is not through, one that is missing, the notice of one, and the countdowns to a press or to closing them.
   runShown(live.starting(s)) || runShort(live.starting(s)), !!live.appNotices(s)?.length, !!live.trackerCountdown(s), !!live.closing(s),
   !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
+].some(Boolean) || (screenStage(s) === 'prepare' && atStand(s));
+/** Before it moves: a flight that nobody started, what differs from the plan, a plan that is not read as it is now, a tracker that does not track, and a sim without an aircraft. */
+const atStand = (s: Snapshot): boolean => [
+  !live.start(s), !!overFlight(s), !!live.checks(s)?.some((c) => c.state === 'differs'), !!live.trackerIdle(s), !live.simHasFlight(s),
+  live.planRead(s)?.state === 'failed', !['current', undefined].includes(live.planRead(s)?.status?.state),
 ].some(Boolean);
 
 export function stageModel(s: Snapshot, page: Page): StageModel {

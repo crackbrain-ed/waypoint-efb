@@ -41,3 +41,15 @@ test('the stars stand in no lines, at every width', () => {
 test('its words stay inside the room of the line', () => {
   assert.ok(Number(mark({ at: { x: 300, y: 380 } }).querySelector('text')!.getAttribute('y')) <= 384);
 });
+
+test('it stands clear of the faded ends, wide and on a phone, and over the steps where they reach under it', () => {
+  for (const [width, fade] of [[1192, 64], [390, 32]]) for (const x of [fade + 45, width - fade - 45]) assert.equal(mark({ width, at: { x, y: 100 } }).querySelector('.wl-sun-mark'), null, `${x} of ${width}`);
+  for (const [width, fade] of [[1192, 64], [390, 32]]) assert.ok(mark({ width, at: { x: fade + 47, y: 100 } }).querySelector('.wl-sun-mark'));
+  const at = { x: 300, y: 200 };
+  assert.ok(Number(mark({ at, floor: 275 }).querySelector('text')!.getAttribute('y')) <= 275);
+  for (let floor = 150; floor < 400; floor++) {
+    const sign = mark({ at, floor }).querySelector('line');
+    assert.ok(!sign || Number(sign.getAttribute('y1')) - 26 >= at.y + 18, `steps from ${floor} push the mark onto the line`);
+  }
+  assert.equal(mark({ at, floor: 260 }).querySelector('.wl-sun-mark'), null, 'no room between the line and the steps');
+});

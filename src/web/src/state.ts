@@ -171,7 +171,8 @@ export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
   | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread';
-export type PartId = 'stable' | 'rate' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
+/** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
+export type PartId = 'stable' | 'touchdown' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
 /** What a counted part could not look at. */
 export type MissingId =
@@ -197,6 +198,7 @@ export interface Note {
   count: number | null;
   ofLast: number | null;
 }
+/** `gMax`: up to this G a touchdown has full marks; the type's own limit is in `Touchdown.limit`. */
 export interface Limits { pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number }
 /** A point with no values marks a gap in the recording. */
 export interface ApproachPoint {
@@ -1132,13 +1134,15 @@ export interface ScoreSummary { state: 'scored' | 'partsOnly' | 'none'; number: 
 export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null; g: number | null; word: LandingWord | null }
 /** The first 10 flights that have the value against the last 10; `first10` is null below 20. */
 export interface FormRow { last10: Figure; first10: number | null; told: number }
-export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRow; pushback: FormRow }
+/** `touchdown`: the median G at touchdown; the aim is a G up to `touchdownTo`. The landing rate beside it is `you.rate`. */
+export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRow; pushback: FormRow; touchdown: FormRow; touchdownTo: number }
 export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
 export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
 export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean; g: number | null; word: LandingWord | null }
 export interface TrendView { points: TrendPoint[]; of: number }
 export interface LandingSquare { date: string; high: boolean | null; low: boolean | null; latest: boolean }
 export interface InsightMilestone {
+  /** `bandStreak`: soft or good landings in a row. */
   kind: 'firstFlight' | 'firstLanding' | 'firstType' | 'bandStreak' | 'stableStreak' | 'flights' | 'hours' | 'bestScore';
   date: string; code: string | null; from: string | null; to: string | null; value: number | null; count: number | null; type: string | null;
 }
@@ -1177,7 +1181,7 @@ export interface FlownApproach {
   id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
   stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
 }
-export type GoalId = 'stable' | 'rate' | 'descent' | 'pushback';
+export type GoalId = 'stable' | 'touchdown' | 'rate' | 'descent' | 'pushback';
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
 export interface GoalView extends GoalChoice { chosen: boolean; last: boolean[]; met: number; unjudged: number; try: Note | null }
 export type MuteTopic = 'slowEarlier' | 'descentLate';
@@ -1188,7 +1192,7 @@ export interface Coaching {
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   band: Band;
-  /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: landings in a row, null below 3 flights. */
+  /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: soft or good landings in a row, null below 3 flights. */
   home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null };
   you: {
     since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;

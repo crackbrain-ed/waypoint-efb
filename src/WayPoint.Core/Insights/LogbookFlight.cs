@@ -112,6 +112,8 @@ public sealed record BookRow(LogbookFlight Flight)
     /// <summary>Its type as the pages group it: the code, else the title.</summary>
     public string? Aircraft { get; init; }
     public int NumberOnType { get; init; } = 1;
+    /// <summary>The next completed flight can't be read, so it has no row: no run goes on across it.</summary>
+    public bool UnreadableAfter { get; init; }
     public ScoreView Landing { get; init; } = new("landing", "none", null, 0, 0, []);
     public ScoreView Score { get; init; } = new("flight", "none", null, 0, 0, []);
     /// <summary>The PC's local time of <see cref="LogbookFlight.At"/>.</summary>
@@ -135,16 +137,21 @@ public sealed record BookRow(LogbookFlight Flight)
         List<BookRow> rows = [];
         for (var i = 0; i < completed.Count; i++)
         {
-            if (!read.TryGetValue(completed[i].Id, out var flight)) continue;
+            if (!read.TryGetValue(completed[i].Id, out var flight))
+            {
+                if (rows.Count > 0) rows[^1] = rows[^1] with { UnreadableAfter = true };
+                continue;
+            }
             var onType = 0;
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
-            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, flight.PlanUnread), draft);
+            var type = AircraftOf.Group(completed[i], codeOfTitle, flight.Type);
+            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, type, flight.PlanUnread), draft);
             var (to, why) = flight.Arrival(airports);
             rows.Add(new(flight)
             {
                 To = to, ToReason = why,
-                Aircraft = AircraftOf.Group(completed[i], codeOfTitle, flight.Type),
+                Aircraft = type,
                 NumberOnType = onType + 1,
                 Landing = landing,
                 Score = score,

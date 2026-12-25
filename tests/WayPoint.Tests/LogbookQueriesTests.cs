@@ -231,6 +231,19 @@ public class LogbookQueriesTests
     }
 
     [Fact]
+    public void The_forms_touchdown_is_the_median_g_of_the_first_and_the_last_ten_and_the_rate_stays_beside_it()
+    {
+        // Every fifth landing has no G: it is in neither ten.
+        var view = View(Rows(30, i => Row(i, rate: 100 + i, g: i % 5 == 4 ? null : i < 15 ? 1.6 : 1.3)));
+        var form = view.Home.Form;
+        Assert.Equal((1.3, 10, 1.6, 24, 1.5), (form.Touchdown.Last10.Value, form.Touchdown.Last10.Counted, form.Touchdown.First10, form.Touchdown.Told, form.TouchdownTo));
+        Assert.Equal((124.5, 104.5), (view.You.Rate.Last10.Value, view.You.Rate.First10));
+        // Below 20 with a G there is no first ten, and without any there is no figure.
+        Assert.Null(View(Rows(30, i => Row(i, g: i < 19 ? 1.3 : null))).Home.Form.Touchdown.First10);
+        Assert.Equal(new FormRow(new(null, 0, 10), null, 0), View(Rows(30)).Home.Form.Touchdown);
+    }
+
+    [Fact]
     public void Nothing_at_all_gives_an_empty_view()
     {
         var view = View([]);

@@ -199,14 +199,14 @@ test('what has no place in the drawing yet goes to the page of today', () => {
     ['the time away', (s) => { s.flight!.away = { step: 'askLeave' } as never; }], ['a lost network', (s) => { s.flight!.offSince = s.now; }],
     ['a message', (s) => { s.flight!.messages = [{ n: 1, kind: 'private', from: 'XEXA_CTR', at: s.now }]; }],
     ['a silent sim', (s) => { s.sim.state = 'noData'; }], ['no sim', (s) => { s.sim.state = 'off'; }], ['a failed recorder', (s) => { s.recorder.state = 'failed'; }],
-    ['another stage', (s) => { s.stage.id = 'descent'; }],
+    ['another stage', (s) => { s.stage.id = 'onStand'; }],
   ];
   for (const [name, change] of cases) {
     const s = load('vatsim-cruise');
     change(s);
     assert.equal(stageModel(s, here).built, false, name);
   }
-  for (const name of ['interrupted-restart', 'vatsim-climb', 'start-empty'] as const) assert.equal(stageModel(load(name), here).built, false, name);
+  for (const name of ['interrupted-restart', 'on-stand', 'start-empty'] as const) assert.equal(stageModel(load(name), here).built, false, name);
 });
 
 test('risk 3: the model has no clock of its own: the snapshot is left as it was, and at any other time it gives the same', () => {

@@ -1,0 +1,6 @@
+/* Where the parts of the Flows and the Logbook page stand until those pages have a layout of their own. Order and space only, no size. */
+.g-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-6); }
+.g-page__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--wl-space-4) var(--wl-space-10); }
+.g-page__side { display: flex; flex-wrap: wrap; align-items: end; gap: var(--wl-space-3); }
+.g-page__group { display: grid; gap: var(--wl-space-3); min-width: 0; }
+@media (max-width: 700px) { .g-page__head, .g-page__side { display: grid; grid-template-columns: minmax(0, 1fr); } }

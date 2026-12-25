@@ -34,8 +34,8 @@ export const REASON_WORDS: Record<Reason, string> = {
 
 export const PART_NAMES: Record<PartId, string> = {
   stable: 'Stable at 1,000 ft and 500 ft',
-  rate: 'Landing rate in the healthy band',
-  attitude: 'Pitch, bank and G',
+  touchdown: 'Touchdown',
+  attitude: 'Pitch and bank',
   aiming: 'Touchdown in the aiming zone',
   centreline: 'Centreline',
   plan: 'Flew the plan',
@@ -48,6 +48,12 @@ export const MISSING_WORDS: Record<MissingId, string> = {
   flaps: 'flaps', gear: 'gear', path: 'path', gate1000: '1,000 ft', gate500: '500 ft', g: 'G', pitch: 'pitch', bank: 'bank',
   climb: 'top of climb', descent: 'top of descent', levels: 'levels', offBlocks: 'off blocks', onBlocks: 'on blocks',
 };
+
+/** The touchdown part's rule, and that older flights went over to it. */
+const TOUCHDOWN_RULE = (full: number) => `The part Touchdown goes by the G: full marks up to ${full} G, soft and good alike, then evenly down to none at the type's limit. `
+  + 'A landing without a G reading is judged by its landing rate against the healthy band. '
+  + 'G no longer counts in Pitch and bank, which are half of that part each. '
+  + 'Every flight in the logbook is judged this way, so the score of an older one can have changed once.';
 
 const NEVER_COMPARED = "Never compared with the airline's points or with other pilots.";
 
@@ -97,9 +103,20 @@ function stable(d: Debrief, part: Part): string {
   );
 }
 
+/** By the G and its word, both the core's; a landing without one by its rate. */
+function touchdown(d: Debrief, part: Part): string {
+  const landed = d.figures.touchdown;
+  if (part.missing.includes('g') || !landed?.limit || landed.g === null) {
+    return sentences(`${formatNumber(value(d, 'landing.rate')!)} ft/min. Anywhere from ${d.band!.from} to ${d.band!.to} ft/min gets full marks.`, untold(part.missing));
+  }
+  const { g, word, limit } = landed, full = `Up to ${d.limits!.gMax} G gets full marks`;
+  return sentences(`${g.toFixed(2)} G, ${word}.`, word === 'soft' || word === 'good' ? `${full}, soft and good alike.`
+    : `${full}, from ${limit.g} G there are none${limit.general ? ', a general limit: wayPoint has no figure for this type' : ''}.`);
+}
+
 function attitude(d: Debrief, part: Part): string {
   const limits = d.limits!;
-  const pitch = value(d, 'landing.pitch'), bank = value(d, 'landing.bank'), g = value(d, 'landing.g');
+  const pitch = value(d, 'landing.pitch'), bank = value(d, 'landing.bank');
   const told: { text: string; outside: string | null }[] = [];
   if (pitch !== null) {
     told.push({
@@ -111,7 +128,6 @@ function attitude(d: Debrief, part: Part): string {
   if (bank !== null) {
     told.push({ text: `${angleText(bank)}° of bank`, outside: Math.abs(bank) > limits.bankMaxDeg ? `over the ${limits.bankMaxDeg}° mark` : null });
   }
-  if (g !== null) told.push({ text: `${g.toFixed(2)} g`, outside: g > limits.gMax ? `over the ${limits.gMax} g mark` : null });
   const out = told.filter((t) => t.outside);
   const said = out.length > 0 ? out.map((t) => `${t.text}, ${t.outside}.`).join(' ')
     : `${told.map((t) => t.text).join(', ')}: ${part.missing.length > 0 ? '' : 'all '}inside the limits.`;
@@ -176,8 +192,7 @@ function why(d: Debrief, part: Part): string {
   if (part.points === null) return REASON_WORDS[part.reason ?? 'notRecorded'];
   switch (part.id) {
     case 'stable': return stable(d, part);
-    case 'rate':
-      return `${formatNumber(value(d, 'landing.rate')!)} ft/min. Anywhere from ${d.band!.from} to ${d.band!.to} ft/min gets full marks.`;
+    case 'touchdown': return touchdown(d, part);
     case 'attitude': return attitude(d, part);
     case 'plan': return flewPlan(d, part);
     case 'airTime': return airTime(d);
@@ -262,7 +277,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       method: sentences(
         `Method: ${d.method}.`,
         "Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100.",
-        landing ? "The healthy band is not widened, because the crosswind's strength and gusts can't be told."
+        landing ? `${d.limits ? TOUCHDOWN_RULE(d.limits.gMax) : ''} The healthy band is not widened, because the crosswind's strength and gusts can't be told.`.trim()
           : 'The landing is scored on its own and not counted again here.',
       ),
       footer: NEVER_COMPARED,
@@ -363,7 +378,7 @@ export const noteText = (note: Note): NoteText => ({
   history: history(note),
 });
 
-/** The line under the landing rate. */
+/** The line under the landing rate. It is about the rate and its band: soft, good, firm and hard are the words of a G, and no landing gets one of them here. */
 export function touchdownSay(d: Debrief): { strong: string; rest: string } | null {
   // The metric, not the figure: the figure stays on the page where the landing can't be judged.
   const measured = value(d, 'landing.rate');
@@ -371,9 +386,11 @@ export function touchdownSay(d: Debrief): { strong: string; rest: string } | nul
   // As it is shown: the words and the figure beside them must agree.
   const rate = count(measured);
   const band = `${d.band.from} to ${d.band.to} ft/min`;
-  if (rate > d.band.to) return { strong: 'Firm', rest: `, above the healthy band of ${band}.` };
+  if (rate > d.band.to) return { strong: 'Above the healthy band', rest: ` of ${band}.` };
   if (rate < d.band.from) return { strong: 'Softer than the healthy band', rest: ` of ${band}. Softer is not better.` };
-  return { strong: 'Inside the healthy band', rest: `, ${band}. Anywhere in the band is a good landing; softer is not better.` };
+  // A landing that is firm or hard by its G is not called fine by its rate.
+  const word = d.figures.touchdown?.word, fine = word !== 'firm' && word !== 'hard';
+  return { strong: 'Inside the healthy band', rest: `, ${band}.${fine ? ' Anywhere in the band is fine; softer is not better.' : ''}` };
 }
 
 export interface Milestone { icon: string; tint?: string; name: string; when: string; next?: boolean }

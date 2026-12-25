@@ -1462,7 +1462,7 @@
   },
   "flownLevelFt": 25000,
   "aways": [],
-  "method": "draft 1",
+  "method": "draft 2",
   "metrics": {
     "landing.rate": {
       "value": 150,
@@ -1741,20 +1741,20 @@
         ]
       },
       {
-        "id": "rate",
+        "id": "touchdown",
         "max": 25,
         "points": 25,
         "reason": null,
-        "missing": []
+        "missing": [
+          "g"
+        ]
       },
       {
         "id": "attitude",
         "max": 15,
         "points": 15,
         "reason": null,
-        "missing": [
-          "g"
-        ]
+        "missing": []
       },
       {
         "id": "aiming",

@@ -1,4 +1,4 @@
-import { blockText, dayText, hoursText, measure, monthWord, numberText, plural, rateTrend, ratesText, shareText, untold } from '../insights.ts';
+import { blockText, dayText, hoursText, measure, monthWord, numberText, plural, rateTrend, ratesText, RUN_RULE, shareText, untold } from '../insights.ts';
 import type { Band, Insights, LandingSquare } from '../state.ts';
 import { Bars, Figure, RateChart, ScoreChart } from './Chart.tsx';
 import { Milestones } from './InsightsHome.tsx';
@@ -199,7 +199,7 @@ export function InsightsYou({ view }: { view: Insights }) {
       </div>
       {flew && <>
       <Panel id="rate" title="Landing rate, every landing" icon="landing"
-        sub="A dot per landing. Anywhere in the band is a good landing; softer is not better."
+        sub="A dot per landing. Anywhere in the band is fine; softer is not better."
         measure={['Landing rate', measure(view, `Vertical speed at main wheel contact, one dot per landing. The line is the rolling median of the last 10, from the fifth landing. The band is ${band.from} to ${band.to} ft/min.`,
           { age: plural(you.trend.points.length, 'landing') })]}>
         {trendReady ? (
@@ -228,7 +228,7 @@ export function InsightsYou({ view }: { view: Insights }) {
       </div>
       {flew && <div className="wp-page__row wp-page__row--wide wp-page__row--stretch">
         <Panel id="shelf" title="Milestones" icon="star" sub="Firsts, streaks and round numbers, from your own logbook."
-          measure={['Milestones', measure(view, 'Firsts, streaks and round numbers from your own logbook.')]}>
+          measure={['Milestones', measure(view, `Firsts, streaks and round numbers from your own logbook. ${RUN_RULE}`)]}>
           <Milestones items={you.milestones} today={today} next={you.next} />
         </Panel>
         <Panel id="by-aircraft" title="Hours by aircraft" icon="plane" sub="Block hours per month."
