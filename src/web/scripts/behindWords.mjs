@@ -13,7 +13,7 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
-import { sleep, startEdge } from './edge.mjs';
+import { sleep, startEdge, tidy } from './edge.mjs';
 import { decode } from './pictures.mjs';
 
 const SIZES = [[1280, 800], [800, 1280], [390, 844], [360, 640]];
@@ -40,7 +40,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const server = createServer((request, answer) => {
   const path = new URL(request.url, 'http://x').pathname, file = files.get(path);
   if (file === undefined) return answer.writeHead(404).end();
-  answer.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(file);
+  answer.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(file);
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 
@@ -63,7 +63,8 @@ function leastOf({ at: [left, top, right, bottom], colour: [r, g, b, a], grounds
 let edge, taken = 0, failed = 0, looked = 0, lowest = { words: Infinity, signs: Infinity }, step = 0, longest = 0, slowest = 0;
 const fail = (what) => { failed++; if (failed <= 60) console.log(`FAIL ${what}`); };
 try {
-  edge = await startEdge({ args: ['--disable-gpu', '--disable-lcd-text', '--force-color-profile=srgb'] });
+  edge = await startEdge({ args: ['--disk-cache-size=1', '--disable-gpu', '--disable-lcd-text', '--force-color-profile=srgb'] });
+  tidy(edge);
   const { page } = edge;
   const frames = `new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)`;
   await page.size(1280, 800, false);
@@ -83,6 +84,7 @@ try {
   const accents = await page.evaluate('window.behind.accents'), TINTED = ['white', 'black', 'golden-coast', 'winter-dawn'];
   if (!args.includes('--keep')) for (const [picture, src] of chosen(pictures)) for (const accent of TINTED.includes(picture) ? accents : accents.slice(0, 1)) for (const theme of ['dark', 'light']) for (const name of chosen(pages)) {
     await page.size(...SIZES[0], false);
+    await page.evaluate(frames);
     const { longest: held } = await page.evaluate(`window.behind.show('${name}', '${src}', '${theme}', '${accent}')`);
     longest = Math.max(longest, held);
     for (const [width, height] of SIZES) {
