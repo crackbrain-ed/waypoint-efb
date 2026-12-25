@@ -18,6 +18,8 @@
     .wl-header { gap: var(--wl-space-2); padding-top: var(--wl-space-1); padding-right: var(--wl-space-1); font: var(--wl-type-label); }
     .wl-header::after { content: ""; flex: 0 9999 calc(var(--wl-space-page) - var(--wl-space-1) - var(--wl-space-2)); }
     .wl-header__meta { display: none; }
+    /* The press is as high as a finger needs, the head is not. */
+    .wl-header__clock[data-press] { margin: calc(var(--wl-space-1) / -2) 0; }
     /* It is the last entry of the bar at the bottom there. */
     .wl-header__more { display: none; }
     .wl-header__id { overflow: hidden; min-width: var(--wl-space-12); font: var(--wl-type-label-strong); text-overflow: ellipsis; }
