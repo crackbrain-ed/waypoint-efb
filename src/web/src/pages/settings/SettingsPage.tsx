@@ -6,12 +6,11 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Row } from '../../ui/form/Row.tsx';
 import { RowGroup } from '../../ui/form/RowGroup.tsx';
-import { Dialog } from '../../ui/overlay/Dialog.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
-import { say } from '../../wire/names.ts';
 import { BackContext, Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
 import { groups, isWhole } from './group.ts';
+import { HistoryQuestion } from './HistoryQuestion.tsx';
 import { useHeld } from './useHeld.ts';
 
 export default function SettingsPage(props: PageProps) {
@@ -49,13 +48,7 @@ export default function SettingsPage(props: PageProps) {
           {groups.map(({ id, draw: Group }) => <Group key={id} page={page} held={held} />)}
         </div>
       </AppShell>
-      {answer && (
-        <Dialog title={say('You have imported {network} history')} onClose={() => answer(null)} actions={[
-          { text: "Don't change the ID", press: 'hist.question.leave', onPress: () => answer(null) },
-          { text: 'Remove the imported history', press: 'hist.question.change', danger: true, onPress: () => answer('remove') },
-          { text: 'Keep it', press: 'hist.question.change', main: true, onPress: () => answer('keep') },
-        ]}>{say('It was read for the {network} ID you had. Keep it in your figures, or remove it. Your recorded flights stay either way.')}</Dialog>
-      )}
+      {answer && <HistoryQuestion press="hist.question.change" answer={answer} />}
     </div>
   );
 }

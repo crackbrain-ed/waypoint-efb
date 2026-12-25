@@ -15,8 +15,8 @@
   .wl-weather-block__age { flex: none; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-weather-block__clocks { display: flex; align-items: baseline; gap: var(--wl-space-2); white-space: nowrap; }
   .wl-weather-block__time { font: var(--wl-type-lead-strong); }
-  .wl-weather-block__word, .wl-weather-block__then, .wl-weather-block__source, .wl-weather-block__none { color: var(--wl-color-muted); }
-  .wl-weather-block__report, .wl-weather-block__more { min-width: 0; font: var(--wl-type-label); }
+  .wl-weather-block__word, .wl-weather-block__then, .wl-weather-block__later, .wl-weather-block__source, .wl-weather-block__none { color: var(--wl-color-muted); }
+  .wl-weather-block__report, .wl-weather-block__more, .wl-weather-block__later { min-width: 0; font: var(--wl-type-label); }
   .wl-weather-block__cell { display: flex; align-items: center; gap: var(--wl-space-1); min-height: var(--wl-space-6); white-space: nowrap; }
   /* The columns are the same at both airports while there is room; a longer value moves the next one on, or under it. */
   .wl-weather-block__cells .wl-weather-block__cell { display: inline-flex; margin-right: var(--wl-space-1); vertical-align: top; }
@@ -38,14 +38,20 @@
   .wl-weather-block--two .wl-weather-block__times { grid-column: 2; grid-row: 2; }
   .wl-weather-block--two .wl-weather-block__report { grid-column: 1; grid-row: 3; }
   .wl-weather-block--two .wl-weather-block__more { grid-column: 2; grid-row: 3; }
+  /* What is forecast for the landing stands under its time, so both sides have as many lines. */
+  .wl-weather-block--two .wl-weather-block__later { grid-column: 2; grid-row: 3; align-content: center; min-height: var(--wl-space-6); }
+  .wl-weather-block--two .wl-weather-block__later + .wl-weather-block__report { grid-row: 3 / span 2; }
+  .wl-weather-block--two .wl-weather-block__later ~ .wl-weather-block__more { grid-row: 4; }
   /* As it was sent it has the whole width: it can be long. */
   .wl-weather-block--two[data-raw="true"] .wl-weather-block__report { grid-column: 1 / -1; }
-  @media (max-width: 1160px) { .wl-weather-block__report, .wl-weather-block__more { font: var(--wl-type-small); } }
+  @media (max-width: 1160px) { .wl-weather-block__report, .wl-weather-block__more, .wl-weather-block__later { font: var(--wl-type-small); } }
   @media (max-width: 900px) { .wl-weather-block--two { grid-template: auto auto auto / repeat(2, minmax(0, 1fr)); gap: 0 var(--wl-space-4); width: 100%; } }
   @media (max-width: 700px) {
     .wl-weather-block__cell { min-height: var(--wl-space-5); }
     .wl-weather-block--two .wl-weather-block__cells:not([data-closed]) .wl-weather-block__cell:not(:last-child) { margin-right: var(--wl-space-1); }
     .wl-weather-block--two { grid-template: none / minmax(0, 1fr); width: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); }
-    .wl-weather-block--two .wl-weather-block__head, .wl-weather-block--two .wl-weather-block__times, .wl-weather-block--two .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__more { grid-column: 1; grid-row: auto; }
+    .wl-weather-block--two .wl-weather-block__head, .wl-weather-block--two .wl-weather-block__times, .wl-weather-block--two .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__more, .wl-weather-block--two .wl-weather-block__later,
+    .wl-weather-block--two .wl-weather-block__later + .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__later ~ .wl-weather-block__more { grid-column: 1; grid-row: auto; }
+    .wl-weather-block--two .wl-weather-block__later { min-height: 0; }
   }
 }

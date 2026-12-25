@@ -4,11 +4,20 @@ import { State } from '../State.tsx';
 const LONG = 'This name is not known there. Look at the spelling, or open the page of your account and copy it from there.';
 const save = { press: 'example', save: { text: 'Save', name: 'Save: example' }, onSave: () => {} };
 
-export const views = ['states', 'long', 'focus'];
+export const views = ['states', 'long', 'focus', 'large'];
 export const keys = { focus: ['Tab'] };
 
 export default function Scene({ view }: { view?: string }) {
   if (view === 'focus') return <div className="g-states"><State name="reached by the keyboard"><TextField label="Pilot name" hint="Your pilot name" {...save} /></State></div>;
+  if (view === 'large') {
+    return (
+      <div className="g-states">
+        <State name="empty"><TextField label="Pilot name" hint="Your pilot name" press="example" large /></State>
+        <State name="being saved"><TextField label="Pilot name" value="EXAMPLE" press="example" busy note="Saving" large /></State>
+        <State name="refused"><TextField label="Pilot name" value="EXAMPLE" press="example" error={LONG} large /></State>
+      </div>
+    );
+  }
   if (view === 'long') {
     return (
       <div className="g-states">
