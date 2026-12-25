@@ -41,8 +41,10 @@
   "In MSFS, on the world map. wayPoint will see it.",
   "Start MSFS",
   "MSFS isn't connected yet",
-  "{first}, wayPoint keeps listening for it. Then load it on the world map.",
+  "{first}, wayPoint keeps listening for it. Then load your aircraft on the world map.",
   "Autopilot, not known",
   "On",
-  "Off"
+  "Off",
+  "Not seen on yet, so wayPoint can't tell.",
+  "This aircraft doesn't report its autopilot."
 ]

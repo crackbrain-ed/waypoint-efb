@@ -1,11 +1,13 @@
 import type { ScenarioId } from './viewModel.ts';
 export type StageId = 'prepare' | 'taxiOut' | 'climb' | 'cruise' | 'descent' | 'approach' | 'taxiIn' | 'onStand';
 
+/** Why the core gives no value: the sim is off, the aircraft doesn't tell it, or it reads 0 and nothing showed that the aircraft drives it. */
+export type ValueReason = 'simOff' | 'notReported' | 'notDriven';
 export interface Value {
   value: number | string | boolean | null;
   state: 'ok' | 'stale' | 'unavailable';
   at: string | null;
-  reason: string | null;
+  reason: ValueReason | null;
 }
 
 export interface Interruption {

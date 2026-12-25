@@ -1,6 +1,6 @@
 // A flight that was interrupted: what was saved, where the aircraft was last, and what each of the two answers does. Nothing here is of now.
 import { cannotTell, lastPosition, resumeNote, stagesFlown } from '../recoveryWords.ts';
-import type { Interruption, Snapshot } from '../state.ts';
+import type { Interruption, Snapshot, ValueReason } from '../state.ts';
 import { ask, reasonText, simNotLinkedYet, stageName } from '../viewModel.ts';
 import { altitudeText, degreesText, durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
@@ -51,19 +51,24 @@ function lastSeen(i: Interruption, position: string | null, list: StageList): St
   return [{ ...lead, lead: true, more: list, ...(position && { under: { wire: 'int.position', text: `at ${position}` } }) }, ...others];
 }
 
+/** Why the autopilot is not known, for every reason the core can give. */
+const unknownAutopilot: Record<ValueReason, (s: Snapshot) => string> = {
+  simOff: (s) => `${reasonText(s, 'simOff')}.`, notDriven: () => "Not seen on yet, so wayPoint can't tell.", notReported: () => "This aircraft doesn't report its autopilot.",
+};
+
 /** What today's page has beside the last values: how long and how far it had flown, its track, and the autopilot. Up to the interruption, or to the last reading where wayPoint tracks again. */
 function flownSoFar(s: Snapshot, i: Interruption): StageRow[] {
   const up = live.takeOffAt(s), flown = live.flown(s), track = live.track(s), v = live.autopilot(s), until = i.landedAt ?? (i.recordingSince && live.simReadAt(s)) ?? i.lastSeen?.at ?? i.at;
   if (!up) return [];
   return [
     row('more.air', 'In the air', durationText(Math.max(0, Date.parse(until) - Date.parse(up)))), ...(flown == null ? [] : [row('more.flown', 'Flown', `${formatNumber(flown)} nm`)]), ...(track == null ? [] : [row('more.track', 'Track, true', degreesText(track))]),
-    ...(i.landedAt ? [] : [v?.state !== 'unavailable' && typeof v?.value === 'boolean' ? row('air.autopilot', 'Autopilot', [v.value ? 'On' : 'Off', v.at && `read ${formatTime(v.at)}`].filter(Boolean).join(', ')) : row('more.why', 'Autopilot, not known', `${reasonText(s, v?.reason === 'simOff' ? 'simOff' : 'notReported')}.`)]),
+    ...(i.landedAt ? [] : [v?.state !== 'unavailable' && typeof v?.value === 'boolean' ? row('air.autopilot', 'Autopilot', [v.value ? 'On' : 'Off', v.at && `read ${formatTime(v.at)}`].filter(Boolean).join(', ')) : row('more.why', 'Autopilot, not known', unknownAutopilot[v?.reason ?? 'notReported'](s))]),
   ];
 }
 
 /** The first thing to do while the sim is not there. */
 const load = (s: Snapshot): string => (live.sim(s) !== 'off' ? 'In MSFS, on the world map. wayPoint will see it.'
-  : `${simNotLinkedYet(s) ? "MSFS isn't connected yet" : 'Start MSFS'}, wayPoint keeps listening for it. Then load it on the world map.`);
+  : `${simNotLinkedYet(s) ? "MSFS isn't connected yet" : 'Start MSFS'}, wayPoint keeps listening for it. Then load your aircraft on the world map.`);
 
 export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | null {
   const i = live.interruption(s), flight = live.flightId(s), asked = ask(s);

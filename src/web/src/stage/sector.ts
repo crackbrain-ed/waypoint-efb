@@ -20,7 +20,7 @@ export function sectorRows(s: Snapshot, page: Page): StageRow[] {
   // Where the warnings are goes by the aircraft's place: of an old one the time is said.
   if (card.until && !page.lost && unheard(s) && read) said.push(`From where you were at ${formatTime(read)}`);
   return [
-    ...card.lines.flatMap((l): StageRow[] => (l.strong ? [{ wire: 'more.sector.warning', label: l.strong, text: l.text.trim(), tag: 'caution', tone: 'caution', icon: icons[l.icon] }] : [])),
+    ...card.lines.flatMap((l): StageRow[] => (l.strong ? [{ wire: 'more.sector.warning', label: l.strong, text: l.text.trim(), iconSaid: 'caution', icon: icons[l.icon] }] : [])),
     { wire: 'more.sector', label: 'On this sector', text: said.map((t) => `${t}.`).join(' ') },
     ...(card.foot ? [{ wire: 'more.sector.read', label: 'Real-world warnings', text: `read ${formatTime(live.sectorReadAt(s)!)}` }] : []),
     ...card.rows.map((r): StageRow => ({ wire: 'more.sector.wind', label: r.label, text: r.value || 'not on the plan', ...(r.state === 'plan' && { tag: 'plan' }) })),

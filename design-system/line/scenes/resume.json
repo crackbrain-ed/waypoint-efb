@@ -1055,7 +1055,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "second": "Start MSFS, wayPoint keeps listening for it. Then load it on the world map. The time from 10:24Z stays marked as not recorded.",
+   "second": "Start MSFS, wayPoint keeps listening for it. Then load your aircraft on the world map. The time from 10:24Z stays marked as not recorded.",
    "words": "Load your aircraft at the last position."
   },
   "values": [

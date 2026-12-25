@@ -8765,8 +8765,7 @@
       "wire": "more.sector.warning",
       "label": "Severe turbulence",
       "text": "near XAAAC, up to FL300, until 14:00Z",
-      "tag": "caution",
-      "tone": "caution",
+      "iconSaid": "caution",
       "icon": "turbulence"
      },
      {

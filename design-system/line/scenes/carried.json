@@ -1426,16 +1426,14 @@
       "wire": "more.sector.warning",
       "label": "Severe turbulence",
       "text": "near XAAAC, up to FL300, until 14:00Z",
-      "tag": "caution",
-      "tone": "caution",
+      "iconSaid": "caution",
       "icon": "turbulence"
      },
      {
       "wire": "more.sector.warning",
       "label": "Thunderstorms",
       "text": "near XAAAD, up to FL350, from 11:00Z until 15:00Z",
-      "tag": "caution",
-      "tone": "caution",
+      "iconSaid": "caution",
       "icon": "weather-storm"
      },
      {

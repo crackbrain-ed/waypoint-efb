@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { passShown } from '../flyModel.ts';
 import type { Snapshot } from '../state.ts';
 import { load, names, planNames, vatsimNames } from '../testing/snapshots.ts';
+import { readAgain } from './before.ts';
 import { stageModel } from './model.ts';
 import { planFacts } from './planFacts.ts';
 
@@ -33,6 +34,12 @@ test('risk 4: not once the aircraft moves, not for a flight that is over or inte
     const s = load('plan-loading');
     s.stage.id = stage;
     assert.deepEqual(again(s), [], stage);
+  }
+  // Interrupted: neither while the question stands nor while Resume waits. Of every other rule it would still be there.
+  for (const resumeWaiting of [false, true]) {
+    const gap = load('plan-loading');
+    gap.flight!.interruption = { ...load('interrupted-sim-closed').flight!.interruption!, resumeWaiting };
+    assert.deepEqual(readAgain(gap, { lost: false }), {}, `interrupted, Resume waits: ${resumeWaiting}`);
   }
   const s = load('plan-loading'), [b] = again(s)!;
   assert.deepEqual([b.label, b.disabled, b.args], ['Read plan again', false, { flight: s.flight!.id }]);

@@ -5,7 +5,7 @@ import { act, clipboard, close, document } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
 import { interruptedOf } from '../../stage/interrupted.ts';
-import type { Snapshot } from '../../state.ts';
+import type { Snapshot, ValueReason } from '../../state.ts';
 
 after(close);
 const press = async (id: string) => { act(() => [...document.querySelectorAll<HTMLElement>(`[data-press="${id}"]`)].at(-1)!.click()); await tick(); };
@@ -75,6 +75,13 @@ test('the list has how long and how far it had flown, its track and the autopilo
   const flown = [['In the air', '16 min'], ['Flown', '92 nm'], ['Track, true', '090°']];
   assert.deepEqual(rows(load('interrupted-sim-closed')), [...flown, ['Autopilot, not known', "MSFS isn't running."]]);
   assert.deepEqual(rows(load('interrupted-restart')).at(-1), ['Autopilot', 'On, read 10:26Z']);
+  // Each reason the core can give has its words; a new one does not compile without them.
+  const why: Record<ValueReason, string> = { simOff: "MSFS isn't running.", notReported: "This aircraft doesn't report its autopilot.", notDriven: "Not seen on yet, so wayPoint can't tell." };
+  for (const [reason, says] of Object.entries(why)) {
+    const told = load('interrupted-restart');
+    Object.assign(told.values.autopilot, { value: null, state: 'unavailable', reason });
+    assert.deepEqual(rows(told).at(-1), ['Autopilot, not known', says], reason);
+  }
   const s = load('interrupted-sim-closed');
   s.flight!.figures.takeOffAt = null;
   assert.deepEqual(rows(s), [], 'on the ground there is none of it');
@@ -82,7 +89,7 @@ test('the list has how long and how far it had flown, its track and the autopilo
 
 test('while the sim is off the waiting page says to start it, and that wayPoint keeps listening', () => {
   const s = load('resume-waiting'), second = () => interruptedOf(s, now)!.sentence.second;
-  assert.equal(second(), 'Start MSFS, wayPoint keeps listening for it. Then load it on the world map. The time from 10:24Z stays marked as not recorded.');
+  assert.equal(second(), 'Start MSFS, wayPoint keeps listening for it. Then load your aircraft on the world map. The time from 10:24Z stays marked as not recorded.');
   s.tools = [{ ...s.tools![0], id: 'msfs2024', state: 'running' }];
   assert.match(second()!, /^MSFS isn't connected yet, wayPoint keeps listening for it\. /);
   s.sim.state = 'running';

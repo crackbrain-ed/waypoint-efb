@@ -5,7 +5,7 @@ import { after, afterEach, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { calling, droppedOut } from '../../testing/stageViews.ts';
 import { twoWarnings } from '../../testing/carriedViews.ts';
-import { close, document, media, render, type Page } from '../../testing/dom.ts';
+import { act, close, createElement, createRoot, document, media, render, source, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
 
@@ -24,10 +24,14 @@ for (const place of ['pc', 'device'] as const) test(`risk 4: the plan is read on
   page.click(again()!);
   await tick();
   assert.deepEqual(sent.map(({ url }) => url), [`/api/flights/${s.flight!.id}/plan/read`]);
-  await sent[0].answer({ error: { message: 'SimBrief was asked a moment ago. It can read again at 10:06Z.', code: 'too-early' }, waitSeconds: 0.4 }, 409);
+  const early = 'SimBrief was asked a moment ago. It can read again at 10:06Z.', times = () => document.body.textContent!.split(early).length - 1, whole = () => all('.wl-sentence').map((e) => e.textContent).join();
+  const before = whole();
+  await sent[0].answer({ error: { message: early, code: 'too-early' }, waitSeconds: 0.6 }, 409);
+  assert.equal(times(), 1, 'said once while the list shows it');
+  assert.equal(whole(), before, 'and the sentence of the stage stays');
   assert.ok(!again());
   assert.equal(list().querySelector('[role="status"]')!.textContent, 'SimBrief was asked a moment ago. It can read again at 10:06Z.');
-  await new Promise((ok) => setTimeout(ok, 500));
+  await new Promise((ok) => setTimeout(ok, 700));
   await tick();
   assert.equal(again()!.disabled, false);
   assert.ok(!/a moment ago/.test(document.body.textContent!), 'it is said no longer than it holds');
@@ -53,6 +57,7 @@ test('risk 3: markup in a warning, a point or a line of the brief is drawn as te
   const { page, end } = await openLine(s);
   page.click(lead());
   assert.equal(all('img[src="x"]').length, 0);
+  assert.equal(list().querySelectorAll('[role="img"][aria-label="caution"]').length, 2, 'the sign of a warning has a name');
   assert.ok(list().textContent!.includes(`near ${bad}`) && list().textContent!.includes(`Wind at ${bad}`));
   end();
 });
@@ -133,4 +138,49 @@ test('risk 6: an interruption drops what waited, and an ask for the sim that was
   await tick();
   assert.equal(message(), null);
   end();
+});
+
+test('risk 4: too early and the list closed, the words are in the sentence, once', async () => {
+  const early = 'SimBrief was asked a moment ago. It can read again at 10:06Z.', { page, sent, end } = await openLine(load('plan-loading'));
+  page.click(lead());
+  page.click(list().querySelector<HTMLElement>('[data-press="dis.read"]')!);
+  await tick();
+  await sent[0].answer({ error: { message: early, code: 'too-early' }, waitSeconds: 60 }, 409);
+  page.key('Escape');
+  await tick();
+  assert.equal(all('.wl-popover').length, 0);
+  assert.equal(all('.wl-sentence__words').filter((e) => e.textContent!.includes(early)).length, 1);
+  assert.ok(all('.wl-sentence').some((e) => e.textContent!.includes(early)));
+  end();
+});
+
+test('risk 6: what the sentence of the page says is no message over it', async () => {
+  const s = load('vatsim-connected'), said = 'Push back when cleared', now = (fact: string) => { const t = structuredClone(s); t.flight!.asks!.find((a) => a.id === 'connect')!.fact = fact; return t; };
+  for (const [fact, heard] of [[said, null], [ON, ON]] as const) {
+    const { page, end } = await openLine(asked('vatsim-connected', ['connect']));
+    page.update(now(fact));
+    await tick();
+    assert.ok(all('.wl-sentence').some((e) => e.textContent!.includes(said)));
+    assert.equal(message(), heard);
+    end();
+  }
+});
+
+test('risk 6: a page of today that stands there tells it by itself, and a change of page loses none', async () => {
+  const { default: FlyPage } = await source('/src/pages/fly/FlyPage.tsx'), { ToastContext } = await source('/src/useToast.ts');
+  // Not started and nothing moves: the new page has no drawing for it, so today's stands there.
+  const old = (s: Snapshot) => { Object.assign(s.flight!, { start: null, active: false }); return s; }, before = () => asked('vatsim-connected', ['connect']), after = () => load('vatsim-connected');
+  for (const [what, first, then, count] of [['today, still today', old(before()), old(after()), 0], ['today, then new', old(before()), after(), 1], ['new, then today', before(), old(after()), 1], ['new, still new', before(), after(), 1]] as const) {
+    const told: unknown[] = [], { page, actions, end } = await openLine(first);
+    page.unmount();
+    const place = document.body.appendChild(document.createElement('div')), root = createRoot(place), last = { current: null }, front = { ask: null, later: null, bring: () => {}, putAway: () => {} };
+    const draw = (s: Snapshot) => act(() => root.render(createElement(ToastContext.Provider, { value: (t: unknown) => told.push(t) }, createElement(FlyPage, { told: s, lost: false, place: 'pc', actions, still: true, nav: null, last, front, today: createElement('p', { id: 'old' }) }))));
+    draw(first);
+    assert.equal(!!document.querySelector('#old'), what.startsWith('today'), what);
+    draw(then);
+    assert.equal(told.length, count, what);
+    act(() => root.unmount());
+    place.remove();
+    end();
+  }
 });
