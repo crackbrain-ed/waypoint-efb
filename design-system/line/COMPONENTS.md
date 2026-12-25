@@ -347,9 +347,9 @@ States: not running, running, failed, more than six. Where: Fly.
 
 ### Aircraft
 
-The booked type on the line, at its real pitch. Use it to mark where the flight is. Not as decoration.
+The booked type on the line at its real pitch, or a type of the logbook on its wheels. Use it to mark where the flight is, or to tell one type from another. Not as decoration.
 
-States: normal, dim without the sim. Where: Fly.
+States: normal, dim without the sim. Where: Fly, Logbook.
 
 ### SectorMark
 
