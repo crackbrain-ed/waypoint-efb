@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Tabs, tabId } from '../form/Tabs.tsx';
 import { AppShell } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
-import { moreInBar, moreInHead } from './more.tsx';
+import { clockInHead, moreInBar, moreInHead } from './more.tsx';
 import { NavRail, type Place } from '../shell/NavRail.tsx';
 
 /** The frame of the Logbook around one of its tabs, for the scenes of all of them. The data were worked out once: a test holds them to the page. */
@@ -18,7 +18,7 @@ const PANEL = 'logbook-part';
 export function BookPage({ frame: { title, places, header: { from, to, ...header }, tabs, tabsLabel }, tab, children }: { frame: BookFrame; tab: string; children: ReactNode }) {
   return (
     <div className="wl-root">
-      <AppShell title={title} place="pc" nav={<NavRail places={places} value="logbook" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} />}>
+      <AppShell title={title} place="pc" nav={<NavRail places={places} value="logbook" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} />}>
         <div className="wl-page-logbook__tabs"><Tabs tabs={tabs} value={tab} label={tabsLabel} panel={PANEL} press="log.tab" onPick={() => {}} /></div>
         <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={tabId(PANEL, tab)}>{children}</div>
       </AppShell>
