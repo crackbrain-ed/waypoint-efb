@@ -30,6 +30,16 @@ test('a link stands in place of the switch, and a device has a word and no switc
   assert.deepEqual([...place.querySelectorAll('li')].map((s) => s.lastElementChild!.textContent), ['On', 'Off']);
 });
 
+test('a step can have a word in place of the switch, a mark, sentences that are seen while it is shut, and a control that waits', () => {
+  const told: unknown[] = [];
+  const { place } = draw(h(StepList, { ...words, onSwitch: (...a: unknown[]) => told.push(a), steps: [step('Plan', true, { word: 'By itself' }), step('File', false, { state: { text: 'Not set up', tone: 'caution' }, notes: ['Read this.'], wire: 'a.value', still: true })] }));
+  const [plan, file] = place.querySelectorAll<HTMLElement>('li');
+  assert.deepEqual([plan.querySelector('[role="switch"]'), plan.lastElementChild!.textContent], [null, 'By itself']);
+  assert.deepEqual([file.querySelector('[data-tone="caution"]')!.textContent, file.querySelectorAll('.wl-step-list__state svg').length, file.querySelector('[role="status"]')!.textContent, file.querySelector('[data-v="a.value"]')!.textContent], ['Not set up', 1, 'Read this.', 'you']);
+  click(file.querySelector('[role="switch"]')!);
+  assert.deepEqual(told, []);
+});
+
 test('the control of a step is another part than the switch of a setting, and while it is saved a press does nothing', async () => {
   const Switch = await part('form/Switch'), told: unknown[] = [];
   const own = draw(h(StepList, { ...words, onSwitch: (...a: unknown[]) => told.push(a), steps: [step('Plan', true, { busy: true })] })), other = draw(h(Switch, { on: true, label: 'Plan', press: 'x', onPress: () => {} }));

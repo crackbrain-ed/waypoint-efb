@@ -397,18 +397,19 @@ test('an answer that comes after the page is left changes nothing', async () => 
   assert.deepEqual(errors, []);
 });
 
-test('Account on each line of Flows opens that account with the focus on its name, and Back brings it to the press', async () => {
-  const { page, holds, sent, row, end } = await openSettings({ holds: core(full(), switches()) });
-  for (const [line, id] of [['vAMSYS', 'vamsys'], ['SimBrief', 'simbrief'], ['VATSIM', 'vatsim'], ['Flightradar24', 'fr24']] as const) {
+test('Account at each step of Flows opens that account with the focus on its name, and Back brings it to the step', async () => {
+  const snapshot = load('start-signed-out');
+  snapshot.setup.featured = 'vamsysVatsim';
+  const { page, holds, sent, row, end } = await openSettings({ snapshot, holds: core(full(), switches()) });
+  for (const [line, id] of [['book', 'vamsys'], ['plan', 'simbrief'], ['file', 'vatsim'], [null, 'fr24']] as const) {
     page.click(page.button('Flows'));
-    await tick();
-    page.click(page.button('vAMSYS'));
-    page.click(page.button('VATSIM'));
-    await tick();
-    page.click(accountOf(page, line));
+    const at = line ? `[data-step="${line}"]` : '.wl-page-flows > ul', opener = line ? `${at} > [aria-expanded]` : '#flow-real';
+    for (let i = 0; i < 300 && !page.all(at).length; i++) await tick();
+    if (line && page.find(opener).getAttribute('aria-expanded') === 'false') page.click(page.find(opener));
+    page.click(page.find(`${at} [data-press="plg.toAccount"]`));
     for (let i = 0; i < 40 && document.activeElement!.id !== `account-${id}`; i++) await tick();
     assert.equal(document.activeElement!.id, `account-${id}`);
-    assert.ok(row(`account-${id}`).querySelector('.wl-row__under'), line);
+    assert.ok(row(`account-${id}`).querySelector('.wl-row__under'), id);
     for (const s of sent.splice(0)) await s.answer(holds.view);
     await act(async () => {
       const gone = new Promise((done) => { window.addEventListener('popstate', () => setTimeout(done), { once: true }); });
@@ -417,7 +418,8 @@ test('Account on each line of Flows opens that account with the focus on its nam
     });
     await tick();
     assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Flows');
-    assert.equal(document.activeElement, accountOf(page, line), line);
+    for (let i = 0; i < 300 && !document.activeElement!.matches(opener); i++) await tick();
+    assert.equal(document.activeElement, page.find(opener), id);
   }
   end();
 });

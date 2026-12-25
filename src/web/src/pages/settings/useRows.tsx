@@ -41,7 +41,7 @@ export function useRows({ page: { told: s, lost, place, actions }, held }: Group
     const plugin = opening?.plugin, at = plugin && rows?.find((p) => p.id === plugin);
     if (!plugin) looked.current = null;
     if (!ready || !plugin || looked.current === plugin) return;
-    if ((at && hasAccount(at) ? 'accounts' : 'plugins') !== group) return;
+    if ((at && hasAccount(at) && !opening.switched ? 'accounts' : 'plugins') !== group) return;
     looked.current = plugin;
     if (opening.refused) setRefused(plugin);
     show(plugin, opening.refused);
