@@ -51,5 +51,5 @@ export function rhythmOf(view: Insights) {
     if (n === 0 && (first === null || back > first)) return { id, name, foot, value: null, figure: 'Before your first flight' };
     return { id, name, foot, over: n ? `${n}` : undefined, value: n, figure: n ? plural(n, 'flight') : 'No flights' };
   });
-  return { says: `${rhythm(view)}${day ? ` Mostly on ${day}.` : ''}`, columns, marked: { id: 'w0', text: 'this week' } };
+  return { says: `${rhythm(view)}${day ? ` Mostly on ${day}.` : ''}`, columns, marked: { id: 'w0' } };
 }
