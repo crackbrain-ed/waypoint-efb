@@ -14,7 +14,7 @@ export function invented(onDevice = false): PluginCatalogue {
     net('site', 'Example Airlines', 'ticket', "Your airline's booking page.", { settings: [site('https://example-air.example'),
       { key: 'signIn', kind: 'signIn', label: 'Sign-in', session: 'signedIn', save: { route: '/api/sessions/vamsys/sign-in' }, canChange: true },
       info('bookForMe', 'Book for me', { value: true, link: 'flows' }), info('tracker', 'Tracker', { words: 'Example Tracker', link: 'plugins/track' })] }),
-    net('plans', 'Example Planner', 'route', 'The plan and its waypoints.', { state: 'signInNeeded', settings: [
+    net('plans', 'Example Plans', 'route', 'The plan and its waypoints.', { state: 'signInNeeded', settings: [
       { key: 'identity', kind: 'account', label: 'Pilot name', value: 'example-pilot', help: 'The name on your account page.', save: { route: '/api/setup/simbrief', field: 'value', with: { from: 'connections' } }, canChange: true },
       { key: 'signIn', kind: 'signIn', label: 'Sign-in', session: 'signedOut', canChange: false },
       { key: 'browser', kind: 'switch', label: 'Use my browser instead', value: false, help: 'For a sign-in with another account. The plan opens in your browser, and you press Generate there.', save: { route: '/api/setup/simbrief/browser', field: 'on' }, canChange: true }] }),
