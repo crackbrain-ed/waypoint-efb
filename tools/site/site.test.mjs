@@ -3,7 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { saidWrong } from '../../src/web/scripts/saidWrong.mjs';
+
+const web = createRequire(new URL('../../src/web/package.json', import.meta.url)), { JSDOM } = web('jsdom'), postcss = web('postcss');
 
 const root = new URL('../../', import.meta.url), docs = new URL('docs/', root);
 const read = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n');
@@ -15,6 +19,9 @@ const PROJECT = 'https://github.com/crackbrain-ed/waypoint-efb', LATEST = `${PRO
 const plant = (text, is, put) => { assert.ok(text.includes(is), `nothing to plant at: ${is}`); return text.replace(is, () => put); };
 const attributes = (html, name) => [...html.matchAll(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|[^\\s>]+)`, 'gi'))].map((m) => m[2] ?? m[3] ?? m[1]);
 
+/** This address, or something under it. */
+const under = (url, address) => url.href === address || url.href.startsWith(`${address}/`);
+const PROJECTS = [PROJECT, 'https://github.com/vatsimnetwork/vatspy-data-project', 'https://github.com/vatsimnetwork/simaware-tracon-project'];
 /** 1. The two buttons and the zip lead to the release, and nothing else leads anywhere but to the known places. */
 const HOSTS = ['github.com', 'crackbrain-ed.github.io', 'vamsys.co.uk', 'ourairports.com', 'creativecommons.org', 'www.w3.org'];
 function wrongLinks(html) {
@@ -26,7 +33,7 @@ function wrongLinks(html) {
   for (const [address] of html.matchAll(/(?:\b[a-z][a-z0-9+.-]*:)?\/\/[^\s"'<>)]+/gi)) {
     const url = URL.canParse(address, 'https://no-scheme.invalid') ? new URL(address, 'https://no-scheme.invalid') : null;
     if (!url || !HOSTS.includes(url.hostname) || url.username || (url.protocol !== 'https:' && url.hostname !== 'www.w3.org')) wrong.push(`not a known place: ${address}`);
-    else if (url.hostname === 'github.com' && !address.startsWith(PROJECT) && !address.startsWith('https://github.com/vatsimnetwork/')) wrong.push(`another project: ${address}`);
+    else if (url.hostname === 'github.com' && !PROJECTS.some((p) => under(url, p))) wrong.push(`another project: ${address}`);
   }
   return wrong;
 }
@@ -43,12 +50,39 @@ const WORDS = [
   'Windows may show “Windows protected your PC” the first time, because the download is not code-signed yet. Choose More info, then Run anyway.',
 ];
 const README_WORDS = "**vAMSYS's [Acceptable Use Policy](https://vamsys.co.uk/legal/acceptable-use), section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your vAMSYS account could be affected.**";
-/** What is not drawn is not said: a comment does not count, and nothing hides what stands here. */
-function lostWords(html) {
-  const drawn = html.replace(/<!--[\s\S]*?(-->|$)/g, ''), section = /<section aria-labelledby="h-rules"[^>]*>[\s\S]*?<\/section>/.exec(drawn)?.[0] ?? '';
-  const wrong = WORDS.filter((w) => drawn.split(w).length !== 2);
-  if (/<[^>]*\s(?:hidden\b|style=|aria-hidden)|<details/.test(section)) wrong.push('the warning is hidden');
+/** What a style may set on these words and on all that holds them. Anything else could hide them, and so could a wrong value of these. */
+const SAFE = {
+  'box-sizing': /./, '-webkit-text-size-adjust': /./, background: /^var\(--ground\)$/, 'line-height': /^(?:1[89]|[2-9]\d)px$|^1\.\d+$/, 'text-wrap': /./, 'text-underline-offset': /./, 'list-style': /./, 'font-weight': /^(?:400|700)$/,
+  color: /^var\(--(?:text|muted|accent|accent-strong)\)$/, 'font-size': /^(?:1[4-9]|[2-9]\d)px$|^clamp\((?:1[4-9]|[2-9]\d)px, /, font: /^400 16px\/26px var\(--face\)$/, 'overflow-x': /^hidden$/, width: /^100%$/, 'max-width': /^(?:[2-9]\d|1\d\d)ch$|^calc\(var\(--page\) \+ 2 \* var\(--gutter\)\)$/,
+  margin: /^0(?: auto)?$/, 'margin-top': /^\d+px$|^clamp\(\d/, 'break-inside': /./, 'border-top': /./, display: /^(?:block|grid)$/, 'grid-template-columns': /^minmax\(0, [1-9]\w*\)(?: minmax\(0, [1-9]\w*\))?$/, gap: /^clamp\(\d/, 'align-items': /^start$/, position: /^(?:static|sticky)$/, top: /^32px$/,
+  padding: /^(?:(?:0|\d+px|clamp\([^)]*\)|var\(--gutter\)) ?)+$/, 'padding-top': /^\d+(?:px)?$/, 'padding-bottom': /^clamp\(\d/, animation: /^none$/, transition: /^none$/, 'color-scheme': /^dark$/,
+};
+/** The colours of the words and their ground, which the styles above lean on. */
+const COLOURS = { '--ground': '#0b0d10', '--text': '#f1f4f8', '--muted': '#a3acb8', '--accent': '#8ccbff', '--accent-strong': '#a9d8ff' };
+/** What hides this element or something that holds it: an attribute, a part that is not drawn, or a style. */
+function hidden(element, rules) {
+  const wrong = [];
+  for (let e = element; e; e = e.parentElement) {
+    if (['hidden', 'inert', 'aria-hidden', 'style', 'popover'].some((a) => e.hasAttribute(a)) || !['HTML', 'BODY', 'MAIN', 'SECTION', 'DIV', 'UL', 'LI', 'H2', 'H3', 'P', 'STRONG', 'A'].includes(e.tagName)) wrong.push(`in a <${e.tagName.toLowerCase()}> that may be hidden`);
+    for (const { selector, set } of rules) {
+      // What stands before or after a word is not the word.
+      if (selector.includes('::') || !e.matches(selector.replace(/:(?:hover|focus-visible|focus)/g, '') || '*')) continue;
+      for (const { prop, value } of set) if (prop.startsWith('--') ? prop in COLOURS && COLOURS[prop] !== value : !SAFE[prop]?.test(value)) if (!/:(?:hover|focus)/.test(selector) || !/^outline|^border-radius/.test(prop)) wrong.push(`${selector} { ${prop}: ${value} }`);
+    }
+  }
   return wrong;
+}
+/** A comment does not count, each stands there once, and nothing hides it. */
+function lostWords(html) {
+  const drawn = html.replace(/<!--[\s\S]*?(-->|$)/g, ''), wrong = WORDS.filter((w) => drawn.split(w).length !== 2);
+  const { document } = new JSDOM(drawn).window, rules = [];
+  for (const sheet of document.querySelectorAll('style')) postcss.parse(sheet.textContent).walkRules((rule) => { if (rule.parent.name !== 'keyframes') for (const selector of rule.selectors) rules.push({ selector, set: rule.nodes.filter((n) => n.type === 'decl') }); });
+  for (const words of WORDS) {
+    const holds = [...document.querySelectorAll('body *')].filter((e) => e.innerHTML.includes(words)).at(-1);
+    if (!holds) { wrong.push(`not in the page as it is read: ${words}`); continue; }
+    for (const e of [holds, ...holds.querySelectorAll('*')]) if (e === holds || words.includes(e.outerHTML)) wrong.push(...hidden(e, rules));
+  }
+  return [...new Set(wrong)];
 }
 
 /** 3. What the page may do, and that all it loads lies in its own folder. */
@@ -88,6 +122,7 @@ test('both download buttons and the zip lead to the release, and every other add
     [`${LATEST}-Setup.exe`, 'https://github.com/crackbrain-ed/waypoint-efb/releases/download/v1/wayPointEFB-win-Setup.exe'], [`${LATEST}-Setup.exe`, 'https://github.com.example.test/Setup.exe'],
     [`${LATEST}-Portable.zip`, `${PROJECT}-other/a.zip`], ['https://ourairports.com/data/', 'https://example.test/data/'], ['https://ourairports.com/data/', '//example.test/data/'], ['https://ourairports.com/data/', 'http://ourairports.com/data/'],
     ['https://ourairports.com/data/', 'javascript:void 0'], [`href="${PROJECT}"`, 'href="https://github.com/someone/waypoint-efb"'],
+    [`href="${PROJECT}"`, `href="${PROJECT}-evil"`], [`href="${PROJECT}"`, `href="${PROJECT}/../other"`], [`href="${PROJECT}"`, `href="${PROJECT}.evil/x"`], ['vatsimnetwork/vatspy-data-project', 'vatsimnetwork/vatspy-data-project-evil'],
   ]) assert.ok(wrongLinks(plant(page, is, put)).length, `${put} is not seen`);
 });
 
@@ -97,6 +132,10 @@ test('the warning about vAMSYS, what is proven and the unsigned download keep th
   for (const [is, put] of [
     ['could be affected', 'might be affected'], ['has no approval from', 'works well with'], [WORDS[1], ''], [WORDS[1], `<!--${WORDS[1]}-->`], ['<h3>What is proven so far</h3>', '<h3>Proven</h3>'], [' are not confirmed there', ' come next'],
     ['Choose More info, then Run anyway.', ''], ['<section aria-labelledby="h-rules">', '<section aria-labelledby="h-rules" ><details>'],
+    ['<section aria-labelledby="h-rules">', '<div hidden><section aria-labelledby="h-rules">'], ['<section aria-labelledby="h-rules">', '<div class="sr-only"><section aria-labelledby="h-rules">'], ['<main id="main">', '<main id="main" inert>'], ['<main id="main">', '<main id="main" style="display:none">'],
+    ['<p class="get__small">Windows may show', '<p class="get__small sr-only">Windows may show'], ['<p class="get__small">Windows may show', '<p class="get__small" hidden>Windows may show'], ['<p class="facts__note">', '<p class="facts__note" aria-hidden="true">'],
+    ...['#h-rules { display: none; }', '.rows li:last-child { display: none; }', '.rows p { opacity: 0; }', '[aria-labelledby="h-rules"] { visibility: hidden; }', '.split__head { position: absolute; left: -9999px; }', '.intro strong { font-size: 0; }', '.get__small { color: var(--ground); }', '.get__small { max-width: 0; }',
+      '.rows { margin-top: -900px; }', '@media (max-width: 639px) { .get__small { display: none; } }', ':root { --text: #0b0d10; }', '.get { max-height: 0; overflow: hidden; }', '.rows p { transform: scale(0); }', '.intro { clip-path: inset(50%); }'].map((css) => ['</style>', `${css}\n</style>`]),
   ]) assert.ok(lostWords(plant(page, is, put)).length, `${put || is} is not seen`);
 });
 
@@ -128,9 +167,17 @@ test('every picture is one the picture script takes, with no words inside the fi
   assert.deepEqual(strangeIn(Buffer.concat([png, Buffer.from('C:\\Users\\')])), ['something after its end']);
 });
 
-test('the script takes them from the example flight, with no name in the greeting', () => {
+/** The script asks for both stops with the words of the page, and ends before it writes. */
+const STOP = "wrongs.push(...saidWrong(await page.evaluate('document.body.innerText'))", END = 'if (wrongs.length) break;', WRITE = 'writeFileSync(';
+const stops = (text) => text.includes(STOP) && text.indexOf(STOP) < text.indexOf(END) && text.indexOf(END) < text.indexOf(WRITE) && text.split(WRITE).length === 2;
+test('the script takes them from the example flight, and stops at a name in the greeting or a path of the PC', () => {
   assert.match(script, /callMe: null/);
   assert.match(read('src/web/scripts/views.mjs'), /'--sim', 'fake', '--fixture', join\(root, 'tests', 'fixtures', 'example-flight\.jsonl'\)/);
+  assert.ok(stops(script));
+  for (const line of [STOP, END]) assert.ok(!stops(plant(script, line, '')), `${line} is not missed`);
+  for (const name of ['Jan', 'Jan Smith', 'Captain', "Jan-Piet van 't Example", 'Łukasz']) assert.deepEqual(saidWrong(`Fly\nHi ${name}, where do you want to go today?\nDispatch`), ['a name in the greeting'], name);
+  for (const path of ['C:\\dev\\example', 'D:/example/a.exe', 'in c:\\Users\\example', '\\\\pc\\Users\\example', '/Users/example']) assert.deepEqual(saidWrong(`Settings\n${path}`), ['a path of this PC'], path);
+  assert.deepEqual(saidWrong('Hi, where do you want to go today?\nXEXA to XEXB, 10:03Z\nhttps://example.test/a\nOff blocks: 10:03\nHigh wind, gusts 22'), []);
 });
 
 test('nothing lies in the folder that the page does not use', () => {

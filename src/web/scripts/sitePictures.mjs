@@ -18,6 +18,7 @@ import { catalogueFor } from '../src/testing/plugins.ts';
 import { load, loadSetup } from '../src/testing/snapshots.ts';
 import { startEdge } from './edge.mjs';
 import { atSize, guard, hasRead, openHeld } from './held.mjs';
+import { saidWrong } from './saidWrong.mjs';
 import { startProgram } from './views.mjs';
 
 /** The sizes the page has them in: a window on the PC, and a phone. */
@@ -31,6 +32,13 @@ const setUp = () => {
   Object.assign(view, { bookForMe: true, makePlan: true });
   for (const line of Object.values(view.flows).flat()) if (['vamsys', 'simbrief'].includes(line.id)) { line.byWayPoint = true; line.control.on = true; }
   return view;
+};
+/** The apps start, booked for the plan's own time, with the network's answer: the snapshot of that moment has a later time of the pilot's and no answer. */
+const starting = () => {
+  const held = real(pageViews.starting.start()), { flight } = held.told, { network } = pageViews.dispatch.filed().told.flight;
+  flight.values.departureTime.value = flight.plan.times.offBlocks;
+  flight.network = { ...network, filing: { ...network.filing, differences: [] } };
+  return held;
 };
 const signedIn = { vamsys: 'signedIn', simbrief: 'signedIn', vatsim: 'signedIn' };
 /** Flows before a flight, with everything switched on. */
@@ -47,10 +55,11 @@ const settings = (heading) => {
 
 const PICTURES = {
   ready: () => real(pageViews.before.ready()),
-  dispatch: () => real(pageViews.starting.start()),
+  dispatch: starting,
   cruise: () => real(pageViews.cruise.flying()),
   away: () => real(pageViews.away.away()),
-  debrief: () => real(pageViews.debrief.done()),
+  // On a phone a little further down, so what stands under the landing is whole.
+  debrief: (kind) => real(pageViews.debrief.done(), kind === 'phone' ? { to: { at: '.wl-steps-under', gap: 625 } } : {}),
   flows,
   insights: () => real(pageViews.insights.last()),
   plugins: () => settings('Plugins'),
@@ -82,7 +91,7 @@ try {
   await page.send('Emulation.setTimezoneOverride', { timezoneId: 'Europe/Amsterdam' });
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   for (const name of names) for (const [kind, [width, height]] of Object.entries(SIZES)) {
-    const held = PICTURES[name]();
+    const held = PICTURES[name](kind);
     // The program's own answer has the PC's setup; a page always gets one from here, with no name in it.
     held.answers = { ...held.answers, setup: { ...(held.answers?.setup ?? loadSetup('done')), callMe: null } };
     await page.size(width, height, width <= 700);
@@ -90,9 +99,7 @@ try {
     await atSize(page, program.url, held, now, true);
     await hasRead(page, now);
     await page.evaluate(stand);
-    const said = await page.evaluate('document.body.innerText');
-    if (/\bHi (?!where\b)\S+,/.test(said)) wrongs.push(`${name}: a name in the greeting`);
-    if (/[A-Z]:\\|\\Users\\/i.test(said)) wrongs.push(`${name}: a path of this PC`);
+    wrongs.push(...saidWrong(await page.evaluate('document.body.innerText')).map((why) => `${name}: ${why}`));
     if (wrongs.length) break;
     writeFileSync(join(folder, `${name}${kind === 'phone' ? '-phone' : ''}.png`), await page.shot());
     console.log(`ok   ${name} ${width} by ${height}`);
