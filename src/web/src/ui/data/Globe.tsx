@@ -61,7 +61,7 @@ function table({ head, places, routes = [], lines = [] }: Data) {
   const ends = ({ a, b }: { a: string; b: string }) => (a === b ? a : `${a}, ${b}`);
   return { head, rows: [
     ...places.map((p) => ({ id: p.code, cells: [p.name ? `${p.code}, ${p.name}` : p.code, p.figure] })),
-    ...routes.map((r, i) => ({ id: `route ${i}`, cells: [ends(r), r.figure] })), ...lines.map((l, i) => ({ id: `line ${i}`, cells: [ends(l), l.figure] })),
+    ...routes.map((r, i) => ({ id: `route-${i}`, cells: [ends(r), r.figure] })), ...lines.map((l, i) => ({ id: `line-${i}`, cells: [ends(l), l.figure] })),
   ] };
 }
 
