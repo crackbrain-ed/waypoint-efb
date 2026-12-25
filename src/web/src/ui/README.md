@@ -46,7 +46,7 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 - What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `dash` for a second measure or an aim, `straight` for many points), `Dot`, `BestMark` over a point, and `Bar`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
 - `TrendLine` has three forms: the last flights as a line, every landing as dots, and scores. Its scale, the words at the side, the rows of gates and scores under it and its key come by props. A landing without the measure of the scale has `other`: it stands in its own row under the scale, never on it.
 - `Bars` takes `rows`, or `columns` over time: plain, stacked by `series` (at most four), with a `line` over them, one of them `marked`. A column of 0 is a thin mark; null is a small point.
-- With `onOpen` a second press on the chosen flight opens it, as Enter does. The first press only chooses; so do a drag and the mouse on its way.
+- With `onOpen` a click of the mouse opens the flight it shows, and a second tap of a finger the one the first tap chose, as Enter does. A drag and the mouse on its way only choose.
 - `signs` as a function of the data names only what is drawn, on a phone too.
 - Only the chart colours. In the band a point is filled, not in it hollow in the same colour, not recorded small and muted, the newest one white. Never amber or red.
 - A line draws itself once when its chart enters. That is in the style; nothing else moves. Less movement, by Windows or by the setting, stands on the root as `data-wl-motion="still"`, as for every part.

@@ -163,14 +163,16 @@ function pressed() {
   const at = () => h(Chart, frame({ edges, pick: { of, value, press: 'example', onPick: (id: string) => { value = id; again(at()); }, onOpen: (id: string) => opened.push(id) } }));
   const { find, again } = draw(at()), chart = find('[role="slider"]');
   chart.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect;
-  const tell = (type: string, x: number) => act(() => { chart.dispatchEvent(new window.MouseEvent(type, { bubbles: true, clientX: x })); });
+  const tell = (type: string, x: number, pointerType = 'touch') => act(() => { chart.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: x }), { pointerType })); });
   const press = (x: number, ...way: number[]) => { tell('pointerdown', x); way.forEach((to) => tell('pointermove', to)); const last = way.at(-1) ?? x; tell('pointerup', last); tell('click', last); };
   return { chart, tell, press, now: () => [value, opened.join()] };
 }
 
-test('the first press on a flight chooses it, the second one opens it', async () => {
+test('a finger: the first tap on a flight chooses it, the second one opens it', async () => {
   await wide(300, () => {
     const { press, now, chart } = pressed();
+    press(260);
+    assert.deepEqual(now(), ['c', ''], 'chosen from the start: a tap to look at it does not leave the chart');
     press(100);
     assert.deepEqual(now(), ['a', '']);
     press(180);
@@ -184,14 +186,13 @@ test('the first press on a flight chooses it, the second one opens it', async ()
   });
 });
 
-test('a mouse on its way over the chart chooses, and its first press still opens nothing', async () => {
+test('a mouse on its way over the chart chooses and opens nothing; one click opens the flight it shows', async () => {
   await wide(300, () => {
-    const { press, tell, now } = pressed();
-    tell('pointermove', 180);
+    const { tell, now } = pressed();
+    tell('pointermove', 180, 'mouse');
     assert.deepEqual(now(), ['b', '']);
-    press(180);
-    assert.deepEqual(now(), ['b', '']);
-    press(180);
+    tell('pointerdown', 180, 'mouse');
+    tell('click', 180, 'mouse');
     assert.deepEqual(now(), ['b', 'b']);
   });
 });

@@ -59,8 +59,8 @@ function useSame<D>(data: D): D {
 /** The frame of every chart: it measures, draws once for each change of its data or its width, and gives the drawing its name, its table, its key and its keys. */
 export function Chart<D>({ label: named, data: given, draw, table, short, edges, height: high = usual, empty, signs: told = [], pick }: ChartProps<D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(isStill), all = useSame(given);
-  // What was chosen by a press or a key, or from the start: the mouse alone, on its way over the chart, chooses but settles nothing.
-  const settled = useRef(pick?.value), second = useRef<{ id: string; x: number } | null>(null);
+  // What a finger or a key has chosen. The flight that is chosen from the start is not in it: the first tap never leaves the chart.
+  const settled = useRef<string | undefined>(undefined), second = useRef<{ id: string; x: number } | null>(null);
   const width = measured || USUAL, height = high(width), narrow = width < NARROW, known = measured !== null;
   const data = useMemo(() => (short && narrow ? short(all) : all), [all, short, narrow]);
   const box = useMemo((): Box => {
@@ -86,7 +86,9 @@ export function Chart<D>({ label: named, data: given, draw, table, short, edges,
           data-press={pick.press}
           onPointerDown={(e) => {
             const along = alongAt(e), id = under(along);
-            second.current = id !== undefined && id === pick.value && id === settled.current && inPlot(along) ? { id, x: e.clientX } : null;
+            // A mouse has shown the flight before it presses, a finger has not.
+            const seen = e.pointerType === 'mouse' || id === settled.current;
+            second.current = id !== undefined && id === pick.value && seen && inPlot(along) ? { id, x: e.clientX } : null;
             settled.current = id ?? settled.current;
           }}
           onPointerMove={(e) => { under(alongAt(e)); if (second.current && Math.abs(e.clientX - second.current.x) > DRAG) second.current = null; }}
