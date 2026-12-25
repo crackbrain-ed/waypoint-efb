@@ -3,7 +3,7 @@ import type { Snapshot } from '../state.ts';
 import { durationText } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { drawingOf, NO_LEVEL } from './drawing.ts';
-import { airPlace } from './linePlace.ts';
+import { airPlace, DOWN, gateAt } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { airList, flaps } from './more.ts';
 import type { StageSentence } from './sentence.ts';
@@ -16,8 +16,12 @@ function topOfClimb(s: Snapshot, page: Page): StageSentence | null {
   return { tone: 'plain', icon: 'stage-climb', text: `Top of climb in ${minutes < 1 ? 'under 1 min' : durationText(minutes * 60000)}.` };
 }
 
-export const climb = (s: Snapshot, page: Page): StageDrawing => drawingOf(s, page, {
-  says: [topOfClimb(s, page)], list: airList(s, page, 'Climb', { more: flaps(s, page, true) }), none: NO_LEVEL,
-  values: [level(s, page), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
-  place: airPlace(s, page, 'climb'), shape: { camera: [-0.2, 6], points: 'distance', along: live.track(s) ?? null },
-});
+export function climb(s: Snapshot, page: Page): StageDrawing {
+  const place = airPlace(s, page, 'climb');
+  return drawingOf(s, page, {
+    says: [topOfClimb(s, page)], list: airList(s, page, 'Climb', { more: flaps(s, page, true) }), none: NO_LEVEL,
+    values: [level(s, page), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
+    // After a go-around it climbs near the end of the line.
+    place, shape: { camera: place.at > gateAt.toc ? DOWN : [-0.2, 6], points: 'distance', along: live.track(s) ?? null },
+  });
+}

@@ -87,6 +87,7 @@ export const live = {
   touchdownRate: (s: Snapshot) => s.flight?.figures.touchdown?.rateFpm,
   touchdownG: (s: Snapshot) => s.flight?.figures.touchdown?.g,
   touchdownWord: (s: Snapshot) => s.flight?.figures.touchdown?.word,
+  touchdownLimit: (s: Snapshot) => s.flight?.figures.touchdown?.limit,
   callsign: (s: Snapshot) => s.flight?.values?.callsign,
   airline: (s: Snapshot) => s.flight?.values?.airline,
   aircraftType: (s: Snapshot) => s.flight?.values?.aircraftType,

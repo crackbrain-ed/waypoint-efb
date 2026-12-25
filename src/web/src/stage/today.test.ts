@@ -44,17 +44,16 @@ function today(s: Snapshot, lost: boolean): Item[] {
 }
 
 /** What the new page has under an id, where: on the screen, on the line, in a list. */
-function found(d: StageDrawing, key: string, { wires, at, aside }: TodayRow, of?: string): string[] {
+function found(d: StageDrawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}`);
   if (at === 'list') return rows;
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
-  const shown = [
+  return [
     ...(has('say.text') && d.sentence ? [[d.sentence.text, d.sentence.second].join(' ')] : []),
     // The wind's direction is its arrow, and in words in its list.
     ...d.values.flatMap((v) => [...(has(v.wire) ? [[/^Runway /.test(v.label) && v.label, v.figure, v.unit, v.sign].filter(Boolean).join(' '), ...v.more.rows.filter((r) => r.wire === v.wire).map((r) => r.text)] : []), ...(v.under && has(v.under.wire) ? [v.under.text] : [])]),
   ];
-  return shown.length || !aside ? shown : rows;
 }
 const numbers = (text: string) => text.match(/\d(?:[\d,.:]*\d)?/g) ?? [];
 

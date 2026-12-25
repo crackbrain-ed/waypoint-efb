@@ -401,6 +401,7 @@
     }
    ],
    "start": -2,
+   "own": null,
    "heights": [
     [
      0,
@@ -925,6 +926,7 @@
     }
    ],
    "start": 0,
+   "own": "taxiOut",
    "heights": [
     [
      0,
@@ -1587,6 +1589,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,
@@ -2304,6 +2307,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,
@@ -2997,6 +3001,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,
@@ -3269,6 +3274,11 @@
     "title": "Landing",
     "rows": [
      {
+      "wire": "more.touch.limit",
+      "label": "Limit",
+      "text": "Hard from 1.75 G, a general limit: wayPoint has no figure for this type."
+     },
+     {
       "wire": "more.touch.wind",
       "label": "Wind at touchdown",
       "text": "250°, 10 kt"
@@ -3281,7 +3291,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's own values at main wheel contact. G is the sim's reading at the contact, and its word goes by the limit of the type."
+      "text": "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it."
      },
      {
       "wire": "more.method",
@@ -3553,6 +3563,7 @@
     }
    ],
    "start": 0,
+   "own": "taxiIn",
    "heights": [
     [
      0,
@@ -4239,6 +4250,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,

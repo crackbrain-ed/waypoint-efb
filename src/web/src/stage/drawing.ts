@@ -31,7 +31,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list, values, none, p
     sentence: page.lost ? notAnswering(s, page) : withPause(s, page, mostUrgent(warningSentence(s, page), ...says)),
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     buttons: { filled: null, quiet: stepAway(s, page), link: null },
-    list, stops: stopsOf(s, page, line.nodes), line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page, false), activity: null,
+    list, stops: stopsOf(s, page, line.nodes, line.aircraft.at), line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page, false), activity: null,
   };
 }
 /** In the air nothing is left to read only where the sim gives nothing at all. */

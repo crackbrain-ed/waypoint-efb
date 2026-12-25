@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stageViews } from '../src/testing/stageViews.ts';
+import { keptSizes } from '../src/ui/gallery/keptSizes.ts';
 import { startEdge } from './edge.mjs';
 import { decode, difference, encode, PIXELS } from './pictures.mjs';
 import { fed, startProgram } from './views.mjs';
@@ -42,6 +43,7 @@ try {
 
   /** Holds the page as it stands against the kept picture of a scene. */
   const hold = async (scene, name) => {
+    if (!existsSync(join(shots, scene, `${name}.png`))) return fail(`${scene}/${name}: no picture is kept`);
     await page.evaluate(stand);
     const png = await page.shot(), off = difference(decode(readFileSync(join(shots, scene, `${name}.png`))), decode(png)), pixels = off?.pixels ?? 0;
     if (keep || pixels > PIXELS) writeFileSync(join(out, `${name}.png`), png);
@@ -58,8 +60,8 @@ try {
     await fed('vatsim-cruise.json', '.wl-line', () => views[view]()[0])(page);
     for (const [width, height] of SIZES) {
       const at = `${width}x${height}-${theme}`;
-      // A scene keeps its pictures at some sizes only.
-      if (!existsSync(join(shots, scene, `${view}-${at}.png`))) continue;
+      // A scene keeps its pictures at some sizes only; one that is missing at those fails.
+      if (keptSizes[scene] && !keptSizes[scene].some(([w, h]) => w === width && h === height)) continue;
       await page.size(width, height, width <= 700);
       await hold(scene, `${view}-${at}`);
       if (view !== 'flying') continue;

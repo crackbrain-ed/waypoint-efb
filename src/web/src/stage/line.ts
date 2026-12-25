@@ -8,6 +8,8 @@ import { windsOf } from './wind.ts';
 
 export interface Shape {
   camera: [from: number, to: number];
+  /** The stop the stage is at. */
+  own?: LineModel['own'];
   /** On its wheels. In the air nothing tells where the gear is, so it is drawn without. */
   ground?: true;
   /** The points of the plan ahead: with their distance, or with the plan's levels. */
@@ -16,12 +18,12 @@ export interface Shape {
   along: number | null;
 }
 
-export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera: [from, to], ground, points, along }: Shape): LineModel {
+export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera: [from, to], own = null, ground, points, along }: Shape): LineModel {
   const nodes = nodesOf(s, page.lost, at), start = at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off;
   // Who is online on the rest of it is not told yet, so it claims nothing. Without a plan nothing is ahead.
   const ahead: LineStretch[] = live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : [];
   return {
-    nodes, start, heights: heightsOf(s), marks: points && placed ? pointsOf(s, at, points === 'level') : [], winds: windsOf(s, page, at, along),
+    nodes, start, own, heights: heightsOf(s), marks: points && placed ? pointsOf(s, at, points === 'level') : [], winds: windsOf(s, page, at, along),
     stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...ahead, ...(page.lost || !placed ? [] : warningStretch(s, at))],
     aircraft: { at, placed, pitch: pitchAt(at, freshPitch(s, page)), type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: !!ground, dim: !placed },
     camera: { from, to, rise: 0.75 },

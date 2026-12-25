@@ -38,6 +38,8 @@ export interface LinePicture {
   heights: readonly (readonly [number, number])[];
   stretches: readonly LineStretch[];
   marks: readonly LineMark[];
+  /** The stop the aircraft is at or near just now: it always has its words, and in a narrow window the picture takes in less for them. */
+  own?: string | null;
   aircraft: { at: number; placed: boolean; pitch: number; gear: boolean; dim: boolean };
   camera: { from: number; to: number; rise: number };
   /** Where the pilot has to be back, while away. */
@@ -156,6 +158,13 @@ const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nod
 export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hanging: Hanging | null = null): View {
   const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = Math.max(p.start, ...p.stretches.map((s) => s.to), ...p.nodes.map((n) => n.at));
   let { from, to } = now;
+  const own = p.nodes.find((n) => n.id === p.own);
+  if (own) {
+    const beside = [p.nodes.filter((n) => n.at < own.at).at(-1), p.nodes.find((n) => n.at > own.at)].filter((n) => n !== undefined);
+    // So many places fit, where its words stand clear of those of both neighbours.
+    const most = width / Math.max(...beside.map((n) => (half(own, p.words) + half(n, p.words) + 6) / Math.abs(n.at - own.at)));
+    if (most < to - from) [from, to] = [own.at - most / 2, own.at + most / 2];
+  }
   const flying = share(-1.9, -0.7, now.at), plane = share(-1.4, -0.2, now.at);
   // The aircraft, the stop with the steps, and the outer stops of the picture stand beside the fade: the picture takes in a little more.
   const seen = p.nodes.filter((n) => n.at >= from && n.at <= to), hung = p.nodes.filter((n) => n.id === hanging?.under);
@@ -291,7 +300,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   }
 
   const stops: PlacedStop[] = [], busy = p.nodes.find((n) => rank(n) >= 9 || n.id === hanging?.under);
-  const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
+  const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : n.id === p.own ? Math.max(9, rank(n)) : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
   const place = ({ n, r }: { n: LineStop; r: number }) => {
     const x = v.x(n.at), y = v.y(n.at);
     if (x < v.inn + DOT || x > v.end - DOT) return;
@@ -299,7 +308,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const k = half(n, p.words), last = lastLine(n, p.words), wordsX = clamp(x, Math.min(x, v.inn + k), Math.max(x, v.end - k)), dot = { stop: n, last, x, y, look: 'dot' as const, wordsX, wordY: 0, timeY: 0 };
     // On a phone the neighbours of the stop at work give way.
     const gives = v.small && busy && busy !== n && now.at < -0.7 && Math.abs(x - v.x(busy.at)) < 96;
-    const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
+    const mark: Box = { left: x - MARK, right: x + MARK, top: y - MARK - 1, bottom: y + MARK + 1 };
     for (const above of gives ? [] : r < 4 ? [!!n.above] : [!!n.above, !n.above]) {
       const wordY = y + (above ? -40 : 38), timeY = y + (above ? -23 : 56), words: Box = { left: wordsX - k - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
       if (r < 9 && (!free(words) || (!under && !free(mark)))) continue;

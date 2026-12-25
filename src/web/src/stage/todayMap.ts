@@ -11,8 +11,6 @@ export interface TodayRow {
   until?: string;
   /** Left out while the reading is old: what it compares is of now. */
   freshOnly?: true;
-  /** In the list of the stage while the aircraft can't be placed and its value is gone. */
-  aside?: true;
 }
 type Rows = Record<string, TodayRow>;
 
@@ -53,7 +51,7 @@ const arrival: Rows = {
   'row alternate': { wires: ['more.alternate'], at: 'list' },
   'value flaps': { wires: ['air.flaps'], at: 'list' },
 };
-const runwayDrawn: Rows = { 'drawing runway': { wires: ['std.rwy', 'air.run'], at: 'screen', aside: true }, 'drawing wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true } };
+const runwayDrawn: Rows = { 'drawing runway': { wires: ['std.rwy', 'air.run'], at: 'screen' }, 'drawing wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true } };
 
 export const flightToday: Partial<Record<StageId, Rows>> = {
   prepare: {
@@ -115,7 +113,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'under altitude': { wires: ['more.level.off'], at: 'list', freshOnly: true },
     'value verticalSpeed': { wires: ['air.vs'], at: 'screen' },
     'under verticalSpeed': { wires: ['air.gs'], at: 'screen' },
-    'value runway': { wires: ['air.run'], at: 'screen', aside: true },
+    'value runway': { wires: ['air.run'], at: 'screen' },
     'under runway': { wires: ['more.rwy.note'], at: 'list' },
     'drawing points': { wires: ['air.next'], at: 'list' },
   },

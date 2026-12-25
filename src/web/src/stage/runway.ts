@@ -6,7 +6,7 @@ import { alongKt, approachWords, noseWords } from '../weatherWords.ts';
 import { formatAge } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
-import { ofPlan, row, type StageRow } from './more.ts';
+import { ofPlan, planRow, row, type StageRow } from './more.ts';
 import { reading, type Page, type StageValue } from './values.ts';
 
 export type End = 'from' | 'to';
@@ -47,15 +47,17 @@ export function runwayRows(s: Snapshot, page: Page, end: End): StageRow[] {
 
 /** The runway in the list of a stage, where no value of its own shows it. */
 export function runwayAside(s: Snapshot, page: Page, end: End): StageRow[] {
-  const { runway, note } = inUse(s, end);
-  return runway ? [row(end === 'from' ? 'std.rwy' : 'air.run', 'Runway', runway), ...runwayRows(s, page, end)] : note ? [row('more.why', 'Runway, not known', `${note}.`)] : [];
+  const { runway, from, note } = inUse(s, end);
+  const wire = end === 'from' ? 'std.rwy' : 'air.run';
+  return runway ? [...(from === 'plan' ? planRow(wire, 'Runway', runway) : [row(wire, 'Runway', runway)]), ...runwayRows(s, page, end)] : note ? [row('more.why', 'Runway, not known', `${note}.`)] : [];
 }
 
 /** The tag of a runway that only the plan names. */
 export const planTag = (from: RunwayInUse['from'], wire: string): StageValue['tag'] => (from === 'plan' ? { wire, text: 'plan', muted: false } : undefined);
 
-export function runway(s: Snapshot, page: Page): StageValue | null {
-  const { runway: name, from } = inUse(s, 'from'), w = windAt(s, page, 'from'), heading = runwayDeg(name), against = w && heading !== null ? againstRunway(w, heading) : null;
-  const tag = planTag(from, 'std.rwy');
-  return name === null ? null : { wire: 'std.rwy', label: 'Runway', figure: name, code: true, ...(against && { unit: `wind ${against}` }), ...(tag && { tag }), state: 'ok', more: { title: 'Runway', rows: runwayRows(s, page, 'from') } };
+/** The runway in use with the wind against it. */
+export function runway(s: Snapshot, page: Page, end: End = 'from'): StageValue | null {
+  const wire = end === 'from' ? 'std.rwy' : 'air.run', { runway: name, from } = inUse(s, end), w = windAt(s, page, end), heading = runwayDeg(name), against = w && heading !== null ? againstRunway(w, heading) : null;
+  const tag = planTag(from, wire);
+  return name === null ? null : { wire, label: 'Runway', figure: name, code: true, ...(against && { unit: `wind ${against}` }), ...(tag && { tag }), state: 'ok', more: { title: 'Runway', rows: runwayRows(s, page, end) } };
 }

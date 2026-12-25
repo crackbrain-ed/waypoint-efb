@@ -59,6 +59,7 @@ export const flying = {
   'more.first': { shows: 'The first point after the take-off', reads: ['live.planFixes', 'live.planFixMinutes'], shape: ['stage/taxi.ts'], missing: 'hide', pace: 'once' },
   'more.block': { shows: 'The block time until now', reads: ['live.figures', 'live.simReadAt', 'live.simSince'], shape: ['stage/taxi.ts'], missing: { says: 'why it is not known' }, stale: { says: 'it stands at the last reading' }, pace: 'snap' },
   'more.airTime': { shows: 'The time in the air, and that of the plan', reads: ['live.figures', 'live.plan'], shape: ['stage/taxi.ts'], missing: { says: 'why it is not known' }, pace: 'once' },
+  'more.touch.limit': { shows: 'The limit the word of the G goes by, and its source', reads: ['live.touchdownLimit'], shape: ['stage/taxi.ts'], missing: 'hide', pace: 'once' },
   'more.touch.wind': { shows: 'The wind at the touchdown', reads: ['live.figures'], shape: ['wire/format.ts'], missing: 'hide', pace: 'once' },
   'more.alternate': { shows: "The plan's alternate", reads: ['live.plan'], shape: ['text'], missing: 'hide', pace: 'once' },
   'more.fuel.tow': { shows: "The plan's take-off fuel", reads: ['live.plan'], shape: ['stage/more.ts'], missing: 'hide', pace: 'once' },

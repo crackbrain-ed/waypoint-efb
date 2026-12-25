@@ -6,7 +6,10 @@ import type { PluginCatalogue, Snapshot, Value } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
+import { drawnOf, layoutOf, viewOf } from '../ui/line/geometry.ts';
 import { stageModel, type StageDrawing } from './model.ts';
+import { pictureOf } from './picture.ts';
+import { runwayAside } from './runway.ts';
 
 type View = keyof typeof stageViews.stages;
 const here = { lost: false }, all = Object.keys(stageViews.stages) as View[];
@@ -111,4 +114,62 @@ test('risk 6: while the sim is paused what runs stands at the last reading, and 
     if (!over) assert.match(now[0], /last read \d\d:\d\dZ/, `${view}: ${wire}`);
   }
   assert.ok(seen >= 6, `${seen}`);
+});
+
+test('off the plan\'s route the runway stands by itself with the wind against it, on the way down and on the approach', () => {
+  for (const view of ['descent', 'approach'] as const) {
+    const d = at(view, (s) => { s.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' }; }), run = d.values.find((v) => v.wire === 'air.run')!;
+    assert.deepEqual([run.label, run.figure, lead(d)!.label], ['Runway', '34', 'Level'], view);
+    assert.match(run.unit!, /^wind \d+ kt /, view);
+    assert.equal(at(view).values.filter((v) => v.wire === 'air.run').length, 1, view);
+  }
+});
+
+test('a runway that only the plan names is tagged so in a list too', () => {
+  const s = stageViews.stages.stand()[0], rows = runwayAside(s, here, 'from');
+  assert.deepEqual([rows[0].text, rows[0].tag], ['16', 'plan']);
+});
+
+test('the limit the word of the G goes by is in the list, with its source', () => {
+  const limit = (change: (s: Snapshot) => void = () => {}) => at('taxiIn', change).values.find((v) => v.wire === 'txi.land')!.more.rows.find((r) => r.wire === 'more.touch.limit')?.text;
+  assert.equal(limit(), 'Hard from 1.75 G, a general limit: wayPoint has no figure for this type.');
+  assert.equal(limit((s) => { s.flight!.figures.touchdown!.limit = { g: 2.2, source: 'Example Digest', quality: 'good', general: false }; }), 'Hard from 2.2 G. Source: Example Digest, good quality.');
+  assert.equal(limit((s) => { Object.assign(s.flight!.figures.touchdown!, { g: null, word: null }); }), undefined);
+});
+
+test('at the stand the plan\'s time stands while the core is lost', () => {
+  const m = stageModel(stageViews.stages.stand()[0], { lost: true });
+  assert.ok(m.built);
+  const off = lead(m)!;
+  assert.deepEqual([off.label, off.tag?.text, off.figure, off.unit, off.state], ['Off blocks', 'plan', '10:03', 'Z', 'stale']);
+});
+
+test('after a go-around the aircraft climbs near the end of the line, and what it passed is behind it', () => {
+  const around = (s: Snapshot) => { s.stage.id = 'climb'; s.flight!.stages.push({ ...s.flight!.stages.at(-1)!, id: 'climb', at: s.now }); };
+  const down = at('approach').line, { line, stops } = at('approach', around);
+  assert.ok(Math.abs(line.aircraft.at - down.aircraft.at) < 0.1, `${line.aircraft.at} and ${down.aircraft.at}`);
+  assert.ok(line.aircraft.placed && line.camera.from < line.aircraft.at && line.camera.to > line.aircraft.at);
+  assert.deepEqual(line.nodes.filter((n) => n.state === 'ahead').map((n) => n.id), ['ld', 'taxiIn', 'on']);
+  assert.equal(line.nodes.find((n) => n.id === 'tod')!.time!.kind, 'seen');
+  assert.ok(stops.tod.rows.some((r) => r.label === 'Actual'));
+  // Not placed any more it is held there, and does not go back to the top of climb.
+  const s = stageViews.stages.approach()[0];
+  around(s);
+  s.flight!.place = null;
+  const held = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: 11 } });
+  assert.ok(held.built);
+  assert.deepEqual([held.line.aircraft.at, held.line.aircraft.placed], [11, false]);
+});
+
+test('each stage has its own stop with its words in every width, beside the aircraft too', () => {
+  const own: Partial<Record<View, string>> = { stand: 'off', taxiOut: 'taxiOut', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld' };
+  for (const view of all) for (const shareOfTaxi of view === 'taxiOut' || view === 'taxiIn' ? [0.12, 0.3, 0.5, 0.7, 0.88] : [null]) {
+    const model = pictureOf(at(view).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
+    if (shareOfTaxi !== null) model.aircraft.at = view === 'taxiOut' ? shareOfTaxi : 11.5 + 1.1 * shareOfTaxi;
+    for (const [width, height] of [[1304, 398], [1192, 384], [936, 352], [712, 864], [390, 364], [360, 364]]) for (const length of [230, 376, 700]) {
+      const now = drawnOf(model), stops = layoutOf(model, now, viewOf(model, now, { width, height }), null, length).stops, there = stops.find((x) => x.stop.id === own[view]);
+      assert.ok(there && there.look !== 'dot', `${view} at ${width}: ${own[view]} is ${there?.look ?? 'not there'}`);
+      if (width > 360 && shareOfTaxi !== null) for (const id of view === 'taxiOut' ? ['off', 'to'] : ['ld', 'on']) assert.ok(stops.some((x) => x.stop.id === id), `${id} beside it at ${width}`);
+    }
+  }
 });

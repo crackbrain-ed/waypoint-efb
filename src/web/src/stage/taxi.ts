@@ -39,12 +39,19 @@ export function taxiOut(s: Snapshot, page: Page): StageDrawing {
       ...planRow('more.cruise', 'Cruise level', levelText(plan?.initialAltitudeFt)), ...planRow('more.fuel.tow', 'Take-off fuel', planKilos(plan?.takeoffFuelKg)), ...planRow('more.first', 'First waypoint', firstPoint(s)),
     ] },
     values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), squawk(s), untilGate(s, page, 'to', 'txo.toff', { title: 'Take-off', rows: ofPlan(s) })],
-    place, shape: { camera: [-1.2, 3.2], ground: true, along: runwayDeg(name) },
+    place, shape: { camera: [-1.2, 3.2], own: 'taxiOut', ground: true, along: runwayDeg(name) },
   });
 }
 
-const TOUCH = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the sim's reading at the contact, and its word goes by the limit of the type.";
+const TOUCH = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
 const OTHER = "Your airline's tracker may show a different figure: it measures in its own way.";
+/** From where on a landing is hard, and who says so: the G's word goes by it. */
+function judgedBy(s: Snapshot): StageRow[] {
+  const limit = live.touchdownLimit(s);
+  if (!limit) return [];
+  const from = `Hard from ${limit.g} G`;
+  return [row('more.touch.limit', 'Limit', limit.general ? `${from}, a general limit: wayPoint has no figure for this type.` : `${from}. Source: ${limit.source}, ${limit.quality === 'official' ? 'an official report' : `${limit.quality} quality`}.`)];
+}
 /** The G leads with its word, and the rate stands beside it. Without a G the rate stands alone, and no word judges it. */
 function touchdown(s: Snapshot): StageValue | null {
   const figures = live.figures(s), t = figures?.touchdown, g = live.touchdownG(s) ?? null, rate = live.touchdownRate(s) ?? null, word = live.touchdownWord(s);
@@ -52,7 +59,7 @@ function touchdown(s: Snapshot): StageValue | null {
   const why = figures && !figures.readable ? "wayPoint can't read the recorded track." : null;
   const more: StageList = { title: 'Landing', rows: [
     ...(rate === null ? [row('more.why', 'Landing rate, not recorded', why ?? "wayPoint didn't see the sim's touchdown values change.")] : []), ...(g === null ? [row('more.why', 'G, not recorded', why ?? 'This flight has no G reading.')] : []),
-    ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), measured(TOUCH), row('more.method', 'Beside other tools', OTHER),
+    ...(g === null ? [] : judgedBy(s)), ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), measured(TOUCH), row('more.method', 'Beside other tools', OTHER),
   ] };
   const base = { wire: 'txi.land', label: 'Landing', more } as const, fpm = rate === null ? null : formatNumber(rate);
   if (g !== null) return { ...base, figure: g.toFixed(2), unit: fpm === null ? 'G' : `G, ${fpm} ft/min`, ...(word && { tag: { wire: 'txi.land', text: word, muted: false } }), state: 'ok' };
@@ -63,7 +70,7 @@ function touchdown(s: Snapshot): StageValue | null {
 function fuelLeft(s: Snapshot): StageValue | null {
   const kg = live.planLandingFuel(s), plan = live.plan(s);
   if (!plan && !hasPlan(live.start(s)?.scenario)) return null;
-  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), measured("The plan's fuel at the landing. The sim's figure is not proven to be the aircraft's own.")] };
+  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), measured(`The plan's fuel at the landing. The sim's figure is not proven to be the aircraft's own.${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`)] };
   return kg == null ? { wire: 'txi.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more } : { wire: 'txi.fuel', label: 'Fuel, plan', figure: formatNumber(kg), unit: 'kg', state: 'ok', more };
 }
 
@@ -80,6 +87,6 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   return drawingOf(s, page, {
     says: [{ tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
     values: [untilGate(s, page, 'on', 'txi.onb', { title: 'On blocks', rows: [...ofPlan(s), measured("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
-    place: taxiPlace(s, page, 'in'), shape: { camera: [10.6, 13.3], ground: true, along: runwayDeg(inUse(s, 'to').runway) },
+    place: taxiPlace(s, page, 'in'), shape: { camera: [10.6, 13.3], own: 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
 }

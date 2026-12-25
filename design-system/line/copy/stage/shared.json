@@ -45,7 +45,7 @@
   "Taxi in",
   "to the stand",
   "On blocks",
-  { "says": "passed", "from": "flightBand.ts" },
+  "passed",
   "not seen",
   "Read from",
   "the sim",

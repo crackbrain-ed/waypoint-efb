@@ -1,7 +1,7 @@
 // The time left to a gate that has only a clock: off blocks, the take-off, on blocks. In whole minutes, from the snapshot's own time.
 import { flightBand, offBlockMinutes } from '../flightBand.ts';
 import type { Snapshot } from '../state.ts';
-import { durationParts } from '../wire/format.ts';
+import { durationParts, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import type { StageList } from './more.ts';
 import type { Page, StageValue } from './values.ts';
@@ -21,7 +21,9 @@ const labels = { off: ['Off blocks in', 'Off blocks'], to: ['Take-off in', 'Take
  */
 export function untilGate(s: Snapshot, page: Page, id: 'off' | 'to' | 'on', wire: string, more: StageList): StageValue | null {
   const { next } = flightBand(s, page.lost);
-  if (next?.id !== id || !next.at || next.when === null) return null;
+  if (next?.id !== id || !next.at) return null;
+  // Nothing is counted down without the core; at the stand the plan's time still stands.
+  if (next.when === null) return id === 'off' ? { wire, label: 'Off blocks', tag: { wire, text: 'plan', muted: false }, figure: formatTime(next.at).slice(0, -1), unit: 'Z', state: 'ok', more } : null;
   const { figure, late } = minutesLeft(next.at, live.now(s));
   return { wire, label: labels[id][late ? 1 : 0], ...(late && { tag: { wire, text: 'late', muted: false, ...(id === 'off' && { tone: 'caution' as const }) } }), figure, unit: 'min', state: 'ok', more };
 }

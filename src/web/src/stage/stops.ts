@@ -1,9 +1,9 @@
 // The list of each stop of the line: the plan, what was seen or is expected, how far apart they are, and how far it still is.
-import { flightBand, gateRows, type GateId } from '../flightBand.ts';
+import { gateRows, type GateId } from '../flightBand.ts';
 import type { Snapshot } from '../state.ts';
 import { durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
-import type { LineNode } from './linePlace.ts';
+import { gatesOf, type LineNode } from './linePlace.ts';
 import { row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
 import type { Page } from './values.ts';
 
@@ -29,8 +29,8 @@ function taxi(s: Snapshot, page: Page, node: LineNode): StageRow[] {
   ];
 }
 
-export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[]): Record<string, StageList> {
-  const { gates } = flightBand(s, page.lost);
+export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[], here: number): Record<string, StageList> {
+  const gates = gatesOf(s, page.lost, here);
   return Object.fromEntries(nodes.map((n) => {
     const g = gates.find((x) => x.id === n.id);
     const rows = !g ? taxi(s, page, n) : [

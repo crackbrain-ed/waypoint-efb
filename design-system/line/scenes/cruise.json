@@ -561,6 +561,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,
@@ -1276,6 +1277,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,
@@ -1991,6 +1993,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,
@@ -2604,6 +2607,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [
     [
      0,
@@ -3011,6 +3015,7 @@
     }
    ],
    "start": 0,
+   "own": null,
    "heights": [],
    "marks": [],
    "winds": [

@@ -1,7 +1,8 @@
 // The flight as one line, and what stands where on it: the gates with their times, the aircraft, the stretches, the height. A place on the
 // line is a figure of its own, the same for every flight: off blocks 0, take-off 1, on blocks 12.6. The words of a time are the page's.
-import { flightBand, type GateId } from '../flightBand.ts';
+import { flightBand, type Gate, type GateId } from '../flightBand.ts';
 import { level as levelOf } from '../openLeg.ts';
+import { delayText } from '../plan.ts';
 import { outline } from '../planProfile.ts';
 import type { Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
@@ -24,6 +25,8 @@ export function along(points: Points, at: number): number | null {
 }
 
 export const gateAt: Record<GateId, number> = { off: 0, to: 1, toc: 4.4, tod: 8.2, ld: 11.5, on: 12.6 };
+/** The part of the line in the picture on the way down. */
+export const DOWN: [number, number] = [7.7, 13.3];
 const TAXI_OUT = 0.5, TAXI_IN = 12.05;
 
 export interface LineNode {
@@ -51,6 +54,8 @@ export interface LineModel {
   heights: [number, number][];
   stretches: LineStretch[];
   marks: LineMark[];
+  /** The stop the stage is at, where it has one: it never goes without its words. */
+  own: LineNode['id'] | null;
   /** The wind over it, at the aircraft and where the plan has one. */
   winds: LineWind[];
   /** `placed`: a reading of where it is put it there. Otherwise it is held, and dim: it is not said to be there now. */
@@ -65,9 +70,20 @@ const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {
   ld: { icon: 'landing', label: 'Landing', above: false }, on: { icon: 'stand', label: 'On blocks', above: false },
 };
 
+/** When the descent was first seen to begin: after a go-around the flight climbs again, and that gate stays behind it. */
+const descentAt = (s: Snapshot): string | null => live.stages(s)?.find((e) => e.id === 'descent')?.at ?? null;
+/** The gates of the band. One that the band has ahead and the aircraft is past already is behind: seen, or passed. */
+export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
+  return flightBand(s, lost).gates.map((g) => {
+    if (gateAt[g.id] >= here || g.state === 'done' || g.state === 'missed') return g;
+    const seen = g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
+    return seen ? { ...g, state: 'done', at: seen, kind: 'seen', note: '', difference: g.plan && delayText(seen, g.plan) } : { ...g, at: null, kind: null, note: 'passed', difference: null };
+  });
+}
+
 /** The gates and the two taxis; a taxi is done where the aircraft is past it. Without a plan nothing is ahead: only what is behind stands there. */
 export function nodesOf(s: Snapshot, lost: boolean, here: number): LineNode[] {
-  const { gates } = flightBand(s, lost), planned = !!live.plan(s);
+  const gates = gatesOf(s, lost, here), planned = !!live.plan(s);
   const nodes = gates.map((g): LineNode => {
     // Past the top of descent in cruise the gate is still the next one of the band, and behind the aircraft.
     const behind = g.state === 'done' || g.state === 'missed' || g.note === 'passed';
@@ -98,12 +114,18 @@ const legs = {
  */
 export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place {
   const { from, to, past, minutes } = legs[leg], [a, b] = [gateAt[from], gateAt[to]];
+  // After a go-around the flight climbs again with the top of descent behind it: it is where the descent would have it, by the same two times.
+  const down = leg === 'descent' || live.toTopOfDescent(s) != null ? null : descentAt(s), left = live.toGoMinutes(s);
+  if (down && left != null) {
+    const flown = Math.max(0, Date.parse(live.simReadAt(s) ?? live.now(s)) - Date.parse(down)), whole = flown + left * 60000;
+    return { at: gateAt.tod + (whole > 0 ? flown / whole : 1) * (gateAt.ld - gateAt.tod), placed: true };
+  }
   // The gate is behind, and the stage after it has not begun.
   if (live.toGo(s) != null && past(s)) return { at: b, placed: true };
   const share = minutes(s) == null ? null : flightBand(s, page.lost).share;
   if (share !== null) return { at: a + share * (b - a), placed: true };
   const last = page.last?.flight === live.flightId(s) ? page.last : null;
-  return { at: last ? Math.min(b, Math.max(a, last.at)) : a, placed: false };
+  return { at: last ? Math.min(down ? gateAt.ld : b, Math.max(a, last.at)) : a, placed: false };
 }
 
 /** Nothing says where on the airport the aircraft is. It goes from gate to gate by the time, as on the page of today, and never reaches the next one by it; without a time it stands at the taxi. */
