@@ -1,7 +1,7 @@
 {
  "accounts": {
   "title": "Settings",
-  "about": "Appearance, window, notifications, phone and reset.",
+  "about": "Accounts, plugins, look, window, notifications, phone and reset.",
   "places": [
    {
     "id": "fly",
