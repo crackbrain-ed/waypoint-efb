@@ -160,7 +160,7 @@ export const activities = {
     does: 'Switch the airline', under: 'the control', state: 'airlineSwitch', steps: [{ name: 'Switch', at: ['working'] }], done: ['done', 'already'], yours: ['signedOut', 'chooseInWindow'],
     failed: ['notListed', 'unreadable', 'notConfirmed', 'noAnswer', 'notPressed'], stopped: ['bookingOpen', 'bookingUnknown'], reads: ['lists.switchAt'], moves: 'the ring on the control', until: 'E9a',
   },
-  'act.scan': { does: 'Look for apps on this PC', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control', until: 'F1' },
+  'act.scan': { does: 'Look for apps on this PC', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.update': {
     does: 'Look for an update, and put it in', under: 'the control', state: 'update', steps: [{ name: 'Fetch it', at: ['installing'] }], done: ['ready'], yours: [], failed: [], stopped: [],
     aside: ['none', 'latest', 'ahead', 'newer'], reads: ['live.update'], moves: 'the ring on the control',
