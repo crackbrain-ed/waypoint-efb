@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type 
 import type { OwnPage, PageId } from '../page.ts';
 import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
+import { Ground } from '../ui/shell/AppShell.tsx';
 import { NavRail } from '../ui/shell/NavRail.tsx';
 import type { Actions } from '../wire/actions.ts';
 import { placeOf } from '../wire/place.ts';
@@ -11,7 +12,9 @@ import { useFront } from './fly/front.ts';
 import { useMoreEntry } from './fly/More.tsx';
 import { interrupted } from '../stage/interrupted.ts';
 import { Lines } from './around/Lines.tsx';
+import { Behind, type Pictures } from './Behind.tsx';
 import { Head, HeadLines, HeadMore, Lost, Sim, Today } from './Frame.tsx';
+import { PageSky } from './PageSky.tsx';
 import { around, entryFor, placeFor, places, type Over, type PageEntry, type PageProps, type Part, type PlaceId, type Told } from './registry.ts';
 
 type Load = Part<never>['load'];
@@ -50,13 +53,15 @@ export interface LineAppProps {
   /** It outlives a lock, which takes this whole part away. */
   last: RefObject<LastPlace | null>;
   over: Omit<Over, 'ending' | 'onEnding'>;
+  /** The pilot's own pictures, for what is behind the page. */
+  pictures: Pictures;
   /** The version of the setup now, for a press that changes it. */
   setupVersion: () => Promise<string>;
   /** The page of today for this place. */
   children: ReactNode;
 }
 
-export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, still: asked, last, over, setupVersion, children }: LineAppProps) {
+export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, children }: LineAppProps) {
   const entry = page === 'flight' && told && interrupted(told) ? resume : entryFor(page), still = asked || __TABLET__ || windowsStill();
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -82,10 +87,10 @@ export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, stil
   const common = { told, lost, place: placeOf(lock), actions, still };
   const props: PageProps = { ...common, nav, last, front, today: inFrame(children) };
   return (
-    <Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
+    <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
       {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={props.today} /> : props.today}
       {around.map(({ id, load }) => <Loaded key={id} load={load} props={{ ...common, over: { ...over, ending, onEnding } }} />)}
       {more?.panel}
-    </HeadLines.Provider></HeadMore.Provider></Lost.Provider>
+    </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>
   );
 }

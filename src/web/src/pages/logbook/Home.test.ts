@@ -1,4 +1,4 @@
-// Insights whole (H1, H4): the last flight and the sections under it, what is still today's, and the pages before the first flight.
+// Insights whole (H1, H4): the last flight and the sections under it, and the pages before the first flight.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { close, source, window, type Page } from '../../testing/dom.ts';
@@ -39,16 +39,11 @@ test("the page is whole: every section in its place, and nothing of today's page
   end();
 });
 
-test("a muted note stands under them until You has it, without the frame of today's page and the rest of it", async () => {
-  const { page, end } = await open(mutedNote());
-  const rest = page.find('.wl-page-logbook__rest');
-  assert.equal(rest.getAttribute('data-gone'), 'last last20 form focus next passport rhythm');
-  assert.equal(page.all('.wl-root .wp-app, .wp-app .wl-root').length, 0);
-  // What before.css takes away is there under the names it uses: a new name in today's page would show the section twice.
-  for (const name of ['.ix-hero', '[aria-labelledby="strip-title"]', '[aria-labelledby="form-title"]', '[aria-labelledby="focus-title"]', '[aria-labelledby="next-title"]', '[aria-labelledby="passport-title"]', '[aria-labelledby="rhythm-title"]', '[aria-labelledby="muted-title"]', '[aria-labelledby="history-seed"]']) assert.equal(rest.querySelectorAll(name).length, 1, name);
-  const order = page.all('.wl-page-insights__last, .wl-page-logbook__rest, [data-v="ins.how"]').map((e) => e.className.split(' ').at(-1) || e.getAttribute('data-v'));
-  assert.deepEqual(order, ['wl-page-insights__last', 'wl-page-logbook__rest', 'ins.how']);
-  assert.equal(page.all('#passport, #rhythm').length, 2);
+test("a muted note stands on You, and nothing of today's page comes back for it", async () => {
+  const { page, go, end } = await open(mutedNote());
+  assert.equal(page.all('.wl-page-logbook__rest, .wp-app, [data-v="you.muted"]').length, 0);
+  await go('You');
+  assert.match(text(page, 'you.muted'), /^Approach speed notes ?For good ?Turn on$/);
   end();
 });
 
@@ -78,7 +73,7 @@ test('the places of the sections: their order, and today\'s part goes when all h
   assert.deepEqual(leftOfToday(view, () => false, () => false), ['last']);
   assert.deepEqual(leftOfToday(view, () => false, (id) => id === 'form'), ['last', 'form']);
   assert.equal(leftOfToday(view, () => false, () => true), null);
-  assert.equal(leftOfToday(muted, () => false, () => true)!.includes('muted'), false, 'the muted notes stay until You has them');
+  assert.equal(leftOfToday(muted, () => false, () => true)!.includes('muted'), false, 'without You the muted notes stay');
   assert.equal(leftOfToday(muted, (tab) => tab === 'you', () => true), null);
   assert.equal(leftOfToday(loadInsights('none'), () => false, () => false), null);
 });

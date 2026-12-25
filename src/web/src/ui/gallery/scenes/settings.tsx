@@ -1,11 +1,11 @@
 import { useLayoutEffect } from 'react';
 import { Button } from '../../base/Button.tsx';
-import { Row } from '../../form/Row.tsx';
 import { RowGroup } from '../../form/RowGroup.tsx';
 import { SettingRows, type Setting } from '../../form/SettingRows.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
 import { Header, type HeaderProps } from '../../shell/Header.tsx';
 import { NavRail, type Place } from '../../shell/NavRail.tsx';
+import evening from '../pictures/evening.svg?no-inline';
 import settings from '../../../../../../design-system/line/scenes/settings.json';
 import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import { check as rows } from './Row.tsx';
@@ -23,6 +23,7 @@ interface Drawn {
   header: HeaderProps;
   accounts: Setting[];
   parts: { title: string; note?: string; end?: { press: string; text: string; name?: string }; rows: Setting[] }[];
+  look: Setting[];
   window: Setting[];
   notify: { rows: Setting[]; flight: Setting[] };
   phone: Setting[];
@@ -33,11 +34,11 @@ interface Drawn {
 }
 /** An invented address of the PC. No address stands in the design system. */
 const PHONE = 'http://192.168.0.20:48800';
-const all = JSON.parse(JSON.stringify(settings).replaceAll('{phone}', PHONE)) as Record<string, Drawn>, words = { saving: 'Saving', saved: 'Saved' };
+const all = JSON.parse(JSON.stringify(settings).replaceAll('{phone}', PHONE).replaceAll('{picture}', evening)) as Record<string, Drawn>, words = { saving: 'Saving', saved: 'Saved' };
 export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'topOnDevice', 'phoneOnDevice', 'waypointInFlight'];
 
 export default function Scene({ view = 'accounts' }: { view?: string }) {
-  const { title, places, place, header, accounts, parts, to, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
+  const { title, places, place, header, accounts, parts, to, look, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
   const draw = (rows: Setting[], wires?: { control: string; version: string }) => <SettingRows rows={rows} words={words} onPress={() => {}} wires={wires} link={(l) => <a className="wl-button wl-button--link" data-press={l.press ?? 'acct.find'} href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} />;
   useLayoutEffect(() => {
     const at = [...document.querySelectorAll('h2, h3')].find((h) => h.textContent === to), page = document.querySelector('.wl-app-shell__page');
@@ -51,7 +52,7 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
     <div className="wl-root">
       <AppShell title={title} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} />}>
         <div className="wl-page-settings">
-          <RowGroup title="Look"><Row label="Wallpaper, tips and movement" note="Also the colours over the wallpaper, and the Charts button."><Button kind="link" press="set.today" onPress={() => {}}>The other settings, as today</Button></Row></RowGroup>
+          <div data-v="set.rows"><RowGroup title="Look">{draw(look)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="Window">{draw(own)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="Notifications" parts={[{ title: 'In flight', rows: draw(notify.flight) }]}>{draw(notify.rows)}</RowGroup></div>
           <div data-v="acct.rows"><RowGroup title="Accounts">{draw(accounts)}</RowGroup></div>

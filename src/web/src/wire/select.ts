@@ -42,6 +42,7 @@ export const live = {
   crashedLastTime: (s: Snapshot) => s.crashedLastTime,
   showTips: (s: Snapshot) => s.look?.showTips,
   wallpaper: (s: Snapshot) => s.wallpaper,
+  boxes: (s: Snapshot) => s.look?.panelOpacity,
   unsentReport: (s: Snapshot) => s.unsentReport,
   unsentReportFlight: (s: Snapshot) => s.unsentReportFlight,
   stillConnected: (s: Snapshot) => s.stillConnected,

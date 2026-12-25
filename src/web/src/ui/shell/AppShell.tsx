@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { SkyGround } from './SkyGround.tsx';
 
 /** What a stage of a flight puts into the bands. It has no say in their order or size: those are the shell's. */
 export interface Stage {
@@ -39,7 +40,7 @@ export type AppShellProps = {
   header: ReactNode;
   /** Something about wayPoint itself, over the header. */
   banner?: ReactNode;
-  /** The one ground behind everything; without it the flat tone. */
+  /** The one ground behind everything. Without it that of the page's `Ground`, else the flat tone. */
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
@@ -76,12 +77,15 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
   );
 }
 
+/** What is behind every frame that names no sky of its own. */
+export const Ground = createContext<ReactNode>(null);
+
 /** The frame of every page. It fills the window; only the page inside it scrolls. */
 export function AppShell({ title, place, nav, header, banner, sky, stage, children }: AppShellProps) {
-  const heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
+  const ground = useContext(Ground), heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
   return (
     <div className="wl-app-shell" data-place={place}>
-      {sky ?? <div className="wl-sky-ground" data-sky="none" aria-hidden="true" />}
+      {sky ?? ground ?? <SkyGround />}
       <div className="wl-app-shell__nav">{nav}</div>
       <div className="wl-app-shell__main">
         <div className="wl-app-shell__head">{banner}{header}</div>

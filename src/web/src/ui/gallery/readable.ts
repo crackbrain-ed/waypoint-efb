@@ -20,16 +20,24 @@ export function toneAt(down: number): number {
   const y = Math.min(1, Math.max(0, down)), i = Math.max(1, TONE.findIndex(([at]) => at >= y)), [from, was] = TONE[i - 1], [to, is] = TONE[i];
   return was + ((is - was) * (y - from)) / (to - from);
 }
-/** The darkest and the lightest tenth of a picture, each as one colour. */
+/** The darkest and the lightest point of a picture. */
 export function endsOf(pixels: ArrayLike<number>): Colour[] {
-  const all = Array.from({ length: pixels.length / 4 }, (_, i): Colour => [pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2], 1]).sort((a, b) => light(a) - light(b)), tenth = Math.ceil(all.length / 10);
-  return [all.slice(0, tenth), all.slice(-tenth)].map((part) => [0, 1, 2].map((i) => part.reduce((sum, c) => sum + c[i], 0) / part.length).concat(1) as Colour);
+  let darkest: Colour = [255, 255, 255, 1], lightest: Colour = [0, 0, 0, 1], least = Infinity, most = -Infinity, before = -1;
+  for (let i = 0; i + 3 < pixels.length; i += 4) {
+    const same = pixels[i] * 65536 + pixels[i + 1] * 256 + pixels[i + 2];
+    if (same === before) continue;
+    before = same;
+    const c: Colour = [pixels[i], pixels[i + 1], pixels[i + 2], 1], l = light(c);
+    if (l < least) [least, darkest] = [l, c];
+    if (l > most) [most, lightest] = [l, c];
+  }
+  return [darkest, lightest];
 }
 function picture(image: HTMLImageElement): Colour[] {
   const canvas = document.createElement('canvas'), pen = canvas.getContext('2d')!;
-  [canvas.width, canvas.height] = [64, 40];
-  pen.drawImage(image, 0, 0, 64, 40);
-  return endsOf(pen.getImageData(0, 0, 64, 40).data);
+  [canvas.width, canvas.height] = [1280, 800];
+  pen.drawImage(image, 0, 0, 1280, 800);
+  return endsOf(pen.getImageData(0, 0, 1280, 800).data);
 }
 
 /** The colours that can lie behind a word so far down the page: the three of the sky with the tone over them, and under them the picture's two ends. */
@@ -40,8 +48,8 @@ function sky(): (y: number) => Colour[] {
   if (!tone || skies.length < 3) return () => [flat ?? [0, 0, 0, 1]];
   const under = image ? picture(image) : [];
   return (y) => {
-    const top: Colour = [tone[0], tone[1], tone[2], toneAt(y / innerHeight) * veil];
-    return skies.flatMap((c) => (under.length ? under.map((from) => over([c[0], c[1], c[2], veil], from)) : [c])).map((c) => over(top, c));
+    const top: Colour = [tone[0], tone[1], tone[2], toneAt(y / innerHeight)];
+    return skies.map((c) => over(top, c)).flatMap((c) => (under.length ? under.map((from) => over([c[0], c[1], c[2], veil], from)) : [c]));
   };
 }
 

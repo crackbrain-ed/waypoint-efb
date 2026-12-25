@@ -1,0 +1,4178 @@
+{
+ "sky": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": null
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": null
+  }
+ },
+ "picture": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "dusk-city",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "note": "With more of it the words would be hard to read.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 12,
+      "min": 10,
+      "max": 12,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": false
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "blue",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(18, 49, 92)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(18, 63, 58)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(74, 42, 18)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(59, 31, 77)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 85,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": false
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "evening",
+    "veil": 0.88,
+    "tint": [
+     18,
+     49,
+     92
+    ]
+   },
+   "boxes": "rgba(23, 27, 33, 0.85)",
+   "says": null
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "dusk-city",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "note": "With more of it the words would be hard to read. This picture shows more in the Dark theme.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 8,
+      "min": 0,
+      "max": 8,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": true
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "blue",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(214, 228, 247)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(211, 235, 228)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(246, 227, 205)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(231, 217, 241)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 85,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": false
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "evening",
+    "veil": 0.92,
+    "tint": [
+     214,
+     228,
+     247
+    ]
+   },
+   "boxes": "rgba(255, 255, 255, 0.85)",
+   "says": null
+  }
+ },
+ "bright": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "own-1",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-1",
+        "name": "Your picture 1",
+        "src": "{bright}",
+        "removable": true
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "note": "With more of it the words would be hard to read. This picture shows more in the Light theme.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 5,
+      "min": 0,
+      "max": 5,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": true
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "theme",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(18, 49, 92)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(18, 63, 58)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(74, 42, 18)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(59, 31, 77)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 85,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "note": "Your own pictures never carry an aircraft.",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": false
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "bright",
+    "veil": 0.95,
+    "tint": null
+   },
+   "boxes": "rgba(23, 27, 33, 0.85)",
+   "says": null
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "own-1",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-1",
+        "name": "Your picture 1",
+        "src": "{bright}",
+        "removable": true
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 55,
+      "min": 10,
+      "max": 60,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": false
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "theme",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(214, 228, 247)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(211, 235, 228)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(246, 227, 205)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(231, 217, 241)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 85,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "note": "Your own pictures never carry an aircraft.",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": false
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "bright",
+    "veil": 0.45,
+    "tint": null
+   },
+   "boxes": "rgba(255, 255, 255, 0.85)",
+   "says": null
+  }
+ },
+ "dark": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "own-2",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-2",
+        "name": "Your picture 1",
+        "src": "{dark}",
+        "removable": true
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 60,
+      "min": 10,
+      "max": 60,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": false
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "theme",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(18, 49, 92)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(18, 63, 58)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(74, 42, 18)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(59, 31, 77)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 70,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "note": "Your own pictures never carry an aircraft.",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": false
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "dark",
+    "veil": 0.4,
+    "tint": null
+   },
+   "boxes": "rgba(23, 27, 33, 0.7)",
+   "says": null
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "own-2",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-2",
+        "name": "Your picture 1",
+        "src": "{dark}",
+        "removable": true
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "note": "With more of it the words would be hard to read. This picture shows more in the Dark theme.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 6,
+      "min": 0,
+      "max": 6,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": true
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "theme",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(214, 228, 247)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(211, 235, 228)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(246, 227, 205)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(231, 217, 241)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 70,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "note": "Your own pictures never carry an aircraft.",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": false
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "dark",
+    "veil": 0.94,
+    "tint": null
+   },
+   "boxes": "rgba(255, 255, 255, 0.7)",
+   "says": null
+  }
+ },
+ "six": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-1",
+        "name": "Your picture 1",
+        "src": "{evening}",
+        "removable": true
+       },
+       {
+        "id": "own-2",
+        "name": "Your picture 2",
+        "src": "{morning}",
+        "removable": true
+       },
+       {
+        "id": "own-3",
+        "name": "Your picture 3",
+        "src": "{bright}",
+        "removable": true
+       },
+       {
+        "id": "own-4",
+        "name": "Your picture 4",
+        "src": "{dark}",
+        "removable": true
+       },
+       {
+        "id": "own-5",
+        "name": "Your picture 5",
+        "src": "{evening}",
+        "removable": true
+       },
+       {
+        "id": "own-6",
+        "name": "Your picture 6",
+        "loading": true,
+        "removable": true
+       }
+      ],
+      "full": "Six of six",
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      },
+      "note": "You have six pictures. Remove one to add another."
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": null
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-1",
+        "name": "Your picture 1",
+        "src": "{evening}",
+        "removable": true
+       },
+       {
+        "id": "own-2",
+        "name": "Your picture 2",
+        "src": "{morning}",
+        "removable": true
+       },
+       {
+        "id": "own-3",
+        "name": "Your picture 3",
+        "src": "{bright}",
+        "removable": true
+       },
+       {
+        "id": "own-4",
+        "name": "Your picture 4",
+        "src": "{dark}",
+        "removable": true
+       },
+       {
+        "id": "own-5",
+        "name": "Your picture 5",
+        "src": "{evening}",
+        "removable": true
+       },
+       {
+        "id": "own-6",
+        "name": "Your picture 6",
+        "loading": true,
+        "removable": true
+       }
+      ],
+      "full": "Six of six",
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      },
+      "note": "You have six pictures. Remove one to add another."
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": null
+  }
+ },
+ "refused": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": "The picture is too large: 20 MB at most."
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       }
+      ],
+      "add": {
+       "text": "Add your own",
+       "press": "set.wallpaper.add",
+       "busy": false,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": "The picture is too large: 20 MB at most."
+  }
+ },
+ "reading": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-1",
+        "name": "Your picture 1",
+        "src": "{evening}",
+        "removable": true
+       }
+      ],
+      "add": {
+       "text": "Reading the picture.",
+       "press": "set.wallpaper.add",
+       "busy": true,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": null
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-name",
+     "label": "What wayPoint calls you",
+     "wide": true,
+     "wire": "set.name",
+     "control": {
+      "kind": "field",
+      "press": "set.name",
+      "args": {},
+      "type": "text",
+      "value": "",
+      "hint": "nothing",
+      "most": 20,
+      "text": "Save",
+      "name": "Save: What wayPoint calls you"
+     }
+    },
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "none",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-1",
+        "name": "Your picture 1",
+        "src": "{evening}",
+        "removable": true
+       }
+      ],
+      "add": {
+       "text": "Reading the picture.",
+       "press": "set.wallpaper.add",
+       "busy": true,
+       "disabled": false
+      },
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      }
+     }
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": null,
+   "boxes": null,
+   "says": null
+  }
+ },
+ "device": {
+  "dark": {
+   "rows": [
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "own-3",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ],
+          [
+           31,
+           51,
+           69
+          ]
+         ],
+         "ground": [
+          16,
+          28,
+          40
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-3",
+        "name": "Your picture 1",
+        "src": "{morning}",
+        "removable": true
+       }
+      ],
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      },
+      "note": "Add your own pictures on the PC."
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "note": "With more of it the words would be hard to read. This picture shows more in the Light theme.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 8,
+      "min": 0,
+      "max": 8,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": true
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "theme",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(18, 49, 92)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(18, 63, 58)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(74, 42, 18)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(59, 31, 77)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 100,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "note": "Your own pictures never carry an aircraft.",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": true
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "morning",
+    "veil": 0.92,
+    "tint": null
+   },
+   "boxes": null,
+   "says": null
+  },
+  "light": {
+   "rows": [
+    {
+     "key": "look-theme",
+     "label": "Theme",
+     "wide": true,
+     "wire": "set.theme",
+     "control": {
+      "kind": "choice",
+      "press": "set.theme",
+      "args": {},
+      "value": "windows",
+      "options": [
+       {
+        "id": "dark",
+        "text": "Dark"
+       },
+       {
+        "id": "light",
+        "text": "Light"
+       },
+       {
+        "id": "windows",
+        "text": "As Windows"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-behind",
+     "label": "Behind the page"
+    },
+    {
+     "key": "look-pictures",
+     "label": "Behind the page",
+     "wire": "set.bg.picture",
+     "pictures": {
+      "press": "set.bg.pick",
+      "label": "Behind the page",
+      "value": "own-3",
+      "options": [
+       {
+        "id": "none",
+        "name": "Sky, by time of day",
+        "sky": {
+         "colors": [
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ],
+          [
+           211,
+           227,
+           241
+          ]
+         ],
+         "ground": [
+          243,
+          246,
+          249
+         ]
+        }
+       },
+       {
+        "id": "dusk-city",
+        "name": "Dusk over the city",
+        "src": "{evening}"
+       },
+       {
+        "id": "above-the-clouds",
+        "name": "Above the clouds",
+        "src": "{morning}"
+       },
+       {
+        "id": "night-approach",
+        "name": "Night approach",
+        "src": "{bright}"
+       },
+       {
+        "id": "stars-at-cruise",
+        "name": "Stars at cruise",
+        "src": "{dark}"
+       },
+       {
+        "id": "golden-coast",
+        "name": "Golden coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "chart-lines",
+        "name": "Chart lines",
+        "src": "{morning}"
+       },
+       {
+        "id": "winter-dawn",
+        "name": "Winter dawn",
+        "src": "{bright}"
+       },
+       {
+        "id": "spring-hills",
+        "name": "Spring hills",
+        "src": "{dark}"
+       },
+       {
+        "id": "summer-coast",
+        "name": "Summer coast",
+        "src": "{evening}"
+       },
+       {
+        "id": "autumn-hills",
+        "name": "Autumn hills",
+        "src": "{morning}"
+       },
+       {
+        "id": "own-3",
+        "name": "Your picture 1",
+        "src": "{morning}",
+        "removable": true
+       }
+      ],
+      "remove": {
+       "text": "Remove",
+       "press": "set.wallpaper.remove"
+      },
+      "note": "Add your own pictures on the PC."
+     }
+    },
+    {
+     "key": "look-show",
+     "label": "Picture shows through",
+     "wide": true,
+     "wire": "set.bg.show",
+     "note": "With more of it the words would be hard to read.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.show",
+      "args": {},
+      "value": 10,
+      "min": 0,
+      "max": 10,
+      "unit": "%",
+      "limit": "set.bg.limit",
+      "closed": true
+     }
+    },
+    {
+     "key": "look-tint",
+     "label": "Accent over the picture",
+     "wire": "set.bg.tint",
+     "control": {
+      "kind": "box",
+      "press": "set.bg.tint",
+      "args": {},
+      "value": "theme",
+      "hint": "Choose",
+      "options": [
+       {
+        "id": "theme",
+        "text": "The theme's",
+        "swatch": "none"
+       },
+       {
+        "id": "blue",
+        "text": "Blue",
+        "swatch": "rgb(214, 228, 247)"
+       },
+       {
+        "id": "green",
+        "text": "Green",
+        "swatch": "rgb(211, 235, 228)"
+       },
+       {
+        "id": "amber",
+        "text": "Amber",
+        "swatch": "rgb(246, 227, 205)"
+       },
+       {
+        "id": "violet",
+        "text": "Violet",
+        "swatch": "rgb(231, 217, 241)"
+       }
+      ],
+      "close": "Close",
+      "none": "Nothing matches."
+     }
+    },
+    {
+     "key": "look-solid",
+     "label": "Boxes and lists, solid",
+     "wide": true,
+     "wire": "set.bg.boxes",
+     "note": "How little of the picture shows through the boxes.",
+     "control": {
+      "kind": "slider",
+      "press": "set.bg.boxes",
+      "args": {},
+      "value": 100,
+      "min": 70,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+     }
+    },
+    {
+     "key": "look-aircraft",
+     "label": "My aircraft on the picture",
+     "note": "Your own pictures never carry an aircraft.",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.aircraft",
+      "args": {},
+      "name": "My aircraft on the picture",
+      "on": true
+     },
+     "wire": "set.bg.aircraft"
+    },
+    {
+     "key": "look-skyonly",
+     "label": "Only the sky in flight",
+     "control": {
+      "kind": "switch",
+      "press": "set.bg.skyonly",
+      "args": {},
+      "name": "Only the sky in flight",
+      "on": true
+     },
+     "wire": "set.bg.skyonly"
+    },
+    {
+     "key": "look-motion",
+     "label": "Movement",
+     "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+     "wide": true,
+     "wire": "set.motion",
+     "control": {
+      "kind": "choice",
+      "press": "set.look.motion",
+      "args": {},
+      "value": "full",
+      "options": [
+       {
+        "id": "full",
+        "text": "Full"
+       },
+       {
+        "id": "less",
+        "text": "Less"
+       }
+      ]
+     }
+    },
+    {
+     "key": "look-tips",
+     "label": "Show tips",
+     "note": "The explanations under Phone and tablet.",
+     "control": {
+      "kind": "switch",
+      "press": "set.look.tips",
+      "args": {},
+      "name": "Show tips",
+      "on": true
+     },
+     "wire": "set.tips"
+    },
+    {
+     "key": "look-charts",
+     "label": "Show the Charts button",
+     "note": "Opens the route in Navigraph Charts, in your browser. Needs your own account there.",
+     "control": {
+      "kind": "switch",
+      "press": "set.chartsButton",
+      "args": {},
+      "name": "Show the Charts button",
+      "on": true
+     },
+     "wire": "set.charts"
+    }
+   ],
+   "behind": {
+    "picture": "morning",
+    "veil": 0.9,
+    "tint": null
+   },
+   "boxes": null,
+   "says": null
+  }
+ }
+}
