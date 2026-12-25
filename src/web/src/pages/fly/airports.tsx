@@ -47,8 +47,8 @@ export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost'
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
-  // On the line the mark gives way to every other word, so its time stands in the lists too.
-  const [label, text] = light.mark?.time.split(' ') ?? [], sun = label && text ? [{ wire: 'sky.mark', label, text }] : [];
+  // On the line the mark gives way to every other word, so its time stands in the lists too. It is the light on the way, not at the airport.
+  const { mark } = light, sun = mark ? [{ wire: 'sky.mark', label: mark.kind === 'sunset' ? 'Sunset on your way' : 'Sunrise on your way', text: mark.time.split(' ')[1] }] : [];
   const bands = useMemo((): AroundStage['bands'] => (shown.length === 0 ? {} : {
     foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
       mode: modes[end], onMode: (mode) => write(kept[end], mode),
