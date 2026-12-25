@@ -217,6 +217,7 @@ export const live = {
   awaySquawk: (s: Snapshot) => s.flight?.away?.squawk,
   awayUnasked: (s: Snapshot) => s.flight?.away?.unasked,
   awayBackBy: (s: Snapshot) => s.flight?.away?.backBy,
+  awayStretches: (s: Snapshot) => s.flight?.aways,
   mayStepAway: (s: Snapshot) => s.flight?.canStepAway,
 
   weatherFrom: (s: Snapshot) => s.flight?.weather?.departure,

@@ -65,15 +65,15 @@ export const flight = {
   'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }) },
 
   'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }) },
-  'away.now': { ...ofFlight, on: 'Button that leaves the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }), until: 'E5' },
+  'away.now': { ...ofFlight, on: 'Button "Leave", with the name of the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }) },
   'away.stay': { ...ofFlight, on: 'Link "Stay online", "Stay off"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }) },
-  'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }), until: 'E5' },
-  'away.connect': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is taken', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }), until: 'E5' },
+  'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"; "Connect again" after "Stay off"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }) },
+  'away.connect': { ...ofFlight, on: 'Button "Connect anyway", "Connect now"', does: 'connect all the same', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }) },
   // The map says that a window may open. The core does not mark the route so, and the tablet does not ask.
-  'away.file': { ...ofFlight, on: 'Button "File it again"', does: 'file on the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'file' }), until: 'E5' },
-  'away.keep': { ...ofFlight, on: 'Link "Stay away", "Keep it"', does: 'keep it as it is', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'keep' }), until: 'E5' },
-  'away.cancel': { ...ofFlight, on: 'Link "Cancel" in a return', does: 'stop the return', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'cancel' }), until: 'E5' },
-  'away.end': { ...ofFlight, on: 'Link "End the away"', does: 'end it', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }), until: 'E5' },
+  'away.file': { ...ofFlight, on: 'Button "File it again"', does: 'file on the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'file' }) },
+  'away.keep': { ...ofFlight, on: 'Button "Keep this plan"', does: 'keep the plan as it is there', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'keep' }) },
+  'away.cancel': { ...ofFlight, on: 'Link "Stay away", "Stay off" in a return', does: 'stop the return', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'cancel' }) },
+  'away.end': { ...ofFlight, on: 'Link "Carry on without it"', does: 'end the look for the plan', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }) },
   'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }) },
 
   'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without) },

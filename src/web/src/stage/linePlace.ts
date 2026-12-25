@@ -51,6 +51,8 @@ export interface LineStretch { from: number; to: number; kind: StretchKind; labe
 /** What stands on the line beside its nodes: where a sector begins, a point of the plan, the sunset. A point without words is only a point. */
 /** A sector has its station's frequency and kind, and is `likely` where that is worked out. */
 export interface LineMark { at: number; kind: 'sector' | 'point' | 'light'; label: string; frequency?: string | null; station?: 'delivery' | 'ground' | 'tower' | 'approach' | 'control'; likely?: boolean }
+/** Where the pilot has to be back. `soon`: they are called back now. */
+export interface LineAway { at: number; label: string; soon: boolean }
 export interface LineModel {
   nodes: LineNode[];
   /** Where the line begins: its first stop. */
@@ -59,6 +61,7 @@ export interface LineModel {
   heights: [number, number][];
   stretches: LineStretch[];
   marks: LineMark[];
+  away: LineAway | null;
   /** The stop the stage is at, where it has one: it never goes without its words. */
   own: LineNode['id'] | null;
   /** The wind over it, at the aircraft and where the plan has one. */

@@ -108,6 +108,7 @@
    "heights": [],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -262,6 +263,7 @@
    "heights": [],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -416,6 +418,7 @@
    "heights": [],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -729,6 +732,7 @@
    "heights": [],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -1038,6 +1042,7 @@
    "heights": [],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -1191,6 +1196,7 @@
    "heights": [],
    "marks": [],
    "winds": [],
+   "away": null,
    "stretches": [
     {
      "from": 0,

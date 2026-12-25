@@ -36,10 +36,12 @@ export const netShort: Partial<Record<NetState, string>> = { notYet: 'Not online
 export interface StageNet { state: NetState; text: string; short?: string; stale: boolean }
 /** The step that connects is at work, by the core's own words for it: those of act.connect. */
 export const CONNECTING: readonly string[] = ['counting', 'sent'];
-const connects = (s: Snapshot): boolean => CONNECTING.includes(live.askActivity(s)?.find((a) => a.ask === 'connect')?.at ?? '');
+const connects = (s: Snapshot): boolean => live.awayStep(s) === 'connecting' || CONNECTING.includes(live.askActivity(s)?.find((a) => a.ask === 'connect')?.at ?? '');
+/** Steps of a time away in which the core knows the pilot connected: not gone yet, or back and looking for the plan. */
+const ONLINE: readonly string[] = ['askLeave', 'leaving', 'leaveByHand', 'lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown', 'back'];
 export function netOf(s: Snapshot, page: Page): StageNet {
-  const on = live.flownOn(s)?.value, gone = dropped(s);
+  const on = live.flownOn(s)?.value, gone = dropped(s), step = live.awayStep(s), online = !!step && ONLINE.includes(step);
   // Once the core has seen the connection end, what the network's data still shows is of before.
-  const state = netState({ onNetwork: !!on && on !== 'offline', connecting: connects(s), away: !!live.away(s) && !gone, state: gone ? 'notConnected' : live.online(s), dropped: gone });
+  const state = netState({ onNetwork: !!on && on !== 'offline', connecting: connects(s), away: !!step && !online && !gone, state: gone ? 'notConnected' : online ? 'online' : live.online(s), dropped: gone });
   return { state, text: say(netWords[state]), ...(netShort[state] && { short: netShort[state] }), stale: page.lost };
 }

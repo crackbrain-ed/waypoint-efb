@@ -103,9 +103,10 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
 function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, last: number | null): StageDrawing {
   const here = d.line.aircraft.at, whole = { ...d, route: here < 0 ? routeOf(s, step) : null };
   if (!step) return whole;
-  const mine = asked(step, page, last, here), said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
+  // What a time away is at goes on beside the ask: its steps stand where the ask has none, its values to copy are with its own sentence.
+  const off = d.step, own = asked(step, page, last, here), mine = off && !own.steps.length ? { ...own, act: off.act, steps: off.steps, work: off.work, moves: off.moves } : own, said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
   // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way.
-  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
+  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
   const both = !!said && !!d.sentence && asks && (answers || !page.lost);
   if (both || beside.length > 0) {
     const questions = [step, ...beside].flatMap((x, i): StageQuestion[] => {
@@ -114,18 +115,27 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
       return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.ways, copies: x.copies, wrong: x.look === 'failed' || x.look === 'stopped' }] : [];
     });
     if (both) {
-      const own = d.sentence!, less = page.lost ? 0 : questions.findIndex((q) => asUrgent(own, q.sentence));
-      questions.splice(less < 0 ? questions.length : less, 0, { key: 'stage', sentence: own, filled, quiet: null, ways: link ? [link] : [], copies: [], wrong: false });
+      const stage = d.sentence!, less = page.lost ? 0 : questions.findIndex((q) => asUrgent(stage, q.sentence));
+      questions.splice(less < 0 ? questions.length : less, 0, { key: 'stage', sentence: stage, filled, quiet: off ? quiet : null, ways: link ? [link] : [], copies: off?.copies ?? [], wrong: false });
     }
-    return { ...whole, sentence: questions[0].sentence, activity: step.activity, step: { ...mine, ways: [], copies: [], wrong: false, questions }, buttons: { filled: null, quiet, link: both ? null : link } };
+    return { ...whole, sentence: questions[0].sentence, activity: step.activity, step: { ...mine, ways: [], copies: [], wrong: false, questions }, buttons: { filled: null, quiet: off && both ? null : quiet, link: both ? null : link } };
   }
-  const own = filled && step.filled ? [step.filled] : [], all = [...own, ...step.ways], [one] = all;
+  const second = filled && step.filled ? [step.filled] : [], all = [...second, ...step.ways], [one] = all;
   // Alone it is a link. Where a report can be written there is a menu already.
   const alone = all.length === 1 && !link && !mine.wrong;
   return {
     ...whole, sentence: page.lost ? d.sentence : mostUrgent(said, d.sentence), activity: step.activity, step: { ...mine, ways: alone ? [] : all },
     buttons: { filled: filled ?? step.filled, quiet: step.quiet ?? quiet, link: link ?? (alone ? one : null) },
   };
+}
+
+/** The call beside the step of a time away, by how urgent each is. Every press keeps its place in its own question. */
+export function withCall(d: StageDrawing): StageDrawing {
+  const { over: call, step, sentence, buttons: { filled, quiet, link } } = d;
+  if (!call || !sentence) return d;
+  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }])], less = all.findIndex((q) => asUrgent(call.sentence, q.sentence));
+  all.splice(less < 0 ? all.length : less, 0, call);
+  return { ...d, sentence: all[0].sentence, step: { act: null, under: 'aircraft', steps: [], work: false, moves: null, ...step, ways: [], copies: [], wrong: false, questions: all }, buttons: { filled: null, quiet: null, link: null } };
 }
 
 /** What is asked at the stand once Dispatch is through, and later in the flight: it goes over the stage that is there. */

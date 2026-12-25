@@ -228,3 +228,16 @@ test('two stops closer than a finger is wide have their buttons one above the ot
     tops.forEach((a, i) => { const b = tops[i + 1]; if (b && b.x - a.x < HIT / 2) assert.notEqual(a.top, b.top, `${stops[i].stop.id} beside ${stops[i + 1].stop.id} at ${size.width}`); });
   }
 });
+
+test('the place to be back by gives way to the small steps, and stands wherever there are none', () => {
+  let gone = 0;
+  for (const size of ROOMS) for (let ahead = 0.2; ahead < 3; ahead += 0.2) {
+    const p: LinePicture = { ...flight(5.4, [4, 11.9, 0.75]), away: { at: 5.4 + ahead, label: 'be back here' } }, h: Hanging = { under: 'aircraft', height: 84, width: 240 };
+    assert.ok(laid(p, size).all.away || laid(p, size).v.x(p.away!.at) > laid(p, size).v.end, `${size.width}, ${ahead.toFixed(1)} ahead`);
+    const { all } = laid(p, size, h), { away, steps } = all;
+    if (!away) { gone++; continue; }
+    const right = steps!.flip ? steps!.left + steps!.width : steps!.left + Math.min(steps!.width, h.width), list: Box = { left: right - Math.min(steps!.width, h.width), right, top: steps!.top, bottom: steps!.top + h.height }, k = wide(away.words.text) / 2;
+    assert.ok(!meet(list, { left: away.x - 1, right: away.x + 1, top: away.top, bottom: away.bottom }) && !meet(list, { left: away.words.x - k, right: away.words.x + k, top: away.words.y - 12, bottom: away.words.y + 5 }), `${size.width}, ${ahead.toFixed(1)} ahead`);
+  }
+  assert.ok(gone > 0);
+});
