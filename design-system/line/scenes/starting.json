@@ -1003,6 +1003,10 @@
     "under": "start",
     "steps": [
      {
+      "name": "Active Sky",
+      "state": "done"
+     },
+     {
       "name": "MSFS 2024",
       "state": "done"
      },
@@ -1013,20 +1017,10 @@
      {
       "name": "Pegasus",
       "state": "failed",
-      "press": {
-       "press": "dis.startRest",
-       "label": "Start it again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      },
       "words": "It was not seen running."
      }
     ],
     "work": false,
-    "before": "1 running",
     "all": true
    },
    "phone": {
@@ -3463,7 +3457,7 @@
      }
     ],
     "work": true,
-    "before": "3 running",
+    "before": "3 more running",
     "after": "4 to come",
     "all": true
    },
@@ -3488,7 +3482,7 @@
      }
     ],
     "work": true,
-    "before": "3 running",
+    "before": "3 more running",
     "after": "5 to come",
     "all": true
    }
@@ -4591,30 +4585,29 @@
     "under": "start",
     "steps": [
      {
+      "name": "Example Application with a very long name indeed",
+      "state": "done"
+     },
+     {
       "name": "vPilot",
       "state": "done"
      },
      {
       "name": "Pegasus",
       "state": "failed",
-      "press": {
-       "press": "dis.startRest",
-       "label": "Start it again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      },
       "words": "It was not seen running."
      },
      {
       "name": "Example App 6",
       "state": "done"
+     },
+     {
+      "name": "Example App 7",
+      "state": "done"
      }
     ],
     "work": false,
-    "before": "9 running",
+    "before": "7 more running",
     "all": true
    },
    "phone": {
@@ -4639,7 +4632,7 @@
      }
     ],
     "work": false,
-    "before": "8 running",
+    "before": "8 more running",
     "all": true
    }
   },
@@ -5789,7 +5782,7 @@
      }
     ],
     "work": true,
-    "before": "2 running",
+    "before": "2 more running",
     "after": "5 to come",
     "all": true
    },
@@ -5815,7 +5808,7 @@
      }
     ],
     "work": true,
-    "before": "3 running",
+    "before": "3 more running",
     "after": "5 to come",
     "all": true
    }
@@ -7388,7 +7381,7 @@
      }
     ],
     "work": false,
-    "before": "1 running",
+    "before": "1 more running",
     "all": true
    }
   },
@@ -9917,7 +9910,7 @@
    "icon": "hand",
    "app": "vpilot",
    "words": "Can't tell if vPilot runs.",
-   "second": "wayPoint can't tell if it is running, so it started nothing. Without vPilot, wayPoint can't connect you to VATSIM.",
+   "second": "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM.",
    "tag": "Your turn",
    "work": true
   },
@@ -13773,6 +13766,11 @@
      },
      {
       "wire": "dis.apps.row",
+      "label": "Your apps have not started yet",
+      "text": "They start in this order once the flight is planned. Stop now and nothing was started."
+     },
+     {
+      "wire": "dis.apps.row",
       "label": "Active Sky",
       "text": "Running",
       "app": {
@@ -14693,7 +14691,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Active Sky",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "activeSky",
        "state": "lit"
@@ -14702,7 +14700,7 @@
      {
       "wire": "dis.apps.row",
       "label": "MSFS 2024",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "msfs2024",
        "state": "lit"
@@ -14711,7 +14709,7 @@
      {
       "wire": "dis.apps.row",
       "label": "vPilot",
-      "text": "Starting",
+      "text": "Starting, last read 10:00Z",
       "app": {
        "icon": "vpilot",
        "state": "dim"
@@ -14720,7 +14718,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Pegasus",
-      "text": "Waiting for vPilot",
+      "text": "Waiting for vPilot, last read 10:00Z",
       "app": {
        "icon": "pegasus",
        "state": "dim"
@@ -14729,7 +14727,7 @@
      {
       "wire": "dis.apps.row",
       "label": "GSX",
-      "text": "Starts with the sim",
+      "text": "Starts with the sim, last read 10:00Z",
       "app": {
        "icon": "gsx",
        "state": "dim"
@@ -14738,7 +14736,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Any2GSX",
-      "text": "Starts with the sim",
+      "text": "Starts with the sim, last read 10:00Z",
       "app": {
        "icon": "any2gsx",
        "state": "dim"
@@ -14747,7 +14745,7 @@
      {
       "wire": "dis.apps.row",
       "label": "SimBrief",
-      "text": "Plan read",
+      "text": "Plan read, last read 10:00Z",
       "app": {
        "icon": "simbrief",
        "state": "lit"
@@ -14993,12 +14991,12 @@
      {
       "wire": "dis.facts",
       "label": "Running",
-      "text": "2 of 4"
+      "text": "2 of 4, last read 10:00Z"
      },
      {
       "wire": "dis.apps.row",
       "label": "Active Sky",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "activeSky",
        "state": "lit"
@@ -15007,7 +15005,7 @@
      {
       "wire": "dis.apps.row",
       "label": "MSFS 2024",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "msfs2024",
        "state": "lit"
@@ -15016,7 +15014,7 @@
      {
       "wire": "dis.apps.row",
       "label": "vPilot",
-      "text": "Starting",
+      "text": "Starting, last read 10:00Z",
       "app": {
        "icon": "vpilot",
        "state": "dim"
@@ -15025,7 +15023,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Pegasus",
-      "text": "Waiting for vPilot",
+      "text": "Waiting for vPilot, last read 10:00Z",
       "app": {
        "icon": "pegasus",
        "state": "dim"
@@ -15034,7 +15032,7 @@
      {
       "wire": "dis.apps.row",
       "label": "GSX",
-      "text": "Starts with the sim",
+      "text": "Starts with the sim, last read 10:00Z",
       "app": {
        "icon": "gsx",
        "state": "dim"
@@ -15043,7 +15041,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Any2GSX",
-      "text": "Starts with the sim",
+      "text": "Starts with the sim, last read 10:00Z",
       "app": {
        "icon": "any2gsx",
        "state": "dim"
@@ -15052,7 +15050,7 @@
      {
       "wire": "dis.apps.row",
       "label": "SimBrief",
-      "text": "Plan read",
+      "text": "Plan read, last read 10:00Z",
       "app": {
        "icon": "simbrief",
        "state": "lit"

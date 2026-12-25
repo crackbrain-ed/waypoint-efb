@@ -22772,7 +22772,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Loading, not ready yet, last read 10:00Z",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -22781,7 +22781,7 @@
      {
       "wire": "dis.apps.row",
       "label": "GSX",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "gsx",
        "state": "lit"
@@ -22790,7 +22790,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Any2GSX",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "any2gsx",
        "state": "lit"
@@ -22799,7 +22799,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Active Sky",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "activeSky",
        "state": "lit"
@@ -22808,7 +22808,7 @@
      {
       "wire": "dis.apps.row",
       "label": "vPilot",
-      "text": "Running",
+      "text": "Running, last read 10:00Z",
       "app": {
        "icon": "vpilot",
        "state": "lit"
@@ -22817,7 +22817,7 @@
      {
       "wire": "dis.apps.row",
       "label": "SimBrief",
-      "text": "Plan read",
+      "text": "Plan read, last read 10:00Z",
       "app": {
        "icon": "simbrief",
        "state": "lit"
