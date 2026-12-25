@@ -1,14 +1,15 @@
 // Settings, Look, for its tests: pictures with a light of the test's own, own pictures that are read or not, and what the core answers.
-import type { SetupView, Snapshot, Wallpaper } from '../state.ts';
+import type { SetupView, Snapshot } from '../state.ts';
 import { act, window } from './dom.ts';
 import { core, openSettings, tick, type Core } from './settings.ts';
+import { own, told, wall, type Look } from './lookViews.ts';
 import { load, loadSetup } from './snapshots.ts';
 
-export type Look = Partial<SetupView['wallpaper']>;
+export { own, told, type Look };
+
 /** One colour of a picture, or two: the left half and the right half. */
 export type Lights = Record<string, readonly (readonly [number, number, number])[] | 'refused'>;
 export const uuid = (n: number) => `3f2504e0-4f89-41d3-9a0c-0305e82c33${String(n).padStart(2, '0')}`;
-export const own = (n: number) => `own-${n}`;
 /** What a canvas was asked for, and how large it was. */
 export const measured: { src: string; width: number; height: number }[] = [];
 
@@ -41,13 +42,6 @@ export function lit(lights: Lights): void {
   } as never;
 }
 
-const wall = (more: Look): SetupView['wallpaper'] => ({ picture: null, strength: 45, tint: 'theme', plainInFlight: false, showAircraft: true, own: [], panelOpacity: 100, showTips: true, reduceMotion: false, ...more });
-/** What the core sends with this setup. `flying`: between off blocks and on blocks. */
-export function told(snapshot: Snapshot, look: Look, flying = false): Snapshot {
-  const now = wall(look), { picture, strength, tint, showAircraft, panelOpacity, showTips, reduceMotion } = now;
-  const shown: Wallpaper | undefined = picture === null || (now.plainInFlight && flying) ? undefined : { id: picture, own: now.own.includes(picture), strength, tint, showAircraft };
-  return { ...snapshot, wallpaper: shown, look: { panelOpacity, showTips, reduceMotion } };
-}
 export interface LookOptions { look?: Look; view?: Partial<SetupView>; snapshot?: Snapshot; flying?: boolean; device?: boolean; lost?: boolean; /** Own pictures that never come, and those that can't be read. */ waits?: string[]; broken?: string[]; holds?: (view: SetupView, snapshot: Snapshot) => Core }
 
 export async function openLook({ look = {}, view: more, snapshot = load('start-empty'), flying, device, lost, waits = [], broken = [], holds }: LookOptions = {}) {

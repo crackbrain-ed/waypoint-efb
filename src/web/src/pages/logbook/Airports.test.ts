@@ -2,7 +2,8 @@
 // globe alone.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import { airportsViews, openAirports } from '../../testing/airportsViews.ts';
+import { airportsViews } from '../../testing/airportsViews.ts';
+import { openAirports } from '../../testing/openBook.ts';
 import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
 

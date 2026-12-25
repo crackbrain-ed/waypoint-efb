@@ -2,7 +2,8 @@
 import type { Scene } from '../coverage.ts';
 import { document } from '../dom.ts';
 import { tick } from '../line.ts';
-import { airlineLists, before, beforeViews, openBefore, switchedOff, type BeforeView } from '../beforeViews.ts';
+import { airlineLists, before, beforeViews, switchedOff, type BeforeView } from '../beforeViews.ts';
+import { openBefore } from '../openBefore.ts';
 import { entry } from '../start.ts';
 
 const booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' }, registration: 'XX-AAA' };

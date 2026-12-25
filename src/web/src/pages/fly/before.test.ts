@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { cleaned, checks } from '../../stage/form.ts';
-import { airlineLists, before, beforeViews, openBefore, switchedOff, write, type BeforeView } from '../../testing/beforeViews.ts';
+import { airlineLists, before, beforeViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
+import { openBefore, write } from '../../testing/openBefore.ts';
 import { act, close, document, pageTools, render, window } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews } from '../../testing/debriefViews.ts';
