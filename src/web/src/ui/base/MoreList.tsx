@@ -12,8 +12,8 @@ export interface MoreRow {
   tag?: string;
   /** Makes the whole row a press. */
   press?: { id: string; run: () => void };
-  /** It is to be looked at: the tag has the colour, and `icon` stands before the label. */
-  tone?: 'caution'; icon?: string;
+  /** It is to be looked at: the tag has the colour, and `icon` stands before the label. `iconSaid`: its name for a screen reader, where no tag says it. */
+  tone?: 'caution'; icon?: string; iconSaid?: string;
   /** The sign of the app it is about, before the label. */
   app?: { icon: string; state?: 'dim' | 'lit' | 'failed' };
 }
@@ -33,7 +33,7 @@ export function MoreList({ title, rows, names, actions }: { title?: string; rows
       <dl>
         {rows.map((row, i) => (
           <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} key={i}>
-            <dt className="wl-more-list__name" data-sign={row.icon || row.app ? '' : undefined}>{row.app && <AppIcon id={row.app.icon} state={row.app.state} />}{row.icon && <Icon name={row.icon} size={18} />}{row.press ? <button type="button" className="wl-more-list__press" data-press={row.press.id} onClick={row.press.run}>{row.label}</button> : row.label}</dt>
+            <dt className="wl-more-list__name" data-sign={row.icon || row.app ? '' : undefined}>{row.app && <AppIcon id={row.app.icon} state={row.app.state} />}{row.icon && <Icon name={row.icon} size={18} label={row.iconSaid} />}{row.press ? <button type="button" className="wl-more-list__press" data-press={row.press.id} onClick={row.press.run}>{row.label}</button> : row.label}</dt>
             <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag tone={row.tone}>{row.tag}</Tag></>}</dd>
           </div>
         ))}

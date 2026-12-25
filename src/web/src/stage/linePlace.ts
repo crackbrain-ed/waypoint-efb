@@ -45,7 +45,7 @@ export interface LineNode {
 }
 /** Where the aircraft stands before it moves: a whole aircraft before the first gate. The line comes from the stops of the evening before it. */
 export const AT_STAND = -0.7, BEFORE = -2;
-export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms';
+export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms' | 'untold';
 /** A later one is drawn over an earlier one. */
 export interface LineStretch { from: number; to: number; kind: StretchKind; label: string | null }
 /** What stands on the line beside its nodes: where a sector begins, a point of the plan, the sunset. A point without words is only a point. */

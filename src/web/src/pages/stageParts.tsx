@@ -1,5 +1,5 @@
 // What every page of a stage draws the same way: a value of the model, a press of it, and its sentence. The pages take them from here.
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StageButton } from '../stage/buttons.ts';
 import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
@@ -16,6 +16,7 @@ import { Menu, type MenuItem } from '../ui/overlay/Menu.tsx';
 import { Popover } from '../ui/overlay/Popover.tsx';
 import type { Out } from '../ui/shell/Header.tsx';
 import { NetState } from '../ui/shell/NetState.tsx';
+import { useWait } from '../wait.ts';
 import type { Actions } from '../wire/actions.ts';
 import { may, type Place } from '../wire/place.ts';
 import type { SentId } from '../wire/presses/index.ts';
@@ -35,7 +36,7 @@ export function valueProps(v: StageValue, now: string, lost: boolean, said = tru
  * It follows the readings, and closes when what it belongs to is gone or the stage is another one. `clear`: what stands under the list of the
  * large value, where the messages are.
  */
-export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; drawn: ReactNode } {
+export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; shown: StageList | null; drawn: ReactNode } {
   type Asked = { stage: string; kind: 'value' | 'stop'; id: string };
   const [asked, setAsked] = useState<Asked | null>(null), opener = useRef<HTMLElement>(null);
   const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
@@ -46,7 +47,9 @@ export function useMore({ list: { title: stage }, values, stops }: Pick<StageDra
     // One with nothing behind it is no button.
     of: (v) => (v.more.rows.length ? { press: 'more.value', open: isOpen('value', v.wire), onPress: open('value', v.wire) } : undefined),
     stop: (id) => (stops[id] ? { id: 'more.stop', open: isOpen('stop', id), run: open('stop', id) } : undefined),
-    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? clear : under?.(shown)} />}</Popover>,
+    shown: shown ?? null,
+    // The large value's has the messages' press too, before what else can be done there.
+    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.rows} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? <>{clear}{under?.(shown)}</> : under?.(shown)} />}</Popover>,
   };
 }
 
@@ -77,14 +80,22 @@ export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, acti
   };
 }
 
+/** What the core says to a press that came too early, for as long as it holds. */
+export function useEarly(actions: Actions, id: SentId): string | null {
+  const refused = useSyncExternalStore(actions.subscribe, () => actions.refusal(id));
+  return useWait(useMemo(() => (refused?.code === 'too-early' ? { words: refused.says, until: Date.now() + refused.waitSeconds * 1000 } : null), [refused]));
+}
+
 /** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
 const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read'];
 /** A sentence of the model as it is drawn. */
 export const drawSentence = ({ tone, icon, app, text, second, tag, share, time, ends }: StageSentence, lost: boolean, little = false): ReactNode => <Sentence tone={tone} icon={icon} app={app} second={little && ends ? undefined : second} tag={tag} share={share} time={time} work={!lost}>{text}</Sentence>;
-/** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. */
-export function useSaid({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, lost: boolean, actions: Actions, little = false): { drawn: ReactNode; refused: boolean } {
+/** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. `listed`: the list that is open. */
+export function useSaid({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, lost: boolean, actions: Actions, little = false, listed: StageList | null = null): { drawn: ReactNode; refused: boolean } {
   const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...[step, ...(step?.questions ?? [])].flatMap((q) => q?.ways ?? []).map((w) => w.press as SentId), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet]).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
-  const refused = useSyncExternalStore(actions.subscribe, () => ids.map(actions.refusal).find((r) => r !== null) ?? null);
+  // One that came too early is over by itself. While the open list has its press, the words stand there.
+  const held = useEarly(actions, 'dis.read'), there = !!listed?.presses?.some((p) => p.press === 'dis.read');
+  const refused = useSyncExternalStore(actions.subscribe, () => ids.filter((id) => id !== 'dis.read' || (held !== null && !there) || actions.refusal(id)?.code !== 'too-early').map(actions.refusal).find((r) => r !== null) ?? null);
   // Questions that stand together are drawn with their presses, so here is only what is said over them.
   const own = sentence && !step?.questions ? drawSentence(sentence, lost, little) : null;
   // The presses of a step stay, and so do the words they answer.

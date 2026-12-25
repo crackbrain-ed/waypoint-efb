@@ -7,9 +7,11 @@ import { formatAge, formatTime } from '../wire/format.ts';
 import { nameOf } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { End } from './runway.ts';
+import type { StageSentence } from './sentence.ts';
 import { madeAt } from './weather.ts';
+import { ofpOf, type Ofp } from './ways.ts';
 
-export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tag?: string; tone?: 'caution'; icon?: string }[] }
+export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tag?: string; tone?: 'caution'; icon?: string }[]; /** The address of the printed plan, where the flight brief stands. */ ofp?: Ofp }
 type Rows = AirportList['rows'];
 
 const parts: Record<string, string> = {
@@ -20,12 +22,18 @@ function briefLine(line: BriefLine): { wire: string; label: string; text: string
   const label = parts[line.id] ?? 'Brief', text = `${line.before ?? ''}${line.strong ?? ''}${line.text}`.trim();
   return { wire: 'wx.brief', label, text: text.startsWith(`${label}: `) ? text.slice(label.length + 2).replace(/^./, (c) => c.toUpperCase()) : text };
 }
-/** The brief of today, as text or as figures, as the pilot has it in More. It stands with the airport it is about. */
+/** The brief of today, with every warning on the route and not only the first ones, as text or as figures, as the pilot has it in More. It stands with the airport it is about. */
 function briefRows(s: Snapshot, end: End): Rows {
   const box = briefBox(s, []);
   if (!box || (box.title === 'Flight brief' ? 'from' : 'to') !== end) return [];
-  const rows = box.lines ? box.lines.map(briefLine) : box.rows.map((r) => ({ wire: 'wx.brief', label: r.label, text: String(r.value ?? '') }));
+  const rows = box.lines ? box.lines.flatMap((l) => [briefLine(l), ...(l.more ?? []).map((text) => ({ wire: 'wx.brief', label: 'Also on the route', text }))]) : box.rows.map((r) => ({ wire: 'wx.brief', label: r.label, text: String(r.value ?? '') }));
   return rows.length ? [...rows, ...(box.foot ? [{ wire: 'wx.brief', label: 'Brief read from', text: box.foot }] : [])] : [];
+}
+
+/** The first line of the brief, for a stage that has nothing to say. One that warns is a caution there too. */
+export function briefSentence(s: Snapshot): StageSentence | null {
+  const line = (live.brief(s) ?? [])[0], text = line && `${line.before ?? ''}${line.strong ?? ''}${line.text}`.trim();
+  return text ? { tone: line.warn ? 'caution' : 'plain', icon: line.warn ? (/thunderstorms/i.test(text) ? 'weather-storm' : 'turbulence') : 'note', text: text[0].toUpperCase() + text.slice(1) } : null;
 }
 
 const said: Partial<Record<WeatherRow['key'], [wire: string, label: string]>> = {
@@ -73,5 +81,6 @@ export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | 
       ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
       ...briefRows(s, end), ...reportRows(w), ...acrossRow(w),
     ],
+    ...(end === 'from' && ofpOf(s) && { ofp: ofpOf(s)! }),
   };
 }

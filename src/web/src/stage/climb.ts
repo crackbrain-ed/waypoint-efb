@@ -34,7 +34,7 @@ export function climb(s: Snapshot, page: Page): StageDrawing {
   // Down again in a short circuit the core still calls it the climb: then neither is said.
   const down = around && rate !== null && rate.n <= DOWNWARD;
   return drawingOf(s, page, {
-    says: [down ? null : around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : topOfClimb(s, page)], list: airList(s, page, 'Climb', { more: flaps(s, page, true) }), none: NO_LEVEL,
+    says: [down ? null : around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : topOfClimb(s, page)], list: airList(s, page, 'Climb', { ahead: true, more: flaps(s, page, true) }), none: NO_LEVEL,
     // The plan's first cruise level is behind it then.
     values: [level(s, page, around), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
     // After a go-around it climbs near the end of the line.

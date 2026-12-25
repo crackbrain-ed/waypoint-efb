@@ -72,7 +72,7 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
       <Briefing figures={more.figures} lost={lost} actions={actions} setupVersion={setupVersion} />
       <div className="wl-menu wl-page-around__entries">
         {more.asks && <Entry icon="list" press="more.asks" onPress={() => onView('asks')}>Asks and steps in this flight{more.count && <span className="wl-menu__note">{more.count.n} {more.count.words}</span>}</Entry>}
-        {more.apps && <Entry icon="power" press="more.apps" onPress={() => onView('apps')}>Apps</Entry>}
+        <Entry icon="power" press="more.apps" onPress={() => onView('apps')}>Apps</Entry>
         {more.record && <Entry icon="stages" press="more.record" onPress={() => onView('record')}>Flight record</Entry>}
         {charts && <OutLink className="wl-menu__item" href={charts.href} press="more.charts" onGo={onClose} onOpen={() => void outside('more.charts', { flight: charts.flight })}><Icon name="map" /><span>Charts</span><Icon name="external" size={18} /></OutLink>}
         {more.flows && <Entry icon="flows" press="more.flows" onPress={then(onFlows)}>Change the start order in Flows</Entry>}

@@ -5,8 +5,8 @@ import type { StageId } from '../state.ts';
 export interface TodayRow {
   /** Its ids in the maps. It is found under any of them. */
   wires: readonly string[];
-  /** On the screen, on the line, only in a list one press away, or with the airports of the foot: in a cell, or in the list of its name. */
-  at: 'screen' | 'line' | 'list' | 'foot';
+  /** On the screen, on the line, only in a list one press away, or with the airports of the foot: in a cell, or in the list of its name; a press or a link under a list. */
+  at: 'screen' | 'line' | 'list' | 'foot' | 'press' | 'link';
   /** The task that shows it, while it can't be seen yet. */
   until?: string;
   /** Left out while the reading is old: what it compares is of now. */
@@ -36,6 +36,15 @@ const inTheAir: Rows = {
 };
 const windAloft: Rows = { 'value wind': { wires: ['air.wind'], at: 'screen' }, 'under wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true } };
 const here: Rows = { 'here windHere': { wires: ['air.wind'], at: 'screen' }, 'here airHere': { wires: ['more.oat'], at: 'list' } };
+/** The brief box: in the list of its airport. */
+const brief: Rows = {
+  'brief line': { wires: ['wx.brief'], at: 'foot' }, 'brief more': { wires: ['wx.brief'], at: 'foot' }, 'brief row': { wires: ['wx.brief'], at: 'foot' }, 'brief read': { wires: ['wx.brief'], at: 'foot' },
+};
+/** "On this sector": every warning, whether they were read, and the plan's winds. */
+const sector: Rows = {
+  'sector warning': { wires: ['more.sector.warning'], at: 'list' }, 'sector said': { wires: ['more.sector'], at: 'list' }, 'sector until': { wires: ['more.sector'], at: 'list' },
+  'sector read': { wires: ['more.sector.read'], at: 'list' }, 'sector wind': { wires: ['more.sector.wind'], at: 'list' }, 'sector more': { wires: ['more.sector.points'], at: 'list' },
+};
 // The weather of the airport is the foot's.
 const report: Rows = {
   'value wind': { wires: ['foot.wind'], at: 'foot' },
@@ -55,7 +64,10 @@ const runwayDrawn: Rows = { 'drawing runway': { wires: ['std.rwy', 'air.run'], a
 
 export const flightToday: Partial<Record<StageId, Rows>> = {
   prepare: {
-    ...everywhere, ...departure, ...report,
+    ...everywhere, ...brief, ...departure, ...report,
+    'pass again': { wires: ['dis.read'], at: 'press' }, 'pass time': { wires: ['more.flightTime'], at: 'list' },
+    'pass aboard': { wires: ['more.pax'], at: 'list' },
+    'link ofp': { wires: ['out.ofp'], at: 'link' }, 'link ofp foot': { wires: ['out.ofp'], at: 'link' },
     'value windHere': { wires: ['more.wind.sim'], at: 'list' },
     'under windHere': { wires: ['more.wind.sim'], at: 'list' },
     'value temperature': { wires: ['foot.temp'], at: 'foot' },
@@ -85,7 +97,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'row first': { wires: ['more.first'], at: 'list' },
   },
   climb: {
-    ...everywhere, ...inTheAir, ...speed, ...windAloft, ...here,
+    ...everywhere, ...sector, ...inTheAir, ...speed, ...windAloft, ...here,
     'under altitude': { wires: ['more.cruise'], at: 'list' },
     'value verticalSpeed': { wires: ['air.vs'], at: 'screen' },
     'value flaps': { wires: ['air.flaps'], at: 'list' },
@@ -95,7 +107,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'drawing top': { wires: ['more.cruise'], at: 'list' },
   },
   cruise: {
-    ...everywhere, ...inTheAir, ...speed, ...windAloft, ...here,
+    ...everywhere, ...sector, ...inTheAir, ...speed, ...windAloft, ...here,
     'value toGo': { wires: ['air.togo'], at: 'screen' },
     'under toGo': { wires: ['more.togo.in'], at: 'list' },
     'under altitude': { wires: ['air.level.plan'], at: 'screen' },
@@ -107,7 +119,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'drawing points': { wires: ['air.next'], at: 'list' },
   },
   descent: {
-    ...everywhere, ...inTheAir, ...windAloft, ...arrival, ...report,
+    ...everywhere, ...brief, ...inTheAir, ...windAloft, ...arrival, ...report,
     // Without a report the wind is the aircraft's own.
     'value wind': { wires: ['air.wind'], at: 'screen' }, 'under wind': { wires: ['more.wind.nose'], at: 'list', freshOnly: true },
     'under altitude': { wires: ['more.level.off'], at: 'list', freshOnly: true },
@@ -118,7 +130,7 @@ export const flightToday: Partial<Record<StageId, Rows>> = {
     'drawing points': { wires: ['air.next'], at: 'list' },
   },
   approach: {
-    ...everywhere, ...inTheAir, ...speed, ...arrival, ...report, ...reportWind, ...runwayDrawn,
+    ...everywhere, ...brief, ...inTheAir, ...speed, ...arrival, ...report, ...reportWind, ...runwayDrawn,
     'value windHere': { wires: ['air.wind'], at: 'screen' },
     'under windHere': { wires: ['air.wind'], at: 'screen' },
     'under altitude': { wires: ['air.vs'], at: 'screen' },
