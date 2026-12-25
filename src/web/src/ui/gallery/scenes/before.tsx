@@ -25,7 +25,7 @@ import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import { Opens } from '../Opens.tsx';
 import { AIRLINER } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
-import type { ComponentProps } from 'react';
+import { useEffect, type ComponentProps } from 'react';
 import scenes from '../../../../../../design-system/line/scenes/before.json';
 
 /**
@@ -43,7 +43,7 @@ interface Drawn {
     first: boolean; greets: boolean; typed: string; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string; tag?: string } | null; title: string | null; case: { id: string; wire?: string; press: Link | null } | null; act: string | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
     dispatch: { opens: string | null; busy: boolean; disabled: boolean; quiet?: true } | null; way: Link | null; more: Link[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
   };
-  recent: { rows: ListedFlight[]; says: string | null }; activity: ComponentProps<typeof Line>['activity']; steps: { under: string; steps: Step[]; work: boolean; words: StepsWords } | null;
+  recent: { rows: ListedFlight[]; says: string | null }; activity: ComponentProps<typeof Line>['activity']; steps: Record<'wide' | 'phone', { under: string; steps: Step[]; work: boolean; before?: string; after?: string; words: StepsWords }> | null;
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[];
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
@@ -58,7 +58,9 @@ function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { bo
 
 export default function Scene({ view = 'first' }: { view?: string }) {
   const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
-  const sky = skies && skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = phone ? null : steps;
+  const sky = skies && skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = steps && steps[phone ? 'phone' : 'wide'];
+  // The rows are under the first screen: their picture is of the page scrolled to its end.
+  useEffect(() => { if (view === 'recent') { const stage = document.querySelector('.wl-app-shell__stage')!; stage.scrollTop = stage.scrollHeight; } }, [view, phone]);
   const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const drawn = (
@@ -120,6 +122,7 @@ export function check(): string[] {
   const way = document.querySelector('.wl-page-before__way .wl-select-box__value');
   if (way && way.scrollWidth > way.clientWidth + 1) wrong.push('the way to fly is cut');
   for (const link of document.querySelectorAll('.wl-page-before__line button')) { const text = document.createRange(); text.selectNodeContents(link); const at = text.getBoundingClientRect(), room = link.getBoundingClientRect(); if (at.left < room.left - 1 || at.right > room.right + 1 || room.right > innerWidth) wrong.push(`${link.textContent} runs out of its place`); if (new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size > 1) wrong.push(`${link.textContent} is broken into lines`); }
-  if (send && (send.bottom > innerHeight || send.right > innerWidth || send.top < 0)) wrong.push(`Dispatch is out of the window: ${send.top} to ${send.bottom}`);
+  const by = stage!.scrollTop;
+  if (send && (send.bottom + by > innerHeight || send.right > innerWidth || send.top + by < 0)) wrong.push(`Dispatch is out of the window: ${send.top + by} to ${send.bottom + by}`);
   return wrong;
 }

@@ -2662,34 +2662,67 @@
    "doneAt": null
   },
   "steps": {
-   "under": "book",
-   "steps": [
-    {
-     "name": "Jumpseat in vAMSYS",
-     "state": "work"
-    },
-    {
-     "name": "Read where vAMSYS has you",
-     "state": "toCome"
-    },
-    {
-     "name": "You are at XEXA",
-     "state": "toCome"
+   "wide": {
+    "under": "book",
+    "work": true,
+    "steps": [
+     {
+      "name": "Jumpseat in vAMSYS",
+      "state": "work"
+     },
+     {
+      "name": "Read where vAMSYS has you",
+      "state": "toCome"
+     },
+     {
+      "name": "You are at XEXA",
+      "state": "toCome"
+     }
+    ],
+    "words": {
+     "states": {
+      "toCome": "to come",
+      "work": "at work",
+      "done": "done",
+      "turn": "your turn",
+      "failed": "failed",
+      "stopped": "stopped",
+      "unknown": "not known"
+     },
+     "turn": "Your turn",
+     "all": "All steps"
     }
-   ],
-   "work": true,
-   "words": {
-    "states": {
-     "toCome": "to come",
-     "work": "at work",
-     "done": "done",
-     "turn": "your turn",
-     "failed": "failed",
-     "stopped": "stopped",
-     "unknown": "not known"
-    },
-    "turn": "Your turn",
-    "all": "All steps"
+   },
+   "phone": {
+    "under": "book",
+    "work": true,
+    "steps": [
+     {
+      "name": "Jumpseat in vAMSYS",
+      "state": "work"
+     },
+     {
+      "name": "Read where vAMSYS has you",
+      "state": "toCome"
+     },
+     {
+      "name": "You are at XEXA",
+      "state": "toCome"
+     }
+    ],
+    "words": {
+     "states": {
+      "toCome": "to come",
+      "work": "at work",
+      "done": "done",
+      "turn": "your turn",
+      "failed": "failed",
+      "stopped": "stopped",
+      "unknown": "not known"
+     },
+     "turn": "Your turn",
+     "all": "All steps"
+    }
    }
   },
   "line": {

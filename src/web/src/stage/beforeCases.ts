@@ -47,7 +47,7 @@ const hereOf = (s: Snapshot, f: FormFly): string | null => (f.at !== 'ready' && 
 /** What the page of today offers of the jumpseat, by the same rules: never beside an open booking, and only from the airport of a list that was read. */
 export function jumpseatRow(s: Snapshot, f: FormFly, opened: boolean): HereRow & { here: string | null; ready: boolean; leaves: boolean } {
   const view = live.jumpseat(s), over = jumpseatOver(view), listFrom = f.lists.view?.from ?? null, here = hereOf(s, f), on = f.airline && f.listed && !f.airlineOut;
-  const ready = on && f.at === 'ready' && !!listFrom && !f.openBooking && over, unsure = !on || (f.at === 'ready' && (!listFrom || !!f.openBooking));
+  const ready = on && f.at === 'ready' && !!listFrom && !f.openBooking && over, unsure = !on || !!f.openBooking || (f.at === 'ready' && !listFrom);
   const row = hereRow({
     ready, unsure, here, live: simAirport(s), near: simNear(s), simFlight: simTells(s), landed: f.offered?.source === 'lastFlight' ? f.offered.icao : null, opened, simOff: live.sim(s) === 'off', after: view?.at ?? null,
   });
@@ -72,7 +72,7 @@ function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap): BeforeCase | nul
   const NAME = '\u0001', said: JumpseatSays | undefined = jumpseatSays(view, hereOf(s, f), NAME, live.now(s)), step = jumpseatStep(s, f, act);
   if (!said || !step) return null;
   const text = `${words(said.words)}${said.as ?? ''}`.replaceAll(NAME, () => airlineOf(f)).trim();
-  const starts = (does: JumpseatPress) => does === 'jumpseat' || does === 'another', unsure = f.at === 'ready' && (!f.lists.view?.from || !!f.openBooking), over = jumpseatOver(view);
+  const starts = (does: JumpseatPress) => does === 'jumpseat' || does === 'another', unsure = !!f.openBooking || (f.at === 'ready' && !f.lists.view?.from), over = jumpseatOver(view);
   const press: Record<JumpseatPress, Omit<FormLink, 'text'>> = {
     jumpseat: { press: 'fly.jumpseat', args: { icao: view.icao } }, another: { press: 'fly.jumpseat.other' }, read: { press: 'fly.lists.read' }, look: { press: 'fly.airline.open' }, show: { press: 'fly.lists.show' },
     notThrough: { press: 'fly.jumpseat', args: { icao: view.icao, notThrough: true } },

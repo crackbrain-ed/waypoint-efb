@@ -78,7 +78,7 @@ test('risk 1: with a booking open nothing starts a jumpseat, in no state of it a
   for (const at of [null, ...JUMPS]) for (const listed of ['ready', 'reading', 'noAnswer'] as const) {
     const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXD' }, view = at ? jumpsTo(at, {}, { open, at: listed }) : away({ open, at: listed }), b = await openBefore(view), name = `${at}, ${listed}`;
     const starts = b.page.all<HTMLButtonElement>('[data-press="fly.jumpseat.other"], [data-press="fly.pick.jumpseat"], [data-press="fly.jumpseat"]').filter((e) => !/did not go through/.test(e.textContent!));
-    if (listed === 'ready' || !at) assert.deepEqual(starts.map((e) => e.textContent), [], name);
+    assert.deepEqual(starts.map((e) => e.textContent), [], name);
     assert.ok(!dispatch(b), `${name}: no booking beside it`);
     b.end();
   }

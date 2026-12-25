@@ -35,13 +35,13 @@ async function dataOf(view: BeforeView) {
   if (view.where) { act(() => { held.where(view.where!); }); for (let i = 0; i < 4; i++) await tick(); }
   if (view.press) { act(() => held.press({ press: view.press!, text: '' })); await tick(); }
   const { form, fly, apps, names } = held, at = (code: string | null) => (code ? PLACES[code] as never : null), around = aroundForm({ s, fly, form, apps, ends: endsOf(s, at(form.from), at(form.to)), town: (code) => names(code).town });
-  const small = underStop(around.steps, false, form.sentence?.text);
+  const small = (phone: boolean) => { const { steps, ...step } = underStop(around.steps, phone, form.sentence?.text)!; return { ...step, steps: steps.map(({ name, state }) => ({ name, state })), words: wordsOf('act.jumpseat') }; };
   const { callsign, from, to, free, meta, clock } = { ...headOf(s), ...around.head };
   act(() => root.unmount());
   page.all('*');
   end();
   return JSON.parse(JSON.stringify({
-    places, place, open: view.open ?? null, header: { callsign: callsign ?? undefined, from: from ?? undefined, to: to ?? undefined, free: free ?? undefined, meta: meta || undefined, clock }, net: around.net, form, recent: held.recent, activity: around.activity, steps: small && { under: small.under, steps: small.steps.map(({ name, state }) => ({ name, state })), work: small.work, words: wordsOf('act.jumpseat') },
+    places, place, open: view.open ?? null, header: { callsign: callsign ?? undefined, from: from ?? undefined, to: to ?? undefined, free: free ?? undefined, meta: meta || undefined, clock }, net: around.net, form, recent: held.recent, activity: around.activity, steps: around.steps && { wide: small(false), phone: small(true) },
     line: around.picture.model, label: around.picture.label, list: around.picture.list, sky: around.heights && { dark: skyAcross('dark', around.heights), light: skyAcross('light', around.heights) }, between: around.between,
     airports: around.foot.map((a) => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })),
   }).replaceAll('"url":"https://', '"url":"'));
