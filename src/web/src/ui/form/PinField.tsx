@@ -55,7 +55,7 @@ export function PinField({ label, digits, press, onDone, keep = false, help, onT
   );
   const digit = (text: string) => key(text, (pin) => pin + text);
   return (
-    <div className="wl-pin-field">
+    <div className="wl-pin-field" data-keys={tablet || undefined}>
       <label className="wl-pin-field__label" htmlFor={id}>{label}</label>
       <input className="wl-pin-field__input" id={id} ref={field} type="password" inputMode="numeric" maxLength={digits} autoComplete="off" data-press={press} disabled={closed}
         aria-busy={busy || undefined} aria-invalid={error ? true : undefined} aria-describedby={[help && `${id}help`, error && `${id}error`].filter(Boolean).join(' ') || undefined}

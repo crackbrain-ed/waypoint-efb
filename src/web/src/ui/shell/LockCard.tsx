@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { Button } from '../base/Button.tsx';
+import { PinField, type PinFieldProps, type PinHandle } from '../form/PinField.tsx';
 import { coverRest } from './cover.ts';
 import { Header } from './Header.tsx';
 import { Mark, NavRail, type Place } from './NavRail.tsx';
@@ -11,6 +12,12 @@ export interface LockCardProps {
   unlock: string;
   onUnlock: (pin: string) => void;
   press: string;
+  /** The field and its keys: what is pressed there stays in the page. */
+  pinPress: string;
+  /** Something was typed: the page takes a "Wrong PIN." away. */
+  onType?: () => void;
+  keys: PinFieldProps['keys'];
+  tablet?: boolean;
   /** A wrong PIN, or how long to wait. */
   message?: string;
   /** Too many tries: no other one until the wait is over. */
@@ -23,37 +30,27 @@ export interface LockCardProps {
   clock?: string;
   old?: boolean;
   /** How much waits for the pilot, and nothing of what it is. */
-  note?: string;
+  notes?: readonly string[];
+  /** Its id, for the wiring. */
+  wire?: string;
 }
 
 /** The lock over the whole page. The rest of the page can't be reached while it is there. The PIN stands in the field only: not in the state, not in an attribute. */
-export function LockCard({ title, label, unlock, onUnlock, press, message, waiting = false, busy = false, nav, clock, old, note }: LockCardProps) {
-  const card = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), id = useId();
+export function LockCard({ title, label, unlock, onUnlock, press, pinPress, onType, keys, tablet, message, waiting = false, busy = false, nav, clock, old, notes = [], wire }: LockCardProps) {
+  const card = useRef<HTMLDivElement>(null), field = useRef<PinHandle>(null), id = useId();
   useLayoutEffect(() => coverRest(card.current!), []);
-  // A field that was closed has lost the focus: it takes it again after each try. Not in the tablet, where the sim's keys would then leave the aircraft.
-  useEffect(() => { if (!__TABLET__ && !waiting && !busy) field.current!.focus(); }, [waiting, busy]);
-  const send = () => {
-    const pin = field.current!.value;
-    if (waiting || busy || !pin) return;
-    field.current!.value = '';
-    onUnlock(pin);
-  };
   return (
-    <div className="wl-lock-card" ref={card} role="dialog" aria-modal="true" aria-labelledby={`${id}title`}>
+    <div className="wl-lock-card" ref={card} data-v={wire} role="dialog" aria-modal="true" aria-labelledby={`${id}title`}>
       <div className="wl-lock-card__nav"><NavRail {...nav} /></div>
       <Header clock={clock} old={old} />
       <div className="wl-lock-card__middle">
-        <Mark className="wl-lock-card__mark" />
-        <h1 className="wl-lock-card__title" id={`${id}title`}>{title}</h1>
-        <div className="wl-pin-field">
-          <label className="wl-pin-field__label" htmlFor={`${id}pin`}>{label}</label>
-          <input className="wl-pin-field__input" id={`${id}pin`} ref={field} type="password" inputMode="numeric" maxLength={8} autoComplete="off"
-            disabled={waiting || busy} aria-invalid={message ? true : undefined} aria-describedby={message ? `${id}message` : undefined}
-            onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
-          <p className="wl-pin-field__error" id={`${id}message`} role="status">{message}</p>
+        <div className="wl-lock-card__brand">
+          <Mark className="wl-lock-card__mark" />
+          <h1 className="wl-lock-card__title" id={`${id}title`}>{title}</h1>
         </div>
-        <Button press={press} onPress={send} busy={busy} disabled={waiting}>{unlock}</Button>
-        {note && <p className="wl-lock-card__note">{note}</p>}
+        <PinField ref={field} label={label} digits={8} press={pinPress} onDone={onUnlock} onType={onType} error={message} waiting={waiting} busy={busy} focus keys={keys} tablet={tablet} />
+        <Button press={press} onPress={() => field.current!.done()} busy={busy} disabled={waiting}>{unlock}</Button>
+        {notes.map((note) => <p className="wl-lock-card__note" key={note}>{note}</p>)}
       </div>
     </div>
   );

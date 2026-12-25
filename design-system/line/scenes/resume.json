@@ -1,0 +1,1239 @@
+{
+ "interrupted": {
+  "title": "What wayPoint knows",
+  "header": {
+   "callsign": "XMP123",
+   "from": null,
+   "to": null,
+   "free": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "needs-you",
+   "second": "MSFS stopped. wayPoint saved the flight up to that moment. Resume waits for the sim and the aircraft.",
+   "words": "This flight was interrupted at 10:24Z."
+  },
+  "values": [
+   {
+    "wire": "int.level",
+    "label": "Last level",
+    "under": {
+     "wire": "int.position",
+     "text": "at S35°00.0′ W023°08.2′"
+    },
+    "figure": "FL250",
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "int.heading",
+    "label": "Heading",
+    "figure": "090°",
+    "old": true
+   },
+   {
+    "wire": "int.speed",
+    "label": "Ground speed",
+    "figure": "420",
+    "unit": "kt",
+    "old": true
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "play",
+    "label": "Resume flight",
+    "press": "int.resume",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "End as incomplete…",
+    "press": "int.ask",
+    "disabled": false
+   }
+  ],
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.3,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.3,
+    "placed": false,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": true
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [
+   "The aircraft can't be placed on the line now"
+  ]
+ },
+ "restart": {
+  "title": "What wayPoint knows",
+  "header": {
+   "callsign": "XMP123",
+   "from": null,
+   "to": null,
+   "free": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:26Z",
+   "old": false
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "needs-you",
+   "second": "wayPoint was closed. wayPoint saved the flight up to that moment. Resume takes effect at once.",
+   "words": "This flight was interrupted at 10:24Z."
+  },
+  "values": [
+   {
+    "wire": "int.level",
+    "label": "Last level",
+    "under": {
+     "wire": "int.position",
+     "text": "at S35°00.0′ W023°08.2′"
+    },
+    "figure": "FL250",
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "int.heading",
+    "label": "Heading",
+    "figure": "090°",
+    "old": true
+   },
+   {
+    "wire": "int.speed",
+    "label": "Ground speed",
+    "figure": "420",
+    "unit": "kt",
+    "old": true
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "play",
+    "label": "Resume flight",
+    "press": "int.resume",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "End as incomplete…",
+    "press": "int.ask",
+    "disabled": false
+   }
+  ],
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.3,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.3,
+    "placed": false,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": true
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [
+   "The aircraft can't be placed on the line now"
+  ]
+ },
+ "known": {
+  "title": "What wayPoint knows",
+  "header": {
+   "callsign": "XMP123",
+   "from": null,
+   "to": null,
+   "free": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "needs-you",
+   "second": "MSFS stopped. wayPoint saved the flight up to that moment. Resume waits for the sim and the aircraft.",
+   "words": "This flight was interrupted at 10:24Z."
+  },
+  "values": [
+   {
+    "wire": "int.level",
+    "label": "Last level",
+    "under": {
+     "wire": "int.position",
+     "text": "at S35°00.0′ W023°08.2′"
+    },
+    "figure": "FL250",
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "int.heading",
+    "label": "Heading",
+    "figure": "090°",
+    "old": true
+   },
+   {
+    "wire": "int.speed",
+    "label": "Ground speed",
+    "figure": "420",
+    "unit": "kt",
+    "old": true
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "play",
+    "label": "Resume flight",
+    "press": "int.resume",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "End as incomplete…",
+    "press": "int.ask",
+    "disabled": false
+   }
+  ],
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.3,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.3,
+    "placed": false,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": true
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [
+   "The aircraft can't be placed on the line now"
+  ],
+  "opens": "more.value",
+  "panel": {
+   "kind": "panel",
+   "title": "What wayPoint knows",
+   "inside": [
+    [
+     "div",
+     {
+      "class": "wl-more-list",
+      "data-scroll": ""
+     },
+     [
+      [
+       "dl",
+       {},
+       [
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Recorded"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "int.board"
+           },
+           [
+            "Off blocks 10:03Z to 10:24Z"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Stages"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "int.board"
+           },
+           [
+            "Prepare to Cruise"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Last seen"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "int.board"
+           },
+           [
+            "10:24Z"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row",
+          "data-long": "true"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Where the aircraft is now"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "int.board"
+           },
+           [
+            "The sim keeps no flight in progress"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row",
+          "data-long": "true"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Resume flight"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "int.board"
+           },
+           [
+            "Resume waits for the sim and the aircraft. The time without the sim is marked on the flight line as not recorded."
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "end": {
+  "title": "What wayPoint knows",
+  "header": {
+   "callsign": "XMP123",
+   "from": null,
+   "to": null,
+   "free": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:26Z",
+   "old": false
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "needs-you",
+   "second": "wayPoint was closed. wayPoint saved the flight up to that moment. Resume takes effect at once.",
+   "words": "This flight was interrupted at 10:24Z."
+  },
+  "values": [
+   {
+    "wire": "int.level",
+    "label": "Last level",
+    "under": {
+     "wire": "int.position",
+     "text": "at S35°00.0′ W023°08.2′"
+    },
+    "figure": "FL250",
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "int.heading",
+    "label": "Heading",
+    "figure": "090°",
+    "old": true
+   },
+   {
+    "wire": "int.speed",
+    "label": "Ground speed",
+    "figure": "420",
+    "unit": "kt",
+    "old": true
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "play",
+    "label": "Resume flight",
+    "press": "int.resume",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "End as incomplete…",
+    "press": "int.ask",
+    "disabled": false
+   }
+  ],
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.3,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.3,
+    "placed": false,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": true
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [
+   "The aircraft can't be placed on the line now"
+  ],
+  "opens": "int.ask",
+  "panel": {
+   "kind": "dialog",
+   "title": "End this flight as incomplete?",
+   "inside": [
+    [
+     "p",
+     {},
+     [
+      "The flight is kept as incomplete, with what was recorded from 10:00Z to 10:24Z. You can't resume it afterwards."
+     ]
+    ],
+    [
+     "ul",
+     {
+      "class": "wl-page-around__limits"
+     },
+     [
+      [
+       "li",
+       {
+        "class": "wl-page-around__limit",
+        "data-v": "int.board"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-record",
+            "xlink:href": "#wl-i-record"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "span",
+         {},
+         [
+          [
+           "b",
+           {
+            "class": "wl-page-around__name"
+           },
+           [
+            "Kept:"
+           ]
+          ],
+          " ",
+          "track, times and stages up to Cruise."
+         ]
+        ]
+       ]
+      ],
+      [
+       "li",
+       {
+        "class": "wl-page-around__limit",
+        "data-v": "int.board"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-minus",
+            "xlink:href": "#wl-i-minus"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "span",
+         {},
+         [
+          [
+           "b",
+           {
+            "class": "wl-page-around__name"
+           },
+           [
+            "Not there:"
+           ]
+          ],
+          " ",
+          "a landing, the rest of the flight."
+         ]
+        ]
+       ]
+      ],
+      [
+       "li",
+       {
+        "class": "wl-page-around__limit",
+        "data-v": "int.board"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-info",
+            "xlink:href": "#wl-i-info"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "span",
+         {},
+         [
+          "What was recorded since 10:26Z is dropped."
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   "answers": [
+    {
+     "text": "End as incomplete",
+     "press": "int.end"
+    },
+    {
+     "text": "Keep the flight",
+     "press": "int.keep",
+     "main": true
+    }
+   ]
+  }
+ },
+ "waiting": {
+  "title": "What wayPoint knows",
+  "header": {
+   "callsign": "XMP123",
+   "from": null,
+   "to": null,
+   "free": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "second": "In MSFS, on the world map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.",
+   "words": "Load your aircraft at the last position."
+  },
+  "values": [
+   {
+    "wire": "int.level",
+    "label": "Last level",
+    "under": {
+     "wire": "int.position",
+     "text": "at S35°00.0′ W023°08.2′"
+    },
+    "figure": "FL250",
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "int.heading",
+    "label": "Heading",
+    "figure": "090°",
+    "old": true
+   },
+   {
+    "wire": "int.speed",
+    "label": "Ground speed",
+    "figure": "420",
+    "unit": "kt",
+    "old": true
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "copy",
+    "label": "Copy position",
+    "press": "int.copy",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "End as incomplete…",
+    "press": "int.ask",
+    "disabled": false
+   }
+  ],
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.3,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.3,
+    "placed": false,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": true
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [
+   "The aircraft can't be placed on the line now"
+  ]
+ },
+ "silent": {
+  "title": "What wayPoint knows",
+  "header": {
+   "callsign": "XMP123",
+   "from": null,
+   "to": null,
+   "free": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": true
+  },
+  "sentence": {
+   "tone": "caution",
+   "icon": null,
+   "words": "wayPoint isn't answering."
+  },
+  "values": [
+   {
+    "wire": "int.level",
+    "label": "Last level",
+    "under": {
+     "wire": "int.position",
+     "text": "at S35°00.0′ W023°08.2′"
+    },
+    "figure": "FL250",
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "int.heading",
+    "label": "Heading",
+    "figure": "090°",
+    "old": true
+   },
+   {
+    "wire": "int.speed",
+    "label": "Ground speed",
+    "figure": "420",
+    "unit": "kt",
+    "old": true
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "play",
+    "label": "Resume flight",
+    "press": "int.resume",
+    "disabled": true
+   },
+   {
+    "kind": "quiet",
+    "label": "End as incomplete…",
+    "press": "int.ask",
+    "disabled": true
+   }
+  ],
+  "line": {
+   "nodes": [
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    }
+   ],
+   "start": 0,
+   "own": null,
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "stretches": [
+    {
+     "from": 0,
+     "to": 6.3,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 6.3,
+    "placed": false,
+    "pitch": 2.5,
+    "type": "XTWN",
+    "gear": false,
+    "dim": true
+   },
+   "camera": {
+    "from": 4,
+    "to": 11.9,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [
+   "The aircraft can't be placed on the line now"
+  ]
+ }
+}

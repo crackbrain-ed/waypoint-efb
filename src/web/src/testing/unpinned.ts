@@ -31,6 +31,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.visibilityLowest': [REPORT, 'WeatherReport.LowestM'], 'live.cloudKinds': [REPORT, 'CloudLayer.Kind'], 'live.weatherUnread': [REPORT, 'WeatherReport.Unread'],
   'live.transitionLevel': [REPORT, 'WeatherReport.TransitionLevel'],
   'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],
+  'setup.featuredAt': [S, 'SetupBrief.FeaturedAt'], 'setup.trafficEnding': [SETUP, 'RealAccountView.Last4'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.trafficLeft': [SETUP, 'RealAccountView.Left'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
   // Pinned as nothing: no fixture holds a name.
