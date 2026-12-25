@@ -15,7 +15,7 @@ test('the question before a window on the PC stands beside the new page, and a p
   assert.equal(document.documentElement.getAttribute('data-wl-motion'), 'still');
   const pressed = post('/api/pc/open', { name: 'charts', id: 'x' });
   await tick();
-  const question = document.querySelector('#pc-question')!.closest('[role="dialog"]')!;
+  const question = document.querySelector('.wl-dialog[role="dialog"]')!;
   assert.deepEqual(sent, [], 'nothing is sent before the answer');
   assert.ok(page.find('.wl-app-shell').closest('[inert]'), 'the page behind takes no press');
   act(() => { [...question.querySelectorAll('button')].at(-1)!.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
@@ -23,6 +23,6 @@ test('the question before a window on the PC stands beside the new page, and a p
   assert.equal(sent.length, 1);
   await sent[0].answer({ opened: true });
   await pressed;
-  assert.equal(document.querySelector('#pc-question'), null);
+  assert.ok(!document.querySelector('.wl-dialog'));
   end();
 });

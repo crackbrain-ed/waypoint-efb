@@ -98,7 +98,7 @@ export const pages = {
   'set.look.motion': { ...ofSetup, on: 'Choice "Movement"', does: 'full or less', kind: 'choice', send: ({ version, less }: Shown & { less: boolean }) => postSetup(version, 'wallpaper', { reduceMotion: less }), until: 'F6' },
   'set.theme': { on: 'Choice "Dark", "Light", "As Windows"', does: 'the theme; kept in the browser', who: 'all', kind: 'choice', until: 'F6' },
   'set.chartsButton': { ...ofSetup, on: 'Switch "Show the Charts button"', does: 'on or off', kind: 'switch', send: (on: On) => turn('charts', on), until: 'F6' },
-  'more.figures': { ...ofSetup, on: 'Choice "Text", "Figures"', does: 'how the brief is shown', kind: 'choice', send: (on: On) => turn('briefing', on), until: 'E11a' },
+  'more.figures': { ...ofSetup, on: 'Choice "Text", "Figures"', does: 'how the brief is shown', kind: 'choice', send: (on: On) => turn('briefing', on) },
 
   'set.pin.set': { on: 'PIN set or changed', does: 'save the PIN', who: 'pc', kind: 'field', send: ({ pin, current }: { pin: string; current?: string }, session: Session) => session.pin.set(pin, current), until: 'F3' },
   'set.pin.remove': { on: 'PIN removed', does: 'take the PIN away', who: 'pc', send: ({ current }: { current: string }, session: Session) => session.pin.remove(current), until: 'F3' },

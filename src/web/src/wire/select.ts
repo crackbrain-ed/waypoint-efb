@@ -56,6 +56,7 @@ export const live = {
 
   scenarios: (s: Snapshot) => s.setup.scenarios,
   chartsButton: (s: Snapshot) => s.setup.chartsButton,
+  figuresBrief: (s: Snapshot) => s.setup.briefFigures,
   makesPlan: (s: Snapshot) => s.setup.makePlan,
   books: (s: Snapshot) => s.setup.bookForMe,
   files: (s: Snapshot) => s.setup.fileForMe,
@@ -75,6 +76,9 @@ export const live = {
 
   flightId: (s: Snapshot) => s.flight?.id,
   status: (s: Snapshot) => s.flight?.status,
+  startedAt: (s: Snapshot) => s.flight?.startedAt,
+  mayCancel: (s: Snapshot) => s.flight?.canCancel,
+  raisesNothing: (s: Snapshot) => s.flight?.quiet,
   start: (s: Snapshot) => s.flight?.start,
   stages: (s: Snapshot) => s.flight?.stages,
   interruption: (s: Snapshot) => s.flight?.interruption,
@@ -105,6 +109,8 @@ export const live = {
   planFixMinutes: (s: Snapshot) => s.flight?.plan?.fixes.map((f) => f.minutesFromTakeOff),
   planOffBlocks: (s: Snapshot) => s.flight?.plan?.times.offBlocks,
   planTakeOff: (s: Snapshot) => s.flight?.plan?.times.takeOff,
+  planTopOfClimb: (s: Snapshot) => s.flight?.plan?.times.topOfClimb,
+  planTopOfDescent: (s: Snapshot) => s.flight?.plan?.times.topOfDescent,
   planLanding: (s: Snapshot) => s.flight?.plan?.times.landing,
   planOnBlocks: (s: Snapshot) => s.flight?.plan?.times.onBlocks,
   planRunwayFrom: (s: Snapshot) => s.flight?.plan?.originRunway,

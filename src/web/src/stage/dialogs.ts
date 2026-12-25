@@ -1,0 +1,155 @@
+// What the pilot opens or is asked around a flight: the entries of "More" with their lists, the words of its two dialogs, and the countdown
+// that goes on under one. Pure, like the stages. The sentences are those of the page of today; a product's name comes from the catalogue.
+import { askQueue, onStandAsks, type AskItem } from '../asks.ts';
+import { awayBar } from '../away.ts';
+import { screenStage, simAsk } from '../flightScreen.ts';
+import type { PlanAsk, Snapshot, StageId } from '../state.ts';
+import { ticketShown } from '../ticket.ts';
+import { countdownBanner, hasPlan, stageRail } from '../viewModel.ts';
+import { formatTime } from '../wire/format.ts';
+import { say } from '../wire/names.ts';
+import { live } from '../wire/select.ts';
+import { headOf } from './head.ts';
+import { stageModel } from './model.ts';
+import type { StageList } from './more.ts';
+
+export interface ListRow { wire: string; label: string; text?: string; tag?: string }
+export interface List { title: string; /** Over the rows. */ why?: string; rows: ListRow[] }
+/** The flight that is dropped or ended, by its id. */
+export type Ending = { kind: 'cancel' | 'end'; flight: string };
+
+export interface More {
+  /** Whole, as a narrow head may cut it. */
+  callsign: string | null;
+  route: { from: string; to: string | null } | string | null;
+  /** How it is flown, by whom, and the aircraft's registration. */
+  facts: StageList['rows'];
+  /** The briefs one press away: as figures, or as lines. */
+  figures: boolean;
+  asks: List | null;
+  /** The asks that wait behind the one in front. */
+  count: { n: number; words: string } | null;
+  record: List | null;
+  /** The stage's list, where no value on the screen carries it. */
+  values: StageList | null;
+  charts: { flight: string; href: string } | null;
+  /** Dispatch runs: the start order is kept in Flows. */
+  flows: boolean;
+  ending: Ending | null;
+}
+
+const LATER = 'Later';
+
+function asks(s: Snapshot): Pick<More, 'asks' | 'count'> {
+  if (live.interruption(s)) return { asks: null, count: null };
+  const queue = askQueue(s, simAsk(s)), bar = awayBar(s), away = bar && (bar.main || bar.others) ? bar : null;
+  // Off the network without having chosen it comes before the other asks.
+  const first = !!away && (!!live.awayUnasked(s) || !queue.current), behind = first && queue.current ? [queue.current] : [];
+  const row = (i: AskItem): ListRow => {
+    const label = i.title, wire = 'more.ask', who = i.byWayPoint ? 'by wayPoint' : 'for you';
+    if (i.state === 'closed') return { wire, label, text: i.when || (i.ask?.state === 'skipped' ? 'Skipped' : 'Done') };
+    if (i.state === 'current' && !behind.includes(i)) return { wire, label, text: i.when, tag: 'Now' };
+    return { wire, label, text: `${i.state === 'current' ? LATER : i.when}, ${who}`, tag: LATER };
+  };
+  const rows = [
+    ...(away ? [{ wire: 'more.ask', label: away.title, text: first ? 'Now, on this page' : 'Later, for you', tag: first ? 'Now' : LATER }] : []),
+    ...queue.items.map(row),
+  ];
+  const later = [...behind, ...queue.later], mine = later.filter((i) => !i.byWayPoint).length + (away && !first ? 1 : 0), stage = live.stage(s);
+  const n = mine || later.length;
+  return {
+    asks: rows.length ? {
+      title: 'Asks and steps in this flight', rows,
+      ...(live.raisesNothing(s) ? { why: stage === 'taxiOut' || stage === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.' : 'On the approach, until off the runway, wayPoint raises nothing.' } : {}),
+    } : null,
+    count: n ? { n, words: mine ? 'more for you' : 'more by wayPoint' } : null,
+  };
+}
+
+const causes = { simClosed: 'MSFS stopped', coreRestart: 'wayPoint was closed', flightReplaced: 'the flight changed' };
+
+function askRow(a: PlanAsk): ListRow {
+  const at = a.closedAt ? formatTime(a.closedAt) : null, all = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ');
+  const text = a.state === 'skipped' ? all('Skipped', at) : a.state === 'seen' ? all(`Seen by wayPoint: ${a.fact ?? ''}`, at) : a.state === 'done' ? all('Done', at) : 'Waiting';
+  return { wire: 'more.record', label: `Ask: ${a.title}`, text };
+}
+
+/** The stages in their order: when each began, what the plan has for those ahead, the asks under their stage, and what was not recorded. */
+function record(s: Snapshot): List | null {
+  if (!live.flightId(s)) return null;
+  const gap = live.interruption(s) ?? null, stage = screenStage(s), current = gap || stage === 'unknown' || stage === 'resume' ? null : stage, plan = !!live.plan(s);
+  // Without a plan there is nothing ahead to list after the stand: only what was flown.
+  const flownOnly = !plan && !gap && current !== null && current !== 'prepare';
+  const ahead: Partial<Record<StageId, [string, string | null | undefined]>> = plan ? {
+    taxiOut: ['Off blocks', live.planOffBlocks(s)], climb: ['Take-off', live.planTakeOff(s)], cruise: ['Top of climb', live.planTopOfClimb(s)],
+    descent: ['Top of descent', live.planTopOfDescent(s)], taxiIn: ['Landing', live.planLanding(s)], onStand: ['On blocks', live.planOnBlocks(s)],
+  } : {};
+  const under = (id: StageId) => (id === 'onStand' || (id === 'prepare' && current === 'prepare') ? live.asks(s) ?? [] : []).filter((a) => onStandAsks.includes(a.id) === (id === 'onStand'));
+  const wire = 'more.record', rows = stageRail(s, current).filter((e) => !flownOnly || e.state !== 'upcoming').flatMap((e): ListRow[] => {
+    const [what, at] = ahead[e.id] ?? [], planned = e.state === 'upcoming' && at ? `${what}, plan ${formatTime(at)}` : null;
+    return [
+      { wire, label: e.name, text: planned ?? e.fact ?? undefined, tag: e.state === 'current' ? 'Now' : undefined },
+      ...(gap?.stageBefore === e.id ? [{ wire, label: 'Not recorded', text: `Since ${formatTime(gap.at)}, ${causes[gap.cause]}`, tag: 'Now' }] : under(e.id).map(askRow)),
+    ];
+  });
+  return {
+    title: 'Flight record', rows: flownOnly ? rows : [...rows, { wire, label: 'Debrief' }],
+    ...(live.start(s) || live.source(s) === 'replay' ? {} : { why: 'Recorded by itself.' }),
+  };
+}
+
+/** Of the two ways out of an open flight only one is there at a time. */
+export function endingOf(s: Snapshot): Ending | null {
+  const flight = live.flightId(s);
+  return !flight ? null : live.mayCancel(s) ? { kind: 'cancel', flight } : live.status(s) === 'open' ? { kind: 'end', flight } : null;
+}
+/** Its question stays as long as that flight can still be dropped, or is still open. */
+export const stillAsked = (s: Snapshot, { kind, flight }: Ending): boolean => live.flightId(s) === flight && (kind === 'cancel' ? !!live.mayCancel(s) : live.status(s) === 'open');
+
+export function moreOf(s: Snapshot, lost: boolean): More {
+  const head = headOf(s), model = stageModel(s, { lost }), flight = live.flightId(s), href = live.planCharts(s);
+  return {
+    callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, figures: !!live.figuresBrief(s),
+    ...asks(s), record: record(s),
+    values: model.built && model.list.rows.length && !model.values.some((v) => v.lead) ? model.list : null,
+    charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
+    flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s),
+  };
+}
+
+/** One thing that a dialog says of what goes and what stays. */
+export interface Limit { icon: string; head?: string; text: string; wire?: string }
+export interface Question { title: string; text: string; limits: Limit[]; keep: string; go: string }
+
+export function questionOf(s: Snapshot, { kind }: Ending): Question {
+  if (kind === 'cancel') {
+    return {
+      title: 'Cancel this flight?', text: "wayPoint discards this flight and what it recorded. It won't be in Recent flights.", keep: 'Keep the flight', go: 'Cancel this flight',
+      limits: [
+        { icon: 'record', head: 'Kept:', text: 'what you picked and typed on Fly.' },
+        { icon: 'stopped', head: 'Starting stops:', text: 'no app that still waits is started. What already runs is left alone.' },
+        { icon: 'info', head: 'Stays as it is:', text: 'a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system.' },
+        ...(hasPlan(live.start(s)?.scenario) ? [{ icon: 'route', text: "wayPoint won't use that plan or booking for another flight." }] : []),
+      ],
+    };
+  }
+  return {
+    title: 'End this flight?', text: "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards.", keep: 'Keep the flight', go: 'End this flight',
+    limits: [
+      { icon: 'record', head: 'Kept:', text: `track, times and stages since ${formatTime(live.startedAt(s)!)}.`, wire: 'more.kept' },
+      { icon: 'stopped', head: 'Lost:', text: 'the rest of the flight, its landing and its debrief.' },
+      { icon: 'info', head: 'Stays as it is:', text: say('MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.') },
+    ],
+  };
+}
+
+/** The countdown that runs, with the press that stops it: a dialog has the page behind it out of reach. */
+export interface Countdown { text: string; second?: string; label: string; press: 'close.keep' | 'deb.leave' | 'dis.stop'; args: object }
+export function countdownOf(s: Snapshot, lost: boolean): Countdown | null {
+  let stop: Pick<Countdown, 'press' | 'args'> | null = null;
+  const shown = countdownBanner(s, lost, (round) => { stop = { press: 'close.keep', args: { round } }; },
+    (flight, round) => { stop = { press: 'deb.leave', args: { flight, round } }; }, (flight, round) => { stop = { press: 'dis.stop', args: { flight, round } }; });
+  // The banner's own press only says here which one it is.
+  shown?.action?.run();
+  return shown?.action && stop ? { text: `${shown.title}${shown.count ?? ''}`, second: shown.body || undefined, label: shown.action.label, ...(stop as Pick<Countdown, 'press' | 'args'>) } : null;
+}
