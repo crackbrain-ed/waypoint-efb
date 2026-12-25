@@ -2,6 +2,7 @@
 // copy inventory (design-system/line/copy), what a stage draws stands there too, a sentence with a name in it reads as today under the
 // shipped catalogue, and what can't be read has its short sign and never a figure.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { warningSay } from '../brief.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
@@ -314,9 +315,14 @@ test('a part of a page or a stage has a copy file of its own: logbook.you.json i
   assert.ok(faults('settings.you').some((f) => f.includes('there is no such page')));
 });
 
-test('the history of the network reads as today under the shipped catalogue', () => {
+test('the sentences each part names read as today under the shipped catalogue', async () => {
   learn(wholeCatalogue());
-  const of = inventory().find((c) => c.folder === 'stage' && c.name === 'history')!.entries.filter((e) => jobIn(e.says)).map((e) => say(e.says));
-  for (const today of ['See what VATSIM has', 'Bring in my VATSIM history', 'Reading your VATSIM history…', 'Your VATSIM history is in', 'It needs your VATSIM ID.', 'VATSIM publishes no past sessions for this ID.', "Not in VATSIM's history",
-    'VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.']) assert.ok(of.includes(today), today);
+  const folder = new URL('../testing/named/', import.meta.url), files = readdirSync(folder);
+  assert.ok(files.length > 0);
+  for (const name of files) {
+    const { copy, today } = (await import(new URL(name, folder).href) as { default: { copy: string; today: string[] } }).default;
+    const says = inventory().find((c) => `${c.folder}/${c.name}` === copy)!.entries.filter((e) => jobIn(e.says)).map((e) => say(e.says));
+    assert.ok(today.length > 0, name);
+    for (const sentence of today) assert.ok(says.includes(sentence), `${name}: ${sentence}`);
+  }
 });
