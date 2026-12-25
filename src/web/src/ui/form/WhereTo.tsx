@@ -17,13 +17,14 @@ export interface WhereToProps {
   ideas?: { label: string; codes: readonly string[]; wire?: string; name: (code: string) => string };
 }
 
-const LETTERS = 4;
+/** An airport's code, or the beginning of one. Anything else is not even written. */
+const CODE = /^[A-Z]{0,4}$/, LETTERS = 4;
 /** The route in large, with the field for where to in its place. It takes the four letters of an airport's code. */
 export function WhereTo({ before, hint, label, wire, press, onCode, onChange, ideas }: WhereToProps) {
   const [text, setText] = useState('');
   const type = (typed: string) => {
-    const now = typed.toUpperCase().replace(/[^A-Z]/g, '').slice(0, LETTERS);
-    if (now === text) return;
+    const now = typed.trim().toUpperCase();
+    if (now === text || !CODE.test(now)) return;
     setText(now);
     if (now.length === LETTERS) onCode(now);
     else onChange?.();

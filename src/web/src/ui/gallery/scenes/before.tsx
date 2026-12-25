@@ -44,7 +44,7 @@ const all = scenes as unknown as Record<string, Drawn>, none = () => {};
 export const views = ['first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'off', 'device'];
 export const kept = keptSizes.before;
 
-const WORDS = { close: 'Close', reading: 'Reading the list', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
+const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
 function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { box: Box }) {
   return <SelectBox {...box} words={WORDS} wire={{ value: wire, notes }} onPick={none} search={search ? { hint: search, ...((id === 'from' || id === 'to') && { press: 'fly.airports.find' }) } : undefined}
     free={free ? { check: () => null, onTake: none } : undefined} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: none }} />;

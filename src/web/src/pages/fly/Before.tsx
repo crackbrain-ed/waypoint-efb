@@ -29,7 +29,7 @@ import type { PageProps } from '../registry.ts';
 import { drawSentence } from '../stageParts.tsx';
 import { useBefore } from './useBefore.ts';
 
-const WORDS = { close: 'Close', reading: 'Reading the list', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
+const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
 const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
 type Held = ReturnType<typeof useBefore>;
 
