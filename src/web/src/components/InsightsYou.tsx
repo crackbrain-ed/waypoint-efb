@@ -199,7 +199,7 @@ export function InsightsYou({ view }: { view: Insights }) {
       </div>
       {flew && <>
       <Panel id="rate" title="Landing rate, every landing" icon="landing"
-        sub="A dot per landing. Anywhere in the band is a good landing; softer is not better."
+        sub="A dot per landing. Anywhere in the band is fine; softer is not better."
         measure={['Landing rate', measure(view, `Vertical speed at main wheel contact, one dot per landing. The line is the rolling median of the last 10, from the fifth landing. The band is ${band.from} to ${band.to} ft/min.`,
           { age: plural(you.trend.points.length, 'landing') })]}>
         {trendReady ? (

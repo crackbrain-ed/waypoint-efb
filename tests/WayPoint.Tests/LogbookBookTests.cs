@@ -134,6 +134,19 @@ public sealed class LogbookBookTests : IDisposable
         Assert.Equal(before, Held());
     }
 
+    [Theory]
+    [InlineData(1.9, null)]
+    [InlineData(1.3, 6)]
+    public void A_firm_landing_by_its_g_ends_the_run_in_the_band_of_a_landing_without_one(double third, int? count)
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        // Not stable at 1,000 ft, so the note is about the landing.
+        for (var day = 5; day >= 0; day--)
+            DebriefSessionTests.Store(store, "f" + day, day, type: "XTWN", change: s => s with { PeakG = day == 0 ? null : day == 3 ? third : 1.3 });
+        var note = Session(store).Debrief("f0", At(3000)).Debrief!.Notes.Single(n => n.Kind == "good");
+        Assert.Equal(("inBand", count), (note.Topic, note.Count));
+    }
+
     private void Sql(string sql)
     {
         using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_folder.Db};Pooling=False");

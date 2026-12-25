@@ -106,6 +106,8 @@ public class FocusGoalsTests
         Assert.Equal((2, 0), (goal.Met, goal.Unjudged));
         Assert.Equal(["stable", "touchdown", "rate", "descent", "pushback"], view.Choices);
         Assert.Contains(new(100, 250), view.Bands);
+        // It can be saved again as it is.
+        Assert.True(FocusGoals.IsValid([new("rate", 100, 250)]));
     }
 
     [Fact]

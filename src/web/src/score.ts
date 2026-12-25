@@ -52,6 +52,7 @@ export const MISSING_WORDS: Record<MissingId, string> = {
 /** The touchdown part's rule, and that older flights went over to it. */
 const TOUCHDOWN_RULE = (full: number) => `The part Touchdown goes by the G: full marks up to ${full} G, soft and good alike, then evenly down to none at the type's limit. `
   + 'A landing without a G reading is judged by its landing rate against the healthy band. '
+  + 'G no longer counts in Pitch and bank, which are half of that part each. '
   + 'Every flight in the logbook is judged this way, so the score of an older one can have changed once.';
 
 const NEVER_COMPARED = "Never compared with the airline's points or with other pilots.";
@@ -377,7 +378,7 @@ export const noteText = (note: Note): NoteText => ({
   history: history(note),
 });
 
-/** The line under the landing rate. Soft, good, firm and hard are words for a G alone, so none of them stands here. */
+/** The line under the landing rate. It is about the rate and its band: soft, good, firm and hard are the words of a G, and no landing gets one of them here. */
 export function touchdownSay(d: Debrief): { strong: string; rest: string } | null {
   // The metric, not the figure: the figure stays on the page where the landing can't be judged.
   const measured = value(d, 'landing.rate');
@@ -387,7 +388,7 @@ export function touchdownSay(d: Debrief): { strong: string; rest: string } | nul
   const band = `${d.band.from} to ${d.band.to} ft/min`;
   if (rate > d.band.to) return { strong: 'Above the healthy band', rest: ` of ${band}.` };
   if (rate < d.band.from) return { strong: 'Softer than the healthy band', rest: ` of ${band}. Softer is not better.` };
-  return { strong: 'Inside the healthy band', rest: `, ${band}. Anywhere in the band is a good landing; softer is not better.` };
+  return { strong: 'Inside the healthy band', rest: `, ${band}. Anywhere in the band is fine; softer is not better.` };
 }
 
 export interface Milestone { icon: string; tint?: string; name: string; when: string; next?: boolean }

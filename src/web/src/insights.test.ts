@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  againstPlan, blockText, caughtText, dayName, dayText, goalName, milestoneText, rateTrend, shareText,
+  againstPlan, blockText, caughtText, dayName, dayText, goalName, milestoneText, rateTrend, RUN_RULE, shareText,
 } from './insights.ts';
 import type { InsightMilestone, WeekView } from './state.ts';
 
@@ -67,6 +67,10 @@ test('every milestone has a name and a when', () => {
   assert.deepEqual(told({ kind: 'hours', count: 100 }), ['100 hours in your logbook', 'Last night']);
   assert.deepEqual(told({ kind: 'bestScore', value: 97, code: 'XBBB' }), ['Best landing score so far: 97', 'Last night, into XBBB']);
   assert.deepEqual(told({ kind: 'bestScore', value: 97 }), ['Best landing score so far: 97', 'Last night']);
+});
+
+test('the rule of a run says that a run and a milestone can have changed once', () => {
+  assert.match(RUN_RULE, /a run and its milestone can have changed once, and one already reached can be gone where its landings have no G\.$/);
 });
 
 test('what a check caught is told in words', () => {

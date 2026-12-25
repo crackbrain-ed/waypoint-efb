@@ -86,7 +86,8 @@ export function milestoneText(m: InsightMilestone, today: string): MilestoneText
 
 /** What a run of landings counts, for "How measured". */
 export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. '
-  + "A flight that can't be read, or whose landing was not recorded at all, ends a run.";
+  + "A flight that can't be read, or whose landing was not recorded at all, ends a run. "
+  + 'Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G.';
 
 const CAUGHT: Record<string, string> = {
   tonights: "The plan was not tonight's", filing: 'The filing differed from the plan', atOrigin: 'The aircraft was not at the departure airport',

@@ -115,9 +115,10 @@ public sealed partial class FlightSession
             if (_recorder.Store.Load(id) is not { } flight) return new(null, null, null);
             var metrics = MetricsOf(flight);
             var gates = FlightScores.Gates(metrics, draft);
-            var rate = metrics.FirstOrDefault(m => m.Key == "landing.rate")?.Value;
+            double? Of(string key) => metrics.FirstOrDefault(m => m.Key == key)?.Value;
+            var rate = Of("landing.rate");
             return new(gates[0].Stable, gates.Any(g => g.Stable is null) ? null : gates.All(g => g.Stable == true),
-                rate is { } r ? r >= draft.BandFromFpm && r <= draft.BandToFpm : null);
+                rate is { } r ? r >= draft.BandFromFpm && r <= draft.BandToFpm && Touchdown.IsSoftOrGood(Of("landing.g")) != false : null);
         }
         // One old flight that can't be read ends a streak; it doesn't take tonight's debrief with it.
         catch (StoreException)

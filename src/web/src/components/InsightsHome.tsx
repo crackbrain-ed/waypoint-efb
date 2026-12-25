@@ -219,7 +219,7 @@ function Strip({ view, onSub }: { view: Insights; onSub: (sub: Sub) => void }) {
       <header className="wp-panel__head">
         <div>
           <h2 className="wp-panel__title" id="strip-title"><Icon name="bars" /><span className="ix-wide">Your last 20 flights</span><span className="ix-narrow">Your last 10 flights</span></h2>
-          <p className="wp-panel__sub">{`Your band is ${band.from} to ${band.to} ft/min. Anywhere in it is a good landing.`}</p>
+          <p className="wp-panel__sub">{`Your band is ${band.from} to ${band.to} ft/min. Anywhere in it is fine; softer is not better.`}</p>
         </div>
         <div className="wp-panel__tools">
           <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={() => onSub({ tab: 'approach' })}>Approach, in depth<Icon name="chevron-right" /></button>

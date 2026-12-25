@@ -110,6 +110,14 @@ test('the answers are the core\'s words', () => {
   assert.deepEqual([answers(d)[0].value, answers(d)[0].flag], [null, null]);
 });
 
+test('a firm or hard landing gets no check for its rate', () => {
+  const d = loadDebrief('scored');
+  for (const [word, tone] of [['soft', 'ok'], ['good', 'ok'], ['firm', null], ['hard', null], [null, 'ok']] as const) {
+    d.figures.touchdown!.word = word;
+    assert.deepEqual([answers(d)[0].flag, answers(d)[0].tone], ['in your band', tone]);
+  }
+});
+
 test('the ring closes whatever counted, and a short level part puts its words outside', () => {
   const d = loadDebrief('scored');
   const parts = ring(d.landing!);
@@ -129,7 +137,7 @@ test('the ring closes whatever counted, and a short level part puts its words ou
 test('the notes are short, and say no day', () => {
   const d = loadDebrief('scored');
   d.notes = [{ kind: 'good', topic: 'inBand', values: {}, history: 'streak', count: 9, ofLast: null }, { kind: 'try', topic: 'slowEarlier', values: {}, history: null, count: null, ofLast: null }];
-  assert.deepEqual(homeNotes(d).map((n) => n.text), ['9 landings in a row in your band.', 'Slow a little earlier, before the glide path.']);
+  assert.deepEqual(homeNotes(d).map((n) => n.text), ['Landing in your band.', 'Slow a little earlier, before the glide path.']);
 });
 
 test('the strip, the weeks and the stamps', () => {

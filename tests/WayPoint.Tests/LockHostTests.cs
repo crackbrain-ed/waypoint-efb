@@ -555,7 +555,7 @@ public class LockHostTests
         using var folder = new TempFolder();
         await using var host = await Locked(folder: folder, history: 1);
         const string id = "example-history-1";
-        string[] secrets = ["draft 1", "gate1000.speed", "partsOnly", "inBand"];
+        string[] secrets = ["draft 2", "gate1000.speed", "partsOnly", "inBand"];
         var token = await Unlock(host);
         using (var debrief = await Send(host, HttpMethod.Get, $"/api/flights/{id}/debrief", token))
         {

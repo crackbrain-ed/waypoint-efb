@@ -792,7 +792,7 @@ The `--sim fake` run uses the real Windows protection and the real confirmation,
 
 ## The scores on the fake flight
 
-The debrief scores the landing and the flight out of 100 ("draft 1"), gives at most two notes and draws the final approach in four lanes. Use the approach fixture: the older `example-flight.jsonl` has none of the new values.
+The debrief scores the landing and the flight out of 100 ("draft 2"), gives at most two notes and draws the final approach in four lanes. Use the approach fixture: the older `example-flight.jsonl` has none of the new values.
 
 ```
 dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures/example-flight-approach.jsonl --speed 30 --data <an empty folder>
