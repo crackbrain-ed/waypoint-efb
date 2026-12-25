@@ -17,5 +17,7 @@ export function check(): string[] {
   stage.scrollTop = 1e6;
   if (last.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom + 0.5) wrong.push('the end is not reached');
   stage.scrollTop = 0;
-  return wrong.filter((w) => !/^\d+ px are cut off$/.test(w));
+  // Only these may scroll: a page with one question on a PC or a phone stands there whole.
+  const scrolls = innerHeight <= 700 || document.querySelectorAll('.wl-app-shell__ask').length > 1;
+  return scrolls ? wrong.filter((w) => !/^\d+ px are cut off$/.test(w)) : wrong;
 }
