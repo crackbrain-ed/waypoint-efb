@@ -47,7 +47,7 @@
       "plugin": "site"
      },
      "text": "Change",
-     "name": "Change: Example Airlines",
+     "name": "Change: Example Airlines account",
      "opens": false
     }
    },
@@ -66,7 +66,7 @@
       "plugin": "plans"
      },
      "text": "Change",
-     "name": "Change: Example Planner",
+     "name": "Change: Example Planner account",
      "opens": false
     }
    },
@@ -85,7 +85,7 @@
       "plugin": "live"
      },
      "text": "Change",
-     "name": "Change: Example Network",
+     "name": "Change: Example Network account",
      "opens": false
     }
    },
@@ -104,7 +104,7 @@
       "plugin": "real"
      },
      "text": "Add key",
-     "name": "Add key: Example Flights",
+     "name": "Add key: Example Flights account",
      "opens": false
     }
    }
@@ -470,7 +470,7 @@
       "plugin": "site"
      },
      "text": "Change",
-     "name": "Change: Example Airlines",
+     "name": "Change: Example Airlines account",
      "opens": false
     }
    },
@@ -489,7 +489,7 @@
       "plugin": "plans"
      },
      "text": "Close",
-     "name": "Close: Example Planner",
+     "name": "Close: Example Planner account",
      "opens": true
     },
     "under": [
@@ -586,7 +586,7 @@
       "plugin": "live"
      },
      "text": "Change",
-     "name": "Change: Example Network",
+     "name": "Change: Example Network account",
      "opens": false
     }
    },
@@ -605,7 +605,7 @@
       "plugin": "real"
      },
      "text": "Close",
-     "name": "Close: Example Flights",
+     "name": "Close: Example Flights account",
      "opens": true
     },
     "under": [
@@ -1014,7 +1014,7 @@
       "plugin": "site"
      },
      "text": "Change",
-     "name": "Change: Example Airlines",
+     "name": "Change: Example Airlines account",
      "opens": false
     }
    },
@@ -1033,7 +1033,7 @@
       "plugin": "plans"
      },
      "text": "Change",
-     "name": "Change: Example Planner",
+     "name": "Change: Example Planner account",
      "opens": false
     }
    },
@@ -1052,7 +1052,7 @@
       "plugin": "live"
      },
      "text": "Change",
-     "name": "Change: Example Network",
+     "name": "Change: Example Network account",
      "opens": false
     }
    },
@@ -1071,7 +1071,7 @@
       "plugin": "real"
      },
      "text": "Add key",
-     "name": "Add key: Example Flights",
+     "name": "Add key: Example Flights account",
      "opens": false
     }
    }
@@ -1438,7 +1438,7 @@
       "plugin": "site"
      },
      "text": "Change",
-     "name": "Change: Example Airlines",
+     "name": "Change: Example Airlines account",
      "opens": false
     }
    },
@@ -1457,7 +1457,7 @@
       "plugin": "plans"
      },
      "text": "Change",
-     "name": "Change: Example Planner",
+     "name": "Change: Example Planner account",
      "opens": false
     }
    },
@@ -1476,7 +1476,7 @@
       "plugin": "live"
      },
      "text": "Change",
-     "name": "Change: Example Network",
+     "name": "Change: Example Network account",
      "opens": false
     }
    },
@@ -1495,7 +1495,7 @@
       "plugin": "real"
      },
      "text": "Add key",
-     "name": "Add key: Example Flights",
+     "name": "Add key: Example Flights account",
      "opens": false
     }
    }
@@ -1729,7 +1729,7 @@
           "plugin": "wx"
          },
          "text": "See Flows",
-         "name": "Started and closed by wayPoint: see Flows"
+         "name": "Example Weather for the whole of the simulated world, Started and closed by wayPoint: see Flows"
         }
        }
       ]
@@ -1877,7 +1877,7 @@
       "plugin": "site"
      },
      "text": "Change",
-     "name": "Change: Example Airlines",
+     "name": "Change: Example Airlines account",
      "opens": false
     }
    },
@@ -1896,7 +1896,7 @@
       "plugin": "plans"
      },
      "text": "Change",
-     "name": "Change: Example Planner",
+     "name": "Change: Example Planner account",
      "opens": false
     }
    },
@@ -1915,7 +1915,7 @@
       "plugin": "live"
      },
      "text": "Change",
-     "name": "Change: Example Network",
+     "name": "Change: Example Network account",
      "opens": false
     }
    },
@@ -1934,7 +1934,7 @@
       "plugin": "real"
      },
      "text": "Add key",
-     "name": "Add key: Example Flights",
+     "name": "Add key: Example Flights account",
      "opens": false
     }
    }
@@ -2301,7 +2301,7 @@
       "plugin": "site"
      },
      "text": "Change",
-     "name": "Change: Example Airlines",
+     "name": "Change: Example Airlines account",
      "opens": false
     }
    },
@@ -2320,7 +2320,7 @@
       "plugin": "plans"
      },
      "text": "Change",
-     "name": "Change: Example Planner",
+     "name": "Change: Example Planner account",
      "opens": false
     }
    },
@@ -2339,7 +2339,7 @@
       "plugin": "live"
      },
      "text": "Change",
-     "name": "Change: Example Network",
+     "name": "Change: Example Network account",
      "opens": false
     }
    },
@@ -2358,7 +2358,7 @@
       "plugin": "real"
      },
      "text": "Change",
-     "name": "Change: Example Flights",
+     "name": "Change: Example Flights account",
      "opens": false
     }
    }

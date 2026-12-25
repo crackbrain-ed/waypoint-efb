@@ -159,7 +159,7 @@ function account(p: Plugin, told: Told): SettingRow {
   const text = open ? 'Close' : first ? (why === 'key' ? 'Add key' : 'Add') : may ? 'Change' : 'Details';
   return {
     ...base, state: p.state === 'failed' ? 'Failed' : undefined, tone: p.state === 'failed' ? 'caution' : undefined, note: saved(p, told), more: (p.state === 'failed' && p.reason) || undefined,
-    control: under.length ? { kind: 'button', press: 'acct.open', args: { key, plugin: p.id }, text, name: `${text}: ${p.name}`, opens: open } : undefined, under: open ? under : undefined,
+    control: under.length ? { kind: 'button', press: 'acct.open', args: { key, plugin: p.id }, text, name: `${text}: ${p.name} account`, opens: open } : undefined, under: open ? under : undefined,
   };
 }
 

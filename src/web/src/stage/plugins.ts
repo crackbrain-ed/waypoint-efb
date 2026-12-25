@@ -37,7 +37,7 @@ function info(p: Plugin, one: PluginSetting, told: Told): SettingRow {
   const { label, value, words, link } = one, key = `${pluginKey(p.id)}-${one.key}`;
   const says = typeof value === 'boolean' ? (doesIt(one, told.view) ? 'On' : 'Off') : value === undefined ? undefined : String(value);
   const other = link?.startsWith('plugins/') ? read.rows(told.catalogue).find((q) => q.id === link.slice('plugins/'.length)) : undefined;
-  const lead = link === 'flows' ? to('plg.toFlows', p.id, 'See Flows', `${label}: see Flows`) : other && to('plg.toPlugins', other.id, words ?? other.name, `${label}: ${words ?? other.name}`);
+  const lead = link === 'flows' ? to('plg.toFlows', p.id, 'See Flows', `${p.name}, ${label}: see Flows`) : other && to('plg.toPlugins', other.id, words ?? other.name, `${p.name}, ${label}: ${words ?? other.name}`);
   return { key, label, state: says, note: lead ? undefined : words, control: lead && { kind: 'button', ...lead } };
 }
 
