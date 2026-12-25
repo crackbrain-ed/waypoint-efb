@@ -180,6 +180,12 @@ test('E7.10, E7.12: a stop that does not apply is not drawn, and one whose plugi
   assert.deepEqual([way.label, way.args], ['VATSIM is off: see Plugins', { plugin: off }]);
 });
 
+test('the route between the airports is drawn while Dispatch is at it, and not over the stand', () => {
+  assert.deepEqual([view('sent').route, view('conn').route, now(load('plan-loading')).route], [1, 1, null]);
+  const share = view('plan').route!;
+  assert.ok(share > 0 && share < 1, 'whole only once the plan is there');
+});
+
 test('E7.18: on a phone the third named stop before the flight is Connect, not Off blocks', () => {
   const { line } = view('book'), p = { ...line, words: WORDS, nodes: line.nodes.map((n) => ({ ...n, time: n.time?.at ?? null })) }, here = drawnOf(p), v = viewOf(p, here, { width: 390, height: 364 }, null);
   const named = layoutOf(p, here, v, null).stops.filter((x) => x.look !== 'dot').sort((a, b) => a.x - b.x).map((x) => x.stop.id);

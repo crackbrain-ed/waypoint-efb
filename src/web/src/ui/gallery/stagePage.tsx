@@ -97,7 +97,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           next: next && <Value wire="atc.next" next={next} />,
           actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, ({ label, ...b }) => <Button key={b.press} {...b} onPress={() => {}}>{label}</Button>),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'])} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
-          ...(shown.length > 0 && {
+          ...(shown.length > 0 && !(phone && steps && atc && buttons.some((b) => b.kind === 'filled')) && {
             foot: <Foot airports={shown} phone={phone} modes={modes} wire="wx.brief" of={({ end }) => ({ mode: 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: <Pictures airports={shown} phone={phone} still={false} />,
           }),
@@ -110,7 +110,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
 
 /** The page as it stands, for every stage. */
 export function checkStage(): string[] {
-  const wrong = [...shell('cruise'), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+  const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
   const labels = tops('.wl-value__label .wl-value__name'), lead = tops('.wl-lead-value__name')[0], small = labels[0];
   // The labels of a row stand on one line, a tag beside one or not.
   for (const a of labels) for (const b of labels) if (Math.abs(a.top - b.top) > 0.1 && Math.abs(a.top - b.top) < 12) wrong.push(`two labels of a row are ${Math.abs(a.top - b.top)} px apart`);

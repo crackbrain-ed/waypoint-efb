@@ -112,7 +112,8 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
 /** What is asked at the stand once Dispatch is through, and later in the flight: it goes over the stage that is there. */
 export function withStep(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
   const step = stepOf(s, page), here = d.line.aircraft.at;
-  if (!step) return led(s, page, d, null, null);
+  // The route between the airports belongs to the steps: with nothing asked the stand has the line alone.
+  if (!step) return d;
   const drawn = led(s, page, d, step, null), at = here < 0 && step.stop ? stopAt[step.stop] : null;
   // Its stop with the steps comes into the picture, and the aircraft stays in it.
   if (at === null || !drawn.step!.steps.length || !d.line.nodes.some((n) => n.id === step.stop)) return drawn;

@@ -29,12 +29,14 @@ export interface Asks {
   press: (kind: Kind, button: StageButton) => ReactNode;
   steps: LineProps['steps'];
   activity: LineProps['activity'];
+  /** On a phone a question with ATC over it takes the whole page: the weather is back with the answer. */
+  fills: boolean;
   /** Under the list of a stop. */
   underList: (list: StageList) => ReactNode;
   panels: ReactNode;
 }
 
-export function useDispatch({ buttons, step, ways: { outs } }: StageDrawing, { told, lost, place, actions, front }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front'>): Asks {
+export function useDispatch({ buttons, step, atc, ways: { outs } }: StageDrawing, { told, lost, place, actions, front }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front'>): Asks {
   const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions);
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
@@ -84,7 +86,7 @@ export function useDispatch({ buttons, step, ways: { outs } }: StageDrawing, { t
   const values = copies.map((c): MenuItem => ({ icon: 'copy', text: c.name, note: c.shown, press: 'dis.copy', onPress: () => void copy(c.name, c.copied) }));
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    buttons: drawn, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    fills: phone && !!step && !!atc && !!buttons.filled, buttons: drawn, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) ? (
