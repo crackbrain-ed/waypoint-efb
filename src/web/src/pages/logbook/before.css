@@ -7,7 +7,7 @@
 /* What is left of today's Insights under the new sections: it takes its own height, as the page around both scrolls. Its frame stays away. */
 .wl-page-around__today .wl-page-logbook__rest .wp-app { display: block; height: auto; margin-left: 0; overflow: visible; background: none; }
 .wl-page-logbook__rest .wp-app .wp-app__header, .wl-page-logbook__rest .wp-app .ix-head, .wl-page-logbook__rest .wp-app h1 { display: none; }
-.wl-page-logbook__rest .wp-app .wp-app__main { overflow: visible; padding: 0 var(--wl-space-page) var(--wl-space-6); }
+.wl-page-logbook__rest .wp-app .wp-app__main { overflow: visible; padding: var(--wl-space-10) var(--wl-space-page) var(--wl-space-4); }
 .wl-page-logbook__rest .wp-app .wp-app__content { max-width: none; }
 /* The sections that have a new one, by the names of homePart.ts. The history is at the foot of the flights. */
 .wl-page-logbook__rest [aria-labelledby="history-seed"], .wl-page-logbook__rest [aria-labelledby="history-in"], .wl-page-logbook__rest [aria-label="Flights, imported"],

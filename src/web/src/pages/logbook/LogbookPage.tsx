@@ -54,7 +54,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div ref={page}>
         <Today nav={nav} head={head} sim={<Sim told={told} />}>
           <div className="wl-page-logbook__both">
-            <div className="wl-root wl-page-logbook__both-new"><h1 className="wl-said" tabIndex={-1}>{words.title}</h1>{tabs}</div>
+            <div className="wl-root wl-page-logbook__both-new wl-page-logbook__both-tabs"><h1 className="wl-said" tabIndex={-1}>{words.title}</h1>{tabs}</div>
             <div id={PANEL} role="tabpanel" aria-labelledby={label}>
               {unread && <div className="wl-root wl-page-logbook__both-new">{unread}</div>}
               {Part && <Part {...props} rest={<Rest today={book.today} calls={calls} gone={gone} />} />}
