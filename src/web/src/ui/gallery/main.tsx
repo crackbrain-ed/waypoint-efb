@@ -52,7 +52,7 @@ function Drawn({ children }: { children: ReactNode }) {
 declare global {
   interface Window {
     /** For scripts/gallery.mjs. */
-    gallery?: { ready: boolean; scenes: { name: string; views: string[]; sizes: [number, number][]; keys: Record<string, string[]>; smooth: string[]; kept?: number[][]; stillAlike?: boolean }[]; look: (width: number, height: number) => string[] };
+    gallery?: { ready: boolean; scenes: { name: string; views: string[]; sizes: [number, number][]; keys: Record<string, string[]>; smooth: string[]; kept?: Scene['kept']; stillAlike?: boolean }[]; look: (width: number, height: number) => string[] };
   }
 }
 const scene = name !== null && Object.hasOwn(scenes, name) ? scenes[name] : undefined;

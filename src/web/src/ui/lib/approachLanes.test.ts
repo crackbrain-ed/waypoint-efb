@@ -23,5 +23,10 @@ test('risk 2: the speed is against the touchdown speed and ends at 0; without on
 test('flaps are pieces from step to step, and the gear is where it first was down', () => {
   const points = [at(10, 3000, 200, 1, false), at(6, 1900, 180, 2, false), at(4, 1200, 160, 2, true), at(1, 300, 135, 3, true), at(0, 0, 135, 3, true)];
   assert.deepEqual([flapSegments(points).map((s) => s.position), gearAt({ points })], [[1, 2, 3], 4]);
-  assert.equal(typeof flapsAt, 'function');
+  // The landing's flaps are 3, reached at 1 nm; 2 before it does not count.
+  assert.equal(flapsAt({ points }), 1);
+  // Never changed, changed inside a gap, or not recorded: it can not be told.
+  assert.deepEqual([[at(5, 1500, 150, 3), at(1, 300, 140, 3)], [at(5, 1500, 150, 2), at(3, 900, 145), at(1, 300, 140, 3)], [at(5, 1500, 150)]].map((p) => flapsAt({ points: p })), [null, null, null]);
+  // Moved back and out again: the last time counts.
+  assert.equal(flapsAt({ points: [at(6, 1900, 160, 2), at(5, 1500, 150, 3), at(4, 1200, 150, 2), at(2, 600, 140, 3), at(0, 0, 135, 3)] }), 2);
 });

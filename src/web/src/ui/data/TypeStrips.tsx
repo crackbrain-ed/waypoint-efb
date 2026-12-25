@@ -19,8 +19,8 @@ interface Data {
   /** What is shown at least. A landing or a limit beyond it makes it wider. */
   scale: { from: number; to: number };
   band: { from: number; to: number };
-  /** Under the strips: before the band, in it and after it. */
-  zones: readonly [string, string, string];
+  /** Under the strips: before the band, in it, after it, and from the limit on. The last one stands there on a phone, where a limit is only its figure. */
+  zones: readonly [string, string, string, string];
   /** The columns of its table: the type, the median, from where it is hard, every landing. */
   head: readonly [string, string, string, string];
   /** In the table, where there is none. */
@@ -47,12 +47,13 @@ const table = ({ types, head, none }: Data) => ({
 /** As much of a name as there is room for; all of it is in the table. */
 const cut = (text: string, room: number) => { if (wordWidth(text) <= room) return text; return `${text.slice(0, Math.max(1, Math.floor(room / wordWidth('a')) - 3)).trimEnd()}...`; };
 
-function draw({ types, scale, band, zones }: Data, box: Box) {
+function draw({ types, scale, band, zones, narrow }: Data, box: Box) {
   const values = types.flatMap((t) => t.landings.map((l) => l.value)), limits = types.flatMap((t) => (t.limit ? [t.limit.at] : []));
   const from = Math.min(scale.from, ...values.map((v) => v - 0.03)), to = Math.max(scale.to, ...values.map((v) => v + 0.03), ...limits.map((v) => v + 0.2)), over = box.left === 0;
   const x = (v: number) => box.left + 5 + ((v - from) / (to - from)) * (box.right - box.left - 10), first = Math.min(to, ...limits);
   const zone = (kind: string, a: number, b: number, y: number) => b > a && <rect className="wl-type-strips__zone" data-kind={kind} x={x(a) + 1} y={y - HIGH / 2} width={x(b) - x(a) - 2} height={HIGH} rx="4" />;
-  const free = freeRoom(box.width), words = [(from + band.from) / 2, (band.from + band.to) / 2, (band.to + first) / 2].map((v, i) => ({ x: x(v), y: box.height - 6, text: zones[i] }));
+  const middles = [(from + band.from) / 2, (band.from + band.to) / 2, (band.to + first) / 2, ...(narrow && limits.length ? [(Math.max(...limits) + to) / 2] : [])];
+  const free = freeRoom(box.width), words = middles.map((v, i) => ({ x: x(v), y: box.height - 6, text: zones[i] }));
   return (
     <>
       {types.map((t, row) => {

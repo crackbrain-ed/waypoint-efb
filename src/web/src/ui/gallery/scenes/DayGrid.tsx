@@ -4,7 +4,7 @@ import { year } from '../recorded.ts';
 import { State } from '../State.tsx';
 
 export const stillAlike = true;
-export const kept: [number, number][] = [[1392, 814]];
+export const kept: [number, number][] = [[1392, 814], [390, 844]];
 const label = (days: number) => `${days} days with a flight or an imported session`;
 const short = { ...year, from: '2025-12-10', days: year.days.filter((d) => d.date >= '2025-12-10') };
 

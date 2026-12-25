@@ -6,7 +6,7 @@ export interface Stamp {
   text: string;
 }
 export interface StampsProps {
-  /** The newest first. A phone shows the first three. */
+  /** In the order they are given, as the newest and then home. All are shown, on a phone two in a row. */
   stamps: readonly Stamp[];
   /** Shown before the first landing. */
   empty: string;

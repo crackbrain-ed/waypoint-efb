@@ -169,7 +169,7 @@ const flownDay = ({ date, week, day }: DayAt): FlownDay[] => {
   return [{ date, flights, imported, name: `${+date.slice(8)} ${CALENDAR.months[+date.slice(5, 7) - 1]}`, held: [...some(flights, 'flight'), ...some(imported, 'imported session')].join(', ') }];
 };
 /** A year of days up to 10 January. */
-export const year: Omit<DayGridProps, 'label'> = { from: '2025-01-11', to: '2026-01-10', ...CALENDAR, days: daysOf('2025-01-11', '2026-01-10').flatMap(flownDay), head: ['Day', 'Flown'], signs: { flown: 'a day you flew', imported: 'an imported session', more: 'two or more' } };
+export const year: Omit<DayGridProps, 'label'> = { from: '2025-01-11', to: '2026-01-10', ...CALENDAR, days: daysOf('2025-01-11', '2026-01-10').flatMap(flownDay), head: ['Day', 'Flown'], signs: { flown: 'a day you flew', imported: 'an imported session', both: 'both on one day', more: 'two or more' } };
 
 const strip = (id: string, name: string, usual: number, count: number, limit: number, firm: readonly number[] = []): StripType => {
   const values = [...Array.from({ length: count - firm.length }, (_, i) => +Math.min(1.5, Math.max(1.06, usual + wave(i + usual * 90, 4) * 0.22)).toFixed(2)), ...firm];
@@ -177,7 +177,7 @@ const strip = (id: string, name: string, usual: number, count: number, limit: nu
 };
 export const types = [strip('jet', 'Example Twinjet', 1.29, 34, 2.2, [1.57, 1.71]), strip('prop', 'Example Prop', 1.24, 9, 2.2), strip('tri', 'Example Trijet', 1.36, 5, 1.8, [1.84])];
 export const STRIPS = {
-  label: 'G at touchdown of every landing by aircraft type: soft, good, firm, and from where it is hard', scale: { from: 1, to: 2.4 }, band: { from: 1.2, to: 1.5 }, zones: ['soft', 'good', 'firm'] as const,
+  label: 'G at touchdown of every landing by aircraft type: soft, good, firm, and from where it is hard', scale: { from: 1, to: 2.4 }, band: { from: 1.2, to: 1.5 }, zones: ['soft', 'good', 'firm', 'hard'] as const,
   head: ['Type', 'Your typical landing', 'Hard from', 'Every landing'] as const, none: 'Not recorded', signs: { in: 'soft or good', out: 'firm or hard', median: 'your typical landing' }, empty: 'Your first landing shows here.',
 };
 
@@ -187,4 +187,4 @@ export const EVENING = {
   label: 'From Start at 18:08Z to pushback at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight with a Start and a pushback yet.',
   signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
 };
-export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXA', 'sofia', 'home'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXE', 'athens', '8 Nov']].map(([code, drawing, text]) => ({ code, drawing, text }));
+export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXE', 'athens', '8 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
+import { createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
 import { STRIPS, types } from '../gallery/recorded.ts';
 
 const TypeStrips = await part('data/TypeStrips');
@@ -25,6 +25,18 @@ test('risk 3: a name that is too long is cut in the drawing and whole in the tab
 test('the word of the limit never covers a landing', () => {
   const limit = types[0].limit!, hard = (values: number[]) => words(strips([{ ...types[0], landings: values.map((value) => ({ value, inBand: false, figure: `${value} G` })) }]).place).includes(limit.text);
   assert.deepEqual([hard([]), hard([2.22, 2.25, 2.28, 2.31, 2.34, 2.37])], [true, false]);
+});
+
+/** Drawn at this width. */
+function wide<T>(width: number, what: () => T): T {
+  const before = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!;
+  Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => width });
+  try { return what(); } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
+}
+test('on a phone, where the limit is only its figure, the word for it stands under its part', () => {
+  const at = (width: number) => words(wide(width, () => strips(types).place)).filter((w) => /hard/.test(w!));
+  assert.deepEqual(at(342), ['hard']);
+  assert.deepEqual(at(1000), types.map((t) => t.limit!.text));
 });
 
 test('a type without a landing says why, and before the first one its words stand there', () => {

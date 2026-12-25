@@ -23,7 +23,9 @@ test('risk 1: its name is a sentence, and the newest is a table with each of its
   const { place, find } = draw(at()), rows = [...place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent));
   assert.equal(find('[role="img"]').getAttribute('aria-label'), LANES.label);
   assert.deepEqual([...place.querySelectorAll('thead th')].map((c) => c.textContent), ['Distance', LANES.height.name, LANES.speed.name, 'flaps', 'gear']);
-  assert.deepEqual([rows.length, rows[0], rows[40]], [41, ['10.00 nm', '+62 ft', '+50 kt', 'Flaps 1', 'up'], ['0.00 nm', '0 ft', '0 kt', 'Flaps full', 'down']]);
+  // The words in the drawing are heard too.
+  assert.deepEqual(rows.slice(41).map((r) => [r[0], r[1]!.replace(/, [\d.]+ nm$/, '')]), [[LANES.height.name, 'about 50 ft above'], [LANES.speed.name, 'still slowing'], ['flaps', 'your usual landing flaps']]);
+  assert.deepEqual([rows.length, rows[0], rows[40]], [44, ['10.00 nm', '+62 ft', '+50 kt', 'Flaps 1', 'up'], ['0.00 nm', '0 ft', '0 kt', 'Flaps full', 'down']]);
 });
 
 test('risk 2: without a touchdown speed the speed lane is not drawn and its reason is said; with one its last point is 0', () => {

@@ -50,7 +50,7 @@ test('a drawing by the method measures nothing and has no colour of its own', ()
   for (const file of files.filter((f) => /from '\.\/Chart\.tsx'/.test(text(f)))) assert.doesNotMatch(text(file), /useWidth|getBoundingClientRect|clientWidth|(fill|stroke)="(?!none)|#[0-9a-f]{3,8}\b/i, file);
 });
 
-const outside = (source: string) => source.match(/\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|<img\b|<image\b|<iframe\b|\bnew Image\b|https?:|url\(|["'`]\/\/|dangerouslySetInnerHTML|innerHTML|\bimport\(/gi) ?? [];
+const outside = (source: string) => source.match(/\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|<img\b|<image\b|<iframe\b|\bnew Image\b|https?:|url\((?!#)|["'`]\/\/|dangerouslySetInnerHTML|innerHTML|\bimport\(/gi) ?? [];
 test('risk 4: no chart asks for something outside of this PC, in its code or its style', () => {
   for (const file of files) assert.deepEqual([outside(text(file)), outside(css(nameOf(file)))], [[], []], file);
   for (const source of ["fetch('/a')", '<img src="a.png" />', '<image href="a" />', "'https://example.com'", "'//example.com/a'", 'background: url(a.png)', 'new Image()', '<p dangerouslySetInnerHTML={x} />']) assert.ok(outside(source).length > 0, source);

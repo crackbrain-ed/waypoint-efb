@@ -8,5 +8,5 @@
   .wl-stamps__code { display: block; padding-top: var(--wl-space-1); font: var(--wl-type-body-strong); }
   .wl-stamps__text { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-stamps__empty { color: var(--wl-color-muted); }
-  @media (max-width: 700px) { .wl-stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wl-stamps > :nth-child(n + 4) { display: none; } }
+  @media (max-width: 700px) { .wl-stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }

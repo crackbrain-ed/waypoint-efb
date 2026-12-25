@@ -23,10 +23,15 @@ test('the pieces lie end to end, as long as their minutes, and the key names onl
   assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ["wayPoint's step", 'waiting for a tool', 'your own time']);
 });
 
-test('risk 3: a piece too short for its word has it in the table only, and the longest keeps its own', () => {
+test('risk 3: a piece too short for its word has it under the line and in the table, and the longest keeps its own', () => {
   const many = Array.from({ length: 40 }, (_, i) => ({ ...evening[0], word: `Part ${i}`, minutes: 1, figure: '1 min' })), { place } = line({ pieces: [...many, { ...evening[5], minutes: 30 }] });
   assert.ok(words(place).includes('Board') && words(place).length < 20);
   assert.equal(rows(place).length, 41);
+  // Each piece is seen once: in the line or under it.
+  const under = [...place.querySelectorAll('.wl-evening-line__rest li')].map((l) => l.textContent!);
+  assert.deepEqual([...words(place).map((w) => `${w}`), ...under.map((u) => u.replace(/ \d+ min$/, ''))].sort(), rows(place).map(([w]) => `${w}`).sort());
+  assert.ok(under.every((u) => u.endsWith(' 1 min')));
+  assert.equal(line().place.querySelector('.wl-evening-line__rest'), null);
 });
 
 test('no evening says so, pieces of no minutes draw without a fault, and the same evening draws nothing again', () => {

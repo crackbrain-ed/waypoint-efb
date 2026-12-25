@@ -15,7 +15,8 @@ const VIEWS: Record<string, [name: string, shown: LaneApproach[], more?: Partial
   none: ['before the first one', []],
 };
 export const views = Object.keys(VIEWS), stillAlike = true;
-export const kept: [number, number][] = [[1392, 814], [390, 844]];
+const phone: [number, number][] = [[390, 844]];
+export const kept = { ten: [[1392, 814], ...phone], gaps: phone, one: phone, none: phone };
 
 export default function Scene({ view = 'ten' }: { view?: string }) {
   const [name, shown, more] = VIEWS[view];

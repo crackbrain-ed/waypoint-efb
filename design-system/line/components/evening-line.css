@@ -8,5 +8,7 @@
   .wl-evening-line__piece[data-kind="pilot"] { stroke-width: var(--wl-size-stroke); }
   .wl-evening-line__piece[data-kind="unknown"] { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 2 5; }
   .wl-evening-line__start { fill: var(--wl-color-chart); }
+  .wl-evening-line__rest { display: flex; flex-wrap: wrap; gap: var(--wl-space-1) var(--wl-space-4); padding-top: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-evening-line__rest b { color: var(--wl-color-text); }
   .wl-evening-line__word { fill: var(--wl-color-text); font: var(--wl-type-small); }
 }

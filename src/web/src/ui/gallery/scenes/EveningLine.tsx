@@ -12,10 +12,10 @@ const SHOWN: [name: string, more: Pick<EveningLineProps, 'pieces' | 'marks'>][] 
   ['none', { pieces: [] }],
 ];
 export const stillAlike = true;
-export const kept: [number, number][] = [[390, 844]];
+export const kept: [number, number][] = [[1392, 814], [390, 844]];
 
 export default function Scene() {
-  return <div style={{ display: 'grid', gap: 10, padding: '10px 24px' }}>{SHOWN.map(([name, more]) => <State name={name} key={name}><div style={{ width: '100%' }}><EveningLine {...EVENING} {...more} /></div></State>)}</div>;
+  return <div style={{ display: 'grid', gap: 4, padding: '4px 24px' }}>{SHOWN.map(([name, more]) => <State name={name} key={name}><div style={{ width: '100%' }}><EveningLine {...EVENING} {...more} /></div></State>)}</div>;
 }
 
 export function check(): string[] {
@@ -23,6 +23,7 @@ export function check(): string[] {
   charts.forEach((chart, i) => {
     const { pieces } = SHOWN[i][1], count = (what: string) => chart.querySelectorAll(what).length;
     if (count('.wl-evening-line__piece') !== pieces.length) wrong.push(`${count('.wl-evening-line__piece')} pieces, not ${pieces.length}`);
+    if (count('.wl-evening-line__word') + chart.parentElement!.parentElement!.querySelectorAll('.wl-evening-line__rest li').length !== pieces.length) wrong.push('a piece has its word neither in the line nor under it');
     if (innerWidth > 700 && i !== 1 && count('.wl-evening-line__word') !== pieces.length) wrong.push(`${count('.wl-evening-line__word')} words for ${pieces.length} pieces`);
     if (!count('.wl-evening-line__word')) wrong.push('no word at all');
   });

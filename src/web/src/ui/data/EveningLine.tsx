@@ -35,17 +35,23 @@ const KINDS = ['waypoint', 'tool', 'pilot', 'unknown'] as const;
 const edges = () => ({ left: 10, right: 10, top: 0, bottom: 0 });
 const table = ({ head, pieces, marks = [] }: Data): Table => ({ head, rows: [...pieces.map((p, i) => ({ id: `${i}`, cells: [p.word, p.figure] })), ...marks.map((m, i) => ({ id: `m${i}`, cells: [m.word, m.figure] }))] });
 
-function draw({ pieces, marks = [] }: Data, box: Box) {
+/** Where each piece lies, and which have room for their word. */
+function placedIn({ pieces }: Data, box: Box) {
   const all = pieces.reduce((n, p) => n + p.minutes, 0) || 1, x = (minute: number) => box.left + (Math.min(all, minute) / all) * (box.right - box.left);
   let at = 0;
   const placed = pieces.map((p, i) => { const from = x(at); at += p.minutes; return { ...p, i, from, to: x(at) }; });
-  // The longest piece asks first, for its own side and then for the other. One without room has its word in the table.
+  // The longest piece asks first, for its own side and then for the other. One without room has its word under the line.
   const free = freeRoom(box.width), words = [...placed].sort((a, b) => b.minutes - a.minutes).flatMap((p) => {
     const long = wordWidth(p.word) > wordWidth(p.figure) ? p.word : p.figure, half = wordWidth(long) / 2, middle = Math.max(half, Math.min(box.width - half, (p.from + p.to) / 2));
     const rows = (p.i % 2 ? [0, 1] : [1, 0]).map((side) => ROWS[side]).find((row) => row.map((y) => free({ x: middle, y, anchor: 'middle' }, long)).every(Boolean));
     // Moved in from the edge, it still stands at its piece.
     return rows ? [{ ...p, middle, rows }] : [];
   });
+  return { x, placed, words };
+}
+
+function draw(data: Data, box: Box) {
+  const { x, placed, words } = placedIn(data, box), { marks = [] } = data;
   const small = Math.max(2.5, Math.min(6, ...placed.map((p) => (p.to - p.from) / 2.5)));
   return (
     <>
@@ -63,6 +69,12 @@ function draw({ pieces, marks = [] }: Data, box: Box) {
   );
 }
 
+/** The pieces without room for their word, in their order. */
+function under(data: Data, box: Box) {
+  const { placed, words } = placedIn(data, box), rest = placed.filter((p) => !words.some((w) => w.i === p.i));
+  return rest.length > 0 && <ul className="wl-evening-line__rest">{rest.map((p) => <li key={p.i}><b>{p.word}</b> {p.figure}</li>)}</ul>;
+}
+
 const signsOf = (signs: EveningLineProps['signs']) => ({ pieces, marks = [] }: Data): Signs => [
   ...KINDS.filter((kind) => pieces.some((p) => p.kind === kind)).map((kind) => ({ kind: { drawn: <path className="wl-evening-line__piece" data-kind={kind} d="M1 8H23" /> }, text: signs[kind] })),
   ...(marks.length ? [{ kind: { drawn: <Mark x={12} y={8} /> }, text: signs.mark }] : []),
@@ -70,5 +82,5 @@ const signsOf = (signs: EveningLineProps['signs']) => ({ pieces, marks = [] }: D
 
 /** One line from Start to pushback, in pieces: each with its word and its minutes. */
 export function EveningLine({ label, signs, empty, ...data }: EveningLineProps) {
-  return <Chart label={label} data={data} draw={draw} table={table} edges={edges} height={() => HIGH} empty={data.pieces.length ? undefined : empty} signs={signsOf(signs)} />;
+  return <Chart label={label} data={data} draw={draw} under={under} table={table} edges={edges} height={() => HIGH} empty={data.pieces.length ? undefined : empty} signs={signsOf(signs)} />;
 }

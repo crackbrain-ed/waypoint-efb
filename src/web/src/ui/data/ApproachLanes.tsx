@@ -149,9 +149,11 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
   const whys = newest ? [...all.filter((l) => !told(l.newest)).map((l) => ({ about: l.look.name, text: l.why })), ...(config.why ?? []).map((text) => ({ about: '', text }))] : [];
 
   const own = newest?.touchdownSpeedKt ?? null, [, over] = all, by = new Map(over.newest.map((p) => [p.nm, p.value])), cell = (value: number | null | undefined, write: (n: number) => string) => (value === null || value === undefined ? say.none : write(value));
+  // What a word in the drawing says of the newest is a row too, after its points.
+  const words = [...lanes.flatMap((l) => (l.say && valueAt(l.newest, l.say.nm) !== null ? [[l.name, l.say]] as const : [])), ...(usual ? [[config.flaps, usual]] as const : [])].map(([name, { nm, text }]) => ({ id: `${name}, ${text}`, cells: [name, `${text}, ${say.nm(nm)}`] }));
   const table: Table = {
     head: [head, height.name, speed.name, config.flaps, config.gear],
-    rows: pathOf({ points }).map((p, i) => ({ id: `${p.nm}`, cells: [say.nm(p.nm), cell(p.value, say.height), cell(own === null ? null : by.get(p.nm), say.speed), cell(points[i].flaps, (n) => config.step(n).text), points[i].gearDown === null ? say.none : points[i].gearDown ? say.down : say.up] })),
+    rows: [...pathOf({ points }).map((p, i) => ({ id: `${p.nm}`, cells: [say.nm(p.nm), cell(p.value, say.height), cell(own === null ? null : by.get(p.nm), say.speed), cell(points[i].flaps, (n) => config.step(n).text), points[i].gearDown === null ? say.none : points[i].gearDown ? say.down : say.up] })), ...words],
   };
   const key: Signs = [
     ...(lanes.some((l) => l.newest.length) ? [{ kind: { drawn: <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} newest /> }, text: signs.newest }] : []),

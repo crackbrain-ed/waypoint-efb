@@ -9,7 +9,8 @@ const VIEWS: Record<string, [name: string, shown: StripType[]][]> = {
   few: [['one landing on one type', [{ ...types[1], landings: types[1].landings.slice(0, 1), median: null }]], ['a type without a figure beside another', [{ ...types[0], note: '3 without G' }, { ...types[1], landings: [], median: null, note: 'none with G' }]], ['none', []]],
 };
 export const views = Object.keys(VIEWS), stillAlike = true;
-export const kept: [number, number][] = [[390, 844]];
+const both: [number, number][] = [[1392, 814], [390, 844]];
+export const kept = { three: both, long: both.slice(1) };
 
 export default function Scene({ view = 'three' }: { view?: string }) {
   return (

@@ -25,7 +25,7 @@ interface Data {
 export interface DayGridProps extends Data {
   /** The chart in one sentence, with the count of the days that are shown: a phone has the last 26 weeks. */
   label: (days: number) => string;
-  signs: { flown: string; imported: string; more: string };
+  signs: { flown: string; imported: string; both: string; more: string };
 }
 
 /** A phone has half a year. */
@@ -66,9 +66,9 @@ function draw(data: Data, box: Box) {
   );
 }
 
-const signsOf = ({ flown, imported, more }: DayGridProps['signs']) => ({ days }: Data): Signs => {
+const signsOf = ({ flown, imported, both, more }: DayGridProps['signs']) => ({ days }: Data): Signs => {
   const sign = (text: string, flights: number, sessions: number) => ({ kind: { drawn: <Square x={5} y={1} size={14} flights={flights} imported={sessions} /> }, text });
-  return [...(days.some((d) => d.flights) ? [sign(flown, 1, 0)] : []), ...(days.some((d) => d.imported) ? [sign(imported, 0, 1)] : []), ...(days.some((d) => d.flights + d.imported > 1) ? [sign(more, 2, 0)] : [])];
+  return [...(days.some((d) => d.flights) ? [sign(flown, 1, 0)] : []), ...(days.some((d) => d.imported) ? [sign(imported, 0, 1)] : []), ...(days.some((d) => d.flights && d.imported) ? [sign(both, 1, 1)] : []), ...(days.some((d) => d.flights + d.imported > 1) ? [sign(more, 2, 0)] : [])];
 };
 
 /** A square for each day, the weeks as columns. */
