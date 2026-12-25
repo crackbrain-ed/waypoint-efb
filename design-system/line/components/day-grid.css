@@ -1,11 +1,12 @@
 /* DayGrid: A square for each day, filled when you flew.
    Use it for half a year at a time. Not for hours or distance.
-   States: none, one flight, two or more, imported.
+   States: none, flown, imported, both, two or more.
    Where: Logbook. */
 @layer wl-components {
-  .wl-day-grid { display: grid; grid-template-rows: repeat(7, var(--wl-space-3)); grid-auto-columns: var(--wl-space-3); grid-auto-flow: column; gap: var(--wl-size-stroke); }
-  .wl-day-grid__day { border: var(--wl-size-hair) solid var(--wl-color-chart-grid); }
-  .wl-day-grid__day[data-flights="1"] { border-color: var(--wl-color-accent); background: var(--wl-color-picked); }
-  .wl-day-grid__day[data-flights="2"] { border-color: var(--wl-color-accent); background: var(--wl-color-accent); }
-  .wl-day-grid__day[data-imported="true"] { border: var(--wl-size-stroke) dotted var(--wl-color-muted); background: none; }
+  .wl-day-grid__day { fill: var(--wl-color-chart-grid); fill-opacity: .7; }
+  .wl-day-grid__day[data-flown] { fill: var(--wl-color-chart); fill-opacity: 1; }
+  .wl-day-grid__day[data-imported] { fill: var(--wl-color-ground); fill-opacity: 1; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
+  .wl-day-grid__inside { fill: var(--wl-color-chart); }
+  .wl-day-grid__more { fill: var(--wl-color-chart); }
+  .wl-day-grid__more[data-flown] { fill: var(--wl-color-ground); }
 }

@@ -1,7 +1,11 @@
 // An invented recorded flight for the scenes and the tests of the charts. Data only.
 import type { ApproachPoint, ApproachWords, FlownApproach } from '../lib/approach.ts';
+import { daysOf, type DayAt } from '../lib/days.ts';
 import { atGate } from '../lib/lanes.ts';
 import type { ApproachLanesProps, LaneApproach } from '../data/ApproachLanes.tsx';
+import type { DayGridProps, FlownDay } from '../data/DayGrid.tsx';
+import type { EveningPiece } from '../data/EveningLine.tsx';
+import type { StripType } from '../data/TypeStrips.tsx';
 import type { HeightAt, ProfileChartProps } from '../data/ProfileChart.tsx';
 import type { Gate } from '../data/GateDots.tsx';
 import type { Told, TrendKey, TrendPoint } from '../data/TrendLine.tsx';
@@ -154,3 +158,34 @@ export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
 };
 /** The words at the 1,000 ft gate, as the page makes them. */
 export const above = (a: LaneApproach) => { const at = atGate(a, 1000); return at && { nm: at.nm, text: `about ${Math.round(Math.abs(at.off) / 10) * 10} ft ${at.off > 0 ? 'above' : 'below'}` }; };
+
+// ---- The days, the types, the evening and the airports
+
+const CALENDAR = { weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+const some = (n: number, one: string) => (n ? [`${n} ${one}${n > 1 ? 's' : ''}`] : []);
+const flownDay = ({ date, week, day }: DayAt): FlownDay[] => {
+  const on = (day > 3 && (week * 7 + day * 5) % 11 < (day === 4 ? 6 : 3)) || (week * 3 + day) % 23 === 0, old = week < 24;
+  if (!on) return [];
+  const flights = old && week % 3 ? 0 : 1 + (week % 4 === 1 ? 1 : 0), imported = old && week % 3 !== 1 ? 1 + (day === 4 && week % 4 === 0 ? 1 : 0) : flights ? 0 : 1;
+  return [{ date, flights, imported, name: `${+date.slice(8)} ${CALENDAR.months[+date.slice(5, 7) - 1]}`, held: [...some(flights, 'flight'), ...some(imported, 'imported session')].join(', ') }];
+};
+/** A year of days up to 10 January. */
+export const year: Omit<DayGridProps, 'label'> = { from: '2025-01-11', to: '2026-01-10', ...CALENDAR, days: daysOf('2025-01-11', '2026-01-10').flatMap(flownDay), head: ['Day', 'Flown'], signs: { flown: 'a day you flew', imported: 'an imported session', more: 'two or more' } };
+
+const strip = (id: string, name: string, usual: number, count: number, limit: number, firm: readonly number[] = []): StripType => {
+  const values = [...Array.from({ length: count - firm.length }, (_, i) => +Math.min(1.5, Math.max(1.06, usual + wave(i + usual * 90, 4) * 0.22)).toFixed(2)), ...firm];
+  return { id, name, landings: values.map((value) => ({ value, inBand: value <= 1.5, figure: `${value.toFixed(2)} G` })), median: { value: middle(values), figure: `${middle(values).toFixed(2)} G` }, limit: { at: limit, text: `hard ${limit}`, short: `${limit}` } };
+};
+export const types = [strip('jet', 'Example Twinjet', 1.29, 34, 2.2, [1.57, 1.71]), strip('prop', 'Example Prop', 1.24, 9, 2.2), strip('tri', 'Example Trijet', 1.36, 5, 1.8, [1.84])];
+export const STRIPS = {
+  label: 'G at touchdown of every landing by aircraft type: soft, good, firm, and from where it is hard', scale: { from: 1, to: 2.4 }, band: { from: 1.2, to: 1.5 }, zones: ['soft', 'good', 'firm'] as const,
+  head: ['Type', 'Your typical landing', 'Hard from', 'Every landing'] as const, none: 'Not recorded', signs: { in: 'soft or good', out: 'firm or hard', median: 'your typical landing' }, empty: 'Your first landing shows here.',
+};
+
+const piece = (word: string, minutes: number, kind: EveningPiece['kind'] = 'waypoint'): EveningPiece => ({ word, minutes, figure: `${minutes} min`, kind });
+export const evening = [piece('Book', 2), piece('Plan', 3), piece('File', 1), piece('Start', 4), piece('Connect', 2, 'tool'), piece('Board', 12, 'pilot')];
+export const EVENING = {
+  label: 'From Start at 18:08Z to pushback at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight with a Start and a pushback yet.',
+  signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
+};
+export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXA', 'sofia', 'home'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXE', 'athens', '8 Nov']].map(([code, drawing, text]) => ({ code, drawing, text }));

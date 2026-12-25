@@ -105,7 +105,7 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
           <Line points={line(lane.newest)} straight newest />
         </svg>
         {lane.say && beside(lane, lane.say, at)}
-        <FootWords box={{ ...box, width: box.width - 2, height: top + plot + FOOT }} words={[{ x: x(10), text: ends[0] }, { x: x(0), text: ends[1] }, ...[8, 6, 4, 2].map((nm) => ({ x: x(nm), text: `${nm}` }))]} />
+        <FootWords box={{ ...box, height: top + plot + FOOT }} words={[{ x: x(10) + wordWidth(ends[0]) / 2, text: ends[0] }, { x: x(0) - wordWidth(ends[1]) / 2, text: ends[1] }, ...[8, 6, 4, 2].map((nm) => ({ x: x(nm), text: `${nm}` }))]} />
       </g>
     );
   });

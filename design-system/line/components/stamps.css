@@ -4,8 +4,9 @@
    Where: Logbook. */
 @layer wl-components {
   .wl-stamps { --color-skyline-sky-top: transparent; --color-skyline-sky-bottom: transparent; --color-skyline-disc: transparent; --color-skyline-accent: transparent; --color-skyline-far: var(--wl-color-city-far); --color-skyline-mass: var(--wl-color-city-mass); --color-skyline-landmark: var(--wl-color-city-landmark); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--wl-space-4); }
-  .wl-stamps__city { width: 100%; border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); }
+  .wl-stamps__city { display: block; width: 100%; border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); }
   .wl-stamps__code { display: block; padding-top: var(--wl-space-1); font: var(--wl-type-body-strong); }
   .wl-stamps__text { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  @media (max-width: 700px) { .wl-stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .wl-stamps__empty { color: var(--wl-color-muted); }
+  @media (max-width: 700px) { .wl-stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wl-stamps > :nth-child(n + 4) { display: none; } }
 }

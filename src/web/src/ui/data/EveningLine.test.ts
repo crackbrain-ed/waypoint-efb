@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
+import { EVENING, evening } from '../gallery/recorded.ts';
+
+const EveningLine = await part('data/EveningLine');
+const line = (more = {}) => draw(h(EveningLine, { ...EVENING, pieces: evening, ...more }));
+const rows = (place: Element) => [...place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent));
+const words = (place: Element) => [...place.querySelectorAll('.wl-evening-line__word')].map((w) => w.textContent);
+
+test('risk 1: every piece is a row with its word and its time, and a new plan is one too', () => {
+  const { place, find } = line({ marks: [{ at: 9, word: 'New plan', figure: 'after 9 min' }] });
+  assert.equal(find('[role="img"]').getAttribute('aria-label'), EVENING.label);
+  assert.deepEqual(rows(place), [...evening.map((p) => [p.word, p.figure]), ['New plan', 'after 9 min']]);
+  assert.equal(place.querySelectorAll('svg.wl-chart .wl-chart__mark').length, 1);
+});
+
+test('the pieces lie end to end, as long as their minutes, and the key names only what is drawn', () => {
+  const { place } = line(), at = [...place.querySelectorAll('svg.wl-chart .wl-evening-line__piece')].map((p) => p.getAttribute('d')!.match(/[\d.]+/g)!.map(Number)).map(([from, , to]) => [from, to]);
+  at.slice(1).forEach(([from], i) => assert.equal(from, at[i][1]));
+  const minute = (at.at(-1)![1] - at[0][0]) / 24;
+  at.forEach(([from, to], i) => assert.ok(Math.abs(to - from - evening[i].minutes * minute) < 0.01));
+  assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ["wayPoint's step", 'waiting for a tool', 'your own time']);
+});
+
+test('risk 3: a piece too short for its word has it in the table only, and the longest keeps its own', () => {
+  const many = Array.from({ length: 40 }, (_, i) => ({ ...evening[0], word: `Part ${i}`, minutes: 1, figure: '1 min' })), { place } = line({ pieces: [...many, { ...evening[5], minutes: 30 }] });
+  assert.ok(words(place).includes('Board') && words(place).length < 20);
+  assert.equal(rows(place).length, 41);
+});
+
+test('no evening says so, pieces of no minutes draw without a fault, and the same evening draws nothing again', () => {
+  assert.equal(line({ pieces: [] }).place.textContent, EVENING.empty);
+  assert.doesNotMatch(line({ pieces: evening.map((p) => ({ ...p, minutes: 0 })) }).place.innerHTML, /NaN|Infinity/);
+  const { place, again } = line(), first = drawingOf(place);
+  again(h(EveningLine, { ...EVENING, pieces: evening.map((p) => ({ ...p })) }));
+  assert.equal(drawingOf(place), first);
+});
