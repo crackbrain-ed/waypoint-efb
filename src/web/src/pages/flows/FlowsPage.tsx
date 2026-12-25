@@ -40,7 +40,7 @@ export default function FlowsPage(props: PageProps) {
     if (!back.current || held.busy.size) return;
     const { to, led } = back.current, at = document.activeElement;
     back.current = null;
-    if (!led && at && at !== document.body) return;
+    if (!led && at && at !== document.body && at.tagName !== 'H1') return;
     to.map((one) => document.querySelector<HTMLElement>(one)).find((one) => one)?.focus();
   });
   useEffect(() => {

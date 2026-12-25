@@ -42,6 +42,21 @@ test('an app that has moved keeps the focus, at the end of the way on its other 
   assert.deepEqual([apps.map((a) => a.id).join(''), active()], ['cab', 'App c later']);
 });
 
+test('an app opens by its name, stands under the word of its part, and has the ways it is given and a press of its own', () => {
+  const told: unknown[] = [];
+  const { place, find } = draw(h(AppRows, { ...words, opens: { press: 'app.open', onOpen: (...a: unknown[]) => told.push(a) }, order: order((...a) => told.push(a)), apps: [
+    app('a', true, { part: 'Before', open: false, press: 'tool.on', way: { earlier: null, later: 'App a over the middle' } }), app('b', false, { open: true, more: h('p', null, 'rows of b'), word: 'With it', way: null, notes: ['Read this.'] }), app('c', false, { way: { earlier: 'App c earlier', later: null } }),
+  ] }));
+  assert.equal(place.querySelector('h3')!.textContent, 'Before');
+  assert.deepEqual([...place.querySelectorAll<HTMLButtonElement>('.wl-app-rows__move')].map((b) => [b.getAttribute('aria-label'), b.disabled]), [['App a earlier', true], ['App a over the middle', false], ['App c earlier', false], ['App c later', true]]);
+  assert.equal(place.querySelectorAll('[data-press="tool.on"]').length, 1);
+  assert.match(place.textContent!, /With it.*rows of b/);
+  click(find('[data-opens="a"]'));
+  click(find('[data-opens="b"]'));
+  assert.deepEqual(told, [['a', true], ['b', false]]);
+  assert.equal(place.querySelectorAll('[data-opens]').length, 2, 'one that has nothing to open is no button');
+});
+
 test('a device can only read: a word for each switch, and nothing to press', () => {
   const { place } = draw(h(AppRows, { ...words, order: order(() => {}), readOnly: { on: 'On', off: 'Off' }, apps: [app('a', true, { more: h('button', null, 'More') }), app('b', false, { link: { text: 'Plugins', press: 'x', onPress: () => {} } })] }));
   assert.equal(place.querySelector('button'), null);

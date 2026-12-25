@@ -65,6 +65,7 @@ export function plugOff(told: Pick<FlowsView, 'view' | 'catalogue'>, id: string)
   const out: Partial<FlowLine> = { does: `${plugin.name} is off in Plugins`, byWayPoint: false, state: 'missing', control: null, pluginOut: true };
   change(view, id, out);
   if (role === 'tracker') change(view, 'report', out);
+  if (role === 'planner') change(view, 'chat', { does: 'wayPoint starts it; you press Connect' });
   if (role === 'planner') for (const [one, does] of [['live', 'You file your plan'], ['site', 'You book it'], ['track', 'You handle it'], ['report', 'You press Submit']]) change(view, one, { byWayPoint: false, does: `${does} while ${plugin.name} is off` });
 }
 

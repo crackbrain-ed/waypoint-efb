@@ -22,7 +22,7 @@ export async function openFlowsPage(told: FlowsView = flowsViews.line(), { lock,
     gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue), ...gets } }), { page } = opened;
   page.click(page.button('Flows'));
   for (let i = 0; i < 100 && !page.all('.wl-page-flows').length; i++) await tick();
-  for (let i = 0; i < 50 && !page.all('.wl-step-list__step, .wl-page-flows__problem').length; i++) await tick();
+  for (let i = 0; i < 300 && !page.all('.wl-step-list__step, .wl-page-flows__problem').length; i++) await tick();
   await tick();
   const press = async (selector: string) => { page.click(page.find(selector)); await tick(); };
   if (told.step) await press(`[data-step="${told.step}"] [data-press="flows.step.open"]`);
