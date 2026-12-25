@@ -8,7 +8,7 @@ const metric = (d: Debrief, key: string) => d.metrics[key]?.value ?? null;
 // ---- The last flight
 
 const PARTS: Partial<Record<PartId, string>> = {
-  stable: 'Stable at the gates', rate: 'Landing rate in band', attitude: 'Pitch, bank and G', aiming: 'Touchdown point',
+  stable: 'Stable at the gates', touchdown: 'Touchdown', attitude: 'Pitch and bank', aiming: 'Touchdown point',
 };
 export const NO_RUNWAY = 'Not measured yet: wayPoint has no runway data';
 

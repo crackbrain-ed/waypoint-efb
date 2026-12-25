@@ -28,8 +28,12 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.deepEqual(landing.parts.map((p) => p.points), ['18', '25', '15', null, null]);
   assert.equal(landing.parts[0].fill, 50);
   assert.equal(why(d, d.landing!, 'stable'), 'Stable at 500 ft. At 1,000 ft the speed was still coming back.');
-  assert.equal(why(d, d.landing!, 'rate'), '150 ft/min. Anywhere from 100 to 300 ft/min gets full marks.');
-  assert.equal(why(d, d.landing!, 'attitude'), '3.2° nose up, 1.1° of bank, 1.21 g: all inside the limits.');
+  assert.deepEqual(landing.parts.map((p) => p.name).slice(0, 3), ['Stable at 1,000 ft and 500 ft', 'Touchdown', 'Pitch and bank']);
+  assert.equal(why(d, d.landing!, 'touchdown'), '1.21 G, good. Up to 1.5 G gets full marks, soft and good alike.');
+  assert.equal(why(d, d.landing!, 'attitude'), '3.2° nose up, 1.1° of bank: all inside the limits.');
+  assert.match(landing.measure.method, /The part Touchdown goes by the G: full marks up to 1\.5 G, soft and good alike, then evenly down to none at the type's limit\./);
+  assert.match(landing.measure.method, /without a G reading is judged by its landing rate .* the score of an older one can have changed once\./);
+  assert.doesNotMatch(flight.measure.method, /Touchdown/);
   assert.equal(why(d, d.landing!, 'aiming'), 'wayPoint has no runway data.');
   assert.deepEqual(landing.cond, [{ icon: 'wind', text: 'Wind 250° 10 kt at touchdown' }]);
 
@@ -61,17 +65,29 @@ test('parts only and nothing measurable say so', () => {
 
 test('values outside a limit are named with it, and what is missing after the rest', () => {
   const d = scored();
-  d.metrics['landing.g'].value = 1.6;
   d.metrics['landing.pitch'].value = -1;
   d.metrics['landing.bank'].value = -6.2;
-  assert.equal(why(d, d.landing!, 'attitude'), '1.0° nose down, under the 0° mark. 6.2° of bank, over the 5° mark. 1.60 g, over the 1.5 g mark.');
-  d.metrics['landing.g'].value = null;
+  assert.equal(why(d, d.landing!, 'attitude'), '1.0° nose down, under the 0° mark. 6.2° of bank, over the 5° mark.');
   d.metrics['landing.pitch'].value = 4.5;
   d.metrics['landing.bank'].value = 0.8;
-  d.landing!.parts[2].missing = ['g'];
-  assert.equal(why(d, d.landing!, 'attitude'), '4.5° nose up, 0.8° of bank: inside the limits. G can\'t be told.');
+  assert.equal(why(d, d.landing!, 'attitude'), '4.5° nose up, 0.8° of bank: all inside the limits.');
   d.landing!.parts[0].missing = ['flaps', 'path'];
   assert.match(why(d, d.landing!, 'stable'), /coming back\. Flaps and path can't be told\.$/);
+});
+
+test('the touchdown part names the G with its word and the limit, and the rate alone without a G', () => {
+  const d = scored();
+  const landed = d.figures.touchdown!, part = d.landing!.parts.find((p) => p.id === 'touchdown')!;
+  Object.assign(landed, { g: 1.62, word: 'firm' });
+  assert.equal(why(d, d.landing!, 'touchdown'),
+    '1.62 G, firm. Up to 1.5 G gets full marks, from 1.75 G there are none, a general limit: wayPoint has no figure for this type.');
+  Object.assign(landed, { g: 2.3, word: 'hard', limit: { ...landed.limit!, g: 2.2, general: false } });
+  assert.equal(why(d, d.landing!, 'touchdown'), '2.30 G, hard. Up to 1.5 G gets full marks, from 2.2 G there are none.');
+  Object.assign(landed, { g: null, word: null, limit: null });
+  part.missing = ['g'];
+  assert.equal(why(d, d.landing!, 'touchdown'), "150 ft/min. Anywhere from 100 to 300 ft/min gets full marks. G can't be told.");
+  Object.assign(part, { points: null, reason: 'touchdownUnseen', missing: [] });
+  assert.equal(why(d, d.landing!, 'touchdown'), "wayPoint didn't see the touchdown.");
 });
 
 test('a gate that fails on something else names it, speed first', () => {
@@ -204,7 +220,7 @@ test('the touchdown line', () => {
     return line && `${line.strong}${line.rest}`;
   };
   assert.equal(say(150), 'Inside the healthy band, 100 to 300 ft/min. Anywhere in the band is a good landing; softer is not better.');
-  assert.equal(say(420), 'Firm, above the healthy band of 100 to 300 ft/min.');
+  assert.equal(say(420), 'Above the healthy band of 100 to 300 ft/min.');
   assert.equal(say(60), 'Softer than the healthy band of 100 to 300 ft/min. Softer is not better.');
   assert.equal(say(null), null);
   // The figure stays where the landing can't be judged; no verdict stands under it.

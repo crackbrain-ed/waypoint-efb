@@ -1,6 +1,6 @@
 // The home page of Insights (design 18, frame 1): the last flight, the 20 before it, what got better, and what is next.
 import { Fragment, type CSSProperties } from 'react';
-import { dayName, dayText, measure, milestoneText, MUTE_LABELS, numberText, plural } from '../insights.ts';
+import { dayName, dayText, measure, milestoneText, MUTE_LABELS, numberText, plural, RUN_RULE } from '../insights.ts';
 import {
   answers, flownProfile, formLines, homeNotes, kicker, NO_RUNWAY, notMeasured, rhythm, ring, stamps, strip, STRIP, STRIP_PHONE, STRIP_TOP, weeks,
 } from '../insightsHome.ts';
@@ -14,7 +14,7 @@ import { Skyline } from './Skyline.tsx';
 const runway = NO_RUNWAY.charAt(0).toLowerCase() + NO_RUNWAY.slice(1);
 /** One "How measured" for the whole home page. */
 export const homeMeasure = (view: Insights) => measure(view,
-  `The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. Touchdown point, centreline and crosswind: ${runway}.`,
+  `The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. ${RUN_RULE} Touchdown point, centreline and crosswind: ${runway}.`,
   { footer: true });
 
 export function Milestones({ items, today, rows, next }: {
@@ -271,7 +271,7 @@ function Strip({ view, onSub }: { view: Insights; onSub: (sub: Sub) => void }) {
 function Next({ next }: { next: NonNullable<Insights['you']['next']> }) {
   const { landings, toGo } = next.streak;
   const rows = [
-    { tint: 'teal', icon: 'landing', name: `${landings === 10 ? 'Ten' : landings} in a row in your band`, share: (landings - toGo) / landings, left: `${toGo} to go` },
+    { tint: 'teal', icon: 'landing', name: `${landings === 10 ? 'Ten' : landings} soft or good in a row`, share: (landings - toGo) / landings, left: `${toGo} to go` },
     { tint: 'sand', icon: 'timer', name: `${formatNumber(next.hours)} hours`, share: (next.hours - next.toGo) / next.hours, left: `${formatNumber(next.toGo)} h to go` },
   ];
   return (

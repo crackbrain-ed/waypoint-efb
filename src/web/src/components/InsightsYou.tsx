@@ -1,4 +1,4 @@
-import { blockText, dayText, hoursText, measure, monthWord, numberText, plural, rateTrend, ratesText, shareText, untold } from '../insights.ts';
+import { blockText, dayText, hoursText, measure, monthWord, numberText, plural, rateTrend, ratesText, RUN_RULE, shareText, untold } from '../insights.ts';
 import type { Band, Insights, LandingSquare } from '../state.ts';
 import { Bars, Figure, RateChart, ScoreChart } from './Chart.tsx';
 import { Milestones } from './InsightsHome.tsx';
@@ -228,7 +228,7 @@ export function InsightsYou({ view }: { view: Insights }) {
       </div>
       {flew && <div className="wp-page__row wp-page__row--wide wp-page__row--stretch">
         <Panel id="shelf" title="Milestones" icon="star" sub="Firsts, streaks and round numbers, from your own logbook."
-          measure={['Milestones', measure(view, 'Firsts, streaks and round numbers from your own logbook.')]}>
+          measure={['Milestones', measure(view, `Firsts, streaks and round numbers from your own logbook. ${RUN_RULE}`)]}>
           <Milestones items={you.milestones} today={today} next={you.next} />
         </Panel>
         <Panel id="by-aircraft" title="Hours by aircraft" icon="plane" sub="Block hours per month."

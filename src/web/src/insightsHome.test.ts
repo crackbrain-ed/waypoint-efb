@@ -38,7 +38,7 @@ async function depth(view: Insights, approaches: () => Promise<ApproachesView>) 
 test('I1: with one flight the last flight is full, the strip has 19 empty places, and the form shows now only', async () => {
   const page = await home(withLatest('one'));
   assert.match(page.text('.ix-hero'), /Last night · XMP100.*XQAA.*XQAB/);
-  assert.match(page.text('.ix-score'), /77.*Stable at the gates18\/35.*Landing rate in band25\/25.*Touchdown pointnot measured yet.*Flight score/);
+  assert.match(page.text('.ix-score'), /77.*Stable at the gates18\/35.*Touchdown25\/25.*Pitch and bank15\/15.*Touchdown pointnot measured yet.*Flight score/);
   assert.match(page.text('.ix-answers'), /Landing150ft\/minin your band.*Stable500 ftnot yet stable at 1,000 ft.*Air time0:35has planned/);
   assert.ok(page.app.querySelector('.ix-profile__flown'));
   assert.equal(page.all('.ix-col').length, 20);
