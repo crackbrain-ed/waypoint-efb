@@ -56,6 +56,8 @@ export interface Held {
   to?: 'foot' | { at?: string; heading?: string; gap: number; once?: boolean };
   /** Only these parts are held: what is behind them is not the scene's. */
   only?: string;
+  /** Of those parts, one that always stands: without it the picture fails, also when a list beside it is right. */
+  needs?: string;
   /** Parts of the page the scene does not have: they are not drawn. */
   hides?: string;
   /** The scene has the flat ground of the theme where the page has the sky of the hour. The sky is held in the scenes of the flight. */
@@ -168,7 +170,7 @@ const over = ({ told, pinSet, then = [], refusal }: MoreView): Held => ({
 
 /** Any page has the lines in the head they share; what is new about wayPoint only the page before a flight says whole. */
 const line = ({ told, lost, place: here = 'pc', opens }: Standing): Held => ({
-  ...beforeOne({ ...beforeViews.first(), snapshot: told }), flat: true, hides: 'main > *', lost, lock: { here }, until: '.wl-header', only: `.wl-app-shell .wl-banner, ${OPEN}`, opens: opens ? [`[data-press="${opens}"]`] : undefined, says: [[VERSION, '1.1.0']],
+  ...beforeOne({ ...beforeViews.first(), snapshot: told }), flat: true, hides: 'main > *', lost, lock: { here }, until: '.wl-header', only: `.wl-app-shell .wl-banner, ${OPEN}`, needs: opens === 'head.time' ? undefined : '.wl-app-shell .wl-banner', opens: opens ? [`[data-press="${opens}"]`] : undefined, says: [[VERSION, '1.1.0']],
 });
 
 export const pageViews: Record<string, Views> = {

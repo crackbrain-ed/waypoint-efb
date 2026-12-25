@@ -63,7 +63,8 @@ try {
     await hasRead(page, now);
     await page.evaluate(stand);
     const boxes = await boxesOf(page, held), png = await page.shot(true), drawn = decode(png), kept = decode(readFileSync(join(shots, scene, `${name}.png`)));
-    const off = boxes?.length === 0 ? { pixels: Infinity } : difference(within(kept, drawn, boxes), drawn);
+    const gone = boxes?.length === 0 || (held.needs && !(await boxesOf(page, { only: held.needs })).length);
+    const off = gone ? { pixels: Infinity } : difference(within(kept, drawn, boxes), drawn);
     return { png, pixels: off?.pixels ?? 0, picture: off?.picture };
   };
   const hold = async (scene, name, held) => {
@@ -117,6 +118,9 @@ try {
     }
     if (count && failures.length === before) console.log(`ok   ${scene}: ${count} pictures in ${((Date.now() - start) / 1000).toFixed(0)} s`);
   }
+
+  if (!pictures) fail('no picture was compared');
+  else if (!planted) (only.length ? console.log : fail)('no rule was planted: none of these scenes is compared whole');
 
   // The pages of today, with the other theme chosen for the new ones.
   if (!only.length) {
