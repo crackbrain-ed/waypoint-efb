@@ -971,14 +971,7 @@
    "case": {
     "id": "unsent",
     "wire": "pre.case.unsent",
-    "press": {
-     "press": "fly.reportSent",
-     "text": "It's sent",
-     "icon": "check",
-     "args": {
-      "flight": "example-9"
-     }
-    }
+    "press": null
    },
    "steps": null,
    "greets": false,
@@ -1181,11 +1174,18 @@
    "dispatch": {
     "opens": null,
     "busy": false,
-    "disabled": false,
-    "quiet": true
+    "disabled": false
    },
    "way": null,
-   "more": [],
+   "more": [
+    {
+     "press": "fly.reportSent",
+     "text": "It's sent",
+     "args": {
+      "flight": "example-9"
+     }
+    }
+   ],
    "set": {
     "by": "Set by Example Air:",
     "facts": [
@@ -1525,7 +1525,7 @@
    "lines": [
     {
      "key": "plan",
-     "text": "Your plan XEXA to XEXC, made 09:40Z, XX-AAA XTWN, read 09:49Z.",
+     "text": "Made 09:40Z, XX-AAA XTWN, read 09:49Z.",
      "links": [
       {
        "press": "fly.checkPlan",
