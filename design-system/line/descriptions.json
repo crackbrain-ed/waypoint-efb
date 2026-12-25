@@ -109,6 +109,7 @@
     "styles": {
       "figure": { "use": "The one large figure of a stage.", "example": "104" },
       "word": { "use": "The one large word of a stage, when no figure leads.", "example": "Planning" },
+      "ask": { "use": "What is asked for in the place of the large word, while nothing stands there.", "example": "where?" },
       "call": { "use": "The frequency to call next.", "example": "126.700" },
       "title": { "use": "A page's title, a score, the greeting.", "example": "Hi, where do you want to go today?" },
       "value": { "use": "A small figure at the top of a stage.", "example": "FL250" },

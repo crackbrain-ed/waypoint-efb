@@ -43,7 +43,7 @@ const Box = ({ label, value, second, icon, need, open }: { label: string; value:
 const Open = () => (
   <div style={{ position: 'relative', display: 'grid' }}>
     <Box label="Flight" value="Choose" need open />
-    <div className="g-list wl-popover">{Array.from({ length: 12 }, (_, i) => <button type="button" className="g-list__row" key={i}>XAMPLE{i + 1}, XEXA to XEXB</button>)}</div>
+    <div className="g-list wl-popover">{Array.from({ length: 14 }, (_, i) => <button type="button" className="g-list__row" key={i}>XAMPLE{i + 1}, XEXA to XEXB</button>)}</div>
   </div>
 );
 const Boxes = ({ chosen, open }: { chosen?: boolean; open?: boolean }) => <>

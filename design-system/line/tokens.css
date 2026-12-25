@@ -74,7 +74,7 @@
     --wl-type-value: 700 26px/32px var(--wl-face);
     --wl-type-title: 700 34px/44px var(--wl-face);
     --wl-type-call: 700 44px/54px var(--wl-face);
-    --wl-type-word: 700 64px/72px var(--wl-face);
+    --wl-type-word: 700 64px/72px var(--wl-face); --wl-type-ask: 400 64px/72px var(--wl-face);
     --wl-type-figure: 700 88px/92px var(--wl-face);
     --wl-type-code: 400 14px/22px var(--wl-face);
     --wl-weight-strong: 700; /* only to turn a style into its strong twin */
@@ -129,7 +129,7 @@
       --wl-type-lead: 400 16px/23px var(--wl-face); --wl-type-lead-strong: 700 16px/23px var(--wl-face);
       --wl-type-value: 700 21px/27px var(--wl-face);
       --wl-type-title: 700 26px/34px var(--wl-face); --wl-type-call: 700 30px/36px var(--wl-face);
-      --wl-type-word: 700 40px/50px var(--wl-face); --wl-type-figure: 700 68px/74px var(--wl-face);
+      --wl-type-word: 700 40px/50px var(--wl-face); --wl-type-ask: 400 40px/50px var(--wl-face); --wl-type-figure: 700 68px/74px var(--wl-face);
     }
   }
 }

@@ -64,6 +64,7 @@ Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is 13 p
 |---|---|---|---|---|---|---|
 | figure | B612 | 700 | 88/92 | 68/74 | The one large figure of a stage. | 104 |
 | word | B612 | 700 | 64/72 | 40/50 | The one large word of a stage, when no figure leads. | Planning |
+| ask | B612 | 400 | 64/72 | 40/50 | What is asked for in the place of the large word, while nothing stands there. | where? |
 | call | B612 | 700 | 44/54 | 30/36 | The frequency to call next. | 126.700 |
 | title | B612 | 700 | 34/44 | 26/34 | A page's title, a score, the greeting. | Hi, where do you want to go today? |
 | value | B612 | 700 | 26/32 | 21/27 | A small figure at the top of a stage. | FL250 |

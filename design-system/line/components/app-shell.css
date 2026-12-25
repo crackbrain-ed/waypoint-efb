@@ -31,7 +31,7 @@
   .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
   .wl-app-shell__form { display: grid; grid-column: 1 / -1; gap: var(--wl-space-3); }
-  .wl-app-shell__boxes { display: flex; flex-wrap: wrap; gap: var(--wl-space-3); }
+  .wl-app-shell__boxes { display: grid; grid-template-columns: repeat(5, minmax(calc(var(--wl-size-hit) * 2), max-content)); gap: var(--wl-space-3); }
   /* The small steps hang from the line into the space above the weather: the drawings lie under them, and the empty part of the foot takes no press. */
   .wl-app-shell__line { position: relative; min-width: 0; min-height: var(--wl-size-foot); }
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__line { min-height: 0; }
@@ -42,6 +42,7 @@
   .wl-app-shell__airports { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--wl-space-5); min-width: 0; pointer-events: auto; }
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
   @media (max-width: 1160px) {
+    .wl-app-shell__boxes { grid-template-columns: repeat(4, minmax(calc(var(--wl-size-hit) * 2), max-content)); }
     .wl-app-shell__side--atc { flex-direction: row; justify-content: space-between; align-items: center; grid-column: 1 / -1; grid-row: auto; }
     /* The next frequency beside the call. */
     .wl-app-shell__call { grid-auto-flow: column; align-items: baseline; }
@@ -51,7 +52,7 @@
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
     /* Between the line and the weather, with room to both. */
     .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
-    .wl-app-shell__boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .wl-app-shell__boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 700px) {
     .wl-app-shell { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }

@@ -1,6 +1,6 @@
-// The names of places in letters the typeface has. B612 lacks some letters of the Polish, Czech, Romanian, Turkish and other names. A name
+// The names of places in letters the typeface has. It lacks some letters of the Polish, Czech, Romanian, Turkish and other names. A name
 // with such a letter is written whole in plain letters, as charts do: Lodz. Never in two typefaces.
-/** What B612 draws of the letters and signs that names have. placeName.test.ts holds it to the file of the typeface. */
+/** What it draws of the letters and signs that names have. placeName.test.ts holds it to the file of the typeface. */
 const DRAWN = /^[\x20-\x7e\u00a0-\u00ff\u0152\u0153\u0160\u0161\u0178\u2013\u2014\u2018-\u201e\u2026]*$/;
 /** Letters that are no plain letter with a mark. */
 const PLAIN: Record<string, string> = {
@@ -10,7 +10,8 @@ const PLAIN: Record<string, string> = {
 const LEAST = 3;
 
 /** Every letter without its marks. One that has no plain form stays as it is. */
-export const plainLetters = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/[^\x00-\x7f]/g, (c) => PLAIN[c] ?? c);
+// The tablet's browser knows no \p{} in a pattern: the marks and the letters stand by their numbers.
+export const plainLetters = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[^\x00-\x7f]/g, (c) => PLAIN[c] ?? c);
 
 /** A name as it is drawn; null where nothing readable is left of it, and the code stands alone. */
 export function placeName(name: string | null | undefined): string | null {
@@ -19,7 +20,7 @@ export function placeName(name: string | null | undefined): string | null {
   if (DRAWN.test(whole)) return whole.replace(/\s+/g, ' ');
   const left = [...plainLetters(whole)].filter((c) => DRAWN.test(c)).join('')
     .replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:/·-]+|[\s,;:/·-]+$/g, '');
-  return (left.match(/\p{L}/gu)?.length ?? 0) >= LEAST ? left : null;
+  return (left.match(/[A-Za-z\u00c0-\u00ff\u0152\u0153\u0160\u0161\u0178]/g)?.length ?? 0) >= LEAST ? left : null;
 }
 
 /** An airport's city and name as one line, without saying the same twice; null when neither is known. */

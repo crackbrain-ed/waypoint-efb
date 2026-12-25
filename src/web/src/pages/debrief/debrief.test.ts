@@ -173,7 +173,8 @@ test("the pilot's own word stands in the list of the report; on a phone it asks 
 });
 
 test('risk 6: a recent flight on the page before a flight opens the same page, and Back returns there', async () => {
-  const { page, sent, end } = await openLine(load('start-recent'), { debrief: async () => whole() });
+  // The recent flights are on the page of today until E9b; it still stands in for a callsign that is connected.
+  const { page, sent, end } = await openLine(Object.assign(load('start-recent'), { stillConnected: 'XAMPLE1' }), { debrief: async () => whole() });
   page.click(page.button('Fly'));
   await settle();
   page.click(page.all('.fx-recent__item')[0]);

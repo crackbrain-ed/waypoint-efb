@@ -43,7 +43,7 @@ function Box({ box, held }: { box: FormBox; held: Held }) {
 }
 
 const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line: FormLine; onPress: (id: string) => void }) => (
-  <div className="wl-page-before__line" data-tone={tone}>
+  <div className="wl-page-before__line" data-tone={tone} data-said={!!text}>
     {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}
     {text && <span role={work ? 'status' : undefined} data-v={wire} data-act={act}>{text}</span>}
     {links.map((l) => <Button key={l.press} kind="link" press={l.press} onPress={() => onPress(l.press)}>{l.text}</Button>)}
@@ -79,7 +79,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           set: (
             <div className="wl-page-before__under">
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              {set && <SetBy by={set.by} facts={set.facts.map((f) => ({ ...f, wire: 'pre.set' }))} />}
+              {set && <div className="wl-page-before__set"><SetBy by={set.by} facts={set.facts.map((f) => ({ ...f, wire: 'pre.set' }))} /></div>}
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
             </div>
