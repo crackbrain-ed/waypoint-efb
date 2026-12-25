@@ -13,7 +13,7 @@ import type { LineModel, LineNode, StopId } from './linePlace.ts';
 import { netShort, netWords, type NetState } from './net.ts';
 import { pictureOf } from './picture.ts';
 
-interface LineTold { s: Snapshot; kind: FlightKind; online: boolean; scenario: ScenarioId; type: string | null; hhmm: string | null; planMade: boolean; /** How many apps wayPoint starts; null while nobody knows. */ apps: number | null }
+interface LineTold { /** How the first stop stands, where something is done there before a Dispatch. */ book: LineNode['state']; s: Snapshot; kind: FlightKind; online: boolean; scenario: ScenarioId; type: string | null; hhmm: string | null; planMade: boolean; /** How many apps wayPoint starts; null while nobody knows. */ apps: number | null }
 
 /** The setup as the form uses it. The pilot's name is for the PC's own window only: a device is never given one, and none is kept if it were. */
 export const fromSetup = (view: SetupView | null, place: 'pc' | 'device'): { name: string | null; apps: number | null } => {
@@ -29,17 +29,18 @@ const AHEAD = { airline: 1.4, planned: 2, free: 2 }, first = { airline: 'book', 
 /** The whole line of the evening, from the first stop to off blocks, always in the same picture. */
 const CAMERA = { from: -11.75, to: 1.4, rise: 0.5 };
 
-function lineBefore({ s, kind, online, scenario, type, hhmm, planMade, apps }: LineTold): LineModel {
+function lineBefore({ s, book, kind, online, scenario, type, hhmm, planMade, apps }: LineTold): LineModel {
   const ids: StopId[] = [...(kind === 'airline' ? ['book' as const] : []), ...(kind === 'free' ? [] : ['plan' as const]), ...(online ? ['file' as const] : []), 'start', ...(online ? ['connect' as const] : [])];
   const off = live.needs(s)?.[scenario] ?? [], nodes = ids.map((id): LineNode => {
     const { role, ...look } = looks[id], out = !!role && off.includes(withRole(role)), made = id === 'plan' && planMade;
     const note = made ? 'made already' : out ? 'plugin off' : role ? say(`{${role}}`) : apps === null ? 'your apps' : apps === 0 ? 'no apps' : apps === 1 ? '1 app' : `${apps} apps`;
-    return { id, at: stopAt[id], ...look, note, time: null, state: made ? 'done' : 'ahead', above: false, ...(out && { yours: true }) };
+    return { id, at: stopAt[id], ...look, note, time: null, state: made ? 'done' : id === 'book' ? book : 'ahead', above: false, ...(out && { yours: true }) };
   });
   const start = stopAt[first[kind]] - AHEAD[kind];
   return {
     nodes: [...nodes, { id: 'off', at: 0, icon: 'off-blocks', label: 'Off blocks', note: kind === 'free' || !hhmm ? null : `${hhmm}Z`, time: null, state: 'ahead', above: false }], start, heights: [], stretches: [{ from: start, to: 0, kind: 'aheadUnknown', label: null }], marks: [], away: null, own: null, winds: [],
-    aircraft: { at: start, placed: true, pitch: 0, type, gear: true, dim: false }, camera: CAMERA,
+    // With a booking there already the aircraft has passed that stop.
+    aircraft: { at: book === 'done' ? stopAt.book + 0.1 : start, placed: true, pitch: 0, type, gear: true, dim: false }, camera: CAMERA,
   };
 }
 
@@ -70,9 +71,12 @@ function momentOf(s: Snapshot, hhmm: string | null): string | null {
 
 /** All that stands around the form, from what is chosen in it. */
 export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot; fly: FormFly; form: Form; apps: number | null; ends: Ends; town: (code: string) => string | null }) {
+  const { steps } = form, at = steps?.look, book = form.case?.id === 'booked' ? 'done' : !at || at === 'done' ? 'ahead' : at === 'stopped' ? 'turn' : at;
   const planned = f.kind !== 'free', type = (f.airline ? f.fleetEntry?.typeName : f.type) || null;
-  const line = lineBefore({ s, kind: f.kind, online: f.online, scenario: f.scenario, type, hhmm: f.hhmm, planMade: !!f.plan, apps });
+  const line = lineBefore({ s, book, kind: f.kind, online: f.online, scenario: f.scenario, type, hhmm: f.hhmm, planMade: !!f.plan, apps });
   return {
+    // Dots run to the stop only while wayPoint is at it.
+    activity: steps?.work ? { kind: 'run' as const, work: true, from: line.start, to: stopAt.book, doneAt: null } : null, steps: steps && steps.steps.length > 0 ? { under: 'book' as const, act: 'act.jumpseat', steps: steps.steps, work: steps.work } : null,
     type, line, head: headBefore(form, { callsign: planned && form.to ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), net: netBefore(form.nets),
     picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
     ...wayBefore(s, ends, form.minutes, f.airline && f.row ? f.departureAt : momentOf(s, f.hhmm)),

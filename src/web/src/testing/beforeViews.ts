@@ -1,6 +1,7 @@
 // The page before a flight as the tests, the check of the maps and the gallery have it: each view is what the core has told, and what the pilot
 // typed or chose. All of it is invented. A flight that was cancelled fills the form again, so it stands for one that was filled in.
-import type { AirlineLists, KeptStart, SetupView, Snapshot } from '../state.ts';
+import type { EventsView } from '../events.ts';
+import type { AirlineLists, JumpseatAt, JumpseatView, KeptStart, SetupView, Snapshot } from '../state.ts';
 import { document, window, act } from './dom.ts';
 import { openLine, tick } from './line.ts';
 import { loadSetup } from './snapshots.ts';
@@ -13,6 +14,12 @@ export const PLACES: Record<string, { icao: string; iata: null; name: string; ci
 ).map(([icao, city, lat, lon]) => [icao, { icao, iata: null, name: `${city} Airport`, city, country: 'Exampleland', lat, lon }]));
 
 const flight = (to: string, callsign: string, departs: string, duration: string, more = {}) => ({ to, from: 'XEXA', callsign, operator: null, types: ['XTWN'], departs, arrives: null, duration, days: 'Daily', today: true, scheduledAt: `2026-06-10T${departs}:00Z`, ...more });
+/** What the core holds of the airline's own events and of the network's. */
+export const events = (name = 'Example Focus Week'): EventsView => ({
+  now: NOW, places: {}, atc: { XEXA: ['TWR'], XEXB: [] }, networkAt: 'ready', networkReadAt: NOW,
+  airline: { at: 'ready', readAt: NOW, events: [{ id: 'e1', name, kind: 'focus', points: 50, start: '2026-06-08T00:00:00Z', end: '2026-06-14T23:59:00Z', airports: ['XEXB'], connected: [], networks: [], flightTime: null, link: 'https://example.test/e1', vatsimRequired: false }] },
+  network: [{ id: 7, type: 'Event', name: 'Example Evening', link: 'https://example.test/7', airports: ['XEXC'], routes: [], start: '2026-06-10T09:00:00Z', end: '2026-06-10T12:00:00Z', description: null }],
+});
 export const flightRow = { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' };
 export function airlineLists(more: Partial<AirlineLists> = {}): AirlineLists {
   return {
@@ -26,11 +33,14 @@ export function airlineLists(more: Partial<AirlineLists> = {}): AirlineLists {
 }
 
 export interface BeforeView {
+  events?: EventsView;
   snapshot: Snapshot; lists?: AirlineLists; setup: SetupView; device?: true;
   /** An airport typed in "where?". */
   where?: string;
   /** The box that is open, by its press. */
   open?: string;
+  /** A press that was made. */
+  press?: string;
 }
 type Way = 'vamsysVatsim' | 'vamsysOffline' | 'simbriefVatsim' | 'simbriefOffline' | 'justFly';
 const routes = [{ from: 'XEXA', to: 'XEXB', times: 7, last: '2026-06-03', blockMinutes: 40 }, { from: 'XEXA', to: 'XEXC', times: 4, last: '2026-05-20', blockMinutes: 48 }, { from: 'XEXD', to: 'XEXA', times: 1, last: '2025-11-02', blockMinutes: 57 }];
@@ -52,7 +62,39 @@ const booked = { to: 'XEXB', row: flightRow }, own = { to: 'XEXB', registration:
 const off = (view: BeforeView, ids: string[]): BeforeView => { view.snapshot.needs = Object.fromEntries((['vamsysVatsim', 'vamsysOffline', 'simbriefVatsim', 'simbriefOffline'] as const).map((way) => [way, ids.filter((id) => (id === 'vamsys' ? way.startsWith('vamsys') : id === 'vatsim' ? way.endsWith('Vatsim') : true))])); return view; };
 export const switchedOff = off;
 
+const flown = { ...booked, registration: 'XX-AAA' };
+/** The core's word on something of the view, put into what it told. */
+const told = (view: BeforeView, more: Partial<Snapshot>): BeforeView => { Object.assign(view.snapshot, more); return view; };
+const inSim = (view: BeforeView): BeforeView => told(view, { sim: { ...view.snapshot.sim, state: 'running', flightLoaded: true, mainMenu: false } });
+/** The airline has the pilot at XEXD, and the aircraft stands at XEXA. */
+export const away = (lists: Partial<AirlineLists> = {}): BeforeView => ({ ...inSim(before('vamsysVatsim')), lists: airlineLists({ from: 'XEXD', flights: [flight('XEXC', 'XAMPLE4', '10:40', '0:50', { from: 'XEXD' })], fleet: null, ...lists }) });
+const signedOut = (view: BeforeView): BeforeView => told(view, { sessions: { ...view.snapshot.sessions, vamsys: 'signedOut' } as Snapshot['sessions'] });
+const one = (id: string, status: 'completed' | 'incomplete', from: string | null, to: string | null, startedAt: string) => ({ id, status, from, to, aircraft: 'XTWN', startedAt, onBlocksAt: null, endedAt: null, lastStage: null, ...(from && { scenario: 'vamsysVatsim' }) });
+export const recent = [one('r1', 'completed', 'XEXB', 'XEXA', '2026-06-09T18:20:00Z'), one('r2', 'incomplete', 'XEXC', 'XEXB', '2026-06-07T16:05:00Z'), one('r3', 'completed', null, null, '2026-06-02T19:40:00Z'), one('r4', 'completed', 'XEXD', 'XEXC', '2026-05-30T19:40:00Z')] as unknown as NonNullable<Snapshot['recent']>;
+export const jumpsTo = (at: JumpseatAt, more: Partial<JumpseatView> = {}, lists?: Partial<AirlineLists>): BeforeView => told(away(lists), { jumpseat: { at, icao: 'XEXA', ...more } });
+const wideOpen = { from: 'XEXA', to: 'XEXB', listName: 'Sampleville Airport', listCode: 'XEXB' };
+
+/** The cases before Dispatch: the seven of the mock, and those that follow the nearest of them. */
+export const caseViews = {
+  signedOut: () => signedOut(before('vamsysVatsim', flown)),
+  asks: () => ({ ...before('vamsysVatsim', flown), lists: airlineLists({ at: 'robotCheck' }) }),
+  unsent: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9' }),
+  otherPlan: () => { const v = before('simbriefVatsim', { ...own, planId: 'p1' }, { plan: { id: 'p2', from: 'XEXA', to: 'XEXC', madeAt: '2026-06-10T09:40:00Z', callsign: 'XAMPLE3', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T11:20:00Z', blockMinutes: 48 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }); return v; },
+  jump: () => away(),
+  jumpTo: () => ({ ...away(), press: 'fly.jumpseat.other' }),
+  jumping: () => jumpsTo('working'),
+  jumpFailed: () => jumpsTo('notPressed'),
+  booked: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ open: wideOpen, from: 'XEXB', fleet: null }) }),
+  connected: () => told(before('vamsysVatsim', flown), { stillConnected: 'XAMPLE1' }),
+  byHand: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'unreadable', readAt: null, flights: [], fleet: null, from: null }) }),
+  account: () => before('vamsysVatsim', null, {}, { airline: 'none' as never }),
+  unknownWay: () => before('vamsysVatsim', null, {}, { featured: 'sampleWay' }),
+  same: () => before('simbriefVatsim', { ...own, from: 'XEXA', to: 'XEXA' }),
+  recent: () => told(before('vamsysVatsim', flown), { recent }),
+} satisfies Record<string, () => BeforeView>;
+
 export const beforeViews = {
+  ...caseViews,
   first: () => before('vamsysVatsim'),
   ready: () => before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }),
   craft: () => ({ ...before('vamsysVatsim', booked), open: 'fly.pick.craft' }),
@@ -86,10 +128,11 @@ export function write(field: HTMLInputElement, text: string) {
 }
 const steady = async (times = 6) => { for (let i = 0; i < times; i++) await tick(); };
 export async function openBefore(view: BeforeView, more: { lost?: boolean } = {}) {
-  const gets = beforeGets(view), opened = await openLine(view.snapshot, { gets, lock: { here: view.device ? 'device' : 'pc' }, setup: () => view.setup, lists: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never }, ...more });
+  const gets = beforeGets(view), opened = await openLine(view.snapshot, { gets, lock: { here: view.device ? 'device' : 'pc' }, setup: () => view.setup, lists: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never, ...(view.events && { events: async () => view.events! }) }, ...more });
   await steady();
   const { page, sent } = opened, of = (press: string) => page.find<HTMLElement>(`[data-press="${press}"]`), boxOf = (press: string) => page.find<HTMLElement>(`.wl-select-box[data-press="${press}"]`);
   if (view.where) { write(of('fly.pick.where') as HTMLInputElement, view.where); await steady(3); }
+  if (view.press) { page.click(of(view.press)); await tick(); }
   if (view.open) { page.click(boxOf(view.open)); await tick(); }
   const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
   return {

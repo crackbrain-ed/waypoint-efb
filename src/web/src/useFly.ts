@@ -251,6 +251,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     setRefusal(null);
     signIn(at).catch((e: Error) => setRefusal(e.message));
   };
+  /** A press of the page beside the form: why it was refused stands where a refused Dispatch does. */
+  const tell = (asked: Promise<void>) => {
+    setRefusal(null);
+    asked.catch((e: Error) => setRefusal(e.message));
+  };
   const openAirline = () => {
     setRefusal(null);
     listCalls.open?.().catch((e: Error) => setRefusal(e.message));
@@ -409,7 +414,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     go, lost, setup, accounts: accountsOf(setup), offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, openBooking, leaves, at, off: at === 'notInUse' ? lists.view?.off ?? null : null, airlineOut,
     silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
-    missingSlot, bar, signedOut, disabled, busy, send, sign, wrong, typing, writeFrom, writeTo, open, setOpen,
+    missingSlot, bar, signedOut, disabled, busy, send, sign, tell, wrong, typing, writeFrom, writeTo, open, setOpen,
     listed, cantList, out, airport, openAirline, waits,
     checkPlan: () => {
       setRefusal(null);

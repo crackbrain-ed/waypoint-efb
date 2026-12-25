@@ -21,7 +21,7 @@ const APP_ROWS = 5;
 
 export interface UnderStop { under: string; steps: SmallStep[]; work: boolean; before?: string; after?: string }
 /** `said`: the sentence over the line, and what stands under it. A phone has no room to say the same twice. */
-export function underStop(step: StageAsk | null | undefined, phone: boolean, ...said: (string | undefined)[]): UnderStop | null {
+export function underStop(step: Pick<StageAsk, 'under' | 'steps' | 'act' | 'work' | 'questions'> | null | undefined, phone: boolean, ...said: (string | undefined)[]): UnderStop | null {
   if (!step || step.steps.length === 0) return null;
   const apps = step.act === 'act.start', stand = [...said, ...(step.questions ?? []).map((q) => q.sentence.text)];
   const { shown, hidden } = shortened(step.steps, phone ? STEP_ROWS.phone : apps ? APP_ROWS : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} ${wordsOf(step.act).states.stopped}`].filter(Boolean).join(', ');
