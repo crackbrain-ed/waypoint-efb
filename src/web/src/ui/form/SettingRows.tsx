@@ -161,7 +161,7 @@ function Part({ row, busy, said, onPins, onPress, link: other }: One) {
           <PictureChoice options={pictures.options} value={pictures.value} label={pictures.label} press={pictures.press} busy={pictures.busy} full={pictures.full} disabled={row.still} onPick={(id) => onPress(key, pictures.press, {}, id)}
             add={pictures.add && { ...pictures.add, onAdd: () => onPress(key, pictures.add!.press, {}) }} remove={pictures.remove && { ...pictures.remove, onRemove: (id) => onPress(key, pictures.remove!.press, { id }) }} />
           <p className="wl-setting-rows__words" role="status">{pictures.note}</p>
-          <p className="wl-setting-rows__says" role="status">{said?.key === key ? said.text : undefined}</p>
+          <p className="wl-row__note" role="status" data-tone="caution">{said?.key === key ? said.text : undefined}</p>
         </>
       )}
       {text && <p className="wl-setting-rows__words">{text}</p>}

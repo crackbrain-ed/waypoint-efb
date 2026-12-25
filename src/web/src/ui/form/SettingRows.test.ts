@@ -67,5 +67,5 @@ test('a choice, a slider and pictures tell their row, their press and the value;
   assert.equal((find('[data-press="x.end"]') as unknown as HTMLInputElement).disabled, true);
   assert.deepEqual([...place.querySelectorAll('[data-v]')].map((e) => e.getAttribute('data-v')), ['v.one', 'v.limit', 'v.four']);
   again(h(SettingRows, { ...props, said: { key: 'p', text: 'No.' } }));
-  assert.equal(find('.wl-setting-rows__says').textContent, 'No.');
+  assert.equal(find('p.wl-row__note').textContent, 'No.');
 });

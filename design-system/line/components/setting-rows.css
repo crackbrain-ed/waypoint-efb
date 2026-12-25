@@ -9,7 +9,6 @@
   .wl-setting-rows__part { padding: var(--wl-space-2) 0 var(--wl-space-3); }
   .wl-setting-rows__outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--wl-space-5); justify-items: start; }
   .wl-setting-rows__words { color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-setting-rows__says { color: var(--wl-color-caution); font: var(--wl-type-label); }
   .wl-setting-rows__samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-3); }
   @media (max-width: 700px) { .wl-setting-rows__outs, .wl-setting-rows__samples { grid-template-columns: minmax(0, 1fr); } }
   .wl-setting-rows__step { padding: var(--wl-space-1) 0; list-style: decimal; }
