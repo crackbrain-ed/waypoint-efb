@@ -76,7 +76,7 @@ test('the list has how long and how far it had flown, its track and the autopilo
   assert.deepEqual(rows(load('interrupted-sim-closed')), [...flown, ['Autopilot, not known', "MSFS isn't running."]]);
   assert.deepEqual(rows(load('interrupted-restart')).at(-1), ['Autopilot', 'On, read 10:26Z']);
   // Each reason the core can give has its words; a new one does not compile without them.
-  const why: Record<ValueReason, string> = { simOff: "MSFS isn't running.", notReported: "This aircraft doesn't report its autopilot.", notDriven: 'Not seen on yet in this flight.' };
+  const why: Record<ValueReason, string> = { simOff: "MSFS isn't running.", notReported: "This aircraft doesn't report its autopilot.", noNames: "This aircraft doesn't report its autopilot.", notDriven: 'Not seen on yet in this flight.' };
   for (const [reason, says] of Object.entries(why)) {
     const told = load('interrupted-restart');
     Object.assign(told.values.autopilot, { value: null, state: 'unavailable', reason });
@@ -89,7 +89,7 @@ test('the list has how long and how far it had flown, its track and the autopilo
 
 test('while the sim is off the waiting page says to start it, and that wayPoint keeps listening', () => {
   const s = load('resume-waiting'), second = () => interruptedOf(s, now)!.sentence.second;
-  assert.equal(second(), 'Start MSFS, wayPoint keeps listening for it. Then load your aircraft on the world map. The time from 10:24Z stays marked as not recorded.');
+  assert.equal(second(), 'Start MSFS, wayPoint keeps listening for it. Then do it on the world map. The time from 10:24Z stays marked as not recorded.');
   s.tools = [{ ...s.tools![0], id: 'msfs2024', state: 'running' }];
   assert.match(second()!, /^MSFS isn't connected yet, wayPoint keeps listening for it\. /);
   s.sim.state = 'running';

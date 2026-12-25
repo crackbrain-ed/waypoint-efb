@@ -51,9 +51,10 @@ function lastSeen(i: Interruption, position: string | null, list: StageList): St
   return [{ ...lead, lead: true, more: list, ...(position && { under: { wire: 'int.position', text: `at ${position}` } }) }, ...others];
 }
 
-/** Why the autopilot is not known, for every reason the core can give. */
+const NO_AUTOPILOT = "This aircraft doesn't report its autopilot.";
+/** Why the autopilot is not known, for every reason the core can give. `noNames` is of the flaps alone: here it is not reported, too. */
 const unknownAutopilot: Record<ValueReason, (s: Snapshot) => string> = {
-  simOff: (s) => `${reasonText(s, 'simOff')}.`, notDriven: () => 'Not seen on yet in this flight.', notReported: () => "This aircraft doesn't report its autopilot.",
+  simOff: (s) => `${reasonText(s, 'simOff')}.`, notDriven: () => 'Not seen on yet in this flight.', notReported: () => NO_AUTOPILOT, noNames: () => NO_AUTOPILOT,
 };
 
 /** What today's page has beside the last values: how long and how far it had flown, its track, and the autopilot. Up to the interruption, or to the last reading where wayPoint tracks again. */
@@ -68,7 +69,7 @@ function flownSoFar(s: Snapshot, i: Interruption): StageRow[] {
 
 /** The first thing to do while the sim is not there. */
 const load = (s: Snapshot): string => (live.sim(s) !== 'off' ? 'In MSFS, on the world map. wayPoint will see it.'
-  : `${simNotLinkedYet(s) ? "MSFS isn't connected yet" : 'Start MSFS'}, wayPoint keeps listening for it. Then load your aircraft on the world map.`);
+  : `${simNotLinkedYet(s) ? "MSFS isn't connected yet" : 'Start MSFS'}, wayPoint keeps listening for it. Then do it on the world map.`);
 
 export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | null {
   const i = live.interruption(s), flight = live.flightId(s), asked = ask(s);
