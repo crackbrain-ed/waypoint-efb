@@ -10,7 +10,7 @@ export const PLANTED = {
   column: ['words that stand one under the other', `(() => { const p = document.createElement('p'); p.textContent = 'Planted words without any room'; p.style.width = '10px'; document.querySelector('main').prepend(p); })()`, /"Planted words.*one word per line/],
   covered: ['a button over another one', `${button('Planted', plain)}; ${button('Second', plain)}`, /"Planted" overlaps .*"Second"/],
   cut: ['words cut off by their box', `(() => { const d = document.createElement('div'), p = document.createElement('p'); p.textContent = 'Planted words'; p.style.height = '80px'; Object.assign(d.style, { height: '20px', overflow: 'hidden' }); d.append(p); document.querySelector('main').prepend(d); })()`, /"Planted words" is cut off by/],
-  hover: ['a press that shows only under a mouse', button('Planted', plain, `b.className = 'planted'; b.onmouseenter = () => { const s = document.createElement('button'); s.textContent = 'Only here'; b.after(s); };`), /planted.*shows only under a mouse: Only here/],
+  hover: ['a press that shows only under a mouse', button('Planted', plain, `b.className = 'planted'; b.onmouseenter = () => { const s = document.createElement('button'); s.textContent = 'Only here'; b.after(s); };`), /planted.*shows only under a mouse: the press Only here/],
   title: ['a title no finger can read', button('Planted', plain, "b.title = 'Only here';"), /has a title.*Only here/],
   unseen: ['a control drawn without anything to see', button('Planted', { ...plain, opacity: 0 }), /"Planted" can be pressed and not be seen/],
   endless: ['a movement without end', `document.querySelector('main').animate([{ opacity: 1 }, { opacity: 0.9 }], { duration: 500, iterations: Infinity })`, /moves without end/],

@@ -19,6 +19,14 @@ export const PC_ONLY = {
   'look/refused': ['input[type="file"]', 'own pictures are added on the PC'],
   'around/report': ['[data-press="report.remove"]', REPORT], 'around/opened': ['[data-press="report.remove"]', REPORT], 'around/toast': ['[data-press="report.remove"]', REPORT],
 };
+/** Another page in the tablet than a device is given, on purpose: by the places, and why. Their boxes and their words are not held beside the PC's; where a control is missing for the PC alone, test:tablet-lock looks at them. */
+export const APART = [
+  [/^flows\//, 'swapping, moving and adding programs is on the PC'], [/^first\/(apps?|device)$/, 'which programs are used is chosen on the PC'],
+  [/^(settings|look)\//, 'the rows of the window, of phones, of backups, of updates and of own pictures say there that the PC changes them'],
+  [/^lock/, 'the lock has its own keys in the tablet'],
+  [/^around\/(question|report-tablet)$/, 'the question before something opens on the PC, and what stands in place of the report, are in the tablet alone'],
+];
+
 /** Drawn in one tall window, for a picture of the whole page: each is in its own scene as well. */
 const TWICE = ['debrief-whole'];
 
@@ -74,7 +82,7 @@ export async function linePlaces(page, program, { only, tablet = false, leaves =
     if (now.held.anew && !await page.evaluate(`!!document.querySelector('${OVER}')`)) await openHeld(page, program.url, now.held, now);
     await toPlace(page, now.held, false);
   };
-  return { places, wrongs, again, one };
+  return { places, wrongs, again, one, held: reachHeld };
 }
 
 async function toPlace(page, held, first) {

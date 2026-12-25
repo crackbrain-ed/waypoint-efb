@@ -128,8 +128,9 @@ export function measure(phoneWidth, names) {
   }
   for (const stop of names.stops ? controls.filter((el) => el.matches(names.stops)) : []) {
     const { left, top, width, height } = stop.getBoundingClientRect(), at = [...Array(11).keys()].map((n) => (n + 0.5) / 11);
-    const free = at.flatMap((x) => at.filter((y) => document.elementFromPoint(left + x * width, top + y * height) === stop)).length / 121;
-    if (free < 1 / 3) out.push(`${label(stop)} has ${Math.round(free * 100)} % of its button for itself, less than a third`);
+    // What is scrolled under the places or out of the window is no press now: it counts for nobody.
+    const on = at.flatMap((x) => at.map((y) => document.elementFromPoint(left + x * width, top + y * height)?.closest(`${names.stops}, ${names.steps}`))).filter(Boolean), free = on.filter((e) => e === stop).length / on.length;
+    if (on.length > 40 && free < 1 / 3) out.push(`${label(stop)} has ${Math.round(free * 100)} % of its button for itself, less than a third`);
   }
   if (W <= phoneWidth) {
     controls.forEach((el, i) => {

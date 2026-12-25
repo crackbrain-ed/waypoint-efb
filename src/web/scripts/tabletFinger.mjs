@@ -124,7 +124,7 @@ function hoverable() {
 /** In the page: every word and drawing that can be seen, to hold two moments beside each other. */
 function visible() {
   return [...document.querySelectorAll('body *')].filter((e) => !e.ownerSVGElement && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
-    .flatMap((e) => (e.localName === 'svg' ? ['a drawing'] : e.matches('button, a, input') ? [e.textContent.trim() || e.localName] : [...e.childNodes].filter((n) => n.nodeType === 3 && n.nodeValue.trim()).map((n) => n.nodeValue.trim())));
+    .flatMap((e) => (e.localName === 'svg' ? ['a drawing'] : e.matches('button, a, input') ? [`the press ${e.textContent.trim() || e.localName}`] : [...e.childNodes].filter((n) => n.nodeType === 3 && n.nodeValue.trim()).map((n) => n.nodeValue.trim())));
 }
 const endless = `document.getAnimations().filter((a) => a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName + ' on ' + a.effect.target.className)`;
 
@@ -159,8 +159,9 @@ const middle = async (selector) => {
   return page.evaluate(`(() => { const r = ${el}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 };
 
-/** What the mouse alone brings into sight, over each kind of control that no place before had. */
-async function hover(seen) {
+/** What the mouse alone brings into sight, over each kind of control that no place before had: a finger, which never lies over a
+ *  thing, must bring the same words, and a press that is not there without the mouse is always a fault. */
+async function hover(seen, anew) {
   const { problems, kinds } = await page.evaluate(`(${hoverable})()`);
   for (const kind of kinds.filter((k) => !seen.has(k))) {
     const [x, y] = await middle(`[data-kind="${kind}"]`);
@@ -168,9 +169,22 @@ async function hover(seen) {
     const before = await page.evaluate(`(${visible})()`);
     await mouse('mouseMoved', x, y);
     await sleep(120);
-    const now = await page.evaluate(`(${visible})()`);
-    for (const one of before) { const at = now.indexOf(one); if (at >= 0) now.splice(at, 1); }
-    if (now.length) problems.push(`${kind} shows only under a mouse: ${now.join(' | ').slice(0, 120)}`);
+    const more = async () => { const now = await page.evaluate(`(${visible})()`); for (const one of before) { const at = now.indexOf(one); if (at >= 0) now.splice(at, 1); } return now; };
+    let only = await more();
+    if (only.length) {
+      await anew();
+      await page.evaluate(`(${hoverable})()`);
+      const [left, top] = await middle(`[data-kind="${kind}"]`);
+      await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: left, y: top }] });
+      await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(200);
+      const pressed = await more();
+      only = only.filter((one) => one.startsWith('the press ') || !pressed.includes(one));
+      told.set(kind, 'a finger brings the same');
+      await anew();
+      await page.evaluate(`(${hoverable})()`);
+    }
+    if (only.length) problems.push(`${kind} shows only under a mouse: ${only.join(' | ').slice(0, 120)}`);
     seen.add(kind);
   }
   await mouse('mouseMoved', 1, 1);
@@ -207,7 +221,7 @@ try {
       }
       await page.size(...OWN, false);
       await sleep(150);
-      if (line) { await reopen(); problems.push(...await hover(hovered), ...wrongs.splice(0)); }
+      if (line) { await reopen(); problems.push(...await hover(hovered, () => open(reach)), ...wrongs.splice(0)); }
       for (const t of (line ? [] : await page.evaluate(`(${titles})()`)).filter((x) => !told.has(x.kind))) {
         told.set(t.kind, t.button ? t.opens ? 'its press opens the same' : 'its press does the same' : 'told by a press');
         if (t.button) continue;
@@ -226,7 +240,7 @@ try {
   if (line) {
     const reach = one('before/ready'), all = async () => [
       ...(await page.evaluate(endless)).map((m) => `moves without end: ${m}`), ...(await page.evaluate(`(${controls})({})`)).small,
-      ...await measured(page, 600, look, HERE.main), ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`), ...await hover(new Set()),
+      ...await measured(page, 600, look, HERE.main), ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`), ...await hover(new Set(), async () => {}),
     ];
     await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
     // From here on the program answers by itself.
