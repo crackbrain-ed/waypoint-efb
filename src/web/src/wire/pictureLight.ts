@@ -1,23 +1,27 @@
-// How light a picture is: its darkest and its lightest part, read once for each picture from a small drawing of it. It is kept in memory
-// only. Where the browser does not let the page read a picture, nothing is known, and the page takes the worst.
+// How light a picture is: the parts of it that are hardest to read on, read once for each picture from a small drawing of it. They are kept
+// in memory only. Where the browser does not let the page read a picture, nothing is known, and the page takes the worst.
 
 type Colour = readonly [number, number, number];
-export interface Ends { darkest: Colour; lightest: Colour }
+/** The darkest and the lightest part, each as one colour. Twice: as an eye sees them alone, and as they come through the sky, where a pure red or blue counts for less. */
+export type Ends = readonly Colour[];
 
 /** The drawing it is read from. */
 export const WIDE = 64, HIGH = 40;
 /** One part in fifty of a picture, about the ground of two or three words: the lightest one and the darkest one. */
 const PART = 50;
 
-const light = (r: number, g: number, b: number) => 0.2126 * (r / 255) ** 2.2 + 0.7152 * (g / 255) ** 2.2 + 0.0722 * (b / 255) ** 2.2;
+const light = (c: Colour, by: number) => 0.2126 * (c[0] / 255) ** by + 0.7152 * (c[1] / 255) ** by + 0.0722 * (c[2] / 255) ** by;
+const ALONE = 2.2, THROUGH = 1;
 
-/** The two ends of what was drawn: four numbers for each point, as a canvas gives them. */
+/** The ends of what was drawn: four numbers for each point, as a canvas gives them. */
 export function endsOf(points: ArrayLike<number>): Ends | null {
   const all = Array.from({ length: Math.floor(points.length / 4) }, (_, i): Colour => [points[i * 4], points[i * 4 + 1], points[i * 4 + 2]]);
   if (!all.length) return null;
-  all.sort((a, b) => light(...a) - light(...b));
   const some = Math.ceil(all.length / PART), mean = (part: Colour[]) => [0, 1, 2].map((i) => Math.round(part.reduce((sum, c) => sum + c[i], 0) / part.length)) as unknown as Colour;
-  return { darkest: mean(all.slice(0, some)), lightest: mean(all.slice(-some)) };
+  return [ALONE, THROUGH].flatMap((by) => {
+    const rising = all.map((c) => [light(c, by), c] as const).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
+    return [mean(rising.slice(0, some)), mean(rising.slice(-some))];
+  });
 }
 
 const load = (src: string) => new Promise<HTMLImageElement>((ok, fail) => {

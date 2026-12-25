@@ -2,10 +2,10 @@
 // numbers and mixed. Without a known height, or with a file that is not right, there is no sky: the page then shows the
 // flat ground tone of its theme.
 import file from '../../../design-system/line/sky.json' with { type: 'json' };
-import type { Theme } from './ui/base/theme.ts';
 
 /** Red, green and blue, each a whole number from 0 to 255. */
 export type Colour = readonly [number, number, number];
+type Theme = 'dark' | 'light';
 /** What the sky is at one height of the sun: its own colour, and the tone laid over it from the top. */
 export interface Sky { sky: Colour; ground: Colour }
 interface Stop extends Sky { sun: number }

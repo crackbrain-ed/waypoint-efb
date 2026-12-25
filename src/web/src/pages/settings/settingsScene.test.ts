@@ -12,6 +12,8 @@ after(() => { window.close(); return close(); });
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { accountRows } = await source('/src/stage/accounts.ts') as typeof import('../../stage/accounts.ts');
 const { pluginGroups } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
+const { lookRows } = await source('/src/stage/setLook.ts') as typeof import('../../stage/setLook.ts');
+const { shippedWallpapers } = await source('/src/components/Wallpaper.tsx') as typeof import('../../components/Wallpaper.tsx');
 const { windowRows } = await source('/src/stage/setWindow.ts') as typeof import('../../stage/setWindow.ts');
 const { notifyRows } = await source('/src/stage/setNotify.ts') as typeof import('../../stage/setNotify.ts');
 const { phoneAndPin } = await source('/src/stage/setPhone.ts') as typeof import('../../stage/setPhone.ts');
@@ -36,6 +38,7 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
   return JSON.parse(JSON.stringify({
     title: 'Settings', places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
     accounts: accountRows(page), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
+    look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, ends: null, draft: {}, busy: null, reading: false }),
     window: windowRows(s, view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
     logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, where, reset: device ? null : reset, why: null, early: null }, about),
   }).replaceAll('"url":"https://', '"url":"').replaceAll('http://192.168.0.20:48800', '{phone}').replaceAll(BUILT, 'x.y.z, build 1'));
@@ -48,15 +51,15 @@ test('the scene has the data of the page, and draws what the page draws', async 
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   assert.deepEqual(views, Object.keys(told));
-  const plain = (shell: Element) => shell.outerHTML.replaceAll(BUILT, 'x.y.z, build 1').replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').split(/(?=<)/);
+  const plain = (shell: Element) => shell.outerHTML.replaceAll(BUILT, 'x.y.z, build 1').replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/(<img class="wl-picture-choice__image"[^>]* src=)"[^"]*"/g, '$1""').split(/(?=<)/);
   for (const view of views) {
     const { snapshot, view: setup, catalogue, device, opens, others } = told[view]();
     const { page, press, end } = await openSettings({ snapshot, holds: { view: setup, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet } });
     for (const [key, id, text] of opens) if (id !== 'acct.where') await press(key, id, text);
     for (const [key, id] of opens) if (id === 'acct.where') { page.click(page.find(`[data-press="${id}"]`)); await tick(); assert.ok(key); }
-    // The lines about wayPoint itself have scenes of their own (standing).
+    // The lines about wayPoint itself have scenes of their own (standing), and the way to a file is never seen.
     const shell = page.find('.wl-app-shell').cloneNode(true) as Element;
-    shell.querySelectorAll('.wl-banner').forEach((b) => b.remove());
+    shell.querySelectorAll('.wl-banner, input[type="file"]').forEach((b) => b.remove());
     const drawn = plain(shell);
     end();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);

@@ -1,7 +1,7 @@
 // The Settings page of the new look under jsdom, with a core of the test's that answers what is read. What is saved waits in `sent`.
 import type { LockState } from '../answer.ts';
 import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
-import { document, type Page } from './dom.ts';
+import { document, type Options, type Page } from './dom.ts';
 import { type } from './flows.ts';
 import { openLine, tick } from './line.ts';
 import { catalogueFor } from './plugins.ts';
@@ -16,13 +16,13 @@ Object.defineProperty(navigator, 'clipboard', { value: { writeText: (text: strin
 export const core = (view: SetupView = loadSetup('done'), catalogue?: PluginCatalogue, snapshot?: Snapshot, onDevice = false): Core =>
   ({ view, catalogue: catalogue ?? catalogueFor(view, snapshot?.sessions, onDevice), reads: [] });
 
-export async function openSettings({ snapshot = load('start-signed-out'), holds = core(undefined, undefined, snapshot), lock, lost }: { snapshot?: Snapshot; holds?: Core; lock?: Partial<LockState>; lost?: boolean } = {}) {
+export async function openSettings({ snapshot = load('start-signed-out'), holds = core(undefined, undefined, snapshot), lock, lost, wallpaper, wallpaperThumb }: { snapshot?: Snapshot; holds?: Core; lock?: Partial<LockState>; lost?: boolean } & Pick<Options, 'wallpaper' | 'wallpaperThumb'> = {}) {
   const more = (what: keyof Others) => read(what, () => (holds.others ??= others())[what]);
   const read = (what: 'setup' | 'plugins' | keyof Others, now: () => unknown) => () => {
     holds.reads.push(what);
     return holds.fails?.[what]?.clone() ?? now();
   };
-  const opened = await openLine(snapshot, { lock, lost, setup: () => holds.view, gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue),
+  const opened = await openLine(snapshot, { lock, lost, wallpaper, wallpaperThumb, setup: () => holds.view, gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue),
     '/api/settings/phone': more('phone'), '/api/settings/pin': more('pin'), '/api/backup': more('backup'), '/api/tablet': more('tablet'), '/api/reset': more('reset') } });
   const { page } = opened;
   page.click(page.button('Settings'));

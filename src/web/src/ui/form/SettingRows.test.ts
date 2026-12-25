@@ -47,3 +47,25 @@ test('rows open under their row, the steps under their press, and a switch says 
   assert.equal(find('#a').closest('.wl-row')!.querySelector('[data-tone="caution"]')!.textContent, 'Not changed.');
   assert.equal(find('#b').getAttribute('tabindex'), '-1');
 });
+
+test('a choice, a slider and pictures tell their row, their press and the value; a slider tells each step as well', () => {
+  const told: unknown[] = [], moved: unknown[] = [];
+  const rows: Setting[] = [
+    { key: 'c', label: 'One', wire: 'v.one', control: { kind: 'choice', press: 'x.choice', args, value: 'a', options: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }] } },
+    { key: 's', label: 'Two', control: { kind: 'slider', press: 'x.slide', args, value: 20, min: 10, max: 60, unit: '%', limit: 'v.limit' } },
+    { key: 'e', label: 'Three', control: { kind: 'slider', press: 'x.end', args, value: 5, min: 0, max: 5, unit: '%', closed: true } },
+    { key: 'p', label: 'Four', wire: 'v.four', pictures: { press: 'x.pick', label: 'Four', value: 'k', options: [{ id: 'k', name: 'K', icon: 'weather-sun' }, { id: 'm', name: 'M', src: '/m', removable: true }], add: { text: 'Add', press: 'x.add' }, remove: { text: 'Remove', press: 'x.remove' }, note: 'A note.' } },
+  ];
+  const props = { rows, words, onPress: (...all: unknown[]) => { told.push(all); }, onMove: (...all: unknown[]) => { moved.push(all); } }, { find, place, again } = draw(h(SettingRows, props));
+  press(find('[value="b"]'));
+  const range = find('[data-press="x.slide"]') as unknown as HTMLInputElement, put = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+  act(() => { put.call(range, '30'); range.dispatchEvent(new window.Event('input', { bubbles: true })); });
+  assert.deepEqual([moved, told.length], [[['s', 30]], 1]);
+  act(() => { range.dispatchEvent(new window.Event('change', { bubbles: true })); });
+  for (const at of ['[value="m"]', '[data-press="x.remove"]', '[data-press="x.add"]']) press(find(at));
+  assert.deepEqual(told, [['c', 'x.choice', args, 'b'], ['s', 'x.slide', args, 30], ['p', 'x.pick', {}, 'm'], ['p', 'x.remove', { id: 'm' }], ['p', 'x.add', {}]]);
+  assert.equal((find('[data-press="x.end"]') as unknown as HTMLInputElement).disabled, true);
+  assert.deepEqual([...place.querySelectorAll('[data-v]')].map((e) => e.getAttribute('data-v')), ['v.one', 'v.limit', 'v.four']);
+  again(h(SettingRows, { ...props, said: { key: 'p', text: 'No.' } }));
+  assert.equal(find('.wl-setting-rows__says').textContent, 'No.');
+});

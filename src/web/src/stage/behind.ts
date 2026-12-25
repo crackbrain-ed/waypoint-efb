@@ -6,8 +6,8 @@ import { live, setup } from '../wire/select.ts';
 
 export type Theme = 'dark' | 'light';
 export type Colour = readonly [number, number, number];
-/** The darkest and the lightest part of a picture, each as one colour. */
-export interface Ends { darkest: Colour; lightest: Colour }
+/** The darkest and the lightest parts of a picture, each as one colour (wire/pictureLight.ts). */
+export type Ends = readonly Colour[];
 
 /** The core keeps how strong the sky lies over the picture, 0 to 90. The page says how much of the picture shows through: what is left of 100. */
 export const LEAST_SHOWN = 10, MOST_SHOWN = 60;
@@ -52,7 +52,7 @@ function hardest(theme: Theme, tint: Colour | null): readonly Colour[] {
 
 /** The highest share of a picture, 0 to 60, at which every word can still be read on it. While its light is not known it is taken for the worst there is: white in Dark, black in Light. */
 export function showLimit(ends: Ends | null, theme: Theme, tint: Colour | null = null): number {
-  const parts: Colour[] = ends ? [ends.darkest, ends.lightest] : [theme === 'dark' ? [255, 255, 255] : [0, 0, 0]], veils = hardest(theme, tint), words = Object.values(WORDS[theme]);
+  const parts: Ends = ends ?? [theme === 'dark' ? [255, 255, 255] : [0, 0, 0]], veils = hardest(theme, tint), words = Object.values(WORDS[theme]);
   let share = 0;
   while (share < MOST_SHOWN && parts.every((part) => veils.every((veil) => { const ground = mix(veil, part, (share + 1) / 100); return words.every((word) => contrast(word, ground) >= LEAST); }))) share++;
   return share;

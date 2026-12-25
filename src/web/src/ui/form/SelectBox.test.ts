@@ -310,3 +310,12 @@ test('in a Row it is called by the row and its value, and the row\'s label is no
   assert.equal(box.textContent, 'Knots');
   again(null);
 });
+
+test('a colour stands before its name, in the box and in the list; one that is no colour of its own has the ground', () => {
+  const colours = [{ id: 'n', text: 'None', swatch: 'none' }, { id: 'b', text: 'Blue', swatch: 'rgb(18, 49, 92)' }], { button, end } = box({ options: colours, swatch: colours[1].swatch, value: colours[1] });
+  assert.equal(button.querySelector<HTMLElement>('.wl-select-box__swatch')!.style.background, 'rgb(18, 49, 92)');
+  click(button);
+  assert.deepEqual(all('[role="option"] .wl-select-box__swatch').map((s) => s.style.background), ['', 'rgb(18, 49, 92)']);
+  assert.equal(at('[aria-selected="true"]').textContent!.trim(), 'Blue');
+  end();
+});

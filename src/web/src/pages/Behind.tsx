@@ -63,7 +63,7 @@ export function Behind({ told, pictures, children }: { told: Told; pictures: Pic
   const ends = useEnds(id, plain), withAircraft = useEnds(scene?.key ?? null, scene?.url), tint = tintOf(now?.shown.tint, theme);
   const limit = useMemo(() => Math.min(showLimit(ends, theme, tint), scene ? showLimit(withAircraft, theme, tint) : 100), [ends, withAircraft, theme, tint?.join(), !scene]);
   const strength = now?.shown.strength ?? 0, share = Math.min(limit, draft.show ?? shownOf(strength, limit)), solid = draft.solid ?? now?.solid ?? 100;
-  const drawn = useMemo(() => (src === undefined ? null : { src, veil: 1 - share / 100, tint }), [src, share, tint?.join()]), boxes = drawn && solid < 100 ? `rgba(${PANEL[theme].join(', ')}, ${solid / 100})` : null;
+  const drawn = useMemo(() => (src === undefined ? null : { src, veil: 1 - share / 100, tint }), [src, share, tint?.join()]), boxes = drawn && solid < 100 ? `rgba(${[...PANEL[theme], solid / 100].join(', ')})` : null;
   useLayoutEffect(() => {
     if (!boxes) return;
     const { style } = document.documentElement;

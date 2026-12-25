@@ -18,7 +18,7 @@ export interface SkyGroundProps {
 }
 
 /** How much of the sky's colour the tint takes. */
-export const TINT = 0.35;
+const TINT = 0.35;
 const isColour = (c: unknown): c is SkyColour => Array.isArray(c) && c.length === 3 && c.every((n) => Number.isInteger(n) && n >= 0 && n <= 255);
 
 /**
