@@ -1,7 +1,7 @@
 // What a group of rows does: which rows are open, where a press goes, and what is asked before a key is taken away.
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrivalContext, PlacesContext } from '../../components/NavRail.tsx';
-import { accountKey, airlineOf, asksUsage, hasAccount } from '../../stage/accounts.ts';
+import { accountKey, airlineOf, asksUsage, hasAccount, secretKey } from '../../stage/accounts.ts';
 import { pluginKey, tickedWith, useOf } from '../../stage/plugins.ts';
 import type { Told } from '../../stage/settings.ts';
 import type { PluginRoute } from '../../state.ts';
@@ -18,21 +18,23 @@ export interface Rows { told: Told | null; draw: (rows: SettingRowsProps['rows']
 export function useRows({ page: { told: s, lost, place, actions }, held }: GroupProps, group: 'accounts' | 'plugins'): Rows {
   const { view, catalogue, problem, busy, said, done, kept } = held, go = useContext(PlacesContext), { opening, onOpened } = useContext(ArrivalContext);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set()), [refused, setRefused] = useState<string | null>(null), [asks, setAsks] = useState<{ key: string; args: Args } | null>(null);
-  // The row takes the focus once it is there: it may open or come with the same change.
-  const [aim, focus] = useState<{ key: string } | null>(null);
-  useEffect(() => { if (aim) document.getElementById(aim.key)?.focus(); }, [aim]);
+  // The row takes the focus once it is there: it may open or come with the same change. `field`: a row under it whose field is to be filled.
+  const [aim, focus] = useState<{ key: string; field?: string } | null>(null);
+  useEffect(() => {
+    if (aim) (document.getElementById(aim.field ?? '')?.closest('.wl-row')?.querySelector('input') ?? document.getElementById(aim.key))?.focus();
+  }, [aim]);
   const looked = useRef<string | null>(null), keyOf = group === 'accounts' ? accountKey : pluginKey, send = actions.press;
   const rows = catalogue?.plugins, ready = view !== null && rows !== undefined;
 
   // What was used is asked of the service once for each opening of its account. Nothing else goes out by itself.
   const usage = (plugin: string, key: string) => { if (asksUsage(rows?.find((p) => p.id === plugin))) void held.save(`${key}-usage`, ({ view: { version } }) => send('acct.key.usage', { version })); };
-  const show = (plugin: string) => {
+  const show = (plugin: string, newKey = false) => {
     const key = keyOf(plugin);
     if (group === 'accounts' && !open.has(key)) {
       setOpen((now) => new Set(now).add(key));
       usage(plugin, key);
     }
-    focus({ key });
+    focus({ key, field: newKey ? secretKey(rows?.find((p) => p.id === plugin)) : undefined });
   };
   // Someone is led here from another page: an account where the plugin has one, else its row in Plugins.
   useEffect(() => {
@@ -42,7 +44,7 @@ export function useRows({ page: { told: s, lost, place, actions }, held }: Group
     if ((at && hasAccount(at) ? 'accounts' : 'plugins') !== group) return;
     looked.current = plugin;
     if (opening.refused) setRefused(plugin);
-    show(plugin);
+    show(plugin, opening.refused);
     onOpened();
   });
   // A press of another row, in this group or the other one.

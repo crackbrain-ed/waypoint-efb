@@ -10,6 +10,7 @@
   "wayPoint isn't answering. Your settings are read when it is back.",
   "Reading your settings",
   "The other settings, as today",
+  "Back to the new Settings",
   { "says": "You have imported {network} history", "reads": "You have imported VATSIM history" },
   "Don't change the ID",
   "Remove the imported history",

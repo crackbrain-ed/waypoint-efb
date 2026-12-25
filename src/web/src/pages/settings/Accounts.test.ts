@@ -312,3 +312,19 @@ test('a help link is drawn only over https to a host its plugin declares', async
     end();
   }
 });
+
+test('"Enter a new key" opens the account with the focus in the field for it, on a device with the focus on its name', async () => {
+  const snapshot = load('ambiguous');
+  snapshot.flight!.twin = { ...load('twin-cant-tell').flight!.twin!, why: 'badKey' };
+  for (const here of ['pc', 'device'] as const) {
+    const { page, row, end } = await openSettings({ snapshot, holds: core(full(withKey), undefined, snapshot, here === 'device'), lock: { here } });
+    page.click(page.button('Fly'));
+    const link = () => page.all('.wp-flight-header__fix')[0];
+    for (let i = 0; i < 40 && !link(); i++) await tick();
+    page.click(link());
+    for (let i = 0; i < 40 && !document.activeElement!.closest('.wl-row'); i++) await tick();
+    assert.equal(document.activeElement, here === 'pc' ? input(row('account-fr24-key')) : document.getElementById('account-fr24'), here);
+    if (here === 'pc') assert.match(row('account-fr24-key').textContent!, /did not accept the saved key/);
+    end();
+  }
+});

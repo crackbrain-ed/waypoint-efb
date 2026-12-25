@@ -274,7 +274,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const historyCalls = { history, readHistory, bringIn, dropHistory, removeHistory };
   const book = view === 'logbook';
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
-  const [then, setThen] = useState<OpenOnArrival | null>(null);
+  const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0);
   // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
   // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
   const cameFrom = useRef<{ view: OwnPage | null; line: string } | null>(null);
@@ -292,6 +292,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     }
     setOpened(null);
     setThen(open ?? null);
+    setArrived((n) => n + 1);
     if (next === 'logbook') setSub({ tab: 'logbook' });
     setView(next);
   };
@@ -379,7 +380,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
             <ToastContext.Provider value={showToast}>
               <ReportContext.Provider value={reports}>
-                <ArrivalContext.Provider value={{ opening: then, onOpened: () => setThen(null) }}>
+                <ArrivalContext.Provider value={{ opening: then, arrived, onOpened: () => setThen(null) }}>
                   <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
                 </ArrivalContext.Provider>
               </ReportContext.Provider>

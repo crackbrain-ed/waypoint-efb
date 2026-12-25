@@ -47,6 +47,8 @@ export function useHeld({ told, lost, actions }: Pick<PageProps, 'told' | 'lost'
   const [state, setState] = useState<{ busy: readonly string[]; said: Said | null; done: string | null; kept: string | null }>({ busy: [], said: null, done: null, kept: null });
   const [answer, setAnswer] = useState<Held['answer']>(null), [led, lead] = useState<Led | null>(null);
   const held = useRef<SetupView | null>(null), list = useRef<PluginCatalogue | null>(null), turn = useRef(0), gone = useRef(false), last = useRef<Promise<void>>(Promise.resolve());
+  /** The newest reading of each, and how many answers of a change have brought a setup of their own. */
+  const newest = useRef<Record<'setup' | 'plugins', Promise<void> | null>>({ setup: null, plugins: null }), brought = useRef(0);
   useEffect(() => {
     gone.current = false;
     return () => { gone.current = true; };
@@ -56,22 +58,31 @@ export function useHeld({ told, lost, actions }: Pick<PageProps, 'told' | 'lost'
     held.current = next;
     setView(next);
   }, []);
-  // An answer that comes after the page is left is nobody's, and of two only the newer one counts (actions.ts).
-  const readSetup = useCallback(async () => {
-    const out = await actions.press('set.read', { turn: ++turn.current });
-    if (gone.current) return;
-    if (out.end === 'done') take(out.answer);
-    if (out.end === 'done' || out.end === 'refused') setProblem((now) => ({ ...now, setup: out.end === 'refused' ? out.says : null }));
-  }, [actions, take]);
-  const readPlugins = useCallback(async () => {
+  // An answer that comes after the page is left is nobody's, and of two only the newer one counts (actions.ts). A reading that is overtaken
+  // ends with the one that overtook it: who waits for it sees an answer that is newer than the wait.
+  const reading = useCallback((what: 'setup' | 'plugins', read: () => Promise<Outcome<unknown>>) => {
+    const mine: Promise<void> = read().then((out) => {
+      if (gone.current) return;
+      if (out.end === 'overtaken' && newest.current[what] !== mine) return newest.current[what]!;
+      if (out.end === 'done' || out.end === 'refused') setProblem((now) => ({ ...now, [what]: out.end === 'refused' ? out.says : null }));
+    });
+    newest.current[what] = mine;
+    return mine;
+  }, []);
+  const readSetup = useCallback(() => reading('setup', async () => {
+    const before = brought.current, out = await actions.press('set.read', { turn: ++turn.current });
+    // The answer of a change that came meanwhile is the newer one.
+    if (out.end === 'done' && !gone.current && before === brought.current) take(out.answer);
+    return out;
+  }), [actions, reading, take]);
+  const readPlugins = useCallback(() => reading('plugins', async () => {
     const out = await actions.press('plg.read', { turn: ++turn.current });
-    if (gone.current) return;
-    if (out.end === 'done') {
+    if (out.end === 'done' && !gone.current) {
       list.current = out.answer;
       setCatalogue(out.answer);
     }
-    if (out.end === 'done' || out.end === 'refused') setProblem((now) => ({ ...now, plugins: out.end === 'refused' ? out.says : null }));
-  }, [actions]);
+    return out;
+  }), [actions, reading]);
   const { sessions, switches } = watched(told);
   useEffect(() => { if (!lost) void readSetup(); }, [lost, switches, readSetup]);
   useEffect(() => { if (!lost) void readPlugins(); }, [lost, sessions, switches, readPlugins]);
@@ -100,8 +111,10 @@ export function useHeld({ told, lost, actions }: Pick<PageProps, 'told' | 'lost'
     if (gone.current) return;
     const said = out.end === 'done' ? out.answer as Partial<SetupView> | null : null;
     // A plugin's own route may answer with the plugins. A refused change can mean the page shows a setup the core has since changed.
-    if (said && Array.isArray(said.scenarios)) take(said as SetupView);
-    else if (!kept) await readSetup();
+    if (said && Array.isArray(said.scenarios)) {
+      brought.current++;
+      take(said as SetupView);
+    } else if (!kept) await readSetup();
     if (!kept) await readPlugins();
     end(key, out, kept);
   };

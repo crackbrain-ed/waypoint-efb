@@ -17,6 +17,9 @@ const HOLDS = ['account', 'secret', 'signIn'];
 /** It has a place in Accounts. */
 export const hasAccount = (p: Plugin): boolean => !p.yours && !!p.settings?.some((one) => HOLDS.includes(one.kind));
 
+/** The row its key is typed in. */
+export const secretKey = (p: Plugin | undefined): string | undefined => { const one = p?.settings?.find((s) => s.kind === 'secret'); return one && `${accountKey(p!.id)}-${one.key}`; };
+
 const signed: Record<SessionState, string> = { checking: 'Checking the sign-in', signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: 'Sign-in not checked' };
 const small = (text: string) => text[0].toLowerCase() + text.slice(1);
 const lacks = (one: PluginSetting) => (one.kind === 'account' && !one.value) || (one.kind === 'secret' && one.value !== 'set');

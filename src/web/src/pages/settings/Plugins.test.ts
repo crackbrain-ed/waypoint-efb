@@ -104,6 +104,51 @@ test('risk 6: a switch shows only what the core has said: it works until the ans
   end();
 });
 
+/** Each reading of `what` waits here for its answer. */
+function hold<What extends 'view' | 'catalogue'>(holds: ReturnType<typeof core>, what: What) {
+  const waits: ((now: unknown) => Promise<void>)[] = [];
+  Object.defineProperty(holds, what, { configurable: true, get: () => new Promise((ok) => { waits.push(async (now) => { ok(now); await tick(); }); }) });
+  return waits;
+}
+
+test('risk 6: a reading that another one overtakes does not end the work of a switch; it ends with an answer newer than the change', async () => {
+  const one = (on: boolean) => of(plugin({ id: 'one', ...(on ? {} : { state: 'off', isOff: true }), use: use('one', on ? 'v1' : 'v2') }));
+  const s = load('start-empty'), holds = core(full(), one(true)), { page, press, sent, row, end } = await openSettings({ snapshot: s, holds });
+  const works = () => toggle(row('plugin-one'))!.getAttribute('aria-busy') === 'true';
+  await press('plugin-one', 'plg.use.plugin');
+  const waits = hold(holds, 'catalogue');
+  await sent[0].answer({});
+  await tick();
+  assert.equal(waits.length, 1);
+  page.update({ ...s, sessions: { vatsim: 'signedIn' } });
+  await tick();
+  assert.equal(waits.length, 2, 'a sign-in that changed reads the plugins once more');
+  await waits[0](one(false));
+  assert.deepEqual([checked(row('plugin-one')), works()], ['true', true], 'the older answer counts no more, and the newer one is not there');
+  await waits[1](one(false));
+  assert.deepEqual([checked(row('plugin-one')), works()], ['false', false]);
+  end();
+});
+
+test('risk 6: a setup that was asked for before the change does not bring the old state back', async () => {
+  const view = full(), tools = view.tools.map((t) => ({ ...t, found: true, ticked: true }));
+  const s = load('start-empty'), before = { ...view, tools }, after = { ...view, version: 'v2', tools: tools.map((t) => (t.id === 'gsx' ? { ...t, ticked: false } : t)) };
+  const holds = core(before), { page, press, sent, row, end } = await openSettings({ snapshot: s, holds });
+  const waits = hold(holds, 'view');
+  page.update({ ...s, plugins: [{ id: 'gsx', on: true }] } as unknown as Snapshot);
+  await tick();
+  assert.equal(waits.length, 1);
+  await press('plugin-gsx', 'plg.use.app');
+  holds.catalogue = core(after).catalogue;
+  await sent.shift()!.answer(after);
+  await tick();
+  await waits[0](before);
+  assert.equal(checked(row('plugin-gsx')), 'false');
+  await press('plugin-vpilot', 'plg.use.app');
+  assert.equal((sent[0].body as { version: string }).version, 'v2');
+  end();
+});
+
 test('risk 6: without an answer the switch stays as it was, and one that failed can be switched off', async () => {
   const { press, sent, row, end } = await show(plugin({ id: 'one', state: 'failed', reason: 'It stopped answering.', use: use('one') }));
   assert.equal(checked(row('plugin-one')), 'true');
@@ -399,4 +444,33 @@ test('risk 8: under an invented catalogue, one without a name, an empty one and 
   assert.match(nobody.text('account-radar'), /not read from the real flights/);
   assert.doesNotMatch(nobody.page.text('.wl-page-settings'), /\{|undefined|null/);
   nobody.end();
+});
+
+test('the other settings open as today, and Back or a press on Settings in the rail brings the new rows back, read anew', async () => {
+  const { page, holds, end } = await openSettings({ holds: core(full(), switches()) }), old = () => page.all('.wl-page-around__today .wp-app').length;
+  const open = async () => { page.click(page.button('The other settings, as today')); await tick(); };
+  await open();
+  assert.deepEqual([old(), page.all('.wl-page-settings').length], [1, 0]);
+  assert.equal(document.activeElement!.textContent, 'Back to the new Settings');
+  let reads = holds.reads.length;
+  page.click(page.button('Back to the new Settings'));
+  await tick();
+  assert.deepEqual([old(), page.all('.wl-page-settings').length], [0, 1]);
+  assert.deepEqual(holds.reads.slice(reads).sort(), ['plugins', 'setup']);
+  assert.equal(document.activeElement!.textContent, 'The other settings, as today');
+  await open();
+  reads = holds.reads.length;
+  page.click(page.find('.wl-nav-rail__place[aria-current="page"]'));
+  await tick();
+  assert.deepEqual([old(), page.all('.wl-page-settings').length], [0, 1]);
+  assert.ok(holds.reads.length > reads);
+  end();
+});
+
+test('the way to today\'s page goes only when each of the eight groups is there', async () => {
+  const { GROUPS, groups, isWhole } = await source('/src/pages/settings/group.ts') as typeof import('./group.ts');
+  assert.equal(GROUPS.length, 8);
+  assert.ok(groups.every((g) => GROUPS.includes(g.id)));
+  assert.equal(isWhole(GROUPS.map((id) => ({ id }))), true);
+  for (const id of GROUPS) assert.equal(isWhole([...GROUPS.filter((one) => one !== id), 'more', 'again'].map((one) => ({ id: one }))), false, id);
 });
