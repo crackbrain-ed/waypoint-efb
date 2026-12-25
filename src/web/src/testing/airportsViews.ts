@@ -12,10 +12,10 @@ const { airportNames } = await source('/src/airports.ts') as typeof import('../a
 const middle = (values: number[]) => { const v = [...values].sort((a, b) => a - b); return v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null; };
 export const told = (values: (number | null)[]): Figure => { const some = values.filter((v) => v !== null); return { value: middle(some), counted: some.length, of: values.length }; };
 const known = (icao: string, city: string | null, country: string | null, lat?: number, lon?: number): AirportInfo => ({ icao, iata: null, name: null, city, country, ...(lat !== undefined && { lat, lon }) });
-/** The core's list. XEXF is in none, and XTWC has no position in it. */
+/** The core's list. XEXF is not in it. */
 export const directory: AirportInfo[] = [
   known('XEXA', 'Exampleton', 'Exampleland', 42.7, 23.4), known('XEXB', 'Sampleville', 'Sampleland', 50.9, 7.1), known('XEXC', 'Testford upon Example', 'Sampleland', 50, 8.6),
-  known('XEXD', 'Demo Bay', 'Demoland', 64, -22.6), known('XEXE', 'Mockham', 'Mockland', 25.3, 55.4), known('XTWA', 'Trialby', 'Demoland', 60.2, 11.1), known('XTWB', 'Placeholder', 'Mockland', 36.7, -4.5), known('XTWC', 'Draftwick', 'Demoland'),
+  known('XEXD', 'Demo Bay', 'Demoland', 64, -22.6), known('XEXE', 'Mockham', 'Mockland', 25.3, 55.4), known('XTWA', 'Trialby', 'Demoland', 60.2, 11.1), known('XTWB', 'Placeholder', 'Mockland', 36.7, -4.5), known('XTWC', 'Draftwick', 'Demoland', 38.8, -9.1),
 ];
 const placeOf = (code: string) => directory.find((a) => a.icao === code);
 /** The airports as the page's hook gives them. */

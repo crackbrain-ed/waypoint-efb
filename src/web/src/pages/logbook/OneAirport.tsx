@@ -16,7 +16,7 @@ export default function OneAirport({ view, code, onSub }: TabProps) {
   return (
     <div className="wl-page-logbook">
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="one-airport">
-        <div><Button kind="link" icon="chevron-left" press="ap.back" onPress={() => onSub({ tab: 'airports' })}>{words.back}</Button></div>
+        <div className="wl-page-insights__head"><div><Button kind="link" icon="chevron-left" press="ap.back" onPress={() => onSub({ tab: 'airports' })}>{words.back}</Button></div>{figures.length > 0 && <Measured {...airport.how} />}</div>
         <div className="wl-page-insights-airports__place" data-v="ap.one">
           <svg className="wl-page-insights-airports__city" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><use href={city} xlinkHref={city} width="400" height="120" /></svg>
           <h2 className="wl-page-insights-airports__title" id="one-airport">{airport.code}</h2>
@@ -25,12 +25,9 @@ export default function OneAirport({ view, code, onSub }: TabProps) {
           {airport.filed && <p className="wl-page-insights__sub">{airport.filed}</p>}
         </div>
         {figures.length > 0 && (
-          <div className="wl-page-insights-airports__figures">
-            <ul className="wl-page-insights-airports__values">
-              {figures.map(({ id, note, sign, ...f }) => <li key={id}><Value wire={id === 'g' ? 'ins.g' : 'ap.one.figures'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <Note>{note}</Note>}</li>)}
-            </ul>
-            <Measured {...airport.how} />
-          </div>
+          <ul className="wl-page-insights-airports__values">
+            {figures.map(({ id, note, sign, ...f }) => <li key={id}><Value wire={id === 'g' ? 'ins.g' : 'ap.one.figures'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <Note>{note}</Note>}</li>)}
+          </ul>
         )}
       </section>
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="taxi">

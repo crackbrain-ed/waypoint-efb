@@ -35,8 +35,9 @@ function List({ airports: { rows, none, how }, chosen, onChoose, onOpen }: Pick<
           <li className="wl-page-insights-airports__row" key={a.code}>
             <button type="button" className="wl-page-insights-airports__pick" aria-pressed={a.code === chosen} data-press="ap.pick" onClick={() => onChoose(a.code)}>
               <span><b className="wl-page-insights-airports__code">{a.code}</b> <Under>{a.name}</Under></span>
-              <span className="wl-page-insights-airports__cell">{a.visits} {a.under.map((text) => <Under key={text}>{text}</Under>)}</span>
-              <span className="wl-page-insights-airports__cell" data-v={a.landing?.by === 'g' ? 'ins.g' : undefined}>{a.landing && <><span className={a.landing.by ? 'wl-page-insights-airports__figure' : 'wl-page-logbook__quiet'}>{a.landing.figure}</span> <Under>{a.landing.under}</Under></>}</span>
+              <span className="wl-page-insights-airports__cell" data-alone={!a.landing || undefined}>{a.visits} <Under>{a.flights}</Under></span>
+              {a.landing && <span className="wl-page-insights-airports__cell" data-v={a.landing.by === 'g' ? 'ins.g' : undefined}><span className={a.landing.by ? 'wl-page-insights-airports__figure' : 'wl-page-logbook__quiet'}>{a.landing.figure}</span> <Under>{a.landing.under}</Under></span>}
+              {a.filed && <span className="wl-page-insights-airports__under wl-page-insights-airports__filed">{a.filed}</span>}
             </button>
             <button type="button" className="wl-page-insights-airports__open" aria-label={a.opens} data-press="ap.open" onClick={() => onOpen(a.code)}><Icon name="chevron-right" size={18} /></button>
           </li>
@@ -57,9 +58,10 @@ function Routes({ rows, sub, how }: NonNullable<AirportsTab['routes']>) {
         <ul ref={list} tabIndex={-1}>
           {(all ? rows : rows.slice(0, FEW.routes)).map((r) => (
             <li className="wl-page-insights-airports__route" key={r.id}>
-              <span><b className="wl-page-insights-airports__code">{r.route}</b> <Under>{r.names}</Under></span>
+              <b className="wl-page-insights-airports__code">{r.route}</b>
               <span className="wl-page-insights-airports__cell">{r.flights}</span>
               <span className="wl-page-insights-airports__cell"><span className={r.recorded ? 'wl-page-insights-airports__figure' : 'wl-page-logbook__quiet'}>{r.block}</span> {r.under.map((text) => <Under key={text}>{text}</Under>)}</span>
+              {r.names && <span className="wl-page-insights-airports__under wl-page-insights-airports__names">{r.names}</span>}
             </li>
           ))}
         </ul>
@@ -85,7 +87,7 @@ export default function Airports({ view, start, onSub }: TabProps) {
         </section>
         {there && (
           <section className="wl-page-logbook__wide wl-page-insights__section" aria-labelledby="map">
-            <Head id="map" title={words.map} how={map.how} sub={map.sub} />
+            <Head id="map" title={map.title} how={map.how} sub={map.sub} />
             <div data-v="ap.map"><Globe {...map.globe} value={there.code} said={there.said} asked={asked} onChoose={pick} /></div>
             {map.note && <p className="wl-page-insights__sub">{map.note}</p>}
           </section>

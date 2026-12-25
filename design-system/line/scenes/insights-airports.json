@@ -1,6 +1,5 @@
 {
  "words": {
-  "map": "Where you have flown",
   "list": "Airports",
   "routes": "Routes flown most",
   "all": "Show all",
@@ -24,6 +23,7 @@
      "note": "2 more airports only filed, imported from VATSIM"
     },
     "map": {
+     "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
       "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
@@ -105,8 +105,8 @@
        },
        {
         "code": "XTWC",
-        "lat": null,
-        "lon": null,
+        "lat": 38.8,
+        "lon": -9.1,
         "visits": 0,
         "name": "Draftwick",
         "figure": "No recorded visit"
@@ -172,7 +172,7 @@
       }
      },
      "sub": "Turn it with a finger, the mouse or the arrow keys. A thicker line is a route flown more often.",
-     "note": "Not on the globe, as no position is known: XEXF and XTWC.",
+     "note": "Not on the globe, as no position is known: XEXF.",
      "how": {
       "title": "Where you have flown",
       "measure": {
@@ -190,25 +190,22 @@
        "code": "XEXA",
        "name": "Exampleton",
        "visits": "8 visits",
-       "under": [
-        "16 flights",
-        "3 sessions filed, imported from VATSIM"
-       ],
+       "flights": "16 flights",
+       "filed": "3 sessions filed, imported from VATSIM",
        "landing": {
         "by": "g",
         "figure": "1.27 G",
         "under": "good, 174 ft/min"
        },
        "opens": "Open XEXA",
-       "said": "XEXA, home: 8 visits, 3 sessions filed, imported from VATSIM, 8 flights with XEXB, 4 flights with XEXC, 2 flights with XEXE, 1 flight with XTWA."
+       "said": "XEXA, home: 8 visits, 8 flights with XEXB, 4 flights with XEXC, 2 flights with XEXE, 1 flight with XTWA."
       },
       {
        "code": "XEXB",
        "name": "Sampleville",
        "visits": "5 visits",
-       "under": [
-        "10 flights"
-       ],
+       "flights": "10 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.27 G",
@@ -221,9 +218,8 @@
        "code": "XEXC",
        "name": "Testford upon Example",
        "visits": "3 visits",
-       "under": [
-        "6 flights"
-       ],
+       "flights": "6 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.17 G",
@@ -236,25 +232,22 @@
        "code": "XEXD",
        "name": "Demo Bay",
        "visits": "1 visit",
-       "under": [
-        "2 flights",
-        "1 session filed, imported from VATSIM"
-       ],
+       "flights": "2 flights",
+       "filed": "1 session filed, imported from VATSIM",
        "landing": {
         "by": "g",
         "figure": "1.32 G",
         "under": "good, 193 ft/min"
        },
        "opens": "Open XEXD",
-       "said": "XEXD: 1 visit, 1 session filed, imported from VATSIM, 2 flights with XEXB."
+       "said": "XEXD: 1 visit, 2 flights with XEXB."
       },
       {
        "code": "XEXE",
        "name": "Mockham",
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.42 G",
@@ -267,9 +260,8 @@
        "code": "XTWB",
        "name": "Placeholder",
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.22 G",
@@ -282,9 +274,8 @@
        "code": "XTWA",
        "name": "Trialby",
        "visits": "1 visit",
-       "under": [
-        "1 flight"
-       ],
+       "flights": "1 flight",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.43 G",
@@ -297,23 +288,21 @@
        "code": "XEXF",
        "name": null,
        "visits": "No recorded visit",
-       "under": [
-        "2 sessions filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "2 sessions filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XEXF",
-       "said": "XEXF: No recorded visit, 2 sessions filed, imported from VATSIM. It has no known position, so it is not on the globe."
+       "said": "XEXF: no recorded visit, 2 sessions filed, imported from VATSIM. It has no known position, so it is not on the globe."
       },
       {
        "code": "XTWC",
        "name": "Draftwick",
        "visits": "No recorded visit",
-       "under": [
-        "1 session filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "1 session filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XTWC",
-       "said": "XTWC: No recorded visit, 1 session filed, imported from VATSIM. It has no known position, so it is not on the globe."
+       "said": "XTWC: no recorded visit, 1 session filed, imported from VATSIM."
       }
      ],
      "none": null,
@@ -429,6 +418,7 @@
      "note": null
     },
     "map": {
+     "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
       "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
@@ -490,7 +480,7 @@
        }
       ]
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys. A thicker line is a route flown more often.",
+     "sub": "Turn it with a finger, the mouse or the arrow keys.",
      "note": "Not on the globe, as no position is known: XEXF, and so 1 route.",
      "how": {
       "title": "Where you have flown",
@@ -509,9 +499,8 @@
        "code": "XEXA",
        "name": "Exampleton",
        "visits": "2 visits",
-       "under": [
-        "4 flights"
-       ],
+       "flights": "4 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.43 G",
@@ -524,9 +513,8 @@
        "code": "XEXF",
        "name": null,
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.20 G",
@@ -539,9 +527,8 @@
        "code": "XEXB",
        "name": "Sampleville",
        "visits": "1 visit",
-       "under": [
-        "1 flight"
-       ],
+       "flights": "1 flight",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.40 G",
@@ -620,6 +607,7 @@
      "note": null
     },
     "map": {
+     "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
       "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
@@ -757,9 +745,8 @@
        "code": "XEXA",
        "name": "Exampleton",
        "visits": "8 visits",
-       "under": [
-        "16 flights"
-       ],
+       "flights": "16 flights",
+       "filed": null,
        "landing": {
         "by": "rate",
         "figure": "215 ft/min",
@@ -772,9 +759,8 @@
        "code": "XEXB",
        "name": "Sampleville",
        "visits": "5 visits",
-       "under": [
-        "10 flights"
-       ],
+       "flights": "10 flights",
+       "filed": null,
        "landing": {
         "by": "rate",
         "figure": "191 ft/min",
@@ -787,9 +773,8 @@
        "code": "XEXC",
        "name": "Testford upon Example",
        "visits": "3 visits",
-       "under": [
-        "6 flights"
-       ],
+       "flights": "6 flights",
+       "filed": null,
        "landing": {
         "by": "rate",
         "figure": "140 ft/min",
@@ -802,9 +787,8 @@
        "code": "XEXD",
        "name": "Demo Bay",
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": "rate",
         "figure": "193 ft/min",
@@ -817,9 +801,8 @@
        "code": "XEXE",
        "name": "Mockham",
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": null,
         "figure": "Not recorded",
@@ -832,9 +815,8 @@
        "code": "XTWB",
        "name": "Placeholder",
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": "rate",
         "figure": "157 ft/min",
@@ -847,9 +829,8 @@
        "code": "XTWA",
        "name": "Trialby",
        "visits": "1 visit",
-       "under": [
-        "1 flight"
-       ],
+       "flights": "1 flight",
+       "filed": null,
        "landing": {
         "by": "rate",
         "figure": "230 ft/min",
@@ -972,6 +953,7 @@
      "note": null
     },
     "map": {
+     "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
       "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
@@ -1014,7 +996,7 @@
        }
       ]
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys. A thicker line is a route flown more often.",
+     "sub": "Turn it with a finger, the mouse or the arrow keys.",
      "note": null,
      "how": {
       "title": "Where you have flown",
@@ -1033,9 +1015,8 @@
        "code": "XEXA",
        "name": "Exampleton",
        "visits": "0 visits",
-       "under": [
-        "1 flight"
-       ],
+       "flights": "1 flight",
+       "filed": null,
        "landing": null,
        "opens": "Open XEXA",
        "said": "XEXA, home: 0 visits, 1 flight with XTWA."
@@ -1044,9 +1025,8 @@
        "code": "XTWA",
        "name": "Trialby",
        "visits": "1 visit",
-       "under": [
-        "1 flight"
-       ],
+       "flights": "1 flight",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.43 G",
@@ -1103,6 +1083,7 @@
      "note": null
     },
     "map": {
+     "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
       "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
@@ -1186,9 +1167,8 @@
        "code": "XEXA",
        "name": "Exampleton",
        "visits": "3 visits",
-       "under": [
-        "6 flights"
-       ],
+       "flights": "6 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.37 G",
@@ -1201,9 +1181,8 @@
        "code": "XEXB",
        "name": "Sampleville",
        "visits": "2 visits",
-       "under": [
-        "4 flights"
-       ],
+       "flights": "4 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.26 G",
@@ -1216,9 +1195,8 @@
        "code": "XEXC",
        "name": "Testford upon Example",
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.09 G",
@@ -1231,9 +1209,8 @@
        "code": "XEXD",
        "name": "Demo Bay",
        "visits": "1 visit",
-       "under": [
-        "2 flights"
-       ],
+       "flights": "2 flights",
+       "filed": null,
        "landing": {
         "by": "g",
         "figure": "1.09 G",
@@ -1301,6 +1278,7 @@
      "note": "5 airports only filed, imported from VATSIM"
     },
     "map": {
+     "title": "On the globe",
      "globe": {
       "label": "A globe with your airports and the routes between them",
       "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
@@ -1343,8 +1321,8 @@
        },
        {
         "code": "XTWC",
-        "lat": null,
-        "lon": null,
+        "lat": 38.8,
+        "lon": -9.1,
         "visits": 0,
         "name": "Draftwick",
         "figure": "No recorded visit"
@@ -1386,9 +1364,9 @@
       }
      },
      "sub": "Turn it with a finger, the mouse or the arrow keys.",
-     "note": "Not on the globe, as no position is known: XTWC and XEXF.",
+     "note": "Not on the globe, as no position is known: XEXF.",
      "how": {
-      "title": "Where you have flown",
+      "title": "On the globe",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
@@ -1404,56 +1382,51 @@
        "code": "XEXA",
        "name": "Exampleton",
        "visits": "No recorded visit",
-       "under": [
-        "1 session filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "1 session filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XEXA",
-       "said": "XEXA: No recorded visit, 1 session filed, imported from VATSIM."
+       "said": "XEXA: no recorded visit, 1 session filed, imported from VATSIM."
       },
       {
        "code": "XEXB",
        "name": "Sampleville",
        "visits": "No recorded visit",
-       "under": [
-        "2 sessions filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "2 sessions filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XEXB",
-       "said": "XEXB: No recorded visit, 2 sessions filed, imported from VATSIM."
+       "said": "XEXB: no recorded visit, 2 sessions filed, imported from VATSIM."
       },
       {
        "code": "XEXD",
        "name": "Demo Bay",
        "visits": "No recorded visit",
-       "under": [
-        "1 session filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "1 session filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XEXD",
-       "said": "XEXD: No recorded visit, 1 session filed, imported from VATSIM."
+       "said": "XEXD: no recorded visit, 1 session filed, imported from VATSIM."
       },
       {
        "code": "XTWC",
        "name": "Draftwick",
        "visits": "No recorded visit",
-       "under": [
-        "1 session filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "1 session filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XTWC",
-       "said": "XTWC: No recorded visit, 1 session filed, imported from VATSIM. It has no known position, so it is not on the globe."
+       "said": "XTWC: no recorded visit, 1 session filed, imported from VATSIM."
       },
       {
        "code": "XEXF",
        "name": null,
        "visits": "No recorded visit",
-       "under": [
-        "1 session filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "1 session filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XEXF",
-       "said": "XEXF: No recorded visit, 1 session filed, imported from VATSIM. It has no known position, so it is not on the globe."
+       "said": "XEXF: no recorded visit, 1 session filed, imported from VATSIM. It has no known position, so it is not on the globe."
       }
      ],
      "none": null,
@@ -1479,6 +1452,7 @@
      "note": "1 airport only filed, imported from VATSIM"
     },
     "map": {
+     "title": "On the globe",
      "globe": {
       "label": "A globe with your airports and the routes between them",
       "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
@@ -1495,22 +1469,12 @@
        "smaller": "ap.smaller"
       },
       "places": [],
-      "routes": [],
-      "kinds": [
-       {
-        "code": "XEXF",
-        "kind": "network"
-       }
-      ],
-      "signs": {
-       "airport": "recorded",
-       "network": "only filed, imported from VATSIM"
-      }
+      "routes": []
      },
      "sub": null,
      "note": null,
      "how": {
-      "title": "Where you have flown",
+      "title": "On the globe",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
@@ -1526,12 +1490,11 @@
        "code": "XEXF",
        "name": null,
        "visits": "No recorded visit",
-       "under": [
-        "1 session filed, imported from VATSIM"
-       ],
+       "flights": null,
+       "filed": "1 session filed, imported from VATSIM",
        "landing": null,
        "opens": "Open XEXF",
-       "said": "XEXF: No recorded visit, 1 session filed, imported from VATSIM. It has no known position, so it is not on the globe."
+       "said": "XEXF: no recorded visit, 1 session filed, imported from VATSIM. It has no known position, so it is not on the globe."
       }
      ],
      "none": null,
@@ -1613,7 +1576,7 @@
          {
           "id": "0",
           "name": "2 Apr 2025",
-          "foot": "2 Apr 2025",
+          "foot": "2 Apr",
           "value": 4,
           "figure": "4 min",
           "over": "4"
@@ -1621,7 +1584,7 @@
          {
           "id": "1",
           "name": "9 May 2025",
-          "foot": "9 May 2025",
+          "foot": "9 May",
           "value": 6,
           "figure": "6 min",
           "over": "6"
@@ -1629,7 +1592,7 @@
          {
           "id": "2",
           "name": "14 Jun 2025",
-          "foot": "14 Jun 2025",
+          "foot": "14 Jun",
           "value": 8,
           "figure": "8 min",
           "over": "8"
@@ -1637,14 +1600,14 @@
          {
           "id": "3",
           "name": "19 Jul 2025",
-          "foot": "19 Jul 2025",
+          "foot": "19 Jul",
           "value": null,
           "figure": "Not recorded"
          },
          {
           "id": "4",
           "name": "26 Sep 2025",
-          "foot": "26 Sep 2025",
+          "foot": "26 Sep",
           "value": 8,
           "figure": "8 min",
           "over": "8"
@@ -1652,7 +1615,7 @@
          {
           "id": "5",
           "name": "15 Nov 2025",
-          "foot": "15 Nov 2025",
+          "foot": "15 Nov",
           "value": 6,
           "figure": "6 min",
           "over": "6"
@@ -1660,7 +1623,7 @@
          {
           "id": "6",
           "name": "29 Nov 2025",
-          "foot": "29 Nov 2025",
+          "foot": "29 Nov",
           "value": 7,
           "figure": "7 min",
           "over": "7"
@@ -1668,7 +1631,7 @@
          {
           "id": "7",
           "name": "21 Dec 2025",
-          "foot": "21 Dec 2025",
+          "foot": "21 Dec",
           "value": 3,
           "figure": "3 min",
           "over": "3"
@@ -1676,8 +1639,8 @@
         ],
         "ticks": [
          {
-          "at": 15,
-          "text": "15 min"
+          "at": 20,
+          "text": "20 min"
          }
         ],
         "none": "not recorded",
@@ -1700,7 +1663,7 @@
          {
           "id": "0",
           "name": "2 Apr 2025",
-          "foot": "2 Apr 2025",
+          "foot": "2 Apr",
           "value": 7,
           "figure": "7 min",
           "over": "7"
@@ -1708,7 +1671,7 @@
          {
           "id": "1",
           "name": "9 May 2025",
-          "foot": "9 May 2025",
+          "foot": "9 May",
           "value": 8,
           "figure": "8 min",
           "over": "8"
@@ -1716,7 +1679,7 @@
          {
           "id": "2",
           "name": "14 Jun 2025",
-          "foot": "14 Jun 2025",
+          "foot": "14 Jun",
           "value": 9,
           "figure": "9 min",
           "over": "9"
@@ -1724,7 +1687,7 @@
          {
           "id": "3",
           "name": "19 Jul 2025",
-          "foot": "19 Jul 2025",
+          "foot": "19 Jul",
           "value": 10,
           "figure": "10 min",
           "over": "10"
@@ -1732,7 +1695,7 @@
          {
           "id": "4",
           "name": "26 Sep 2025",
-          "foot": "26 Sep 2025",
+          "foot": "26 Sep",
           "value": 12,
           "figure": "12 min",
           "over": "12"
@@ -1740,7 +1703,7 @@
          {
           "id": "5",
           "name": "15 Nov 2025",
-          "foot": "15 Nov 2025",
+          "foot": "15 Nov",
           "value": 14,
           "figure": "14 min",
           "over": "14"
@@ -1748,7 +1711,7 @@
          {
           "id": "6",
           "name": "29 Nov 2025",
-          "foot": "29 Nov 2025",
+          "foot": "29 Nov",
           "value": 10,
           "figure": "10 min",
           "over": "10"
@@ -1756,7 +1719,7 @@
          {
           "id": "7",
           "name": "21 Dec 2025",
-          "foot": "21 Dec 2025",
+          "foot": "21 Dec",
           "value": 11,
           "figure": "11 min",
           "over": "11"
@@ -1764,8 +1727,8 @@
         ],
         "ticks": [
          {
-          "at": 15,
-          "text": "15 min"
+          "at": 20,
+          "text": "20 min"
          }
         ],
         "none": "not recorded",
@@ -1842,7 +1805,7 @@
          {
           "id": "0",
           "name": "12 Mar 2025",
-          "foot": "12 Mar 2025",
+          "foot": "12 Mar",
           "value": 3,
           "figure": "3 min",
           "over": "3"
@@ -1850,7 +1813,7 @@
          {
           "id": "1",
           "name": "28 May 2025",
-          "foot": "28 May 2025",
+          "foot": "28 May",
           "value": 7,
           "figure": "7 min",
           "over": "7"
@@ -1858,7 +1821,7 @@
          {
           "id": "2",
           "name": "8 Aug 2025",
-          "foot": "8 Aug 2025",
+          "foot": "8 Aug",
           "value": 5,
           "figure": "5 min",
           "over": "5"
@@ -1866,7 +1829,7 @@
          {
           "id": "3",
           "name": "12 Sep 2025",
-          "foot": "12 Sep 2025",
+          "foot": "12 Sep",
           "value": 7,
           "figure": "7 min",
           "over": "7"
@@ -1874,7 +1837,7 @@
          {
           "id": "4",
           "name": "10 Dec 2025",
-          "foot": "10 Dec 2025",
+          "foot": "10 Dec",
           "value": 8,
           "figure": "8 min",
           "over": "8"
@@ -1882,8 +1845,8 @@
         ],
         "ticks": [
          {
-          "at": 15,
-          "text": "15 min"
+          "at": 20,
+          "text": "20 min"
          }
         ],
         "none": "not recorded",
@@ -1906,7 +1869,7 @@
          {
           "id": "0",
           "name": "12 Mar 2025",
-          "foot": "12 Mar 2025",
+          "foot": "12 Mar",
           "value": 11,
           "figure": "11 min",
           "over": "11"
@@ -1914,7 +1877,7 @@
          {
           "id": "1",
           "name": "28 May 2025",
-          "foot": "28 May 2025",
+          "foot": "28 May",
           "value": 13,
           "figure": "13 min",
           "over": "13"
@@ -1922,7 +1885,7 @@
          {
           "id": "2",
           "name": "8 Aug 2025",
-          "foot": "8 Aug 2025",
+          "foot": "8 Aug",
           "value": 6,
           "figure": "6 min",
           "over": "6"
@@ -1930,7 +1893,7 @@
          {
           "id": "3",
           "name": "12 Sep 2025",
-          "foot": "12 Sep 2025",
+          "foot": "12 Sep",
           "value": 7,
           "figure": "7 min",
           "over": "7"
@@ -1938,7 +1901,7 @@
          {
           "id": "4",
           "name": "10 Dec 2025",
-          "foot": "10 Dec 2025",
+          "foot": "10 Dec",
           "value": 6,
           "figure": "6 min",
           "over": "6"
@@ -1946,8 +1909,8 @@
         ],
         "ticks": [
          {
-          "at": 15,
-          "text": "15 min"
+          "at": 20,
+          "text": "20 min"
          }
         ],
         "none": "not recorded",

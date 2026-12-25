@@ -16,7 +16,7 @@ const isPlaced = <P extends { lat: number | null; lon: number | null }>(p: P | n
 interface How { title: string; measure: ReturnType<typeof measuredBy> }
 
 export const words = {
-  map: 'Where you have flown', list: 'Airports', routes: 'Routes flown most', all: 'Show all', back: 'Airports', taxi: 'Taxi times here',
+  list: 'Airports', routes: 'Routes flown most', all: 'Show all', back: 'Airports', taxi: 'Taxi times here',
   noRoute: 'No flight has both of its airports recorded.', fewTaxi: 'A chart starts with two visits whose taxi times can be told.',
 };
 /** What the globe always says. */
@@ -27,7 +27,7 @@ export const globe = {
 /** So many airports and routes stand there at first. */
 export const FEW = { airports: 6, routes: 5 };
 
-const NONE = 'Not recorded', NO_VISIT = 'No recorded visit';
+const NONE = 'Not recorded', NO_VISIT = 'No recorded visit', small = (text: string) => text[0].toLowerCase() + text.slice(1);
 const list = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(', ');
 const joined = (codes: readonly string[]) => (codes.length < 2 ? codes.join('') : `${codes.slice(0, -1).join(', ')} and ${codes.at(-1)}`);
 const filed = (imported: number) => (imported > 0 ? say(`${plural(imported, 'session')} filed, imported from {network}`) : null);
@@ -75,7 +75,7 @@ export function leadSay(view: Insights): string | null {
 }
 
 export interface AirportRow {
-  code: string; name: string | null; visits: string; /** Flights and what was only filed. */ under: string[];
+  code: string; name: string | null; visits: string; flights: string | null; /** What was only filed. */ filed: string | null;
   /** "1.25", "G" and "good, 160 ft/min". Null without a landing there. */
   landing: { by: 'g' | 'rate'; figure: string; under: string } | { by: null; figure: string; under: '' } | null;
   opens: string;
@@ -91,14 +91,14 @@ const MOST_SAID = 4;
 /** "XEXA, home: 12 visits, 12 flights with XEXB." With the globe hidden the list says the same. */
 function saidOf(a: AirportStats, view: Insights, placed: boolean): string {
   const routes = view.airports.routes.filter((r) => !r.local && (r.a === a.code || r.b === a.code)), more = routes.length - MOST_SAID;
-  const facts = list(visitsOf(a), filed(a.imported), ...routes.slice(0, MOST_SAID).map((r) => `${plural(r.flights, 'flight')} with ${r.a === a.code ? r.b : r.a}`), more > 0 && `and ${plural(more, 'more route')}`);
+  const facts = list(small(visitsOf(a)), onlyFiled(a) && filed(a.imported), ...routes.slice(0, MOST_SAID).map((r) => `${plural(r.flights, 'flight')} with ${r.a === a.code ? r.b : r.a}`), more > 0 && `and ${plural(more, 'more route')}`);
   return `${a.code}${a.code === view.airports.home ? ', home' : ''}: ${facts}.${placed ? '' : ' It has no known position, so it is not on the globe.'}`;
 }
 
 function airportRow(a: AirportStats, view: Insights, infoOf: InfoOf, placed: boolean): AirportRow {
   const landing = landingAt(a, view);
   return {
-    code: a.code, name: infoOf(a.code)?.name ?? null, visits: visitsOf(a), under: [!onlyFiled(a) && plural(a.flights, 'flight'), filed(a.imported)].filter((t): t is string => !!t),
+    code: a.code, name: infoOf(a.code)?.name ?? null, visits: visitsOf(a), flights: onlyFiled(a) ? null : plural(a.flights, 'flight'), filed: filed(a.imported),
     landing: landing ? { by: landing.by, figure: `${landing.figure} ${landing.unit}`, under: list(landing.word, landing.rate) } : a.visits > 0 ? { by: null, figure: NONE, under: '' } : null,
     opens: `Open ${a.code}`, said: saidOf(a, view, placed),
   };
@@ -133,17 +133,17 @@ export function airportsOf(view: Insights, infoOf: InfoOf) {
   const placed = new Set(spots.filter(isPlaced).map((p) => p.code)), undrawn = routes.filter((r) => !r.local && !(placed.has(r.a) && placed.has(r.b))).length;
   const drawn = {
     ...globe, places: placed.size ? spots : [], routes: routes.map(({ a, b, flights }) => ({ a, b, flights, figure: plural(flights, 'flight') })),
-    ...(imported.length > 0 && { kinds: imported.map((a) => ({ code: a.code, kind: 'network' as const })), signs: { airport: 'recorded', network: say('only filed, imported from {network}') } }),
+    ...(imported.some((a) => placed.has(a.code)) && { kinds: imported.map((a) => ({ code: a.code, kind: 'network' as const })), signs: { airport: 'recorded', network: say('only filed, imported from {network}') } }),
   };
-  const routesThere = routes.length > undrawn + routes.filter((r) => r.local).length;
+  const drawnRoutes = routes.length - undrawn - routes.filter((r) => r.local).length, mapTitle = flown ? 'Where you have flown' : 'On the globe';
   return {
     top: {
       title: airportsSay(view, (code) => infoOf(code)?.country ?? null) ?? 'Airports', say: leadSay(view) ?? (flown ? null : `${NO_VISIT} yet.`),
       note: imported.length ? say(`${flown ? `${plural(imported.length, 'more airport')}` : plural(imported.length, 'airport')} only filed, imported from {network}`) : null,
     },
     map: {
-      globe: drawn, sub: placed.size ? `Turn it with a finger, the mouse or the arrow keys.${routesThere ? ' A thicker line is a route flown more often.' : ''}` : null, note: placed.size ? notOnIt(spots.filter((p) => !placed.has(p.code)).map((p) => p.code), undrawn) : null,
-      how: { title: 'Where you have flown', measure: measuredBy(view, 'Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it.', { imported: true }) } as How,
+      title: mapTitle, globe: drawn, sub: placed.size ? `Turn it with a finger, the mouse or the arrow keys.${drawnRoutes > 1 ? ' A thicker line is a route flown more often.' : ''}` : null, note: placed.size ? notOnIt(spots.filter((p) => !placed.has(p.code)).map((p) => p.code), undrawn) : null,
+      how: { title: mapTitle, measure: measuredBy(view, 'Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it.', { imported: true }) } as How,
     },
     /** What is chosen first: home, else the first one. */
     first: home ?? airports[0]?.code ?? '',
@@ -191,8 +191,8 @@ function figuresOf(a: AirportStats, view: Insights): AirportFigure[] {
 function wayOf(a: AirportStats, view: Insights, way: 'in' | 'out', top: number) {
   const told = a.log.filter((v) => v[way] !== null).length, title = way === 'in' ? 'Taxi in' : 'Taxi out';
   const columns = a.log.map((v, i) => {
-    const value = v[way], day = dayText(v.date, view.today);
-    return { id: `${i}`, name: day, foot: day, value, figure: value === null ? NONE : minutes(value), over: value === null ? undefined : `${Math.round(value)}` };
+    const value = v[way], day = dayText(v.date, view.today), foot = dayText(v.date, v.date);
+    return { id: `${i}`, name: day, foot, value, figure: value === null ? NONE : minutes(value), over: value === null ? undefined : `${Math.round(value)}` };
   });
   const newest = columns.filter((c) => c.value !== null).at(-1);
   return { title, none: `No ${title.toLowerCase()} was recorded here.`, chart: told ? { label: `${title} in minutes, ${plural(a.log.length, 'visit')}`, head: ['Visit', title] as [string, string], columns, ticks: [{ at: top, text: `${top} min` }], none: 'not recorded', marked: newest && { id: newest.id, text: 'the newest' } } : null };
@@ -201,7 +201,7 @@ function wayOf(a: AirportStats, view: Insights, way: 'in' | 'out', top: number) 
 export function airportOf(view: Insights, code: string | undefined, infoOf: InfoOf) {
   const a = view.airports.airports.find((x) => x.code === code);
   if (!a) return null;
-  const never = onlyFiled(a), times = a.log.flatMap((v) => (v.in === null && v.out === null ? [] : [Math.max(v.in ?? 0, v.out ?? 0)])), top = Math.max(5, Math.ceil(Math.max(0, ...times) / 5) * 5);
+  const never = onlyFiled(a), times = a.log.flatMap((v) => (v.in === null && v.out === null ? [] : [Math.max(v.in ?? 0, v.out ?? 0)])), top = Math.max(5, Math.ceil((Math.max(0, ...times) * 1.2) / 5) * 5);
   const left = leftOut(a), TAXI = 'Taxi in is landing to on blocks. Taxi out is off blocks to take-off.';
   return {
     code: a.code, name: infoOf(a.code)?.name ?? null, visits: never ? NO_VISIT : `${plural(a.visits, 'visit')}${a.firstVisit ? `, first on ${dayText(a.firstVisit, view.today)}` : ''}`, filed: filed(a.imported),
