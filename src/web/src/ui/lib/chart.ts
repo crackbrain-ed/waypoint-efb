@@ -9,6 +9,8 @@ export interface Box { width: number; height: number; left: number; right: numbe
 const PERCENT: Box = { width: 100, height: 100, left: 6, right: 96, top: 8, bottom: 84 };
 /** Under this width a chart may take its short form, with the last ten of its flights. */
 export const NARROW = 560, FEW = 10;
+/** How high a chart is, by its width: as --wl-size-chart. */
+export const usual = (width: number) => (width < NARROW ? 180 : 220);
 /** A letter of the small text, about: plain and strong. */
 const LETTER = 7.2, STRONG = 8;
 

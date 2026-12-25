@@ -53,7 +53,7 @@ function judgedBy(s: Snapshot): StageRow[] {
   return [row('more.touch.limit', 'Limit', limit.general ? `${from}, a general limit: wayPoint has no figure for this type.` : `${from}. Source: ${limit.source}, ${limit.quality === 'official' ? 'an official report' : `${limit.quality} quality`}.`)];
 }
 /** The G leads with its word, and the rate stands beside it. Without a G the rate stands alone, and no word judges it. */
-function touchdown(s: Snapshot): StageValue | null {
+export function touchdown(s: Snapshot, wire: 'txi.land' | 'deb.land' = 'txi.land'): StageValue | null {
   const figures = live.figures(s), t = figures?.touchdown, g = live.touchdownG(s) ?? null, rate = live.touchdownRate(s) ?? null, word = live.touchdownWord(s);
   const wind = t?.windFromDeg == null || t.windSpeedKt == null ? [] : [row('more.touch.wind', 'Wind at touchdown', `${degreesText(t.windFromDeg)}, ${formatNumber(t.windSpeedKt)} kt`)];
   const why = figures && !figures.readable ? "wayPoint can't read the recorded track." : null;
@@ -61,8 +61,8 @@ function touchdown(s: Snapshot): StageValue | null {
     ...(rate === null ? [row('more.why', 'Landing rate, not recorded', why ?? "wayPoint didn't see the sim's touchdown values change.")] : []), ...(g === null ? [row('more.why', 'G, not recorded', why ?? 'This flight has no G reading.')] : []),
     ...(g === null ? [] : judgedBy(s)), ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), measured(TOUCH), row('more.method', 'Beside other tools', OTHER),
   ] };
-  const base = { wire: 'txi.land', label: 'Landing', more } as const, fpm = rate === null ? null : formatNumber(rate);
-  if (g !== null) return { ...base, figure: g.toFixed(2), unit: fpm === null ? 'G' : `G, ${fpm} ft/min`, ...(word && { tag: { wire: 'txi.land', text: word, muted: false } }), state: 'ok' };
+  const base = { wire, label: 'Landing', more } as const, fpm = rate === null ? null : formatNumber(rate);
+  if (g !== null) return { ...base, figure: g.toFixed(2), unit: fpm === null ? 'G' : `G, ${fpm} ft/min`, ...(word && { tag: { wire, text: word, muted: false } }), state: 'ok' };
   return fpm === null ? { ...base, figure: null, state: 'sign', sign: 'not recorded' } : { ...base, figure: fpm, unit: 'ft/min', state: 'ok' };
 }
 
