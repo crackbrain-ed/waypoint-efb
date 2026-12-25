@@ -94,9 +94,17 @@ const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.ki
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
 
+type Shown = { title: string; rows: MoreRow[]; presses?: { press: string; label: string; icon: string | null; disabled: boolean }[]; ofp?: string | null };
+/** What can be done from a list. */
+const under = ({ presses = [], ofp }: Shown, clear?: Drawn['clear'] | null) => (clear || ofp || presses.length > 0) && <>
+  {clear && <Button kind="quiet" press={clear.press} onPress={() => {}}>{clear.label}</Button>}
+  {presses.map((p) => <Button key={p.press} kind="link" icon={p.icon ?? undefined} press={p.press} disabled={p.disabled} onPress={() => {}}>{p.label}</Button>)}
+  {ofp && <a className="wl-button wl-button--link" href="https://example.test/" data-press="out.ofp">Open the OFP</a>}
+</>;
+
 export function StagePage({ drawn }: { drawn: Drawn }) {
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around } = drawn;
-  const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
+  const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
@@ -121,7 +129,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
             pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} bare={over !== null} />,
           }),
         }} />
-      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={clear && open.id === lead?.wire && <Button kind="quiet" press={clear.press} onPress={() => {}}>{clear.label}</Button>} />}</Popover>
+      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={under(open.list, open.id === lead?.wire ? clear : null)} />}</Popover>
       <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
     </div>
   );

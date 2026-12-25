@@ -36,7 +36,7 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
   // The two that open the other presses stand before the link.
   const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, said, ...x }) => x), all: m.step!.steps.length > 1 }; };
   const ordered = <B extends { kind: string }>(own: B[]) => [...own.filter((b) => b.kind !== 'link'), ...opens, ...own.filter((b) => b.kind === 'link')];
-  // The address itself stays out of the design system.
+  // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
@@ -53,7 +53,7 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     around: { ...(m.stage === 'prepare' && flightTime(s) && { time: flightTime(s) }), sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, modes },
-  }));
+  }, (key, value) => (key === 'ofp' && value ? '#' : value)));
 }
 
 for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scene has the data of the page, and draws what the page draws`, async () => {

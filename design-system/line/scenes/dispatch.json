@@ -1703,6 +1703,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -1757,7 +1769,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -2090,6 +2102,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -2289,7 +2302,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -2757,6 +2770,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -2811,7 +2836,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -3144,6 +3169,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -3343,7 +3369,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -3815,6 +3841,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -3869,7 +3907,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -4207,6 +4245,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -4406,7 +4445,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -4759,6 +4798,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -4818,7 +4869,7 @@
       "disabled": false
      }
     ],
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -5047,6 +5098,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -5101,7 +5164,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -5444,6 +5507,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -5636,7 +5700,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -6000,6 +6064,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -6059,7 +6135,7 @@
       "disabled": false
      }
     ],
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -6289,6 +6365,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -6343,7 +6431,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -6686,6 +6774,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -6842,7 +6931,7 @@
         "text": "3 °C"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -8500,6 +8589,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -8559,7 +8660,7 @@
       "disabled": false
      }
     ],
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -8788,6 +8889,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -8842,7 +8955,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -9185,6 +9298,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -9377,7 +9491,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -10373,6 +10487,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -10427,7 +10553,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -10760,6 +10886,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -10959,7 +11086,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -11983,6 +12110,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -12037,7 +12176,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -12370,6 +12509,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -12569,7 +12709,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -12943,6 +13083,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -13002,7 +13154,7 @@
       "disabled": false
      }
     ],
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -13231,6 +13383,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -13285,7 +13449,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -13633,6 +13797,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -13825,7 +13990,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -14339,6 +14504,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -14393,7 +14570,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -14746,6 +14923,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -14945,7 +15123,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -15413,6 +15591,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -15467,7 +15657,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "start": {
     "title": "Start",
@@ -15730,6 +15920,7 @@
    "The aircraft is between Start and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -15838,7 +16029,7 @@
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -16266,6 +16457,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -16320,7 +16523,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -16673,6 +16876,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -16872,7 +17076,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -17265,6 +17469,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -17318,7 +17534,7 @@
       "disabled": false
      }
     ],
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "std.off": {
     "title": "Off blocks",
@@ -17539,6 +17755,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -17593,7 +17821,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -17936,6 +18164,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -18092,7 +18321,7 @@
         "text": "3 °C"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -18529,6 +18758,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -18583,7 +18824,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -18916,6 +19157,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -19115,7 +19357,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -19494,6 +19736,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -19553,7 +19807,7 @@
       "disabled": false
      }
     ],
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "std.pax": {
     "title": "On board",
@@ -19763,6 +20017,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -19817,7 +20083,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -20160,6 +20426,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -20316,7 +20583,7 @@
         "text": "3 °C"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -20699,6 +20966,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -20753,7 +21032,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -21086,6 +21365,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -21240,7 +21520,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -21714,6 +21994,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -21768,7 +22060,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -22101,6 +22393,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -22309,7 +22602,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -23320,6 +23613,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -23374,7 +23679,7 @@
      }
     ],
     "charts": true,
-    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -23707,6 +24012,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -23885,7 +24191,7 @@
         "text": "8 kt from the right"
        }
       ],
-      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
+      "ofp": "#"
      },
      "times": {
       "local": {

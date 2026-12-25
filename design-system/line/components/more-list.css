@@ -17,5 +17,5 @@
   .wl-more-list__press::after { content: ""; position: absolute; inset: 0; }
   .wl-more-list__name[data-sign] { display: flex; align-items: center; gap: var(--wl-space-1); }
   .wl-more-list__actions { display: flex; gap: var(--wl-space-4); padding: var(--wl-space-2) var(--wl-space-3); }
-  .wl-more-list__actions > p { color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-more-list__wait { color: var(--wl-color-muted); font: var(--wl-type-body); }
 }

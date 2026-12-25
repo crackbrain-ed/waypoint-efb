@@ -12,7 +12,7 @@ export const refusedKey = () => { const s = load('twin-taxi-out'); s.flight!.twi
 export const TOO_LATE = { error: { code: 'x', message: 'This flight has left the blocks.' }, fix: 'End it instead.' };
 export interface MoreView { told: () => Snapshot; pinSet?: boolean; /** Pressed one after the other, in what "More" opens. */ then?: string[]; /** The last press is refused with this. */ refusal?: object }
 export const moreViews: Record<string, MoreView> = {
-  more: { told: wide, pinSet: true }, asks: { told: wide, pinSet: true, then: ['more.asks'] }, apps: { told: () => load('vatsim-cruise'), then: ['more.apps'] }, record: { told: () => load('vatsim-cruise'), then: ['more.record'] }, before: { told: () => load('plan-make') },
+  more: { told: wide, pinSet: true }, asks: { told: wide, pinSet: true, then: ['more.asks'] }, apps: { told: () => load('cruise'), then: ['more.apps'] }, record: { told: () => load('vatsim-cruise'), then: ['more.record'] }, before: { told: () => load('plan-make') },
   real: { told: () => load('twin-adsblol') }, key: { told: refusedKey }, counting: { told: () => load('closing-countdown'), then: ['more.record'] },
   end: { told: () => load('vatsim-cruise'), then: ['more.end'] }, cancel: { told: () => load('starting-tools'), then: ['more.cancel'] }, refused: { told: () => load('starting-tools'), then: ['more.cancel', 'more.cancel'], refusal: TOO_LATE },
 };
