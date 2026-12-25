@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { click, createElement as h, draw, part } from '../../testing/ui.ts';
 import { all, at, focused, key, none } from '../../testing/over.ts';
+import { IN_A_BOX } from '../lib/soft.ts';
 
 const Dialog = await part('overlay/Dialog');
 const answers = (told: string[] = []) => [
@@ -10,6 +11,7 @@ const answers = (told: string[] = []) => [
 
 test('a question with its name and its words; nothing of it is a <dialog>, which the tablet does not know', () => {
   const { again } = draw(h(Dialog, { title: 'End this flight?', actions: answers(), onClose: () => {} }, 'The booking stays.')), box = at('.wl-dialog');
+  for (const [name, value] of Object.entries(IN_A_BOX)) assert.equal(box.style.getPropertyValue(name), value, `${name}: a box has a ground of its own, and the plain fills and rules`);
   assert.deepEqual([box.tagName, box.getAttribute('role'), box.getAttribute('aria-modal')], ['DIV', 'dialog', 'true']);
   assert.equal(at(`[id="${box.getAttribute('aria-labelledby')}"]`).textContent, 'End this flight?');
   assert.equal(at(`[id="${box.getAttribute('aria-describedby')}"]`).textContent, 'The booking stays.');
