@@ -12,6 +12,7 @@
     "test:behind": "node scripts/behindWords.mjs",
     "test:line": "node scripts/lineLook.mjs",
     "test:cost": "node scripts/lineCost.mjs",
+    "test:cost-window": "node scripts/windowCost.mjs",
     "test:plates": "node scripts/plates.mjs",
     "test:skylines": "node scripts/skylines.mjs",
     "test:start": "node scripts/startPicture.mjs",
