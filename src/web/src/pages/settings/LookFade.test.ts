@@ -62,3 +62,17 @@ test('F8.7: with the sky alone there is no fade', async () => {
   assert.deepEqual(seen(o), [null, 0]);
   o.end();
 });
+
+test('F8.3: over a picture the line ahead has the strength of the theme, and over the sky alone its own', async () => {
+  const ahead = () => root.style.getPropertyValue('--wl-line-ahead');
+  for (const [theme, strength] of [['dark', '0.7'], ['light', '0.8']] as const) {
+    await act(async () => { root.setAttribute('data-wl-theme', theme); });
+    const o = await openLook({ look: { picture: 'spring-hills' } });
+    assert.equal(ahead(), strength);
+    o.end();
+    assert.equal(ahead(), '');
+  }
+  const o = await openLook();
+  assert.equal(ahead(), '');
+  o.end();
+});
