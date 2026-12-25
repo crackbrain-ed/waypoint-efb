@@ -1,0 +1,45 @@
+import { useState } from 'react';
+
+export interface WhereToProps {
+  /** What stands before the field: "XEXA to". */
+  before: string;
+  /** In the empty field: "where?". */
+  hint: string;
+  /** The field's name, for who can't see it. */
+  label: string;
+  wire?: string;
+  press: string;
+  /** Four letters are there: an airport's code, and nothing else is ever given. */
+  onCode: (code: string) => void;
+  /** It is changed again. */
+  onChange?: () => void;
+  /** Airports that can be taken with one press. */
+  ideas?: { label: string; codes: readonly string[]; wire?: string; name: (code: string) => string };
+}
+
+const LETTERS = 4;
+/** The route in large, with the field for where to in its place. It takes the four letters of an airport's code. */
+export function WhereTo({ before, hint, label, wire, press, onCode, onChange, ideas }: WhereToProps) {
+  const [text, setText] = useState('');
+  const type = (typed: string) => {
+    const now = typed.toUpperCase().replace(/[^A-Z]/g, '').slice(0, LETTERS);
+    if (now === text) return;
+    setText(now);
+    if (now.length === LETTERS) onCode(now);
+    else onChange?.();
+  };
+  return (
+    <div className="wl-where-to">
+      <label className="wl-where-to__route">
+        {before}{' '}
+        <input className="wl-where-to__field" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder={hint} aria-label={label} data-v={wire} data-press={press} value={text} onChange={(e) => type(e.target.value)} />
+      </label>
+      {ideas && ideas.codes.length > 0 && (
+        <div className="wl-where-to__ideas" role="group" aria-label={ideas.label} data-v={ideas.wire}>
+          <span className="wl-where-to__label">{ideas.label}</span>
+          <span className="wl-where-to__codes">{ideas.codes.map((code) => <button type="button" className="wl-where-to__idea" key={code} data-press={press} aria-label={ideas.name(code)} onClick={() => onCode(code)}>{code}</button>)}</span>
+        </div>
+      )}
+    </div>
+  );
+}

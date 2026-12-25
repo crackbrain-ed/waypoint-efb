@@ -26,6 +26,4 @@
   .wl-lead-value--word, .wl-lead-value[data-state="sign"] { min-width: 0; max-width: 100%; }
   .wl-lead-value--word .wl-lead-value__figure { max-width: 100%; }
   @media (max-width: 900px) { .wl-lead-value { min-width: 0; max-width: 100%; } .wl-lead-value__label, .wl-lead-value__figure, .wl-lead-value__under { max-width: 100%; } }
-  .wl-lead-value__field { width: var(--wl-size-code); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-stroke) solid var(--wl-color-accent); font: inherit; }
-  .wl-lead-value__field::placeholder { color: var(--wl-color-muted); opacity: 1; }
 }

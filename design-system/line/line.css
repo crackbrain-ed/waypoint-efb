@@ -67,6 +67,8 @@
 @import "components/event-list.css";
 @import "components/event-line.css";
 @import "components/set-by.css";
+@import "components/greeting.css";
+@import "components/where-to.css";
 @import "components/qr-code.css";
 @import "components/chart.css";
 @import "components/score-bar.css";

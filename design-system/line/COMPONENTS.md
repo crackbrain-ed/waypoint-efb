@@ -549,6 +549,18 @@ An event at an airport, in one line above its weather. Use it when an event coun
 
 States: one event. Where: Fly.
 
+### Greeting
+
+What the first screen asks before a flight is chosen. Use it once, over the field for where to. Not when something is asked or wrong; then the Sentence stands there.
+
+States: with a name, without, with a second line. Where: Fly.
+
+### WhereTo
+
+The route in large, with a field in the place of where to. Use it on the first screen, until a flight is chosen. Not for a second airport field in the form.
+
+States: empty, being typed, with airports to press. Where: Fly.
+
 ### SetBy
 
 What the airline has set for the flight, with a link to the events. Use it once, under the boxes. Not for anything you can change there.
