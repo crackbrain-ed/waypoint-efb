@@ -7,8 +7,9 @@ import { flight } from './flight.ts';
 import { fly } from './fly.ts';
 import { logbook } from './logbook.ts';
 import { pages } from './pages.ts';
+import { plugins } from './plugins.ts';
 
-export const presses = { ...fly, ...flight, ...pages, ...logbook } as const;
+export const presses = { ...fly, ...flight, ...pages, ...plugins, ...logbook } as const;
 export type Presses = typeof presses;
 export type PressId = keyof Presses;
 

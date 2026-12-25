@@ -8,8 +8,9 @@ import { dispatch } from './dispatch.ts';
 import { flying } from './flying.ts';
 import { logbook } from './logbook.ts';
 import { pages } from './pages.ts';
+import { plugins } from './plugins.ts';
 import { weather } from './weather.ts';
 
-export const values = { ...always, ...before, ...dispatch, ...flying, ...atc, ...debrief, ...weather, ...logbook, ...pages } as const;
+export const values = { ...always, ...before, ...dispatch, ...flying, ...atc, ...debrief, ...weather, ...logbook, ...pages, ...plugins } as const;
 export type ValueId = keyof typeof values;
 export const valueRow = (id: ValueId): ValueRow => values[id];

@@ -32,6 +32,8 @@ export const holds = (value: unknown): boolean =>
   value !== null && value !== undefined && (!Array.isArray(value) || value.some((v) => v !== null && v !== undefined));
 
 const flight = 'example-flight', version = 'v1', on = { version, on: true };
+/** A field of a plugin as the catalogue names it, one of each way: plain, with a value of its own, and the general route. */
+const saves = { route: '/api/setup/simbrief', field: 'value', with: { from: 'connections' } }, key = { route: '/api/setup/fr24', field: 'token' };
 const question = { cause: 'simClosed', at: '2026-01-02T10:00:00Z' };
 /** What each press is called with: more than once where it sends more than one thing. Invented. */
 export const samples: Record<string, unknown[]> = {
@@ -63,8 +65,11 @@ export const samples: Record<string, unknown[]> = {
   'flows.app.on': [{ ...on, id: 'example' }], 'flows.app.moment': [{ version, id: 'example', moment: 'onStart' }], 'flows.app.close': [{ version, id: 'example', close: true }],
   'flows.app.options': [{ version, id: 'example', options: '-x' }], 'flows.app.forget': [{ version, id: 'example' }], 'flows.add.list': [{ from: 'installed' }],
   'flows.startTool.start': [{ version, id: 'example', start: true }], 'flows.startTool.close': [{ version, id: 'example', close: true }],
-  'acct.save.planner': [{ version, value: 'example', from: 'connections' }], 'acct.key.save': [{ version, key: 'example' }], 'acct.key.limit': [{ version, ceiling: 2000 }],
-  'acct.sign': [{ site: 'example' }],
+  'set.read': [{ turn: 1 }], 'plg.read': [{ turn: 1 }], 'acct.find': [{ page: ['help-example'] }],
+  'acct.save': [{ version, value: 'example', save: saves }, { version, value: 'example', save: { route: '/api/setup/airline', field: 'value' } }, { version, value: '1', save: { route: '/api/setup/vatsim', field: 'value' } }],
+  'acct.browser': [{ version, value: true, save: { route: '/api/setup/simbrief/browser', field: 'on' } }],
+  'acct.key.save': [{ version, value: 'example', save: key }], 'acct.key.remove': [{ version, remove: { route: '/api/setup/fr24/remove' } }], 'acct.key.limit': [{ version, value: 2000, save: { route: '/api/setup/fr24-ceiling', field: 'ceiling' } }],
+  'acct.sign': [{ save: { route: '/api/sessions/vatsim/sign-in' } }],
   'plg.use.app': [{ version, ticked: ['example'] }],
   'plg.use.plugin': [{ on: true, use: { route: '/api/plugins/example/settings', field: 'value', with: { key: 'use', version } } }],
   'set.name': [{ version, name: 'Captain' }, { version, name: '' }],
@@ -75,12 +80,12 @@ export const samples: Record<string, unknown[]> = {
   'set.pin.set': [{ pin: '2468' }], 'set.pin.remove': [{ current: '2468' }], 'set.pin.lockAfter': [{ minutes: 15 }], 'set.phone.on': [{ on: true, address: '192.168.0.20' }],
   'set.reset': [{ kind: 'settings', word: '', copy: false }, { kind: 'settings', word: '', copy: true }],
   'set.backup.on': [{ on: true }], 'set.backup.use': [{ at: '2026-01-02T10:00:00Z' }],
-  'hist.question.change': [{ version, value: '1', history: 'keep' }], 'hist.question.skip': [{ version, history: 'remove' }], 'hist.bring': [{ preview: 's1' }],
+  'hist.question.change': [{ version, value: '1', history: 'keep', save: { route: '/api/setup/vatsim', field: 'value' } }], 'hist.question.skip': [{ version, history: 'remove' }], 'hist.bring': [{ preview: 's1' }],
   'first.save.scenarios': [{ version, scenarios: ['justFly'] }], 'first.save.tools': [{ version, ticked: ['example'] }], 'first.done': [{ version, later: false }],
   'ins.goals.save': [{ goals: [{ id: 'stable', from: null, to: null }], version }],
 };
 /** For the rows not named above: a value where one is typed, the version where the setup takes it, else the flight. */
-const typed = /^(acct|first)\.save\./, ofSetup = /^(flows|acct|set|first|more\.figures)/;
+const typed = /^first\.save\./, ofSetup = /^(flows|acct|set|first|more\.figures)/;
 export const argsOf = (id: PressId | string): unknown[] => samples[id]
   ?? (typed.test(id) && id !== 'first.save.book' ? [{ version, value: 'example' }] : ofSetup.test(id) ? [on] : [{ flight }]);
 

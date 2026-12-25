@@ -1,4 +1,4 @@
-// The other pages: Flows, Settings with Accounts and Plugins, and the first start.
+// The other pages: Flows, Settings and the first start. Accounts and Plugins have their own file (plugins.ts).
 import type { ValueRow } from '../rows.ts';
 
 const NO_PICTURE = { says: 'the row is hidden without a picture' } as const;
@@ -26,19 +26,6 @@ export const pages = {
   'set.tips': { shows: 'Show tips', reads: ['setup.tips'], shape: ['text'], missing: 'never', pace: 'press', until: 'F6' },
   'set.motion': { shows: 'Movement: full or less', reads: ['setup.lessMotion'], shape: ['text'], missing: 'never', pace: 'press', until: 'F6' },
   'set.charts': { shows: 'Show the Charts button', reads: ['setup.charts', 'plugins.states'], shape: ['text'], missing: { says: 'off' }, pace: 'press', until: 'F6' },
-
-  'acct.rows': {
-    shows: 'The accounts, each set up or not and signed in or not',
-    reads: ['setup.airlineSite', 'setup.planner', 'setup.plannerName', 'setup.plannerProof', 'setup.plannerInBrowser', 'setup.network', 'setup.networkId', 'setup.traffic', 'setup.trafficUsage', 'setup.trafficLimit',
-      'plugins.settings', 'plugins.keptKeys', 'live.sessions'],
-    shape: ['stage/accounts.ts'], missing: { says: 'Not set up; a secret is "set" or "not set"' }, pace: 'press', until: 'F7',
-  },
-  'plg.rows': { shows: 'The plugins: name, what each gives, its state', reads: ['plugins.rows', 'plugins.states', 'plugins.reasons'], shape: ['stage/plugins.ts'], missing: { says: 'Failed, with its reason' }, pace: 'press', until: 'F7' },
-  // A program has its tick. Every other plugin says whether it is off, and holds the press where this page may make it.
-  'plg.use': { shows: 'The switch of a row', reads: ['plugins.ticked', 'plugins.off', 'plugins.use'], shape: ['text'], missing: { says: 'on' }, pace: 'press', until: 'F7' },
-  'plg.version': { shows: "The plugin's version, and the program's own", reads: ['plugins.versions', 'plugins.programVersions'], shape: ['text'], missing: 'hide', pace: 'open', until: 'F7' },
-  'plg.off': { shows: '"plugin off" at a step, a value or a list', reads: ['live.pluginsOn', 'live.pluginReasons', 'live.pluginTicks', 'live.pluginLines', 'plugins.whenOff'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', until: 'F7' },
-  'plg.need': { shows: 'The plugin this flight needs, which is off', reads: ['live.needs'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', until: 'F7' },
 
   'first.steps': { shows: 'The stops and their fields', reads: ['setup.scenarios', 'setup.tools', 'setup.plannerName', 'setup.networkId', 'setup.airlineSite'], shape: ['setup.steps', 'setup.doneRows'], missing: 'never', pace: 'press', until: 'F4' },
   'first.found': { shows: 'The found apps', reads: ['setup.tools', 'setup.apps'], shape: ['setup.found'], missing: 'never', pace: 'press', until: 'F4' },
