@@ -65,9 +65,9 @@ test('N3.3: no source of the page has such a sentence; the countdowns with a pre
   // Settings shows Windows' notification of it as a sample.
   const counts = lines.filter((l) => countdown.test(l.line));
   assert.deepEqual(counts.map((l) => [l.file, /count: ` in \$\{(.*?)\} s`|title: '(.*?)'|`(Wait) /.exec(l.line)?.slice(1).find(Boolean)]), [
-    ['./viewModel.ts', 'c.secondsLeft'], ['./viewModel.ts', 'p.secondsLeft'], ['./viewModel.ts', 'secondsLeft'],
     // The PIN wait: the pilot types again after it.
-    ['./components/LockScreen.tsx', 'Wait'],
+    ['./lockWords.ts', 'Wait'],
+    ['./viewModel.ts', 'c.secondsLeft'], ['./viewModel.ts', 'p.secondsLeft'], ['./viewModel.ts', 'secondsLeft'],
     ['./components/NotificationsCard.tsx', 'Connecting vPilot in 10 s'],
   ]);
 });

@@ -191,9 +191,7 @@ test('what has no place in the drawing yet goes to the page of today', () => {
   const run = (name: 'starting-tools' | 'starting-stopped-halfway', change = {}) => (s: Snapshot) => { s.flight!.starting = { ...load(name).flight!.starting!, ...change }; };
   const cases: [string, (s: Snapshot) => void][] = [
     ['a wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setStandard'; }], ['another wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setQnh'; }],
-    ["an app's notice", (s) => { s.appNotices = [{ key: 'n1', id: 'x', name: 'Example app', kind: 'failed', why: 'refused' }]; }],
     ['a countdown to a press', (s) => { s.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 }; }],
-    ['the apps closing', (s) => { s.closing = { state: 'countdown', round: 1, secondsLeft: 9, tools: [] } as never; }],
     ['a run that is not through', run('starting-tools', { live: true })], ['a run that lacks one', run('starting-tools', { live: false, held: false, up: 1, of: 2 })],
     ['an open ask', (s) => { s.flight!.asks![0].state = 'current'; }], ['one that waits', (s) => { s.flight!.asks![0].state = 'waiting'; }],
     ['the time away', (s) => { s.flight!.away = { step: 'askLeave' } as never; }],
@@ -206,6 +204,11 @@ test('what has no place in the drawing yet goes to the page of today', () => {
     change(s);
     assert.equal(stageModel(s, here).built, false, name);
   }
+  // An app's notice and the apps closing are the line over the head of every page (stage/around.ts): the page stays.
+  const s = load('vatsim-cruise');
+  s.appNotices = [{ key: 'n1', id: 'x', name: 'Example app', kind: 'failed', why: 'refused' }];
+  s.closing = { state: 'countdown', round: 1, secondsLeft: 9, tools: [] } as never;
+  assert.equal(stageModel(s, here).built, true);
   for (const name of ['interrupted-restart', 'on-stand', 'start-empty'] as const) assert.equal(stageModel(load(name), here).built, false, name);
 });
 
