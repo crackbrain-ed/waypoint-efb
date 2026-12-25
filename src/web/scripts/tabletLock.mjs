@@ -16,6 +16,8 @@ import { linePlaces, PC_ONLY, SEARCH } from './linePlaces.mjs';
 import { chosen, startProgram } from './views.mjs';
 import { lookOf } from './whichLook.mjs';
 import { presses } from '../src/wire/presses/index.ts';
+import { change } from '../src/testing/flowsViews.ts';
+import { pageViews } from '../src/testing/pageViews.ts';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -88,7 +90,7 @@ const seen = line ? `(${JSON.stringify([...LINE, ...REST.map((id) => [id, press(
   : `(${JSON.stringify(PC.map(([name, where, says]) => [name, where, says.source]))}).filter(([, where, says]) => [...document.querySelectorAll(where)]
   .some((e) => new RegExp(says).test((e.getAttribute('aria-label') || e.textContent).trim().replace(/\\s+/g, ' ')))).map(([name]) => name)`;
 // The places of today's version that hold them.
-const HOLDS = line ? /^(first|flows|settings|look|around|missing|before)\// : /^(first|flows|start-order|settings|flight-key-refused|fly-(app-changed|backup-damaged|update))(-|$)/;
+const HOLDS = line ? /^(first|flows|settings|look|around|missing|before|standing)\// : /^(first|flows|start-order|settings|flight-key-refused|fly-(app-changed|backup-damaged|update))(-|$)/;
 
 const KEY = 'example-fr24-key-good-0001';
 const digits = () => Array.from({ length: 8 }, () => randomInt(10)).join('');
@@ -110,6 +112,16 @@ const LOOKS = [
   { look: "today's look", search: '', field: '#unlock-pin', keys: '.tablet-keys button', error: '#unlock-error', heading: 'main h1' },
   { look: 'the new look', search: '?look=line', field: '.wl-lock-card input', keys: '.wl-pin-field__keys button', error: '.wl-pin-field__error', heading: ':is(.wl-app-shell h1, .wl-page-around main h1)' },
 ];
+/** What no place of the new pages has open: two weather apps to choose from, and the third way to an app. */
+const MORE = {
+  'flows, two weather apps': () => {
+    const held = pageViews.flows.app(), view = held.answers.setup;
+    view.apps.groups[0].apps.push({ id: 'wx-2', name: 'Example Clouds', tool: false, on: false, moment: 'beforeSim', close: false, state: 'notRunning' });
+    change(view, 'wx', { control: { kind: 'swap', on: true, enabled: true } });
+    return { ...held, presses: [...held.presses.slice(0, 2), '[data-opens="wx"]'], to: undefined };
+  },
+  'flows, Browse': () => { const held = pageViews.flows.add(); return { ...held, presses: [...held.presses, { press: '[data-press="flows.add.tab"]', text: 'Browse' }] }; },
+};
 const post = async (path, body, token) => {
   const answer = await fetch(`${program.url}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { 'X-WayPoint-Token': token }) }, body: JSON.stringify(body) });
   if (!answer.ok) throw new Error(`${path}: ${answer.status} ${await answer.text()}`);
@@ -188,6 +200,7 @@ try {
     for (const [name, reach] of holds) {
       try { (await walk(program.url, reach)).forEach((w) => today.add(w)); } catch (e) { say(false, `today's ${name}`, [e.message]); }
     }
+    if (pages) for (const [name, make] of Object.entries(MORE)) try { (await walk(program.url, pages.held(make))).forEach((w) => today.add(w)); } catch (e) { say(false, `the PC's ${name}`, [e.message]); }
     const missing = what.map(([n]) => n).filter((n) => !today.has(n));
     if (line ? !only : holds.length === chosen().filter(([n]) => HOLDS.test(n)).length) say(!missing.length, `the same look finds all ${what.length} in ${line ? "the PC's" : "today's"} version`, missing.map((n) => `not found: ${n}`));
     else console.log(`today's version has there: ${[...today].join(', ') || 'none'}`);

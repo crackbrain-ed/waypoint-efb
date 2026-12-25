@@ -14,6 +14,7 @@ export const OVER = '.wl-popover, .wl-bottom-sheet, .wl-dialog';
 /** Opened by a press that the PC alone has, so in the tablet there is no such place: what is not there, and why. test:tablet-lock looks that it is not. */
 const PIN = 'the PIN is set on the PC', REPORT = 'the report is written on the PC; the tablet has around/report-tablet';
 export const PC_ONLY = {
+  'first/name': ['[data-press="first.save.name"]', "the core tells the pilot's name to the PC's own window alone, so it is asked there alone"],
   'flows/add': ['[data-press="flows.add.open"]', 'an app is added on the PC'],
   'settings/phoneOff': ['[data-press="set.pin.open"]', PIN], 'settings/pin': ['[data-press="set.pin.open"]', PIN],
   'look/refused': ['input[type="file"]', 'own pictures are added on the PC'],

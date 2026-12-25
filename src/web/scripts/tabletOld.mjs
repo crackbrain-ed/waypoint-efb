@@ -20,6 +20,8 @@ const look = lookOf(args), line = look === 'line';
 const only = line ? opt('only')?.split(',') : (opt('only') ?? 'stage,flight-online,flight-pass,flight-ticks,flight-record,flows,logbook,debrief,settings,fly-simbrief,report-problem').split(',');
 
 // Errors and rejections, and what React tells the console, from the first line of the page on.
+/** Beside the places of APART: the line of an update has no button there. */
+const UPDATE = [/^standing\/(newer|notThrough|byHand|ready|several)$/, 'an update is told on the PC'];
 const listen = `(() => {
   window.wrong = [];
   addEventListener('error', (e) => wrong.push(e.message));
@@ -108,7 +110,7 @@ try {
   };
   for (const [name, reach] of places) {
     try {
-      const wrong = await compare(reach, line ? !name.startsWith('live/') && !APART.some(([which]) => which.test(name)) : name.startsWith('stage-'));
+      const wrong = await compare(reach, line ? !name.startsWith('live/') && ![...APART, UPDATE].some(([which]) => which.test(name)) : name.startsWith('stage-'));
       say(!wrong.length, name, wrong);
     } catch (e) { say(false, name, [e.message]); }
   }
