@@ -49,6 +49,9 @@ public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, s
     public string? IfGone { get; init; }
     /// <summary>Back, with the plan wayPoint filed on this return attached.</summary>
     public bool Filed { get; init; }
+    /// <summary>Back, with a plan on the pilot's own connection. Not after "Carry on without it".</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Attached { get; init; }
     /// <summary>By when the pilot is needed again, about. Null while connected, and when it is not known.</summary>
     public AwayBackBy? BackBy { get; init; }
 }
@@ -613,7 +616,7 @@ public sealed partial class FlightSession
             return now - ended >= AwayRule.BackShown ? null : new(Named(AwayStep.Back), ended, false, away.Callsign, away.Type)
             {
                 Unasked = away.Unasked,
-                Filed = away.FiledAt is not null && Network?.OwnPlan is not null,
+                Filed = away.FiledAt is not null && Network?.OwnPlan is not null, Attached = Network?.OwnPlan is not null,
                 Squawk = away.Squawk,
                 Online = atc is null || AwayRule.Cover(atc) == AwayCover.CantTell ? null : [.. atc.Here.Select(h => new AwayAtc(h.Callsign, h.Frequency))],
             };

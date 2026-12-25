@@ -345,7 +345,8 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
     const clear = tries.filter((t) => !solid.some((b) => meet(b, boxOf(t))));
-    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? (hanging && isWarning(s.kind) ? null : clear[0] ?? tries[0]);
+    // While away the dotted line alone says that nobody is online, where the word has no room beside the place to be back by or the small steps.
+    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? ((hanging && isWarning(s.kind)) || ((hanging || p.away) && s.kind === 'aheadNoAtc') ? null : clear[0] ?? tries[0]);
     if (!at) return;
     taken.push(boxOf(at));
     stretches.set(i, at);
@@ -356,8 +357,12 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const x = v.x(p.away.at), top = v.y(p.away.at) + MARK + 2, k = wide(p.away.label) / 2, bottom = Math.max(top + 12, Math.min(top + 69, v.height - 24));
     if (x >= v.inn && x <= v.end) {
       const words: Words = { x: clamp(x, v.inn + k, Math.max(v.inn + k, v.end - k)), y: bottom + 18, text: p.away.label, anchor: 'middle' };
-      taken.push(boxOf(words), { left: x - 3, right: x + 3, top, bottom });
-      away = { x, top, bottom, words };
+      const line = { left: x - 3, right: x + 3, top, bottom };
+      // The small steps come first: while they stand there, by when to be back is said by its value alone.
+      if (!steps || (free(boxOf(words)) && !solid.some((b) => meet(b, line)))) {
+        taken.push(boxOf(words), line);
+        away = { x, top, bottom, words };
+      }
     }
   }
   p.stretches.forEach((s, i) => { if (isWarning(s.kind)) say(i); });

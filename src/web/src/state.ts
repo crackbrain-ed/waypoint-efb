@@ -876,6 +876,8 @@ export interface AwayView {
   ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
   /** Back, with the plan wayPoint filed on this return attached. */
   filed?: boolean;
+  /** Back, with a plan on the pilot's own connection. */
+  attached?: boolean;
   /** Null while connected, and when neither the top of descent nor the ATC ahead is known. */
   backBy?: AwayBackBy | null;
 }
@@ -1040,6 +1042,8 @@ export interface Snapshot {
     /** In cruise and connected: "Step away" shows. */
     canStepAway?: boolean;
     away?: AwayView;
+    /** The stretches of this flight off the network so far, the open one too. */
+    aways?: AwayStretch[];
     /** When the connection to VATSIM ended in flight without wayPoint's doing, while it lasts. */
     offSince?: string;
     /** Absent while the setting is not read or not seen to follow the aircraft: the page says "not read", and nothing is wrong. */
