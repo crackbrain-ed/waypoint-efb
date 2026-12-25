@@ -8,7 +8,7 @@ import { Popover } from '../overlay/Popover.tsx';
 import { RowName } from './rowName.ts';
 
 /** The sign of a service, before its name: one of the page's signs, or an app's own. */
-interface Sign { icon?: string; app?: string }
+interface Sign { icon?: string; app?: string; /** A colour to choose, as "rgb(1, 2, 3)"; "none" for no colour of its own. */ swatch?: string }
 
 export interface SelectOption extends Sign {
   id: string;
@@ -63,7 +63,7 @@ const MOST = 200;
 /** After the last letter: until the page is asked, and until the count is read out. */
 const ASK = 150, COUNT = 700;
 
-const drawn = ({ icon, app }: Sign) => (app ? <AppIcon id={app} /> : icon ? <Icon name={icon} /> : null);
+const drawn = ({ icon, app, swatch }: Sign) => (swatch ? <span className="wl-select-box__swatch" style={swatch === 'none' ? undefined : { background: swatch }} aria-hidden="true" /> : app ? <AppIcon id={app} /> : icon ? <Icon name={icon} /> : null);
 const plain = (text: string) => text.trim().toLowerCase();
 const fits = (o: SelectOption, typed: string) => {
   const all = plain([o.text, o.second, o.note, o.disabled].join(' '));
@@ -161,7 +161,7 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
   };
 
   const row = (o: SelectOption, chosen: boolean, lead: boolean, press: () => void): ReactNode => {
-    const signed = Boolean(o.icon || o.app), check = <span className="wl-select-box__check">{chosen && <Icon name="check" size={18} />}</span>;
+    const signed = Boolean(o.icon || o.app || o.swatch), check = <span className="wl-select-box__check">{chosen && <Icon name="check" size={18} />}</span>;
     return (
       <button type="button" key={o.id} id={`${id}-${o.id}`} className={`wl-select-box__option${signed ? ' wl-select-box__option--sign' : ''}`} role="option" tabIndex={chosen || lead ? 0 : -1}
         aria-selected={chosen} aria-disabled={o.disabled ? true : undefined} data-at={o === aim || undefined} data-press={p.press} onClick={press}>

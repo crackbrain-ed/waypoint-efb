@@ -43,7 +43,8 @@ test('the scene has the data of the page, and draws what the page draws', async 
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene } = await source('/src/ui/gallery/scenes/logbook.tsx');
-  const plain = (shell: Element) => shell.outerHTML.replace(/(id="|url\(#|(labelledby|describedby|controls)=")[^")]*/g, '$1').split(/(?=<)/);
+  // The sky is the page's own, of the last known place: the scene has the flat ground.
+  const plain = (shell: Element) => shell.outerHTML.replace(/(<div class="wl-sky-ground")[^>]*>/, '$1>').replace(/(id="|url\(#|(labelledby|describedby|controls)=")[^")]*/g, '$1').split(/(?=<)/);
   for (const [name, view] of Object.entries(logbookViews) as [string, () => LogbookView][]) {
     const now = view(), { page, end } = await openLogbook(now);
     if (now.asks) page.click(page.button('Remove the imported history'));

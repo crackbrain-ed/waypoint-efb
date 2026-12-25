@@ -15,8 +15,8 @@ test('risk 2: only the exact words count, once each', () => {
 });
 
 test('the theme stands before the page is drawn, and a page of today keeps the theme of Windows for the browser\'s own parts', () => {
-  const main = readFileSync(new URL('main.tsx', import.meta.url), 'utf8'), at = (text: string) => { const i = main.indexOf(text); assert.ok(i > 0, text); return i; };
-  assert.ok(at("line ? read('theme') : null") < at('createRoot(document'));
+  const main = readFileSync(new URL('main.tsx', import.meta.url), 'utf8').replaceAll('\r\n', '\n'), at = (text: string) => { const i = main.indexOf(text); assert.ok(i > 0, text); return i; };
+  assert.ok(at("if (line) followTheme(document.documentElement, () => read('theme'), subscribe);\nelse setTheme(document.documentElement, null);") < at('createRoot(document'));
   // The styles of today first: a rule of the new pages is the later one.
   assert.ok(at("'../../../design-system/insights.css'") < at("'../../../design-system/line/line.css'"));
   const css = readFileSync(new URL('pages/today.css', import.meta.url), 'utf8').replace(/\s+/g, ' ');
