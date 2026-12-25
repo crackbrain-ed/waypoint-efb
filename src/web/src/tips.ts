@@ -11,7 +11,7 @@ export const places: Record<PlaceId, { name: string; line: string }> = {
   fly: { name: 'Fly', line: 'Choose how you fly, pick the flight, press Dispatch.' },
   flows: { name: 'Flows', line: 'What wayPoint does for this kind of flight, in order.' },
   logbook: { name: 'Logbook', line: 'Every flight you flew, and what they show over time.' },
-  settings: { name: 'Settings', line: 'Appearance, window, notifications, phone and reset.' },
+  settings: { name: 'Settings', line: 'Accounts, plugins, look, window, notifications, phone and reset.' },
 };
 
 /** Fly's line for each kind of flight. */

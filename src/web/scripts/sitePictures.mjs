@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util';
 import { pageViews } from '../src/testing/pageViews.ts';
 import { catalogueFor } from '../src/testing/plugins.ts';
 import { load, loadSetup } from '../src/testing/snapshots.ts';
+import { aircraftSeen } from '../src/ui/gallery/readable.ts';
 import { startEdge } from './edge.mjs';
 import { atSize, guard, hasRead, openHeld } from './held.mjs';
 import { saidWrong } from './saidWrong.mjs';
@@ -100,6 +101,7 @@ try {
     await hasRead(page, now);
     await page.evaluate(stand);
     wrongs.push(...saidWrong(await page.evaluate('document.body.innerText')).map((why) => `${name}: ${why}`));
+    wrongs.push(...(await page.evaluate(`(${aircraftSeen})()`)).map((why) => `${name} ${width} by ${height}: ${why}`));
     if (wrongs.length) break;
     writeFileSync(join(folder, `${name}${kind === 'phone' ? '-phone' : ''}.png`), await page.shot());
     console.log(`ok   ${name} ${width} by ${height}`);

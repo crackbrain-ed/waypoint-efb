@@ -10,6 +10,7 @@ import { flowsViews as told, type FlowsView } from '../../testing/flowsViews.ts'
 after(close);
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { flowHead, flowOf } = await source('/src/stage/flows.ts') as typeof import('../../stage/flows.ts');
+const { placeLine } = await source('/src/stage/placeLine.ts') as typeof import('../../stage/placeLine.ts');
 const { learn } = await source('/src/tools.ts') as typeof import('../../tools.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/flows.tsx');
@@ -19,7 +20,7 @@ function dataOf({ snapshot: s, view, catalogue, device, scenario, step, app, fou
   learn(catalogue);
   const { callsign, free, meta, clock } = headOf(s), place = device ? 'device' : 'pc';
   return JSON.parse(JSON.stringify({
-    title: 'Flows', places, place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
+    title: 'Flows', about: placeLine(s, 'flows'), places, place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
     head: flowHead(scenario), flow: flowOf({ s, view, catalogue, lost: false, place, tablet: false, scenario, open: new Set() }), step, app, found,
   }).replaceAll('"url":"https://', '"url":"'));
 }

@@ -56,6 +56,8 @@ export interface BelowProps<R extends string, D extends FlownApproach<R>> {
   approachWords: ApproachWords<R, D>;
   /** The two airports, for the drawings at the ends of the profile. */
   ends: { from: string | null; to: string | null };
+  /** Their names, as far as they are known. */
+  names: { from: string | null; to: string | null };
   words: DebriefWords;
   measured: { link: string; close: string; words: HowMeasuredProps['words'] };
   /** What was recorded at a minute of the profile. */
@@ -127,11 +129,11 @@ function Note({ note, lost, busy, onMute, words: say, measured }: { note: NoteVi
   );
 }
 
-function Flown({ path, ends, read, none }: { path: Below['path']; none: string } & Pick<BelowProps<string, FlownApproach>, 'ends' | 'read'>) {
+function Flown({ path, ends, names, read, none }: { path: Below['path']; none: string } & Pick<BelowProps<string, FlownApproach>, 'ends' | 'names' | 'read'>) {
   const [at, setAt] = useState<number | null>(null), { start: _, ...chart } = path.chart, cities = { from: drawing(ends.from), to: drawing(ends.to) };
   return (
     <div onKeyDown={(e) => { if (e.key === 'Escape' && at !== null) { e.stopPropagation(); setAt(null); } }}>
-      <ProfileChart {...chart} cities={cities} reading={{ none, value: read(at), onRead: setAt, step: 5, press: 'deb.read' }} />
+      <ProfileChart {...chart} names={names} cities={cities} reading={{ none, value: read(at), onRead: setAt, step: 5, press: 'deb.read' }} />
     </div>
   );
 }
@@ -154,7 +156,7 @@ function Real({ real, title, busy, lost, onCompare }: { real: RealView; title: s
   );
 }
 
-export function DebriefRows<R extends string, D extends FlownApproach<R>>({ below, approach: recorded, approachWords, ends, words: say, measured, read, busy, lost, onMute, onCompare }: BelowProps<R, D>) {
+export function DebriefRows<R extends string, D extends FlownApproach<R>>({ below, approach: recorded, approachWords, ends, names, words: say, measured, read, busy, lost, onMute, onCompare }: BelowProps<R, D>) {
   const { first, scores, notes, touch, approach, path, real, times, fuel, evening, summary } = below, around = { words: say, measured }, part = { measured };
   const chart = useMemo(() => <ApproachChart approach={recorded} words={approachWords} legend={say.legend} gearDown={say.gearDown} head={say.approachHead} gear={say.gear} none={say.none} />, [recorded, approachWords, say]);
   return (
@@ -177,7 +179,7 @@ export function DebriefRows<R extends string, D extends FlownApproach<R>>({ belo
         </div>
       </Section>
       <Section {...part} wire="deb.path" title={say.path} sub={path.sub} how={path.how}>
-        <Flown path={path} ends={ends} read={read} none={say.reading} />
+        <Flown path={path} ends={ends} names={names} read={read} none={say.reading} />
         <Facts wire="deb.table" facts={path.facts} label={path.title} />
       </Section>
       {real && <Section {...part} wire="deb.real" title={say.real} sub={real.who}><Real real={real} title={say.real} busy={busy('deb.compare')} lost={lost} onCompare={onCompare} /></Section>}
