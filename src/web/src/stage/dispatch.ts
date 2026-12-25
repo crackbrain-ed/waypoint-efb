@@ -8,7 +8,7 @@ import { isOnline } from '../viewModel.ts';
 import { endingOf } from './dialogs.ts';
 import { ofPlan } from './more.ts';
 import { pluginOff, type AskPress, type Copy } from './asks.ts';
-import { ENDS, beforeOf, offBlocks, passedOn, sourceOf, stopAt, typeOf, type Before } from './before.ts';
+import { ENDS, readAgain, beforeOf, offBlocks, passedOn, sourceOf, stopAt, typeOf, type Before } from './before.ts';
 import { drawingOf } from './drawing.ts';
 import type { StopId } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
@@ -90,12 +90,12 @@ function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
 }
 
 /** How every step stands, behind the word of the one that is there. */
-function listOf(s: Snapshot, stop: StopId, before: Before): StageList {
+function listOf(s: Snapshot, page: Page, stop: StopId, before: Before): StageList {
   const run = live.starting(s), waits = run?.held && run.heldFor ? `Waiting for ${heldWords[run.heldFor]}` : null, idle = live.trackerIdle(s);
   return { title: words[stop], rows: [
     ...before.nodes.map((n) => row('dis.state', n.label, (n.id === 'start' && waits) || before.stops[n.id].rows[0].text)), ...(idle ? [row('dis.trackerIdle', 'Not tracked yet', idle)] : []),
     ...before.stops[stop].rows.filter((r) => r.wire === 'dis.over'),
-  ] };
+  ], ...(stop === 'connect' && readAgain(s, page)) };
 }
 
 /** What comes after the step that is there, for the list of the stop where it happens. Of one that is under way already its own list tells. */
@@ -116,7 +116,7 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
   const stop = step?.stop ?? (before.nodes.at(-1)!.id as StopId), at = stopAt[stop], last = lastDone(before, stop), from = last ?? before.start;
   // The aircraft is on its way to the stop, and stands at it where the pilot's turn is or the network is asked. What went wrong did not get there.
   const moves = step ? movesOf(step, page, last, from) : null, here = !step || step.look === 'next' || step.look === 'failed' || step.look === 'stopped' ? from : step.look === 'turn' ? at : moves?.kind === 'ask' && stop !== 'connect' ? at : from;
-  const [low, high] = BEFORE[stop], list = listOf(s, stop, before);
+  const [low, high] = BEFORE[stop], list = listOf(s, page, stop, before);
   const drawing = drawingOf(s, page, {
     says: [], list, values: valuesOf(s, page, stop), none: { wire: 'dis.step', label: 'Step', sign: '' },
     place: { at: here, placed: true }, shape: { camera: [Math.max(low, before.start - 0.35), high], own: stop, ground: true, along: null, before },

@@ -109,3 +109,23 @@ test('E14 risk 2: a refused key is entered on the PC: the tablet says so and has
     end();
   }
 });
+
+test('risk 5: the printed plan is no link in the tablet: the PC opens it, by the flight and never by an address, once the pilot has said so', async () => {
+  const s = load('vatsim-ready'), { page, sent, end } = await openLine(s, { lock: { here: 'device' } });
+  for (const open of ['.wl-lead-value[data-press="more.value"], .wl-lead-value [data-press="more.value"]', '[data-press="wx.more"]']) {
+    page.click(document.querySelector<HTMLElement>(open)!);
+    const link = document.querySelector<HTMLElement>('[data-press="out.ofp"]')!;
+    assert.equal(link.tagName, 'BUTTON');
+    act(() => link.click());
+    await tick();
+    assert.equal(dialog()!.querySelector('h2')!.textContent, 'Open on the PC?');
+    assert.deepEqual(sent, []);
+    await press('pc.open');
+    const [one, ...more] = sent.splice(0);
+    assert.deepEqual([one.url, one.body, more.length], ['/api/pc/open', { name: 'ofp', id: s.flight!.id }, 0]);
+    await one.answer({ opened: true });
+    const scrim = document.querySelector<HTMLElement>('.wl-scrim');
+    if (scrim) page.click(scrim);
+  }
+  end();
+});

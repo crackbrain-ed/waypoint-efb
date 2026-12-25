@@ -16,6 +16,7 @@ after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
 const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
+const { flightTime } = await source('/src/stage/planFacts.ts') as typeof import('../../stage/planFacts.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
@@ -36,7 +37,7 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
   // The two that open the other presses stand before the link.
   const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, said, ...x }) => x), all: m.step!.steps.length > 1 }; };
   const ordered = <B extends { kind: string }>(own: B[]) => [...own.filter((b) => b.kind !== 'link'), ...opens, ...own.filter((b) => b.kind === 'link')];
-  // The address itself stays out of the design system.
+  // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
@@ -53,8 +54,8 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined, ...(w.why && { note: w.why, disabled: true }) })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
-    around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, events: footEvents(eventsOf(scene, s), flightNow(s, m.stage), airlineName(s)), modes },
-  }));
+    around: { ...(m.stage === 'prepare' && flightTime(s) && { time: flightTime(s) }), sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, events: footEvents(eventsOf(scene, s), flightNow(s, m.stage), airlineName(s)), modes },
+  }, (key, value) => (key === 'ofp' && value ? '#' : value)));
 }
 
 for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scene has the data of the page, and draws what the page draws`, async () => {

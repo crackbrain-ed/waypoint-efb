@@ -122,6 +122,8 @@
   { "says": "Filed {filed}. The plan says {planned}.", "from": "planScreen.ts" },
   { "says": "Airports, alternate, aircraft and route are the same.", "from": "planScreen.ts" },
   { "says": "Check again", "from": "planScreen.ts" },
+  "Read last",
+  { "says": "{planner} can't be read", "reads": "SimBrief can't be read" },
   "Then press",
   "Create Booking",
   "wayPoint will see it.",

@@ -71,6 +71,10 @@ test('its lists: the asks and the record open in its place, and nothing is sent'
   assert.ok(panel()!.querySelectorAll('.wl-more-list__row').length >= 4);
   key('Escape');
   openMore(page);
+  pressThere('more.apps');
+  assert.match([...panel()!.querySelectorAll('.wl-more-list__row')].at(-1)!.textContent!, /^Flight tracking ?Tracking, saved just now\. Since 10:00Z\./);
+  key('Escape');
+  openMore(page);
   pressThere('more.record');
   const record = [...panel()!.querySelectorAll('.wl-more-list__row')].map((r) => r.textContent);
   assert.match(record.join('|'), /Cruise.*Now.*Descent.*Top of descent, plan \d\d:\d\dZ/);

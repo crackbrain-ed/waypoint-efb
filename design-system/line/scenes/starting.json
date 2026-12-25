@@ -446,6 +446,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -499,7 +511,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -866,6 +879,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -973,7 +987,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -1513,6 +1528,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -1566,7 +1593,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -1938,6 +1966,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -2045,7 +2074,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -2564,6 +2594,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -2617,7 +2659,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -2984,6 +3027,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -3091,7 +3135,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -4107,6 +4152,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -4160,7 +4217,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -4599,6 +4657,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -4706,7 +4765,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -5324,6 +5384,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -5377,7 +5449,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -5821,6 +5894,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -5928,7 +6002,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -6528,6 +6603,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -6581,7 +6668,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -7020,6 +7108,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -7127,7 +7216,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -8551,6 +8641,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -8604,7 +8706,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -8976,6 +9079,7 @@
    "The aircraft is between Plan and File"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -9083,7 +9187,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -9625,6 +9730,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -9684,7 +9801,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -10056,6 +10174,7 @@
    "The aircraft is between Start and Connect"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -10153,7 +10272,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -10692,6 +10812,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -10745,7 +10877,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -11117,6 +11250,7 @@
    "The aircraft is between Start and Connect"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -11224,7 +11358,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -12574,6 +12709,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -12627,7 +12774,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -12989,6 +13137,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -13096,7 +13245,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -13276,6 +13426,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -13328,7 +13490,19 @@
       "label": "How it is measured",
       "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
    },
    "std.rwy": {
     "title": "Runway",
@@ -13504,6 +13678,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -13557,7 +13743,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -13919,6 +14106,7 @@
    "The aircraft is between Connect and Off blocks"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -14017,7 +14205,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {
@@ -15621,6 +15810,18 @@
       "tag": "plan"
      },
      {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -15674,7 +15875,8 @@
       "disabled": true
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "#"
    },
    "file": {
     "title": "File",
@@ -16041,6 +16243,7 @@
    "The aircraft is between File and Start"
   ],
   "around": {
+   "time": "35 min",
    "sky": {
     "dark": {
      "left": [
@@ -16148,7 +16351,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "#"
      },
      "times": {
       "local": {

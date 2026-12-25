@@ -5,7 +5,7 @@ import { act, clipboard, close, document } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
 import { interruptedOf } from '../../stage/interrupted.ts';
-import type { Snapshot } from '../../state.ts';
+import type { Snapshot, ValueReason } from '../../state.ts';
 
 after(close);
 const press = async (id: string) => { act(() => [...document.querySelectorAll<HTMLElement>(`[data-press="${id}"]`)].at(-1)!.click()); await tick(); };
@@ -68,6 +68,32 @@ test('End asks first: what is kept is said, Keep the flight sends nothing, and a
   await sent[0].answer({ error: { code: 'changed', message: 'This has changed. Look again.' } }, 409);
   assert.match(document.querySelector('.wl-dialog')!.textContent!, /This has changed\. Look again\./);
   end();
+});
+
+test('the list has how long and how far it had flown, its track and the autopilot, or why that is not known', () => {
+  const rows = (s: Snapshot) => interruptedOf(s, now)!.values[0].more.rows.filter((r) => r.wire !== 'int.board').map((r) => [r.label, r.text]);
+  const flown = [['In the air', '16 min'], ['Flown', '92 nm'], ['Track, true', '090°']];
+  assert.deepEqual(rows(load('interrupted-sim-closed')), [...flown, ['Autopilot, not known', "MSFS isn't running."]]);
+  assert.deepEqual(rows(load('interrupted-restart')).at(-1), ['Autopilot', 'On, read 10:26Z']);
+  // Each reason the core can give has its words; a new one does not compile without them.
+  const why: Record<ValueReason, string> = { simOff: "MSFS isn't running.", notReported: "This aircraft doesn't report its autopilot.", noNames: "This aircraft doesn't report its autopilot.", notDriven: 'Not seen on yet in this flight.' };
+  for (const [reason, says] of Object.entries(why)) {
+    const told = load('interrupted-restart');
+    Object.assign(told.values.autopilot, { value: null, state: 'unavailable', reason });
+    assert.deepEqual(rows(told).at(-1), ['Autopilot, not known', says], reason);
+  }
+  const s = load('interrupted-sim-closed');
+  s.flight!.figures.takeOffAt = null;
+  assert.deepEqual(rows(s), [], 'on the ground there is none of it');
+});
+
+test('while the sim is off the waiting page says to start it, and that wayPoint keeps listening', () => {
+  const s = load('resume-waiting'), second = () => interruptedOf(s, now)!.sentence.second;
+  assert.equal(second(), 'Start MSFS, wayPoint keeps listening for it. Then do it on the world map. The time from 10:24Z stays marked as not recorded.');
+  s.tools = [{ ...s.tools![0], id: 'msfs2024', state: 'running' }];
+  assert.match(second()!, /^MSFS isn't connected yet, wayPoint keeps listening for it\. /);
+  s.sim.state = 'running';
+  assert.equal(second(), 'In MSFS, on the world map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.');
 });
 
 test('while Resume waits the next step leads: load the aircraft, with the position to copy', async () => {

@@ -162,3 +162,21 @@ test('an ATIS that gives no weather can still be read as it was sent', () => {
   const [, to] = both(s, { modes: { to: 'metar' } });
   assert.deepEqual([to.none, to.sent, to.sentAs, to.cells], ['No report', 'XEXB INFORMATION K. LANDING RUNWAY 34.', 'ATIS', []]);
 });
+
+test('the first line of the brief is the sentence where nothing else speaks, and only there', () => {
+  const quiet = () => { const s = load('vatsim-approach'); s.flight!.network = null; s.flight!.plan!.destinationRunway = null; return s; };
+  const said = (s: Snapshot, lost = false) => { const m = stageModel(s, { lost }); assert.ok(m.built); return m.sentence; };
+  assert.deepEqual(said(quiet()), { tone: 'caution', icon: 'weather-storm', text: 'Thunderstorms at times 10 to 12Z, rain and gusts.' });
+  const plain = quiet();
+  Object.assign(plain.flight!.brief!.lines[0], { warn: false, strong: null, text: 'No storms in the forecast.' });
+  assert.deepEqual(said(plain), { tone: 'plain', icon: 'note', text: 'No storms in the forecast.' });
+  // A runway, no core, a silent sim and no brief: each says its own, or nothing.
+  assert.equal(said(load('vatsim-approach'))!.text, 'Approach to runway 34.');
+  assert.match(said(quiet(), true)!.text, /^wayPoint isn't answering/);
+  const silent = quiet();
+  silent.sim.state = 'noData';
+  assert.match(said(silent)!.text, /^No data from MSFS/);
+  const none = quiet();
+  none.flight!.brief = undefined;
+  assert.equal(said(none), null);
+});
