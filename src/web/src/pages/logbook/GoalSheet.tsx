@@ -47,7 +47,7 @@ export function GoalSheet({ head, coaching, lost, actions, again, change, onClos
         <SelectBox label={words.first} explain={words.firstExplain} placeholder={words.choose} value={choiceOf(draft.first)} options={firstOptions(coaching)} words={LIST} press="ins.goals.first" disabled={busy} onPick={(id) => set(withFirst(draft, id as GoalId))} />
         <SelectBox label={words.second} explain={words.secondExplain} placeholder={words.noSecond} value={draft.second ? choiceOf(draft.second) : { id: NO_SECOND, text: words.noSecond }} options={secondOptions(coaching, draft)} words={LIST} press="ins.goals.second" disabled={busy}
           onPick={(id) => set({ second: id === NO_SECOND ? null : id as GoalId })} />
-        {hasBand(draft) && <div className="wl-page-insights-form__band">{field('from')}{field('to')}<p className="wl-page-insights-form__note">{bandsSay(coaching)}</p></div>}
+        {hasBand(draft) && <div className="wl-page-insights-form__band">{field('from')}{field('to')}<p className="wl-page-insights-form__bands">{bandsSay(coaching)}</p></div>}
         {said && <Sentence tone="failed" icon="failed" second={stale === 'shown' && why ? nowSay(coaching) : undefined}>{said}</Sentence>}
         <div className="wl-page-insights-form__presses">
           <Button press="ins.goals.save" busy={busy && !sentPick} disabled={busy || lost} onPress={save}>{words.save}</Button>

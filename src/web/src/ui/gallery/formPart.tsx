@@ -42,7 +42,7 @@ function Sheet({ words, first, second, firsts, seconds, band, said, head, onClos
       <div className="wl-page-insights-form__sheet" data-v="ins.focus.form">
         <SelectBox label={words.first} explain={words.firstExplain} placeholder={words.choose} value={first} options={firsts} words={list} press="ins.goals.first" onPick={nothing} />
         <SelectBox label={words.second} explain={words.secondExplain} placeholder={words.noSecond} value={second} options={seconds} words={list} press="ins.goals.second" onPick={nothing} />
-        {band && <div className="wl-page-insights-form__band">{field('from')}{field('to')}<p className="wl-page-insights-form__note">{band.say}</p></div>}
+        {band && <div className="wl-page-insights-form__band">{field('from')}{field('to')}<p className="wl-page-insights-form__bands">{band.say}</p></div>}
         {said && <Sentence tone="failed" icon="failed" second={said.now}>{said.why}</Sentence>}
         <div className="wl-page-insights-form__presses">
           <Button press="ins.goals.save" onPress={nothing}>{words.save}</Button>
