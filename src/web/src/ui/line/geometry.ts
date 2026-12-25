@@ -255,6 +255,8 @@ export interface Layout {
   /** The word of each stretch that has one, by its place in the picture's list. */
   stretches: Map<number, Words>;
   away: { x: number; top: number; bottom: number; words: Words } | null;
+  /** Where the signs of the apps stand, under their stop; null where there is no room. */
+  apps: { left: number; top: number } | null;
   /** Every place that is taken: by words, marks, the steps and the aircraft. */
   taken: Box[];
 }
@@ -287,7 +289,7 @@ export function hang(v: View, x: number, top: number, width: number): { left: nu
 }
 
 /** Finds a place for everything, the most important first. What finds none gives way: a stop becomes a point, a sector mark is left out. */
-export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging | null = null, length = USUAL): Layout {
+export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging | null = null, length = USUAL, signs: Hanging | null = null): Layout {
   const taken: Box[] = [], free = (b: Box) => b.left >= v.inn && b.right <= v.end && b.top >= 0 && b.bottom <= v.height && !taken.some((t) => meet(t, b));
   const placeOf = (x: number) => (x - v.x(0)) / (v.x(1) - v.x(0));
   /** Whether the line runs through the box. */
@@ -308,7 +310,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     solid.push(air(list));
   }
 
-  const stops: PlacedStop[] = [], busy = p.nodes.find((n) => rank(n) >= 9 || n.id === hanging?.under);
+  const stops: PlacedStop[] = [], busy = p.nodes.find((n) => n.id === hanging?.under) ?? p.nodes.find((n) => rank(n) >= 9);
   const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : n.id === p.own ? Math.max(9, rank(n)) : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
   const place = ({ n, r }: { n: LineStop; r: number }) => {
     const x = v.x(n.at), y = v.y(n.at);
@@ -331,6 +333,16 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     if (!under && !taken.some((t) => meet(t, { left: x - DOT, right: x + DOT, top: y - DOT, bottom: y + DOT }))) stops.push(dot);
   };
   byRank.filter(({ r }) => r >= 9).forEach(place);
+  let apps: Layout['apps'] = null;
+  /** They stand under the words of their stop, or give way to the steps of its neighbour. */
+  const placeSigns = () => {
+    const stop = signs && stops.find((s) => s.stop.id === signs.under && s.look !== 'dot');
+    if (!stop) return;
+    const left = clamp(stop.wordsX - signs.width / 2, v.inn, Math.max(v.inn, v.end - signs.width)), top = stop.timeY + 10, box = { left, right: left + signs.width, top, bottom: top + signs.height };
+    if (!free(box)) return;
+    taken.push(box);
+    apps = { left, top };
+  };
 
   const stretches = new Map<number, Words>();
   /** The words of a stretch: over or under its middle, else beside it. They stand clear of the aircraft and the
@@ -367,6 +379,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   }
   p.stretches.forEach((s, i) => { if (isWarning(s.kind)) say(i); });
   byRank.filter(({ r }) => r < 9).forEach(place);
+  placeSigns();
   for (const kind of ['aheadNoAtc', 'aheadAtc', 'aheadUnknown', 'flown', 'flownOffline']) p.stretches.forEach((s, i) => { if (s.kind === kind) say(i); });
 
   const sectors: PlacedSector[] = [];
@@ -402,7 +415,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     if (words) taken.push(boxOf(words, 8));
     points.push({ mark, x, y, words: words ?? null });
   }
-  return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, points, stretches, away, taken };
+  return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, points, stretches, away, apps, taken };
 }
 
 /** A finger's width: the button over a stop. */

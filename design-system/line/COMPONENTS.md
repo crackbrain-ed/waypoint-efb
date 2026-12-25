@@ -343,7 +343,7 @@ States: ahead, at, done, at work, your turn, failed, skipped. Where: Fly.
 
 The signs of the apps wayPoint starts, under the stop Start. Use it before and after the apps start, at most six and then a figure. Not while they start; StepsUnder names them then. On a phone only when one failed.
 
-States: not running, running, failed, more than six. Where: Fly.
+States: not running, running, failed, not known, more than six. Where: Fly.
 
 ### Aircraft
 
@@ -361,7 +361,7 @@ States: ground, tower, approach, control, likely. Where: Fly.
 
 The small steps of an action, under their stop. Use it while wayPoint works on a stop, or when a step needs you. Under Start it takes the place of the AppStrip, never both. Not for the main steps of the flight.
 
-States: to come, at work, done, your turn, failed, stopped. Where: Fly.
+States: to come, at work, done, your turn, failed, stopped, not known. Where: Fly.
 
 ### LineActivity
 

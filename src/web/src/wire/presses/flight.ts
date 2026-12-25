@@ -33,11 +33,11 @@ export const flight = {
   'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'book again; the core looks first', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }) },
   'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }) },
   'dis.filingRead': { ...ofFlight, on: 'Link "Look again"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }) },
-  'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }) },
+  'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask; "Go on without" an app', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }) },
   'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }) },
-  'dis.startAnyway': { ...ofFlight, on: 'Link "Go on without" an app; "Start anyway"', does: 'let the run go on', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startAnyway' }), until: 'E8' },
+  'dis.startAnyway': { ...ofFlight, on: 'Button "Start the apps anyway"', does: 'start the run that a skipped step holds', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startAnyway' }) },
   // There is no route for one app: this starts all that is missing.
-  'dis.startRest': { ...ofFlight, on: 'Button "Start it again"; "Start the rest"', does: 'start what is missing', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startRest' }), until: 'E8' },
+  'dis.startRest': { ...ofFlight, on: 'Button "Start it again"; "Start the rest"', does: 'start what is missing', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startRest' }) },
   'dis.connectAnyway': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is online', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAnyway' }) },
   'dis.connectAgain': { ...ofFlight, on: 'Button "Try again" at the connection', does: 'connect once more', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAgain' }) },
   // A countdown's own press is free of the others: it can't wait.
@@ -94,6 +94,7 @@ export const flight = {
   'more.charts': { on: '"Charts"', does: "open the plan's charts", who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight] },
   'more.open': { on: '"More", at the end of the head and of the bottom bar', does: 'open or close what is one press away around the flight', who: 'all' },
   'more.asks': { on: '"Asks and steps in this flight"', does: 'open their list', who: 'all' },
+  'more.apps': { on: '"Apps"', does: 'open the list of the apps', who: 'all' },
   'more.record': { on: '"Flight record"', does: 'open the list of the stages', who: 'all' },
   'more.flows': { on: '"Change the start order in Flows"', does: 'go to Flows', who: 'all' },
   'more.keep': { on: 'Button "Keep the flight" in both dialogs', does: 'close the dialog', who: 'all' },

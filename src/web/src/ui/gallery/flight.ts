@@ -7,7 +7,7 @@ export const WORDS: LineWords = {
   states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
   stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC seen online', turbulence: 'turbulence', storms: 'storms' }, likely: 'likely',
 };
-export const STEP_WORDS: StepsWords = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps' };
+export const STEP_WORDS: StepsWords = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
 
 const stop = (id: string, at: number, icon: string, label: string, last: string, above = false): Omit<LineStop, 'state'> => ({ id, at, icon, label, note: last, above });
 const STOPS = [

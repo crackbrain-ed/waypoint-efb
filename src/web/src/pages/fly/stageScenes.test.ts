@@ -28,19 +28,19 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
   const m = stageModel(s, { lost, acts: activities });
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
-  const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, words: x.text, second: x.second, tag: x.tag, share: x.share, time: x.time, work: !lost });
+  const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, app: x.app, words: x.text, second: x.second, tag: x.tag, share: x.share, time: x.time, work: !lost });
   type Pressed = { press: string; label: string; icon: string | null; disabled: boolean };
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   // The two that open the other presses stand before the link.
-  const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, all: m.step!.steps.length > 1 }; };
+  const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, said, ...x }) => x), all: m.step!.steps.length > 1 }; };
   const ordered = <B extends { kind: string }>(own: B[]) => [...own.filter((b) => b.kind !== 'link'), ...opens, ...own.filter((b) => b.kind === 'link')];
   // The address itself stays out of the design system.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
-    title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
+    ...(m.apps && { apps: m.apps }), title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     sentence: sentence && said(sentence),
     ...(m.step?.questions && { questions: m.step.questions.map((q, i, all) => {
       const ways: Pressed[] = [...q.ways, ...(q.wrong ? [{ press: 'report.open', label: 'Report a problem', icon: 'external', disabled: lost }] : [])], alone = ways.length === 1 ? ways[0] : null;

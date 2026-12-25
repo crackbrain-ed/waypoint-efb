@@ -12,6 +12,7 @@ import type { StageDrawing } from './model.ts';
 import { row, type StageList, type StageRow } from './more.ts';
 import { planTag } from './runway.ts';
 import { asUrgent, mostUrgent, withPause, type StageSentence } from './sentence.ts';
+import { appSigns, appsValue } from './starting.ts';
 import { stepOf, words, type SmallStep, type StageStep } from './step.ts';
 import type { Page, StageValue } from './values.ts';
 
@@ -55,7 +56,8 @@ function movesOf(step: StageStep, page: Page, last: number | null, here: number)
 }
 
 const asked = (step: StageStep, page: Page, last: number | null, here: number): StageAsk => ({
-  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' ? step.steps : [], work: step.look === 'work' && !page.lost,
+  // Later in the flight the apps are a list in More, not steps under the aircraft.
+  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' && step.act !== 'act.start' ? step.steps : [], work: step.look === 'work' && !page.lost,
   moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: step.look === 'failed' || step.look === 'stopped',
 });
 
@@ -66,12 +68,14 @@ const lastDone = (b: Before, stop: StopId): number | null => b.nodes.filter((n) 
 function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
   const off = offBlocks(s), type = typeOf(s), reg = live.registration(s)?.value, net = live.flownOn(s)?.value, on = !!net && net !== 'offline', name = calledFor('network'), z = off && /^(.*\d)Z$/.exec(off.at);
   const tag = planTag('plan', 'dis.dep'), good = page.lost ? { state: 'stale', at: live.now(s) } : { state: 'ok' };
+  // At their stop the count of the apps stands in place of the network, which the head has too. At the others the stop and the signs under it have it.
+  const apps = stop === 'start' ? appsValue(s, page) : null;
   const value = (wire: string, label: string, figure: string, rows: StageRow[], more: Partial<StageValue> = {}): StageValue => ({ wire, label, figure, ...good, more: { title: label, rows }, ...more } as StageValue);
   return [
     value('dis.step', 'Step', words[stop], [], { word: true }),
-    ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, [], { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
+    ...(apps ? [apps] : []), ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, [], { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
     ...(type || reg ? [value('dis.type', 'Aircraft', String(type ?? reg), type && reg ? [row('more.registration', 'Registration', String(reg))] : [], { code: true })] : []),
-    value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [], { code: true }),
+    ...(apps ? [] : [value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [], { code: true })]),
   ];
 }
 
@@ -96,7 +100,9 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
     says: [], list, values: valuesOf(s, page, stop), none: { wire: 'dis.step', label: 'Step', sign: '' },
     place: { at: here, placed: true }, shape: { camera: [Math.max(low, before.start - 0.35), high], own: stop, ground: true, along: null, before },
   });
-  return led(s, page, { ...drawing, atc: stop === 'connect' ? drawing.atc : null }, step, last);
+  // Never beside the small steps, which name the apps themselves.
+  const signs = step && step.stop === 'start' && step.steps.length ? [] : appSigns(s, page.lost);
+  return led(s, page, { ...drawing, ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
 }
 
 /** One button and one more as a link. The others are in the menu beside them. */
@@ -105,27 +111,27 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
   if (!step) return whole;
   // What a time away is at goes on beside the ask: its steps stand where the ask has none, its values to copy are with its own sentence.
   const off = d.step, own = asked(step, page, last, here), mine = off && !own.steps.length ? { ...own, act: off.act, steps: off.steps, work: off.work, moves: off.moves } : own, said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
-  // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way.
-  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
+  // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way, and in flight not to the apps.
+  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!step.aside || (here >= 0 && step.act === 'act.start') || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
   const both = !!said && !!d.sentence && asks && (answers || !page.lost);
   if (both || beside.length > 0) {
     const questions = [step, ...beside].flatMap((x, i): StageQuestion[] => {
       // The pause is said once.
       const sentence = i === 0 && !both ? said : x.sentence;
-      return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.ways, copies: x.copies, wrong: x.look === 'failed' || x.look === 'stopped' }] : [];
+      return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.link ? [...x.ways, x.link] : x.ways, copies: x.copies, wrong: x.look === 'failed' || x.look === 'stopped' }] : [];
     });
     if (both) {
-      const stage = d.sentence!, less = page.lost ? 0 : questions.findIndex((q) => asUrgent(stage, q.sentence));
+      const stage = d.sentence!, less = page.lost || step.aside ? 0 : questions.findIndex((q) => asUrgent(stage, q.sentence));
       questions.splice(less < 0 ? questions.length : less, 0, { key: 'stage', sentence: stage, filled, quiet: off ? quiet : null, ways: link ? [link] : [], copies: off?.copies ?? [], wrong: false });
     }
     return { ...whole, sentence: questions[0].sentence, activity: step.activity, step: { ...mine, ways: [], copies: [], wrong: false, questions }, buttons: { filled: null, quiet: off && both ? null : quiet, link: both ? null : link } };
   }
-  const second = filled && step.filled ? [step.filled] : [], all = [...second, ...step.ways], [one] = all;
+  const second = filled && step.filled ? [step.filled] : [], all = [...second, ...step.ways, ...(link && step.link ? [step.link] : [])], [one] = all;
   // Alone it is a link. Where a report can be written there is a menu already.
-  const alone = all.length === 1 && !link && !mine.wrong;
+  const alone = all.length === 1 && !link && !step.link && !mine.wrong;
   return {
     ...whole, sentence: page.lost ? d.sentence : mostUrgent(said, d.sentence), activity: step.activity, step: { ...mine, ways: alone ? [] : all },
-    buttons: { filled: filled ?? step.filled, quiet: step.quiet ?? quiet, link: link ?? (alone ? one : null) },
+    buttons: { filled: filled ?? step.filled, quiet: step.quiet ?? quiet, link: link ?? step.link ?? (alone ? one : null) },
   };
 }
 

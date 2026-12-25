@@ -13,7 +13,8 @@ import { readText } from './old.ts';
 import { offPlan, ON_PLAN, type Page } from './values.ts';
 
 /** One that comes from the plan and not from a reading carries its tag, so that nobody takes it for one. */
-export interface StageRow { wire: string; label: string; text: string; tag?: 'plan' }
+export interface StageRow { wire: string; label: string; text: string; tag?: 'plan'; /** The sign of the app it is about. */ app?: AppSign }
+export interface AppSign { icon: string; state: 'dim' | 'lit' | 'failed' }
 /** `presses` stand under the rows; `charts`: the way to the charts too. */
 export interface StageList { title: string; rows: StageRow[]; presses?: StageButton[]; charts?: boolean }
 

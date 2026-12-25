@@ -18,6 +18,7 @@ import { planFacts } from './planFacts.ts';
 import { from, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
+import { throughSays } from './starting.ts';
 import { placedNow, reading, type Page, type StageValue } from './values.ts';
 
 const shown = {
@@ -69,7 +70,7 @@ export function prepare(s: Snapshot, page: Page): StageDrawing {
   const loaded = live.sim(s) !== 'off' && live.simHasFlight(s), all = loaded ? services(s) : [], use = runway(s, page), planned = !!live.plan(s), untimed = planned && !live.planOffBlocks(s), of = (id: Service['id']) => { const x = all.find((y) => y.id === id); return x ? service(s, page, x) : null; };
   const list: StageList = { title: 'At the stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s)] };
   return drawingOf(s, page, {
-    says: [atWork(all) ?? (loaded ? next(s, all) : { tone: 'plain', icon: 'stage-prepare', text: 'No aircraft in the sim yet.' })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
+    says: [atWork(all) ?? (loaded ? next(s, all) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
     values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: ofPlan(s) }), of('boarding'), of('fuel'), of('cargo'), use],
     place: { at: AT_STAND, placed: true }, shape: { before: beforeOf(s, page), camera: [-1.6, 5.4], ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
