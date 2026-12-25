@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
-import { PLANE } from '../gallery/plane.ts';
+import { AIRLINER, PLANE } from '../gallery/plane.ts';
 import { LEVEL } from '../lib/plane.ts';
 
 const Aircraft = await part('line/Aircraft');
@@ -11,6 +11,7 @@ const svg = (props: object) => draw(h('svg', null, h(Aircraft, { ...at, ...props
 
 test('the drawing of the scenes is the shipped one', () => {
   assert.equal(PLANE.trim(), readFileSync(new URL('../../../../../design-system/wallpapers/aircraft/a320.svg', import.meta.url), 'utf8').replaceAll('\r\n', '\n').trim());
+  assert.equal(AIRLINER.trim(), readFileSync(new URL('../../../../../design-system/wallpapers/aircraft/generic-narrowbody.svg', import.meta.url), 'utf8').replaceAll('\r\n', '\n').trim());
 });
 
 test('risk 3: of a drawing with a script in it only the outlines come into the page', () => {
