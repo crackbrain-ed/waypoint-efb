@@ -27,5 +27,7 @@
   { "says": "Called", "from": "openLeg.ts" },
   { "says": "Done", "from": "openLeg.ts" },
   { "says": "Skipped", "from": "openLeg.ts" },
-  { "says": "Not available", "from": "openLeg.ts" }
+  { "says": "Not available", "from": "openLeg.ts" },
+  "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+  "Available in cruise"
 ]
