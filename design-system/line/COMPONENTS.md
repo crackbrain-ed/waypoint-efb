@@ -205,7 +205,7 @@ States: beside the rows, above them on a narrow page. Where: Settings.
 
 A line to type in. Use it for a name, a code or a key. Not when wayPoint already knows the possible answers; that is a SelectBox. The page turns a code into capitals as it is typed; the style never does.
 
-States: empty, typed, being saved, refused with the reason, a secret. Where: Settings, first start.
+States: empty, typed, being saved, refused with the reason, a secret, large. Where: Settings, first start.
 
 ### PinField
 

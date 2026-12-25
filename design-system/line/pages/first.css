@@ -1,2 +1,25 @@
-/* The first steps page. Its rules come with the page. */
-@layer wl-pages {}
+/* The first start: the line with its stops, and one question under it in the middle of the page. */
+@layer wl-pages {
+  .wl-page-first { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-16); width: 100%; max-width: calc(var(--wl-size-dialog) + var(--wl-size-menu)); margin: 0 auto; padding-top: var(--wl-space-3); }
+  .wl-page-first__stops { position: relative; height: calc(var(--wl-size-hit) + var(--wl-space-10)); }
+  .wl-page-first__stop { overflow: visible; }
+  .wl-page-first__question { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-6); }
+  .wl-page-first__title { font: var(--wl-type-word); overflow-wrap: break-word; }
+  .wl-page-first__title:focus-visible { outline: none; }
+  .wl-page-first__says { padding-top: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-lead); }
+  .wl-page-first__text { max-width: var(--wl-size-row); padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-page-first__apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 var(--wl-space-10); }
+  .wl-page-first__pins { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: start; gap: var(--wl-space-6) var(--wl-space-12); }
+  .wl-page-first__go { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: var(--wl-space-3) var(--wl-space-6); padding-top: var(--wl-space-2); }
+  .wl-page-first__next { min-width: var(--wl-size-node); }
+  .wl-page-first__later { justify-self: end; grid-column: 3; }
+  .wl-page-first__problem { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-3) var(--wl-space-5); }
+  @media (max-width: 700px) {
+    .wl-page-first { gap: var(--wl-space-8); }
+    .wl-page-first__apps, .wl-page-first__pins, .wl-page-first__problem { grid-template-columns: minmax(0, 1fr); }
+    .wl-page-first__problem { justify-items: start; }
+    .wl-page-first__go { grid-template-columns: auto minmax(0, 1fr); }
+    .wl-page-first__next { grid-column: 1 / -1; }
+    .wl-page-first__later { grid-column: 2; }
+  }
+}
