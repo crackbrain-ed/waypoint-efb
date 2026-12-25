@@ -1,0 +1,173 @@
+// What the page of today told before a flight and while Dispatch runs, on the line: how each ask ends, what is pressed at the airline, whose a
+// value is, what comes next, and which off blocks is shown. Only what is true: wayPoint "sees" where the core really looks.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { PlanAsk, Snapshot } from '../state.ts';
+import { dispatchViews } from '../testing/dispatchViews.ts';
+import { load } from '../testing/snapshots.ts';
+import { stations } from '../testing/stageViews.ts';
+import { answers } from '../testing/wire.ts';
+import { activities } from '../wire/activities.ts';
+import { live } from '../wire/select.ts';
+import type { Activities } from './activity.ts';
+import { stageModel, type StageDrawing } from './model.ts';
+import type { Page } from './values.ts';
+
+const page: Page = { lost: false, acts: activities as Activities };
+const now = (s: Snapshot, more: Partial<Page> = {}): StageDrawing => { const m = stageModel(s, { ...page, ...more }); assert.ok(m.built); return m; };
+const current = (s: Snapshot) => s.flight!.asks!.find((a) => a.state === 'current')!;
+/** The flight with its ask in front changed. */
+function asks(name: Parameters<typeof load>[0], change: Partial<PlanAsk> = {}, also: (s: Snapshot) => void = () => {}): Snapshot {
+  const s = load(name);
+  Object.assign(current(s), change);
+  also(s);
+  return s;
+}
+/** The ask that is in front, whatever stands beside it. */
+const second = (s: Snapshot, more: Partial<Page> = {}) => { const d = now(s, more), id = current(s).id; return (d.step?.questions?.find((q) => q.key === id)?.sentence ?? d.sentence)?.second ?? ''; };
+const list = (d: StageDrawing, wire: string) => Object.fromEntries(d.values.find((v) => v.wire === wire)!.more.rows.map((r) => [r.label, r.text]));
+const stop = (d: StageDrawing, id: string) => Object.fromEntries((d.stops[id]?.rows ?? []).map((r) => [r.label, r.text]));
+
+test('F3: each ask says how it ends', () => {
+  const cases: [string, Snapshot, RegExp][] = [
+    ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after Submit\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after Submit\.$/],
+    ['filing stopped', dispatchViews.failed()[0], /^wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
+    ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
+    ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /press I've booked it: wayPoint then reads the plan\./], ['a booking whose tip says nothing of it', asks('vamsys-book', { fact: null }), /Nothing is read until you press\.$/],
+    ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint sees the booking\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
+    ['the tracker', asks('vamsys-refresh'), /wayPoint can't see it: press Done\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
+    ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't see this\.$/],
+  ];
+  for (const [name, s, says] of cases) assert.match(second(s), says, name);
+});
+
+test('risk 1: no line says that wayPoint sees what it can\'t', () => {
+  const sees = /wayPoint (will see it|sees the booking)/;
+  // The plugin of the network is off: the pilot says that it is done.
+  for (const name of ['vatsim-submit', 'vatsim-connect'] as const) assert.match(second(asks(name, { kind: 'done', canDone: true })), /wayPoint can't see it: press Done\.$/, name);
+  // Nobody has the data of the network now.
+  for (const name of ['vatsim-submit', 'vatsim-connect'] as const) assert.doesNotMatch(second(asks(name, {}, (s) => { s.flight!.network!.why = 'No fresh answer from VATSIM.'; })), sees, name);
+  // No page of the airline is open, or a booking may be made already.
+  for (const at of ['closed', 'noRuntime', 'limited', 'cantTell', 'alreadyBooked', 'bookingOpen']) assert.doesNotMatch(second(asks('vamsys-window-stopped', { line: 'Example line.', activity: { at, since: '2026-01-10T10:00:00+00:00' } })), sees, at);
+  // The core is gone, or wayPoint is at it itself.
+  for (const name of ['vatsim-submit', 'vatsim-connect', 'vamsys-refresh'] as const) assert.doesNotMatch(JSON.stringify(now(load(name), { lost: true }).sentence), /will see it|can't see it/, name);
+  let walked = 0;
+  for (const [name, answer] of answers().live) {
+    const s = answer as Snapshot, m = stageModel(s, page), ask = m.built && (live.asks(s) ?? []).find((a) => a.state === 'current');
+    if (!m.built || !ask) continue;
+    walked++;
+    const says = (m.step?.questions?.find((q) => q.key === ask.id)?.sentence ?? m.sentence)?.second ?? '';
+    if (ask.kind !== 'seen') assert.doesNotMatch(says, /wayPoint will see it/, name);
+    // Nothing is said twice.
+    assert.ok((says.match(/press Done/gi) ?? []).length < 2 && (says.match(/wayPoint (will see|sees) it/g) ?? []).length < 2, `${name}: ${says}`);
+  }
+  assert.ok(walked > 20, `${walked}`);
+});
+
+const ENDS = 'Then press';
+const values = (s: Snapshot) => { const d = now(s); return [...(d.step?.copies ?? []), ...(d.step?.questions ?? []).flatMap((q) => q.copies)]; };
+test('F4: the press at the airline is the last of the values, and is not one to copy', () => {
+  const all = values(asks('vamsys-window-stopped'));
+  assert.deepEqual(all.at(-1), { name: ENDS, shown: 'Create Booking', copied: null });
+  assert.ok(all.slice(0, -1).every((c) => c.copied));
+});
+
+test('risk 2: it is not named where a booking is there or may be, while wayPoint books, or in a filing', () => {
+  const none = (s: Snapshot, of: string) => assert.ok(!values(s).some((c) => c.name === ENDS), of);
+  none(asks('vamsys-window-stopped', { mayBeBooked: true }), 'it may be made');
+  for (const at of activities['act.book'].aside.concat('cantTell' as never, 'pressed' as never)) none(asks('vamsys-window-stopped', { activity: { at, since: '2026-01-10T10:00:00+00:00' } }), at);
+  for (const name of ['vamsys-window-working', 'vamsys-window-booked', 'vamsys-submit', 'plan-make', 'vatsim-connect'] as const) none(load(name), name);
+});
+
+test('F5: what the tracker does with an older booking stands before the press, at work, stopped and signed out', () => {
+  const says = 'Pegasus flies your oldest open booking first.';
+  for (const s of [asks('vamsys-book'), dispatchViews.book()[0], dispatchViews.notPressed()[0], asks('vamsys-window-stopped'), asks('vamsys-window-booked')]) {
+    assert.ok(second(s).includes(says), current(s).line);
+    assert.equal(second(s).split(says).length, 2);
+    const without = structuredClone(s);
+    without.flight!.flow = without.flight!.flow!.filter((id) => !/pegasus/.test(id));
+    assert.ok(!second(without).includes(says), 'no tracker is in the flow');
+  }
+  assert.ok(!second(asks('plan-make')).includes(says));
+  // A long wait does not take its place.
+  const long = dispatchViews.book()[0];
+  long.now = new Date(Date.parse(current(long).activity!.since) + 20 * 60000).toISOString();
+  assert.match(second(long), /longer.*Pegasus flies your oldest/i);
+});
+
+test('F17: a plan that could not be read says that the booking is kept, and only where one is made', () => {
+  const failed = (s: Snapshot) => { s.flight!.plan = null; s.flight!.planRead = { state: 'failed', message: 'SimBrief gave no answer.' } as never; return s; };
+  const booked = failed(asks('vamsys-window-booked', { reads: true }));
+  assert.match(second(booked), /^Your booking is kept\./);
+  assert.equal(now(booked).sentence!.text, 'SimBrief gave no answer.');
+  // Without an ask the same is said of the read.
+  const alone = structuredClone(booked);
+  alone.flight!.asks = alone.flight!.asks!.map((a) => (a.id === 'makePlan' ? { ...a, state: 'waiting', window: 'booked' } : a));
+  assert.match(JSON.stringify(now(alone)), /Your booking is kept\./);
+  for (const name of ['plan-make', 'vamsys-window-stopped'] as const) assert.doesNotMatch(JSON.stringify(now(failed(load(name)))), /booking is kept/, name);
+});
+
+test('off blocks: the head has the one of the line, says that it is the plan\'s, and keeps the pilot\'s own in its list', () => {
+  let both = 0;
+  for (const [name, answer] of answers().live) {
+    const m = stageModel(answer as Snapshot, page);
+    if (!m.built) continue;
+    const head = m.values.find((v) => v.wire === 'dis.dep'), gate = m.line.nodes.find((n) => n.id === 'off')?.time;
+    if (!head || !gate || gate.kind !== 'plan') continue;
+    both++;
+    assert.equal(head.figure, gate.at.slice(11, 16), name);
+    assert.equal(head.tag?.text, 'plan', name);
+  }
+  assert.ok(both > 5, `${both}`);
+  assert.equal(list(now(dispatchViews.fill()[0]), 'dis.dep')['Before the plan'], '11:00Z, your choice on Fly');
+  // Before the plan it is the flight's own, without the tag.
+  const own = now(dispatchViews.book()[0]).values.find((v) => v.wire === 'dis.dep')!;
+  assert.deepEqual([own.figure, own.tag], ['11:00', undefined]);
+});
+
+test('F19: each value of Dispatch says whose it is, and the network what becomes of the plan', () => {
+  const s = dispatchViews.book()[0], d = now(s);
+  for (const wire of ['dis.dep', 'dis.type', 'dis.net']) assert.deepEqual([list(d, wire)['Read from'], list(d, wire)['How it is used']], ['Your choice on Fly', 'As Dispatch passes it on.'], wire);
+  for (const [source, says] of [['sim', 'The sim'], ['booking', 'Your booking in vAMSYS'], ['plan', 'The plan from SimBrief'], [null, undefined]] as const) {
+    const other = structuredClone(s);
+    other.flight!.values!.aircraftType.source = source;
+    assert.equal(list(now(other), 'dis.type')['Read from'], says, `${source}`);
+  }
+  assert.equal(list(d, 'dis.net')['Flight plan'], 'The plan will be filed');
+  assert.equal(list(now(load('plan-make')), 'dis.net')['Flight plan'], 'Nothing is filed');
+  const at = (state: 'seen' | 'skipped') => { const x = dispatchViews.fill()[0]; x.flight!.network!.filing.state = state; return list(now(x), 'dis.net')['Flight plan']; };
+  assert.deepEqual([at('seen'), at('skipped')], ['Filed', 'Nothing is filed']);
+  assert.deepEqual([stop(d, 'book').From, stop(d, 'book').To], ['XEXA, where your airline has you', 'XEXB, from the flight you picked']);
+});
+
+test('F20: the stop that comes next says what happens there, and no other does', () => {
+  const next = (s: Snapshot) => { const d = now(s); return Object.keys(d.stops).flatMap((id) => (stop(d, id).Next ? [`${id}: ${stop(d, id).Next}`] : [])); };
+  assert.deepEqual(next(dispatchViews.book()[0]), ['plan: The plan. It brings the cruise level, the fuel and the runway.']);
+  assert.deepEqual(next(load('vamsys-window-booked')), ["file: Filing on VATSIM, with the plan's level and route."]);
+  assert.deepEqual(next(dispatchViews.plan()[0]), ['start: Your apps start.']);
+  assert.deepEqual(next(dispatchViews.fill()[0]), ['start: Your apps start.']);
+  assert.deepEqual(next(load('starting-ask')), ['connect: Connecting to VATSIM as XAMPLE1.']);
+  assert.deepEqual(next(dispatchViews.place()[0]), ['off: The flight opens, at the stand.']);
+  const unread = load('vamsys-window-booked');
+  Object.assign(unread.flight!, { plan: null, planRead: { state: 'failed', message: 'No plan.' } });
+  assert.deepEqual(next(unread), ['file: Nothing until the plan is read.']);
+});
+
+test('F15: Step away is named before cruise and can\'t be pressed there; in cruise it can', () => {
+  const away = (s: Snapshot) => now(s).ways.menu.filter((w) => w.press === 'away.leave').map((w) => [w.text, w.why ?? null]);
+  const stand = load('vatsim-connected'), online = (s: Snapshot) => { s.flight!.network!.state = 'online'; return s; };
+  assert.deepEqual(away(online(stand)), [['Step away', 'Available in cruise']]);
+  assert.deepEqual(away(online(load('vatsim-climb'))), [['Step away', 'Available in cruise']]);
+  const cruise = stations(load('vatsim-cruise'));
+  cruise.flight!.canStepAway = true;
+  assert.deepEqual(away(cruise), [['Step away', null]]);
+  assert.deepEqual(away(online(load('vatsim-descent'))), [], 'too late for it');
+  assert.deepEqual(away(load('plan-loading')), [], 'offline');
+});
+
+test('F12: the countdown to off blocks says that it is no slot, while the tips are shown', () => {
+  const said = (s: Snapshot) => now(s).values.find((v) => v.wire === 'std.off')!.more.rows.some((r) => /not a slot: nothing happens by itself at zero\.$/.test(r.text)), s = load('plan-loading');
+  assert.equal(said(s), true);
+  s.look = { panelOpacity: 100, showTips: false, reduceMotion: false };
+  assert.equal(said(s), false);
+});
