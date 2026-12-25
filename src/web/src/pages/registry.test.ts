@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type { PageId } from '../page.ts';
 import { close, source } from '../testing/dom.ts';
 import { openLine } from '../testing/line.ts';
-import { load } from '../testing/snapshots.ts';
+import { ofToday } from '../testing/snapshots.ts';
 
 after(close);
 const { around, entryFor, gathered, pages, placeFor, places } = await source('/src/pages/registry.ts') as typeof import('./registry.ts');
@@ -40,7 +40,7 @@ test('risk 9: a page nobody registered is the page of today in the new frame', a
   assert.deepEqual(places.map(({ id }) => pages.some((e) => e.rail === id)), [true, true, true, true]);
   assert.equal(entryFor('start')?.id, 'before');
   assert.equal(entryFor('start', []), null);
-  const { page, end } = await openLine(load('interrupted-restart'));
+  const { page, end } = await openLine(ofToday());
   assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
   assert.ok(page.all('.wl-page-around__today .wp-app').length > 0);
   assert.equal(page.all('.wl-page-around__head .wl-header').length, 1);

@@ -10,6 +10,7 @@ import { close, document, media } from '../testing/dom.ts';
 import { openLine } from '../testing/line.ts';
 import { allOpen, openSettings, tick } from '../testing/settings.ts';
 import { settingsViews } from '../testing/settingsViews.ts';
+import { ofToday } from '../testing/snapshots.ts';
 import type { Snapshot } from '../state.ts';
 import { answers, file, sentByAll, type Answer } from '../testing/wire.ts';
 import { activities, type ActivityRow } from './activities.ts';
@@ -72,7 +73,7 @@ for (const [name, answer] of flights) for (const place of ['pc', 'device'] as co
 }
 // The frame around a page of today.
 for (const place of ['pc', 'device'] as const) {
-  const s = answers().live.find(([n]) => /\/interrupted-restart\.json$/.test(n))![1] as Snapshot, { page, end } = await openLine(s, { lock: { here: place } });
+  const { page, end } = await openLine(ofToday(), { lock: { here: place } });
   scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
 }
