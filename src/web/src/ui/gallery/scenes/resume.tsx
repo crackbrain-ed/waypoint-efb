@@ -13,7 +13,7 @@ import { Header } from '../../shell/Header.tsx';
 import { NavRail } from '../../shell/NavRail.tsx';
 import page from '../../../../../../design-system/line/scenes/resume.json';
 import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
-import { PLANE } from '../plane.ts';
+import { AIRLINER } from '../plane.ts';
 import { inWindow, Opens } from '../Opens.tsx';
 import { draw, places, type Shown } from '../tree.tsx';
 
@@ -42,7 +42,7 @@ export default function Scene({ view = 'interrupted' }: { view?: string }) {
           values: lead && <ValueGrid lead={<LeadValue {...lead} more={lead.more && { ...lead.more, open: open && opens === 'more.value', onPress: show }} />}>{values.map((v) => <Value key={v.wire} {...v} />)}</ValueGrid>,
           // Behind a dialog nothing can be pressed: its own filled button is the one of the page then.
           actions: panel?.kind !== 'dialog' && buttons.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={() => setOpen(true)}>{text}</Button>),
-          line: <Line model={line} label={label} list={list} drawing={PLANE} still activity={null} />,
+          line: <Line model={line} label={label} list={list} drawing={AIRLINER} still activity={null} />,
         }} />
       {panel?.kind === 'panel' && <Popover anchor={opener} open={open} onClose={() => setOpen(false)} title={panel.title} heading close="Close">{panel.inside.map(draw)}</Popover>}
       {panel?.kind === 'dialog' && open && <Dialog title={panel.title} actions={panel.answers!.map(({ leads: _, ...a }) => ({ ...a, onPress: none }))}>{panel.inside.map(draw)}</Dialog>}
