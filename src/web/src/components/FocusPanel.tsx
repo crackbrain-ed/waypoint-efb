@@ -27,7 +27,7 @@ function GoalForm({ coaching, calls, close }: { coaching: Coaching; calls: Coach
   const was = coaching.goals.find((g) => g.id === 'rate');
   const [band, setBand] = useState(`${was?.from ?? coaching.bands[0].from} ${was?.to ?? coaching.bands[0].to}`);
   const names: Record<GoalId, string> = {
-    stable: 'Stable by 1,000 ft', rate: 'Landing rate in a band', descent: 'Top of descent within 2 min of plan', pushback: 'Pushback within 45 min of Start',
+    stable: 'Stable by 1,000 ft', touchdown: 'Soft or good touchdown', rate: 'Landing rate in a band', descent: 'Top of descent within 2 min of plan', pushback: 'Pushback within 45 min of Start',
   };
   const choices = coaching.choices.map((id) => ({ value: id as string, label: names[id] }));
   const chosen = [first, second].filter(Boolean) as GoalId[];

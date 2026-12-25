@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  againstPlan, blockText, caughtText, dayName, dayText, goalName, milestoneText, rateTrend, shareText,
+  againstPlan, blockText, caughtText, dayName, dayText, goalName, milestoneText, rateTrend, RUN_RULE, shareText,
 } from './insights.ts';
 import type { InsightMilestone, WeekView } from './state.ts';
 
@@ -44,6 +44,7 @@ test('block time against plan is over, under or as planned', () => {
 
 test('goals are named in the pilot\'s words', () => {
   assert.equal(goalName({ id: 'stable', from: null, to: null }), 'Stable by 1,000 ft');
+  assert.equal(goalName({ id: 'touchdown', from: null, to: null }), 'Soft or good touchdown');
   assert.equal(goalName({ id: 'rate', from: 100, to: 250 }), 'Landing rate 100 to 250 ft/min');
   assert.equal(goalName({ id: 'descent', from: null, to: null }), 'Top of descent within 2 min of plan');
   assert.equal(goalName({ id: 'pushback', from: null, to: null }), 'Pushback within 45 min of Start');
@@ -60,12 +61,16 @@ test('every milestone has a name and a when', () => {
   assert.deepEqual(told({ kind: 'firstLanding', code: 'XBBB', value: 182 }), ['First landing at XBBB', 'Last night, 182 ft/min']);
   assert.deepEqual(told({ kind: 'firstLanding', code: 'XBBB' }), ['First landing at XBBB', 'Last night']);
   assert.deepEqual(told({ kind: 'firstType', type: 'XTWN', code: 'XX-ONE' }), ['First flight on the XTWN', 'Last night, XX-ONE']);
-  assert.deepEqual(told({ kind: 'bandStreak', count: 9 }), ['9 landings in a row in your healthy band', 'Through last night']);
+  assert.deepEqual(told({ kind: 'bandStreak', count: 9 }), ['9 soft or good in a row', 'Through last night']);
   assert.deepEqual(told({ kind: 'stableStreak', count: 5 }), ['5 stable approaches in a row', 'Through last night']);
   assert.deepEqual(told({ kind: 'flights', count: 50, date: '2026-04-02' }), ['50 flights', '2 Apr']);
   assert.deepEqual(told({ kind: 'hours', count: 100 }), ['100 hours in your logbook', 'Last night']);
   assert.deepEqual(told({ kind: 'bestScore', value: 97, code: 'XBBB' }), ['Best landing score so far: 97', 'Last night, into XBBB']);
   assert.deepEqual(told({ kind: 'bestScore', value: 97 }), ['Best landing score so far: 97', 'Last night']);
+});
+
+test('the rule of a run says that a run and a milestone can have changed once', () => {
+  assert.match(RUN_RULE, /a run and its milestone can have changed once, and one already reached can be gone where its landings have no G\.$/);
 });
 
 test('what a check caught is told in words', () => {

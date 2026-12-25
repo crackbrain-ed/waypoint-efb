@@ -4,8 +4,9 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Insights;
 
 /// <param name="EarlierOnType">Completed flights on the type before this one.</param>
+/// <param name="Type">The type as the logbook groups it: its limit judges the G at touchdown.</param>
 /// <param name="On">The flight's plugins: they say whether it was on a network, and whether an airline gave its times.</param>
-public sealed record ScoreContext(int EarlierOnType, FlightPlugins On, bool HasPlan, bool PlanUnread = false);
+public sealed record ScoreContext(int EarlierOnType, FlightPlugins On, bool HasPlan, string? Type, bool PlanUnread = false);
 
 /// <param name="State">scored, partsOnly or none.</param>
 /// <param name="Counted">Parts that could be measured, of <paramref name="Of"/>.</param>
@@ -75,7 +76,7 @@ public static class FlightScores
             return new(id, state, number, counted.Count, parts.Length, parts);
         }
 
-        return (Score("landing", Stable(metrics, draft), Rate(values, draft), Attitude(values, draft),
+        return (Score("landing", Stable(metrics, draft), AtTouchdown(values, context.Type, draft), Attitude(values, draft),
                 LeftOut("aiming", draft.AimingWeight, values.Why("landing.point")),
                 LeftOut("centreline", draft.CentrelineWeight, values.Why("landing.centreline"))),
             Score("flight", FlewPlan(values, draft), AirTime(values, draft), OnTime(values, context, draft),
@@ -97,11 +98,14 @@ public static class FlightScores
         return Counted("stable", draft.StableWeight, (double)told.Count(g => g.Stable == true) / told.Count, missing);
     }
 
-    private static PartView Rate(Values values, ScoreDraft draft)
+    /// <summary>By the G. A landing without one is judged by its rate, and "g" is missing then.</summary>
+    private static PartView AtTouchdown(Values values, string? type, ScoreDraft draft)
     {
-        if (values["landing.rate"] is not { } rate) return LeftOut("rate", draft.RateWeight, values.Why("landing.rate"));
+        if (Touchdown.Judge(values["landing.g"], type).G is { } g)
+            return Counted("touchdown", draft.TouchdownWeight, Touchdown.Share(g, Touchdown.LimitOf(type)));
+        if (values["landing.rate"] is not { } rate) return LeftOut("touchdown", draft.TouchdownWeight, values.Why("landing.rate"));
         var outside = Math.Max(0, Math.Max(draft.BandFromFpm - rate, rate - draft.BandToFpm));
-        return Counted("rate", draft.RateWeight, Math.Max(0, 1 - outside / draft.RateFalloffFpm));
+        return Counted("touchdown", draft.TouchdownWeight, Math.Max(0, 1 - outside / draft.RateFalloffFpm), ["g"]);
     }
 
     private static PartView Attitude(Values values, ScoreDraft draft)
@@ -110,7 +114,6 @@ public static class FlightScores
         {
             ("pitch", "landing.pitch", v => v >= draft.PitchMinDeg && v <= draft.PitchMaxDeg),
             ("bank", "landing.bank", v => Math.Abs(v) <= draft.BankMaxDeg),
-            ("g", "landing.g", v => v <= draft.GMax),
         };
         var told = limits.Where(l => values[l.Key] is not null).ToList();
         if (told.Count == 0) return LeftOut("attitude", draft.AttitudeWeight, values.Why("landing.pitch"));

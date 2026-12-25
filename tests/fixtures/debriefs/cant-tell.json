@@ -26,7 +26,7 @@
   "plan": null,
   "flownLevelFt": null,
   "aways": [],
-  "method": "draft 1",
+  "method": "draft 2",
   "metrics": {
     "landing.rate": {
       "value": null,
@@ -302,7 +302,7 @@
         "missing": []
       },
       {
-        "id": "rate",
+        "id": "touchdown",
         "max": 25,
         "points": null,
         "reason": "noTouchdown",

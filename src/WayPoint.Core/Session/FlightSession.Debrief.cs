@@ -34,22 +34,23 @@ public sealed partial class FlightSession
             var history = onType.Take(draft.LookBackFlights - 1).Select(e => History(e.Id, draft)).ToList();
 
             var gates = FlightScores.Gates(metrics, draft);
-            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, kept.Unread), draft);
+            // Under the type the logbook has it, and from the metric: a landing has the same word and score on both.
+            var completed = store.LoadCompleted(flight.Source);
+            var listed = completed.FirstOrDefault(f => f.Id == id);
+            var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
+            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;
             var words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
                 (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
                 times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft);
-            // Under the type the logbook has it, and from the metric: a landing has the same word on both.
-            var completed = store.LoadCompleted(flight.Source);
-            var listed = completed.FirstOrDefault(f => f.Id == id);
             var g = metrics.FirstOrDefault(m => m.Key == "landing.g");
             return (CommandResult.Ok, debrief with
             {
                 Figures = figures with
                 {
-                    Touchdown = figures.Touchdown?.Judged(g?.Value, listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type), g?.Reason),
+                    Touchdown = figures.Touchdown?.Judged(g?.Value, group, g?.Reason),
                 },
                 Plan = times,
                 Words = words,
@@ -61,7 +62,7 @@ public sealed partial class FlightSession
                 Gates = gates,
                 Notes = CoachNotes.From(metrics, gates, history, draft, muted),
                 Band = new(draft.BandFromFpm, draft.BandToFpm),
-                Limits = new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, draft.GMax, draft.LevelAsPlannedFt, draft.NeedleShare, draft.SpeedChangeKt),
+                Limits = new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, Touchdown.GoodTo, draft.LevelAsPlannedFt, draft.NeedleShare, draft.SpeedChangeKt),
                 Type = new(type, onType.Count + 1),
                 First = all.Count == 0 ? FirstOf(flight, rows, plan) : null,
                 Approach = ApproachOf(debrief.Figures, rows),
@@ -114,9 +115,10 @@ public sealed partial class FlightSession
             if (_recorder.Store.Load(id) is not { } flight) return new(null, null, null);
             var metrics = MetricsOf(flight);
             var gates = FlightScores.Gates(metrics, draft);
-            var rate = metrics.FirstOrDefault(m => m.Key == "landing.rate")?.Value;
+            double? Of(string key) => metrics.FirstOrDefault(m => m.Key == key)?.Value;
+            var rate = Of("landing.rate");
             return new(gates[0].Stable, gates.Any(g => g.Stable is null) ? null : gates.All(g => g.Stable == true),
-                rate is { } r ? r >= draft.BandFromFpm && r <= draft.BandToFpm : null);
+                rate is { } r ? r >= draft.BandFromFpm && r <= draft.BandToFpm && Touchdown.IsSoftOrGood(Of("landing.g")) != false : null);
         }
         // One old flight that can't be read ends a streak; it doesn't take tonight's debrief with it.
         catch (StoreException)
