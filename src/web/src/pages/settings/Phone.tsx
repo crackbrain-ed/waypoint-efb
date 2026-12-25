@@ -10,6 +10,9 @@ import type { GroupProps } from './group.ts';
 import { SetRows, whereOf } from './SetRows.tsx';
 import { useAnswer } from './useAnswer.ts';
 
+/** The tablet's browser has none, and nothing to copy: the address is the PC's to show. */
+const clipboard = () => (__TABLET__ ? undefined : navigator.clipboard);
+
 /** How often the page looks how the tablet's app stands: it changes by itself, when the sim is closed. */
 const LOOK = 3000;
 
@@ -63,13 +66,13 @@ export function Phone(group: GroupProps) {
       case 'set.phone.signOut': return void phone.change(key, () => send('set.phone.signOut'));
       case 'set.pin.open': return show(area === args.area ? null : args.area as PinArea);
       case 'set.pin.lockAfter': return void pin.change(key, () => send('set.pin.lockAfter', { minutes: Number(value) }));
-      case 'set.copy': return void navigator.clipboard.writeText(args.text as string).then(() => setCopied(args.what as string), () => setCopied(null));
+      case 'set.copy': return void clipboard()?.writeText(args.text as string).then(() => setCopied(args.what as string), () => setCopied(null));
       case 'set.tablet.add': case 'set.tablet.remove': case 'set.tablet.folder': return void tablet.change(key, () => send(id));
     }
   };
   const rows = phoneAndPin({
     phone: phone.view, pin: pin.view, why: { phone: phone.why, pin: pin.why }, where, area, wrong, wait, copied,
-    copies: !!navigator.clipboard, tips: held.view?.wallpaper.showTips ?? true,
+    copies: !!clipboard(), tips: held.view?.wallpaper.showTips ?? true,
   });
   return (
     <div data-v="set.rows">
