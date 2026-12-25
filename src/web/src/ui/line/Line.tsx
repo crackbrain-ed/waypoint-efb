@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
-import { besideAircraft, between, drawnOf, glides, isWarning, lastLine, layoutOf, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -26,8 +26,8 @@ export interface LineProps {
   route?: number | null;
   still?: boolean;
   clock?: LineClock;
-  /** What else stands on the line, drawn under it: the wind, the light. */
-  children?: (view: View) => ReactNode;
+  /** What else stands on the line, drawn under it: the wind, the light. `steps` is where the small steps stand, which hide what is under them. */
+  children?: (view: View, steps: { left: number; right: number; top: number } | null) => ReactNode;
 }
 
 const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
@@ -71,7 +71,7 @@ export function Line(props: LineProps) {
       {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}
       <div className="wl-said wl-line__said">
         <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
-        <ul>{model.nodes.filter((n) => !n.press).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
+        <ul>{model.nodes.filter((n) => !n.press || n.at < model.camera.from || n.at > model.camera.to).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
       </div>
     </div>
   );
@@ -86,18 +86,20 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
   const view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units), { x, y } = view;
   const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, all.aircraft, all.stops), words: all.stretches.get(i), i }));
   const on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = model.heights.length ? Math.max(0, 1 - (view.ground - y(now.at)) / 24) : Number(aircraft.gear);
-  // On a phone one airport is shown, so the route ends at the edge of the page.
-  const end = view.width - (view.small ? view.width * 0.1 : size.axis), foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
+  // On a phone one airport is shown, so the route spans the page.
+  const side = view.small ? view.width * 0.1 : size.axis, end = view.width - side, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
   // The route stands under the steps, or is not drawn.
   const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 8) * 2);
+  const pressed = all.stops.filter((s) => s.stop.press), up = lifted(pressed);
   return (
     <>
       <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
-        {children?.(view)}
+        {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top })}
         {lines.map(({ kind, from, to, i }) => { const d = LOOKS[kind] && track(view, from, to); return d ? <path key={i} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} d={d} /> : null; })}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
-        {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: size.axis, y: foot }} to={{ x: end, y: foot }} />}
+        {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}
         {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
+        {all.points.map(({ mark, x: px, y: py, words }) => <g key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" />{words && <text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>}</g>)}
         {all.stops.map((s) => <LineNode key={s.stop.id} {...s} />)}
         {lines.map(({ kind, words, i }) => words && LOOKS[kind] && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
         {all.sectors.map((s) => <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} />)}
@@ -107,8 +109,9 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
           <Aircraft drawing={drawing} length={planeLength(view, units ?? 376) * view.plane} x={x(now.at)} y={y(now.at)} pitch={now.pitch} gear={aircraft.gear} grounded={grounded} dim={aircraft.dim || !aircraft.placed} />
         )}
       </svg>
-      {all.stops.map(({ stop, x: left, y: top }) => stop.press && (
-        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press.id} aria-label={nodeWords(stop, model.words)} style={{ left, top }} onClick={() => stop.press!.run()} />
+      {pressed.map(({ stop, x: left, y: top }, i) => (
+        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
+          style={{ left, top: up[i] ? top - HIT / 2 : top, zIndex: up[i] ? 0 : 1 }} onClick={(e) => stop.press!.run(e.currentTarget)} />
       ))}
       {steps && all.steps && (
         <div className="wl-line__steps" style={{ top: all.steps.top, maxWidth: all.steps.width, ...(all.steps.flip ? { right: view.width - all.steps.left - all.steps.width } : { left: all.steps.left }) }}>

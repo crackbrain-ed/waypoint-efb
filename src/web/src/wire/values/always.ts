@@ -42,7 +42,7 @@ export const always = {
     missing: 'hide', pace: 'step',
   },
   'line.aircraft': { shows: 'The drawing of the type', reads: ['live.aircraftType', 'live.planType'], shape: ['ui/lib/plane.ts'], missing: { says: 'the plain drawing' }, pace: 'once' },
-  'line.start': { shows: 'The start point of the line', reads: ['live.stage'], shape: ['stage/linePlace.ts'], missing: 'never', pace: 'step', until: 'E1' },
+  'line.start': { shows: 'The start point of the line', reads: ['live.stage'], shape: ['stage/linePlace.ts'], missing: 'never', pace: 'step' },
   'line.pitch': {
     shows: "The aircraft's pitch: the table by place along the line, held to the sim's", reads: ['live.stage', 'live.pitch'], shape: ['stage/pitch.ts'],
     missing: { says: 'the table alone' }, stale: { says: 'the table alone' }, pace: 'snap',

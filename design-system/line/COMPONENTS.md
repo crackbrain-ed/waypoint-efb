@@ -151,7 +151,7 @@ States: figure, word, old, no reading, a second line, opens a list. Where: Fly.
 
 The large value and up to seven small ones, in line. Use it for the top of a flight stage. Not for a table of flights.
 
-States: two rows, one row, three columns on a phone. Where: Fly.
+States: two rows, one row, three columns on a phone, two with long units. Where: Fly.
 
 ### Digits
 
@@ -449,9 +449,9 @@ States: height, speed, gates. Where: Logbook, Fly after landing.
 
 ### ApproachLanes
 
-The last approaches over each other, the newest bright. Use it to see a habit. Not for one approach alone.
+The last approaches over each other, the newest bright. Use it to see a habit. Not to look into one landing; that is the ApproachChart.
 
-States: newest, earlier, gear and flaps. Where: Logbook.
+States: newest, earlier, gear and flaps, a lane not recorded. Where: Logbook.
 
 ### GateDots
 
@@ -481,13 +481,13 @@ States: how measured, how scored. Where: Logbook.
 
 Every landing by aircraft type, with the middle marked. Use it to compare types. Not to compare flights over time.
 
-States: one type, several types. Where: Logbook.
+States: soft or good, firm or hard, the middle one, no landing recorded. Where: Logbook.
 
 ### DayGrid
 
 A square for each day, filled when you flew. Use it for half a year at a time. Not for hours or distance.
 
-States: none, one flight, two or more, imported. Where: Logbook.
+States: none, flown, imported, both, two or more. Where: Logbook.
 
 ### Globe
 
@@ -499,7 +499,7 @@ States: airport, chosen airport, route. Where: Logbook.
 
 The time from Start to pushback, in pieces. Use it to show where an evening went. Not for the flight itself; that is the Line.
 
-States: wayPoint's time, other time. Where: Logbook.
+States: wayPoint's step, a wait for a tool, your own time, not told apart, a new plan. Where: Logbook.
 
 ### Stamps
 

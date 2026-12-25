@@ -49,3 +49,9 @@ export function draw(what: ReactNode) {
 
 /** A press with the mouse or the finger. */
 export const click = (on: Element) => act(() => { (on as HTMLElement).click(); });
+
+/** What a chart has drawn, as it was handed to React: the same object as long as its draw function has not run again. */
+export const drawingOf = (place: Element): unknown => {
+  const svg = place.querySelector('svg.wl-chart')!, key = Object.keys(svg).find((k) => k.startsWith('__reactProps$'))!;
+  return (svg as unknown as Record<string, { children: unknown }>)[key].children;
+};

@@ -3,7 +3,6 @@
    States: height, speed, gates.
    Where: Logbook, Fly after landing. */
 @layer wl-components {
-  .wl-approach-chart__lanes { display: block; width: 100%; overflow: visible; height: calc(var(--wl-size-chart) * 2); }
   .wl-approach-chart__gate { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-approach-chart__height { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
   .wl-approach-chart__speed { fill: none; stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 6 5; }
@@ -16,8 +15,5 @@
   .wl-approach-chart__note { fill: var(--wl-color-text); color: var(--wl-color-text); }
   /* What can't be told is quiet. */
   .wl-approach-chart__note[data-quiet] { fill: var(--wl-color-muted); color: var(--wl-color-muted); }
-  .wl-approach-chart__legend { display: flex; gap: var(--wl-space-4); padding-top: var(--wl-space-5); color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-approach-chart__key { display: flex; align-items: center; gap: var(--wl-space-2); }
-  .wl-approach-chart__swatch { flex: none; width: var(--wl-size-icon); height: var(--wl-size-tick); }
   .wl-approach-chart__notes { display: grid; gap: var(--wl-space-1); padding-top: var(--wl-space-2); font: var(--wl-type-label); }
 }

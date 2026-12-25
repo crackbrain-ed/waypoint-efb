@@ -1,10 +1,14 @@
 /* ApproachLanes: The last approaches over each other, the newest bright.
-   Use it to see a habit. Not for one approach alone.
-   States: newest, earlier, gear and flaps.
+   Use it to see a habit. Not to look into one landing; that is the ApproachChart.
+   States: newest, earlier, gear and flaps, a lane not recorded.
    Where: Logbook. */
 @layer wl-components {
-  .wl-approach-lanes__zone { fill: var(--wl-color-chart-band); }
-  .wl-approach-lanes__past { fill: none; stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
-  .wl-approach-lanes__newest { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
-  .wl-approach-lanes__config { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-line); }
+  .wl-approach-lanes__name { fill: var(--wl-color-text); font: var(--wl-type-body-strong); }
+  .wl-approach-lanes__gate { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); stroke-dasharray: 3 5; }
+  .wl-approach-lanes__past { opacity: .55; }
+  /* A word over a line stays readable. */
+  .wl-approach-lanes__say { fill: var(--wl-color-text); font: var(--wl-type-small-strong); paint-order: stroke; stroke: var(--wl-color-ground); stroke-width: var(--wl-size-line); }
+  .wl-approach-lanes__config { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); }
+  .wl-approach-lanes__step { fill: var(--wl-color-text); font: var(--wl-type-small); }
+  .wl-approach-lanes__why { padding-top: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
 }

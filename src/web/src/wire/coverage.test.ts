@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '../testing/coverage.ts';
-import { cruiseViews } from '../testing/cruiseViews.ts';
+import { stageViews } from '../testing/stageViews.ts';
 import { close, document, media } from '../testing/dom.ts';
 import { openLine } from '../testing/line.ts';
 import type { Snapshot } from '../state.ts';
@@ -17,10 +17,14 @@ import { values } from './values/index.ts';
 
 const maps: Maps = { values, presses, activities };
 after(close);
+function noReport(s: Snapshot): Snapshot { s.flight!.weather = null; return s; }
 /** The pages, each from the pinned answers that show it. */
 const scenes: Scene[] = [];
-const cruises: [string, unknown][] = [...answers().live.filter(([n]) => /cruise/.test(n)), ['a cruise off its route', cruiseViews.offroute()[0]]];
-for (const [name, answer] of cruises) for (const place of ['pc', 'device'] as const) {
+const flights: [string, unknown][] = [
+  ...answers().live.filter(([n]) => /(cruise|vatsim-(taxi-out|climb|descent|approach|taxi-in))\.json$/.test(n)), ['a cruise off its route', stageViews.cruise.offroute()[0]],
+  ['at the stand', stageViews.stages.stand()[0]], ['at the stand without a report', noReport(stageViews.stages.stand()[0])], ['a landing with its G', stageViews.stages.taxiIn()[0]],
+];
+for (const [name, answer] of flights) for (const place of ['pc', 'device'] as const) {
   const { page, end } = await openLine(answer as Snapshot, { lock: { here: place } });
   if (page.all('.wl-app-shell').length) scenes.push({ name: `${name} on ${place}`, place, markup: page.app.outerHTML });
   // Each list one press away, beside its value and on a phone.
@@ -32,7 +36,13 @@ for (const [name, answer] of cruises) for (const place of ['pc', 'device'] as co
       page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
     }
   }
+  // And of each stop of the line.
   media.phone = false;
+  page.all('[data-press="more.stop"]').forEach((_, i) => {
+    page.click(page.all('[data-press="more.stop"]')[i]);
+    scenes.push({ name: `${name} on ${place}, a stop`, place, markup: document.querySelector('.wl-popover')!.outerHTML });
+    page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  });
   if (place === 'pc' && page.all('[data-press="away.leave"]').length) {
     page.click(page.button('Step away'));
     scenes.push({ name: `${name}, a press on its way`, place, markup: page.app.outerHTML });
@@ -41,7 +51,7 @@ for (const [name, answer] of cruises) for (const place of ['pc', 'device'] as co
 }
 // The frame around a page of today.
 for (const place of ['pc', 'device'] as const) {
-  const { page, end } = await openLine(answers().live.find(([n]) => /\/climb\.json$/.test(n))![1] as Snapshot, { lock: { here: place } });
+  const { page, end } = await openLine(answers().live.find(([n]) => /\/on-stand\.json$/.test(n))![1] as Snapshot, { lock: { here: place } });
   scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
 }

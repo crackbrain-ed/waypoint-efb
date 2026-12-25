@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
-import { drawApproach, type ApproachWords, type FlownApproach } from '../lib/approach.ts';
-import { freeRoom, wordWidth } from '../lib/chart.ts';
-import { useWidth } from '../lib/width.ts';
+import { drawApproach, type ApproachDrawing, type ApproachWords, type FlownApproach } from '../lib/approach.ts';
+import { freeRoom, linePath, runs, wordWidth, type Box } from '../lib/chart.ts';
+import { Chart, type Signs, type Table } from './Chart.tsx';
 
 export interface ApproachChartProps<R extends string, D extends FlownApproach<R>> {
   approach: D;
@@ -17,82 +17,84 @@ export interface ApproachChartProps<R extends string, D extends FlownApproach<R>
   none: string;
 }
 
-const pc = (n: number) => `${n}%`;
-/** Before it is measured every word has room. */
-const USUAL = 1000;
-/** The two heights the chart is drawn in, on a phone and else. */
-const LOW = 360, HIGH = 440;
+const LANES = ['height', 'speed', 'sink'] as const;
+/** What is drawn, all of it plain: where each thing stands in percent, its words, and the table. */
+interface Data extends Omit<ApproachDrawing, 'area' | (typeof LANES)[number]> { gearDown: string; configuration: string; table: Table }
 
-/** One approach from 10 nm to the touchdown in four lanes: height, speed, sink rate, and flaps with the gear. A word without room stands under the chart. */
-export function ApproachChart<R extends string, D extends FlownApproach<R>>({ approach, words, legend, gearDown, head, gear, none }: ApproachChartProps<R, D>) {
-  const [place, measured] = useWidth<HTMLDivElement>(), width = measured || USUAL, chart = drawApproach<R, D>(approach, words);
-  const height = width <= 700 ? LOW : HIGH, free = freeRoom(width);
-  /** Takes the room of a word; false where it has none. */
-  const room = (t: { x: number; y: number; dx?: number; dy?: number; anchor?: string }, text: string) =>
-    free({ x: (t.x / 100) * width + (t.dx ?? 0), y: (t.y / 100) * height + (t.dy ?? 0), anchor: t.anchor }, text);
-  const named = chart.segments.filter((s) => s.name && (s.width / 100) * width > wordWidth(s.name) + 16);
-  // The words of the axes come first, then what belongs to a place, then the notes beside the points.
-  for (const l of chart.lanes) room(l, l.text);
-  for (const s of named) room({ x: s.x, y: 92, dx: 8, dy: 5 }, s.name!);
-  if (chart.gear) room({ ...chart.gear, dx: 9, dy: -4 }, gearDown);
-  const ticks = [...chart.ticks].reverse().filter((t) => room(t, t.text));
-  const notes = chart.notes.map((n) => { const all = `${n.num ?? ''}${n.text}`, whole = room(n, all); return { ...n, whole, part: !whole && !!n.num && room(n, n.num) }; });
-  // What has no room in the chart stands under it, so a phone has every word too.
-  const tight = [...notes.filter((n) => !n.whole).map((n) => ({ about: [n.lane, n.gate].filter(Boolean).join(', '), text: `${n.num ?? ''}${n.text}`, quiet: n.quiet })),
-    ...chart.segments.filter((s) => s.name && !named.includes(s)).map((s) => ({ about: words.lanes.configuration, text: s.name!, quiet: false }))], points = approach.approach?.points ?? [];
-  const cell = (value: number | null, say: (n: string) => string) => (value === null ? none : say(words.number(value)));
+/** Lower on a phone. */
+const high = (width: number) => (width <= 700 ? 364 : 444);
+const edges = () => ({ top: 0, bottom: 4 });
+const tableOf = (data: Data) => data.table;
+
+/** Which words have room. The words of the axes come first, then what belongs to a place, then the notes beside the points. */
+function placed(chart: Data, box: Box) {
+  const free = freeRoom(box.width), at = (p: { x: number; y: number }) => ({ x: (p.x / 100) * box.width, y: (p.y / 100) * box.bottom });
+  const word = <T extends { x: number; y: number; dx?: number; dy?: number }>(t: T) => { const p = at(t); return { ...t, x: p.x + (t.dx ?? 0), y: p.y + (t.dy ?? 0) }; };
+  const lanes = chart.lanes.map(word), segments = chart.segments.map((s) => ({ ...s, x: at({ x: s.x, y: 0 }).x, width: (s.width / 100) * box.width, y: 0.92 * box.bottom + 5 }));
+  for (const l of lanes) free(l, l.text);
+  const named = segments.filter((s) => s.name && s.width > wordWidth(s.name) + 16);
+  for (const s of named) free({ x: s.x + 8, y: s.y }, s.name!);
+  const gear = chart.gear && at(chart.gear);
+  if (gear) free({ x: gear.x + 9, y: gear.y - 4 }, chart.gearDown);
+  const ticks = chart.ticks.map(word).reverse().filter((t) => free(t, t.text));
+  const notes = chart.notes.map(word).map((n) => { const all = `${n.num ?? ''}${n.text}`, whole = free(n, all); return { ...n, all, whole, part: !whole && !!n.num && free(n, n.num) }; });
+  return { at, lanes, segments, named, gear, ticks, notes };
+}
+
+function draw(chart: Data, box: Box) {
+  const { at, lanes, segments, named, gear, ticks, notes } = placed(chart, box);
   return (
-    <div>
-      <div className="wl-approach-chart" ref={place} role="img" aria-label={chart.label}>
-        <svg className="wl-approach-chart__lanes" aria-hidden="true">
-          {[...chart.axis, ...chart.grid].map((y) => <line className="wl-chart__grid" x1="0" x2="100%" y1={pc(y)} y2={pc(y)} key={y} />)}
-          {chart.gates.map((g) => <line className="wl-approach-chart__gate" x1={pc(g.x)} x2={pc(g.x)} y1="4%" y2="95%" key={g.label} />)}
-          <svg width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none">
-            {(['height', 'speed', 'sink'] as const).map((lane) => chart[lane] && <path className={`wl-approach-chart__${lane}`} d={chart[lane]} vectorEffect="non-scaling-stroke" key={lane} />)}
-          </svg>
-          {chart.segments.map((s) => (
-            <Fragment key={s.x}>
-              <rect className="wl-approach-chart__flaps" x={pc(s.x)} y="89%" width={pc(s.width)} height="6%" />
-              {named.includes(s) && <text className="wl-chart__word wl-chart__word--strong" x={pc(s.x)} y="92%" dx="8" dy="5">{s.name}</text>}
-            </Fragment>
-          ))}
-          {chart.gear && <svg x={pc(chart.gear.x)} y={pc(chart.gear.y)} overflow="visible"><path className="wl-approach-chart__gear" d="M0-1-5-9H5Z" /></svg>}
-          {chart.gear && <text className="wl-chart__word wl-chart__word--strong" x={pc(chart.gear.x)} y={pc(chart.gear.y)} dx="9" dy="-4">{gearDown}</text>}
-          {ticks.map((t) => <text className="wl-chart__word wl-approach-chart__word" x={pc(t.x)} y={pc(t.y)} dy={t.dy} textAnchor={t.anchor as 'start'} key={`${t.text}${t.y}`}>{t.text}</text>)}
-          {chart.lanes.map((l) => <text className="wl-chart__word wl-chart__word--strong" x={pc(l.x)} y={pc(l.y)} dy={l.dy} key={l.text}>{l.text}</text>)}
-          {chart.gates.map((g) => <text className="wl-chart__word" x={pc(g.x)} y="0" dy="12" textAnchor="middle" key={g.label}>{g.label}</text>)}
-          {chart.dots.map((d, i) => <circle className="wl-approach-chart__point" cx={pc(d.x)} cy={pc(d.y)} r="4" key={i} />)}
-          {notes.map((n, i) => (n.whole || n.part) && (
-            <text className="wl-approach-chart__word wl-approach-chart__note" data-quiet={n.quiet || undefined} x={pc(n.x)} y={pc(n.y)} dx={n.dx} dy={n.dy} textAnchor={n.anchor as 'start'} key={i}>
-              {n.num && <tspan className="wl-chart__word--strong">{n.num}</tspan>}{n.whole && n.text}
-            </text>
-          ))}
-        </svg>
-      </div>
-      <ul className="wl-approach-chart__legend">
-        <li className="wl-approach-chart__key"><svg className="wl-approach-chart__swatch" viewBox="0 0 24 16" aria-hidden="true"><path className="wl-approach-chart__height" d="M1 8H23" /></svg>{legend.flown}</li>
-        <li className="wl-approach-chart__key"><svg className="wl-approach-chart__swatch" viewBox="0 0 24 16" aria-hidden="true"><circle className="wl-approach-chart__point" cx="12" cy="8" r="4" /></svg>{legend.atGate}</li>
-        <li className="wl-approach-chart__key"><svg className="wl-approach-chart__swatch" viewBox="0 0 24 16" aria-hidden="true"><path className="wl-approach-chart__gate" d="M12 0V16" /></svg>{legend.gate}</li>
-      </ul>
-      {tight.length > 0 && (
-        <ul className="wl-approach-chart__notes">
-          {tight.map((n, i) => <li className="wl-approach-chart__note" data-quiet={n.quiet || undefined} key={i}><b>{n.about}</b> {n.text}</li>)}
-        </ul>
-      )}
-      {points.length > 0 && (
-        <div className="wl-said"><table>
-          <caption>{chart.label}</caption>
-          <thead><tr>{head.map((text) => <th scope="col" key={text}>{text}</th>)}</tr></thead>
-          <tbody>
-            {points.map((p) => (
-              <tr key={p.distanceNm}>
-                <th scope="row">{words.nm(p.distanceNm.toFixed(1))}</th><td>{cell(p.heightFt, words.ft)}</td><td>{cell(p.speedKt, words.kt)}</td><td>{cell(p.sinkFpm, words.fpm)}</td>
-                <td>{p.flaps === null ? none : words.flaps(p.flaps)}</td><td>{p.gearDown === null ? none : p.gearDown ? gear.down : gear.up}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table></div>
-      )}
-    </div>
+    <>
+      {[...chart.axis, ...chart.grid].map((y) => <line className="wl-chart__grid" x1="0" x2={box.width} y1={at({ x: 0, y }).y} y2={at({ x: 0, y }).y} key={y} />)}
+      {chart.gates.map((g) => <line className="wl-approach-chart__gate" x1={at({ x: g.x, y: 0 }).x} x2={at({ x: g.x, y: 0 }).x} y1={0.04 * box.bottom} y2={0.95 * box.bottom} key={g.label} />)}
+      {LANES.map((lane) => runs(chart.lines[lane]).map((run, i) => <path className={`wl-approach-chart__${lane}`} d={linePath(run.map(at), 1) ?? undefined} key={`${lane}${i}`} />))}
+      {segments.map((s) => (
+        <Fragment key={s.x}>
+          <rect className="wl-approach-chart__flaps" x={s.x} y={0.89 * box.bottom} width={s.width} height={0.06 * box.bottom} />
+          {named.includes(s) && <text className="wl-chart__word wl-chart__word--strong" x={s.x + 8} y={s.y}>{s.name}</text>}
+        </Fragment>
+      ))}
+      {gear && <path className="wl-approach-chart__gear" d={`M${gear.x} ${gear.y - 1}l-5-8h10z`} />}
+      {gear && <text className="wl-chart__word wl-chart__word--strong" x={gear.x + 9} y={gear.y - 4}>{chart.gearDown}</text>}
+      {ticks.map((t) => <text className="wl-chart__word wl-approach-chart__word" x={t.x} y={t.y} textAnchor={t.anchor as 'start'} key={`${t.text}${t.y}`}>{t.text}</text>)}
+      {lanes.map((l) => <text className="wl-chart__word wl-chart__word--strong" x={l.x} y={l.y} key={l.text}>{l.text}</text>)}
+      {chart.gates.map((g) => <text className="wl-chart__word" x={at({ x: g.x, y: 0 }).x} y="12" textAnchor="middle" key={g.label}>{g.label}</text>)}
+      {chart.dots.map((d, i) => <circle className="wl-approach-chart__point" cx={at(d).x} cy={at(d).y} r="4" key={i} />)}
+      {notes.map((n, i) => (n.whole || n.part) && (
+        <text className="wl-approach-chart__word wl-approach-chart__note" data-quiet={n.quiet || undefined} x={n.x} y={n.y} textAnchor={n.anchor as 'start'} key={i}>
+          {n.num && <tspan className="wl-chart__word--strong">{n.num}</tspan>}{n.whole && n.text}
+        </text>
+      ))}
+    </>
   );
+}
+
+/** What has no room in the chart stands under it, so a phone has every word too. */
+function under(chart: Data, box: Box) {
+  const { segments, named, notes } = placed(chart, box);
+  const tight = [...notes.filter((n) => !n.whole).map((n) => ({ about: [n.lane, n.gate].filter(Boolean).join(', '), text: n.all, quiet: n.quiet })),
+    ...segments.filter((s) => s.name && !named.includes(s)).map((s) => ({ about: chart.configuration, text: s.name!, quiet: false }))];
+  return tight.length > 0 && (
+    <ul className="wl-approach-chart__notes">
+      {tight.map((n, i) => <li className="wl-approach-chart__note" data-quiet={n.quiet || undefined} key={i}><b>{n.about}</b> {n.text}</li>)}
+    </ul>
+  );
+}
+
+const signsOf = (legend: { flown: string; atGate: string; gate: string }): Signs => [
+  { kind: 'line', text: legend.flown }, { kind: { drawn: <circle className="wl-approach-chart__point" cx="12" cy="8" r="4" /> }, text: legend.atGate },
+  { kind: { drawn: <path className="wl-approach-chart__gate" d="M12 0V16" /> }, text: legend.gate },
+];
+
+/** One approach from 10 nm to the touchdown in four lanes: height, speed, sink rate, and flaps with the gear. */
+export function ApproachChart<R extends string, D extends FlownApproach<R>>({ approach, words, legend, gearDown, head, gear, none }: ApproachChartProps<R, D>) {
+  const { area: _, height: __, speed: ___, sink: ____, ...drawn } = drawApproach<R, D>(approach, words);
+  const cell = (value: number | null, say: (n: string) => string) => (value === null ? none : say(words.number(value)));
+  const rows = (approach.approach?.points ?? []).map((p) => ({
+    id: `${p.distanceNm}`, cells: [words.nm(p.distanceNm.toFixed(1)), cell(p.heightFt, words.ft), cell(p.speedKt, words.kt), cell(p.sinkFpm, words.fpm),
+      p.flaps === null ? none : words.flaps(p.flaps), p.gearDown === null ? none : p.gearDown ? gear.down : gear.up],
+  }));
+  // Why something is not drawn is a row too: in the drawing nobody hears it.
+  const why = drawn.notes.filter((n) => n.quiet).map((n) => ({ id: `${n.lane}, ${n.text}`, cells: [n.lane, n.text] }));
+  return <Chart label={drawn.label} data={{ ...drawn, gearDown, configuration: words.lanes.configuration, table: { head, rows: [...rows, ...why] } }} draw={draw} under={under} table={tableOf} edges={edges} height={high} signs={signsOf(legend)} />;
 }

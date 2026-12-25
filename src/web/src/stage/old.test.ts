@@ -16,6 +16,9 @@ test('the age in words', () => {
   assert.deepEqual([readText(at(150), now, false), readText(at(150), now, true), readText(null, now, true)], ['2 min ago', 'last read 10:40Z', null]);
 });
 
+/** Not the sim's: a pause of it leaves them as they are. */
+const notOfTheSim = ['std.off', 'std.rwy', 'txo.squawk', 'txi.land', 'txi.fuel'];
+
 test('every value that is stale hands over when it was read, in every pinned answer', () => {
   let seen = 0;
   for (const [name, answer] of answers().live) for (const [lost, paused] of [[true, false], [false, true]]) {
@@ -24,6 +27,7 @@ test('every value that is stale hands over when it was read, in every pinned ans
     const m = stageModel(s, { lost });
     if (!m.built) continue;
     for (const v of m.values) if (v.state !== 'sign') {
+      if (paused && notOfTheSim.includes(v.wire)) { assert.equal(v.state, 'ok', `${name}: ${v.label}`); continue; }
       assert.equal(v.state, 'stale', `${name}: ${v.label}`);
       assert.ok(v.state === 'stale' && v.at, `${name}: ${v.label} has its time`);
       seen++;
