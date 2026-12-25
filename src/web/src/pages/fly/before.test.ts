@@ -427,6 +427,108 @@ test('only an airport the directory holds is taken: ROME is none, and nothing go
   }
 });
 
+/** The reads of airports by their code, held back until the test answers. After the page is open: it brings its own reads. */
+function heldNames() {
+  const real = globalThis.fetch, out: { code: string; ok: (r: Response) => void; no: (e: Error) => void }[] = [];
+  globalThis.fetch = ((url: string, init?: RequestInit) => (String(url).startsWith('/api/airports/names') ? new Promise<Response>((ok, no) => { out.push({ code: String(url).slice(-4), ok, no }); }) : real(url, init))) as typeof fetch;
+  const steady = async () => { for (let i = 0; i < 4; i++) await tick(); };
+  return {
+    /** Every read of the code that waits is answered: found, unknown, or not at all. */
+    answer: async (code: string, how: 'found' | 'none' | 'lost') => {
+      const mine = out.filter((o) => o.code === code);
+      assert.ok(mine.length > 0, `${code} was asked for`);
+      for (const o of mine) { out.splice(out.indexOf(o), 1); if (how === 'lost') o.no(new Error('lost')); else o.ok(Response.json(how === 'found' ? { [code]: { icao: code, name: 'Testfield', lat: 1, lon: 1 } } : {})); }
+      await steady();
+    },
+    steady, back: () => { globalThis.fetch = real; },
+  };
+}
+const field = (b: Open) => b.page.all<HTMLInputElement>('.wl-where-to__field')[0];
+/** Where to as the page shows it: the field, or the route in its place. */
+const shownTo = (b: Open) => field(b)?.value ?? /to (\w{4})$/.exec(b.page.find('[data-v="pre.to"]').textContent!)![1];
+/** The one rule of a free flight: Dispatch is on when nothing is typed, or an airport that is known. */
+const holds = (b: Open, at: string) => assert.equal(!!dispatch(b) && !dispatch(b).disabled, !field(b) || field(b).value === '', `${at}: "${shownTo(b)}"`);
+
+test('risk 3: letters in where to hold Dispatch back also after a choice in From', async () => {
+  for (const [text, how] of [['RO', null], ['ZZZZ', 'none'], ['ZZZY', 'lost'], ['ZZZX', 'out']] as const) {
+    const b = await openBefore(before('justFly')), names = heldNames();
+    try {
+      write(field(b), text);
+      await names.steady();
+      if (how === 'none' || how === 'lost') await names.answer(text, how);
+      holds(b, 'typed');
+      await b.take('fly.pick.from', 'XEXD');
+      await names.steady();
+      assert.deepEqual([b.value('fly.pick.from'), shownTo(b)], ['XEXD', text]);
+      holds(b, 'after From');
+      if (dispatch(b)) b.page.click(dispatch(b));
+      await tick();
+      assert.equal(b.starts().length, 0, text);
+      if (how === 'out') {
+        // The answer takes the airport, and the choice in From stays.
+        await names.answer(text, 'found');
+        assert.deepEqual([b.value('fly.pick.from'), shownTo(b)], ['XEXD', text]);
+        b.page.click(dispatch(b));
+        await tick();
+        assert.deepEqual(b.starts().map((x) => [x.from, x.to]), [['XEXD', text]]);
+      }
+    } finally { names.back(); }
+    b.end();
+  }
+});
+
+test('risk 3: letters in where to stay in the field, and hold Dispatch back, when the page of today stood in between', async () => {
+  const view = before('justFly'), b = await openBefore(view);
+  write(field(b), 'RO');
+  await tick();
+  for (const on of [true, false]) { b.page.update(unsent(view, on)); await tick(); await tick(); }
+  assert.equal(todays(b), 0);
+  assert.equal(shownTo(b), 'RO');
+  holds(b, 'back');
+  assert.match(b.said(), /Type all four letters, or leave it empty\./);
+  write(field(b), '');
+  holds(b, 'emptied');
+  b.page.click(dispatch(b));
+  await tick();
+  assert.deepEqual(b.starts().map((x) => x.to || ''), ['']);
+  b.end();
+});
+
+test('risk 3: on every way in and out of where to, Dispatch is on only for an empty field or a known airport, and sends what is shown', async () => {
+  let names: ReturnType<typeof heldNames>, n = 0;
+  const view = before('justFly'), type = async (b: Open, text: string) => { write(field(b), text); await names.steady(); };
+  const between = async (b: Open) => { for (const on of [true, false]) { b.page.update(unsent(view, on)); await names.steady(); } };
+  const steps: Record<string, (b: Open) => Promise<unknown>> = {
+    nothing: async () => {}, typed: (b) => type(b, 'RO'), out: (b) => type(b, 'ZZYA'),
+    known: async (b) => { await type(b, 'XEXB'); }, unknown: async (b) => { await type(b, 'ZZYB'); await names.answer('ZZYB', 'none'); },
+    failed: async (b) => { await type(b, 'ZZYC'); await names.answer('ZZYC', 'lost'); },
+    'an answer for letters that are gone': async (b) => { const code = `ZY${String.fromCharCode(65 + (n >> 4), 65 + (n++ & 15))}`; await type(b, code); await type(b, 'ZZY'); await names.answer(code, 'found'); assert.equal(shownTo(b), 'ZZY'); },
+  };
+  const then: Record<string, (b: Open) => Promise<unknown>> = {
+    nothing: async () => {}, emptied: async (b) => { if (field(b)) await type(b, ''); }, 'picked in To': (b) => b.take('fly.pick.to', 'XEXC'), 'picked in From': (b) => b.take('fly.pick.from', 'XEXD'),
+    swap: async (b) => { const link = b.page.all('[data-press="fly.swap"]')[0]; if (link) b.page.click(link); },
+    'another way and back': async (b) => { await b.take('fly.pick.way', 'My own route'); await b.take('fly.pick.way', 'Free flight'); },
+    'the airline and back': async (b) => { await b.take('fly.pick.way', 'Example Air'); await b.take('fly.pick.way', 'Free flight'); },
+    'another airline and back': async (b) => { await b.take('fly.pick.way', 'Sample Wings'); await b.take('fly.pick.way', 'Free flight'); },
+    'the page of today': between,
+  };
+  for (const [first, one] of Object.entries(steps)) for (const [second, two] of Object.entries(then)) {
+    const b = await openBefore({ ...view, lists: sw('done') }), at = `${first}, ${second}`;
+    names = heldNames();
+    await one(b);
+    holds(b, first);
+    await two(b);
+    await names.steady();
+    holds(b, at);
+    const shown = shownTo(b), on = !!dispatch(b) && !dispatch(b).disabled;
+    if (dispatch(b)) b.page.click(dispatch(b));
+    await tick();
+    assert.deepEqual(b.starts().map((x) => x.to || ''), on ? [shown] : [], at);
+    names.back();
+    b.end();
+  }
+});
+
 test('while a typed airport is looked up Dispatch waits and the page says so; a free flight never starts without it', async () => {
   for (const [ends, says] of [['XEXF', null], ['ROME', /wayPoint knows no airport ROME\./], ['late', /wayPoint could not look up XEXH\./]] as const) {
     const code = ends === 'late' ? 'XEXH' : ends, b = await openBefore(before('justFly')), field = b.of('fly.pick.where') as HTMLInputElement;

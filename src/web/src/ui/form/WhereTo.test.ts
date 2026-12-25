@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { useState } from 'react';
 import { act, click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 
 const WhereTo = await part('form/WhereTo');
+/** The page that holds the text. */
+const Held = ({ onCode, onChange, ...more }: { onCode: (code: string, offered: boolean) => void; onChange: () => void }) => {
+  const [value, setValue] = useState('');
+  return h(WhereTo, { ...more, value, onCode: (code: string, offered: boolean) => { setValue(code); onCode(code, offered); }, onChange: (typed: string) => { setValue(typed); onChange(); } });
+};
 const type = (field: HTMLInputElement, text: string) => act(() => {
   Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(field, text);
   field.dispatchEvent(new window.Event('input', { bubbles: true }));
@@ -11,7 +17,7 @@ const type = (field: HTMLInputElement, text: string) => act(() => {
 function open(more = {}) {
   const codes: string[] = [];
   let changed = 0;
-  const drawn = draw(h(WhereTo, { before: 'XEXA to', hint: 'where?', label: 'Where to', press: 'go', onCode: (code: string) => codes.push(code), onChange: () => { changed++; }, ...more }));
+  const drawn = draw(h(Held, { before: 'XEXA to', hint: 'where?', label: 'Where to', press: 'go', onCode: (code: string) => codes.push(code), onChange: () => { changed++; }, ...more }));
   return { ...drawn, codes, changed: () => changed, field: () => drawn.find<HTMLInputElement>('input') };
 }
 

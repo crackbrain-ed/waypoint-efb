@@ -8,13 +8,17 @@ import { fromSetup } from '../../stage/formLine.ts';
 import { answered, done, noStart, StartContext } from '../../startView.ts';
 import type { SetupView } from '../../state.ts';
 import { accountsOf, useFly } from '../../useFly.ts';
-import { scenarioFor } from '../../viewModel.ts';
+import { scenarioFor, type FlightKind } from '../../viewModel.ts';
 import type { SelectOption } from '../../ui/form/SelectBox.tsx';
 import { folded, placeLine, townOf } from '../../wire/placeName.ts';
 import type { PageProps } from '../registry.ts';
 
 const NEED = '[data-need="true"]';
 const boxAt = (press: string) => document.querySelector<HTMLElement>(`.wl-select-box[data-press="${press}"]`);
+
+/** The letters in the field for where to, and what is known of them, for one way to fly. */
+interface Typed { text: string; at: 'known' | NonNullable<FormTold['unknown']>['why']; kind: FlightKind | null }
+const EMPTY: Typed = { text: '', at: 'short', kind: null };
 
 export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions'>) {
   const { draft, change, reads, flownOn } = useContext(StartContext) ?? noStart, go = useContext(PlacesContext), place = __TABLET__ ? 'device' : here, press = actions.press;
@@ -57,10 +61,16 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   useSyncExternalStore(airportNames.subscribe, airportNames.snapshot, airportNames.snapshot);
   const names = (code: string): PlaceNames => { const a = airportNames.get(code); return { line: placeLine(a), town: townOf(a), find: a ? [a.name, a.city, a.country, a.iata, placeLine(a), folded(`${a.city ?? ''} ${a.name ?? ''}`)].filter(Boolean).join(' ') : '' }; };
   const far = (from: string, to: string) => distanceNm(airportNames.get(from), airportNames.get(to));
-  const [asked, setAsked] = useState<string | null>(null);
-  const [unknown, setUnknown] = useState<FormTold['unknown']>(null), typedTurn = useRef(0);
+  // Where to as it is typed, with what became of it. What holds Dispatch back follows from it alone, and it goes with the field: once there is an airport, or another way to fly.
+  const [kept, setKept] = useState<Typed>(EMPTY), typed = kept.text && !fly.to && kept.kind === fly.kind ? kept : EMPTY;
+  if (typed !== kept) setKept(typed);
+  const newest = useRef({ fly, typed });
+  newest.current = { fly, typed };
+  const asked = typed.at === 'known' ? typed.text : null;
+  // Only a free flight could start without an airport, so only there the first letters hold Dispatch back.
+  const unknown: FormTold['unknown'] = !typed.text || typed.at === 'known' || (typed.at === 'short' && fly.kind !== 'free') ? null : { code: typed.text, why: typed.at };
   const looking = useSyncExternalStore(actions.subscribe, () => actions.running().some((r) => r.id === 'fly.sessions'));
-  const form: Form = formOf({ s: told, fly, lost, name, asked, unknown, place: names, far });
+  const form: Form = formOf({ s: told, fly, lost, name, asked, typed: typed.text, unknown, place: names, far });
 
   useEffect(() => {
     if (!flownOn?.current) return;
@@ -91,7 +101,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   };
   // The time that is preset stays the preset one, so it is sent as it is and moves on with the clock.
   const time = (hhmm: string) => { const own = hhmm === presetTime(fly) ? null : hhmm; if (fly.airline) fly.setAirline({ departure: own }); else fly.setTyped({ departure: own }); };
-  const pickFlight = (id: string) => { const row = flightOf(fly, id); if (row) { setAsked(null); fly.pickAirline(row); } };
+  const pickFlight = (id: string) => { const row = flightOf(fly, id); if (row) fly.pickAirline(row); };
   const from = (code: string) => (code === fly.offered?.icao ? fly.standsAgain() : fly.typeFrom(code));
   const to = (id: string) => {
     const route = routeIn(id), row = route && fly.offer?.flown?.find((r) => r.from === route.from && r.to === route.to);
@@ -99,7 +109,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     else fly.typeTo(id);
   };
   const way = (id: string) => {
-    unasked();
+    setKept(EMPTY);
     const other = id.startsWith('airline-') ? fly.identity?.list?.find((a) => a.id === id.slice('airline-'.length)) : null;
     if (other) {
       if (!fly.airline) fly.pickScenario(scenarioFor('airline', fly.netOf('airline')));
@@ -111,9 +121,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   const picks: Record<BoxId, (id: string) => void> = {
     way, flight: pickFlight, craft, from, to, dep: time, type: (id) => fly.setPlanned({ simType: id }), call: (id) => fly.setTyped({ callsign: id }), prof: fly.pickProfile,
   };
-  // Only a free flight could start without an airport, so only there the first letters hold Dispatch back.
-  const unasked = (typed = '') => { typedTurn.current++; setAsked(null); setUnknown(typed && fly.kind === 'free' ? { code: typed, why: 'short' } : null); };
-  const pick = (box: Form['boxes'][number], id: string) => { typedTurn.current++; setUnknown(null); next.current = { press: box.press }; picks[box.id](id); };
+  const pick = (box: Form['boxes'][number], id: string) => { next.current = { press: box.press }; picks[box.id](id); };
   const take = (box: Form['boxes'][number], text: string) => {
     if (!box.free) return;
     const now = cleaned[box.free](text);
@@ -123,17 +131,22 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   };
   /** An airport that was typed or pressed for where to. A flight of the airline is only ever one of its list. */
   const where = (code: string, offered = false) => {
-    unasked();
-    const mine = typedTurn.current, rows = fly.airline ? flightsTo(fly, code) : [], flown = fly.airline ? null : fly.offer?.flown?.find((r) => r.from === fly.from && r.to === code);
+    const put = (at: Typed['at']): Typed => { const now: Typed = { text: code, at, kind: fly.kind }; setKept(now); return now; };
+    const rows = fly.airline ? flightsTo(fly, code) : [], flown = fly.airline ? null : fly.offer?.flown?.find((r) => r.from === fly.from && r.to === code);
     if (!rows.length && !offered) {
       // As on the page of today, only an airport the directory holds.
-      const take = () => { setUnknown(null); if (fly.airline) setAsked(code); else { next.current = { press: 'fly.pick.to' }; fly.typeTo(code); } };
-      const then = (does: () => void) => () => { if (mine === typedTurn.current) does(); };
-      setUnknown({ code, why: 'looking' });
-      return void lookUpAirport(code).then((found) => then(found ? take : () => setUnknown({ code, why: 'none' }))(), then(() => setUnknown({ code, why: 'noAnswer' })));
+      // The page may be drawn anew before the answer, and the letters may be others by then.
+      const mine = put('looking'), answer = (at: 'known' | 'none' | 'noAnswer') => {
+        const now = newest.current;
+        if (now.typed !== mine) return;
+        if (at !== 'known' || now.fly.airline) return void put(at);
+        next.current = { press: 'fly.pick.to' };
+        now.fly.typeTo(code);
+      };
+      return void lookUpAirport(code).then((found) => answer(found ? 'known' : 'none'), () => answer('noAnswer'));
     }
     if (!fly.airline) { next.current = { press: 'fly.pick.to' }; return flown ? fly.pickFlown(flown) : fly.typeTo(code); }
-    setAsked(code);
+    put('known');
     if (rows.length === 1) { next.current = { press: 'fly.lists.aircraft' }; pickFlight(JSON.stringify([rows[0].to, rows[0].callsign, rows[0].departs])); }
     else if (rows.length > 1) next.current = { press: 'fly.lists.aircraft', opens: true };
   };
@@ -151,11 +164,11 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.signIn': () => { if (fly.signedOut) fly.sign(fly.signedOut); }, 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
     'fly.checkPlan': fly.checkPlan, 'fly.plan.use': () => fly.usePlan(!fly.plan), 'fly.swap': fly.swap,
     'plg.toPlugins': () => go('settings', { plugin: form.way?.plugin, switched: true }),
-    'fly.ownRoute': () => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); fly.setPlanned({ to: asked!, toBy: 'typed', planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao ? null : fly.leaves, fromBy: 'typed' as const }) }); setAsked(null); },
+    'fly.ownRoute': () => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); fly.setPlanned({ to: asked!, toBy: 'typed', planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao ? null : fly.leaves, fromBy: 'typed' as const }) }); },
   };
   return {
     form, fly, checks, apps, looking, names, today: standsIn, pick, take, where, airports, again,
-    unasked, network: (id: string) => fly.pickScenario(scenarioFor(fly.kind, id === 'online')), press: (id: string) => presses[id]?.(),
+    typed: (text: string) => setKept({ text, at: 'short', kind: fly.kind }), network: (id: string) => fly.pickScenario(scenarioFor(fly.kind, id === 'online')), press: (id: string) => presses[id]?.(),
     /** Quiet, it opens the box that is missing. Else it sends the form as it is shown, once. */
     dispatch: () => { if (form.dispatch?.opens) document.querySelector<HTMLElement>(NEED)?.click(); else if (form.dispatch && !form.dispatch.disabled) void send(); },
   };

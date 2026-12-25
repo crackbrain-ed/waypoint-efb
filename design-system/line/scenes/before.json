@@ -38,6 +38,7 @@
    "from": "XEXA",
    "to": null,
    "greets": true,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -436,6 +437,7 @@
    "from": "XEXA",
    "to": "XEXB",
    "greets": false,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -897,6 +899,7 @@
    "from": "XEXA",
    "to": "XEXB",
    "greets": false,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -1337,6 +1340,7 @@
    "from": "XEXA",
    "to": null,
    "greets": true,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -1735,6 +1739,7 @@
    "from": "XEXA",
    "to": "XEXB",
    "greets": false,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -2193,6 +2198,7 @@
    "from": "XEXA",
    "to": null,
    "greets": false,
+   "typed": "XEXE",
    "sentence": {
     "tone": "caution",
     "icon": "needs-you",
@@ -2595,6 +2601,7 @@
    "from": "XEXA",
    "to": "XEXB",
    "greets": false,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -3133,6 +3140,7 @@
    "from": "XEXA",
    "to": "XEXB",
    "greets": false,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -3534,6 +3542,7 @@
    "from": "XEXA",
    "to": null,
    "greets": true,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,
@@ -3857,6 +3866,7 @@
    "from": "XEXA",
    "to": "XEXB",
    "greets": false,
+   "typed": "",
    "sentence": {
     "tone": "caution",
     "icon": "needs-you",
@@ -4317,6 +4327,7 @@
    "from": "XEXA",
    "to": null,
    "greets": true,
+   "typed": "",
    "sentence": {
     "tone": "plain",
     "icon": null,

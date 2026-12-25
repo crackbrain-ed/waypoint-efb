@@ -35,7 +35,7 @@ interface Under { key: string; text: string; wire?: string; work?: true; tone?: 
 interface Drawn {
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
   form: {
-    first: boolean; greets: boolean; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string } | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
+    first: boolean; greets: boolean; typed: string; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string } | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
     dispatch: { opens: string | null; busy: boolean; disabled: boolean } | null; way: { press: string; text: string } | null; more: { press: string; text: string }[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
   };
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; between: { nm: string | null; time: string | null } | null; airports: Airport[];
@@ -61,7 +61,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
         header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
         stage={{
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
-            ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" onCode={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
+            ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
             : <ValueGrid lead={<LeadValue word wire="pre.to" figure={`${form.from ?? ''} to ${form.to}`.trim()} />} />}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : said),
           actions: ((dispatch || way) && !alone || form.more.length > 0) && <>

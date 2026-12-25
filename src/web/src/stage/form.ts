@@ -39,6 +39,8 @@ export interface FormTold {
   name: string | null;
   /** The airport that was typed for a flight of the airline. */
   asked: string | null;
+  /** What stands in the field for where to. */
+  typed: string;
   /** What was typed for where to and is no airport yet: not all letters of it, still being looked up, not known, or not looked up. Nothing starts with it. */
   unknown: { code: string; why: 'short' | 'looking' | 'none' | 'noAnswer' } | null;
   place: (code: string) => PlaceNames;
@@ -65,6 +67,8 @@ export interface Form {
   first: boolean;
   from: string | null; to: string | null;
   greets: boolean;
+  /** What stands in the field for where to, while it is there. */
+  typed: string;
   sentence: StageSentence | null;
   act: 'act.lists' | 'act.switch' | 'act.book' | null;
   boxes: FormBox[];
@@ -373,7 +377,7 @@ export function formOf(told: FormTold): Form {
   const network = say('{network}'), ways = f.airline ? [...new Set(ordered(f.lists.view?.flights ?? []).map((r) => r.to))] : [...new Set((live.offerFlown(s) ?? []).filter((r) => r.from === f.from).map((r) => r.to))];
   const waits = unknown?.why === 'looking' || unknown?.why === 'short', ready = !missing && !needs && !none && !unknown && !f.disabled && (!f.airline || f.from.length === 4);
   return {
-    first, from: f.from || null, to: f.to || null, greets, sentence, boxes, missing,
+    first, from: f.from || null, to: f.to || null, greets, typed: told.typed, sentence, boxes, missing,
     act: f.busy ? 'act.book' : turn?.tone === 'working' ? 'act.switch' : f.airline && !f.silent && (f.at === 'reading' || f.fleetReads) ? 'act.lists' : null,
     nets: f.kind === 'free' || off ? null : {
       options: [{ id: 'online', text: [...network].length > 12 ? 'Online' : network, icon: 'globe', ...(netOff(s, f.kind) && { disabled: true as const }) }, { id: 'offline', text: 'Offline', icon: 'power' }], value: f.online ? 'online' : 'offline', ...(f.busy && { disabled: true as const }),

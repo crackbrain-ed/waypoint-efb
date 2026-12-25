@@ -60,7 +60,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
   // The way to fly there all the same stands with the sentence that names it, beside the large field there is no room on a tablet.
   const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={() => held.press(way.press)}>{way.text}</Button>;
   const lead: ReactNode = form.first
-    ? <WhereTo key={fly.scenario} before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" onCode={held.where} onChange={held.unasked}
+    ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={held.where} onChange={held.typed}
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
     : <ValueGrid lead={<LeadValue word wire="pre.to" figure={`${form.from ?? ''} to ${form.to}`.trim()} />} />;
   return (

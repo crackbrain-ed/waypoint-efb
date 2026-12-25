@@ -14,7 +14,7 @@ export default function Scene({ view }: { view?: string }) {
   return (
     <Page time={time} clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} bare stage={() => ({
       before: true, boxes: <Boxes />, set: <SetFor />, line: <InPage {...STAGES.ready} />, ...foot(time, false),
-      values: <><Greeting>Hi, where do you want to go today?</Greeting><WhereTo before="XEXA to" hint="where?" label="Where to" press="example" onCode={() => {}} /></>,
+      values: <><Greeting>Hi, where do you want to go today?</Greeting><WhereTo before="XEXA to" hint="where?" label="Where to" press="example" value="" onCode={() => {}} /></>,
     })} />
   );
 }
