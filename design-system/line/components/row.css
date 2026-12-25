@@ -3,7 +3,7 @@
    States: plain, with a note, with sign and version, with a caution, refused, leading on, open with rows of its own.
    Where: Settings. */
 @layer wl-components {
-  .wl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-5); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-5); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); border-top: var(--wl-size-hair) solid var(--wl-color-soft-rule); }
   .wl-row--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto auto; gap: 0 var(--wl-space-4); padding: var(--wl-space-2) 0; }
   .wl-row__text { min-width: 0; padding: var(--wl-space-1) 0; overflow-wrap: break-word; }
   .wl-row__name { margin-right: var(--wl-space-2); font: var(--wl-type-control-strong); }

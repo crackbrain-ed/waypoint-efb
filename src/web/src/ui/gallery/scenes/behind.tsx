@@ -18,7 +18,7 @@ import Logbook from './logbook.tsx';
 import Settings from './settings.tsx';
 import Stages from './stages.tsx';
 
-/** A picture behind each page at the slider's highest value: faint at the top, clear towards the foot. A bright one, a dark one and a busy one. */
+/** A picture behind each page at the slider's highest value, clearer where nothing is written. A bright one, a dark one and a busy one. */
 export const pages: Record<string, () => ReactNode> = {
   before: () => <Dispatch view="plan" />, cruise: () => <Cruise view="flying" />, alert: () => <Stages view="warned" />,
   logbook: () => <Logbook view="flights" />, insights: () => <Insights view="last" />, settings: () => <Settings view="accounts" />, first: () => <First view="ways" />,
@@ -40,7 +40,7 @@ const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 
 export const AHEAD = { dark: 0.7, light: 0.8 };
 
 export function OverPicture({ page, src, most, words, limits, tint, ahead }: { limits?: LimitsUnder | null; ahead: number; page: string; src: string; most: number; words: number; tint?: [number, number, number] | null }) {
-  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, limits, tint }}><Ground.Provider value={<Sky lights={['day']} />}><div style={{ ['--wl-line-ahead' as string]: ahead }}>{pages[page]()}</div></Ground.Provider></Over.Provider>;
+  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, limits, tint }}><Ground.Provider value={<Sky lights={['day']} />}><div data-wl-behind="" style={{ ['--wl-line-ahead' as string]: ahead }}>{pages[page]()}</div></Ground.Provider></Over.Provider>;
 }
 export default function Scene({ view = views[0] }: { view?: string }) {
   const [page, picture] = view.split('-'), now = useSyncExternalStore(() => () => {}, theme), limits = useMemo(() => (WHOLE[picture] === now ? null : keptLimits(picture, now)), [picture, now]);

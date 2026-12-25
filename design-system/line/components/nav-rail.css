@@ -12,6 +12,6 @@
   .wl-nav-rail__place[aria-current="page"]::before { content: ""; position: absolute; top: var(--wl-space-2); bottom: var(--wl-space-2); left: 0; width: var(--wl-size-line); background: currentColor; }
   /* On a wider window it stands in the head. */
   .wl-nav-rail__more { display: none; }
-  .wl-nav-rail__count { position: absolute; top: 0; right: 0; padding: 0 var(--wl-space-1); border-radius: var(--wl-radius-s); background: var(--wl-color-picked); color: var(--wl-color-text); font: var(--wl-type-small-strong); }
+  .wl-nav-rail__count { position: absolute; top: 0; right: 0; padding: 0 var(--wl-space-1); border-radius: var(--wl-radius-s); background: var(--wl-color-soft); color: var(--wl-color-text); font: var(--wl-type-small-strong); }
   @media (max-width: 700px) { .wl-nav-rail { flex-direction: row; justify-content: space-around; gap: 0; padding: var(--wl-space-1) 0; } .wl-nav-rail__mark { display: none; } .wl-nav-rail__place { align-self: auto; } .wl-nav-rail__more { display: grid; } .wl-nav-rail__place[aria-current="page"]::before { top: 0; right: var(--wl-space-3); bottom: auto; left: var(--wl-space-3); width: auto; height: var(--wl-size-line); } }
 }

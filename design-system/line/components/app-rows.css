@@ -3,7 +3,7 @@
    States: on, off, not found, first and last, open, under a word of its own.
    Where: Flows, first start. */
 @layer wl-components {
-  .wl-app-rows__app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; align-content: center; gap: 0 var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-app-rows__app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; align-content: center; gap: 0 var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-soft-rule); }
   .wl-app-rows__name { min-width: 0; padding: var(--wl-space-1) 0; overflow-wrap: break-word; }
   .wl-app-rows__name--opens { display: flex; align-items: center; justify-content: space-between; gap: var(--wl-space-2); min-height: var(--wl-size-hit); text-align: left; }
   .wl-app-rows__inside { min-width: 0; }

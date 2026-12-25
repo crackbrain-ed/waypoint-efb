@@ -87,7 +87,9 @@ export function Behind({ told, pictures, children }: { told: Told; pictures: Pic
     if (ahead === null) return;
     const { style } = document.documentElement;
     style.setProperty('--wl-line-ahead', String(ahead));
-    return () => { style.removeProperty('--wl-line-ahead'); };
+    // The quiet fills and rules on the ground are see-through (tokens.css).
+    document.documentElement.setAttribute('data-wl-behind', '');
+    return () => { style.removeProperty('--wl-line-ahead'); document.documentElement.removeAttribute('data-wl-behind'); };
   }, [ahead]);
   return (
     <BehindContext.Provider value={useMemo(() => ({ drawn, light, thumb, draft, setDraft }), [drawn, light, thumb, draft])}>{children}</BehindContext.Provider>
