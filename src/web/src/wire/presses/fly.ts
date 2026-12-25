@@ -34,7 +34,7 @@ export const fly = {
   'fly.events.read.network': { on: 'Link "Read again" in Events', does: "read the network's events", who: 'all', send: () => lists.readNetworkEvents(), until: 'E13' },
   'fly.airports.find': { on: 'Typing in an airport list', does: 'search airports', who: 'all', newest: true, each: ({ typed }: { typed: string }) => typed, send: ({ typed }: { typed: string }) => searchAirports(typed), until: 'E9a' },
   'fly.reportSent': { on: 'Link "It\'s sent"', does: 'end the reminder', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'reportSent' }), until: 'E9b' },
-  'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }), until: 'E9b' },
+  'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
 
   'evt.open': { on: "The foot's line; the link beside \"Set by\"", does: 'open the events page', who: 'all', until: 'E13' },
   'evt.back': { on: 'The way back', does: 'back to Fly', who: 'all', until: 'E13' },

@@ -24,6 +24,8 @@ export interface Stage {
   between?: ReactNode;
   /** The drawings behind the foot. They go on behind the rail, to the window's edge. */
   pictures?: ReactNode;
+  /** Rows under the line, for one whole flight that is over: the stage scrolls to them. */
+  below?: ReactNode;
 }
 
 export type AppShellProps = {
@@ -39,10 +41,10 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
-function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, set, line, before, foot, between, pictures } }: { title: ReactNode; stage: Stage }) {
+function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, set, line, before, foot, between, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
   return (
-    <main className="wl-app-shell__stage" data-before={before || undefined} data-foot={footed ? undefined : 'none'}>
+    <main className="wl-app-shell__stage" data-before={before || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
         {title}
@@ -58,6 +60,7 @@ function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, se
         {between && <div className="wl-app-shell__between">{between}</div>}
         <div className="wl-app-shell__airports">{foot}</div>
       </div>}
+      {below && <div className="wl-app-shell__below">{below}</div>}
     </main>
   );
 }

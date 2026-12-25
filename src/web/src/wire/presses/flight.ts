@@ -33,8 +33,8 @@ export const flight = {
   'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'book again; the core looks first', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }), until: 'E7' },
   'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }), until: 'E7' },
   'dis.filingRead': { ...ofFlight, on: 'Link "Look again"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }), until: 'E7' },
-  'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }), until: 'E7' },
-  'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }), until: 'E7' },
+  'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }) },
+  'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }) },
   'dis.startAnyway': { ...ofFlight, on: 'Link "Go on without" an app; "Start anyway"', does: 'let the run go on', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startAnyway' }), until: 'E8' },
   // There is no route for one app: this starts all that is missing.
   'dis.startRest': { ...ofFlight, on: 'Button "Start it again"; "Start the rest"', does: 'start what is missing', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startRest' }), until: 'E8' },
@@ -44,7 +44,7 @@ export const flight = {
   'dis.stop': {
     on: 'Link "Stop" in a countdown to connecting or disconnecting', does: 'stop the countdown', who: 'all', snapshot: true, each: ofRound,
     over: (s: Snapshot, args: Round) => another(s, args) || (live.askCountdown(s) !== undefined && live.askCountdownRound(s) !== args.round),
-    send: ({ flight, round }: Round) => postStopClient(flight, round), until: 'E7',
+    send: ({ flight, round }: Round) => postStopClient(flight, round),
   },
 
   'net.menu': { on: 'The online state beside the callsign', does: 'open its menu', who: 'all' },
@@ -68,17 +68,17 @@ export const flight = {
   'away.end': { ...ofFlight, on: 'Link "End the away"', does: 'end it', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }), until: 'E5' },
   'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }) },
 
-  'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without), until: 'E10' },
-  'deb.flyOn': { ...ofFlight, on: 'Button "Fly on from here"', does: 'close, and start at this airport', send: ({ flight, disconnect }: Flight & { disconnect: boolean }) => postNext(flight, disconnect), until: 'E10' },
-  'deb.reportSend': { ...ofFlight, on: 'Button "Send it"', does: 'wayPoint presses it in the tracker', works: 'act.report', send: ({ flight }: Flight) => postPlan(flight, { type: 'reportSend' }), until: 'E10' },
+  'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without) },
+  'deb.flyOn': { ...ofFlight, on: 'Button "Fly on from here"', does: 'close, and start at this airport', send: ({ flight, disconnect }: Flight & { disconnect: boolean }) => postNext(flight, disconnect) },
+  'deb.reportSend': { ...ofFlight, on: 'Button "Send it"', does: 'wayPoint presses it in the tracker', works: 'act.report', send: ({ flight }: Flight) => postPlan(flight, { type: 'reportSend' }) },
   'deb.leave': {
     on: 'Link "Leave it to me"', does: "stop the tracker's countdown", who: 'all', snapshot: true, each: ofRound, newest: true,
     // It is refused because its countdown is over, so the refusal outlives it: until another countdown, or another flight.
     over: (s: Snapshot, args: Round) => another(s, args) || (live.trackerCountdown(s) !== undefined && live.trackerRound(s) !== args.round),
-    send: ({ flight, round }: Round) => postLeave(flight, round), until: 'E10',
+    send: ({ flight, round }: Round) => postLeave(flight, round),
   },
-  'deb.compare': { on: 'Button "Compare with the real flight"', does: 'fetch the real track once', who: 'all', works: 'act.real', send: ({ flight }: Flight) => postCompare(flight), until: 'E10' },
-  'deb.mute': { on: 'Link "Don\'t tell me this"', does: 'mute a note', who: 'all', send: ({ topic, forGood }: { topic: MuteTopic; forGood: boolean }) => postMute(topic, forGood), until: 'E10' },
+  'deb.compare': { on: 'Button "Compare with the real flight"', does: 'fetch the real track once', who: 'all', works: 'act.real', send: ({ flight }: Flight) => postCompare(flight) },
+  'deb.mute': { on: 'Link "Don\'t tell me this"', does: 'mute a note', who: 'all', send: ({ topic, forGood }: { topic: MuteTopic; forGood: boolean }) => postMute(topic, forGood) },
 
   'more.cancel': { ...ofFlight, on: '"Cancel this flight", then its dialog', does: 'drop the flight; never a booking', send: ({ flight }: Flight) => postCancel(flight) },
   'more.end': { ...ofFlight, on: '"End this flight", then its dialog', does: 'keep it as incomplete', send: ({ flight }: Flight) => postPlan(flight, { type: 'endNow' }) },
@@ -126,6 +126,10 @@ export const flight = {
   'wx.side': { on: 'Choice "Brief", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice' },
   'wx.more': { on: "The name of an airport in the foot", does: 'open or close the list of its report and its brief', who: 'all' },
   'more.stop': { on: 'A stop of the line', does: 'open or close its list', who: 'all' },
+  'deb.back': { on: 'Button "Back" of a debrief opened from a list', does: 'back to where it was opened', who: 'all' },
+  'deb.read': { on: 'The flight profile, under a finger, the mouse or the arrows', does: 'read the height at that time', who: 'all' },
+  'deb.measured': { on: '"How measured", "How scored"', does: 'say where the figures come from', who: 'all' },
+  'deb.muteMenu': { on: 'Link "Mute" on a note', does: 'open the two ways to mute it', who: 'all' },
   'more.value': { on: 'A value with a list', does: 'open or close its list', who: 'all' },
   'overlay.close': { on: 'Button "Close" of a panel on a phone', does: 'close it', who: 'all' },
   'nav.place': { on: 'The rail or the bottom bar', does: 'change the place', who: 'all' },

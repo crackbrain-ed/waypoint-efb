@@ -8,47 +8,18 @@ import { compareButton, summaryFacts } from '../../realFlight.ts';
 import { firstFlight, noteText, PART_NAMES, scorePanel, touchdownSay, verdicts } from '../../score.ts';
 import type { Debrief, MuteTopic, Score } from '../../state.ts';
 import { cleared, known, NOT_IN_DATA, NOT_KEPT } from '../../twin.ts';
+import type { Below, Fact, How, NoteView, PathView, RealView, ScoreView } from '../../ui/lib/debrief.tsx';
 import { fieldAltitude, levels, probeAt } from '../../ui/lib/profile.ts';
 import { altitudeText, durationText, formatNumber, formatTime, windText } from '../../wire/format.ts';
 import { say } from '../../wire/names.ts';
 
-export interface Fact { id: string; label: string; text: string; note?: string; missing?: boolean }
-export interface How { title: string; measure: Measure }
-export interface ScoreView { id: 'landing' | 'flight'; title: string; number?: { figure: string; of: string }; notes: string[]; parts: { id: string; name: string; points: string | null; of: string; why?: string }[]; how: How }
-export interface NoteView { kind: 'good' | 'try'; name: string; text: string; history: string | null; mute: { topic: MuteTopic; label: string } | null }
-type Heights = { at: number; height: number | null }[];
-export interface PathView {
-  /** Where its minutes begin. */
-  start: number;
-  label: string; scale: { from: number; to: number }; flown: Heights; plan: Heights; gaps: { from: number; to: number; words: string }[];
-  marks: { id: string; plan?: number; flown?: number; planHeight?: number; height?: number; text: string; words?: string; side: 'start' | 'end' }[];
-  levels: { height: number; name: string }[]; ticks: { at: number; text: string }[]; from: string; to: string; lineWords: string; empty: string;
-}
-export interface RealView {
-  who: string; facts: Fact[]; lines: { id: string; text: string }[]; credit: string | null;
-  compare: { label: string; disabled: boolean; reason: string | null } | null;
-  /** Height over the distance. */
-  distance: { label: string; scale: { from: number; to: number }; flown: Heights; plan: Heights; real: Heights; from: string; to: string; lineWords: string } | null;
-}
-export interface Below {
-  first: { sub: string; rows: { icon: string; name: string; when: string; next: boolean }[] } | null;
-  scores: ScoreView[];
-  notes: NoteView[];
-  touch: { sub: string; say: string | null; facts: Fact[]; how: How };
-  approach: { sub: string; verdicts: { heading: string; stable: boolean; rows: Fact[] }[]; how: How };
-  path: { sub: string; chart: PathView; title: string; facts: Fact[]; how: How };
-  real: RealView | null;
-  times: { facts: Fact[]; legs: Fact[]; how: How };
-  fuel: { reason: string; facts: Fact[]; how: How };
-  evening: { text: string; how: How } | null;
-  summary: { lines: { id: string; text: string }[]; foot: string | null } | null;
-}
+export type { Below, Fact, How, NoteView, PathView, RealView, ScoreView };
 
 /** The headings and the words around them. */
 export const headings = {
   first: 'Your first flight', scores: 'How it went', notes: 'Notes', touch: 'Touchdown', approach: 'Approach, from 10 nm', path: 'The flight', real: 'The real flight', times: 'Times', fuel: 'Fuel by phase',
   evening: 'Your evening', summary: 'Flight summary', scored: 'How scored', scoreHead: ['Part', 'Points', 'Why'], mute: 'Mute', muteLabel: 'Mute this topic', forMonth: 'Mute for 30 days', forGood: 'Mute for good', next: 'Next',
-  legend: { flown: 'Flown', atGate: 'At a gate', gate: 'Gate' }, gearDown: 'Gear down', approachHead: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'], gear: { down: 'down', up: 'up' }, reading: 'No time chosen', plan: 'plan',
+  legend: { flown: 'Flown', atGate: 'At a gate', gate: 'Gate' }, gearDown: 'Gear down', approachHead: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'], gear: { down: 'down', up: 'up' }, reading: 'No time chosen', plan: 'plan', none: 'Not recorded',
 } as const;
 export const muted = (topic: MuteTopic, forGood: boolean) => ({ title: `${MUTE_LABELS[topic]} muted`, body: forGood ? 'For good. Turn them on again under You.' : 'For 30 days. Turn them on again under You.' });
 
