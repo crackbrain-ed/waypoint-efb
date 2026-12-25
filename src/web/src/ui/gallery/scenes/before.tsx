@@ -6,10 +6,12 @@ import { Sentence } from '../../base/Sentence.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import { WorkingRing } from '../../base/WorkingRing.tsx';
 import { Choice, type Option } from '../../form/Choice.tsx';
+import { FlightList, type ListedFlight } from '../../data/FlightList.tsx';
 import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
 import { SetBy } from '../../form/SetBy.tsx';
 import { WhereTo } from '../../form/WhereTo.tsx';
 import { Foot, Pictures, useShown, type Airport } from '../../lib/airports.tsx';
+import type { Step, StepsWords } from '../../line/StepsUnder.tsx';
 import type { LinePicture } from '../../line/geometry.ts';
 import { Line } from '../../line/Line.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
@@ -23,25 +25,29 @@ import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import { Opens } from '../Opens.tsx';
 import { AIRLINER } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
+import type { ComponentProps } from 'react';
 import scenes from '../../../../../../design-system/line/scenes/before.json';
 
 /**
  * The page before a flight, from data that was worked out once: `first` with nothing chosen, `ready`, `craft`, `flights` and `ways` with a list
- * open, `noFlight` for an airport the airline has no flight to, `own`, `plan`, `free`, `off` with a plugin off, `device` on a phone.
+ * open, `noFlight` for an airport the airline has no flight to, `own`, `plan`, `free`, `off` with a plugin off, `device` on a phone. The cases
+ * before Dispatch have a view each, from `signedOut` to `same`, and `recent` has the last flights under the first screen.
  * pages/fly/beforeScene.test.ts holds the data to the page.
  */
 interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
-interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; links: { press: string; text: string }[] }
+interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; links: Link[] }
+interface Link { press: string; text: string; icon?: string; disabled?: true }
 interface Drawn {
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
   form: {
-    first: boolean; greets: boolean; typed: string; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string } | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
-    dispatch: { opens: string | null; busy: boolean; disabled: boolean } | null; way: { press: string; text: string } | null; more: { press: string; text: string }[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
+    first: boolean; greets: boolean; typed: string; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string; tag?: string } | null; title: string | null; case: { id: string; wire?: string; press: Link | null } | null; act: string | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
+    dispatch: { opens: string | null; busy: boolean; disabled: boolean; quiet?: true } | null; way: Link | null; more: Link[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
   };
+  recent: { rows: ListedFlight[]; says: string | null }; activity: ComponentProps<typeof Line>['activity']; steps: { under: string; steps: Step[]; work: boolean; words: StepsWords } | null;
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; between: { nm: string | null; time: string | null } | null; airports: Airport[];
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'off', 'device'];
+export const views = ['signedOut', 'asks', 'unsent', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'unknownWay', 'same', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'off', 'device'];
 export const kept = keptSizes.before;
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
@@ -51,23 +57,24 @@ function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { bo
 }
 
 export default function Scene({ view = 'first' }: { view?: string }) {
-  const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
-  const sky = skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true);
+  const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
+  const sky = skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = phone ? null : steps;
   const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
-  const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} second={sentence.second}>{sentence.text}</Sentence>;
+  const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const drawn = (
     <div className="wl-root">
       <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} /> : undefined}
         header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
         stage={{
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
-            ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
-            : <ValueGrid lead={<LeadValue word wire="pre.to" figure={`${form.from ?? ''} to ${form.to}`.trim()} />} />}</>,
-          sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : said),
-          actions: ((dispatch || way) && !alone || form.more.length > 0) && <>
-            {dispatch && <Button kind={dispatch.opens ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>}
+            ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={none} onChange={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
+            : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title} />} />}</>,
+          sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
+          actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
+            {its?.press && <Button icon={its.press.icon} press={its.press.press} disabled={its.press.disabled} onPress={none}>{its.press.text}</Button>}
+            {dispatch && <Button kind={dispatch.opens || dispatch.quiet ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>}
             {!alone && on}
-            {form.more.map((l) => <Button key={l.press} kind="link" press={l.press} onPress={none}>{l.text}</Button>)}
+            {form.more.map((l) => <Button key={l.text} kind="link" press={l.press} onPress={none}>{l.text}</Button>)}
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Drawing box={box} /></div> : <Drawing key={box.id} box={box} />))}
@@ -80,12 +87,18 @@ export default function Scene({ view = 'first' }: { view?: string }) {
               {form.lines.map(({ key, text, wire, work, tone, links }) => (
                 <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
                   {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
-                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.press} kind="link" press={l.press} onPress={none}>{l.text}</Button>)}</span>}
+                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.text} kind="link" press={l.press} onPress={none}>{l.text}</Button>)}</span>}
                 </div>
               ))}
             </div>
           ),
-          line: <Line model={line} label={label} list={list} drawing={AIRLINER} still />,
+          line: <Line model={line} label={label} list={list} drawing={AIRLINER} still activity={activity} steps={small} />, tight: !!small,
+          below: (
+            <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
+              <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>
+              {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
+            </section>
+          ),
           ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Brief', press: 'wx.side' }} wire="wx.brief" of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),
           between: between && <div data-v="pre.mid"><Between {...between} /></div>,
         }} />

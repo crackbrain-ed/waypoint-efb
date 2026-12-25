@@ -36,11 +36,11 @@ test('each page of today marks its place', () => {
 });
 
 test('risk 9: a page nobody registered is the page of today in the new frame', async () => {
-  // The four places of the rail have pages of their own, and so has the page a flight is started from. A case it does not know yet is the page of today.
+  // The four places of the rail have pages of their own, and so has the page a flight is started from. What a flight still lacks is the page of today.
   assert.deepEqual(places.map(({ id }) => pages.some((e) => e.rail === id)), [true, true, true, true]);
   assert.equal(entryFor('start')?.id, 'before');
   assert.equal(entryFor('start', []), null);
-  const { page, end } = await openLine(Object.assign(load('start-empty'), { stillConnected: 'XAMPLE1' }));
+  const { page, end } = await openLine(load('interrupted-restart'));
   assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
   assert.ok(page.all('.wl-page-around__today .wp-app').length > 0);
   assert.equal(page.all('.wl-page-around__head .wl-header').length, 1);

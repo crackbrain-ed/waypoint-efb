@@ -102,7 +102,7 @@ const ready = (): Stage => ({
 });
 const first = (open: boolean): Stage => ({
   before: true, boxes: <Boxes open={open} />, set: <Under />, line: <Line stops={STOPS} />, foot: <Both first />, pictures: cities,
-  values: <><Greeting>Hi, where do you want to go today?</Greeting><WhereTo before="XEXA to" hint="where?" label="Where to" press="example" value="" onCode={() => {}} /></>,
+  values: <><Greeting>Hi, where do you want to go today?</Greeting><WhereTo before="XEXA to" hint="where?" label="Where to" press="example" value="" onCode={() => {}} onChange={() => {}} /></>,
 });
 const stages: Record<string, () => Stage> = {
   ready, cruise, first: () => first(false), box: () => first(true),

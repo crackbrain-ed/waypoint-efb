@@ -93,7 +93,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           below: (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>
-              {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={held.open} /><Button kind="link" press="fly.recent.all" onPress={() => held.press({ press: 'fly.recent.all', text: '' })}>All flights</Button></>}
+              {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={held.open} /><div><Button kind="link" press="fly.recent.all" onPress={() => held.press({ press: 'fly.recent.all', text: '' })}>All flights</Button></div></>}
             </section>
           ),
           ...(shown.length > 0 && {

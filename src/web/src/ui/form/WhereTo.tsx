@@ -12,7 +12,7 @@ export interface WhereToProps {
   /** Four letters are there, or one of the airports beside the field was pressed (`offered`). Nothing else is ever given. */
   onCode: (code: string, offered: boolean) => void;
   /** It is changed again, and has fewer letters. */
-  onChange?: (typed: string) => void;
+  onChange: (typed: string) => void;
   /** Airports that can be taken with one press. */
   ideas?: { label: string; codes: readonly string[]; wire?: string; name: (code: string) => string };
 }
@@ -25,7 +25,7 @@ export function WhereTo({ before, hint, label, wire, press, value, onCode, onCha
     const now = typed.trim().toUpperCase();
     if (now === value || !CODE.test(now)) return;
     if (now.length === LETTERS) onCode(now, false);
-    else onChange?.(now);
+    else onChange(now);
   };
   return (
     <div className="wl-where-to">

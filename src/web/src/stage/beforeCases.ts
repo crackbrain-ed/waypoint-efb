@@ -34,7 +34,7 @@ export interface BeforeCase {
 
 /** The airport for a jumpseat, while the pilot chooses another one than wayPoint offers. */
 export interface JumpseatPick { opened: boolean; to: string }
-export interface JumpseatStep { steps: SmallStep[]; work: boolean; look: 'working' | 'turn' | 'failed' | 'stopped' | 'done' }
+export interface JumpseatStep { under: 'book'; steps: SmallStep[]; work: boolean; look: 'working' | 'turn' | 'failed' | 'stopped' | 'done' }
 
 const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replaceAll('*', '').replace(/…$/, '.'));
 const caution = (text: string, second?: string): StageSentence => ({ tone: 'caution', icon: 'needs-you', text, ...(second && { second }) });
@@ -45,13 +45,13 @@ const icons: Partial<Record<string, string>> = { 'fly.airline.open': 'external',
 /** Where the airline has the pilot, as read last. After a jumpseat the core has read it before the list is read again. */
 const hereOf = (s: Snapshot, f: FormFly): string | null => (f.at !== 'ready' && ['done', 'alreadyThere'].includes(live.jumpseatAt(s) ?? '') ? live.jumpseat(s)!.icao : null) ?? f.lists.view?.from ?? (f.airline ? live.airlineAirport(s)?.icao : null) ?? null;
 /** What the page of today offers of the jumpseat, by the same rules: never beside an open booking, and only from the airport of a list that was read. */
-export function jumpseatRow(s: Snapshot, f: FormFly, opened: boolean): HereRow & { here: string | null; ready: boolean } {
+export function jumpseatRow(s: Snapshot, f: FormFly, opened: boolean): HereRow & { here: string | null; ready: boolean; leaves: boolean } {
   const view = live.jumpseat(s), over = jumpseatOver(view), listFrom = f.lists.view?.from ?? null, here = hereOf(s, f), on = f.airline && f.listed && !f.airlineOut;
   const ready = on && f.at === 'ready' && !!listFrom && !f.openBooking && over, unsure = !on || (f.at === 'ready' && (!listFrom || !!f.openBooking));
   const row = hereRow({
     ready, unsure, here, live: simAirport(s), near: simNear(s), simFlight: simTells(s), landed: f.offered?.source === 'lastFlight' ? f.offered.icao : null, opened, simOff: live.sim(s) === 'off', after: view?.at ?? null,
   });
-  return { ...row, here, ready };
+  return { ...row, here, ready, leaves: view?.at === 'working' };
 }
 
 /** How far the jumpseat is. Only the core's own word for it says that the pilot is there. */
@@ -62,7 +62,7 @@ export function jumpseatStep(s: Snapshot, f: FormFly, map: ActivityMap): Jumpsea
   const steps = [...act.steps.map((x, i): SmallStep => ({ name: names[i], state: x.state })), { name: names[2], state: state === 'done' ? 'done' as const : 'toCome' as const }];
   // The core still looks where the pilot is, though the site gave no answer.
   const works = state === 'work' || view.at === 'noAnswer';
-  return { look: works ? 'working' : state as JumpseatStep['look'], work: works, steps: view.at === 'noAnswer' ? steps.map((x, i) => ({ ...x, state: i === 1 ? 'work' : 'toCome' })) : works || state === 'done' ? steps : [] };
+  return { under: 'book', look: works ? 'working' : state as JumpseatStep['look'], work: works, steps: view.at === 'noAnswer' ? steps.map((x, i) => ({ ...x, state: i === 1 ? 'work' : 'toCome' })) : works || state === 'done' ? steps : [] };
 }
 
 function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap): BeforeCase | null {
@@ -79,7 +79,7 @@ function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap): BeforeCase | nul
   };
   // With a booking open, or without the airport of the list, nothing here starts a jumpseat.
   const all = said.presses.filter((p) => !(unsure && starts(p.does))).map((p): FormLink => ({ ...press[p.does], text: words(p.words) }));
-  if (unsure && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: words('Read vAMSYS again') });
+  if (unsure && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: say('Read {airline} again') });
   const turn = step.look === 'turn', holds = step.work || turn, [first, ...rest] = all, filled = first && !(step.work && first.press === 'fly.lists.show') ? first : null;
   return {
     id: 'jumpseat', holds, ...(over && { line: true as const }), press: filled && { ...filled, icon: icons[filled.press] }, links: filled ? rest : all,
@@ -124,7 +124,7 @@ function ofAccount(f: FormFly): BeforeCase | null {
 function ofByHand(s: Snapshot, f: FormFly): BeforeCase | null {
   if (!f.airline || f.listed) return null;
   const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC." } as Partial<Record<ListsAt, string>>)[f.at] ?? "wayPoint can't read this page of {airline}.");
-  const how = say('Press Dispatch, then pick your flight in {airline} and press Create Booking there.'), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights;
+  const how = say('Press Dispatch, then pick your flight in {airline} and book it there.'), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights;
   return {
     id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You pick the flight in {airline}.'), second: how },
     links: [...(again ? [{ press: 'fly.lists.read', text: 'Read again' }] : []), { press: 'fly.airline.open', text: say('Open {airline}') }],
@@ -142,7 +142,7 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
   if (!account && f.airline) {
     const asks = ASKS[f.at] ?? (f.fleet && ASKS[f.fleet.at]), signedOut = f.airlineOut || f.at === 'signedOut' || f.fleet?.at === 'signedOut', { openBooking: open } = f, from = open?.from ?? null, to = open?.to ?? null;
     if (f.listed && signedOut) add({ id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say('You are signed out of {airline}.')), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external' }, links: [] });
-    else if (f.listed && asks) add({ id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it in the window. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
+    else if (f.listed && asks) add({ id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
     if (open) {
       add({
         id: 'booked', wire: 'pre.case.booked', holds: true, bare: true, route: { from: from && to ? from : f.leaves, to: from && to }, press: { press: 'fly.airline.open', text: say('Change it in {airline}'), icon: 'external' }, links: [{ press: 'fly.lists.read', text: 'Read again' }],

@@ -7,7 +7,6 @@ import { checks, cleaned, flightOf, flightsTo, formOf, neverByItself, presetTime
 import { jumpseatRow, type JumpseatPick } from '../../stage/beforeCases.ts';
 import { fromSetup } from '../../stage/formLine.ts';
 import { recentOf } from '../../stage/recent.ts';
-import { live } from '../../wire/select.ts';
 import { activities } from '../../wire/activities.ts';
 import { BookContext } from '../../book.ts';
 import { SITE } from '../../oldNames.ts';
@@ -49,7 +48,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   });
 
   // The airport for a jumpseat that the pilot chooses. It shuts when the lists are read again or a jumpseat begins, so it never comes back with an old one.
-  const [jumpseat, setJumpseat] = useState<JumpseatPick>(SHUT), { ready } = jumpseatRow(told, fly, false), leaves = live.jumpseatAt(told) === 'working';
+  const [jumpseat, setJumpseat] = useState<JumpseatPick>(SHUT), { ready, leaves } = jumpseatRow(told, fly, false);
   useEffect(() => setJumpseat(SHUT), [ready, fly.at, leaves, fly.kind]);
 
   // The name for the greeting, and how many apps start: read once, as nothing of it changes on this page.

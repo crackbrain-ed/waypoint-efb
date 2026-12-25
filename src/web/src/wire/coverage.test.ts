@@ -72,7 +72,7 @@ for (const [name, answer] of flights) for (const place of ['pc', 'device'] as co
 }
 // The frame around a page of today.
 for (const place of ['pc', 'device'] as const) {
-  const s = answers().live.find(([n]) => /\/start-empty\.json$/.test(n))![1] as Snapshot, { page, end } = await openLine({ ...s, stillConnected: 'XAMPLE1' }, { lock: { here: place } });
+  const s = answers().live.find(([n]) => /\/interrupted-restart\.json$/.test(n))![1] as Snapshot, { page, end } = await openLine(s, { lock: { here: place } });
   scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
 }

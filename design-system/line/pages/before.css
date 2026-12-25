@@ -4,8 +4,7 @@
   .wl-page-before__net { display: grid; align-content: center; justify-items: start; }
   .wl-page-before__ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 6), max-content)); align-items: center; justify-items: start; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-page-before__label { color: var(--wl-color-muted); font: var(--wl-type-small); }
-  .wl-page-before__recent { display: grid; justify-items: start; gap: var(--wl-space-2); }
-  .wl-page-before__recent > ul { width: 100%; }
+  .wl-page-before__recent { display: grid; gap: var(--wl-space-2); }
   .wl-page-before__under { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); align-items: center; gap: 0 var(--wl-space-6); }
   .wl-page-before__line { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); color: var(--wl-color-muted); }
   .wl-page-before__links { display: flex; flex: none; gap: var(--wl-space-3); white-space: nowrap; }
