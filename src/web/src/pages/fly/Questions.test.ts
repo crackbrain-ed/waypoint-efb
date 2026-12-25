@@ -1,7 +1,7 @@
 // Several questions at once: a press never stands without the sentence it answers, and none of today's page is missing or only in More.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import { onStandAsks } from '../../asks.ts';
+import { isStartAsk, onStandAsks } from '../../asks.ts';
 import { askRows } from '../../stage/asks.ts';
 import type { PlanAsk, Snapshot } from '../../state.ts';
 import { close, document, media, render } from '../../testing/dom.ts';
@@ -109,7 +109,9 @@ test('every ask with every countdown and every difference: each has its words, i
       assert.deepEqual([...own].sort(), own.length === 1 ? ['one'] : [...(tracker ? ['tracker'] : []), ...(differs === 'none' ? [] : ['differs']), askKey].sort(), of);
       const asked = now[own.length === 1 ? 'one' : askKey];
       assert.ok(asked.words.includes(`Words of ${askKey}.`), `${of}: ${asked.words}`);
-      assert.deepEqual(asked.presses, old.asked, `${of}: the ask`);
+      // To leave an app out names it now; it is the same press.
+      const asToday = askKey === 'startRest' || isStartAsk(askKey as PlanAsk['id']) ? sorted(asked.presses.map((p) => p.replace(/^Go on without .+$/, 'Not this time').replace(/^Start it( again)?$/, 'Start the rest'))) : asked.presses;
+      assert.deepEqual(asToday, old.asked, `${of}: the ask`);
       assert.equal(asked.copies, old.copies, `${of}: the values to copy`);
       if (tracker) { assert.match(now.tracker.words, /Refreshing your bookings/); assert.deepEqual(now.tracker.presses, old.tracker, `${of}: the countdown`); assert.equal(old.tracker.length, 1, of); }
       if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 nm/); assert.deepEqual(now.differs.presses, old.differs, `${of}: the difference`); }

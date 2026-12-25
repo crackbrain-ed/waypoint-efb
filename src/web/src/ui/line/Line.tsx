@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
@@ -21,6 +22,8 @@ export interface LineProps {
   drawing?: string | null;
   /** The small steps, under the stop with this id or under the aircraft. */
   steps?: (Omit<StepsUnderProps, 'left'> & { under: string }) | null;
+  /** The signs of the apps, under the stop with this id. On a phone they are there only when one has failed. */
+  apps?: (Omit<AppStripProps, 'starting'> & { id: string }) | null;
   /** What is at work, by places along the line. */
   activity?: ({ kind: Exclude<LineActivityProps['kind'], 'route'>; work: boolean } & { from: number; to: number; doneAt?: number | null }) | null;
   /** How much of the route between the two airports of the foot is there, 0 to 1. It stays, dimmed, once it is whole, for as long as it is given. */
@@ -112,10 +115,10 @@ function useCome(stretches: LinePicture['stretches']): Come[] {
   return seen.current.come;
 }
 
-function Picture({ model, label, drawing = null, steps: given, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
+function Picture({ model, label, drawing = null, steps: given, apps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
   const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
   const units = unitsOf(drawing) || undefined, laid = (steps: LineProps['steps']) => {
-    const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units);
+    const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units, apps && (!view.small || apps.apps.some((a) => a.state === 'failed')) ? { under: apps.id, ...stripSize(apps.apps, apps.max) } : null);
     return { steps, hanging, view, all, over: !!all.steps && !!hanging && all.steps.top + hanging.height > size.height };
   };
   // Where the list has no room with its press, the press is only among the buttons over the line: it is the same one.
@@ -151,6 +154,7 @@ function Picture({ model, label, drawing = null, steps: given, activity, route, 
         <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
           style={{ left, top: up[i] ? top - HIT / 2 : top, zIndex: up[i] ? 0 : 1 }} onClick={(e) => stop.press!.run(e.currentTarget)} />
       ))}
+      {apps && all.apps && <div className="wl-line__apps" style={all.apps}><AppStrip {...apps} /></div>}
       {steps && all.steps && (
         <div className="wl-line__steps" style={{ top: all.steps.top, maxWidth: all.steps.width, ...(all.steps.flip ? { right: view.width - all.steps.left - all.steps.width } : { left: all.steps.left }) }}>
           <StepsUnder {...steps} left={all.steps.flip} />

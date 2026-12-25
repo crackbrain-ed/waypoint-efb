@@ -19,6 +19,7 @@ import { activities } from '../../wire/activities.ts';
 import { useMore, useNet, useOuts, useSaid, valueProps } from '../stageParts.tsx';
 import { useAround } from './airports.tsx';
 import { useDispatch } from './Dispatch.tsx';
+import { signWords } from './steps.ts';
 
 function Stage({ told, lost, place, actions, still, nav, front, drawing }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front });
@@ -37,7 +38,7 @@ function Stage({ told, lost, place, actions, still, nav, front, drawing }: PageP
           // The type's own drawing is there in a moment; another one is never shown before it.
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
             // Rings leave the aircraft while a controller waits.
-            activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : asks.activity} steps={asks.steps} route={drawing.route}>{around.under}</Line>,
+            activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : asks.activity} steps={asks.steps} apps={drawing.apps && { id: 'start', apps: drawing.apps, states: signWords }} route={drawing.route}>{around.under}</Line>,
           ...around.bands, tight: asks.tight, ...(asks.full && { pictures: undefined }),
         }} />
       {more.drawn}{around.drawn}

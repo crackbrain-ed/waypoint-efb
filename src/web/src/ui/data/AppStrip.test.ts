@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
 
 const AppStrip = await part('data/AppStrip');
-const states = { notRunning: 'not running', running: 'running', failed: 'failed' };
+const states = { notRunning: 'not running', running: 'running', failed: 'failed', unknown: 'not known' };
 const apps = (...all: string[]) => all.map((state, i) => ({ id: `${i}`, name: `App ${i + 1}`, state }));
 const up = Array(8).fill('running');
 const said = (place: Element) => [...place.querySelectorAll('.wl-said')].map((s) => s.textContent);

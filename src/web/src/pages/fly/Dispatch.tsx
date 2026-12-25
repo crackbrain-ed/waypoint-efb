@@ -23,7 +23,7 @@ import { OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import { drawSentence } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
-import { panels, panelsOf, stepWords, underStop, type Panel } from './steps.ts';
+import { panels, panelsOf, underStop, wordsOf, type Panel } from './steps.ts';
 
 type Kind = 'filled' | 'quiet' | 'link';
 /** What is open, and for which question. */
@@ -86,6 +86,8 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
       ...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : []),
       ...(two.length > 1 && !many ? [<div className="wl-app-shell__pair" key="pair">{two}</div>] : two), ...(q.link ? [press('link', q.link)] : []),
     ];
+    // Of the apps the way on without one stands under the two.
+    if (phone && step?.act === 'act.start' && !many && q.link && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2)}</div>, all[2]];
     return phone && !!step && !many && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
@@ -97,10 +99,10 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
     toast({ title: `${name} copied`, body: text });
   };
 
-  const rows = (steps: readonly SmallStep[]) => steps.map(({ press: b, ...s }) => ({ ...s, ...(b && here(b) && { press: { id: b.press, label: b.label, icon: b.icon ?? undefined, disabled: off(b), busy: busy(b), run: () => pressed(b) } }) }));
+  const rows = (steps: readonly SmallStep[]) => steps.map(({ press: b, app: _, said: __, ...s }) => ({ ...s, ...(b && here(b) && { press: { id: b.press, label: b.label, icon: b.icon ?? undefined, disabled: off(b), busy: busy(b), run: () => pressed(b) } }) }));
   const under = underStop(step, phone, sentence?.text, sentence?.second), listed = (step?.steps.length ?? 0) > 1;
   const steps: LineProps['steps'] = under ? {
-    ...under, words: stepWords, steps: rows(under.steps),
+    ...under, words: wordsOf(step!.act), steps: rows(under.steps),
     ...(listed && { onAll: () => { opener.current = document.querySelector('[data-press="steps.all"]'); setOpen({ panel: 'steps', of: ONE }); } }),
   } : null;
 
@@ -129,7 +131,7 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
       <>
         <Popover anchor={opener} open={open?.panel === 'ways' && there} onClose={close} {...titled('ways')} close="Close" narrow list><Menu label={panels.ways.label} items={menu} onClose={close} /></Popover>
         <Popover anchor={opener} open={open?.panel === 'values' && there} onClose={close} {...titled('values')} close="Close" narrow list><Menu label={panels.values.label} items={values} onClose={close} /></Popover>
-        <Popover anchor={opener} open={open?.panel === 'steps' && there} onClose={close} title={stepWords.all} heading close="Close">{step && <MoreList rows={step.steps.map((s) => ({ label: s.name, text: stepWords.states[s.state] }))} names />}</Popover>
+        <Popover anchor={opener} open={open?.panel === 'steps' && there} onClose={close} title={wordsOf(step?.act).all} heading close="Close">{step && <MoreList rows={step.steps.map((s) => ({ label: s.name, text: s.said ?? wordsOf(step.act).states[s.state], app: s.app }))} names />}</Popover>
         <Popover anchor={opener} open={still} onClose={() => setSure(null)} title={`${sure?.label ?? ''}?`} heading close="Close">
           {sure && <div className="wl-page-around__sure">{many && <p>{its?.text}</p>}<p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button><Button press={sure.press} disabled={off(sure)} onPress={() => { setSure(null); run(sure); }}>{sure.label}</Button></div>}
         </Popover>

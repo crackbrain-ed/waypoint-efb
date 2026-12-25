@@ -76,7 +76,7 @@ export function AppRows({ apps, onSwitch, order, press, switchName, opens, readO
   );
   return (
     <ul ref={list}>
-      {apps.flatMap((app) => [app.part && <li className="wl-app-rows__part" key={`part ${app.part}`}><h3>{app.part}</h3></li>, (
+      {apps.flatMap((app) => [app.part && <li className="wl-app-rows__part" key={`part ${app.id}`}><h3>{app.part}</h3></li>, (
         <li className="wl-app-rows__app" key={app.id}>
           <AppIcon id={app.icon ?? ''} />
           {opens && app.open !== undefined && !readOnly ? (

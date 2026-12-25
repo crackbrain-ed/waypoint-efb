@@ -89,7 +89,7 @@ export const upWords = (t: StartingTool) => (t.hasOptions ? 'Started' : 'Running
 export interface RowSays { icon: string | null; status: 'ok' | 'starting' | 'waiting' | 'failed' | 'unknown' | 'stopped'; words: string }
 
 /** A program's row on the ticket: the mark on its left and the word on its right. One that runs is the word alone. `sim` is how far MSFS itself is. */
-export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null): RowSays {
+export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null, called = startName): RowSays {
   const t = run.tools[at];
   if (t.id === 'msfs2024' && sim === 'closed') return { icon: 'stopped', status: 'stopped', words: 'Closed' };
   if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: 'Loading, not ready yet' };
@@ -101,11 +101,11 @@ export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' |
     case 'didntStart': return { icon: 'failed', status: 'failed', words: ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };
     case 'cantTell': return { icon: 'unknown', status: 'unknown', words: 'Not known' };
     case 'left': return { icon: 'stopped', status: 'stopped', words: ranBefore(t) ? 'Closed' : 'Not started' };
-    case 'waiting': return waits(run, at);
+    case 'waiting': return waits(run, at, called);
   }
 }
 
-function waits(run: Starting, at: number): RowSays {
+function waits(run: Starting, at: number, called: typeof startName): RowSays {
   const t = run.tools[at];
   const says = (words: string): RowSays => ({ icon: 'hourglass', status: 'waiting', words });
   if (run.held) return says('Waiting');
@@ -113,7 +113,7 @@ function waits(run: Starting, at: number): RowSays {
   if (t.afterSim && (run.sim === 'notReady' || run.sim === 'closed' || !run.live)) return { icon: 'stopped', status: 'stopped', words: 'Not started' };
   if (waitsForSim(run, t)) return says('Waiting for MSFS');
   const before = run.tools[at - 1];
-  return says(before ? `Waiting for ${startName(before)}` : 'Waiting');
+  return says(before ? `Waiting for ${called(before)}` : 'Waiting');
 }
 
 /** It starts once MSFS is ready, and MSFS is not. */

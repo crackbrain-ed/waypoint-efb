@@ -2,6 +2,7 @@
   "Aircraft",
   "1 app",
   "{n} apps",
+  "{n} of {all}",
   { "says": "Start {sim}", "from": "flightScreen.ts" },
   "Read plan again",
   "Not this time",

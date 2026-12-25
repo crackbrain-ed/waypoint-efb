@@ -1,6 +1,6 @@
 // The step a flight is at before it moves, and every ask of it later: one sentence, the presses, how the step stands, and the small steps
 // of what wayPoint does, by the core's own states. It asks nothing and counts nothing: only the time at work follows the snapshot's now.
-import { askQueue, type AskItem } from '../asks.ts';
+import { askQueue, isStartAsk, type AskItem } from '../asks.ts';
 import { stepOfAsk } from '../dispatchRun.ts';
 import { screenStage, simAsk } from '../flightScreen.ts';
 import { chainProgress, type ChainId, type ChainStep } from '../flyModel.ts';
@@ -17,12 +17,14 @@ import { askSays, lookOf, nameFor, pluginOff, readPress, rowOf, simAskRow, type 
 import type { StageButton } from './buttons.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
+import type { AppSign } from './more.ts';
 import type { StageSentence, Tone } from './sentence.ts';
+import { ofOne, ofRest, ofRun, throughSays } from './starting.ts';
 import type { Page } from './values.ts';
 import { isSlow, LONGER, workedFor } from './working.ts';
 
 /** `words` and `press`: why it failed, or what the pilot has to do, and the press for it. */
-export interface SmallStep { name: string; state: StepState; words?: string; press?: AskPress }
+export interface SmallStep { name: string; state: StepState; words?: string; press?: AskPress; /** Of an app: its sign, and its state in its own words. */ app?: AppSign; said?: string }
 export interface StageStep {
   /** What it is about: the id of an ask, or its own name. */
   key: string;
@@ -34,7 +36,7 @@ export interface StageStep {
   activity: Activity | null;
   /** What hangs under the stop. */
   steps: SmallStep[];
-  filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; copies: Copy[];
+  filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; /** The way on without it, beside the button and not in the menu. */ link?: AskPress; /** It stands beside the sentence of the stage, which stays in front. */ aside?: true; copies: Copy[];
   /** What stands beside it at the same time, each with its own sentence and presses. */
   also?: StageStep[];
 }
@@ -160,7 +162,7 @@ function ofChain(s: Snapshot, page: Page, flight: string): StageStep | null {
   if (live.planReadAt(s) === 'checking') return reads(s, page.acts, step('', { stop: 'plan' }));
   if (now.stop === 'start') return step(simComing(s) === 'loading' ? 'The sim is loading. Nothing for you now.' : 'No aircraft in the sim yet.');
   if (live.planReadAt(s) === 'failed' && !live.plan(s)) return notRead(s, page, flight, step('', { stop: 'plan' }));
-  return step('Nothing for you now.');
+  return step(throughSays(s) ?? 'Nothing for you now.');
 }
 const reads = (s: Snapshot, acts: Activities | undefined, step: StageStep): StageStep => {
   const activity = activityOf(acts?.['act.read'] ?? NO_STEPS, 'checking')!;
@@ -180,6 +182,10 @@ const ofSim = (item: AskItem, flight: string): StageStep => {
   };
 };
 
+const isStart = (item: AskItem): boolean => item.id === 'sim' || isStartAsk(item.id as PlanAsk['id']);
+/** An ask about the apps says what is missing and what will not happen without it. */
+const aboutApps = (s: Snapshot, page: Page, ask: PlanAsk, step: StageStep): StageStep => (step.look === 'work' ? step : ask.id === 'startRest' ? ofRest(s, ask, step, page.lost) : isStartAsk(ask.id) ? ofOne(s, ask, step) : step);
+
 /** Nothing is asked: the step of Dispatch, or what became of the read of the plan. */
 function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {
   const none: StageStep = { key: 'plan', stop: 'plan', act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: [], copies: [], sentence: null };
@@ -198,11 +204,14 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const flight = live.flightId(s);
   if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
   const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
-  const asked = item ? (item.ask ? ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight) : ofSim(item, flight)) : null, plain = asked || !before ? null : unasked(s, page, flight);
+  const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
+  const run = ofRun(s, page, flight, !!asked, !!item && isStart(item), !before), plain = asked || run || !before ? null : unasked(s, page, flight);
   const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
   // With no press of its own the difference stands after the ask, whose presses are the way on.
   const last = !differs?.filled || !!item?.ask?.countdown || (!!item && item.id === page.front);
-  const all = [tracker, ...(last ? [asked, differs] : [differs, asked])].filter((x) => x !== null);
+  // A run that waits for the pilot's word comes before the ask, as its press is the way on; one that goes on stands after it.
+  const held = run?.look === 'turn' && !item?.ask?.countdown;
+  const all = [tracker, held ? run : null, ...(last ? [asked, differs] : [differs, asked]), held ? null : run].filter((x) => x !== null);
   // Nothing is asked, so only a read that failed or runs is said beside another.
   if (plain && (all.length === 0 || plain.act === 'act.read')) all.push(plain);
   const [first, ...also] = all;

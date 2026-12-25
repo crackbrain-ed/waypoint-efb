@@ -1,0 +1,10 @@
+[
+  "Real flight",
+  "Not looked up: {why}",
+  { "says": "{realFlights} did not accept your key.", "reads": "Flightradar24 did not accept your key." },
+  { "says": "your {realFlights} account has no credits left.", "reads": "your Flightradar24 account has no credits left." },
+  { "says": "your monthly {realFlights} limit is reached.", "reads": "your monthly Flightradar24 limit is reached." },
+  "your key was not accepted.",
+  "your account has no credits left.",
+  "your monthly limit is reached."
+]
