@@ -1,0 +1,108 @@
+// The stops before the flight, from the booking to the connection: where they stand on the line, how each stands, and the facts behind it.
+import { askQueue } from '../asks.ts';
+import { overFlight } from '../planScreen.ts';
+import type { PlanAsk, Snapshot } from '../state.ts';
+import { ticketView } from '../ticket.ts';
+import { formatTime } from '../wire/format.ts';
+import { calledFor, say } from '../wire/names.ts';
+import { live } from '../wire/select.ts';
+import type { StageButton } from './buttons.ts';
+import { nameFor, pluginOff, readPress } from './asks.ts';
+import type { LineNode, StopId } from './linePlace.ts';
+import { planRow, row, type StageList, type StageRow } from './more.ts';
+import { planFacts } from './planFacts.ts';
+import { renamed, stepOf, stepsOf, type StageStep } from './step.ts';
+import type { Page } from './values.ts';
+import { workedFor } from './working.ts';
+
+export const stopAt: Record<StopId, number> = { book: -10, plan: -8, file: -6, start: -4, connect: -2 };
+const drawn: Record<StopId, { icon: string; label: string }> = {
+  book: { icon: 'ticket', label: 'Book' }, plan: { icon: 'route-plane', label: 'Plan' }, file: { icon: 'globe', label: 'File' }, start: { icon: 'power', label: 'Start' }, connect: { icon: 'headset', label: 'Connect' },
+};
+/** So far before its first stop the line begins, and the aircraft stands there. */
+const AHEAD = { book: 1.4, plan: 2, file: 2, start: 2, connect: 2 };
+
+export interface Before { nodes: LineNode[]; start: number; stops: Record<string, StageList> }
+
+const stands: Record<LineNode['state'], string> = { done: 'done', ahead: 'to come', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' };
+/** The step that is asked or at work says how its stop stands. Of the others the flight does. */
+function stateOf(id: StopId, state: ReturnType<typeof stepsOf>[number]['state'], step: StageStep | null): LineNode['state'] {
+  if (step?.stop === id && step.look !== 'next') return step.look === 'work' ? 'working' : step.look === 'stopped' ? 'turn' : step.look;
+  return ({ done: 'done', off: 'skipped', working: 'working', needs: 'turn', waiting: 'ahead' } as const)[state];
+}
+const apps = (n: number) => `${n} ${n === 1 ? 'app' : 'apps'}`;
+/** Its last line: who does it, and what became of it where the name does not say. One with a state to tell has the word of the state. */
+function noteOf(s: Snapshot, id: StopId, state: LineNode['state'], step: StageStep | null): string | null {
+  const mine = step?.stop === id ? step : null, run = live.starting(s), of = { book: 'airline', plan: 'planner', file: 'network', connect: 'client' } as const;
+  if (mine?.look === 'stopped') return 'stopped';
+  if (pluginOff(s, id) && state !== 'done') return 'plugin off';
+  if (state === 'turn' || state === 'failed' || state === 'skipped') return null;
+  if (id === 'file' && state === 'done') return 'filed';
+  if (id === 'start') return run && run.of > 0 ? (state === 'working' ? `${run.up} of ${run.of}` : apps(run.of)) : null;
+  return nameFor(of[id]);
+}
+
+const sides = (text: string, label: string): StageRow => row('dis.over', renamed(label), text);
+/** What differs, side by side, behind the stop it is about. */
+function over(s: Snapshot, id: StopId): StageRow[] {
+  const differs = overFlight(s), checks = live.checks(s), at = (check: string) => checks?.some((c) => c.id === check && c.state === 'differs');
+  const stop: StopId = at('tonights') || at('atOrigin') ? 'plan' : 'file', asked = (live.asks(s) ?? []).find((a) => a.differs && (a.state === 'current' || a.state === 'waiting'));
+  const its: Partial<Record<PlanAsk['id'], StopId>> = { makePlan: 'book', submitFiling: 'file' }, both = asked?.differs;
+  return [
+    ...(differs && stop === id ? differs.sides.map((x) => sides(x.code, x.label)) : []),
+    ...(both && its[asked.id] === id ? [both.here, both.there].map((x) => sides(x.value ?? 'not there', x.name)) : []),
+  ];
+}
+
+const text = (v: { value: string | null } | null | undefined): string | null => (v?.value ? String(v.value) : null);
+const isTime = (v: string) => /^\d{4}-\d\d-\d\dT/.test(v);
+/** Off blocks as the flight was given it, else the plan's. */
+export function offBlocks(s: Snapshot): { at: string; plan: boolean } | null {
+  const given = text(live.departureTime(s)), planned = live.planOffBlocks(s);
+  return given ? { at: isTime(given) ? formatTime(given) : given, plan: false } : planned ? { at: formatTime(planned), plan: true } : null;
+}
+export const typeOf = (s: Snapshot): string | null => text(live.aircraftType(s)) ?? live.planType(s) ?? null;
+/** The aircraft's profile at the planner, as the page of today shows it before the plan is there. */
+const profileOf = (s: Snapshot) => ticketView(s, askQueue(s, null), null).open.values.find((v) => v.key === 'profile')?.value?.[0].text;
+const some = (wire: string, label: string, said: string | null | undefined): StageRow[] => (said ? [row(wire, label, said)] : []);
+
+function factsOf(s: Snapshot, id: StopId): StageRow[] {
+  const plan = live.plan(s), filing = live.filing(s), run = live.starting(s), callsign = text(live.callsign(s)) ?? live.planCallsign(s), wire = 'dis.facts', off = offBlocks(s), reg = text(live.registration(s));
+  const flight = [...some(wire, 'Callsign', callsign), ...(off ? off.plan ? planRow('dis.dep', 'Off blocks', off.at) : [row('dis.dep', 'Off blocks', off.at)] : []), ...some(wire, 'Aircraft', [reg, typeOf(s)].filter(Boolean).join(', '))];
+  switch (id) {
+    case 'book': return flight;
+    case 'plan': return plan ? planFacts(s) : [...flight, ...some(wire, 'Profile', profileOf(s))];
+    case 'file': {
+      const points = plan?.fixes.filter((f) => f.ident !== 'TOC' && f.ident !== 'TOD') ?? [], sent = (live.askActivity(s) ?? []).find((a) => a.ask === 'submitFiling' && a.at === 'pressed'), waited = workedFor(sent?.since, live.now(s));
+      return [
+        ...some('dis.filing', 'Flight plan', filing?.state === 'seen' ? say(filing.filedAt ? `{network} has it, filed ${formatTime(filing.filedAt)}` : '{network} has it') : sent ? (waited ? `Sent, looked for since ${waited}` : 'Sent') : null),
+        ...some(wire, 'Callsign', callsign), ...(points.length ? planRow(wire, 'Route', points.length > 1 ? `${points[0].ident} to ${points.at(-1)!.ident}` : points[0].ident) : []),
+        ...some(wire, 'Against the plan', filing?.same ? 'The same' : filing?.differences.length ? 'Differs' : null),
+      ];
+    }
+    case 'start': return [...(run && run.of > 0 ? [row(wire, 'Running', `${run.up} of ${run.of}`)] : []), ...some('dis.trackerIdle', calledFor('tracker').replace(/^./, (c) => c.toUpperCase()), live.trackerIdle(s))];
+    case 'connect': {
+      const { callsign: as, type } = live.connect(s) ?? {}, count = live.askCountdown(s);
+      return [...some('dis.conn', 'Callsign', as ?? callsign), ...some(wire, 'Type', type), ...(count ? [row('dis.conn', 'In', `${count.secondsLeft} s`)] : [])];
+    }
+  }
+}
+
+/** The plan can be read once more where the core takes that press: a flight before it moves, with nothing read just now. */
+const again = (s: Snapshot, page: Page): StageButton[] => (live.planReadAt(s) === 'checking' || !live.plan(s) ? [] : [readPress({ flight: live.flightId(s)!, lost: page.lost })]);
+
+export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepOf(s, page)): Before | null {
+  const all = stepsOf(s), [first] = all;
+  if (!first) return null;
+  const nodes = all.map(({ stop: id, state }): LineNode => {
+    const now = stateOf(id, state, step), off = now !== 'done' && now !== 'skipped' && !!pluginOff(s, id);
+    return { id, at: stopAt[id], ...drawn[id], note: noteOf(s, id, now, step), time: null, state: now, above: false, ...(off && { yours: true }) };
+  });
+  const stops = Object.fromEntries(nodes.map((n): [string, StageList] => {
+    const id = n.id as StopId, stopped = step?.stop === id && step.look === 'stopped';
+    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...over(s, id), ...factsOf(s, id)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true }) }];
+  }));
+  return { nodes, start: stopAt[first.stop] - AHEAD[first.stop], stops };
+}
+/** Whether the steps of today go on beside a run that is held for one of them. */
+export const waitsForStep = (s: Snapshot): boolean => { const run = live.starting(s); return !!run?.held && !!run.heldFor && !run.skipped; };

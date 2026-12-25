@@ -1,15 +1,17 @@
 // What the flight's page shows, from the snapshot alone: one sentence, the values in their order, the buttons, the line, the online state
 // and what is at work. Pure: the same snapshot gives the same drawing, and the only time is the snapshot's own.
-import { overFlight } from '../planScreen.ts';
 import { screenStage, type ScreenStage } from '../flightScreen.ts';
 import { runShort, runShown } from '../startRun.ts';
+import { ticketShown } from '../ticket.ts';
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import type { Activity } from './activity.ts';
 import type { StageButton, StageButtons } from './buttons.ts';
 import { nearLanding, type StageAtc } from './atc.ts';
 import { climb } from './climb.ts';
+import { waitsForStep } from './before.ts';
 import { cruise } from './cruise.ts';
+import { dispatch, withStep, type StageAsk } from './dispatch.ts';
 import { approach, descent } from './descent.ts';
 import { awayElsewhere } from './dropped.ts';
 import type { LineModel } from './linePlace.ts';
@@ -19,6 +21,7 @@ import type { StagePicture } from './picture.ts';
 import type { StageSentence } from './sentence.ts';
 import { prepare } from './stand.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
+import { trackerSteps } from './step.ts';
 import type { StageWays } from './ways.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
 
@@ -42,6 +45,10 @@ export interface StageDrawing {
   clear: StageButton | null;
   ways: StageWays;
   activity: Activity | null;
+  /** What is asked, or what wayPoint is at: its small steps, and the presses that have no button. */
+  step?: StageAsk;
+  /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
+  route?: number | null;
 }
 /** One that is not built here yet is drawn by the page of today. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
@@ -54,23 +61,22 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
  */
 const elsewhere = (s: Snapshot): boolean => [
   live.status(s) !== 'open' || !!live.interruption(s),
-  !!live.asks(s)?.some((a) => a.state === 'current' || a.state === 'waiting'),
   // Off the network by choice, and the steps of the way back.
   awayElsewhere(s),
   !!live.altimeter(s)?.wrong,
-  // The programs: a run that is not through, one that is missing, the notice of one, and the countdowns to a press or to closing them.
-  runShown(live.starting(s)) || runShort(live.starting(s)), !!live.appNotices(s)?.length, !!live.trackerCountdown(s), !!live.closing(s),
-  !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
-].some(Boolean) || (screenStage(s) === 'prepare' && atStand(s));
-/** Before it moves: a flight that nobody started, what differs from the plan, a plan that is not read as it is now, a tracker that does not track, and a sim without an aircraft. */
-const atStand = (s: Snapshot): boolean => [
-  !live.start(s), !!overFlight(s), !!live.checks(s)?.some((c) => c.state === 'differs'), !!live.trackerIdle(s), !live.simHasFlight(s),
-  live.planRead(s)?.state === 'failed', !['current', undefined].includes(live.planRead(s)?.status?.state),
+  // The programs: a run that is not through, one that is missing, the notice of one, and the countdown to closing them. One that is held for a step of Dispatch is that step's.
+  !waitsForStep(s) && (runShown(live.starting(s)) || runShort(live.starting(s))), !!live.appNotices(s)?.length, !!live.closing(s),
+  // The countdown to the report is the end's.
+  !!live.trackerCountdown(s) && !trackerSteps.includes(live.trackerStep(s)!),
+  // Before it moves there is no sim yet, and the page says so.
+  screenStage(s) === 'prepare' ? !live.start(s) : !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
 ].some(Boolean);
 
 export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
-  return draw && !elsewhere(s) ? { built: true, stage, ...draw(s, page) } : { built: false, stage };
+  if (!draw || elsewhere(s)) return { built: false, stage };
+  const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
+  return { built: true, stage, ...(early ?? withStep(s, page, draw(s, page))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */

@@ -36,6 +36,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // Pinned as nothing: no fixture holds a name.
   'setup.callMe': [SETUP, 'SetupView.CallMe'],
   'live.pluginReasons': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Reason'], 'live.pluginLines': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Line'],
+  // All are on in the pinned ones.
+  'live.offPlugins': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.On'],
   'live.needs': [S, 'Snapshot.Needs'],
   // Only for a page that asks by name and may switch; the pinned answer is the one without.
   'plugins.use': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Use'],

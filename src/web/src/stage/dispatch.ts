@@ -1,0 +1,122 @@
+// The flight before it moves: the word of the step, its sentence and presses, and the small steps under its stop. While something is asked
+// later in the flight the same goes over the drawing of that stage. Everything is the core's own state; nothing here goes on by itself.
+import type { Snapshot } from '../state.ts';
+import { live } from '../wire/select.ts';
+import { calledFor } from '../wire/names.ts';
+import { heldWords } from '../startRun.ts';
+import type { AskPress, Copy } from './asks.ts';
+import { beforeOf, offBlocks, stopAt, typeOf, type Before } from './before.ts';
+import { drawingOf } from './drawing.ts';
+import type { StopId } from './linePlace.ts';
+import type { StageDrawing } from './model.ts';
+import { row, type StageList, type StageRow } from './more.ts';
+import { planTag } from './runway.ts';
+import { mostUrgent, withPause } from './sentence.ts';
+import { stepOf, words, type SmallStep, type StageStep } from './step.ts';
+import type { Page, StageValue } from './values.ts';
+
+/** What the page draws of a step beside its sentence. */
+export interface StageAsk {
+  /** The row of the map its steps are of; null where the step is the pilot's alone. */
+  act: string | null;
+  /** The stop the steps hang under. None: they hang under the aircraft. */
+  under: StopId | 'aircraft';
+  steps: SmallStep[];
+  work: boolean;
+  /** What moves on the line, by places along it. */
+  moves: { kind: 'run' | 'ask'; from: number; to: number; doneAt: number | null } | null;
+  /** The presses without a button of their own, and the values for a form. */
+  ways: AskPress[];
+  copies: Copy[];
+  /** It went wrong: a report can be written. */
+  wrong: boolean;
+}
+
+/** How much of the way between the airports is planned: a third with each step of the plan, all of it with the plan. */
+export function routeOf(s: Snapshot, step: StageStep | null): number | null {
+  if (live.plan(s)) return 1;
+  if (step?.act !== 'act.plan' || step.look !== 'work') return null;
+  const at = step.steps.findIndex((x) => x.state === 'work');
+  // It is whole only once the plan is there.
+  return at < 0 ? null : Math.min(at + 1, step.steps.length - 1) / step.steps.length;
+}
+
+/** Dots run to a stop from the one before it, rings leave the stop. In the air they leave the aircraft. */
+function movesOf(step: StageStep, page: Page, last: number | null, here: number): StageAsk['moves'] {
+  if (step.look !== 'work' || page.lost || !step.act) return null;
+  const to = here < 0 && step.stop ? stopAt[step.stop] : here, how = page.acts?.[step.act]?.moves, waits = step.act === 'act.file' && step.steps.at(-1)?.state === 'work';
+  if (here >= 0 || waits || (typeof how === 'object' && 'rings' in how)) return { kind: 'ask', from: to, to, doneAt: here < 0 ? last : null };
+  return { kind: 'run', from: here, to, doneAt: last };
+}
+
+const asked = (step: StageStep, page: Page, last: number | null, here: number): StageAsk => ({
+  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' ? step.steps : [], work: step.look === 'work' && !page.lost,
+  moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: step.look === 'failed' || step.look === 'stopped',
+});
+
+const BEFORE: Record<StopId, [number, number]> = { book: [-11.75, -1], plan: [-11.75, -1], file: [-9.6, -1.6], start: [-9, 1.4], connect: [-7, 2.2] };
+/** The last stop that is behind the step: where the aircraft is while wayPoint is on its way to the next. */
+const lastDone = (b: Before, stop: StopId): number | null => b.nodes.filter((n) => n.at < stopAt[stop] && (n.state === 'done' || n.state === 'skipped')).at(-1)?.at ?? null;
+
+function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
+  const off = offBlocks(s), type = typeOf(s), reg = live.registration(s)?.value, net = live.flownOn(s)?.value, on = !!net && net !== 'offline', name = calledFor('network'), z = off && /^(.*\d)Z$/.exec(off.at);
+  const tag = planTag('plan', 'dis.dep'), good = page.lost ? { state: 'stale', at: live.now(s) } : { state: 'ok' };
+  const value = (wire: string, label: string, figure: string, rows: StageRow[], more: Partial<StageValue> = {}): StageValue => ({ wire, label, figure, ...good, more: { title: label, rows }, ...more } as StageValue);
+  return [
+    value('dis.step', 'Step', words[stop], [], { word: true }),
+    ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, [], { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
+    ...(type || reg ? [value('dis.type', 'Aircraft', String(type ?? reg), type && reg ? [row('more.registration', 'Registration', String(reg))] : [], { code: true })] : []),
+    value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [], { code: true }),
+  ];
+}
+
+/** How every step stands, behind the word of the one that is there. */
+function listOf(s: Snapshot, stop: StopId, before: Before): StageList {
+  const run = live.starting(s), waits = run?.held && run.heldFor ? `Waiting for ${heldWords[run.heldFor]}` : null, idle = live.trackerIdle(s);
+  return { title: words[stop], rows: [
+    ...before.nodes.map((n) => row('dis.state', n.label, (n.id === 'start' && waits) || before.stops[n.id].rows[0].text)), ...(idle ? [row('dis.trackerIdle', 'Not tracked yet', idle)] : []),
+    ...before.stops[stop].rows.filter((r) => r.wire === 'dis.over'),
+  ] };
+}
+
+/** The page while Dispatch is at it. Null where the flight has no step to show. */
+export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
+  const step = stepOf(s, page), before = beforeOf(s, page, step);
+  if (!before) return null;
+  const stop = step?.stop ?? (before.nodes.at(-1)!.id as StopId), at = stopAt[stop], last = lastDone(before, stop), from = last ?? before.start;
+  // The aircraft is on its way to the stop, and stands at it where the pilot's turn is or the network is asked. What went wrong did not get there.
+  const moves = step ? movesOf(step, page, last, from) : null, here = !step || step.look === 'next' || step.look === 'failed' || step.look === 'stopped' ? from : step.look === 'turn' ? at : moves?.kind === 'ask' && stop !== 'connect' ? at : from;
+  const [low, high] = BEFORE[stop], list = listOf(s, stop, before);
+  const drawing = drawingOf(s, page, {
+    says: [step?.sentence ?? null], list, values: valuesOf(s, page, stop), none: { wire: 'dis.step', label: 'Step', sign: '' },
+    place: { at: here, placed: true }, shape: { camera: [Math.max(low, before.start - 0.35), high], own: stop, ground: true, along: null, before },
+  });
+  return led(s, page, { ...drawing, atc: stop === 'connect' ? drawing.atc : null }, step, last);
+}
+
+const urgent = ['failed', 'turn'];
+/** One button and one more as a link. The others are in the menu beside them. */
+function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, last: number | null): StageDrawing {
+  const here = d.line.aircraft.at, whole = { ...d, route: here < 0 ? routeOf(s, step) : null };
+  if (!step) return whole;
+  const mine = asked(step, page, last, here), said = !page.lost && step.sentence && withPause(s, page, step.sentence), first = d.sentence && (page.lost || urgent.includes(d.sentence.tone));
+  const { filled, quiet, link } = d.buttons, own = filled && step.filled ? [step.filled] : [], all = [...own, ...step.ways], [one] = all;
+  // Alone it is a link. Where a report can be written there is a menu already.
+  const alone = all.length === 1 && !link && !mine.wrong;
+  return {
+    ...whole, sentence: first ? mostUrgent(d.sentence, said || null) : mostUrgent(said || null, d.sentence), activity: step.activity, step: { ...mine, ways: alone ? [] : all },
+    buttons: { filled: filled ?? step.filled, quiet: step.quiet ?? quiet, link: link ?? (alone ? one : null) },
+  };
+}
+
+/** What is asked at the stand once Dispatch is through, and later in the flight: it goes over the stage that is there. */
+export function withStep(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
+  const step = stepOf(s, page), here = d.line.aircraft.at;
+  if (!step) return led(s, page, d, null, null);
+  const drawn = led(s, page, d, step, null), at = here < 0 && step.stop ? stopAt[step.stop] : null;
+  // Its stop with the steps comes into the picture, and the aircraft stays in it.
+  if (at === null || !drawn.step!.steps.length || !d.line.nodes.some((n) => n.id === step.stop)) return drawn;
+  const camera = { ...d.line.camera, from: at - 1.2, to: Math.max(at + 5.8, here + 0.9) };
+  return { ...drawn, line: { ...d.line, camera, own: step.stop }, picture: { ...d.picture, model: { ...d.picture.model, camera, own: step.stop } } };
+}
+
