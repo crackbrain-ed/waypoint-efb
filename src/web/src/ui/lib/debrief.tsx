@@ -140,7 +140,7 @@ function Real({ real, title, busy, lost, onCompare }: { real: RealView; title: s
   const { compare, distance } = real;
   return (
     <div data-act="act.real" className="wl-page-insights__section">
-      {real.facts.length > 0 && <Facts wire="deb.real" facts={real.facts} label={title} />}
+      {real.facts.length > 0 && <div className="wl-page-logbook__text" role="group" aria-label={title}><MoreList rows={real.facts.map((f) => ({ wire: 'deb.real', label: f.label, text: f.text }))} /></div>}
       {compare && (
         <div className="wl-page-logbook__presses">
           <Button kind="quiet" press="deb.compare" busy={busy} disabled={lost || compare.disabled} onPress={onCompare}>{compare.label}</Button>

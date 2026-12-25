@@ -1,5 +1,7 @@
 // The twin line's words, built here from the structured answer (the same convention as debrief.ts).
+import { REAL_CREDIT } from './pages/settings/legal.ts';
 import type { Twin } from './state.ts';
+import { say } from './wire/names.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -11,13 +13,13 @@ export const reasons = ['ceiling', 'badKey', 'noCredits', 'rateLimited', 'dailyL
  * record and in the log. `repair` is the press that leads to the fix: Flightradar24's sheet with the field for a new key.
  */
 export const repairable: Record<string, { words: string; repair?: 'flows' }> = {
-  badKey: { words: 'Real flight not looked up: Flightradar24 did not accept your key.', repair: 'flows' },
-  noCredits: { words: 'Real flight not looked up: your Flightradar24 account has no credits left.' },
-  ceiling: { words: 'Real flight not looked up: your monthly Flightradar24 limit is reached.' },
+  badKey: { words: 'Real flight not looked up: {realFlights} did not accept your key.', repair: 'flows' },
+  noCredits: { words: 'Real flight not looked up: your {realFlights} account has no credits left.' },
+  ceiling: { words: 'Real flight not looked up: your monthly {realFlights} limit is reached.' },
 };
 
 /** The credit adsb.lol's licence (ODbL) asks for wherever its data is shown (AdsbLolPlugin.Credit). */
-export const ADSB_CREDIT = 'Data: adsb.lol (ODbL)';
+export const ADSB_CREDIT = REAL_CREDIT;
 
 const dayWords = (day: string) => {
   const [, month, date] = day.split('-').map(Number);
@@ -70,7 +72,7 @@ export function twinLine(twin: Twin | undefined | null): TwinLine | null {
       return { words: 'No real flight on this route today', attribution, whole: true };
     default: {
       const said = Object.hasOwn(repairable, twin.why ?? '') ? repairable[twin.why!] : null;
-      return said && { words: said.words, attribution: null, whole: false, ...(said.repair && { repair: said.repair }) };
+      return said && { words: say(said.words), attribution: null, whole: false, ...(said.repair && { repair: said.repair }) };
     }
   }
 }

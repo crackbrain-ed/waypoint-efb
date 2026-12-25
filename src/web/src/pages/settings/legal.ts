@@ -19,4 +19,7 @@ const links: OutLink[] = [
 // The owners of the marks: wayPoint is none of theirs. The owners of the data: as their licences ask.
 const legal = 'For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0.';
 
+/** What the licence of the free real flights (ODbL) asks for wherever their data is shown. */
+export const REAL_CREDIT = 'Data: adsb.lol (ODbL)';
+
 export const about = { links, legal };

@@ -34,6 +34,8 @@ export const stepWords: StepsWords = {
   states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps',
 };
 export const BACK = 'Back';
+/** The steps of the report and of the disconnect hang under the landing. */
+const HANGS = 'ld';
 /** Every press of this page whose refusal is said in the place of its sentence. */
 const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'deb.mute', 'deb.compare'];
 /** Done was refused because the report is open: the page asks, and that is the answer. */
@@ -125,7 +127,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           actions: own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
-            steps={top.steps && { under: 'ld', words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
+            steps={top.steps && { under: HANGS, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
           below: debrief && below && <DebriefRows below={below} approach={debrief} approachWords={approachWords} ends={{ from: debrief.start?.from ?? null, to: debrief.start?.to ?? null }} words={headings} measured={measured}
             read={(at) => readAt(debrief, below.path.chart, at)} busy={busy} lost={lost} onMute={(topic, forGood) => void mute(topic as MuteTopic, forGood)} onCompare={() => void compare()} />,
         }} />

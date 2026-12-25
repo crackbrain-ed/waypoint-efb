@@ -7,7 +7,7 @@ import { NO_RUNWAY, PARTS, planNodes } from '../../insightsHome.ts';
 import { compareButton, summaryFacts } from '../../realFlight.ts';
 import { firstFlight, noteText, PART_NAMES, scorePanel, touchdownSay, verdicts } from '../../score.ts';
 import type { Debrief, MuteTopic, Score } from '../../state.ts';
-import { cleared, known, NOT_IN_DATA, NOT_KEPT } from '../../twin.ts';
+import { ADSB_CREDIT, cleared, known, NOT_IN_DATA, NOT_KEPT } from '../../twin.ts';
 import type { Below, Fact, How, NoteView, PathView, RealView, ScoreView } from '../../ui/lib/debrief.tsx';
 import { fieldAltitude, levels, probeAt } from '../../ui/lib/profile.ts';
 import { altitudeText, durationText, formatNumber, formatTime, windText } from '../../wire/format.ts';
@@ -104,10 +104,10 @@ function real(d: Debrief): RealView | null {
   const gone = cleared(r), p = r.profile, way = (points: { alongNm: number; altitudeFt: number | null }[]) => points.map((x) => ({ at: x.alongNm, height: x.altitudeFt }));
   const total = p ? Math.max(0, ...[...p.flown, ...p.plan, ...p.real].map((x) => x.alongNm)) : 0;
   return {
-    who: r.outcome === 'none' ? 'No real flight on this route was found.' : gone ? NOT_KEPT : known([['number', r.number], ['type', r.type]]),
+    who: r.outcome === 'none' ? 'No real flight on this route was found.' : gone ? NOT_KEPT : known([['number', r.number], ['type', r.type]]).replaceAll(' · ', ', '),
     facts: summaryFacts(r.summary).map((f) => ({ id: f.name, label: f.name, text: f.value ?? NOT_IN_DATA, ...(f.value === null && { missing: true }) })),
     // A flight stored before 1.0.8 keeps its old words.
-    lines: r.lines.map((l) => ({ id: l.topic, text: l.words.replaceAll("can't tell", 'not known') })), credit: r.attribution ?? null, compare: gone ? null : compareButton(r),
+    lines: r.lines.map((l) => ({ id: l.topic, text: l.words.replace(/can't tell/g, 'not known') })), credit: r.attribution ?? (r.source === 'adsblol' ? ADSB_CREDIT : null), compare: gone ? null : compareButton(r),
     distance: p && total > 0 ? { label: 'Altitude over distance: your flight, the plan and the real flight', scale: { from: 0, to: total }, flown: way(p.flown), plan: way(p.plan), real: way(p.real), from: d.start?.from ?? NOT_RECORDED, to: d.start?.to ?? NOT_RECORDED, lineWords: `flown, the plan dotted, the real flight dashed, up to ${formatNumber(Math.round(total))} nm` } : null,
   };
 }

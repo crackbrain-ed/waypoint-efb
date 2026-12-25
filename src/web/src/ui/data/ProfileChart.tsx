@@ -78,6 +78,8 @@ function roomFor(stages: readonly { name: string; at: number }[], x: (at: number
 
 /** Everything that is drawn, as plain data: the same values again draw nothing. */
 type Drawn = Required<Pick<ProfileChartProps, 'scale' | 'flown' | 'plan' | 'real' | 'gaps' | 'marks' | 'stages' | 'levels' | 'ticks'>> & Pick<ProfileChartProps, 'cities' | 'empty'>;
+/** A line across without so much room under the next higher one stands there without its name. */
+const WORD = 15;
 const px = (n: number) => +n.toFixed(1);
 const upTo = (high: number) => (percent: number) => px((percent / 100) * high);
 const along = (scale: Scale, width: number) => (at: number) => px((xOf(at, scale) / 100) * width);
@@ -102,10 +104,10 @@ function draw(data: Drawn, marks: ReturnType<typeof placed>, width: number, high
       {cities && ([['from', cities.from, 0], ['to', cities.to, width - city.width]] as const).map(([end, name, left]) => name && (
         <svg className="wl-profile-chart__city" x={left} y={floor} overflow="visible" key={end}><use href={`#sky-${name}`} xlinkHref={`#sky-${name}`} y={-city.height} {...city} /></svg>
       ))}
-      {levels.map((l) => (
+      {levels.map((l, i) => (
         <g key={l.name}>
           <line className="wl-chart__grid" x1="0" x2={width} y1={up(yOf(l.height))} y2={up(yOf(l.height))} />
-          <text className="wl-chart__word" x="0" y={up(yOf(l.height)) - 4}>{l.name}</text>
+          {levels.slice(i + 1).every((higher) => up(yOf(l.height)) - up(yOf(higher.height)) >= WORD) && <text className="wl-chart__word" x="0" y={up(yOf(l.height)) - 4}>{l.name}</text>}
         </g>
       ))}
       <svg width={width} height={high} viewBox="0 0 1000 100" preserveAspectRatio="none">
