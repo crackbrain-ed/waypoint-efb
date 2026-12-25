@@ -1,0 +1,22 @@
+[
+  "Back up after every completed flight",
+  "The first copy is made after your next completed flight.",
+  "No copy yet.",
+  "Last copy {when}, {count} kept.",
+  "Use it",
+  "Leave it",
+  "OK",
+  "Answer on the PC.",
+  "This is done in the Logbook, under Flights.",
+  "Open the Logbook",
+  "Backups of your logbook",
+  "wayPoint is making a copy now.",
+  "wayPoint makes the next copy once your flight has ended.",
+  "Your flights are back",
+  "{count} from the backup. The damaged file is kept.",
+  "Copy from before an upgrade",
+  "Kept",
+  "A backup holds the same as your logbook",
+  "It stays on this PC and is never sent.",
+  "Open the folder of the backups"
+]

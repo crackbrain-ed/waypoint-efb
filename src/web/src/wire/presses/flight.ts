@@ -110,7 +110,7 @@ export const flight = {
   'lock.input': { on: 'Any press or key while unlocked', does: 'tell the core that the pilot is there', who: 'all', send: async (_: void, session: Session) => session.input() },
   'lock.pin': { on: 'PIN field and its keys', does: 'type the PIN; it stands in the field alone', who: 'all', kind: 'field', locked: true },
   'lock.unlock': { on: 'Button "Unlock", or Enter in the PIN field', does: 'unlock', who: 'all', locked: true, send: ({ pin }: { pin: string }, session: Session) => session.unlock(pin) },
-  'report.open': { on: 'Link "Report a problem"', does: 'read what wayPoint adds to a report', who: 'all', send: ({ kind, last }: { kind: ReportKind; last: boolean }) => reportCalls.facts(kind, last), until: 'F7' },
+  'report.open': { on: '"Report a problem", "Suggest an improvement"', does: 'open the report, and read what wayPoint adds to it', who: 'all', send: ({ kind, last }: { kind: ReportKind; last: boolean }) => reportCalls.facts(kind, last) },
   'report.text': { on: 'Fields of the report', does: 'keep what is typed, in the page alone', who: 'all', kind: 'field' },
   'report.remove': { on: 'Links "Remove" and "Put back" at what wayPoint adds', does: 'leave it out of the report, or put all of it back', who: 'all' },
   'report.copy': { on: 'Link "Copy the details"', does: 'put the report on the clipboard', who: 'all' },

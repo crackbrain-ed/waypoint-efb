@@ -23,6 +23,9 @@
 @import "components/row-group.css";
 @import "components/text-field.css";
 @import "components/pin-field.css";
+@import "components/pin-form.css";
+@import "components/reset-ask.css";
+@import "components/windows-note.css";
 @import "components/tabs.css";
 @import "components/select-box.css";
 @import "components/scrim.css";
