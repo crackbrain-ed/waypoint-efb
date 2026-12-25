@@ -1144,7 +1144,8 @@ export interface AirportStats {
 }
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
-export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number }
+/** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
+export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
 export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[] }
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
@@ -1171,8 +1172,8 @@ export interface Coaching {
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   band: Band;
-  /** `latest`: the newest flight's debrief, null without one or when it can't be read. */
-  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null };
+  /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: landings in a row, null below 3 flights. */
+  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null };
   you: {
     since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;
     rate: { last10: Figure; first10: number | null; rangeFrom: number | null; rangeTo: number | null };

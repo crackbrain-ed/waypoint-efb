@@ -1,4 +1,4 @@
-import { blockText, caughtText, dayName, dayText, measure, PIECE_WORDS, plural, untold } from '../insights.ts';
+import { blockText, byKind, caughtText, dayName, dayText, measure, PIECE_WORDS, plural, untold } from '../insights.ts';
 import type { Insights } from '../state.ts';
 import { formatTime } from '../viewModel.ts';
 import { Bars, Timeline } from './Chart.tsx';
@@ -26,7 +26,7 @@ export function InsightsEvenings({ view }: { view: Insights }) {
       <Panel id="evening" title={title} icon="timer" sub={last ? `${blockText(last.minutes)}: ${shares}.` : 'No flight with a Start and a pushback yet.'}
         measure={['Evening timeline', measure(view, 'From pressing Start to off blocks, split by what was stored: wayPoint\'s own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool\'s wait when both run. What can\'t be told apart is called that.')]}>
         {last && (
-          <Timeline pieces={last.pieces} minutes={last.minutes} marks={last.newPlanAt} names={PIECE_WORDS}
+          <Timeline pieces={byKind(last.pieces)} minutes={last.minutes} marks={last.newPlanAt} names={PIECE_WORDS}
             label={`Timeline from Start at ${formatTime(last.start)} to pushback at ${formatTime(last.pushback)}: ${shares}.`} />
         )}
       </Panel>

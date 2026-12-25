@@ -21,6 +21,8 @@ public static class InsightsRules
     public const int Approaches = 10;
     public const int GoalWindow = 5;
     public const int StreakFrom = 5;
+    /// <summary>Flights in the logbook before the run is told.</summary>
+    public const int RunFlights = 3;
     public const double PushbackMinutes = 45;
     public const double DescentMinutes = 2;
     /// <summary>Within this of the planned or typed destination a flight ended there.</summary>

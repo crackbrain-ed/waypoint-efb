@@ -67,6 +67,37 @@ public class MilestonesTests
     public void The_next_streak_starts_again_after_a_miss_and_after_cant_tell(double? rate, int since, int toGo) =>
         Assert.Equal(new(10, toGo), Next(Rows(6, i => Row(i, rate: i == 5 - since ? rate : 150)))!.Streak);
 
+    private static RunView? Run(IReadOnlyList<BookRow> rows) => View(rows).Home.Run;
+
+    /// <summary>A flight per letter, the oldest first: in the band, a hard one, or one without a rate.</summary>
+    private static IReadOnlyList<BookRow> Flown(string flights) =>
+        Rows(flights.Length, i => Row(i, rate: flights[i] switch { 'b' => 150, 'h' => 400, _ => null }));
+
+    [Theory]
+    [InlineData("bbb", 3, 3)]
+    [InlineData("bbbbhbb", 2, 4)]
+    // A gap in the middle: the run is the one after it, and none goes over it.
+    [InlineData("bbbbb?bbb", 3, 5)]
+    [InlineData("bb?bbbb", 4, 4)]
+    [InlineData("bbbb?", 0, 4)]
+    [InlineData("hhh", 0, 0)]
+    public void The_run_now_and_the_longest(string flights, int now, int longest)
+    {
+        var rows = Flown(flights);
+        Assert.Equal(new(now, longest), Run(rows));
+        // One count: the next full ten and the milestone go by the same run.
+        var next = Next(rows)!.Streak;
+        Assert.Equal(now, next.Landings - next.ToGo);
+        Assert.Equal(now >= 5 ? now : null, From(rows).SingleOrDefault(m => m.Kind == "bandStreak")?.Count);
+    }
+
+    [Fact]
+    public void Below_three_flights_there_is_no_run()
+    {
+        Assert.All(new[] { "", "b", "bb" }, flights => Assert.Null(Run(Flown(flights))));
+        Assert.NotNull(Run(Flown("bbb")));
+    }
+
     [Fact]
     public void Days_without_a_flight_and_several_on_one_day_leave_the_streak()
     {

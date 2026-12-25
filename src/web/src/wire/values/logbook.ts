@@ -19,7 +19,7 @@ export const logbook = {
   },
   'ins.g.how': { shows: 'How the G is judged', reads: ['insights.typeLimits'], shape: ['stage/insights/touch.ts'], missing: { says: 'the general limit, said as such' }, pace: 'open', until: 'H1' },
   'ins.last.head': { shows: 'The last flight, its date and route, and its landing rate', reads: ['insights.logbook', 'insights.latest', 'insights.band'], shape: ['insightsHome.kicker', 'insightsHome.answers'], missing: { sign: 'Not recorded' }, pace: 'open', until: 'H1' },
-  'ins.last.say': { shows: "The last flight's sentence", reads: ['insights.band'], shape: ['stage/insights/last.ts'], missing: { says: "only the band's word" }, pace: 'open', newInCore: [{ source: 'Insights.home.run', task: 'C8' }], until: 'H1' },
+  'ins.last.say': { shows: "The last flight's sentence", reads: ['insights.band', 'insights.run'], shape: ['stage/insights/last.ts'], missing: { says: "only the band's word" }, pace: 'open', until: 'H1' },
   'ins.last.answers': { shows: 'Stable, in the air, flight score', reads: ['insights.latest'], shape: ['insightsHome.answers'], missing: { sign: 'Not recorded' }, pace: 'open', until: 'H1' },
   'ins.last.ring': { shows: 'The landing score', reads: ['insights.latestScore'], shape: ['insightsHome.ring'], missing: { sign: 'No score yet' }, pace: 'open', until: 'H1' },
   'ins.last.parts': { shows: 'The parts of the landing score', reads: ['insights.latestScore'], shape: ['insightsHome.notMeasured'], missing: { says: 'a part with its reason' }, pace: 'open', until: 'H1' },
@@ -57,7 +57,7 @@ export const logbook = {
   'ap.list': { shows: 'The airports', reads: ['insights.airports'], shape: ['InsightsAirports.InsightsAirports'], missing: { sign: 'No recorded visit' }, pace: 'open', until: 'H8' },
   'ap.routes': { shows: 'The routes', reads: ['insights.routes'], shape: ['InsightsAirports.InsightsAirports'], missing: UNTOLD, pace: 'open', until: 'H8' },
   'ap.one': { shows: 'One airport', reads: ['insights.airports'], shape: ['InsightsAirports.InsightsAirport'], missing: { sign: 'No recorded visit' }, pace: 'open', until: 'H8' },
-  'ev.last': { shows: "The last evening's line", reads: ['insights.lastEvening'], shape: ['insights.PIECE_WORDS'], missing: { says: 'No flight with a Start and a pushback yet.' }, pace: 'open', newInCore: [{ source: 'Piece.step', task: 'C8' }], until: 'H9' },
+  'ev.last': { shows: "The last evening's line", reads: ['insights.lastEvening', 'insights.eveningSteps'], shape: ['insights.PIECE_WORDS'], missing: { says: 'No flight with a Start and a pushback yet.' }, pace: 'open', until: 'H9' },
   'ev.bars': { shows: 'The last 20 evenings', reads: ['insights.evenings', 'insights.eveningMedian'], shape: ['InsightsEvenings.InsightsEvenings'], missing: UNTOLD, pace: 'open', until: 'H9' },
   'ev.caught': { shows: 'What the checks caught', reads: ['insights.caught'], shape: ['insights.caughtText'], missing: UNTOLD, pace: 'open', until: 'H9' },
 
