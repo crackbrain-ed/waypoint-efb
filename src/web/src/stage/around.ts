@@ -9,6 +9,8 @@ import { nameOf } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { countdownOf } from './dialogs.ts';
 import { interrupted } from './interrupted.ts';
+import { settingsUnread } from './settings.ts';
+import { UNREAD } from './trouble.ts';
 
 type Place = 'pc' | 'device';
 /** `press` is its id in the maps, `args` what it is sent with. `href`: it leads out, and the browser follows it. */
@@ -16,7 +18,7 @@ export interface LinePress { label: string; press: string; args?: object; href?:
 /** An app that is being closed, or was left open with why. One that has closed is not told any more. */
 export interface LineApp { label: string; text: string }
 export interface AroundLine {
-  id: 'lost' | 'count' | 'closing' | 'app' | 'backup' | 'recorder' | 'crash' | 'update';
+  id: 'lost' | 'count' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update';
   /** Its rows in the maps. */
   wire?: string; act?: 'act.closing' | 'act.update';
   tone: 'plain' | 'caution'; icon: string;
@@ -29,7 +31,7 @@ export interface AroundLine {
   actions: LinePress[];
   apps?: LineApp[];
 }
-export interface AroundPage { lost: boolean; place: Place; page: PageId }
+export interface AroundPage { lost: boolean; place: Place; page: PageId; /** The page of today is what stands there, and it does not say that the settings can't be read. */ today?: boolean }
 
 /** The words of a line. */
 export const lineText = ({ title, body }: Pick<AroundLine, 'title' | 'body'>): string => both(title, body);
@@ -121,17 +123,20 @@ function recorder(s: Snapshot, { page }: AroundPage): AroundLine[] {
   return banners(page === 'flight' ? { ...s, backup: undefined } : s, false, false).map(plain('recorder'));
 }
 
-const plain = (id: 'lost' | 'recorder') => (b: BannerText): AroundLine => ({ id, ...caution, title: b.title, body: b.body, actions: [] });
+const plain = (id: 'lost' | 'recorder') => (b: BannerText): AroundLine => ({ id, ...(id === 'recorder' && { wire: 'rec.line' }), ...caution, title: b.title, body: b.body, actions: [] });
+/** Where no sentence of a flight says it: on Start, on the first questions, which are asked again while nobody can read the answers, on every flight that is drawn by the page of today, and on one that was interrupted. */
+const saysNot = (s: Snapshot, { page, today }: AroundPage): boolean => page === 'start' || page === 'firstRun' || (page === 'flight' && (!!today || interrupted(s)));
+const unread = (s: Snapshot, at: AroundPage): AroundLine[] => (saysNot(s, at) && settingsUnread(s) ? [{ id: 'settings', wire: 'set.unread', tone: 'caution', icon: 'failed', ...UNREAD, actions: [] }] : []);
 const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
 /**
  * The first is the one that shows; the others are one press behind it. Without the core only that is said, once: a flight's own sentence says
  * it on its page, and nothing else is of now.
  */
 export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
-  if (at.page === 'firstRun') return [];
+  if (at.page === 'firstRun') return at.lost ? [] : unread(s, at);
   if (at.lost) return at.page === 'flight' ? [] : banners(null, true, false).map(plain('lost'));
   const start = at.page === 'start';
   return [
-    countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(start ? [update(s, at.place) ?? (at.place === 'pc' ? null : named(s)), crash(s)] : NEWS.includes(at.page) ? [named(s)] : []),
+    ...unread(s, at), countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(start ? [update(s, at.place) ?? (at.place === 'pc' ? null : named(s)), crash(s)] : NEWS.includes(at.page) ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

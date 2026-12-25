@@ -9,6 +9,9 @@ export function oldText(at: string | null, now: string, lost: boolean): string {
   return ms < 60000 ? 'under 1 min old' : `${durationText(ms)} old`;
 }
 
+/** How long ago: "2 min". */
+export const sinceText = (at: string, now: string): string => { const ms = Date.parse(now) - Date.parse(at); return ms < 60000 ? 'under 1 min' : durationText(ms); };
+
 /** The same in a list: when it was read last, or how long ago while it is fresh. Null where that is not known. */
 export function readText(at: string | null, now: string, stale: boolean): string | null {
   if (at === null || Number.isNaN(Date.parse(at))) return null;
