@@ -5,6 +5,7 @@ import { PlacesContext } from '../../components/NavRail.tsx';
 import { countdownOf, moreOf, type Ending, type List, type More } from '../../stage/dialogs.ts';
 import { stageModel } from '../../stage/model.ts';
 import { useTools, withRole } from '../../tools.ts';
+import { Button } from '../../ui/base/Button.tsx';
 import { Icon } from '../../ui/base/Icon.tsx';
 import { MoreList, type MoreRow } from '../../ui/base/MoreList.tsx';
 import { Choice } from '../../ui/form/Choice.tsx';
@@ -63,12 +64,11 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
   const then = (go: () => void) => () => { onClose(); go(); };
   // The field for a new key is on the PC only. The tablet is another screen of that PC, and leaves it there too.
   const onPc = !__TABLET__ && may('more.key', place), toKey = then(() => go('settings', { plugin: withRole('realFlights'), refused: true }));
-  const newKey: MoreRow = onPc ? { label: 'Enter a new key', press: { id: 'more.key', run: toKey } } : { label: 'Enter a new key on the PC.' };
-  const rows: MoreRow[] = [...facts, ...(real ? [real.row] : []), ...(real?.newKey ? [newKey] : [])];
+  const rows: MoreRow[] = [...facts, ...(real ? [real.newKey && !onPc ? { ...real.row, text: `${real.row.text} Enter a new key on the PC.` } : real.row] : [])];
   return (
     <>
       {(callsign || route) && <p className="wl-page-around__whole">{callsign && <b>{callsign}</b>} {route && (typeof route === 'string' ? route : <span>{route.from}{route.to && <> to {route.to}</>}</span>)}</p>}
-      {rows.length > 0 && <MoreList rows={rows} />}
+      {rows.length > 0 && <MoreList rows={rows} actions={real?.newKey && onPc && <Button kind="link" press="more.key" onPress={toKey}>Enter a new key</Button>} />}
       <Briefing figures={more.figures} lost={lost} actions={actions} setupVersion={setupVersion} />
       <div className="wl-menu wl-page-around__entries">
         {more.asks && <Entry icon="list" press="more.asks" onPress={() => onView('asks')}>Asks and steps in this flight{more.count && <span className="wl-menu__note">{more.count.n} {more.count.words}</span>}</Entry>}

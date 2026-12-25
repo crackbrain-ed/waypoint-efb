@@ -1914,39 +1914,24 @@
           ]
          ]
         ]
-       ],
+       ]
+      ]
+     ],
+     [
+      "div",
+      {
+       "class": "wl-more-list__actions"
+      },
+      [
        [
-        "div",
+        "button",
         {
-         "class": "wl-more-list__row"
+         "type": "button",
+         "class": "wl-button wl-button--link",
+         "data-press": "more.key"
         },
         [
-         [
-          "dt",
-          {
-           "class": "wl-more-list__name"
-          },
-          [
-           [
-            "button",
-            {
-             "type": "button",
-             "class": "wl-more-list__press",
-             "data-press": "more.key"
-            },
-            [
-             "Enter a new key"
-            ]
-           ]
-          ]
-         ],
-         [
-          "dd",
-          {
-           "class": "wl-more-list__text"
-          },
-          []
-         ]
+         "Enter a new key"
         ]
        ]
       ]

@@ -104,7 +104,7 @@ test('E14 risk 2: a refused key is entered on the PC: the tablet says so and has
     const { page, end } = await openLine(refusedKey(), { lock: { here } });
     openMore(page);
     const list = document.querySelector('.wl-popover')!;
-    assert.match(list.textContent!, /did not accept your key\.Enter a new key on the PC\./);
+    assert.match(list.textContent!, /did not accept your key\. Enter a new key on the PC\./);
     assert.ok(!list.querySelector('[data-press="more.key"]'));
     end();
   }

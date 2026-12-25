@@ -52,10 +52,10 @@ test('E14.1: each state has the words of today, the label being the first of the
 
 test('E14.1: the row is in More, also with no sim and where the stage is not told', async () => {
   const cases: [string, Snapshot][] = twinNames.map((name) => [name, load(name)]);
-  const noSim = withTwin({});
-  noSim.sim = { ...noSim.sim, state: load('start-empty').sim.state };
-  const untold = withTwin({});
-  untold.flight!.stages = untold.flight!.stages.map((s) => ({ ...s, current: false }) as typeof s);
+  const noSim = withTwin({}), untold = withTwin({});
+  Object.assign(noSim, { sim: load('sim-off').sim, stage: { id: null, since: null, reason: 'simOff' } });
+  assert.notEqual(noSim.sim.state, 'running');
+  untold.stage = { id: null, since: null, reason: 'ambiguous' };
   cases.push(['no sim', noSim], ['no stage', untold], ['a cruise', withTwin({}, 'vatsim-cruise')], ['interrupted', withTwin({}, 'interrupted-sim-closed')]);
   for (const [name, s] of cases) {
     const { page, sent, end } = await openLine(s);
