@@ -127,6 +127,8 @@ export const copyFrom = (path: string, text: string): Copy => {
   if (!at) throw new Error(`${path}: a file of the inventory is stage/<stage>.json or pages/<page>.json`);
   return { folder: at[1] as Copy['folder'], name: at[2], entries: (JSON.parse(text) as (string | Entry)[]).map((e) => (typeof e === 'string' ? { says: e } : e)) };
 };
+/** "logbook.you" holds words of the Logbook too: a page that several tasks build has a file for each of its parts, and no two write in one. */
+const partOf = (name: string): string => name.split('.')[0];
 /** The copy inventory, file by file. */
 export const inventory = (): Copy[] => under(COPY, /\.\w+$/).map((path) => copyFrom(path, file(path)));
 
@@ -150,7 +152,7 @@ export function wrongWords(files: Files, copies: Copy[], old: (path: string) => 
   for (const { path, folder, owner, texts } of said) {
     // A source with the name of a stage or of a page has its sentences in that file or in the shared one. The parts all stages use have them with the stage that says them.
     const own = folder === 'pages' || known.includes(owner);
-    const listed = new Set(copies.filter((c) => c.folder === folder && (!own || c.name === owner || c.name === 'shared')).flatMap((c) => c.entries.filter((e) => !e.from).map((e) => bare(e.says))));
+    const listed = new Set(copies.filter((c) => c.folder === folder && (!own || partOf(c.name) === owner || c.name === 'shared')).flatMap((c) => c.entries.filter((e) => !e.from).map((e) => bare(e.says))));
     const names = (text: string) => copies.filter((c) => c.folder === folder).flatMap((c) => c.entries.filter((e) => bare(e.says) === bare(text)).flatMap((e) => e.names ?? []));
     for (const { text, line } of texts) {
       out.push(...wordFaults(text, names(text)).map((fault) => `${path}:${line}: ${fault}: "${text}"`));
@@ -160,8 +162,8 @@ export function wrongWords(files: Files, copies: Copy[], old: (path: string) => 
 
   for (const { folder, name, entries } of copies) {
     const at = `copy/${folder}/${name}.json`, here = said.filter((s) => s.folder === folder);
-    if (name !== 'shared' && !here.some((s) => s.owner === name) && !(folder === 'stage' && known.includes(name))) out.push(`${at}: there is no such ${folder === 'stage' ? 'stage' : 'page'}`);
-    const speakers = folder === 'pages' && name !== 'shared' ? here.filter((s) => s.owner === name) : here;
+    if (name !== 'shared' && !here.some((s) => s.owner === partOf(name)) && !(folder === 'stage' && known.includes(name))) out.push(`${at}: there is no such ${folder === 'stage' ? 'stage' : 'page'}`);
+    const speakers = folder === 'pages' && name !== 'shared' ? here.filter((s) => s.owner === partOf(name)) : here;
     const says = new Set(speakers.flatMap((s) => s.texts.map((t) => bare(t.text))));
     const twice = entries.map((e) => bare(e.says)).filter((s, i, list) => list.indexOf(s) !== i);
     out.push(...twice.map((s) => `${at}: twice: "${s}"`));

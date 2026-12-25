@@ -1,6 +1,7 @@
 // Every row of the maps is drawn, or waits for its task, and what is drawn has a row. The pages are drawn here from the pinned answers;
 // each page task adds its own and takes its marks off.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '../testing/coverage.ts';
 import { stageViews } from '../testing/stageViews.ts';
@@ -57,6 +58,8 @@ for (const place of ['pc', 'device'] as const) {
   scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
 }
+// A page with parts of its own names its scenes in a file of its own, src/testing/covered/<name>.ts.
+for (const file of readdirSync(new URL('../testing/covered/', import.meta.url)).sort()) scenes.push(...await ((await import(`../testing/covered/${file}`)) as { default: () => Promise<Scene[]> }).default());
 // Settings with every row open, its two questions, and the settings that could not be read.
 for (const place of ['pc', 'device'] as const) {
   const { snapshot, view, catalogue } = settingsViews[place === 'pc' ? 'accounts' : 'device']();

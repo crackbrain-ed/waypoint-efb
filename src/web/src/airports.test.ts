@@ -38,3 +38,11 @@ test('the page keeps the position the core answered', async () => {
   assert.deepEqual([names.held('XEXA')?.lat, names.held('XEXA')?.lon], [-35, -25]);
   assert.equal(names.held('XEXB'), null);
 });
+
+test('more than 200 airports are named too, in batches the core answers', async () => {
+  const sizes: number[] = [], codes = Array.from({ length: 450 }, (_, i) => `X${String.fromCharCode(65 + Math.floor(i / 676), 65 + (Math.floor(i / 26) % 26), 65 + (i % 26))}`);
+  const names = new AirportNames(async (asked) => { sizes.push(asked.length); return Object.fromEntries(asked.map((c) => [c, at(c)])); });
+  codes.forEach((c) => names.get(c));
+  for (let i = 0; i < 50 && sizes.length < 3; i++) await new Promise((done) => setTimeout(done, 5));
+  assert.deepEqual([sizes, codes.every((c) => names.held(c)?.icao === c)], [[200, 200, 50], true]);
+});

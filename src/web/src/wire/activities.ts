@@ -170,7 +170,7 @@ export const activities = {
   'act.press': { does: 'Every other press', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.history': {
     does: "Read the network's history", under: 'the control', state: 'history', steps: [{ name: 'Read', at: ['reading'] }], done: ['preview'], yours: [], failed: ['failed'], stopped: [], aside: ['idle'],
-    reads: ['history.state', 'history.read', 'history.total'], moves: 'the ring on the control', until: 'F2',
+    reads: ['history.state', 'history.read', 'history.total'], moves: 'the ring on the control',
   },
 } as const satisfies Record<ActivityId, ActivityRow>;
 
