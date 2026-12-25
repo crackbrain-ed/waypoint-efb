@@ -197,6 +197,10 @@ export const pageViews: Record<string, Views> = {
   'cruise-list': { stage: listOf(stages.cruise.flying, valueList('air.togo')), wind: listOf(stages.cruise.flying, valueList('air.wind')) },
   'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]') },
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
+  'carried-list': {
+    plan: listOf(stages.carried.stand, valueList('std.off')), departure: listOf(stages.carried.stand, '[data-press="wx.more"]'),
+    warnings: listOf(stages.carried.warnings, valueList('air.togo')), unread: listOf(stages.carried.unread, valueList('air.togo')),
+  },
   // The last flights are under the first screen: their picture is of the page scrolled to its end.
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
   events: each(eventsViews as Record<string, () => EventsCase>, (make) => eventsOne(make())),

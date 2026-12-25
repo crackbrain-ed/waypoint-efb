@@ -21,6 +21,9 @@
   <ItemGroup>
     <!-- The wayPoint diamond: the program file, the window and the tray. -->
     <EmbeddedResource Include="wayPoint.ico" LogicalName="wayPoint.ico" />
+    <!-- The typeface of the splash, which is drawn before any page: the same two files as the page's. -->
+    <EmbeddedResource Include="..\..\design-system\line\fonts\B612-Regular.ttf" LogicalName="B612-Regular.ttf" />
+    <EmbeddedResource Include="..\..\design-system\line\fonts\B612-Bold.ttf" LogicalName="B612-Bold.ttf" />
     <!-- Every file wayPoint may put into the sim's Community folder or take out of it. -->
     <EmbeddedResource Include="..\..\tablet\package-files.json" LogicalName="package-files.json" />
     <!-- The diamond Windows draws at the head of each notification (WindowsToasts.Register). -->
