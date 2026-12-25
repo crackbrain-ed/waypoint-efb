@@ -57,7 +57,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     if (!flownOn?.current) return;
     flownOn.current = false;
     document.querySelector<HTMLElement>('.wl-where-to__field, #fly-to')?.focus();
-  }, [flownOn]);
+  });
 
   // After a choice the focus goes to the box that is missing now, else it stays at the one that was pressed.
   const next = useRef<{ press: string; opens?: true } | null>(null);

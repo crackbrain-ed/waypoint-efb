@@ -4,6 +4,8 @@ import { after, afterEach, test } from 'node:test';
 import { cleaned, checks } from '../../stage/form.ts';
 import { airlineLists, before, beforeViews, openBefore, switchedOff, write, type BeforeView } from '../../testing/beforeViews.ts';
 import { act, close, document, pageTools, render, window } from '../../testing/dom.ts';
+import { openDebrief } from '../../testing/debrief.ts';
+import { debriefViews } from '../../testing/debriefViews.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 
@@ -320,3 +322,27 @@ test('the page of today stands in for each case that is not built here yet', asy
   }
 });
 
+
+test('"Fly on from here" of the debrief arrives here: from where the aircraft stands, nothing kept of the last flight, the cursor in where to', async () => { for (const early of [false, true]) {
+  const last = debriefViews.done(), { snapshot } = before('simbriefOffline', null, { from: { icao: 'XEXC', source: 'sim' } }), { page, sent, end } = await openDebrief(last);
+  page.click(page.find('[data-press="deb.flyOn"]'));
+  await tick();
+  // The closed flight may be on the page before the answer of the press, or after it.
+  const closed = { ...snapshot, now: last.told.now };
+  if (early) { page.update(closed); await tick(); }
+  await sent[0].answer(closed);
+  if (!early) page.update(closed);
+  for (let i = 0; i < 8; i++) await tick();
+  const field = page.find<HTMLInputElement>('.wl-where-to__field');
+  assert.ok(document.activeElement === field, document.activeElement!.className);
+  assert.match(page.find('.wl-where-to__route').textContent!, /^XEXC to/);
+  assert.equal(field.value, '');
+  assert.equal(sent.filter((x) => x.url === '/api/flights').length, 0);
+  end();
+} });
+
+test('what became of a switch of the airline is said, also beside "Ready."', async () => {
+  const view = { ...whole('vamsysVatsim'), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at: 'notPressed', name: 'Sample Wings' }, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } as never }) }, b = await openBefore(view);
+  assert.match(b.said(), /^Ready\. wayPoint could not make the press in vAMSYS/);
+  b.end();
+});

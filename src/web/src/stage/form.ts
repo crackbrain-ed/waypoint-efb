@@ -331,7 +331,7 @@ export function formOf(told: FormTold): Form {
               : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))
                 : missing ? plain(asks(f)[missing], switching.words ? words(switching.words) : undefined)
                   : f.airline && f.from.length < 4 ? { tone: 'working', icon: null, text: "Waiting for the flight's departure airport" }
-                    : lost ? null : plain('Ready.', more);
+                    : lost ? null : plain('Ready.', [switching.words && words(switching.words), more].filter(Boolean).join(' ') || undefined);
   const boxes = [wayBox(told), ...(off ? [] : f.airline ? [flightBox(told), craftBox(told), depBox(told)] : f.kind === 'free' ? [fromBox(told), toBox(told)] : [fromBox(told), toBox(told), craftBox(told), typeBox(told), depBox(told), callBox(told), profBox(told)])]
     .flatMap((b) => (b ? [{ ...b, ...(b.id === missing && !f.busy && { need: true as const }), ...((f.busy || b.disabled) && { disabled: true as const }) }] : []));
   const network = say('{network}'), ways = f.airline ? [...new Set(ordered(f.lists.view?.flights ?? []).map((r) => r.to))] : [...new Set((live.offerFlown(s) ?? []).filter((r) => r.from === f.from).map((r) => r.to))];
