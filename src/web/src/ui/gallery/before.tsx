@@ -11,6 +11,7 @@ import { Between } from '../weather/Between.tsx';
 import { CityBackdrop } from '../weather/CityBackdrop.tsx';
 import { Conditions } from '../weather/Conditions.tsx';
 import { isPhone, LIST, none, type Time } from './page.tsx';
+import { AIRLINER } from './plane.ts';
 import { Block, DRY, RAIN, type Airport } from './weather.tsx';
 
 const box = (label: string, value: SelectBoxProps['value'], more: Partial<SelectBoxProps> = {}) => <SelectBox label={label} value={value} placeholder="Choose" options={[]} words={LIST} press="example" onPick={none} {...more} />;
@@ -35,7 +36,7 @@ export function foot(time: Time, both: boolean, route = 0): Pick<Stage, 'foot' |
   const each = (draw: (side: 'left' | 'right', a: Airport) => ReactNode) => shown.map(([side, a]) => draw(side, a));
   return {
     foot: each((side, a) => <Block key={side} of={a} />), between: both && <Between nm="190 nm" time="about 0:40 h" />,
-    pictures: <>{each((side, a) => <CityBackdrop key={side} id={a.city} side={side} strength="dim" />)}{route > 0 && <RouteArc share={route} />}{each((side, a) => <Conditions key={side} {...a.weather} side={side} />)}</>,
+    pictures: <>{each((side, a) => <CityBackdrop key={side} id={a.city} side={side} strength="dim" />)}{route > 0 && <RouteArc share={route} drawing={AIRLINER} />}{each((side, a) => <Conditions key={side} {...a.weather} side={side} />)}</>,
   };
 }
 

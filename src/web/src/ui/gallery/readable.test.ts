@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { window } from '../../testing/ui.ts';
-import { colourOf, contrast, endsOf, readable, toneAt } from './readable.ts';
+import { aircraftSeen, colourOf, contrast, endsOf, readable, toneAt } from './readable.ts';
 
 Object.assign(globalThis, { NodeFilter: window.NodeFilter, innerHeight: 800 });
 window.Element.prototype.checkVisibility = () => true;
@@ -38,6 +38,29 @@ test('risk 2: a word that is hard to read is found, on a ground of its own and o
   assert.match(page('<p style="color: color(srgb 1 1 1)">Boarding</p>', DUSK).join(), /can't be read|Boarding/);
   // What can't be pressed now, and what only a screen reader hears.
   assert.deepEqual(page('<button disabled style="color: rgb(90, 90, 90)">Send</button><span class="wl-said" style="color: rgb(90, 90, 90)">Send</span>', DUSK), []);
+});
+
+test('a route and a line of the flight without an aircraft in view are found', () => {
+  const proto = window.Element.prototype as unknown as { getPointAtLength: unknown; getTotalLength: unknown }, box = (x: number, y: number, width: number, height: number) => () => new window.DOMRect(x, y, width, height);
+  Object.assign(proto, { getTotalLength: () => 400, getPointAtLength: (x: number) => ({ x, y: 300 }) });
+  Object.assign(globalThis, { innerWidth: 1280 });
+  const seen = (html: string, plane = box(170, 290, 60, 20)) => {
+    window.document.body.innerHTML = html;
+    for (const one of window.document.querySelectorAll('svg')) one.getBoundingClientRect = box(0, 0, 1280, 700);
+    for (const one of window.document.querySelectorAll('.wl-aircraft')) one.getBoundingClientRect = plane;
+    return aircraftSeen();
+  };
+  const route = (inside: string) => `<svg class="wl-line" data-flight="false"><g class="wl-line-activity"><path class="wl-line-activity__route"></path>${inside}</g></svg>`, plane = '<g class="wl-aircraft"></g>', none = ['the route stands without an aircraft'];
+  assert.deepEqual(seen(route(plane)), []);
+  assert.deepEqual(seen(route('')), none);
+  assert.deepEqual(seen(route('<g class="wl-aircraft" style="opacity: 0"></g>')), none);
+  assert.deepEqual(seen(route(plane), box(1300, 290, 60, 20)), none, 'outside of the window');
+  assert.deepEqual(seen(route(plane), box(170, 290, 2, 1)), none, 'too small to be seen');
+  assert.match(seen(route(plane), box(170, 100, 60, 20)).join(), /190 px off the route/);
+  const flight = (inside: string) => `<svg class="wl-line" data-flight="true">${inside}</svg>`;
+  assert.deepEqual(seen(flight(plane)), []);
+  assert.deepEqual(seen(flight('')), ['the line of the flight stands without an aircraft']);
+  assert.deepEqual(seen('<svg class="wl-line" data-flight="false"></svg>'), [], 'before the stand the line has a mark instead');
 });
 
 test('a picture counts with its darkest and its lightest point, however small, not with its middle', () => {

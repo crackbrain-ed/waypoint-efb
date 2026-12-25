@@ -138,6 +138,34 @@ function faint(): string[] {
   });
 }
 
+/**
+ * A sentence for each route and each line of a flight that stands without its aircraft in view: one on the route itself, one on the line from the
+ * stand on. Before the stand the line has a mark at its stop instead. All it needs is in it: scripts/sitePictures.mjs runs it in the program's page.
+ */
+export function aircraftSeen(): string[] {
+  const wrong: string[] = [];
+  const seen = (one: Element | undefined, room: Element) => {
+    if (!one || !one.checkVisibility()) return false;
+    const box = one.getBoundingClientRect(), { left, top, right, bottom } = room.getBoundingClientRect(), x = (box.left + box.right) / 2, y = (box.top + box.bottom) / 2;
+    let share = 1;
+    for (let at: Element | null = one; at; at = at.parentElement) share *= Number(getComputedStyle(at).opacity || 1);
+    return share >= 0.3 && box.width >= 20 && x > Math.max(0, left) && x < Math.min(innerWidth, right) && y > Math.max(0, top) && y < Math.min(innerHeight, bottom);
+  };
+  for (const route of document.querySelectorAll<SVGPathElement>('.wl-line-activity__route')) {
+    if (!route.checkVisibility()) continue;
+    const plane = route.parentElement!.querySelector('.wl-aircraft') ?? undefined, room = route.ownerSVGElement!;
+    if (!seen(plane, room)) { wrong.push('the route stands without an aircraft'); continue; }
+    const box = plane!.getBoundingClientRect(), from = room.getBoundingClientRect(), x = (box.left + box.right) / 2 - from.left, y = (box.top + box.bottom) / 2 - from.top;
+    let near = Infinity;
+    for (let i = 0; i <= 200; i++) { const at = route.getPointAtLength((route.getTotalLength() * i) / 200); near = Math.min(near, Math.hypot(at.x - x, at.y - y)); }
+    if (near > box.height) wrong.push(`the aircraft stands ${Math.round(near)} px off the route`);
+  }
+  for (const line of document.querySelectorAll('.wl-line[data-flight="true"]')) {
+    if (line.checkVisibility() && !seen([...line.querySelectorAll('.wl-aircraft')].find((a) => !a.closest('.wl-line-activity')), line)) wrong.push('the line of the flight stands without an aircraft');
+  }
+  return wrong;
+}
+
 /** One thing to be read: its place, its colour, how much it needs, and the grounds of its own that lie between it and the sky. */
 export interface Read { what: string; at: [left: number, top: number, right: number, bottom: number]; colour: Colour; least: number; grounds: Colour[] }
 /** All there is to read on the sky, for scripts/behindWords.mjs, which looks at the pixels behind it: words 4.5 to 1, signs 3 to 1. */
