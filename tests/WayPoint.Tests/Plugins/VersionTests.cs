@@ -151,6 +151,9 @@ public sealed class VersionTests : IDisposable
     /// <summary>Texts about wayPoint's own version, which it does look for: the only ones that may say so.</summary>
     private static readonly string[] OfWayPoint = ["src/WayPoint.Core/Updates/", "src/web/src/components/AboutCard.tsx", "src/web/src/reading.ts", "src/web/src/update.ts"];
 
+    /// <summary>In a text elsewhere: the version that look has found, which is wayPoint's.</summary>
+    private const string OwnLook = "{update.Version}";
+
     /// <summary>The lines of a source without its remarks. An address keeps its two strokes.</summary>
     private static IEnumerable<string> Lines(string source) =>
         Regex.Replace(source, @"/\*[\s\S]*?\*/", "").Split('\n').Select(l => Regex.Replace(l, @"(^|\s)//.*$", ""));
@@ -167,7 +170,7 @@ public sealed class VersionTests : IDisposable
     }
 
     private static IEnumerable<string> Claims(string source) => Lines(source)
-        .SelectMany(l => Regex.Matches(l, @"""(?:[^""\\]|\\.)*""|'(?:[^'\\]|\\.)*'|`[^`]*`|>[^<>{}]+<").Select(m => m.Value)).Where(t => Claim.IsMatch(t) && OfOne.IsMatch(t));
+        .SelectMany(l => Regex.Matches(l, @"""(?:[^""\\]|\\.)*""|'(?:[^'\\]|\\.)*'|`[^`]*`|>[^<>{}]+<").Select(m => m.Value)).Where(t => Claim.IsMatch(t) && OfOne.IsMatch(t) && !t.Contains(OwnLook, StringComparison.OrdinalIgnoreCase));
 
     [Fact]
     public void Nothing_says_of_a_plugin_or_a_program_that_it_is_the_newest()
