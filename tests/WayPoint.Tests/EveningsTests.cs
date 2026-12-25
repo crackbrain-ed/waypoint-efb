@@ -87,7 +87,8 @@ public class EveningsTests
         var both = With(asks: [Ask("submitFiling", 0, 9)], pressed: [0], picked: [4]) with { FilingPressed = At(4) };
         Assert.Equal([("waypoint", "plan", 0, 4), ("waypoint", "file", 4, 9), ("unknown", null, 9, 40)],
             Evenings.Split(Flight(both)).Select(p => (p.Kind, p.Step, p.From, p.To)));
-        Assert.Equal([("waypoint", 0, 6), ("unknown", 6, 40)], Split(With(pressed: [0, 4], picked: [4, 6])));
+        // Pressed again before the plan came.
+        Assert.Equal([("waypoint", 0, 4), ("unknown", 4, 40)], Split(With(pressed: [0, 2], picked: [4])));
     }
 
     [Fact]
