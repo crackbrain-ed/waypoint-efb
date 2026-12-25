@@ -36,6 +36,9 @@ export function later(from: Snapshot, seconds: number): Snapshot {
     const ahead = (p: { distanceNm: number }) => ({ ...p, distanceNm: p.distanceNm - nm });
     place.upcoming = ((place.upcoming as { distanceNm: number }[] | undefined) ?? []).map(ahead).filter((p) => p.distanceNm > 0);
     if (place.next) place.next = ahead(place.next as { distanceNm: number });
+    // What lies ahead is told from the aircraft.
+    for (const a of [...(s.flight!.atc?.spans ?? []), ...(s.flight!.warning ? [s.flight!.warning] : [])]) { a.fromNm = 'here' in a && a.here ? a.fromNm : a.fromNm - nm; a.toNm -= nm; }
+    for (const n of s.flight!.atc?.next ?? []) if (n.distanceNm !== null) n.distanceNm -= nm;
   }
   return s;
 }

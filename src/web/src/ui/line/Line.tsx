@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useQuiet } from '../lib/quiet.ts';
 import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
@@ -31,7 +32,7 @@ export interface LineProps {
   still?: boolean;
   clock?: LineClock;
   /** What else stands on the line, drawn under it: the wind, the light. `steps` is where the small steps stand, which hide what is under them. */
-  children?: (view: View, steps: { left: number; right: number; top: number } | null, taken: readonly Box[]) => ReactNode;
+  children?: (view: View, steps: { left: number; right: number; top: number } | null, taken: readonly Box[], at: number) => ReactNode;
 }
 
 const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
@@ -116,7 +117,9 @@ function useCome(stretches: LinePicture['stretches']): Come[] {
   return seen.current.come;
 }
 
-function Picture({ model, label, drawing = null, steps: given, apps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
+function Picture({ model: told, label, drawing = null, steps: given, apps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
+  // Its stops are always the new ones: they carry the presses.
+  const { nodes, ...rest } = told, model: LinePicture = { ...useQuiet(rest, still && size.width > 0 ? (rest.camera.to - rest.camera.from) / size.width : 0), nodes };
   const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
   const units = unitsOf(drawing) || undefined, laid = (steps: LineProps['steps']) => {
     const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units, apps && (!view.small || apps.apps.some((a) => a.state === 'failed')) ? { under: apps.id, ...stripSize(apps.apps, apps.max) } : null);
@@ -136,7 +139,7 @@ function Picture({ model, label, drawing = null, steps: given, apps, activity, r
   return (
     <>
       <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
-        {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top }, all.taken)}
+        {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top }, all.taken, now.at)}
         {lines.flatMap(({ kind, from, to, i }) => (LOOKS[kind] ? pieces({ kind, from, to }, come).map((p, j) => { const d = track(view, p.from, p.to); return d && <path key={p.id ? newKey(p.id) : `${i} ${j}`} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} data-new={p.id !== undefined || undefined} d={d} />; }) : []))}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
         {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}

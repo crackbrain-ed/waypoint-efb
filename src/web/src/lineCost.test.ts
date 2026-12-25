@@ -88,8 +88,15 @@ test('D3.6: in still mode a reading asks for no frame, and one that shows the sa
   const told = costView('cruise', 'wind'), { page, end } = await openLine(told, { still: true });
   play(page, 1, 60);
   const cost = play(page, 5, 60, () => structuredClone(told));
-  end();
   assert.deepEqual([cost.asked, cost.drawn, cost.sky], [0, 0, []]);
+  // A minute of cruise: the aircraft and what lies ahead are drawn by whole pixels, and the figures when they change.
+  const seen = new window.MutationObserver(() => {});
+  seen.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  let drawn = 0;
+  for (let s = 1; s <= 60; s++) { act(() => page.update(later(told, s))); if (seen.takeRecords().length) drawn++; }
+  seen.disconnect();
+  end();
+  assert.ok(drawn >= 5 && drawn <= 45, `${drawn} drawings in 60 readings`);
 });
 
 type Rule = { sel: string; at: string[]; decls: [string, string][] };
