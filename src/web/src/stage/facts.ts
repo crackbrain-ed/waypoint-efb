@@ -17,7 +17,7 @@ const FACTS: Partial<Record<string, readonly Fact[]>> = {
   'dis.step': ['own.step'], 'dis.dep': ['own.offBlocks'], 'dis.type': ['own.type'], 'dis.net': ['own.network'], 'dis.apps': ['own.apps'],
   'sim.route': ['own.route'], 'std.off': ['own.offBlocks'], 'std.pax': ['own.passengers'], 'std.fuel': ['own.fuel'], 'std.cargo': ['own.cargo'], 'std.rwy': ['dep.runway'],
   // On the ground the wind at the aircraft is the wind at the airport.
-  'txo.gs': ['own.groundSpeed'], 'txo.wind': ['dep.wind'], 'txo.squawk': ['own.squawk'], 'txo.toff': ['own.takeOff'],
+  'txo.gs': ['own.groundSpeed'], 'txo.wind': ['dep.wind'], 'txo.alt': ['own.altimeter'], 'txo.squawk': ['own.squawk'], 'txo.toff': ['own.takeOff'],
   'air.togo': ['own.toGo'], 'air.run': ['arr.runway', 'own.toGo'], 'air.level': ['own.level', 'own.altimeter'], 'air.ias': ['own.airspeed'], 'air.gs': ['own.groundSpeed'], 'air.wind': ['own.wind'], 'air.vs': ['own.vertical'],
   'air.fuel': ['own.fuel'], 'air.eta': ['zulu'],
   'atc.calls': ['own.radio'], 'atc.here': ['own.radio'], 'atc.next': ['own.radio'], 'atc.none': ['own.radio'], 'atc.lost': ['own.radio'], 'txi.freq': ['own.radio'],

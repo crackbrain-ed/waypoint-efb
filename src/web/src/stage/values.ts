@@ -1,11 +1,12 @@
 // The values a stage shows, each with its id in the maps (wire/values). What can't be read is not here, or has its short sign and no
 // figure; an old reading is the last figure, marked stale, with the time it was read. Nothing is worked out in place of a reading.
 import { level as levelText, machText, runwayDeg } from '../openLeg.ts';
-import type { AltimeterSetting, Snapshot, Value } from '../state.ts';
+import type { Snapshot, Value } from '../state.ts';
 import { hasPlan } from '../viewModel.ts';
 import { altitudeText, formatNumber, formatTime, verticalSpeedText } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
+import { altimeterTag } from './altimeter.ts';
 import { ownList, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
 import { allOldSince } from './sentence.ts';
@@ -16,7 +17,7 @@ interface Drawn {
   wire: string; label: string;
   /** Before the label: the sign of what is loaded. */
   icon?: string;
-  tag?: { wire: string; text: string; muted: boolean; tone?: 'caution' };
+  tag?: { wire: string; text: string; muted: boolean; tone?: 'caution'; /** Before its word: the sign of the caution. */ icon?: string; said?: string };
   /** A code and no number: it changes at once. */
   code?: true;
   /** A name in place of a figure, a size smaller than the large one. */
@@ -75,14 +76,6 @@ export function toGo(s: Snapshot, page: Page): StageValue | null {
   return nm == null ? null : { wire: 'air.togo', label: 'To go', figure: formatNumber(nm), unit: 'nm', ...placedNow(s, page), more: ownList.toGo(s, page) };
 }
 
-const NOT_READ = 'not read';
-/** "STD", "QNH 1013", "QFE 990". One that fits none of the three has its figure alone. */
-export function altimeterTag(a: AltimeterSetting | undefined, fresh: boolean): { text: string; muted: boolean } {
-  if (!a || !fresh) return { text: NOT_READ, muted: true };
-  const hpa = String(Math.round(a.hpa));
-  return { text: { std: 'STD', qnh: `QNH ${hpa}`, qfe: `QFE ${hpa}`, other: `${hpa} hPa` }[a.kind], muted: false };
-}
-
 /** The plan's level where the aircraft is, else its first cruise level, which is not said to be the one here. On the way down that one is behind. */
 function planLevel(s: Snapshot, down: boolean): StageValue['under'] {
   const here = levelText(live.plannedLevel(s)), first = down ? null : levelText(live.plan(s)?.initialAltitudeFt);
@@ -97,7 +90,7 @@ export function level(s: Snapshot, page: Page, down = false): StageValue | null 
   const under = planLevel(s, down), high = text.text.startsWith('FL'), read = (high ? pressure : altitude)!;
   return {
     wire: 'air.level', label: 'Level', figure: text.text, ...(text.unit && { unit: text.unit }), ...read.good,
-    tag: { wire: 'air.alt', ...altimeterTag(live.altimeter(s), placedNow(s, page).state === 'ok') },
+    tag: altimeterTag(s, page),
     ...(under && { under }), more: ownList.level(s, page, read, high, down),
   };
 }

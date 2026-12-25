@@ -152,7 +152,7 @@ const signOf = (what: string): string => {
 /** The five that keep a sign, with their rows of the map. `sign`: as the map has it, with the label where that stands before it. */
 const signed: { what: string; rows: ValueId[]; sign: string; drawnBy?: (m: Built) => { shown: string; figure: string | null } }[] = [
   { what: 'Fuel', rows: ['air.fuel'], sign: 'Fuel, no reading', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'air.fuel'); return { shown: v?.sign ?? '', figure: v?.figure ?? null }; } },
-  { what: 'Altimeter setting', rows: ['air.alt'], sign: 'not read', drawnBy: (m) => ({ shown: m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: null }) },
+  { what: 'Altimeter setting', rows: ['air.alt', 'txo.alt'], sign: 'not read', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'txo.alt'); return { shown: v ? v.sign ?? '' : m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: v?.figure ?? null }; } },
   { what: 'ATC that', rows: ['atc.here', 'atc.row'], sign: "Can't see ATC", drawnBy: (m) => ({ shown: m.atc?.value.sign ?? '', figure: m.atc?.value.figure ?? null }) },
   { what: 'Network state', rows: ['head.net'], sign: '{network}?', drawnBy: (m) => ({ shown: m.net.text, figure: null }) },
   { what: 'Squawk', rows: ['away.squawk'], sign: 'Squawk: ask ATC', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'away.squawk'); return { shown: v?.sign ? `${v.label}: ${v.sign}` : '', figure: v?.figure ?? null }; } },

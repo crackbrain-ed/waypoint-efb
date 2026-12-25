@@ -12,7 +12,7 @@ export const flying = {
   'std.rwy': { shows: 'Runway, and the wind against it', reads: ['live.networkFrom', 'live.atisFrom', 'live.runwayFrom', 'live.planRunwayFrom', 'live.weatherReport'], shape: ['openLeg.runwayOf', 'weatherWords.alongKt', 'weatherWords.noseWords'], missing: 'hide', pace: '15 s' },
   'txo.gs': { shows: 'Ground speed', reads: ['live.groundSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'txo.wind': { shows: 'Wind, with its arrow', reads: ['live.windFrom', 'live.windSpeed'], shape: ['wire/format.ts', 'stage/wind.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
-  'txo.alt': { shows: 'The altimeter setting', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { sign: 'not read' }, stale: { sign: 'not read' }, pace: 'snap', until: 'E4' },
+  'txo.alt': { shows: 'The altimeter setting', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { sign: 'not read' }, stale: { sign: 'not read' }, pace: 'snap' },
   'txo.squawk': { shows: 'Squawk', reads: ['live.squawk'], shape: ['text'], missing: 'hide', pace: '15 s' },
   'txo.toff': { shows: 'Take-off in so many minutes', reads: ['live.planTakeOff', 'live.now'], shape: ['stage/minutes.ts'], missing: 'hide', pace: 'snap' },
 
@@ -36,7 +36,7 @@ export const flying = {
   'air.storms': { shows: 'The stretch of storms, with its word', reads: ['live.warningKind', 'live.sectorWarnings'], shape: ['brief.warningSay', 'stage/linePlace.ts'], missing: { says: 'nothing drawn' }, pace: 'step' },
   'air.windahead': { shows: 'The wind ahead, marked as the plan', reads: ['live.sectorWinds'], shape: ['stage/wind.ts'], missing: { says: 'none ahead' }, pace: 'step' },
   'air.descent': { shows: 'Whether the descent is as planned', reads: ['live.plannedLevel', 'live.pressureAltitude', 'live.altitude'], shape: ['stage/values.ts', 'stage/descent.ts'], missing: { says: 'no sentence' }, pace: 'snap' },
-  'air.wrongalt': { shows: 'What to set on the altimeter', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { says: 'no warning' }, stale: { says: 'no warning' }, pace: 'snap', until: 'E4' },
+  'air.wrongalt': { shows: 'What to set on the altimeter', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { says: 'no warning' }, stale: { says: 'no warning' }, pace: 'snap' },
 
   // In a list, one press away. A row for each fact behind a value, and for what has no value of its own on the screen.
   'air.autopilot': { shows: 'The autopilot: on, off, or why nobody can say', reads: ['live.autopilot'], shape: ['stage/more.ts'], missing: { says: 'the reason, no state' }, stale: { says: 'when it was read last' }, pace: 'snap' },

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import type { PluginCatalogue, Snapshot, Value } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
-import { stageViews } from '../testing/stageViews.ts';
+import { around, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
 import { drawnOf, layoutOf, viewOf } from '../ui/line/geometry.ts';
 import { stageModel, type StageDrawing } from './model.ts';
@@ -30,7 +30,8 @@ test('each stage leads with its own value and has its own sentence', () => {
   assert.deepEqual(said, {
     stand: ['Off blocks in', 'Boarding and refuelling. Nothing for you now.'], taxiOut: ['Runway', 'Taxi to runway 16.'], climb: ['Level', 'Top of climb in 4 min.'],
     descent: ['Runway 34 in', '1,700 ft above the planned descent.'], approach: ['Runway 34 in', 'Approach to runway 34.'], taxiIn: ['On blocks in', 'Taxi to the stand.'],
-    warned: ['Runway 34 in', 'Severe turbulence warned here near XAAAE.'],
+    warned: ['Runway 34 in', 'Severe turbulence warned here near XAAAE.'], altimeter: ['Level', 'Set standard. You are above the transition level.'],
+    inches: ['To go', 'Set standard. You are above the transition level.'], around: ['Level', 'Going around.'],
   });
 });
 
@@ -58,7 +59,7 @@ test('risk 3: where the lead cannot be read the next value leads or a short sign
     stand: [(s) => { s.flight!.plan!.scheduledOut = null; }, noPlan],
     taxiOut: [(s) => { s.flight!.network = null; s.flight!.plan!.originRunway = null; s.flight!.weather = null; }, noPlan],
     climb: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan],
-    descent: [(s) => { s.flight!.place = null; }, noPlan], approach: [(s) => { s.flight!.place = null; }, noPlan], warned: [(s) => { s.flight!.place = null; }, noPlan],
+    descent: [(s) => { s.flight!.place = null; }, noPlan], approach: [(s) => { s.flight!.place = null; }, noPlan], warned: [(s) => { s.flight!.place = null; }, noPlan], altimeter: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan], inches: [(s) => { s.flight!.place = null; }, noPlan], around: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan],
     taxiIn: [(s) => { s.flight!.plan!.scheduledIn = null; }, noPlan],
   };
   for (const view of all) for (const change of [...missing[view], (s: Snapshot) => { noPlan(s); gone(s, ...Object.keys(s.values)); }]) {
@@ -145,7 +146,6 @@ test('at the stand the plan\'s time stands while the core is lost', () => {
 });
 
 test('after a go-around the aircraft climbs near the end of the line, and what it passed is behind it', () => {
-  const around = (s: Snapshot) => { s.stage.id = 'climb'; s.flight!.stages.push({ ...s.flight!.stages.at(-1)!, id: 'climb', at: s.now }); };
   const down = at('approach').line, { line, stops } = at('approach', around);
   assert.ok(Math.abs(line.aircraft.at - down.aircraft.at) < 0.1, `${line.aircraft.at} and ${down.aircraft.at}`);
   assert.ok(line.aircraft.placed && line.camera.from < line.aircraft.at && line.camera.to > line.aircraft.at);
@@ -162,7 +162,7 @@ test('after a go-around the aircraft climbs near the end of the line, and what i
 });
 
 test('each stage has its own stop with its words in every width, beside the aircraft too', () => {
-  const own: Partial<Record<View, string>> = { stand: 'off', taxiOut: 'taxiOut', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld' };
+  const own: Partial<Record<View, string>> = { stand: 'off', taxiOut: 'taxiOut', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'ld' };
   for (const view of all) for (const shareOfTaxi of view === 'taxiOut' || view === 'taxiIn' ? [0.12, 0.3, 0.5, 0.7, 0.88] : [null]) {
     const model = pictureOf(at(view).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
     if (shareOfTaxi !== null) model.aircraft.at = view === 'taxiOut' ? shareOfTaxi : 11.5 + 1.1 * shareOfTaxi;
