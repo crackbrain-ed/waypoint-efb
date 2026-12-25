@@ -1,0 +1,2 @@
+/* The whole page in one tall window: the line keeps the height it has in an ordinary one. */
+.g-whole .wl-app-shell__stage[data-below="true"] { grid-template-rows: min-content 400px auto; }

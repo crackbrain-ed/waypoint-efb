@@ -1,7 +1,9 @@
 // The new look: the frame with its places, the page registered for where the pilot is, and the parts around every page. A place without a
 // page of its own has the page of today in the new frame.
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import { DebriefContext } from '../debriefPage.ts';
 import type { OwnPage, PageId } from '../page.ts';
+import { ownEnded } from '../stage/debrief/flight.ts';
 import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
 import { Ground } from '../ui/shell/AppShell.tsx';
@@ -62,7 +64,9 @@ export interface LineAppProps {
   children: ReactNode;
 }
 
-export function LineApp({ told, lost, lock, page, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, children }: LineAppProps) {
+export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, children }: LineAppProps) {
+  // The debrief of the flight that has just ended, opened by wayPoint after a restart or from a notification, is the one on Fly: with its report and the ways on.
+  const opened = useContext(DebriefContext)?.id, page: PageId = at === 'debrief' && !fromLogbook && told && opened && ownEnded(told) === opened ? 'flight' : at;
   const entry = page === 'flight' && told && interrupted(told) ? resume : entryFor(page), still = asked || __TABLET__ || windowsStill();
   useLayoutEffect(() => {
     const root = document.documentElement;

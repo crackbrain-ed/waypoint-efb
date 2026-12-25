@@ -78,7 +78,7 @@ test('risk 4: a field that is gone from the pinned answers fails part 1', () => 
 
 test('every reader is in a row of the maps, or tells a press how it stands', () => {
   const used = new Set<ReaderId>([...rows.flatMap(([, r]) => r.reads), ...acts.flatMap(([, r]) => [...r.reads, ...r.steps.flatMap((s) => s.by ?? [])])]);
-  const forPresses: ReaderId[] = ['live.closingRound', 'live.trackerRound', 'live.askCountdownRound', 'live.firstAppNotice', 'live.flightId', 'live.mayStepAway', 'live.mayCancel', 'live.figuresBrief', 'lock.here', 'live.simHasFlight'];
+  const forPresses: ReaderId[] = ['live.closingRound', 'live.trackerRound', 'live.askCountdownRound', 'live.firstAppNotice', 'live.flightId', 'live.mayStepAway', 'live.mayCancel', 'live.figuresBrief', 'lock.here', 'live.simHasFlight', 'live.closed'];
   assert.deepEqual(everyReader.map(([id]) => id).filter((id) => !used.has(id) && !forPresses.includes(id)), []);
 });
 

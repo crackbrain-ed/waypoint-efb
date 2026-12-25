@@ -7,6 +7,9 @@ import { levels, xOf, yOf, type Scale } from './ui/lib/profile.ts';
 import type { PlanFix, PlanTimes, StageId } from './state.ts';
 import { formatNumber, formatTime } from './viewModel.ts';
 
+/** The stage of the new pages reads a recording by the same rules. */
+export { fieldAltitude, levels, probeAt } from './ui/lib/profile.ts';
+
 const MINUTE = 60000;
 const APPROACH = 10 * MINUTE;
 /** The level lines with their names: a flight level from FL100 up. */

@@ -23,7 +23,7 @@ test('the last flight stands first, and Open debrief opens it and comes back', a
   page.click(page.find('[data-press="ins.last.open"]'));
   await settle();
   assert.deepEqual(page.asked, ['f0']);
-  page.click(page.button('Done'));
+  page.click(page.button('Back'));
   await settle(); await settle();
   assert.equal(page.find('[role="tab"][aria-selected="true"]').textContent, 'Insights');
   end();

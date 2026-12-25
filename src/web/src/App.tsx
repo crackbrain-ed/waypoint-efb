@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { reportCalls, type CoreError, type ListCalls, type LockState, type PlanPost, type StartRequest } from './answer.ts';
 import { BookContext, type Book } from './book.ts';
+import { DebriefContext, type OpenDebrief } from './debriefPage.ts';
 import { bookFrom, useBookAddress } from './bookAddress.ts';
 import type { AppCalls } from './components/AddApp.tsx';
 import { FlowsPage } from './components/FlowsPage.tsx';
@@ -354,6 +355,12 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const newBook: Book = {
     ...insightsCalls, history, sub, onSub: setSub, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }), today: logbook,
   };
+  const flyNext = () => {
+    flownOn.current = true;
+    setDraft(null);
+    go(null);
+  };
+  const openDebrief: OpenDebrief = { id: opened, load: debrief, close: () => setOpened(null), flyOn: flyNext };
   const shownPage = () => {
     // After all the hooks: an early return above them would crash React at the first lock.
     if (lock.locked) return newLock ? <Lock lock={lock} actions={actions!} /> : <LockScreen lock={lock} unlock={unlock} />;
@@ -375,11 +382,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     }
     if (snapshot && page === 'debrief') {
       return <DebriefScreen id={opened!} snapshot={snapshot} lost={lost} load={debrief} done={done} plan={plan} mute={mute} compare={compare} onClose={() => setOpened(null)} book={book}
-        flyOn={flyOn} onNext={() => {
-          flownOn.current = true;
-          setDraft(null);
-          go(null);
-        }} />;
+        flyOn={flyOn} onNext={flyNext} />;
     }
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
@@ -395,7 +398,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
   const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists }}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></StartContext.Provider></FlowContext.Provider></BookContext.Provider>
+    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists }}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (

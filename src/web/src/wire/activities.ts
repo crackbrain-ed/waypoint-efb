@@ -136,12 +136,12 @@ export const activities = {
   },
   'act.report': {
     does: 'Send the report', under: 'Landing', state: 'tracker', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Press in the tracker', at: ['pressed'] }], done: ['done'], yours: ['held', 'waiting'],
-    failed: [], stopped: ['stopped'], reads: ['live.report', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.complete], slow: EACH_PRESS, moves: { dots: 'Landing' }, until: 'E10',
+    failed: [], stopped: ['stopped'], reads: ['live.report', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.complete], slow: EACH_PRESS, moves: { dots: 'Landing' },
   },
   'act.disconnect': {
     does: 'Disconnect at the end', under: 'Landing', state: 'client', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Disconnecting', at: ['sent'] }], done: ['disconnected'], yours: [],
     failed: ['simNotReady', 'failed', 'noAnswer', 'noEvent', 'noFeed', 'notRecorded', 'alreadyConnected'], stopped: ['stopped'], aside: ['connected'],
-    reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['disconnect'], slow: "the core's wait for the client", moves: { rings: 'Landing' }, until: 'E10',
+    reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['disconnect'], slow: "the core's wait for the client", moves: { rings: 'Landing' },
   },
   'act.closing': {
     does: 'Close the apps', under: 'On blocks', state: 'closing', steps: [{ name: 'Countdown', at: ['countdown'] }, { name: 'Each app, by its name', at: ['closing'] }], done: [], yours: ['held', 'flightCantTell'],
@@ -166,7 +166,7 @@ export const activities = {
     aside: ['none', 'latest', 'ahead', 'newer'], reads: ['live.update'], moves: 'the ring on the control',
   },
   'act.backup': { does: 'Back up, put a backup in place, bring in the history, reset', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: ['live.backupNotice'], moves: 'the ring on the control' },
-  'act.real': { does: 'Compare with the real flight', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control', until: 'E10' },
+  'act.real': { does: 'Compare with the real flight', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.press': { does: 'Every other press', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.history': {
     does: "Read the network's history", under: 'the control', state: 'history', steps: [{ name: 'Read', at: ['reading'] }], done: ['preview'], yours: [], failed: ['failed'], stopped: [], aside: ['idle'],
