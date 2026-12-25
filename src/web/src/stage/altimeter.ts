@@ -22,7 +22,7 @@ export function altimeterTag(s: Snapshot, page: Page): NonNullable<StageValue['t
   const a = readNow(s, page);
   if (!a) return { wire: 'air.alt', text: NOT_READ, muted: true };
   const figure = figureOf(a), text = { std: 'STD', qnh: `QNH ${figure}`, qfe: `QFE ${figure}`, other: a.qnhInHg != null ? `${figure} inHg` : `${figure} hPa` }[a.kind];
-  return { wire: 'air.alt', text, muted: false, ...(a.wrong && { tone: 'caution', icon: 'gauge' }) };
+  return { wire: 'air.alt', text, muted: false, ...(a.wrong && { tone: 'caution', icon: 'gauge', said: 'wrong now' }) };
 }
 
 /** Why nothing is read, or what the airport reports beside it and how the setting is read. */
@@ -30,8 +30,13 @@ export function altimeterRows(s: Snapshot, page: Page): StageRow[] {
   const a = readNow(s, page);
   if (!a) return [row('more.why', 'Altimeter, not read now', placedNow(s, page).state === 'ok' ? 'It shows once wayPoint has seen the setting change in this flight. Not every aircraft passes it on.' : 'An old setting is not shown.')];
   const qnh = reported(a);
-  return [...(qnh ? [row('air.alt', 'The nearer airport reports', `QNH ${qnh}`)] : []), measured("The sim's altimeter setting. wayPoint reads it and never sets it.", 'How the altimeter is read')];
+  const wrong = altimeterSentence(s, page);
+  // Where a call or an ask has the sentence, what to set stands here.
+  return [...(wrong ? [row('air.wrongalt', 'Altimeter, wrong now', wrong.text)] : []), ...(qnh ? [row('air.alt', 'The nearer airport reports', `QNH ${qnh}`)] : []), measured("The sim's altimeter setting. wayPoint reads it and never sets it.", 'How the altimeter is read')];
 }
+
+/** In the air without a level to stand beside: what it is set to is in the list of the stage, so that nobody thinks it is watched. */
+export const settingRows = (s: Snapshot, page: Page): StageRow[] => [row('air.alt', 'Altimeter', altimeterTag(s, page).text), ...altimeterRows(s, page)];
 
 /** In the taxi it is a value of its own, and always there. */
 export function altimeter(s: Snapshot, page: Page): StageValue {

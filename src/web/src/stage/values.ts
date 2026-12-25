@@ -17,7 +17,7 @@ interface Drawn {
   wire: string; label: string;
   /** Before the label: the sign of what is loaded. */
   icon?: string;
-  tag?: { wire: string; text: string; muted: boolean; tone?: 'caution'; /** Before its word: the sign of the caution. */ icon?: string };
+  tag?: { wire: string; text: string; muted: boolean; tone?: 'caution'; /** Before its word: the sign of the caution. */ icon?: string; said?: string };
   /** A code and no number: it changes at once. */
   code?: true;
   /** A name in place of a figure, a size smaller than the large one. */

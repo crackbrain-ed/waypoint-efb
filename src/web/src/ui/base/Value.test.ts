@@ -13,6 +13,22 @@ const heard = (place: Element) => {
 };
 const css = (name: string) => readFileSync(new URL(`../../../../../design-system/line/components/${name}.css`, import.meta.url), 'utf8');
 
+test('on a phone a caution or a long tag stands whole under the figure, with its sign, and never cuts "Level"', (t) => {
+  const before = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ matches: /max-width: 700px/.test(query), addEventListener() {}, removeEventListener() {} })) as never;
+  t.after(() => { window.matchMedia = before; });
+  const level = { wire: 'air.level', label: 'Level', figure: 'FL250', under: { text: 'plan FL250 here' } };
+  for (const [tag, low] of [[{ text: 'QNH 29.85', tone: 'caution', icon: 'gauge', said: 'wrong now' }, true], [{ text: 'STD', tone: 'caution', icon: 'gauge' }, true], [{ text: '29.50 inHg' }, true], [{ text: 'QNH 1013' }, false], [{ text: 'not read', muted: true }, false]] as const) {
+    const { place } = draw(h(Value, { ...level, tag }));
+    assert.equal(place.querySelectorAll('.wl-tag').length, 1);
+    assert.equal(!!place.querySelector('.wl-value__low .wl-tag'), low, tag.text);
+    assert.equal(!!place.querySelector('.wl-value__label .wl-tag'), !low, tag.text);
+    assert.equal(place.querySelectorAll('.wl-tag svg').length, 'icon' in tag ? 1 : 0);
+  }
+  assert.match(heard(draw(h(Value, { ...level, tag: { text: 'QNH 29.85', tone: 'caution', said: 'wrong now' } })).place), /QNH 29\.85, wrong now/);
+  assert.equal(draw(h(LeadValue, { ...level, tag: { text: 'QNH 29.85', tone: 'caution' } })).place.querySelectorAll('.wl-lead-value__label .wl-tag').length, 1, 'the large one has room');
+});
+
 for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', LeadValue, 'wl-lead-value']] as const) {
   test(`${name}: a caution beside the label can have its sign, which nobody hears`, () => {
     const { place } = draw(h(Part, { ...fuel, tag: { text: 'QNH 1013', tone: 'caution', icon: 'gauge' } }));

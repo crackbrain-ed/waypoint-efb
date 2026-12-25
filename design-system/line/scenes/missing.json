@@ -112,6 +112,16 @@
     "title": "Flight",
     "rows": [
      {
+      "wire": "air.alt",
+      "label": "Altimeter",
+      "text": "not read"
+     },
+     {
+      "wire": "more.why",
+      "label": "Altimeter, not read now",
+      "text": "An old setting is not shown."
+     },
+     {
       "wire": "sim.state",
       "label": "MSFS",
       "text": "Off"

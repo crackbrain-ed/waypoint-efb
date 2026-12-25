@@ -63,6 +63,24 @@ test('E4.3, risk 1: not followed, not read or old, it says "not read" in every s
   }
 });
 
+test('a wrong one says in the list what to set, whatever has the sentence, and one that is right says nothing of it', () => {
+  const rows = (s: Snapshot) => draw(s).values.find((v) => v.wire === 'air.level')!.more.rows.filter((r) => r.wire === 'air.wrongalt').map((r) => r.text);
+  assert.deepEqual(rows(wrong(calling(load('vatsim-cruise')))), ['Set standard. You are above the transition level.']);
+  assert.deepEqual(rows(wrong(unsaved(load('vatsim-cruise')))), ['Set standard. You are above the transition level.']);
+  assert.deepEqual(rows(setting(load('vatsim-cruise'), {})), []);
+});
+
+test('risk 1: with no level to read the setting is in the list of the stage, once', () => {
+  for (const [change, text] of [[(s: Snapshot) => setting(s, { hpa: 1013.2, kind: 'std' }), 'STD'], [(s: Snapshot) => { delete s.flight!.altimeter; return s; }, 'not read']] as const) for (const view of ['climb', 'descent', 'approach'] as const) {
+    const s = change(stages[view]()[0]);
+    for (const id of ['altitude', 'pressureAltitude'] as const) Object.assign(s.values[id] as Value, { state: 'unavailable', value: null });
+    const d = draw(s);
+    assert.ok(!d.values.some((v) => v.wire === 'air.level'), view);
+    assert.deepEqual(d.values[0].more.rows.filter((r) => r.label === 'Altimeter').map((r) => r.text), [text], view);
+  }
+  assert.equal(draw(setting(stages.climb()[0], {})).list.rows.filter((r) => r.label === 'Altimeter').length, 0);
+});
+
 test('E4.4: wayPoint sets nothing: no press is added, and none is on the way in the code', () => {
   for (const view of ['climb', 'descent', 'taxiOut'] as const) {
     const presses = (d: StageDrawing) => JSON.stringify([d.buttons, d.step ?? null, d.values.map((v) => v.more.presses ?? null)]);
@@ -102,7 +120,7 @@ const flown = (s: Snapshot, ...ids: StageId[]) => {
   return s;
 };
 const UP = ['prepare', 'taxiOut', 'climb', 'cruise'] as const;
-const at = (...ids: StageId[]) => { const s = load('vatsim-approach'); s.flight!.plan!.initialAltitudeFt = 25000; Object.assign(s.flight!.place!, { plannedLevelFt: null }); return flown(s, ...ids); };
+const at = (...ids: StageId[]) => { const s = load('vatsim-approach'); if (ids.at(-1) === 'climb') (s.values.verticalSpeed as Value).value = 2000; s.flight!.plan!.initialAltitudeFt = 25000; Object.assign(s.flight!.place!, { plannedLevelFt: null }); return flown(s, ...ids); };
 
 test('E4.5: a go-around is said, and the plan\'s first level does not stand under the level', () => {
   const d = draw(at(...UP, 'descent', 'approach', 'climb'));
@@ -112,6 +130,12 @@ test('E4.5: a go-around is said, and the plan\'s first level does not stand unde
   // A page opened in the middle of it has the core's stages like any other.
   assert.equal(draw(structuredClone(at(...UP, 'descent', 'approach', 'climb'))).sentence!.text, 'Going around.');
   assert.match(draw(wrong(at(...UP, 'descent', 'approach', 'climb'))).sentence!.text, /^Set standard/, 'a caution comes before it');
+});
+
+test('E4.5: down again in a short circuit it is no longer said, though the core still calls it the climb', () => {
+  const rate = (n: number) => { const s = at(...UP, 'descent', 'approach', 'climb'); (s.values.verticalSpeed as Value).value = n; return draw(s).sentence; };
+  assert.equal(rate(0)!.text, 'Going around.');
+  assert.doesNotMatch(JSON.stringify(rate(-700)), /Going around|Top of climb/);
 });
 
 test('E4.5: it ends when the descent goes on or the level is held, and nothing else is called one', () => {

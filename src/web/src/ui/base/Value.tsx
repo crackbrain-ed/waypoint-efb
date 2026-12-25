@@ -1,3 +1,4 @@
+import { usePhone } from '../lib/phone.ts';
 import { Digits } from './Digits.tsx';
 import { Icon } from './Icon.tsx';
 import { Tag } from './Tag.tsx';
@@ -9,8 +10,8 @@ export interface ValueProps {
   /** Null or left out where a sign stands. Without both nothing is drawn. */
   figure?: string | null;
   unit?: string;
-  /** Beside the label. `muted`: what it says is not read. `icon`: the sign of a caution, in the tag. */
-  tag?: { wire?: string; text: string; tone?: 'plain' | 'caution'; muted?: boolean; icon?: string };
+  /** Beside the label. `muted`: what it says is not read. `icon`: the sign of a caution, in the tag. `said`: what its colour means, only read out. */
+  tag?: { wire?: string; text: string; tone?: 'plain' | 'caution'; muted?: boolean; icon?: string; said?: string };
   /** Before the label: the kind of an ATC station. */
   icon?: string;
   /** `sign`: the short word in place of a figure. */
@@ -37,21 +38,28 @@ const ROLLS = /^(about |FL)?[+-]?\d[\d,.:]*$/;
 /** Whether anything is drawn: a figure, the sign in its place, or the station after it alone. */
 export const isDrawn = ({ state, figure, sign, next }: Pick<ValueProps, 'state' | 'figure' | 'sign' | 'next'>) => Boolean(sign || next || (state !== 'sign' && figure));
 
+/** So many letters of a tag stand whole beside "Level" in a third of a phone's width: "QNH 1013". */
+const BESIDE = 8;
+
 /** The parts of a small and of the large value. The last visible one is always the last child: the height and the line a row stands on come from it. */
 export function Reading({ block, kind, wire, label, figure, unit, tag, icon, state = 'ok', sign, old, under, toDeg, more, next }: ValueProps & {
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
+  const phone = usePhone();
   if (!isDrawn({ state, figure, sign, next })) return null;
   const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), aged = typeof old === 'string' && stale, second = aged ? { wire: undefined, text: old, whole: undefined } : under;
   // After the label or its tag, at every size; after the figure only where there is neither.
   const opens = more && <span className={`${block}__opens`}><Icon name="chevron-down" size={18} /></span>;
+  // On a phone a caution with its sign, or a long tag, would cut the label: it stands under the figure then.
+  const low = phone && block === 'wl-value' && !!tag && !!shown && (tag.tone === 'caution' || tag.text.length > BESIDE);
+  const mark = tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.icon && <span className={`${block}__caution`}><Icon name={tag.icon} size={18} /></span>}{tag.text}{tag.said && <span className="wl-said">, {tag.said}</span>}</Tag></span>;
   const inside = (
     <>
       {(label || tag) && (
         <span className={`${block}__label`}>
           {icon && <Icon name={icon} size={18} />}
           {label && <span className={`${block}__name`}>{label}</span>}
-          {tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.icon && <span className={`${block}__caution`}><Icon name={tag.icon} size={18} /></span>}{tag.text}</Tag></span>}
+          {!low && mark}
           {opens}
           {' '}
         </span>
@@ -64,6 +72,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
           {!label && !tag && opens}
         </span>
       ) : sign && <span className={`${block}__sign`}>{sign}</span>}
+      {low && <span className={`${block}__low`}>{mark}</span>}
       {second && (
         <span className={`${block}__under`} data-v={second.wire} data-whole={second.whole}>
           {' '}{aged && <Icon name="stale" size={18} />}<span className={`${block}__name`}>{second.text}</span>
@@ -77,7 +86,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
       )}
     </>
   );
-  const name = [block, kind && `${block}--${kind}`, second && `${block}--under`, more && `${block}--more`].filter(Boolean).join(' ');
+  const name = [block, kind && `${block}--${kind}`, (second || low) && `${block}--under`, more && `${block}--more`].filter(Boolean).join(' ');
   const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
   return more
     ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}>{inside}</button>

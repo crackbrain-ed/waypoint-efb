@@ -7348,7 +7348,8 @@
     "text": "QNH 1013",
     "muted": false,
     "tone": "caution",
-    "icon": "gauge"
+    "icon": "gauge",
+    "said": "wrong now"
    },
    "under": {
     "wire": "air.level.plan",
@@ -7529,6 +7530,11 @@
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "air.wrongalt",
+      "label": "Altimeter, wrong now",
+      "text": "Set standard. You are above the transition level."
      },
      {
       "wire": "air.alt",
@@ -8484,7 +8490,8 @@
      "text": "QNH 29.85",
      "muted": false,
      "tone": "caution",
-     "icon": "gauge"
+     "icon": "gauge",
+     "said": "wrong now"
     },
     "under": {
      "wire": "air.level.plan",
@@ -8681,6 +8688,11 @@
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "air.wrongalt",
+      "label": "Altimeter, wrong now",
+      "text": "Set standard. You are above the transition level."
      },
      {
       "wire": "air.alt",

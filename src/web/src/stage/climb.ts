@@ -7,7 +7,7 @@ import { airPlace, DOWN, gateAt } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { airList, flaps } from './more.ts';
 import type { StageSentence } from './sentence.ts';
-import { airspeed, fuel, groundSpeed, landing, level, placedNow, verticalSpeed, wind, type Page } from './values.ts';
+import { airspeed, fuel, groundSpeed, landing, level, placedNow, reading, verticalSpeed, wind, type Page } from './values.ts';
 
 /**
  * Back in the climb from the approach. The core's stages each stand once, by when they last began: held level or down again, the climb is
@@ -19,6 +19,9 @@ function goingAround(s: Snapshot): boolean {
   return before?.id === 'approach' && last?.id === 'climb' && last.at !== null;
 }
 
+/** Feet a minute from which it goes down, not just level. */
+const DOWNWARD = -300;
+
 /** From where the aircraft is on the route; an old place counts nothing down. */
 function topOfClimb(s: Snapshot, page: Page): StageSentence | null {
   const minutes = live.topOfClimbMinutes(s);
@@ -27,9 +30,11 @@ function topOfClimb(s: Snapshot, page: Page): StageSentence | null {
 }
 
 export function climb(s: Snapshot, page: Page): StageDrawing {
-  const place = airPlace(s, page, 'climb'), around = goingAround(s);
+  const place = airPlace(s, page, 'climb'), around = goingAround(s), rate = reading(live.verticalSpeed(s), page);
+  // Down again in a short circuit the core still calls it the climb: then neither is said.
+  const down = around && rate !== null && rate.n <= DOWNWARD;
   return drawingOf(s, page, {
-    says: [around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : topOfClimb(s, page)], list: airList(s, page, 'Climb', { more: flaps(s, page, true) }), none: NO_LEVEL,
+    says: [down ? null : around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : topOfClimb(s, page)], list: airList(s, page, 'Climb', { more: flaps(s, page, true) }), none: NO_LEVEL,
     // The plan's first cruise level is behind it then.
     values: [level(s, page, around), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
     // After a go-around it climbs near the end of the line.
