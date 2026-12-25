@@ -105,8 +105,8 @@ const eventsOne = (one: EventsCase): Held => {
   return {
     ...base, told, flat: true, until: one.flight ? '.wl-page-events' : '.wl-select-box', at: one.flight ? `&p=events&key=${one.picked}` : undefined,
     answers: { ...base.answers, 'airline/': lists(one), events: one.events === 'reading' ? 'waits' : one.events === 'gone' ? { refuse: { error: { code: 'x', message: 'no answer' } }, status: 500 } : one.events, 'sessions/check': told, 'airports/names': says[`/api/airports/names?${directory.map((a) => a.icao).join()}`]() as object },
-    // The flight is chosen once the airline's list is read. Before that the link leads to the page without one. Signed out, no list is there to wait for.
-    presses: one.flight ? undefined : [...(view.snapshot.sessions?.vamsys === 'signedOut' ? [] : [{ wait: '[data-v="pre.set"]' }]), '[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
+    // The flight is chosen once the airline's list is read. Before that the link leads to the page without one.
+    presses: one.flight ? undefined : [{ wait: '.wl-select-box__value', text: 'XAMPLE1' }, '[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
   };
 };
 
