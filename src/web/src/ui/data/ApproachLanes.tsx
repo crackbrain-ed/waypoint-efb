@@ -7,6 +7,8 @@ export interface LaneApproach { id: string; touchdownSpeedKt: number | null; poi
 export interface LaneLook {
   /** Over the lane: "Height against a 3 degree path". */
   name: string;
+  /** What it is measured against, in its row under the name. */
+  note?: string;
   /** What the lane shows, in feet off the path or knots over the touchdown speed. A line beyond it runs out of the lane; it is not bent to its edge. */
   scale: { from: number; to: number };
   side: readonly { at: number; text: string }[];
@@ -94,6 +96,7 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
     return (
       <g key={lane.name}>
         <text className="wl-approach-lanes__name" x="0" y={top - HEAD + 16}>{lane.name}</text>
+        {lane.note && <text className="wl-chart__word" x="0" y={top - 7}>{lane.note}</text>}
         <Band box={at} scale={lane.scale} from={lane.zone.from} to={lane.zone.to} />
         {gates.map((g) => <path className="wl-approach-lanes__gate" d={`M${x(gateNm(g.feet))} ${top}V${top + plot}`} key={g.feet} />)}
         {i === 0 && gates.map((g) => <text className="wl-chart__word" x={x(gateNm(g.feet))} y={top - 7} textAnchor="middle" key={g.feet}>{g.text}</text>)}
@@ -145,7 +148,7 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
   const all = ([[height, pathOf], [speed, speedOf]] as const).map(([{ why, ...look }, of]) => ({ why, look, newest: newest ? of(newest) : [], before: approaches.slice(1).map(of).filter(told) }));
   const lanes = all.filter((l) => told(l.newest) || l.before.length > 0).map(({ look, newest: line, before }) => ({ ...look, newest: told(line) ? line : [], before }));
   const segments = flapSegments(points).map((s) => ({ ...s, ...config.step(s.position) })), at = gearAt({ points }), gear = at === null ? null : { nm: at, text: config.gearDown };
-  const usual = (segments.length > 0 && config.usual) || null, strip = segments.length || gear ? { side: config.flaps, segments, gear, usual } : null;
+  const usual = config.usual || null, strip = segments.length || gear || usual ? { side: config.flaps, segments, gear, usual } : null;
   const whys = newest ? [...all.filter((l) => !told(l.newest)).map((l) => ({ about: l.look.name, text: l.why })), ...(config.why ?? []).map((text) => ({ about: '', text }))] : [];
 
   const own = newest?.touchdownSpeedKt ?? null, [, over] = all, by = new Map(over.newest.map((p) => [p.nm, p.value])), cell = (value: number | null | undefined, write: (n: number) => string) => (value === null || value === undefined ? say.none : write(value));

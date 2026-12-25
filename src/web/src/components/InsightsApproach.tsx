@@ -1,6 +1,6 @@
 // "Approach, in depth" (design 18, frame 2): the last ten approaches on one axis.
 import { useEffect, useState } from 'react';
-import { gatesText, lanes, oneType } from '../approaches.ts';
+import { APPROACH_METHOD, gatesText, lanes, oneType } from '../approaches.ts';
 import { dayText, measure, plural } from '../insights.ts';
 import type { ApproachesView, Insights } from '../state.ts';
 import { HowMeasured } from './Measure.tsx';
@@ -86,8 +86,7 @@ function Side({ view, flown }: { view: Insights; flown: ApproachesView }) {
   );
 }
 
-export const approachMeasure = (view: Insights) => measure(view,
-  'A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway\'s own glide path. Flaps are the handle\'s position number. Settled is within 60 ft of the path.');
+export const approachMeasure = (view: Insights) => measure(view, APPROACH_METHOD);
 
 export function InsightsApproach({ view, approaches, onSub }: { view: Insights; approaches: () => Promise<ApproachesView>; onSub: (sub: Sub) => void }) {
   const [flown, setFlown] = useState<ApproachesView | null>(null);
