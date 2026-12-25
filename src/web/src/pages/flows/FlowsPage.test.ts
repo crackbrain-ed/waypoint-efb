@@ -193,7 +193,8 @@ test('risk 6: a step or an app whose plugin is off keeps its place, is dotted, s
     const mine = does(page).filter((s) => s.endsWith('false')).map((s) => s.split(' ')[0]);
     assert.deepEqual(new Set(mine), new Set(off), plugin);
     assert.equal(figure(page), `wayPoint does${6 - off.length}of 6 steps`);
-    for (const id of off) {
+    // What needs a planner keeps its switch: only the plugin's own step has none.
+    for (const id of plugin === 'plans' ? ['plan'] : off) {
       assert.equal(control(page, id), null, `${plugin}: ${id} has no switch`);
       assert.equal(step(page, id).querySelector(':scope > [data-press="plg.toPlugins"]')!.textContent, 'Plugins');
     }
@@ -203,6 +204,75 @@ test('risk 6: a step or an app whose plugin is off keeps its place, is dotted, s
     assert.deepEqual(told.sent.map((s) => s.url), []);
     told.end();
   }
+});
+
+test('risk 6: with the planner off a saved step can still be switched off and on, and its switch stays', async () => {
+  const view = flowsViews.line();
+  view.view.pegasus.submit = true;
+  plugOff(view, 'plans');
+  const told = await openFlowsPage(view), { page, press } = told;
+  const set = { file: (v: SetupView, on: boolean) => { v.fileForMe = on; }, connect: (v: SetupView, on: boolean) => { v.vPilot.on = on; }, report: (v: SetupView, on: boolean) => { v.pegasus.submit = on; }, book: (v: SetupView, on: boolean) => { v.bookForMe = on; } };
+  for (const id of ['file', 'connect', 'report', 'book'] as const) {
+    const now = () => [control(page, id)!.getAttribute('aria-checked'), step(page, id).dataset.on, /It needs Example Plans, which is off\./.test(step(page, id).textContent!)];
+    assert.deepEqual(now(), ['true', 'false', true], id);
+    await press(`[data-step="${id}"] > [aria-expanded]`);
+    assert.ok(step(page, id).querySelector('[data-press="plg.toPlugins"]'), id);
+    await press(`[data-step="${id}"] > [aria-expanded]`);
+    for (const on of [false, true]) {
+      page.click(control(page, id)!);
+      await tick();
+      assert.equal((said(told)[1] as { on: boolean }).on, on);
+      await saved(told, (v) => set[id](v, on));
+      assert.equal(control(page, id)!.getAttribute('aria-checked'), `${on}`);
+      assert.equal(step(page, id).dataset.on, 'false');
+    }
+    assert.deepEqual(now(), ['true', 'false', true], id);
+  }
+  told.end();
+});
+
+test('a step whose app is not found is the pilot\'s in the count, the sentence and the line, and its switch says what is saved', async () => {
+  for (const [app, id] of [['chat', 'connect'], ['track', 'report']] as const) {
+    const view = flowsViews.line();
+    view.view.pegasus.submit = true;
+    for (const one of id === 'report' ? [app, 'report'] : [app]) change(view.view, one, { state: 'missing', byWayPoint: false, control: null });
+    const told = await openFlowsPage(view), { page } = told;
+    assert.deepEqual([figure(page), control(page, id)!.getAttribute('aria-checked'), step(page, id).dataset.on], ['wayPoint does5of 6 steps', 'true', 'false'], id);
+    assert.match(page.find('[data-v="flows.yours"]').textContent!, id === 'report' ? /^Yours: send the report\./ : /^Yours: connect to the network\./);
+    if (id === 'report') assert.match(step(page, id).textContent!, /You press Submit/);
+    told.end();
+  }
+});
+
+test('a program whose plugin is out, or that is not found, keeps the ticks wayPoint goes by', async () => {
+  for (const more of [{ pluginOut: true }, {}]) {
+    const view = flowsViews.apps();
+    change(view.view, 'track', { state: 'missing', byWayPoint: false, control: null, ...more });
+    view.view.closing.tools.push({ id: 'track', close: true } as SetupView['closing']['tools'][number]);
+    const told = await openFlowsPage(view), { page, press } = told;
+    await press('[data-opens="track"]');
+    await press('[aria-label="Close Example Tracker after the flight"]');
+    assert.deepEqual(said(told), ['closing/tool', { id: 'track', close: false }]);
+    await saved(told, (v) => { v.closing.tools.at(-1)!.close = false; });
+    assert.equal(page.find('[aria-label="Close Example Tracker after the flight"]').getAttribute('aria-checked'), 'false');
+    await press('[aria-label="Start Example Tracker"]');
+    assert.deepEqual(said(told), ['starting/tool', { id: 'track', start: false }]);
+    told.end();
+  }
+});
+
+test('a second quick press on an arrow waits for the order to be saved: nothing moves twice or over MSFS', async () => {
+  const told = await openFlowsPage(flowsViews.apps()), { page, sent } = told, later = page.find('[data-app="wx"][data-way="later"]');
+  page.click(later);
+  page.click(later);
+  await tick();
+  page.click(page.find('[data-app="x-1"][data-way="later"]'));
+  await tick();
+  assert.equal(sent.length, 1);
+  await saved(told);
+  await tick();
+  assert.equal(sent.length, 1, 'nothing waited behind it');
+  told.end();
 });
 
 test('risk 6: "Plugins" and the account lead to the row in Settings', async () => {

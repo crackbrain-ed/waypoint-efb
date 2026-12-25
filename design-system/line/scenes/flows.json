@@ -98,7 +98,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "plan",
@@ -152,7 +153,8 @@
         "name": "Saved: ExNet"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "start",
@@ -424,7 +426,8 @@
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
-     "rows": []
+     "rows": [],
+     "does": true
     },
     {
      "id": "report",
@@ -450,6 +453,7 @@
        }
       }
      ],
+     "does": false,
      "still": false
     }
    ],
@@ -572,7 +576,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": false
     },
     {
      "id": "plan",
@@ -626,7 +631,8 @@
         "name": "Saved: ExNet"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "start",
@@ -898,7 +904,8 @@
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
-     "rows": []
+     "rows": [],
+     "does": true
     },
     {
      "id": "report",
@@ -924,6 +931,7 @@
        }
       }
      ],
+     "does": true,
      "still": false
     }
    ],
@@ -1045,7 +1053,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "plan",
@@ -1099,7 +1108,8 @@
         "name": "Saved: ExNet"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "start",
@@ -1371,7 +1381,8 @@
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
-     "rows": []
+     "rows": [],
+     "does": true
     },
     {
      "id": "report",
@@ -1397,6 +1408,7 @@
        }
       }
      ],
+     "does": false,
      "still": false
     }
    ],
@@ -1519,7 +1531,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "plan",
@@ -1573,7 +1586,8 @@
         "name": "Saved: ExNet"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "start",
@@ -1851,7 +1865,8 @@
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
-     "rows": []
+     "rows": [],
+     "does": true
     },
     {
      "id": "report",
@@ -1877,6 +1892,7 @@
        }
       }
      ],
+     "does": false,
      "still": false
     }
    ],
@@ -2000,7 +2016,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "plan",
@@ -2054,7 +2071,8 @@
         "name": "Saved: ExNet"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "start",
@@ -2326,7 +2344,8 @@
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
-     "rows": []
+     "rows": [],
+     "does": true
     },
     {
      "id": "report",
@@ -2352,6 +2371,7 @@
        }
       }
      ],
+     "does": false,
      "still": false
     }
    ],
@@ -2484,7 +2504,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "plan",
@@ -2538,7 +2559,8 @@
         "name": "Saved: ExNet"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "start",
@@ -2810,7 +2832,8 @@
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
-     "rows": []
+     "rows": [],
+     "does": true
     },
     {
      "id": "report",
@@ -2836,6 +2859,7 @@
        }
       }
      ],
+     "does": false,
      "still": false
     }
    ],
@@ -2958,7 +2982,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "plan",
@@ -3189,7 +3214,21 @@
         "later": "Example Client later"
        },
        "says": [],
-       "rows": [],
+       "rows": [
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
+        }
+       ],
        "link": {
         "press": "plg.toPlugins",
         "args": {
@@ -3404,9 +3443,9 @@
    "net": "online"
   },
   "flow": {
-   "does": "3",
+   "does": "2",
    "of": "of 4 steps",
-   "yours": "Yours: make the plan.",
+   "yours": "Yours: make the plan, connect to the network.",
    "steps": [
     {
      "id": "plan",
@@ -3475,7 +3514,8 @@
      "state": {
       "text": "Not signed in",
       "tone": "caution"
-     }
+     },
+     "does": true
     },
     {
      "id": "start",
@@ -3682,6 +3722,19 @@
           "text": "Locate",
           "name": "Locate Example Client"
          }
+        },
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
         }
        ],
        "word": "Not started",
@@ -3746,6 +3799,7 @@
       "wayPoint can't find Example Client on this PC."
      ],
      "rows": [],
+     "does": false,
      "state": {
       "text": "Not found",
       "tone": "caution"
@@ -4166,7 +4220,8 @@
         "name": "Saved: Example Air"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "plan",
@@ -4220,7 +4275,8 @@
         "name": "Saved: ExNet"
        }
       }
-     ]
+     ],
+     "does": true
     },
     {
      "id": "start",
@@ -4404,7 +4460,8 @@
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
-     "rows": []
+     "rows": [],
+     "does": true
     },
     {
      "id": "report",
@@ -4430,6 +4487,7 @@
        }
       }
      ],
+     "does": false,
      "still": false
     }
    ],

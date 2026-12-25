@@ -78,6 +78,7 @@ export default function FlowsPage(props: PageProps) {
       case 'flows.closing': return void save(key, ({ view: { version } }) => send(id, { version, on }));
       case 'flows.suggested': back.current = { led: false, to: [adds] }; return void save(key, ({ view: { version } }) => send(id, { version }));
       case 'flows.swap': return void save(key, ({ view: { version } }) => send(id, { version, to: value as string }));
+      case 'flows.startTool.start': return void save(key, ({ view: { version } }) => send(id, { version, id: app, start: on }));
       case 'flows.startTool.close': return void save(key, ({ view: { version } }) => send(id, { version, id: app, close: on }));
       case 'flows.app.close': return void save(key, ({ view: { version } }) => send(id, { version, id: app, close: on }));
       case 'flows.app.options': return void save(key, ({ view: { version } }) => send(id, { version, id: app, options: value as string }));

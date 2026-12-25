@@ -35,7 +35,7 @@ export interface AppRowsProps {
   apps: readonly ListedApp[];
   onSwitch: (id: string, on: boolean) => void;
   /** The apps that are on can go earlier or later. The names are those of the two buttons: "Example Tracker earlier". */
-  order?: { onMove: (id: string, by: -1 | 1) => void; press: { earlier: string; later: string }; earlier: (app: string) => string; later: (app: string) => string };
+  order?: { /** A change is being saved: the buttons stand still, for the list they go by is about to change. */ busy?: boolean; onMove: (id: string, by: -1 | 1) => void; press: { earlier: string; later: string }; earlier: (app: string) => string; later: (app: string) => string };
   press: string;
   switchName: (app: string) => string;
   /** For the apps that open. */
@@ -62,8 +62,8 @@ export function AppRows({ apps, onSwitch, order, press, switchName, opens, readO
   const move = (app: ListedApp, way: 'earlier' | 'later', called: string) => {
     const at = on.indexOf(app), ended = app.way ? app.way[way] === null : at === (way === 'earlier' ? 0 : on.length - 1);
     return (
-      <button type="button" className="wl-app-rows__move" data-press={order!.press[way]} data-app={app.id} data-way={way} aria-label={called} disabled={ended}
-        onClick={() => { moved.current = { id: app.id, way, from: now }; order!.onMove(app.id, way === 'earlier' ? -1 : 1); }}>
+      <button type="button" className="wl-app-rows__move" data-press={order!.press[way]} data-app={app.id} data-way={way} aria-label={called} disabled={ended} aria-disabled={order!.busy || undefined}
+        onClick={() => { if (order!.busy) return; moved.current = { id: app.id, way, from: now }; order!.onMove(app.id, way === 'earlier' ? -1 : 1); }}>
         <Icon name={way === 'earlier' ? 'arrow-up' : 'arrow-down'} size={18} />
       </button>
     );

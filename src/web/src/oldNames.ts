@@ -20,6 +20,11 @@ export const OFF_NETWORK = 'offVatsim';
 /** Why the tracker's program is left open. */
 export const TRACKER_CANT_TELL = 'pegasusCantTell';
 
+/** Two versions of one maker's program, by id and name: one added by hand before wayPoint knew it goes by its name. */
+export const SAME_HARDWARE = [['simapppro', 'SimAppPro'], ['simapppro2', 'SimAppPro2']] as const;
+/** The example beside the start options of an app. */
+export const OPTIONS_EXAMPLE = { app: 'ReShade', file: 'inject64.exe', needs: 'FlightSimulator2024.exe' } as const;
+
 export const PROFILES = '/api/simbrief/profiles';
 
 /** Before the catalogue is there: nothing flickers. */

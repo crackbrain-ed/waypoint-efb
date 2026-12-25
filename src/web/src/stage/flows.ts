@@ -2,6 +2,7 @@
 // they come; every switch shows what the setup said last. A step whose plugin is off is the pilot's, and what is saved for it stays.
 import { askQueue } from '../asks.ts';
 import { findHelp, findLink } from '../findHelp.ts';
+import { OPTIONS_EXAMPLE, SAME_HARDWARE } from '../oldNames.ts';
 import type { AppMoment, AppRow, FlowLine, PluginCatalogue, SessionState, SetupView, Snapshot } from '../state.ts';
 import { roleOf, SIM, type Role } from '../tools.ts';
 import { leftOpenReason, scenarioFor, shortDate, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
@@ -47,7 +48,10 @@ export interface FlowStep {
   name: string;
   by: string;
   wire?: 'plg.off';
+  /** What is saved for it. */
   on: boolean;
+  /** Whether wayPoint does it now: not while its app is not found, nor without the planner. Left out where that is what is saved. */
+  does?: boolean;
   state?: Mark;
   notes: string[];
   still?: boolean;
@@ -169,20 +173,21 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
     return { ...base, by: `${own ? called : say(`{${role}}`)}, ${outOf(own?.id, told)}`, wire: 'plg.off', link: toPlugins(plugin, 'Plugins', `${called}, for ${name.toLowerCase()}`), says: line?.does ? [ended(line.does)] : ['You do this step yourself.'] };
   }
   const saved = savedOf(view, id), planner = lines.find((l) => roleOf(l.id) === 'planner'), notes = line.trouble && line.trouble !== line.does ? [ended(line.trouble)] : [];
-  // Nothing of a flight is known without its plan.
-  if (id !== 'plan' && planner?.pluginOut && saved && (id === 'book' || id === 'file' || id === 'report' ? !line.byWayPoint : true)) {
-    return { ...base, notes: [...notes, `It needs ${nameOf(planner.id)}, which is off.`], link: toPlugins(planner.id, 'Plugins', `${nameOf(planner.id)}, for ${name.toLowerCase()}`), says: [ended(line.does)] };
-  }
+  // Nothing of a flight is known without its plan. What is saved can be changed all the same.
+  const planless = id !== 'plan' && planner?.pluginOut && saved && (id === 'connect' || !line.byWayPoint) ? planner : undefined, does = saved && !planless && line.state !== 'missing';
+  if (planless) notes.push(`It needs ${nameOf(planless.id)}, which is off.`);
+  const toPlanner: SettingRow[] = planless ? [{ key: `${at}-planner`, label: nameOf(planless.id), state: outOf(planless.id, told), control: { kind: 'button', ...toPlugins(planless.id, 'Plugins', `${nameOf(planless.id)}, for ${name.toLowerCase()}`) } }] : [];
   if (id === 'connect' || id === 'report') {
     const missing = line.state === 'missing', state = missing ? NOT_FOUND : undefined;
     if (id === 'connect') {
       const says = [say('wayPoint connects {client} when your filing is on {network} and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
-      return { ...base, on: saved, state, notes, says: now ? [...says, now] : says, rows: help(line.id, at, told) };
+      return { ...base, on: saved, does, state, notes, says: now ? [...says, now] : says, rows: [...toPlanner, ...help(line.id, at, told)] };
     }
     const handles = setup.tracker(view).on;
     return {
-      ...base, by: saved ? say('wayPoint submits it in {tracker}') : 'You press Submit', on: saved, still: !handles, state, notes, says: handles ? [] : ['wayPoint sends the report only while it handles the flight there.'],
+      ...base, by: does ? say('wayPoint submits it in {tracker}') : 'You press Submit', on: saved, does, still: !handles, state, notes, says: handles ? [] : ['wayPoint sends the report only while it handles the flight there.'],
       rows: [
+        ...toPlanner,
         { key: `${at}-handle`, label: say('Handle the flight in {tracker}'), note: say('On: wayPoint starts the flight in {tracker} and completes it on stand. Off: you do these there.'), more: own && own.does !== 'wayPoint handles it' ? ended(own.does) : undefined,
           control: { kind: 'switch', press: 'flows.switch', args: { does: 'tracker' }, name: say('Handle the flight in {tracker}'), on: handles } },
         ...(missing && own ? help(own.id, at, told) : []),
@@ -192,7 +197,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   // The three services: an account each.
   const session = id === 'file' && !live.files(s) ? undefined : live.sessions(s)?.[line.id as keyof NonNullable<Snapshot['sessions']>], none = line.state === 'notSetUp';
   const seen = session === 'checking' && told.lost ? 'cantTell' : session, account = none ? 'Not set up' : seen ? signed[seen] : 'Saved';
-  const rows: SettingRow[] = [{ key: accountOf(id), label: 'Account', control: { kind: 'button', ...toAccount(line.id, account) } }];
+  const rows: SettingRow[] = [...toPlanner, { key: accountOf(id), label: 'Account', control: { kind: 'button', ...toAccount(line.id, account) } }];
   const state: Mark | undefined = none ? { text: 'Not set up', tone: 'caution' } : seen === 'signedOut' ? { text: signed.signedOut, tone: 'caution' } : seen === 'checking' || seen === 'cantTell' ? { text: signed[seen] } : undefined;
   const drawn: FlowStep = { ...base, state, notes, rows };
   if (none) return { ...drawn, link: toAccount(line.id, 'Set up'), says: [ended(line.does)] };
@@ -200,7 +205,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
     case 'book': {
       const brings = say("wayPoint reads your airport and flights and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.");
       // Read before it is switched on; then it is in the opened step.
-      return { ...drawn, on: saved, notes: saved ? notes : [...notes, brings], says: [...(saved ? [brings] : []), 'Off, you pick the flight and book it yourself, in a window of wayPoint.'] };
+      return { ...drawn, on: saved, does, notes: saved ? notes : [...notes, brings], says: [...(saved ? [brings] : []), 'Off, you pick the flight and book it yourself, in a window of wayPoint.'] };
     }
     case 'plan':
       // The plan of an airline's flight is made at its site, or by the pilot.
@@ -208,7 +213,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
       if (setup.plannerInBrowser(view)) return { ...drawn, link: toAccount(line.id, 'Your browser'), says: [ended(line.does), 'That is set in its account.'] };
       return { ...drawn, on: saved, says: [say('On: wayPoint fills in {planner}, checks the values and presses Generate Flight once. Off: you press it there.')] };
     case 'file':
-      return { ...drawn, on: saved, says: [ended(line.does), say('On: when you press Dispatch, wayPoint files your plan on {network}. Off: wayPoint does not file, and you file on {network} yourself.')] };
+      return { ...drawn, on: saved, does, says: [ended(line.does), say('On: when you press Dispatch, wayPoint files your plan on {network}. Off: wayPoint does not file, and you file on {network} yourself.')] };
   }
 }
 
@@ -226,6 +231,11 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   const closes = (id: string, name: string): SettingRow[] => {
     const tick = !tablet && closing.on ? closing.tools.find((t) => t.id === id) : undefined;
     return tick ? [{ key: `app-${id}-close`, label: 'Close it after the flight', control: { kind: 'switch', press: 'flows.startTool.close', args: { id }, name: `Close ${name} after the flight`, on: tick.close } }] : [];
+  };
+  /** What wayPoint starts and closes by its own rules. It goes by these ticks also while the plugin is out, or the file is not found. */
+  const ticks = (id: string, name: string): SettingRow[] => {
+    const tick = !tablet && starting.on ? starting.tools.find((t) => t.id === id) : undefined;
+    return [...(tick ? [{ key: `app-${id}-start`, label: 'Start it', control: { kind: 'switch', press: 'flows.startTool.start', args: { id }, name: `Start ${name}`, on: tick.start } }] satisfies SettingRow[] : []), ...closes(id, name)];
   };
   const locate = (id: string, name: string): SettingRow[] => (canChange ? [{ key: `app-${id}-locate`, label: running.missing, control: { kind: 'button', press: 'flows.add.open', args: {}, text: 'Locate', name: `Locate ${name}` } }] : []);
   /** One weather app at a time. */
@@ -246,7 +256,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
         { key: `${at}-moment`, label: 'When it starts', wide: true, control: { kind: 'box', press: 'flows.app.moment', args: { id }, value: a.moment, hint: 'Choose', options: moments, close: 'Close', none: 'None fits' } },
         { key: `${at}-close`, label: 'Close it after the flight', control: { kind: 'switch', press: 'flows.app.close', args: { id }, name: `Close ${name} after the flight`, on: a.close } },
         ...(a.options !== undefined ? [{ key: `${at}-options`, label: 'Start options', wide: true,
-          note: "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+          note: `Words this app needs after its name. Most apps need none. Example: ${OPTIONS_EXAMPLE.app}'s ${OPTIONS_EXAMPLE.file} needs ${OPTIONS_EXAMPLE.needs} here, and starts before MSFS.`,
           control: { kind: 'field', press: 'flows.app.options', args: { id }, type: 'text', value: a.options, text: 'Save', name: `Save: start options of ${name}`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),
       ] satisfies SettingRow[] : []),
       ...(a.group === 'own' ? [{ key: `${at}-forget`, label: 'Added by you', note: a.on ? 'Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.' : undefined,
@@ -256,9 +266,9 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   const tool = (line: FlowLine): FlowApp => {
     const { id } = line, name = nameOf(id), role = roleOf(id), missing = line.state === 'missing', found = rowOf.get(id);
     const base: FlowApp = { id, name, on: false, state: missing && !line.pluginOut ? NOT_FOUND : undefined, notes: [], way: wayOf(line, name), says: found && !missing ? [running[found.state]] : [], rows: [] };
-    if (line.pluginOut) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: line.does ? [ended(line.does)] : [] };
-    if (!missing && unticked(view, id)) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: [] };
-    if (missing) return { ...base, word: 'Not started', rows: [...locate(id, name), ...(role === 'client' || role === 'tracker' ? help(id, `app-${id}`, told) : [])] };
+    if (line.pluginOut) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: line.does ? [ended(line.does)] : [], rows: ticks(id, name) };
+    if (!missing && unticked(view, id)) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: [], rows: ticks(id, name) };
+    if (missing) return { ...base, word: 'Not started', rows: [...locate(id, name), ...ticks(id, name), ...(role === 'client' || role === 'tracker' ? help(id, `app-${id}`, told) : [])] };
     // It comes with the sim: nobody starts it.
     if (!line.place) return { ...base, word: 'With the sim', says: [...base.says, ended(line.does)], rows: closes(id, name) };
     const on = role === 'tracker' ? !!starting.tools.find((t) => t.id === id)?.start && starting.on : line.control?.on === true;
@@ -284,10 +294,10 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
 function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]; rows: SettingRow[] } {
   const { view, place, tablet } = told, starting = setup.starting(view), closing = setup.closing(view);
   if (tablet) return { says: ['Which apps wayPoint starts and closes, and in which order, is set on the PC.'], rows: [] };
-  const all = (setup.apps(view) ?? []).flatMap((g) => g.apps), both = [['simapppro', 'SimAppPro'], ['simapppro2', 'SimAppPro2']].every(([id, name]) => all.some((a) => a.on && (a.id === id || a.name === name)));
+  const all = (setup.apps(view) ?? []).flatMap((g) => g.apps), both = SAME_HARDWARE.map(([id, name]) => all.find((a) => a.on && (a.id === id || a.name === name))?.name);
   const says = [
     ...((starting.on && !starting.tools.length) || (closing.on && !closing.tools.length) ? ['None of your apps was found and ticked at the first start.'] : []),
-    ...(both ? ['SimAppPro and SimAppPro2 are both on. They drive the same hardware, so one is usually enough.'] : []),
+    ...(both.every((name) => name) ? [`${both[0]} and ${both[1]} are both on. They drive the same hardware, so one is usually enough.`] : []),
     ...(setup.simListRead(view) === false ? ["wayPoint can't tell which apps the sim starts itself: the sim's start list could not be read."] : []),
   ];
   const orders = lines.filter((l) => l.place).length > 1, own = setup.suggestedOrder(view) === false;
@@ -321,7 +331,7 @@ export function flowOf(told: FlowTold): Flow {
   const { view, scenario } = told, { kind, online } = switchesOf(scenario), lines = setup.flows(view)?.[scenario] ?? [];
   const has: Record<StepId, boolean> = { book: kind === 'airline', plan: kind !== 'free', file: online, start: true, connect: online, report: kind === 'airline' };
   const steps = (Object.keys(words) as StepId[]).filter((id) => has[id]).map((id) => (id === 'start' ? startOf(told, lines) : stepOf(id, told, lines)));
-  const yours = steps.filter((step) => !step.on).map((step) => small(step.name)), at = setup.featuredAt(view);
+  const yours = steps.filter((step) => !(step.does ?? step.on)).map((step) => small(step.name)), at = setup.featuredAt(view);
   return {
     does: String(steps.length - yours.length), of: `of ${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`, yours: yours.length ? `Yours: ${yours.join(', ')}.` : 'You only press Dispatch.',
     flown: at && setup.featured(view) === scenario ? `Last flown ${shortDate(at)}.` : undefined, steps, after: realFlight(told, lines),

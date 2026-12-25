@@ -1,5 +1,6 @@
 // What stage/flows.ts makes of the core's answers: the names in its sentences (section 9.2 of the plan), the order's notes and the odd cases.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { close, source } from '../testing/dom.ts';
 import { change, flowsCatalogue, flowsSetup, flowsViews } from '../testing/flowsViews.ts';
@@ -107,9 +108,15 @@ test('what there is to know of the apps stands under them', () => {
   const says = step(flow({ view }), 'start').says.join(' ');
   for (const one of [/drive the same hardware/, /sim's start list could not be read/, /found and ticked at the first start/]) assert.match(says, one);
   assert.equal(step(flow({ view }), 'start').says.length, 3);
+  assert.match(says, /SimAppPro and SimAppPro2 are both on/);
+  assert.match(JSON.stringify(app(flow(), 'x-1').rows), /Example: ReShade's inject64\.exe needs FlightSimulator2024\.exe here/);
   // The core says when an app of the pilot's own stands on the wrong side of the sim.
   change(view, 'x-1', { does: 'Needs MSFS running. Move it below MSFS.' });
   assert.deepEqual(app(flow({ view }), 'x-1').notes, ['Needs MSFS running. Move it below MSFS.']);
+});
+
+test('N5: the file names no app of its own', () => {
+  assert.doesNotMatch(readFileSync(new URL('flows.ts', import.meta.url), 'utf8'), /simapp|winctrl|reshade|inject64/i);
 });
 
 test('the real flight has a row under the steps: no key, the end of the key, and it is no step', () => {

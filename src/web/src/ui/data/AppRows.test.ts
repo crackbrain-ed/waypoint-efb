@@ -57,6 +57,19 @@ test('an app opens by its name, stands under the word of its part, and has the w
   assert.equal(place.querySelectorAll('[data-opens]').length, 2, 'one that has nothing to open is no button');
 });
 
+test('while an order is being saved a second press moves nothing, and the button keeps the focus', () => {
+  const told: unknown[] = [], at = (busy: boolean) => h(AppRows, { ...words, apps: [app('a'), app('b')], order: { ...order((...a) => told.push(a)), busy } }), { find, again } = draw(at(false));
+  const later = find<HTMLButtonElement>('[aria-label="App a later"]');
+  later.focus();
+  click(later);
+  again(at(true));
+  click(later);
+  assert.deepEqual([told, later.getAttribute('aria-disabled'), document.activeElement === later], [[['a', 1]], 'true', true]);
+  again(at(false));
+  click(later);
+  assert.equal(told.length, 2);
+});
+
 test('a device can only read: a word for each switch, and nothing to press', () => {
   const { place } = draw(h(AppRows, { ...words, order: order(() => {}), readOnly: { on: 'On', off: 'Off' }, apps: [app('a', true, { more: h('button', null, 'More') }), app('b', false, { link: { text: 'Plugins', press: 'x', onPress: () => {} } })] }));
   assert.equal(place.querySelector('button'), null);

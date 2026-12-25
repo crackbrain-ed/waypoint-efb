@@ -98,6 +98,9 @@ export function check(view = 'line'): string[] {
   for (const [i, x] of boxes.entries()) for (const y of boxes.slice(i + 1)) if (x.b.left < y.b.right - 1 && y.b.left < x.b.right - 1 && x.b.top < y.b.bottom - 1 && y.b.top < x.b.bottom - 1) wrong.push(`"${x.name}" and "${y.name}" lie on each other`);
   const names = boxes.map((x) => x.name), twice = names.filter((n, i) => !n.trim() || names.indexOf(n) !== i);
   if (twice.length) wrong.push(`controls without a name of their own: ${twice.join(', ')}`);
+  // The count begins as far under the head as every page does.
+  const under = page.getBoundingClientRect().top + document.querySelector('.wl-app-shell__page')!.scrollTop - document.querySelector('.wl-header')!.getBoundingClientRect().bottom;
+  if (under < (innerWidth <= 700 ? 15.5 : 23.5)) wrong.push(`the page begins ${Math.round(under)} px under the head`);
   if (page.scrollWidth > page.clientWidth + 1) wrong.push('the page is wider than its place');
   if (view !== 'free' && !page.querySelector('.wl-page-flows__label')?.getBoundingClientRect().height) wrong.push('the network has no word');
   if (innerWidth <= 700 && Math.abs(page.querySelector('.wl-select-box')!.getBoundingClientRect().width - page.clientWidth) > 1) wrong.push('"Fly with" does not take the whole width');

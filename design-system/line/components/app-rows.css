@@ -19,6 +19,6 @@
   .wl-app-rows__more { grid-column: 2 / -1; grid-row: 3; padding-bottom: var(--wl-space-2); }
   .wl-app-rows__move { display: grid; place-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); color: var(--wl-color-muted); }
   .wl-app-rows__move:hover { color: var(--wl-color-text); }
-  .wl-app-rows__move:disabled { opacity: .35; }
+  .wl-app-rows__move:disabled, .wl-app-rows__move[aria-disabled="true"] { opacity: .35; }
   @media (max-width: 700px) { .wl-app-rows__name .wl-app-rows__state { display: flex; margin-left: 0; } }
 }

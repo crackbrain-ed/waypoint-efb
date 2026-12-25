@@ -41,7 +41,7 @@ export function Steps({ flow, held, open, onOpen, onStep, onApp, onMove, onPress
     <div data-v="flows.apps">
       <AppRows press="flows.app.on" switchName={(app) => `Start ${app}`} onSwitch={(id, on) => onApp(all.find((a) => a.id === id)!, on)}
         opens={{ press: 'flows.app.open', onOpen: (id, to) => onOpen('app', id, to) }}
-        order={{ onMove: (id, by) => onMove(id, by < 0), press: { earlier: 'flows.move', later: 'flows.move' }, earlier: (app) => `${app} earlier`, later: (app) => `${app} later` }}
+        order={{ busy: busy.size > 0, onMove: (id, by) => onMove(id, by < 0), press: { earlier: 'flows.move', later: 'flows.move' }, earlier: (app) => `${app} earlier`, later: (app) => `${app} later` }}
         apps={all.map((a) => {
           const key = appKey(a.id), more = a.says.length + a.rows.length > 0, opened = open.app === a.id;
           return {

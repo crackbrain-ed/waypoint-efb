@@ -14,6 +14,8 @@ export interface ListedStep {
   wire?: string;
   /** wayPoint does it: solid. Off: the pilot does, dotted. */
   on: boolean;
+  /** Where the control says what is saved, and the step is not done that way now: whether wayPoint does it. */
+  does?: boolean;
   open: boolean;
   /** What is to know of it, with its mark where something is wrong: "Not set up". */
   state?: { text: string; tone?: 'caution' };
@@ -60,7 +62,7 @@ export function StepList({ steps, onOpen, onSwitch, press, controlName, readOnly
   return (
     <ol>
       {steps.map((s) => (
-        <li className="wl-step-list__step" data-on={s.on} data-step={s.id} key={s.id}>
+        <li className="wl-step-list__step" data-on={s.does ?? s.on} data-step={s.id} key={s.id}>
           <span className="wl-step-list__mark"><Icon name={s.icon} size={18} /></span>
           <button type="button" className="wl-step-list__name" data-press={press.open} aria-expanded={s.open} aria-controls={s.open && s.children ? id + s.id : undefined} onClick={() => onOpen(s.id, !s.open)}>
             <span className="wl-step-list__word">{s.name}</span>{' '}
