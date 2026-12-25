@@ -10,6 +10,8 @@ export type { OwnPage };
 export interface OpenOnArrival {
   /** In Settings: this plugin's row in Plugins, and whether its service refused the key saved for it. */
   plugin?: string; refused?: boolean;
+  /** Its row in Plugins, also where it has one in Accounts: it is off, and is switched on there. */
+  switched?: boolean;
   /** In Flows: the line that takes the focus; `back` where the pilot comes back to the press they left by. */
   line?: string; back?: boolean;
 }
