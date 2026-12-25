@@ -117,7 +117,7 @@ function Note({ note, lost, busy, onMute, words: say, measured }: { note: NoteVi
       {note.history && <p className="wl-page-logbook__quiet">{note.history}</p>}
       {mute && (
         <div ref={at}>
-          <Button kind="link" icon="mute" press="deb.muteMenu" opens={open} disabled={lost} busy={busy} onPress={() => setOpen(!open)}>{say.mute}</Button>
+          <Button kind="link" icon="mute" press="deb.muteMenu" opens={open} disabled={lost} busy={busy} onPress={() => (open ? close() : setOpen(true))}>{say.mute}</Button>
           <Popover anchor={at} open={open} onClose={close} title={mute.label} heading close={measured.close} narrow list>
             <Menu label={say.muteLabel} onClose={close} items={[{ icon: 'mute', text: say.forMonth, press: 'deb.mute', onPress: () => onMute(mute.topic, false) }, { icon: 'mute', text: say.forGood, press: 'deb.mute', onPress: () => onMute(mute.topic, true) }]} />
           </Popover>

@@ -359,7 +359,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     setDraft(null);
     go(null);
   };
-  const openDebrief: OpenDebrief = { id: opened, load: debrief, close: () => setOpened(null), next: flyNext };
+  const openDebrief: OpenDebrief = { id: opened, load: debrief, close: () => setOpened(null), flyOn: flyNext };
   const shownPage = () => {
     // After all the hooks: an early return above them would crash React at the first lock.
     if (lock.locked) return newLock ? <Lock lock={lock} actions={actions!} /> : <LockScreen lock={lock} unlock={unlock} />;

@@ -99,7 +99,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
       if (went.end === 'refused' && went.code === REPORT_OPEN) { asks.current = true; onAsk(); }
       if (went.end !== 'done') return;
       if (id === 'deb.done') from.close();
-      if (id === 'deb.flyOn') from.next();
+      if (id === 'deb.flyOn') from.flyOn();
       if (id === 'deb.reportSend') onSent();
     } finally { at.current = false; }
   };

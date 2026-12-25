@@ -10,6 +10,6 @@ export interface OpenDebrief {
   /** Back to where it was opened. */
   close: () => void;
   /** After "Fly on from here": to Fly, for the next flight. */
-  next: () => void;
+  flyOn: () => void;
 }
 export const DebriefContext = createContext<OpenDebrief | null>(null);
