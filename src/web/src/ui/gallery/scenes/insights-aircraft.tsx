@@ -28,7 +28,7 @@ export default function Scene({ view = 'full' }: { view?: string }) {
 /** Each type has its drawing whole in its place, each landing its point, and no figure is cut. */
 export function check(view = 'full'): string[] {
   const wrong = [...checkBook(), ...apart()], { tab, one } = all.drawn[of(view)], count = (what: string) => document.querySelectorAll(what).length;
-  const planes = [...document.querySelectorAll('.wl-page-insights-aircraft__plane')], wanted = one ? 1 : tab?.types.length ?? 0;
+  const planes = [...document.querySelectorAll('.wl-page-insights-aircraft__plane')], wanted = one ? 1 : tab?.types.rows.length ?? 0;
   if (planes.length !== wanted) wrong.push(`${planes.length} drawings, not ${wanted}`);
   for (const plane of planes) { const room = plane.getBoundingClientRect(), it = plane.querySelector('.wl-aircraft')?.getBoundingClientRect(); if (!it || it.left < room.left - 1 || it.right > room.right + 1 || it.top < room.top - 1 || it.bottom > room.bottom + 1) wrong.push('a drawing is cut'); }
   const [plane] = planes.map((p) => p.getBoundingClientRect());

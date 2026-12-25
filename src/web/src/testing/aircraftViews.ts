@@ -84,6 +84,6 @@ export async function openAircraft({ insights, code }: AircraftView, options = {
   // A drawing is a file of its own.
   const drawn = async () => { for (const end = Date.now() + 20_000; Date.now() < end && page.all('.wl-page-insights-aircraft__plane:empty').length;) await settle(); };
   await drawn();
-  if (code !== undefined) { page.click(page.all('[data-press="ac.open"]')[insights.types.findIndex((t) => t.key === code)]); for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#one-type').length;) await settle(); await drawn(); }
+  if (code !== undefined) { const row = page.all('[data-press="ac.open"]')[insights.types.findIndex((t) => t.key === code)] as HTMLElement; row.focus(); page.click(row); for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#one-type').length;) await settle(); await drawn(); }
   return line;
 }

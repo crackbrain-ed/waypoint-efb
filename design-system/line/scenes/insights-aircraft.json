@@ -67,7 +67,7 @@
      "note": "1 flight without a block time is not in it."
     },
     "rates": {
-     "sub": "G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
+     "sub": "Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
      "chart": {
       "head": [
        "Type",
@@ -387,38 +387,50 @@
       }
      }
     },
-    "types": [
-     {
-      "key": "XTWN",
-      "name": "XTWN",
-      "type": "XTWN",
-      "lines": [
-       "62 h 29 min (1 without a value), 34 landings, last flown 10 Jan",
-       "1.31 G (2 without G), 217 ft/min (1 without a value), stable 16 of 19, 1 not judged",
-       "Hard from 2.2 G"
-      ]
+    "types": {
+     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "how": {
+      "title": "Your types",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 2.",
+       "stale": false
+      }
      },
-     {
-      "key": "XPRP",
-      "name": "XPRP",
-      "type": "XPRP",
-      "lines": [
-       "16 h 48 min, 9 landings, last flown 1 Jan",
-       "1.24 G, 169 ft/min, stable 8 of 9",
-       "Hard from 2.2 G"
-      ]
-     },
-     {
-      "key": "XTRI",
-      "name": "XTRI",
-      "type": "XTRI",
-      "lines": [
-       "8 h 50 min, 5 landings, last flown 23 Dec 2025",
-       "1.44 G, 289 ft/min, stable 4 of 5",
-       "Hard from 1.75 G, a general limit"
-      ]
-     }
-    ],
+     "rows": [
+      {
+       "key": "XTWN",
+       "name": "XTWN",
+       "type": "XTWN",
+       "lines": [
+        "62 h 29 min (1 without a value), 34 landings, last flown 10 Jan",
+        "1.31 G (2 without G), 217 ft/min (1 without a value), stable 16 of 19, 1 not judged",
+        "Hard from 2.2 G"
+       ]
+      },
+      {
+       "key": "XPRP",
+       "name": "XPRP",
+       "type": "XPRP",
+       "lines": [
+        "16 h 48 min, 9 landings, last flown 1 Jan",
+        "1.24 G, 169 ft/min, stable 8 of 9",
+        "Hard from 2.2 G"
+       ]
+      },
+      {
+       "key": "XTRI",
+       "name": "XTRI",
+       "type": "XTRI",
+       "lines": [
+        "8 h 50 min, 5 landings, last flown 23 Dec 2025",
+        "1.44 G, 289 ft/min, stable 4 of 5",
+        "Hard from 1.75 G, a general limit"
+       ]
+      }
+     ]
+    },
     "airframes": {
      "sub": "XTWN. The landing is the median of each.",
      "rows": [
@@ -493,7 +505,7 @@
      "note": null
     },
     "rates": {
-     "sub": "G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
+     "sub": "Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
      "chart": {
       "head": [
        "Type",
@@ -753,48 +765,60 @@
       }
      }
     },
-    "types": [
-     {
-      "key": "B738",
-      "name": "B738",
-      "type": "B738",
-      "lines": [
-       "26 h 23 min, 14 landings, last flown 10 Jan",
-       "1.31 G, 214 ft/min, stable 12 of 14",
-       "Hard from 2.2 G"
-      ]
+    "types": {
+     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "how": {
+      "title": "Your types",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 2.",
+       "stale": false
+      }
      },
-     {
-      "key": "AT76",
-      "name": "AT76",
-      "type": "AT76",
-      "lines": [
-       "16 h 48 min, 9 landings, last flown 1 Jan",
-       "1.24 G, 169 ft/min, stable 8 of 9",
-       "Hard from 1.75 G, a general limit"
-      ]
-     },
-     {
-      "key": "B77W",
-      "name": "B77W",
-      "type": "B77W",
-      "lines": [
-       "8 h 50 min, 5 landings, last flown 23 Dec 2025",
-       "1.44 G, 289 ft/min, stable 4 of 5",
-       "Hard from 1.9 G"
-      ]
-     },
-     {
-      "key": "",
-      "name": "Type not told",
-      "type": null,
-      "lines": [
-       "5 h 03 min, 3 landings, last flown 14 Dec 2025",
-       "1.41 G, 271 ft/min, stable 3 of 3",
-       "Hard from 1.75 G, a general limit"
-      ]
-     }
-    ],
+     "rows": [
+      {
+       "key": "B738",
+       "name": "B738",
+       "type": "B738",
+       "lines": [
+        "26 h 23 min, 14 landings, last flown 10 Jan",
+        "1.31 G, 214 ft/min, stable 12 of 14",
+        "Hard from 2.2 G"
+       ]
+      },
+      {
+       "key": "AT76",
+       "name": "AT76",
+       "type": "AT76",
+       "lines": [
+        "16 h 48 min, 9 landings, last flown 1 Jan",
+        "1.24 G, 169 ft/min, stable 8 of 9",
+        "Hard from 1.75 G, a general limit"
+       ]
+      },
+      {
+       "key": "B77W",
+       "name": "B77W",
+       "type": "B77W",
+       "lines": [
+        "8 h 50 min, 5 landings, last flown 23 Dec 2025",
+        "1.44 G, 289 ft/min, stable 4 of 5",
+        "Hard from 1.9 G"
+       ]
+      },
+      {
+       "key": "",
+       "name": "Type not told",
+       "type": null,
+       "lines": [
+        "5 h 03 min, 3 landings, last flown 14 Dec 2025",
+        "1.41 G, 271 ft/min, stable 3 of 3",
+        "Hard from 1.75 G, a general limit"
+       ]
+      }
+     ]
+    },
     "airframes": {
      "sub": "B738. The landing is the median of each.",
      "rows": [
@@ -867,7 +891,7 @@
      "note": null
     },
     "rates": {
-     "sub": "Touchdown rate. The upright line is your typical landing. G was not recorded.",
+     "sub": "Your own landings only, touchdown rate. The upright line is your typical landing. G was not recorded.",
      "chart": {
       "head": [
        "Type",
@@ -1017,33 +1041,45 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Every landing as a dot on one axis per type. The upright line is the median. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). XPRP: hard from 2.2 G (Example Safety Digest, an official source). Method insights 1, scores draft 2.",
+       "method": "Every landing as a dot on one axis per type. The upright line is the median. The landing rate is the vertical speed at main wheel contact. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). XPRP: hard from 2.2 G (Example Safety Digest, an official source). Method insights 1, scores draft 2.",
        "stale": false
       }
      }
     },
-    "types": [
-     {
-      "key": "XTWN",
-      "name": "XTWN",
-      "type": "XTWN",
-      "lines": [
-       "22 h 30 min, 12 landings, last flown 10 Jan",
-       "220 ft/min, G not recorded, stable 10 of 12",
-       "Hard from 2.2 G"
-      ]
+    "types": {
+     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "how": {
+      "title": "Your types",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 2.",
+       "stale": false
+      }
      },
-     {
-      "key": "XPRP",
-      "name": "XPRP",
-      "type": "XPRP",
-      "lines": [
-       "10 h 39 min, 6 landings, last flown 1 Jan",
-       "172 ft/min, G not recorded, stable 5 of 6",
-       "Hard from 2.2 G"
-      ]
-     }
-    ],
+     "rows": [
+      {
+       "key": "XTWN",
+       "name": "XTWN",
+       "type": "XTWN",
+       "lines": [
+        "22 h 30 min, 12 landings, last flown 10 Jan",
+        "220 ft/min, G not recorded, stable 10 of 12",
+        "Hard from 2.2 G"
+       ]
+      },
+      {
+       "key": "XPRP",
+       "name": "XPRP",
+       "type": "XPRP",
+       "lines": [
+        "10 h 39 min, 6 landings, last flown 1 Jan",
+        "172 ft/min, G not recorded, stable 5 of 6",
+        "Hard from 2.2 G"
+       ]
+      }
+     ]
+    },
     "airframes": {
      "sub": "XTWN. The landing is the median of each.",
      "rows": [
@@ -1116,7 +1152,7 @@
      "note": null
     },
     "rates": {
-     "sub": "G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
+     "sub": "Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
      "chart": null,
      "left": null,
      "how": {
@@ -1129,18 +1165,30 @@
       }
      }
     },
-    "types": [
-     {
-      "key": "XTWN",
-      "name": "XTWN",
-      "type": "XTWN",
-      "lines": [
-       "1 h 19 min, 1 landing, last flown 9 Jan",
-       "1.21 G, 160 ft/min, stable 0 of 1",
-       "Hard from 1.75 G, a general limit"
-      ]
-     }
-    ],
+    "types": {
+     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "how": {
+      "title": "Your types",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 2.",
+       "stale": false
+      }
+     },
+     "rows": [
+      {
+       "key": "XTWN",
+       "name": "XTWN",
+       "type": "XTWN",
+       "lines": [
+        "1 h 19 min, 1 landing, last flown 9 Jan",
+        "1.21 G, 160 ft/min, stable 0 of 1",
+        "Hard from 1.75 G, a general limit"
+       ]
+      }
+     ]
+    },
     "airframes": {
      "sub": "XTWN. The landing is the median of each.",
      "rows": [

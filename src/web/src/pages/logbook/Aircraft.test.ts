@@ -26,6 +26,7 @@ test('a type opens its page, the address holds it, the tab stays marked, and Air
   assert.equal(chosen(page), 'Aircraft');
   assert.deepEqual(heads(page), ['XTRI', 'Your last 5 flights on this type', 'Airframes', 'Fuel burn against plan']);
   assert.match(part(page, 'one-type'), /Hard from 1\.75 G, a general limit: wayPoint has no figure for this type\./);
+  assert.equal(document.activeElement?.id, 'one-type', 'the name of the type is read out, not ' + document.activeElement?.outerHTML.slice(0, 160));
   page.click(page.find('[data-press="ac.back"]'));
   await settle(); await settle();
   assert.equal(heads(page).includes('Your types'), true);

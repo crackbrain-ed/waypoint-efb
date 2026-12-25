@@ -36,10 +36,7 @@
   "your band",
   "over your band",
   "a landing rate",
-  "G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
-  "Touchdown rate. The upright line is your typical landing. G was not recorded.",
   "Landings by type",
-  "Every landing as a dot on one axis per type. The upright line is the median. {} {}",
   "Hard from {} G, a general limit",
   "block time not recorded",
   "no landing rate recorded",
@@ -65,7 +62,6 @@
   "Your last # flights on this type",
   "Landings on this type",
   "G at touchdown. Softer is not better.",
-  "Touchdown rate. G was not recorded.",
   "{} on this type without a landing rate.",
   "One dot per landing. The quiet line is the rolling median of the last 10, from the fifth landing. {} {} The landing rate is the vertical speed at main wheel contact.",
   "Median landing",
@@ -79,5 +75,13 @@
   "Hard from {} G, the limit of this type.",
   "This type",
   "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. {} {}",
-  "stable {}"
+  "stable {}",
+  "G was recorded on too few landings.",
+  "G was not recorded.",
+  "The landing rate is the vertical speed at main wheel contact.",
+  "Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
+  "Your own landings only, touchdown rate. The upright line is your typical landing. {}",
+  "Every landing as a dot on one axis per type. The upright line is the median. {}{} {}",
+  "The landing is the median, stable is by 1,000 ft.",
+  "Touchdown rate. {}"
 ]

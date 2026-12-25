@@ -16,7 +16,7 @@ type Airframes = Part & { rows: ListedFlight[] };
 type Fuel = Part & { plan: Omit<ValueProps, 'wire'> | null; why: string };
 export interface AircraftDrawn {
   left: string | null;
-  tab: { top: Record<'title', string> & Record<'say' | 'note', string | null>; rates: Part & { chart: Omit<TypeStripsProps, 'empty'> | null; left: string | null }; types: { key: string; name: string; type: string | null; lines: string[] }[]; airframes: Airframes; fuel: Fuel } | null;
+  tab: { top: Record<'title', string> & Record<'say' | 'note', string | null>; rates: Part & { chart: Omit<TypeStripsProps, 'empty'> | null; left: string | null }; types: Part & { rows: { key: string; name: string; type: string | null; lines: string[] }[] }; airframes: Airframes; fuel: Fuel } | null;
   one: {
     title: string; type: string | null; sub: string; figures: (Omit<ValueProps, 'wire'> & { id: string; note?: string })[]; limit: string; how: HowFacts;
     trend: Part & { title: string; chart: Omit<TrendLineProps, 'label' | 'value' | 'press' | 'onPick'> & { label: string } | null; note: string | null }; airframes: Airframes; fuel: Fuel;
@@ -58,7 +58,7 @@ export function AircraftPart({ data, drawn: { left, tab, one } }: { data: Aircra
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="one-type">
         <div><Button kind="link" icon="chevron-left" press="ac.back" onPress={nothing}>{words.back}</Button></div>
         <div className="wl-page-insights-aircraft__top">
-          <div className="wl-page-insights__head"><h2 className="wl-page-insights-aircraft__title" id="one-type">{one.title}</h2><How {...one.how} said={data.measured} /><p className="wl-page-insights__sub">{one.sub}</p></div>
+          <div className="wl-page-insights__head"><h2 className="wl-page-insights-aircraft__title" id="one-type" tabIndex={-1}>{one.title}</h2><How {...one.how} said={data.measured} /><p className="wl-page-insights__sub">{one.sub}</p></div>
           <Plane data={data} type={one.type} />
           <div data-v="ac.type">
             <ul className="wl-page-insights-aircraft__figures">{one.figures.map(({ id, note, sign, ...f }) => <li key={id}><Value wire={id === 'landing' ? 'ins.g' : 'ac.type.figures'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <p className="wl-page-insights-aircraft__line">{note}</p>}</li>)}</ul>
@@ -86,9 +86,9 @@ export function AircraftPart({ data, drawn: { left, tab, one } }: { data: Aircra
           <div data-v="ac.rates">{rates.chart ? <TypeStrips {...rates.chart} empty={words.few} /> : <p className="wl-page-insights__empty">{words.few}</p>}</div>
           {rates.left && <p className="wl-page-insights__sub">{rates.left}</p>}
         </Section>
-        <Section data={data} id="types" title={words.types} place="narrow">
+        <Section data={data} id="types" title={words.types} place="narrow" how={types.how} sub={types.sub}>
           <ul data-v="ac.types">
-            {types.map((t) => (
+            {types.rows.map((t) => (
               <li key={t.key}>
                 <button type="button" className="wl-page-insights-aircraft__type" data-press="ac.open" onClick={nothing}>
                   <Plane data={data} type={t.type} />

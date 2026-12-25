@@ -1,5 +1,5 @@
 // One type, one press from Aircraft: its figures and its limit, its last landings, its airframes and its fuel.
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { typeOf, words, type OneTypePage } from '../../stage/insights/aircraft.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -23,7 +23,9 @@ function Trend({ title, sub, chart, note, how, open }: OneTypePage['trend'] & Pi
 }
 
 export default function OneType({ view, code, onSub, open }: TabProps) {
-  const type = typeOf(view, code);
+  const type = typeOf(view, code), title = useRef<HTMLHeadingElement>(null);
+  // The row that was pressed is gone, and the focus with it, or the page has put it on the tab: it goes on at the name of the type, which is read out then.
+  useLayoutEffect(() => { const at = document.activeElement ?? document.body; if (at === document.body || at.matches('[role="tab"]')) title.current?.focus(); }, [code]);
   if (!type) return null;
   return (
     <div className="wl-page-logbook">
@@ -31,7 +33,7 @@ export default function OneType({ view, code, onSub, open }: TabProps) {
         <div><Button kind="link" icon="chevron-left" press="ac.back" onPress={() => onSub({ tab: 'aircraft' })}>{words.back}</Button></div>
         <div className="wl-page-insights-aircraft__top">
           <div className="wl-page-insights__head">
-            <h2 className="wl-page-insights-aircraft__title" id="one-type">{type.title}</h2>
+            <h2 className="wl-page-insights-aircraft__title" id="one-type" tabIndex={-1} ref={title}>{type.title}</h2>
             <Measured {...type.how} />
             <p className="wl-page-insights__sub">{type.sub}</p>
           </div>

@@ -26,9 +26,9 @@ export default function Aircraft({ view, start, onSub }: TabProps) {
           <div data-v="ac.rates">{rates.chart ? <TypeStrips {...rates.chart} empty={words.few} /> : <p className="wl-page-insights__empty">{words.few}</p>}</div>
           {rates.left && <p className="wl-page-insights__sub">{rates.left}</p>}
         </Section>
-        <Section id="types" title={words.types} place="narrow">
+        <Section id="types" title={words.types} place="narrow" how={types.how} sub={types.sub}>
           <ul data-v="ac.types">
-            {types.map((t) => (
+            {types.rows.map((t) => (
               <li key={t.key}>
                 <button type="button" className="wl-page-insights-aircraft__type" data-press="ac.open" onClick={() => onSub({ tab: 'type', key: t.key })}>
                   <TypePlane type={t.type} />

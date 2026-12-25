@@ -41,10 +41,10 @@ function spreadOf(values: readonly number[]): number | null {
   const v = [...values].sort((a, b) => a - b), half = Math.floor(v.length / 2);
   return +(middle(v.slice(-half))! - middle(v.slice(0, half))!).toFixed(3);
 }
-/** The type that is landed most alike. Only of two types or more with five landings each, in one measure, and only where one is steadier than all others. */
+/** The type that is landed most alike: in G, and by the rate only where no landing has a G. Only of two types or more with five landings each, in one measure, and only where one is steadier than all others. */
 export function steadiest(types: readonly TypeCard[]): string | null {
   const by = (values: (t: TypeCard) => number[]) => types.flatMap((t) => { const spread = spreadOf(values(t)); return spread === null ? [] : [{ name: t.name, spread }]; }).sort((a, b) => a.spread - b.spread);
-  const inG = by((t) => t.landings.map((l) => l.g)), all = inG.length > 1 ? inG : by((t) => t.rates.map((r) => r.rate));
+  const inG = by((t) => t.landings.map((l) => l.g)), all = types.some((t) => t.landings.length > 0) ? inG : by((t) => t.rates.map((r) => r.rate));
   return all.length > 1 && all[0].spread < all[1].spread ? all[0].name : null;
 }
 
@@ -60,6 +60,7 @@ function topOf(view: Insights, most: TypeCard) {
 
 // ---- Every landing by type
 
+const FEW_G = 'G was recorded on too few landings.', NO_G = 'G was not recorded.', RATE = 'The landing rate is the vertical speed at main wheel contact.';
 const limitsOf = (types: readonly TypeCard[]) => types.map((t) => limitSay(nameOf(t), t.limit)).join(' ');
 const strips = { head: ['Type', 'Your typical landing', 'Hard from', 'Every landing'] as [string, string, string, string], none: NONE };
 
@@ -84,9 +85,9 @@ export function ratesOf(view: Insights) {
     })),
   };
   return {
-    sub: byG ? 'G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.' : 'Touchdown rate. The upright line is your typical landing. G was not recorded.',
+    sub: byG ? 'Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.' : `Your own landings only, touchdown rate. The upright line is your typical landing. ${inG ? FEW_G : NO_G}`,
     chart, left: chart ? null : list(...types.map((t) => { const none = missing(t.g, 'G'); return none && `${nameOf(t)}: ${none}`; })) || null,
-    how: { title: 'Landings by type', measure: measuredBy(view, `Every landing as a dot on one axis per type. The upright line is the median. ${G_METHOD} ${limitsOf(types)}`.trim()) },
+    how: { title: 'Landings by type', measure: measuredBy(view, `Every landing as a dot on one axis per type. The upright line is the median. ${byG ? '' : `${RATE} `}${G_METHOD} ${limitsOf(types)}`.trim()) },
   };
 }
 
@@ -102,6 +103,11 @@ function landingWords({ g, rate }: Pick<TypeCard, 'g' | 'rate'>): string {
 }
 const upper = (text: string) => text[0].toUpperCase() + text.slice(1);
 
+/** What the figures of the rows are. */
+export const typesOf = (view: Insights) => ({
+  sub: 'The landing is the median, stable is by 1,000 ft.',
+  how: { title: words.types, measure: measuredBy(view, `Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. ${G_METHOD} ${RATE}`) },
+});
 export const typeRows = (view: Insights) => view.types.map((t) => ({
   key: t.key, name: nameOf(t), type: t.name,
   lines: [
@@ -165,7 +171,7 @@ export function trendOf(view: Insights, type: TypeCard) {
     signs: { ...signs, in: 'in your band', out: 'outside your band', band: 'your band' },
   };
   return {
-    title: ready ? 'Your last # flights on this type' : 'Landings on this type', sub: !ready ? null : byG ? 'G at touchdown. Softer is not better.' : 'Touchdown rate. G was not recorded.',
+    title: ready ? 'Your last # flights on this type' : 'Landings on this type', sub: !ready ? null : byG ? 'G at touchdown. Softer is not better.' : `Touchdown rate. ${inG ? FEW_G : NO_G}`,
     chart: ready ? { ...drawing, points } : null, note: unrated ? `${unrated} on this type without a landing rate.` : null,
     how: { title: 'Landings on this type', measure: measuredBy(view, `One dot per landing. The quiet line is the rolling median of the last 10, from the fifth landing. ${G_METHOD} ${limitSay(nameOf(type), type.limit)} The landing rate is the vertical speed at main wheel contact.`) },
   };
@@ -204,7 +210,7 @@ export function typeOf(view: Insights, key: string | undefined) {
 export function aircraftOf(view: Insights) {
   // The core puts the type with the most flights first.
   const [most] = view.types;
-  return most ? { top: topOf(view, most), rates: ratesOf(view), types: typeRows(view), airframes: airframesOf(view, most), fuel: fuelOf(view, most) } : null;
+  return most ? { top: topOf(view, most), rates: ratesOf(view), types: { ...typesOf(view), rows: typeRows(view) }, airframes: airframesOf(view, most), fuel: fuelOf(view, most) } : null;
 }
 export type AircraftTab = NonNullable<ReturnType<typeof aircraftOf>>;
 export type OneTypePage = NonNullable<ReturnType<typeof typeOf>>;

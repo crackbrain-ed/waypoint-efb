@@ -1,5 +1,6 @@
 /* The tab Aircraft and the page of one type: the heading, a row for each type with its drawing, and the four words. */
 @layer wl-pages {
+  .wl-page-insights-aircraft__title:focus-visible { outline: none; }
   .wl-page-insights-aircraft__title { font: var(--wl-type-title); }
   .wl-page-insights-aircraft__say { font: var(--wl-type-lead); }
   .wl-page-insights-aircraft__type { display: grid; grid-template-columns: var(--wl-size-plane) minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-color-rule); text-align: left; overflow-wrap: break-word; }
