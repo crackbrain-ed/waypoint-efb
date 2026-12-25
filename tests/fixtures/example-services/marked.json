@@ -114,6 +114,7 @@
         "benefit": "An example.",
         "state": "notSetUp",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "key",
@@ -125,7 +126,7 @@
           }
         ]
       },
-      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null},
+      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null,"version":"1.0.0"},
       {
         "id": "examplenet",
         "name": "Example Net",
@@ -135,6 +136,7 @@
         "benefit": "An example.",
         "state": "on",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "id",
@@ -2952,7 +2954,8 @@
           "profile": null,
           "attribution": "Data: adsb.lol (ODbL)"
         }
-      }
+      },
+      "run": null
     },
     "you": {
       "since": "2026-01-10",
@@ -3065,7 +3068,7 @@
         "start": "2026-01-10T10:00:03+00:00",
         "pushback": "2026-01-10T10:03:09+00:00",
         "minutes": 3.1,
-        "pieces": [{"kind":"pilot","from":0,"to":2},{"kind":"unknown","from":2,"to":3.1}],
+        "pieces": [{"kind":"pilot","from":0,"to":2,"step":null},{"kind":"unknown","from":2,"to":3.1,"step":null}],
         "newPlanAt": []
       },
       "bars": [{"date":"2026-01-10","minutes":3.1,"median":null,"latest":true}],

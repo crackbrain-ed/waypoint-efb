@@ -181,6 +181,9 @@ public sealed class SetupService
 
     public IReadOnlyDictionary<string, bool> Found => _detected.ToDictionary(d => d.Id, d => d.Found);
 
+    /// <summary>The program's own version as last looked, for the row of its plugin; null when its file gave none.</summary>
+    public string? VersionOf(string program) => _detected.FirstOrDefault(d => d.Id == program)?.Version;
+
     private void Detect() => _detected = _detector.Detect();
 
     /// <summary>The tools a setting's tick is shown for: those of the setting's list that are found and ticked.</summary>

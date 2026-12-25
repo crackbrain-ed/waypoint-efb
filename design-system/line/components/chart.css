@@ -11,8 +11,9 @@
   .wl-chart__band { fill: var(--wl-color-chart-band); }
   .wl-chart__line { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); stroke-linejoin: round; }
   .wl-chart__line[data-quiet] { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-hair); }
-  /* A line draws itself once, when its chart enters. */
-  .wl-chart[data-enter] .wl-chart__line { animation: wl-chart-enter var(--wl-motion-long) var(--wl-motion-ease); }
+  .wl-chart__line[data-dash] { stroke: var(--wl-color-muted); stroke-dasharray: 7 5; }
+  /* A line draws itself once, when its chart enters. A dashed one stands there: its dashes are no way to draw. */
+  .wl-chart[data-enter] .wl-chart__line:not([data-dash]) { animation: wl-chart-enter var(--wl-motion-long) var(--wl-motion-ease); }
   [data-wl-motion="still"] .wl-chart[data-enter] .wl-chart__line { animation: none; }
   @keyframes wl-chart-enter { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
   .wl-chart__dot { fill: var(--wl-color-chart); stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
@@ -21,6 +22,12 @@
   .wl-chart__dot[data-sign="out"] { fill: var(--wl-color-ground); }
   .wl-chart__dot[data-sign="before"] { fill: var(--wl-color-ground); stroke: var(--wl-color-muted); }
   .wl-chart__dot[data-sign="none"] { fill: var(--wl-color-muted); stroke: none; }
+  .wl-chart__best { fill: var(--wl-color-chart); }
+  .wl-chart__bar { fill: var(--wl-color-chart); }
+  .wl-chart__bar[data-look="bar-quiet"] { fill-opacity: .6; }
+  .wl-chart__bar[data-look="bar-white"], .wl-chart__bar[data-look="bar-marked"] { fill: var(--wl-color-chart-newest); }
+  .wl-chart__bar[data-look="bar-hollow"], .wl-chart__bar[data-look="bar-ruled"] { fill: var(--wl-color-ground); stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
+  .wl-chart__rules { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-hair); }
   .wl-chart__key { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-chart__sign { display: inline-flex; align-items: center; gap: var(--wl-space-1); margin-right: var(--wl-space-4); }
   .wl-chart__swatch { flex: none; width: var(--wl-size-icon); height: var(--wl-size-tick); }

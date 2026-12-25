@@ -223,7 +223,7 @@ States: chosen, not chosen, scrolling on a phone. Where: Logbook.
 
 A box that shows the choice and opens the full list. Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service or a network has a sign. Not to step through values one by one.
 
-States: closed, open, choice missing, disabled, option not available. Where: Fly, Settings.
+States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused. Where: Fly, Settings.
 
 ### Scrim
 
@@ -239,21 +239,21 @@ States: wide, narrow. Where: all pages.
 
 ### BottomSheet
 
-The same panel on a phone, from the bottom edge. Use it at phone width in place of a Popover. Not on a PC.
+The same panel on a phone, from the bottom edge, with its title and a close button. Use it at phone width in place of a Popover. Not on a PC.
 
 States: short, scrolling. Where: all pages, on a phone.
 
 ### Dialog
 
-A question that must be answered before going on. Use it before something that can't be undone. Not for news; that is a Toast or a Banner.
+A question that must be answered before going on. Use it before something that can't be undone. The answer that can't be undone is never the filled button. Not for news; that is a Toast or a Banner.
 
-States: open. Where: Fly, Settings.
+States: open, answer on its way, long and scrolling. Where: Fly, Settings.
 
 ### Menu
 
 A short list of things to do. Use it when there is no room for the buttons. Not to choose a value; that is a SelectBox.
 
-States: plain, opens a window outside wayPoint. Where: Fly.
+States: plain, opens a window outside wayPoint, not available with the reason. Where: Fly.
 
 ### Toast
 
@@ -413,15 +413,15 @@ States: drawn, empty with a reason. Where: Logbook.
 
 ### TrendLine
 
-The last landings as a line, with the good band behind. Use it for one measure over many flights. Not for fewer than two.
+The last landings as a line or every landing as points, with the good band behind; or the scores. Use it for one measure over many flights. Not for fewer than two.
 
-States: in the band, outside it, newest. Where: Logbook.
+States: in the band, outside it, newest, chosen, not recorded, recorded in another measure. Where: Logbook.
 
 ### Bars
 
-Names with a bar and a figure. Use them to compare a few amounts. Not for change over many flights; that is a TrendLine.
+Names with a bar and a figure, or columns over time. Use them to compare a few amounts, or how many there were in each week, month or evening. Not for landings; that is a TrendLine.
 
-States: empty, part filled, full. Where: Logbook.
+States: empty, part filled, full; a column marked, stacked, not recorded. Where: Logbook.
 
 ### ScoreBar
 

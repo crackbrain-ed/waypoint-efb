@@ -95,7 +95,11 @@
         "told": 4
       }
     },
-    "latest": null
+    "latest": null,
+    "run": {
+      "now": 0,
+      "longest": 3
+    }
   },
   "you": {
     "since": "2025-05-15",
@@ -767,37 +771,44 @@
         {
           "kind": "unknown",
           "from": 0,
-          "to": 1
+          "to": 1,
+          "step": null
         },
         {
           "kind": "tool",
           "from": 1,
-          "to": 2
+          "to": 2,
+          "step": null
         },
         {
           "kind": "waypoint",
           "from": 2,
-          "to": 5
+          "to": 5,
+          "step": "plan"
         },
         {
           "kind": "tool",
           "from": 5,
-          "to": 9
+          "to": 9,
+          "step": null
         },
         {
           "kind": "pilot",
           "from": 9,
-          "to": 15
+          "to": 15,
+          "step": null
         },
         {
           "kind": "tool",
           "from": 15,
-          "to": 48.916666666666664
+          "to": 48.916666666666664,
+          "step": null
         },
         {
           "kind": "unknown",
           "from": 48.916666666666664,
-          "to": 51.983333333333334
+          "to": 51.983333333333334,
+          "step": null
         }
       ],
       "newPlanAt": []

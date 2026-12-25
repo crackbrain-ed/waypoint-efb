@@ -1,7 +1,8 @@
-/* TrendLine: The last landings as a line, with the good band behind.
+/* TrendLine: The last landings as a line or every landing as points, with the good band behind; or the scores.
    Use it for one measure over many flights. Not for fewer than two.
-   States: in the band, outside it, newest.
+   States: in the band, outside it, newest, chosen, not recorded, recorded in another measure.
    Where: Logbook. */
 @layer wl-components {
+  .wl-trend-line__chosen { fill: var(--wl-color-raised); }
   .wl-trend-line__band { fill: var(--wl-color-muted); font: var(--wl-type-small); }
 }

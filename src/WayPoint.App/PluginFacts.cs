@@ -31,7 +31,7 @@ internal sealed class PluginFacts(SetupService setup, Func<IReadOnlyDictionary<s
             ? new(route.Path, core.Field) { With = core.With } : null;
 
     public ProgramFacts? Program(string id) => setup.Programs.Has(id)
-        ? new(setup.Found.GetValueOrDefault(id), setup.Settings.Tools.GetValueOrDefault(id)) : null;
+        ? new(setup.Found.GetValueOrDefault(id), setup.Settings.Tools.GetValueOrDefault(id)) { Version = setup.VersionOf(id) } : null;
 
     public string? Version => setup.Version;
 

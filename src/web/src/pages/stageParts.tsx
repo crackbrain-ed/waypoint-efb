@@ -1,12 +1,14 @@
 // What every page of a stage draws the same way: a value of the model, a press of it, and its sentence. The pages take them from here.
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StageButton } from '../stage/buttons.ts';
 import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
 import type { StageValue } from '../stage/values.ts';
 import { Button } from '../ui/base/Button.tsx';
+import { MoreList } from '../ui/base/MoreList.tsx';
 import { Sentence } from '../ui/base/Sentence.tsx';
 import type { ValueProps } from '../ui/base/Value.tsx';
+import { Popover } from '../ui/overlay/Popover.tsx';
 import type { Actions } from '../wire/actions.ts';
 import type { SentId } from '../wire/presses/index.ts';
 
@@ -18,6 +20,21 @@ export function valueProps(v: StageValue, now: string, lost: boolean, said = tru
     case 'stale': return { ...all, figure: v.figure, unit: v.unit, old: said && v.said ? true : oldText(v.at, now, lost) };
     case 'ok': return { ...all, figure: v.figure, unit: v.unit };
   }
+}
+
+/**
+ * The lists behind the values of a stage: what makes each value the button of its list, and the one that is open. It follows the readings,
+ * and closes when its value is gone or the stage is another one.
+ */
+export function useMore(stage: string, values: readonly StageValue[]): { of: (v: StageValue) => ValueProps['more']; drawn: ReactNode } {
+  const [asked, setAsked] = useState<{ stage: string; wire: string } | null>(null), opener = useRef<HTMLElement>(null);
+  const shown = asked?.stage === stage ? values.find((v) => v.wire === asked.wire) : undefined, gone = asked !== null && !shown, close = () => setAsked(null);
+  // Coming back later does not open it again.
+  useEffect(() => { if (gone) close(); }, [gone]);
+  return {
+    of: (v) => ({ press: 'more.value', open: v === shown, onPress: (from) => { opener.current = from; setAsked({ stage, wire: v.wire }); } }),
+    drawn: <Popover anchor={opener} open={shown !== undefined} onClose={close} title={shown?.more.title ?? ''} heading close="Close">{shown && <MoreList rows={shown.more.rows} />}</Popover>,
+  };
 }
 
 /** A press of the model. While it is on its way to the core its button shows that. */

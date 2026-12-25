@@ -27,7 +27,7 @@ public sealed class WindowsProgramDetector : IProgramDetector
         }
         var program = Declared(tool);
         var found = program is not null && _finder.Found(program);
-        return new DetectedTool(tool, found, found ? program!.Via : null);
+        return new DetectedTool(tool, found, found ? program!.Via : null) { Version = found ? _finder.Version(program!) : null };
     }).ToList();
 
     /// <summary>What was declared is data and was checked: it counts also when the plugin's code has failed.</summary>

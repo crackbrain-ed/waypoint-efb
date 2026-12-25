@@ -9,6 +9,7 @@
       "benefit": "Your airline's booking page.",
       "state": "notSetUp",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "site",
@@ -39,6 +40,7 @@
       "benefit": "The plan and its waypoints, and the prefilled planning page.",
       "state": "notSetUp",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "identity",
@@ -77,6 +79,7 @@
       "benefit": "Filing check, connect check, ATIS, who is online, your squawk.",
       "state": "notSetUp",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "id",
@@ -107,6 +110,7 @@
       "benefit": "The real flight on your route, for the debrief.",
       "state": "notSetUp",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "key",
@@ -129,7 +133,17 @@
         }
       ]
     },
-    {"id":"adsblol","name":"adsb.lol","group":"networks","icon":"plane","tint":"slate","benefit":"A free source, which only knows the route.","state":"on","reason":null},
+    {
+      "id": "adsblol",
+      "name": "adsb.lol",
+      "group": "networks",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "A free source, which only knows the route.",
+      "state": "on",
+      "reason": null,
+      "version": "1.0.0"
+    },
     {
       "id": "forecast",
       "name": "Forecast",
@@ -138,7 +152,8 @@
       "tint": "slate",
       "benefit": "The forecast and the warnings, from aviationweather.gov.",
       "state": "on",
-      "reason": null
+      "reason": null,
+      "version": "1.0.0"
     },
     {
       "id": "charts",
@@ -148,7 +163,8 @@
       "tint": "azure",
       "benefit": "Opens tonight's route in Navigraph Charts, in your browser.",
       "state": "on",
-      "reason": null
+      "reason": null,
+      "version": "1.0.0"
     },
     {
       "id": "gsx",
@@ -159,6 +175,8 @@
       "benefit": "Boarding, refuel and pushback progress.",
       "state": "off",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": false,
       "whenOff": "Not read and not started. Its values say so.",
       "isOff": true
@@ -172,6 +190,8 @@
       "benefit": "The loading phase, and which plan it holds.",
       "state": "off",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": false,
       "whenOff": "Not read and not started. Its values say so.",
       "isOff": true
@@ -185,6 +205,8 @@
       "benefit": "Started for you before MSFS, so the weather is ready.",
       "state": "off",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": false,
       "whenOff": "Not read and not started. Its values say so.",
       "isOff": true,
@@ -199,6 +221,8 @@
       "benefit": "Started for you after MSFS is ready.",
       "state": "off",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": false,
       "whenOff": "Not started for you. Connecting has its own switch.",
       "isOff": true,
@@ -223,6 +247,8 @@
       "benefit": "Started for you after MSFS is ready.",
       "state": "off",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": false,
       "whenOff": "Not started and not read. wayPoint presses nothing in it and sends no report.",
       "isOff": true,
@@ -248,6 +274,7 @@
       "benefit": "Types: BCS3",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names; parking brake from the aircraft's own switch."}]
     },
     {
@@ -259,6 +286,7 @@
       "benefit": "Types: A318, A319, A320, A321, A19N, A20N, A21N",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names."}]
     },
     {
@@ -270,6 +298,7 @@
       "benefit": "Types: A320",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [{"key":"reads","kind":"info","label":"Reads","words":"parking brake from the aircraft's own switch."}]
     }
   ]

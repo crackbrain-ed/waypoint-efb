@@ -37,7 +37,8 @@ public static class LogbookQueries
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         return new(InsightsRules.Method, draft.Name, now, today, rows.Count, unreadable, rows.Count == 0 ? null : rows[^1].Date,
             new(draft.BandFromFpm, draft.BandToFpm),
-            new(Week(rows, today, draft), Scores(rows), Form(rows)),
+            new(Week(rows, today, draft), Scores(rows), Form(rows))
+                { Run = rows.Count < InsightsRules.RunFlights ? null : Milestones.BandRun(rows, draft) },
             You(rows, today, draft, counted),
             Types(rows, draft),
             Airports(rows, counted),

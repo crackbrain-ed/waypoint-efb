@@ -45,7 +45,11 @@
    "wire": "air.togo",
    "label": "To go",
    "figure": "107",
-   "unit": "nm"
+   "unit": "nm",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
   "values": [
    {
@@ -60,38 +64,62 @@
      "wire": "air.level.plan",
      "text": "plan FL250 here"
     },
-    "figure": "FL250"
+    "figure": "FL250",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74"
+    "unit": "kt, M .74",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt"
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.wind",
     "label": "Wind",
     "toDeg": 356,
     "figure": "30",
-    "unit": "kt"
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.fuel",
     "label": "Fuel, plan",
     "figure": "5,400",
-    "unit": "kg"
+    "unit": "kg",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z"
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "button": {
@@ -99,6 +127,163 @@
    "label": "Step away",
    "press": "away.leave",
    "disabled": false
+  },
+  "lists": {
+   "air.togo": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "more.togo.in",
+      "label": "To go",
+      "text": "in 15 min"
+     },
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "16 min"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+     }
+    ]
+   },
+   "air.level": {
+    "title": "Level",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "air.gs": {
+    "title": "Ground speed",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Ground speed as the sim reads it."
+     }
+    ]
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Against the track",
+      "text": "30 kt from behind"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   },
+   "air.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel, plan",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+     }
+    ]
+   },
+   "air.eta": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   }
   },
   "line": {
    "nodes": [
@@ -337,7 +522,11 @@
    "label": "To go",
    "figure": "107",
    "unit": "nm",
-   "old": true
+   "old": true,
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
   "values": [
    {
@@ -353,21 +542,33 @@
      "text": "plan FL250 here"
     },
     "figure": "FL250",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
     "unit": "kt, M .74",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
     "unit": "kt",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.wind",
@@ -375,21 +576,33 @@
     "toDeg": 356,
     "figure": "30",
     "unit": "kt",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.fuel",
     "label": "Fuel, plan",
     "figure": "5,400",
     "unit": "kg",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
     "unit": "Z",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "button": {
@@ -397,6 +610,158 @@
    "label": "Step away",
    "press": "away.leave",
    "disabled": false
+  },
+  "lists": {
+   "air.togo": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "more.togo.in",
+      "label": "To go",
+      "text": "in 15 min, last read 10:21Z"
+     },
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°, last read 10:21Z"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "13 min"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+     }
+    ]
+   },
+   "air.level": {
+    "title": "Level",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "air.gs": {
+    "title": "Ground speed",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Ground speed as the sim reads it."
+     }
+    ]
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   },
+   "air.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel, plan",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+     }
+    ]
+   },
+   "air.eta": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, last read 10:21Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   }
   },
   "line": {
    "nodes": [
@@ -635,7 +1000,11 @@
    "label": "To go",
    "figure": "107",
    "unit": "nm",
-   "old": true
+   "old": true,
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
   "values": [
    {
@@ -651,21 +1020,33 @@
      "text": "plan FL250 here"
     },
     "figure": "FL250",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
     "unit": "kt, M .74",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
     "unit": "kt",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.wind",
@@ -673,21 +1054,33 @@
     "toDeg": 356,
     "figure": "30",
     "unit": "kt",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.fuel",
     "label": "Fuel, plan",
     "figure": "5,400",
     "unit": "kg",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
     "unit": "Z",
-    "old": true
+    "old": true,
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "button": {
@@ -695,6 +1088,158 @@
    "label": "Step away",
    "press": "away.leave",
    "disabled": true
+  },
+  "lists": {
+   "air.togo": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "more.togo.in",
+      "label": "To go",
+      "text": "in 15 min, last read 10:24Z"
+     },
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°, last read 10:24Z"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "16 min"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+     }
+    ]
+   },
+   "air.level": {
+    "title": "Level",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "air.gs": {
+    "title": "Ground speed",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Ground speed as the sim reads it."
+     }
+    ]
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   },
+   "air.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel, plan",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+     }
+    ]
+   },
+   "air.eta": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan's route and the sim's position, last read 10:24Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   }
   },
   "line": {
    "nodes": [
@@ -932,33 +1477,53 @@
     "wire": "air.level.plan",
     "text": "plan FL250"
    },
-   "figure": "FL250"
+   "figure": "FL250",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
   "values": [
    {
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74"
+    "unit": "kt, M .74",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt"
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.wind",
     "label": "Wind",
     "toDeg": 356,
     "figure": "30",
-    "unit": "kt"
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.fuel",
     "label": "Fuel",
     "state": "sign",
-    "sign": "no reading"
+    "sign": "no reading",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "button": {
@@ -966,6 +1531,143 @@
    "label": "Step away",
    "press": "away.leave",
    "disabled": false
+  },
+  "lists": {
+   "air.level": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "more.why",
+      "label": "To go, not read now",
+      "text": "The aircraft is more than 50 nm from the plan route."
+     },
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "16 min"
+     },
+     {
+      "wire": "more.flown",
+      "label": "Flown",
+      "text": "92 nm"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "air.gs": {
+    "title": "Ground speed",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Ground speed as the sim reads it."
+     }
+    ]
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Against the track",
+      "text": "30 kt from behind"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   },
+   "air.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel, plan",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.why",
+      "label": "Not read now",
+      "text": "The aircraft is more than 50 nm from the plan route."
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+     }
+    ]
+   }
   },
   "line": {
    "nodes": [
@@ -1194,30 +1896,153 @@
     "text": "STD",
     "muted": false
    },
-   "figure": "FL250"
+   "figure": "FL250",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
   "values": [
    {
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74"
+    "unit": "kt, M .74",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt"
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    },
    {
     "wire": "air.wind",
     "label": "Wind",
     "toDeg": 356,
     "figure": "30",
-    "unit": "kt"
+    "unit": "kt",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
    }
   ],
   "button": null,
+  "lists": {
+   "air.level": {
+    "title": "Cruise",
+    "rows": [
+     {
+      "wire": "air.autopilot",
+      "label": "Autopilot",
+      "text": "On"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the autopilot is read",
+      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
+     },
+     {
+      "wire": "more.track",
+      "label": "Track, true",
+      "text": "090°"
+     },
+     {
+      "wire": "more.air",
+      "label": "In the air",
+      "text": "16 min"
+     },
+     {
+      "wire": "more.flown",
+      "label": "Flown",
+      "text": "92 nm"
+     },
+     {
+      "wire": "more.oat",
+      "label": "Outside air",
+      "text": "-34 °C"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the outside air is read",
+      "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Pressure altitude, shown as a flight level."
+     }
+    ]
+   },
+   "air.ias": {
+    "title": "IAS",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Indicated airspeed and Mach number as the sim reads them."
+     }
+    ]
+   },
+   "air.gs": {
+    "title": "Ground speed",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Ground speed as the sim reads it."
+     }
+    ]
+   },
+   "air.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "air.wind",
+      "label": "Direction, true",
+      "text": "266°"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Against the track",
+      "text": "30 kt from behind"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The wind the sim has at the aircraft."
+     }
+    ]
+   }
+  },
   "line": {
    "nodes": [
     {

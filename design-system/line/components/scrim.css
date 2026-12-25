@@ -3,6 +3,6 @@
    States: clear, dim.
    Where: all pages. */
 @layer wl-components {
-  .wl-scrim { position: fixed; inset: 0; z-index: var(--wl-layer-popover); background: none; }
-  .wl-scrim[data-dim="true"] { z-index: var(--wl-layer-sheet); background: var(--wl-color-dim); }
+  .wl-scrim { position: fixed; inset: 0; z-index: var(--wl-layer-popover); background: none; touch-action: none; }
+  .wl-scrim[data-dim="true"] { background: var(--wl-color-dim); }
 }
