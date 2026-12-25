@@ -65,6 +65,15 @@ test("the network's list: all or only the pilot's airports, with today's sentenc
   assert.deepEqual(list(far, true), [['Far 1', 'Far 2'], null, null]);
 });
 
+test('an event that counts for the flight is listed under "Only my airports" too: by its route alone, and hours before it is on', () => {
+  const cross = net(1, 'Cross', { airports: ['XEXE'], routes: [{ from: 'XEXE', to: 'XEXB' }] }), late = net(2, 'Late', { start: '2026-06-10T14:00:00Z', end: '2026-06-10T18:00:00Z' }), far = net(3, 'Far', { airports: ['XEXE'] });
+  const page = (more: Partial<EventsFlight>) => { const flight = { ...CHOSEN, ...more }, view = eventsView({ network: [cross, late, far], airline: { events: [] } }), { network: { rows, more: hidden } } = eventsPage(told(view, { flight })); return [footEvents(view, flight, null).to?.name ?? null, rows.map((r) => r.name), hidden]; };
+  assert.deepEqual(page({}), ['Cross', ['Cross'], 'One more elsewhere.']);
+  assert.deepEqual(page({ lands: '2026-06-10T15:00:00Z' }), ['Late', ['Late'], '2 more elsewhere.']);
+  // Offline none of them counts.
+  assert.deepEqual(page({ online: false }), [null, [], '2 more elsewhere.']);
+});
+
 test('risk 2: an event counts by the real times of the flight, never by the sim, and not once it is over', () => {
   const at = (view: EventsView, f: EventsFlight | null) => { const { from, to } = footEvents(view, f, 'Example Air'); return [from?.name ?? null, to?.name ?? null]; };
   const lands = '2026-06-10T10:43:00Z', one = (start: string, end: string) => eventsView({ network: [net(1, 'Example Morning', { start, end })], airline: { events: [] } });

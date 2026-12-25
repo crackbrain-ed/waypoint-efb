@@ -219,7 +219,13 @@ function rowOf(e: One, told: EventsTold): EventsRow {
 }
 const networkOff = ({ s, view }: EventsTold) => read.networkAt(view) === 'notInUse' || isOff(s, 'network');
 const own = (told: EventsTold): One[] => current(read.airline(told.view), told.view.now).map(ofAirline);
-const theirs = (told: EventsTold): One[] => (networkOff(told) ? [] : networkFor(told.view, mine(told.served, told.flight), told.all).map(ofNetwork));
+/** The network's events that are listed: by its airports, and always those that count for the flight, also by a route alone: the foot and the link name them. */
+function theirs(told: EventsTold): One[] {
+  const { view, flight: f, served, all } = told;
+  if (networkOff(told)) return [];
+  const near = new Set(networkFor(view, mine(served, f), all)), counts = new Set(f ? [...countsFor(view, 'from', f), ...countsFor(view, 'to', f)].map((e) => e.id) : []);
+  return read.network(view).map((e) => ({ e, one: ofNetwork(e) })).filter(({ e, one }) => near.has(e) || counts.has(one.id)).map(({ one }) => one);
+}
 const readAt = (at: string | null, now: string) => (at ? `read ${readTime(at, now)}` : null);
 
 function airlinePart(told: EventsTold): EventsPart {
@@ -238,7 +244,7 @@ function networkPart(told: EventsTold): EventsPart {
   const { view, waits, networkReading, all } = told, at = read.networkReadAt(view), stand = read.networkAt(view), title = say('{network}');
   const base = { title, more: null, none: null };
   if (networkOff(told)) return { ...base, rows: [], read: null, again: null, beside: null, state: off('network') };
-  const rows = theirs(told).map((e) => rowOf(e, told)), known = mine(told.served, told.flight), hidden = networkFor(view, known, true).length - networkFor(view, known, false).length;
+  const listed = theirs(told), shown = new Set(listed.map((e) => e.id)), rows = listed.map((e) => rowOf(e, told)), hidden = networkFor(view, new Set(), true).filter((e) => !shown.has(ofNetwork(e).id)).length;
   const reading = say("Reading {network}'s events"), press = (text: string): EventsLink => ({ does: 'network', text, press: 'fly.events.read.network' });
   const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say("{network}'s events could not be read.") : stand === 'none' ? 'Not read yet.' : null);
   const state: EventsSay | null = text === null ? null : { text, reads: networkReading, links: networkReading || waits.network ? [] : [press(stand === 'none' && !told.refused.network ? 'Read now' : words.again)] };
