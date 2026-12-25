@@ -23,10 +23,10 @@ async function dataOf(one: EventsCase) {
   act(show);
   await steady(4);
   for (const [press, text] of one.press ?? []) { act(() => { if (press === 'evt.all') held.onWhose(!held.all); else throw new Error(`${press} ${text}`); }); await steady(2); }
-  const { page, said, to, picked } = held, { callsign, from, to: arrives, free, meta, clock } = headOf(told as never);
+  const { page, said, flights, picked } = held, { callsign, from, to: arrives, free, meta, clock } = headOf(told as never);
   act(() => root.unmount());
   end();
-  return JSON.parse(JSON.stringify({ header: { callsign, from, to: arrives, free, meta: meta || undefined, clock }, page, said, to, picked }));
+  return JSON.parse(JSON.stringify({ header: { callsign, from, to: arrives, free, meta: meta || undefined, clock }, page, said, flights, picked }));
 }
 export async function drawnEvents() {
   const drawn: Record<string, unknown> = {};

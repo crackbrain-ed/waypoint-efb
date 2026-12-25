@@ -20,7 +20,7 @@ interface Part { title: string; read: string | null; again: Press | null; beside
 interface Drawn {
   header: { callsign?: string | null; from?: string | null; to?: string | null; free?: string | null; meta?: string; clock: string };
   page: { way: { id: string; name: string; where: string }[]; airline: Part; network: Part; whose: { all: boolean } | null; globe: (Pick<GlobeProps, 'places' | 'kinds' | 'lines' | 'value' | 'said' | 'signs'> & { missing: string | null }) | null } | null;
-  said: Say | null; to: string | null; picked: string | null;
+  said: Say | null; flights: string | null; picked: string | null;
 }
 const { places, words, globe, drawn } = scenes as unknown as { places: Place[]; words: Record<string, string>; globe: Pick<GlobeProps, 'label' | 'keys' | 'larger' | 'smaller' | 'head' | 'empty' | 'press'>; drawn: Record<string, Drawn> };
 // What moves is the sign of a reading, whose own scene (Sentence) keeps its still picture.
@@ -40,7 +40,7 @@ const List = ({ part: { title, read, again, beside, state, rows, none: no, more 
   <section className="wl-page-events__part" aria-labelledby={`events-${id}`} data-v={`evt.${id}`}>
     <div className="wl-page-events__head">
       <h2 className="wl-page-events__name" id={`events-${id}`}>{title}</h2>
-      {whose && <Button kind="link" press="evt.all" onPress={none}>{whose.all ? words.mine : words.all}</Button>}
+      {whose && (whose.all ? <Button kind="link" press="evt.all" onPress={none}>{words.mine}</Button> : <Button kind="link" press="evt.all" onPress={none}>{words.all}</Button>)}
       {read && <p className="wl-page-events__read" data-v="evt.read"><span>{read}</span>{again && <Button kind="link" beside press={again.press} name={`${again.text}: ${title}`} onPress={none}>{again.text}</Button>}</p>}
     </div>
     {beside && <div data-v="evt.state"><Sentence tone={beside.reads ? 'working' : 'plain'} icon={beside.reads ? 'calendar' : undefined}>{beside.text}</Sentence></div>}
@@ -52,7 +52,7 @@ const List = ({ part: { title, read, again, beside, state, rows, none: no, more 
 );
 
 export default function Scene({ view = 'full' }: { view?: string }) {
-  const { header: { callsign, from, to, free, meta, clock }, page, said, to: goes, picked } = drawn[view], g = page?.globe;
+  const { header: { callsign, from, to, free, meta, clock }, page, said, flights, picked } = drawn[view], g = page?.globe;
   return (
     <div className="wl-root">
       <AppShell title={words.title} place="pc" nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
@@ -69,7 +69,7 @@ export default function Scene({ view = 'full' }: { view?: string }) {
             <section className="wl-page-events__globe" aria-label={words.globe} data-v="evt.globe">
               <Globe {...globe} places={g.places} kinds={g.kinds} lines={g.lines} value={g.value} said={g.said} signs={g.signs} onChoose={none} />
               {g.missing && <p className="wl-page-events__quiet">{g.missing}</p>}
-              {goes && <div><Button kind="quiet" press="evt.flights" onPress={none}>{`Flights to ${g.value}`}</Button></div>}
+              {flights && <div><Button kind="quiet" press="evt.flights" onPress={none}>{`Flights to ${flights}`}</Button></div>}
             </section>
           )}
         </div>

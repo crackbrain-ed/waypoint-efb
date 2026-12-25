@@ -32,7 +32,7 @@ function Part({ part, id, lost, picked, onPick, onOpen, onPress, whose, onWhose 
     <section className="wl-page-events__part" aria-labelledby={`events-${id}`} data-v={`evt.${id}`}>
       <div className="wl-page-events__head">
         <h2 className="wl-page-events__name" id={`events-${id}`}>{title}</h2>
-        {whose && <Button kind="link" press="evt.all" onPress={() => onWhose(!whose.all)}>{whose.all ? words.mine : words.all}</Button>}
+        {whose && (whose.all ? <Button kind="link" press="evt.all" onPress={() => onWhose(false)}>{words.mine}</Button> : <Button kind="link" press="evt.all" onPress={() => onWhose(true)}>{words.all}</Button>)}
         {read && (
           <p className="wl-page-events__read" data-v="evt.read">
             <span>{read}</span>
@@ -50,7 +50,7 @@ function Part({ part, id, lost, picked, onPick, onOpen, onPress, whose, onWhose 
 }
 
 function Events({ told, lost, place, actions, still, nav }: PageProps) {
-  const { page, picked, turned, picture, said, to, show, pick, onOpen, onPress, onWhose, back, fly } = useEventsPage({ told, lost, actions, still }), own = { lost, picked, onPick: pick, onOpen, onPress, onWhose }, g = page?.globe;
+  const { page, picked, turned, picture, said, flights, show, pick, onOpen, onPress, onWhose, back, fly } = useEventsPage({ told, lost, actions, still }), own = { lost, picked, onPick: pick, onOpen, onPress, onWhose }, g = page?.globe;
   return (
     <div className="wl-root">
       <AppShell title={words.title} place={place} nav={nav} header={<Head told={told} lost={lost} />}>
@@ -71,7 +71,7 @@ function Events({ told, lost, place, actions, still, nav }: PageProps) {
             <section className="wl-page-events__globe" aria-label={words.globe} ref={picture} data-v="evt.globe">
               <Globe {...globeWords} places={g.places} kinds={g.kinds} lines={g.lines} value={g.value} said={g.said} signs={g.signs} asked={turned} onChoose={show} />
               {g.missing && <p className="wl-page-events__quiet">{g.missing}</p>}
-              {to && <div><Button kind="quiet" press="evt.flights" onPress={() => fly(g.value)}>{`Flights to ${g.value}`}</Button></div>}
+              {flights && <div><Button kind="quiet" press="evt.flights" onPress={() => fly(flights)}>{`Flights to ${flights}`}</Button></div>}
             </section>
           )}
         </div>

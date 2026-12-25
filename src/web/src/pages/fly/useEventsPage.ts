@@ -64,6 +64,7 @@ export function useEventsPage({ told, lost, actions, still }: Pick<PageProps, 't
   const onPress = (link: EventsLink) => presses[link.does](link), onOpen = (row: EventsRow) => void outside('evt.site', { page: row.page });
   return {
     page, all, picked: across?.airport ?? null, turned, picture, said: !page || from.failed || from.retrying ? loading(from.failed) : null,
-    to: page?.globe ? goesTo(told, has, draft.scenario ?? told.setup.featured, held) : null, show, pick, onOpen, onPress, onWhose: setAll, back: () => across?.back(), fly: (code: string) => across?.fly(code),
+    // The airport "Flights to" is offered for.
+    flights: page?.globe && goesTo(told, has, draft.scenario ?? told.setup.featured, held) ? page.globe.value : null, show, pick, onOpen, onPress, onWhose: setAll, back: () => across?.back(), fly: (code: string) => across?.fly(code),
   };
 }
