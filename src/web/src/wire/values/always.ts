@@ -54,7 +54,7 @@ export const always = {
     shape: ['stage/sun.ts', 'stage/light.ts'], missing: { says: "the light at the aircraft's airport, or the ground tone without a mark" }, pace: 'once',
   },
 
-  'sim.state': { shows: 'The sim and what it does, beside a page of today and in the list of a stage that is not told', reads: ['live.sim', 'live.simName', 'live.simLastName', 'live.simLoading', 'live.simMainMenu', 'live.stageReason'], shape: ['viewModel.navFoot'], missing: 'never', pace: 'snap' },
+  'sim.state': { shows: 'The sim and what it does, beside a page of today and in the list of a stage that is not told', reads: ['live.sim', 'live.simLoading', 'live.simMainMenu', 'live.stageReason'], shape: ['viewModel.navFoot'], missing: 'never', pace: 'snap' },
   'rec.line': { shows: 'What is wrong with the recorder', reads: ['live.recorder', 'live.recorderProblem'], shape: ['viewModel.recorderLine'], missing: 'hide', pace: 'step' },
   'more.tracking': { shows: 'What the recorder does, since when, and what begins and ends it: under the apps in More', reads: ['live.recorder', 'live.recorderSavedAt', 'live.interruption', 'live.startedAt', 'live.active'], shape: ['stage/tracking.ts'], missing: 'never', stale: { says: 'when it was read' }, pace: 'open' },
   'set.unread': { shows: "That the settings can't be read", reads: ['live.pluginReasons'], shape: ['stage/settings.ts', 'stage/trouble.ts'], missing: 'hide', pace: 'step' },

@@ -1,6 +1,7 @@
 // The ways out of wayPoint: a link that the browser of the PC or the phone follows, and in the tablet a press that has the PC open the page.
 import { useContext, type ReactNode } from 'react';
 import { ToastContext } from '../useToast.ts';
+import type { Ofp } from '../stage/ways.ts';
 import type { Actions } from '../wire/actions.ts';
 import type { ArgsOf, SentId } from '../wire/presses/index.ts';
 
@@ -15,7 +16,7 @@ export function useOutside(actions: Actions) {
 }
 
 /** The plan as its maker prints it. */
-export function OfpLink({ href, flight, actions }: { href: string; flight: string; actions: Actions }) {
+export function OfpLink({ ofp: { href, flight }, actions }: { ofp: Ofp; actions: Actions }) {
   const outside = useOutside(actions);
   return <OutLink className="wl-button wl-button--link" href={href} press="out.ofp" onOpen={() => void outside('out.ofp', { flight })}>Open the OFP</OutLink>;
 }

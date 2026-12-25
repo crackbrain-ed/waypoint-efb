@@ -9,9 +9,9 @@ import { live } from '../wire/select.ts';
 import type { End } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { madeAt } from './weather.ts';
-import { ofpOf } from './ways.ts';
+import { ofpOf, type Ofp } from './ways.ts';
 
-export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tag?: string; tone?: 'caution'; icon?: string }[]; /** The address of the printed plan, where the flight brief stands. */ ofp?: string }
+export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tag?: string; tone?: 'caution'; icon?: string }[]; /** The address of the printed plan, where the flight brief stands. */ ofp?: Ofp }
 type Rows = AirportList['rows'];
 
 const parts: Record<string, string> = {

@@ -1,7 +1,7 @@
 // The short message about what wayPoint saw for itself: which one, and when not. On the page itself: pages/fly/carried.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { load } from '../testing/snapshots.ts';
+import { load } from './testing/snapshots.ts';
 import { NOTHING_SEEN, saidBy, seenNow } from './seen.ts';
 
 test('the plan is told before the others that close with it, and one snapshot tells one thing', () => {

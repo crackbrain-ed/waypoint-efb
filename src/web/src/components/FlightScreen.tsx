@@ -40,7 +40,7 @@ import { EndConfirm, RecoveryDialog } from './RecoveryDialog.tsx';
 import { RecordSheet } from './RecordSheet.tsx';
 import { lastPosition } from '../recoveryWords.ts';
 import { ResumeBoard } from './ResumeBoard.tsx';
-import { NOTHING_SEEN, seenNow } from '../stage/seen.ts';
+import { NOTHING_SEEN, seenNow } from '../seen.ts';
 import { ToastContext } from '../useToast.ts';
 import { ToolsSheet } from './ToolsSheet.tsx';
 import { withRole } from '../tools.ts';

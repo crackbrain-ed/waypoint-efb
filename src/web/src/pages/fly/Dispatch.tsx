@@ -124,7 +124,7 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
         <>
           {its.map((b) => b.press === 'dis.read' && early !== null ? <p key={b.press} className="wl-more-list__wait" role="status">{early}</p> : <Button key={b.press} kind="link" icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>)}
           {led && charts?.href && <OutLink className="wl-button wl-button--link" href={charts.href} press="out.charts" onOpen={() => void outside('out.charts', { flight: charts.args.flight as string })}>{charts.text}</OutLink>}
-          {ofp && <OfpLink href={ofp} flight={told.flight!.id} actions={actions} />}
+          {ofp && <OfpLink ofp={ofp} actions={actions} />}
         </>
       ) : undefined;
     },

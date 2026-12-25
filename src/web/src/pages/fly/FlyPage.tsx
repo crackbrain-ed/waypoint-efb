@@ -4,7 +4,7 @@ import { useContext, useEffect, useMemo, useRef } from 'react';
 import { DebriefContext } from '../../debriefPage.ts';
 import { simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
-import { NOTHING_SEEN, saidBy, seenNow } from '../../stage/seen.ts';
+import { NOTHING_SEEN, saidBy, seenNow } from '../../seen.ts';
 import { nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Value } from '../../ui/base/Value.tsx';

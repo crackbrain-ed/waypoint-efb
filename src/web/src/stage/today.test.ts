@@ -80,7 +80,7 @@ const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage,
 function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}${r.tag === 'plan' ? ' plan' : ''}`);
-  if (at === 'link') return key.endsWith('foot') ? footThere(s, lost, d).flatMap((a) => a.list.ofp ?? []) : d.values.flatMap((v) => v.more.ofp ?? []);
+  if (at === 'link') return key.endsWith('foot') ? footThere(s, lost, d).flatMap((a) => a.list.ofp?.href ?? []) : d.values.flatMap((v) => v.more.ofp?.href ?? []);
   if (at === 'press') return d.values.flatMap((v) => v.more.presses ?? []).filter((p) => has(p.press)).map((p) => p.label);
   if (at === 'list') return rows;
   if (at === 'foot') return footThere(s, lost, d).flatMap((a) => [...a.cells.filter((c) => has(c.wire)).map((c) => `${c.label ?? ''} ${c.text}`), ...a.list.rows.filter((r) => has(r.wire ?? '')).map((r) => `${r.label} ${r.text}`)]);
