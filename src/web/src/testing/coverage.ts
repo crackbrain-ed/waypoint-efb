@@ -20,6 +20,8 @@ const onTheLine: Record<string, RegExp> = {
   'line.position': /class="wl-aircraft"[^>]* transform="translate\(\d/, 'line.pitch': /class="wl-aircraft"[^>]* rotate\(/, 'line.aircraft': /<g class="wl-aircraft"[^>]*><path d="M/,
   'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i,
   'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
+  // A step of a time away is its sentence with its own presses.
+  'away.step': /class="wl-sentence"[^]*data-press="away\.(now|back|connect|cancel|end)"/, 'away.taken': /class="wl-sentence"[^]*data-press="away\.back"/, 'away.stretch': /class="wl-line__path wl-line__path--away"/,
   // What is behind every page.
   wall: /class="wl-sky-ground__picture"/,
   // The light, and the weather behind the words of an airport: what is drawn there is the row.

@@ -1,5 +1,5 @@
 // The connection to the network ended in flight without wayPoint's doing: the sentence, the way back, and what is known of it.
-import type { Snapshot } from '../state.ts';
+import type { AwayView, Snapshot } from '../state.ts';
 import { isAirline } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
@@ -9,16 +9,16 @@ import { row, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import type { Page } from './values.ts';
 
-/** The core asks what to do about it. Its other steps, and one that says more than that, are the time away's own. */
-const asked = (s: Snapshot) => { const a = live.away(s); return a?.unasked && a.step === 'away' && !a.quiet && !a.observer && !a.notSaved ? a : null; };
-/** Something of a time away that has its place elsewhere. */
-export const awayElsewhere = (s: Snapshot): boolean => !!live.away(s) && !asked(s);
+/** The core asks what to do about it. Its other steps, and that the pilot stays off, are the time away's own (away.ts). */
+const asked = (s: Snapshot) => { const a = live.away(s); return a?.unasked && a.step === 'away' && !a.quiet ? a : null; };
+/** Off the network with the way back open, also where the pilot chose to stay off. */
+const mayReturn = (s: Snapshot) => { const a = live.away(s); return a?.unasked && a.step === 'away' ? a : null; };
 export const dropped = (s: Snapshot): boolean => !!asked(s) || (!live.away(s) && !!live.offSince(s));
 
 /** Only where the core takes the press. */
 export function reconnect(s: Snapshot, page: Page): StageButton | null {
   const flight = live.flightId(s);
-  return flight && asked(s) ? { press: 'net.reconnect', label: 'Connect again', icon: 'refresh', args: { flight, press: 'back' }, disabled: page.lost } : null;
+  return flight && mayReturn(s) ? { press: 'net.reconnect', label: 'Connect again', icon: 'refresh', args: { flight, press: 'back' }, disabled: page.lost } : null;
 }
 export function stayOff(s: Snapshot, page: Page): StageButton | null {
   const flight = live.flightId(s);
@@ -29,9 +29,18 @@ const ifGone = {
   files: 'If the plan is gone, wayPoint files it once.', asks: 'If there is no plan, wayPoint asks before it files one.',
   filed: 'wayPoint has filed the plan once already and does not file it again.', byHand: 'If the plan is gone, you file it yourself.',
 };
+/** The client is connected, but as another flight. */
+export const otherConnection = (a: AwayView): string | null => (!a.observer ? null : a.noPlugin ? say(`{network} shows you as ${a.observer}, not ${a.callsign}.`) : say(`{client} is connected as ${a.observer}, not ${a.callsign}.`));
 export function droppedSentence(s: Snapshot): StageSentence | null {
   if (!dropped(s)) return null;
-  return { tone: 'caution', icon: 'headset', text: say('{network} connection lost.'), ...(!asked(s) && { second: say('Check {client} and connect again.') }) };
+  const a = asked(s);
+  if (a?.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not connect.", second: say('{network} connection lost.') };
+  // Without the client's own word it is the network's data that says so.
+  if (a?.observer) return {
+    tone: 'caution', icon: 'users', text: otherConnection(a)!,
+    second: a.noPlugin ? 'wayPoint does not count that as this flight.' : 'wayPoint does not count that as this flight. Connect again asks before it ends that connection.',
+  };
+  return { tone: 'caution', icon: 'headset', text: say('{network} connection lost.'), ...(!a && { second: say('Check {client} and connect again.') }) };
 }
 export function droppedRows(s: Snapshot): StageRow[] {
   if (!dropped(s)) return [];

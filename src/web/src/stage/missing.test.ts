@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Snapshot, Value } from '../state.ts';
 import { ambiguous, settingsGone, silence, simOff, unsaved } from '../testing/missingViews.ts';
+import { at, awayOthers, awayViews, called } from '../testing/awayViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { calling, droppedOut, stations } from '../testing/stageViews.ts';
 import { answers } from '../testing/wire.ts';
@@ -294,4 +295,41 @@ test('the foot has no landing time of a sim that is silent or gone', () => {
   const now = at(flight());
   assert.match(now.note!, /^landing/);
   for (const s of [silence(flight()), simOff(flight())]) { assert.equal(at(s).note, 'now'); assert.notEqual(at(s).zulu, now.zulu); assert.doesNotMatch(at(s).said, /landing/); }
+});
+
+const pressesOf = (d: Built): string[] => [d.buttons.filled, d.buttons.quiet, d.buttons.link, d.clear, ...(d.step?.ways ?? []), ...(d.step?.questions ?? []).flatMap((q) => [q.filled, q.quiet, ...q.ways])].flatMap((b) => (b ? [`${b.press} ${b.label}`] : [])).sort();
+const copiesOf = (d: Built): number => [...(d.step?.copies ?? []), ...(d.step?.questions ?? []).flatMap((q) => q.copies)].length;
+
+test('risk 1: in a time away, at every step, what is wrong stands in front and hides neither the step nor one of its presses', () => {
+  let seen = 0;
+  for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) for (const [how, change] of [['not saved', unsaved], ['settings', settingsGone]] as const) {
+    const [s, lost] = view(), was = draw(s);
+    if (lost || !s.flight!.away) continue;
+    const d = draw(change(structuredClone(s))), said = d.step?.questions?.map((q) => q.sentence.text) ?? [];
+    assert.equal(d.sentence!.tone, 'failed', `${name}, ${how}`);
+    assert.match(said[0], how === 'settings' ? /^Your settings can't be read\./ : /^wayPoint can't use the flight file\./, `${name}, ${how}`);
+    for (const text of was.step?.questions?.map((q) => q.sentence.text) ?? [was.sentence!.text]) assert.ok(said.includes(text), `${name}, ${how}: ${text}`);
+    assert.deepEqual([pressesOf(d), copiesOf(d)], [pressesOf(was), copiesOf(was)], `${name}, ${how}`);
+    seen++;
+  }
+  assert.ok(seen > 60, `${seen}`);
+});
+
+test('risk 1: a controller who calls in a time away, while flying, or after a lost connection keeps the question and its press beside what is wrong', () => {
+  const calls: [string, Snapshot][] = [['a time away', called(at('planWaits'))], ['before leaving', called(at('askLeave'))], ['as an observer', called(at('observer', { observer: 'XAMPLE9' }))], ['a lost connection, connected as another', called(at('away', { unasked: true, observer: 'XAMPLE9' }))], ['in the flight', calling(flight())]];
+  for (const [name, s] of calls) {
+    const was = draw(s), call = (d: Built) => d.step?.questions?.find((q) => q.ways.some((w) => w.press === 'atc.clear')), d = draw(unsaved(structuredClone(s)));
+    assert.match(d.sentence!.text, /^wayPoint can't use the flight file\./, name);
+    assert.match(call(d)!.sentence.text, /wants to talk to you\./, name);
+    assert.deepEqual(call(d)!.sentence, call(was)?.sentence ?? was.sentence, name);
+    assert.deepEqual(pressesOf(d), pressesOf(was), name);
+    assert.equal(d.calls, true, name);
+  }
+});
+
+test('risk 2: a lost connection keeps its sentence and Reconnect beside what is wrong, and without the core there are no questions', () => {
+  const s = droppedOut(flight()), was = draw(s), d = draw(unsaved(structuredClone(s)));
+  assert.deepEqual(d.step!.questions!.map((q) => q.sentence.text), ["wayPoint can't use the flight file.", was.sentence!.text]);
+  assert.deepEqual(pressesOf(d), pressesOf(was));
+  assert.equal(draw(unsaved(at('planWaits')), gone).step?.questions, undefined);
 });

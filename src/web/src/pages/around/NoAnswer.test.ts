@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { openLine, shown, tick } from '../../testing/line.ts';
-import { settingsGone } from '../../testing/missingViews.ts';
+import { at, called } from '../../testing/awayViews.ts';
+import { settingsGone, unsaved } from '../../testing/missingViews.ts';
 import { load } from '../../testing/snapshots.ts';
 
 after(close);
@@ -86,4 +87,15 @@ test('E2.10: a flight on a page of today, and one that was interrupted, say it o
     assert.doesNotMatch(document.body.textContent!, /settings can't be read/, name);
     end();
   }
+});
+
+test('risk 1: in a time away, with the flight not saved, a controller\'s message is on the page as its own question, and Clear is sent once', async () => {
+  const s = unsaved(called(at('planWaits'))), { page, sent, end } = await openLine(s), words = page.all('.wl-sentence__words').map((e) => e.textContent!);
+  assert.match(words[0], /^wayPoint can't use the flight file\./);
+  assert.ok(words.some((w) => /wants to talk to you/.test(w)) && words.some((w) => /^Your flight plan is filed/.test(w)), words.join('\n'));
+  page.click('[data-press="atc.clear"]');
+  page.click('[data-press="atc.clear"]');
+  await tick();
+  assert.equal(sent.length, 1);
+  end();
 });

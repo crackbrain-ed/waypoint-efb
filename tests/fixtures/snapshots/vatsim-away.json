@@ -1379,7 +1379,16 @@
         "nm": 25.793353430608647,
         "mayBeEarlier": true
       }
-    }
+    },
+    "aways": [
+      {
+        "from": "2026-01-10T10:24:10\u002B00:00",
+        "to": null,
+        "fromShare": 0.461967883926199,
+        "toShare": null,
+        "sinceUnknown": false
+      }
+    ]
   },
   "values": {
     "aircraft": {

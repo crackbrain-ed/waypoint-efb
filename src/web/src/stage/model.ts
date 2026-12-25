@@ -11,9 +11,8 @@ import { nearLanding, type StageAtc } from './atc.ts';
 import { climb } from './climb.ts';
 import { waitsForStep } from './before.ts';
 import { cruise } from './cruise.ts';
-import { dispatch, withStep, type StageAsk } from './dispatch.ts';
+import { dispatch, withCall, withStep, type StageAsk, type StageQuestion } from './dispatch.ts';
 import { approach, descent } from './descent.ts';
-import { awayElsewhere } from './dropped.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageList } from './more.ts';
 import type { StageNet } from './net.ts';
@@ -48,6 +47,8 @@ export interface StageDrawing {
   activity: Activity | null;
   /** What is asked, or what wayPoint is at: its small steps, and the presses that have no button. */
   step?: StageAsk;
+  /** What stands beside the sentence and hides nothing: a controller's call during a time away, while connected, and what is wrong with wayPoint itself. */
+  over?: StageQuestion[];
   /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
   route?: number | null;
 }
@@ -63,8 +64,6 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
 const elsewhere = (s: Snapshot): boolean => [
   // Without a start and before anything moves there is no page of a flight.
   live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s)),
-  // Off the network by choice, and the steps of the way back.
-  awayElsewhere(s),
   !!live.altimeter(s)?.wrong,
   // The programs: a run that is not through, and one that is missing. One that is held for a step of Dispatch is that step's. A notice of one and the closing of them stand over the head (around.ts).
   !waitsForStep(s) && (runShown(live.starting(s)) || runShort(live.starting(s))),
@@ -76,7 +75,7 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
   if (!draw || elsewhere(s)) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...(early ?? withStep(s, page, draw(s, page))) };
+  return { built: true, stage, ...withCall(early ?? withStep(s, page, draw(s, page))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */

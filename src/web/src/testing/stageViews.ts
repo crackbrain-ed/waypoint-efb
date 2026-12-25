@@ -1,6 +1,7 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
 import type { AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
+import { awayViews } from './awayViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
 import { footViews, type Modes } from './footViews.ts';
 import { missingViews } from './missingViews.ts';
@@ -98,6 +99,7 @@ export const stageViews = {
     unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
   },
   missing: missingViews(online),
+  away: awayViews,
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),

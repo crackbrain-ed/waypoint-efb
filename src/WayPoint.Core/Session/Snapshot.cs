@@ -270,6 +270,9 @@ public sealed record FlightView(
     /// <summary>A time away from the network, from the press to two minutes after the return; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AwayView? Away { get; init; }
+    /// <summary>The stretches of this flight off the network so far, in their order, the open one too; null without any. Times and shares only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<NetworkClient.AwayStretch>? Aways { get; init; }
     /// <summary>The planner's profile chosen on Fly, by the planner's name for it; null is its default for the type.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName(OldNames.AircraftProfile)]
