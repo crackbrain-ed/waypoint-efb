@@ -77,8 +77,8 @@ test('every sentence of the maps with a name in it is in the inventory', () => {
 
 const here: Page = { lost: false }, gone: Page = { lost: true };
 type Built = Extract<StageModel, { built: true }>;
-/** A step of Dispatch goes over any stage: its words are in a file of their own. What the core says itself, as the line of an ask, is no text of the pages. */
-const coreSays = (s: Snapshot): string => JSON.stringify([s.flight?.asks, s.flight?.planRead, s.flight?.filing, s.pegasus, live.trackerIdle(s)]).toLowerCase();
+/** A step of Dispatch goes over any stage: its words are in a file of their own. What the core says itself, as the line of an ask or of the brief, is no text of the pages. */
+const coreSays = (s: Snapshot): string => JSON.stringify([(s.flight?.brief?.lines ?? []).map((l) => `${l.before ?? ''}${l.strong ?? ''}${l.text}`), s.flight?.asks, s.flight?.planRead, s.flight?.filing, s.pegasus, live.trackerIdle(s)]).toLowerCase();
 const ofCore = (text: string, s: Snapshot, listed: (one: string) => boolean) => text.split(/(?<=\.) /).every((one) => listed(one) || coreSays(s).includes(JSON.stringify(one.replace(/\.$/, '')).slice(1, -1).toLowerCase()));
 /** Every word of a drawing, those too that come from a file of today. A figure without a word is none. */
 const drawn = (m: Built): string[] => [

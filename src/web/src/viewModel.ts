@@ -143,7 +143,9 @@ export function stageRail(s: Snapshot, current: StageId | null = s.stage.id): Ra
   });
 }
 
-const reasons: Record<string, string> = {
+/** Why the stage is not known. Those of a value have words of their own, with the value. */
+type StageReason = NonNullable<Snapshot['stage']['reason']>;
+const reasons: Record<StageReason, string> = {
   simOff: "MSFS isn't running",
   noFlight: 'no flight is loaded',
   notRecording: 'nothing is being tracked',
@@ -155,7 +157,7 @@ export const simNotLinkedYet = (s: Snapshot) => s.sim.state === 'off'
   && !!s.tools?.some((t) => t.id === 'msfs2024' && (t.state === 'running' || t.state === 'wasRunning'));
 
 /** A reason in words, as the program stands now. */
-export const reasonText = (s: Snapshot, reason: string): string =>
+export const reasonText = (s: Snapshot, reason: StageReason): string =>
   reason === 'simOff' && simNotLinkedYet(s) ? "MSFS isn't connected yet" : reasons[reason];
 
 export function cantTell(s: Snapshot): string | null {

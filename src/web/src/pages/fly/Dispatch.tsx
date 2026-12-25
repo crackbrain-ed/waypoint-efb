@@ -19,9 +19,9 @@ import { ToastContext } from '../../useToast.ts';
 import { may } from '../../wire/place.ts';
 import type { PressId } from '../../wire/presses/index.ts';
 import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
-import { OutLink, useOutside } from '../outside.tsx';
+import { OfpLink, OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
-import { drawSentence } from '../stageParts.tsx';
+import { drawSentence, useEarly } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
 import { panels, panelsOf, underStop, wordsOf, type Panel } from './steps.ts';
 
@@ -49,7 +49,7 @@ export interface Asks {
 }
 
 export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
-  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions);
+  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
     switch (b.press) {
@@ -127,12 +127,13 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
     tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
-    underList: ({ presses = [], charts: led }) => {
+    underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
-      return its.length > 0 || (led && charts) ? (
+      return its.length > 0 || (led && charts) || ofp ? (
         <>
-          {its.map((b) => <Button key={b.press} kind="link" icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>)}
+          {its.map((b) => b.press === 'dis.read' && early !== null ? <p key={b.press} className="wl-more-list__wait" role="status">{early}</p> : <Button key={b.press} kind="link" icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>)}
           {led && charts?.href && <OutLink className="wl-button wl-button--link" href={charts.href} press="out.charts" onOpen={() => void outside('out.charts', { flight: charts.args.flight as string })}>{charts.text}</OutLink>}
+          {ofp && <OfpLink ofp={ofp} actions={actions} />}
         </>
       ) : undefined;
     },

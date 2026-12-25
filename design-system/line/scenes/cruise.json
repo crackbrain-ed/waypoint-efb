@@ -190,6 +190,41 @@
       "text": "in 15 min"
      },
      {
+      "wire": "more.sector.warning",
+      "label": "Severe turbulence",
+      "text": "near XAAAC, up to FL300, until 14:00Z",
+      "iconSaid": "caution",
+      "icon": "turbulence"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -1355,6 +1390,41 @@
       "text": "in 15 min, last read 10:21Z"
      },
      {
+      "wire": "more.sector.warning",
+      "label": "Severe turbulence",
+      "text": "near XAAAC, up to FL300, until 14:00Z",
+      "iconSaid": "caution",
+      "icon": "turbulence"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On, last read 10:21Z"
@@ -2478,6 +2548,29 @@
       "text": "in 15 min, last read 10:24Z"
      },
      {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent. Can't tell the warnings now."
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On, last read 10:24Z"
@@ -3528,6 +3621,41 @@
       "text": "The aircraft is more than 50 nm from the plan route."
      },
      {
+      "wire": "more.sector.warning",
+      "label": "Severe turbulence",
+      "text": "near XAAAC, up to FL300, until 14:00Z",
+      "iconSaid": "caution",
+      "icon": "turbulence"
+     },
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "Until top of descent."
+     },
+     {
+      "wire": "more.sector.read",
+      "label": "Real-world warnings",
+      "text": "read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt",
+      "tag": "plan"
+     },
+     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -4424,6 +4552,11 @@
    "air.level": {
     "title": "Cruise",
     "rows": [
+     {
+      "wire": "more.sector",
+      "label": "On this sector",
+      "text": "No plan, so only what the sim reads."
+     },
      {
       "wire": "air.autopilot",
       "label": "Autopilot",

@@ -15,7 +15,7 @@
   "Resume flight",
   "End as incomplete…",
   "Load your aircraft at the last position.",
-  "In MSFS, on the world map. wayPoint will see it. The time from {time} stays marked as not recorded.",
+  "{first} The time from {time} stays marked as not recorded.",
   "This flight was interrupted at {time}.",
   "{cause} wayPoint saved the flight up to that moment. {resume}",
   "Copy position",
@@ -37,5 +37,14 @@
   { "says": "Resume waits for the sim and the aircraft.", "from": "recoveryWords.ts" },
   { "says": "The flights recorded after this one landed stay as new flights.", "from": "recoveryWords.ts" },
   { "says": "What has been recorded since {time} becomes part of this flight.", "from": "recoveryWords.ts" },
-  { "says": "The time without the sim is marked on the flight line as not recorded.", "from": "recoveryWords.ts" }
+  { "says": "The time without the sim is marked on the flight line as not recorded.", "from": "recoveryWords.ts" },
+  "In MSFS, on the world map. wayPoint will see it.",
+  "Start MSFS",
+  "MSFS isn't connected yet",
+  "{first}, wayPoint keeps listening for it. Then do it on the world map.",
+  "Autopilot, not known",
+  "On",
+  "Off",
+  "Not seen on yet in this flight.",
+  "This aircraft doesn't report its autopilot."
 ]

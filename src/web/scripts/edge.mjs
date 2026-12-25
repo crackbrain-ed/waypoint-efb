@@ -44,11 +44,7 @@ export async function startEdge({ cookies = true, args = [] } = {}) {
     if (existsSync(portFile)) port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
   }
   if (!port) { child.kill(); throw new Error('Edge did not open its debugging port'); }
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const target = targets.find((t) => t.type === 'page');
-  const page = await connect(target.webSocketDebuggerUrl);
-  await page.send('Page.enable');
-  await page.send('Runtime.enable');
+  const page = await pageOf({ profile });
   const stop = async () => {
     page.close();
     await ended(child);
@@ -71,6 +67,21 @@ export function tidy({ profile, pid }) {
   const other = spawn(process.execPath, ['-e', waits, profile, String(pid)], { detached: true, windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] });
   other.unref();
   other.stdin.unref();
+}
+
+/** The page a browser with this profile shows, to drive it as one of `startEdge`. */
+export async function pageOf({ profile }) {
+  const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0].trim(), targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = await connect(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
+  await page.send('Page.enable');
+  await page.send('Runtime.enable');
+  return page;
+}
+
+/** The browser itself and not its page: what its processes take, and its record of the frames. */
+export async function browserOf({ profile }) {
+  const [port, path] = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n').map((l) => l.trim());
+  return connect(`ws://127.0.0.1:${port}${path}`);
 }
 
 async function connect(url) {

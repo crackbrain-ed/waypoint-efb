@@ -6,7 +6,7 @@ export interface ConditionsProps extends Weather {
   side?: 'left' | 'right';
   /** Inside another drawing, as the line: its middle and its foot there, and how large it is. */
   at?: { x: number; y: number; scale?: number };
-  /** Drifts and falls gently. Without it, and in still mode, the same picture stands. */
+  /** Drifts and falls gently. Without it the picture stands where it is, whole, as in still mode. */
   move?: boolean;
 }
 

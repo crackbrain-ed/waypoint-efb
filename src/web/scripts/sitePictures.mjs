@@ -22,6 +22,7 @@ import { startEdge } from './edge.mjs';
 import { before, cruising, flownAlready, named, ready } from './filmFlight.mjs';
 import { atSize, guard, hasRead, openHeld } from './held.mjs';
 import { saidWrong } from './saidWrong.mjs';
+import { STAND } from './pictures.mjs';
 import { startProgram } from './views.mjs';
 
 /** The sizes the page has them in: a window on the PC, and a phone. */
@@ -79,7 +80,7 @@ const stand = `(async () => {
   await document.fonts.ready;
   const drawn = () => new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
   await drawn();
-  for (const a of document.getAnimations()) { if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 400; } else a.finish(); }
+  ${STAND};
   await drawn();
 })()`;
 

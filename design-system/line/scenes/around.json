@@ -612,6 +612,55 @@
    ]
   ]
  },
+ "apps": {
+  "kind": "panel",
+  "title": "Apps",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row",
+         "data-long": "true"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flight tracking"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.tracking"
+          },
+          [
+           "Tracking, saved just now. Since 10:00Z. It stops when you are parked with engines off."
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
  "record": {
   "kind": "panel",
   "title": "Flight record",
