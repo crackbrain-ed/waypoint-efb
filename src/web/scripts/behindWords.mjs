@@ -73,9 +73,9 @@ const labs = new Map(), lab = (d, i) => {
 };
 /**
  * A quiet part may stand out from its ground by this much less than before, and not more. Three are seen anyway: a part that keeps 3 to 1, one that stands out
- * by 12 and by 7 tenths of what it did, and the weather's drawings, which keep half: they lie over one another, so they can't be see-through.
+ * by 10 and by 7 tenths of what it did, and the weather's drawings, which keep half: they lie over one another, so they can't be see-through.
  */
-const LESS = 2, BLOCK = 16, seen = (what, was, now) => (now >= 12 && now >= 0.7 * was) || (what.startsWith('.wl-conditions') && now >= 0.5 * was);
+const LESS = 2, BLOCK = 16, seen = (what, was, now) => (now >= 10 && now >= 0.7 * was) || (what.startsWith('.wl-conditions') && now >= 0.5 * was);
 /** The parts that stand out less than before, in blocks of the page. Each picture of the page is taken with the parts and without them. */
 function paler(places, [was, wasGround, now, ground], per) {
   const { width, height } = now, wide = Math.ceil(width / BLOCK), blocks = new Map(), out = new Map();

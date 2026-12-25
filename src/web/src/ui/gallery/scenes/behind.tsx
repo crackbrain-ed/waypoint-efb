@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { MOST_FADE_STEP, stepsOf } from '../fadeStep.ts';
 import { Ground } from '../../shell/AppShell.tsx';
 import { Over } from '../over.ts';
+import { SOFT } from '../../lib/soft.ts';
 import { keptLimits } from '../keptLimits.ts';
 import type { LimitsUnder } from '../../shell/SkyGround.tsx';
 import { checkPage } from '../page.tsx';
@@ -40,7 +41,7 @@ const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 
 export const AHEAD = { dark: 0.7, light: 0.8 };
 
 export function OverPicture({ page, src, most, words, limits, tint, ahead }: { limits?: LimitsUnder | null; ahead: number; page: string; src: string; most: number; words: number; tint?: [number, number, number] | null }) {
-  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, limits, tint }}><Ground.Provider value={<Sky lights={['day']} />}><div data-wl-behind="" style={{ ['--wl-line-ahead' as string]: ahead }}>{pages[page]()}</div></Ground.Provider></Over.Provider>;
+  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, limits, tint }}><Ground.Provider value={<Sky lights={['day']} />}><div style={{ ['--wl-line-ahead' as string]: ahead, ...SOFT[theme()] }}>{pages[page]()}</div></Ground.Provider></Over.Provider>;
 }
 export default function Scene({ view = views[0] }: { view?: string }) {
   const [page, picture] = view.split('-'), now = useSyncExternalStore(() => () => {}, theme), limits = useMemo(() => (WHOLE[picture] === now ? null : keptLimits(picture, now)), [picture, now]);

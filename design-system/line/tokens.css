@@ -15,8 +15,6 @@
     --wl-color-raised: var(--wl-raw-ink-850);
     --wl-color-picked: var(--wl-raw-ink-700);
     --wl-color-rule: var(--wl-raw-ink-800);
-    --wl-color-soft: var(--wl-color-picked); /* a quiet fill or ring on the ground itself, not in a box */
-    --wl-color-soft-rule: var(--wl-color-rule); /* a rule on the ground itself */
     --wl-color-edge: var(--wl-raw-ink-500);
     --wl-color-edge-strong: var(--wl-raw-ink-400);
     --wl-color-text: var(--wl-raw-ink-50);
@@ -120,18 +118,6 @@
     --wl-color-chart-band: rgb(18 97 58 / .22); --wl-color-chart-grid: var(--wl-raw-paper-300);
     --wl-color-sea: #dfe7ee; --wl-color-land: #b3c1cd;
   }
-
-  /* Over a picture the ground is lighter in one place and darker in another: the quiet fills and rules on it are see-through. On the plain ground each gives the colour above. */
-  [data-wl-behind] {
-    --wl-color-soft: rgb(193 217 251 / .225); --wl-color-soft-rule: rgb(191 213 249 / .15);
-    --wl-color-chart-grid: rgb(193 217 251 / .225); --wl-color-chart-band: rgb(148 255 179 / .177);
-  }
-  [data-wl-theme="light"][data-wl-behind], [data-wl-theme="light"] [data-wl-behind] {
-    --wl-color-soft: rgb(6 45 85 / .135); --wl-color-soft-rule: rgb(3 30 63 / .2);
-    --wl-color-chart-grid: rgb(3 30 63 / .2); --wl-color-chart-band: rgb(0 85 43 / .204);
-  }
-  /* A box has its own ground. */
-  [data-wl-behind] .wl-popover, [data-wl-behind] .wl-dialog, [data-wl-behind] .wl-bottom-sheet { --wl-color-soft: var(--wl-color-picked); --wl-color-soft-rule: var(--wl-color-rule); }
 
   /* Still: a change is there at once. Every transition of the system takes its time from these three. */
   [data-wl-motion="still"] { --wl-motion-short: 0s; --wl-motion-mid: 0s; --wl-motion-long: 0s; }

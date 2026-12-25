@@ -3,7 +3,7 @@
   .wl-page-insights-evenings__title { font: var(--wl-type-title); }
   .wl-page-insights-evenings__say { font: var(--wl-type-lead); }
   /* What it was at the left, the day and how it ended at the right. */
-  .wl-page-insights-evenings__catch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; justify-items: end; gap: var(--wl-space-1) var(--wl-space-5); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-color-soft-rule); overflow-wrap: break-word; }
+  .wl-page-insights-evenings__catch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; justify-items: end; gap: var(--wl-space-1) var(--wl-space-5); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); overflow-wrap: break-word; }
   .wl-page-insights-evenings__catch > :first-child { grid-row: span 2; justify-self: start; }
   .wl-page-insights-evenings__what { display: block; font: var(--wl-type-control-strong); }
   .wl-page-insights-evenings__detail { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }

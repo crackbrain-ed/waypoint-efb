@@ -7,6 +7,7 @@ import { endsOf } from '../wire/pictureLight.ts';
 import { toneAt } from '../ui/gallery/readable.ts';
 import { sharesOf } from '../ui/lib/fade.ts';
 import { contrast, EDGE, GROUND, limitsOf, LEAST_SHOWN, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
+import { SOFT } from '../ui/lib/soft.ts';
 
 const TINT = Number(/TINT = ([\d.]+)/.exec(readFileSync(new URL('../ui/shell/SkyGround.tsx', import.meta.url), 'utf8'))![1]);
 const themes = ['dark', 'light'] as const, tints = ['theme', ...Object.keys(TINTS)] as WallpaperTint[];
@@ -160,16 +161,16 @@ test('risk 1: over the plain ground a see-through fill or rule has the colour th
   const css = readFileSync(new URL('../../../../design-system/line/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const block = (selector: string) => Object.fromEntries([...css.slice(css.indexOf(`${selector} {`)).split('}')[0].matchAll(/--wl-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
   const dark = block(':root'), light = { ...dark, ...block('[data-wl-theme="light"]') };
-  for (const [name, plain, over] of [['dark', dark, block('  [data-wl-behind]')], ['light', light, block('[data-wl-theme="light"] [data-wl-behind]')]] as const) {
+  const TOKENS = { '--wl-behind-fill': 'color-picked', '--wl-behind-rule': 'color-rule', '--wl-color-chart-grid': 'color-chart-grid', '--wl-color-chart-band': 'color-chart-band' };
+  for (const [name, plain] of [['dark', dark], ['light', light]] as const) {
     const read = (value: string): number[] => {
       const other = /^var\(--wl-([\w-]+)\)$/.exec(value);
       if (other) return read((plain as Record<string, string>)[other[1]]);
       return value.startsWith('#') ? [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).concat(1) : value.match(/[\d.]+/g)!.map(Number);
     };
     const ground = read(plain['color-ground']), on = ([r, g, b, a]: number[]) => [r, g, b].map((v, i) => v * a + ground[i] * (1 - a));
-    assert.deepEqual(Object.keys(over), ['color-soft', 'color-soft-rule', 'color-chart-grid', 'color-chart-band']);
-    for (const [token, value] of Object.entries(over)) {
-      const now = on(read(value)), was = on(read((plain as Record<string, string>)[token]));
+    for (const [token, value] of Object.entries(SOFT[name])) {
+      const now = on(read(value)), was = on(read((plain as Record<string, string>)[TOKENS[token as keyof typeof TOKENS]]));
       assert.ok(read(value)[3] < 0.3 && now.every((v, i) => Math.abs(v - was[i]) <= 1), `${name} ${token}: ${now.map(Math.round)} for ${was.map(Math.round)}`);
     }
   }

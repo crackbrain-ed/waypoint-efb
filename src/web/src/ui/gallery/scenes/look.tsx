@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { RowGroup } from '../../form/RowGroup.tsx';
 import { SettingRows, type Setting } from '../../form/SettingRows.tsx';
 import look from '../../../../../../design-system/line/scenes/look.json';
+import { SOFT } from '../../lib/soft.ts';
 import { keptLimits } from '../keptLimits.ts';
 import { checkPage, LIST, none, Page } from '../page.tsx';
 import bright from '../pictures/bright.svg?no-inline';
@@ -27,7 +28,7 @@ const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 
 export default function Scene({ view = 'sky' }: { view?: string }) {
   const now = useSyncExternalStore(() => () => {}, theme), { rows, behind, boxes, says } = all[view][now], limits = useMemo(() => (behind?.fades ? keptLimits(behind.picture, now, behind.tint) : null), [behind, now]), at = rows.find((r) => r.pictures)!.key;
   return (
-    <div style={{ ['--wl-color-box' as string]: boxes ?? undefined }}>
+    <div style={{ ['--wl-color-box' as string]: boxes ?? undefined, ...(behind ? SOFT[now] : {}) }}>
       <Page time="day" place="settings" clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} picture={behind ? { src: PICTURES[behind.picture], veil: behind.veil, words: behind.words, limits, tint: behind.tint } : undefined}>
         <RowGroup title="Look"><SettingRows rows={rows} said={says ? { key: at, text: says } : null} words={{ saving: LIST.reading, saved: LIST.reading }} onPress={none} /></RowGroup>
       </Page>

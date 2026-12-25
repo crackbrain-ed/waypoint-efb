@@ -35,6 +35,7 @@ import { Sky } from '../ui/gallery/weather.tsx';
 import { OverPicture, pages } from '../ui/gallery/scenes/behind.tsx';
 import { draw, places } from './paleParts.ts';
 import { CELL, sharesOf } from '../ui/lib/fade.ts';
+import { SOFT } from '../ui/lib/soft.ts';
 import type { LimitsUnder } from '../ui/shell/SkyGround.tsx';
 import { partsOf, pictureLight } from '../wire/pictureLight.ts';
 
@@ -158,7 +159,8 @@ window.behind = {
   pale(what, was) {
     if (before !== was) {
       before = was;
-      document.documentElement.toggleAttribute('data-wl-behind', !was);
+      const theme = document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark', { style } = document.documentElement;
+      for (const [name, value] of Object.entries(SOFT[theme])) if (was) style.removeProperty(name); else style.setProperty(name, value);
       const down = main().scrollTop;
       putPage(here);
       main().scrollTop = down;

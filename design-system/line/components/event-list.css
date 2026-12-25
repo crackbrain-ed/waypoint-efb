@@ -3,7 +3,7 @@
    States: with a time, with an end date.
    Where: Events page, from Fly. */
 @layer wl-components {
-  .wl-event-list__row { display: grid; grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; gap: 0 var(--wl-space-3); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-color-soft-rule); }
+  .wl-event-list__row { display: grid; grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; gap: 0 var(--wl-space-3); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-event-list__name { min-width: 0; overflow-wrap: break-word; font: var(--wl-type-lead-strong); }
   .wl-event-list__note { grid-column: 2 / -1; color: var(--wl-color-muted); }
   .wl-event-list__open { display: flex; align-items: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); }

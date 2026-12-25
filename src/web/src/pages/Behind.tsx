@@ -4,6 +4,7 @@ import { createContext, useEffect, useLayoutEffect, useMemo, useState, useSyncEx
 import { compose, shippedWallpapers } from '../components/Wallpaper.tsx';
 import { behindOf, limitsOf, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, tintOf, type Colour, type Ends, type SkyNow } from '../stage/behind.ts';
 import { canFade } from '../ui/lib/fade.ts';
+import { SOFT } from '../ui/lib/soft.ts';
 import type { Theme } from '../ui/base/theme.ts';
 import type { LimitsUnder } from '../ui/shell/SkyGround.tsx';
 import { aircraftFor } from '../wallpaperAircraft.ts';
@@ -82,15 +83,13 @@ export function Behind({ told, pictures, children }: { told: Told; pictures: Pic
     style.setProperty('--wl-color-box', boxes);
     return () => { style.removeProperty('--wl-color-box'); };
   }, [boxes]);
-  const ahead = drawn && LINE_AHEAD[theme];
+  const over = drawn !== null;
   useLayoutEffect(() => {
-    if (ahead === null) return;
-    const { style } = document.documentElement;
-    style.setProperty('--wl-line-ahead', String(ahead));
-    // The quiet fills and rules on the ground are see-through (tokens.css).
-    document.documentElement.setAttribute('data-wl-behind', '');
-    return () => { style.removeProperty('--wl-line-ahead'); document.documentElement.removeAttribute('data-wl-behind'); };
-  }, [ahead]);
+    if (!over) return;
+    const { style } = document.documentElement, all = Object.entries({ '--wl-line-ahead': String(LINE_AHEAD[theme]), ...SOFT[theme] });
+    for (const [name, value] of all) style.setProperty(name, value);
+    return () => { for (const [name] of all) style.removeProperty(name); };
+  }, [over, theme]);
   return (
     <BehindContext.Provider value={useMemo(() => ({ drawn, light, thumb, draft, setDraft }), [drawn, light, thumb, draft])}>{children}</BehindContext.Provider>
   );

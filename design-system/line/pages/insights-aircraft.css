@@ -3,7 +3,7 @@
   .wl-page-insights-aircraft__title:focus-visible { outline: none; }
   .wl-page-insights-aircraft__title { font: var(--wl-type-title); }
   .wl-page-insights-aircraft__say { font: var(--wl-type-lead); }
-  .wl-page-insights-aircraft__type { display: grid; grid-template-columns: var(--wl-size-plane) minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-color-soft-rule); text-align: left; overflow-wrap: break-word; }
+  .wl-page-insights-aircraft__type { display: grid; grid-template-columns: var(--wl-size-plane) minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); text-align: left; overflow-wrap: break-word; }
   .wl-page-insights-aircraft__type:hover { background: var(--wl-color-raised); }
   .wl-page-insights-aircraft__plane { display: block; width: 100%; height: auto; }
   .wl-page-insights-aircraft__name { display: block; font: var(--wl-type-control-strong); }
