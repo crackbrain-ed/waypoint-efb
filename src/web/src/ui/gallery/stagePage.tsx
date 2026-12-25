@@ -46,7 +46,7 @@ export interface Drawn {
 export function StagePage({ drawn }: { drawn: Drawn }) {
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, button, lists, stops, line, label, list, around } = drawn;
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports);
-  const modes = { label: 'Weather as', brief: 'Brief', metar: 'METAR', press: 'wx.side' };
+  const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
   const [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));

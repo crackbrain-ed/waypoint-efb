@@ -112,6 +112,8 @@ export interface AirportView {
   cells: Cell[];
   /** The report as it was sent: text and nothing else. */
   sent: string | null;
+  /** What it is, for the switch that shows it. */
+  sentAs: 'METAR' | 'ATIS';
   differs: string | null;
   picture: Picture;
   list: AirportList;
@@ -134,32 +136,32 @@ function briefRows(s: Snapshot, end: End): AirportList['rows'] {
 }
 
 const sourceOf = (w: AirportWeather): string | null => (w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}` : w.source === 'sim' ? 'the sim, at your aircraft' : w.source ? nameOf(w.source) : null);
-function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null): AirportList {
+function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null, lost: boolean): AirportList {
   const now = live.now(s), source = sourceOf(w), at = madeAt(w);
   return {
     title: name ? `${w.icao}, ${name}` : w.icao,
     rows: [
       ...(w.report ? [] : [{ wire: 'more.why', label: 'No weather report', text: w.why ?? '' }]),
       ...(source ? [{ wire: 'wx.source', label: 'Weather read from', text: source }] : []),
-      ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
+      ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
       ...briefRows(s, end),
     ],
   };
 }
 
-/** One airport of the foot. Null where the flight has none at that end. `name`: as the page knows it. `dark`: the sun is down there when it is flown from or to. */
-export function airportAt(s: Snapshot, end: End, icao: string | null, name: string | null, dark: boolean): AirportView | null {
+/** One airport of the foot. Null where the flight has none at that end. `name`: as the page knows it. `dark`: the sun is down there when it is flown from or to. `lost`: the page has no connection, so nothing is known of the weather of now. */
+export function airportAt(s: Snapshot, end: End, icao: string | null, name: string | null, dark: boolean, lost = false): AirportView | null {
   const told = (end === 'from' ? live.weatherFrom(s) : live.weatherTo(s)) ?? null;
   if (!told && !icao) return null;
   const now = live.now(s), w: AirportWeather = told ?? { icao: icao!, source: null, letter: null, was: null, at: null, readAt: null, report: null, text: null, why: null, differs: null };
-  const r = w.report, old = !!r && isOld(w, now), key = (what: string) => `${end === 'from' ? 'dep' : 'arr'}.${what}`, { runway, from } = inUse(s, end), approach = r && approachWords(r)?.replace(/ approach$/, '');
+  const r = w.report, old = !!r && (lost || isOld(w, now)), key = (what: string) => `${end === 'from' ? 'dep' : 'arr'}.${what}`, { runway, from } = inUse(s, end), approach = r && approachWords(r)?.replace(/ approach$/, '');
   return {
-    end, icao: w.icao, ...(old ? { word: null, icon: null } : wordOf(w, dark)), age: old ? oldText(madeAt(w), now, false) : null, none: r ? null : 'No report',
+    end, icao: w.icao, ...(old ? { word: null, icon: null } : wordOf(w, dark)), age: old ? oldText(madeAt(w), now, lost) : null, none: r ? null : 'No report',
     cells: [
       ...(r ? [...windCell(key('wind'), r), ...sightCell(key('visibility'), r), ...cloudCell(key('cloud'), w, r)] : []),
       ...(runway ? [{ key: key('runway'), icon: 'runway', label: 'Runway', text: [runway, approach].filter(Boolean).join(', '), ...(from === 'plan' && { muted: 'plan' }) }] : []),
       ...(r && r.qnhHpa !== null ? [{ key: key('qnh'), icon: 'gauge', text: `QNH ${r.qnhHpa}` }] : []),
     ],
-    sent: w.text, differs: differsWords(w), picture: pictureOf(w, now), list: listOf(s, end, w, name),
+    sent: w.text, sentAs: w.source === 'atis' ? 'ATIS' : 'METAR', differs: differsWords(w), picture: lost ? {} : pictureOf(w, now), list: listOf(s, end, w, name, lost),
   };
 }

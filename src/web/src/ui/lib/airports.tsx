@@ -13,7 +13,7 @@ import { WeatherBlock, type WeatherBlockProps, type WeatherCell } from '../weath
 export interface Airport {
   end: 'from' | 'to';
   icao: string;
-  word: string | null; icon: string | null; age: string | null; none: string | null; sent: string | null; differs: string | null;
+  word: string | null; icon: string | null; age: string | null; none: string | null; sent: string | null; sentAs: string; differs: string | null;
   cells: readonly (Omit<WeatherCell, 'icon'> & { icon?: string; wind?: { toDeg: number; kt: number; gustKt: number | null } })[];
   picture: Weather;
   /** The one that shows where only one has room. */
@@ -39,11 +39,11 @@ export function useShown(airports: readonly Airport[]): { shown: readonly Airpor
 const sideOf = (a: Airport) => (a.end === 'from' ? 'left' : 'right');
 
 /** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of its values. */
-export function Foot({ airports, phone, modes, wire, of }: { airports: readonly Airport[]; phone: boolean; wire: string; modes: WeatherBlockProps['modes']; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+export function Foot({ airports, phone, modes, wire, of }: { airports: readonly Airport[]; phone: boolean; wire: string; modes: Omit<WeatherBlockProps['modes'], 'metar'>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
     {airports.map((a) => (
-      <WeatherBlock key={a.end} {...of(a)} modes={modes} columns={2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs}
+      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs}
         cells={a.cells.map(({ wind, ...c }) => ({ ...c, wire, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;

@@ -17,10 +17,10 @@ export interface FootAirport extends AirportView {
 }
 
 const ms = (at: string | null | undefined) => { const t = at ? Date.parse(at) : NaN; return Number.isNaN(t) ? null : t; };
-export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends, names: { from: string | null; to: string | null }): FootAirport[] {
+export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends, names: { from: string | null; to: string | null }, lost = false): FootAirport[] {
   const { from, to } = headOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', now = ms(live.now(s));
-  const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, stage === 'prepare' ? ms(live.planOffBlocks(s)) ?? now : now)));
-  const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, stage === 'taxiIn' ? now : ms(live.landingAbout(s)) ?? ms(live.planLanding(s)))));
+  const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, stage === 'prepare' ? ms(live.planOffBlocks(s)) ?? now : now)), lost);
+  const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, stage === 'taxiIn' ? now : ms(live.landingAbout(s)) ?? ms(live.planLanding(s)))), lost);
   const one = (view: AirportView | null, first: boolean, gate: number, parked: boolean): FootAirport[] => (view ? [{
     ...view, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: parked || (gate >= line.camera.from && gate <= line.camera.to) ? view.picture : {},
   }] : []);

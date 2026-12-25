@@ -8,7 +8,7 @@
   .wl-wind-arrow[data-old="true"] { color: var(--wl-color-muted); }
   .wl-wind-arrow--sky[data-old="true"] { opacity: .28; }
   /* On a light sky this much is needed for 3 to 1 at every height of the sun. */
-  [data-wl-theme="light"] .wl-wind-arrow--sky { opacity: .75; }
+  [data-wl-theme="light"] .wl-wind-arrow--sky:not([data-old="true"]) { opacity: .75; }
   .wl-wind-arrow[data-plan="true"] .wl-wind-arrow__shaft { stroke-dasharray: .1 3.4; }
   .wl-wind-arrow[data-move="on"] .wl-wind-arrow__body { animation: wl-wind-arrow var(--wl-motion-drift) linear calc(var(--wl-motion-drift) * -1 * var(--wl-wind-arrow-phase, .35)) infinite; }
   [data-wl-motion="still"] .wl-wind-arrow .wl-wind-arrow__body { animation: none; }

@@ -131,6 +131,7 @@
   "wind {wind}",
   "{speed} kt from the {side}",
   "ATIS",
+  "METAR",
   "Letter {letter}",
   "It names the runway",
   "Approach",

@@ -23,7 +23,7 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, buttons: { quiet }, net: { state, text, short, stale }, picture } = m;
-  const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }).map((a) => ({ ...a, drawing: 'airfield' }));
+  const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, lost).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
     title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined },
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, share: sentence.share, work: !lost },

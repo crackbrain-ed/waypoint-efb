@@ -17,7 +17,7 @@ import { read, subscribe, write } from '../../wire/keep.ts';
 import { SkyOf, useAirportsOf } from '../PageSky.tsx';
 import type { PageProps } from '../registry.ts';
 
-const MODES = { label: 'Weather as', brief: 'Brief', metar: 'METAR', press: 'wx.side' } as const;
+const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
 const kept = { from: 'weatherFrom', to: 'weatherTo' } as const;
 
 export interface AroundStage {
@@ -30,10 +30,10 @@ export interface AroundStage {
   said: string[];
 }
 
-export function useAround({ told, still }: Pick<PageProps, 'told' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
+export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
   const infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: airportLine(infos.from), to: airportLine(infos.to) };
-  const foot = footOf(told, stage, line, ends, names), airports: Airport[] = foot.map((a) => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), { shown, phone } = useShown(airports);
+  const foot = footOf(told, stage, line, ends, names, lost), airports: Airport[] = foot.map((a) => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), { shown, phone } = useShown(airports);
   const modes = { from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' };
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.

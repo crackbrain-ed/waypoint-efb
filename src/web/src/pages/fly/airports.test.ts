@@ -77,6 +77,23 @@ test('risk 4: without a report there is the sky and nothing on it, and an old re
   }
 });
 
+test('risk 4: without the connection the last weather has the time it was read and is drawn no more', async () => {
+  const { page, end } = await openLine(airportViews.snow(), { lost: true });
+  assert.equal(page.all('.wl-conditions').length, 0);
+  assert.match(page.find('.wl-weather-block').textContent!, /read \d\d:\d\dZ/);
+  end();
+});
+
+test('the switch names what was sent: a METAR, or the ATIS', async () => {
+  for (const [source, name] of [['atis', 'ATIS'], ['vatsim', 'METAR']] as const) {
+    const s = airportViews.snow();
+    Object.assign(s.flight!.weather!.arrival!, { source, text: 'XEXB 100950Z 09012KT' });
+    const { page, end } = await openLine(s), said = page.find('.wl-weather-block [role="radiogroup"]').textContent!;
+    assert.deepEqual(['METAR', 'ATIS'].filter((x) => said.includes(x)), [name]);
+    end();
+  }
+});
+
 test('risk 7: a caution lies over the weather, and the weather under the line', async () => {
   const { page, end } = await openLine(airportViews.storms()), line = page.find('.wl-line'), weather = line.querySelector('.wl-conditions')!;
   for (const over of line.querySelectorAll('.wl-stretch, .wl-line__path, .wl-aircraft, .wl-line-node')) assert.ok(weather.compareDocumentPosition(over) & window.Node.DOCUMENT_POSITION_FOLLOWING, over.className.toString());

@@ -20,7 +20,7 @@ import { useAround } from './airports.tsx';
 
 function Stage({ told, lost, place, actions, still, nav, drawing }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
   const { values, buttons, picture, net } = drawing, now = nowOf(told), sentence = useSaid(drawing, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type);
-  const more = useMore(drawing), around = useAround({ told, still }, drawing), { nodes } = picture.model;
+  const more = useMore(drawing), around = useAround({ told, lost, still }, drawing), { nodes } = picture.model;
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [<Press key={kind} kind={kind} button={b} actions={actions} />] : []; });
   return (
