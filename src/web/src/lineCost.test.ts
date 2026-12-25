@@ -9,6 +9,7 @@ import { costScenes, costView, costWeathers, later } from './testing/costViews.t
 import { act, close, document, source, window } from './testing/dom.ts';
 import { openLine } from './testing/line.ts';
 import { parse } from '../../../design-system/line/tools/css.mjs';
+import { STOPPED_AT } from '../scripts/pictures.mjs';
 
 after(close);
 const { FRAMES, ladder, LATE } = await source('/src/ui/line/lineClock.ts') as typeof import('./ui/line/lineClock.ts');
@@ -121,6 +122,12 @@ test('risk 1: what a style moves without an end is drawn at most 30 times a seco
   // Planted: one without steps, one with too many, one whose parts go in other steps.
   const on = '.wl-x[data-work="on"] { animation: wl-x var(--wl-motion-work)', frames = '@keyframes wl-x { to { opacity: 0; } }';
   for (const css of [`${on} linear infinite; } ${frames}`, `${on} steps(60) infinite; } ${frames}`, `${on} steps(18) infinite; } @keyframes wl-x { 0% { opacity: 0; transform: none; } 50% { opacity: 1; } 100% { opacity: 0; transform: none; } }`]) assert.ok(rates(css)[0].rate > FRAMES, css);
+});
+
+test('the pictures of the page stop what repeats in the middle of a step, where a rounding changes nothing', () => {
+  const near = (ms: number, rate: number) => { const steps = (ms * rate) / 1000; return Math.abs(steps - Math.round(steps)); }, all = readdirSync(parts).filter((f) => f.endsWith('.css')).flatMap((f) => rates(read(f)));
+  for (const { on, rate } of all) assert.ok(near(STOPPED_AT, rate) > 0.4, `${on}: ${near(STOPPED_AT, rate)}`);
+  assert.ok(all.some(({ rate }) => near(400, rate) < 0.001), 'planted: 400 is where steps change');
 });
 
 test('what stands is seen whole: nothing is paused on its way, where it may be faint or gone', () => {

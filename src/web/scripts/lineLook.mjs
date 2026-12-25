@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { keptOf, notHeld, pageViews } from '../src/testing/pageViews.ts';
 import { startEdge } from './edge.mjs';
 import { atSize, boxesOf, guard, hasRead, openHeld, within } from './held.mjs';
-import { decode, difference, encode, PIXELS } from './pictures.mjs';
+import { decode, difference, encode, PIXELS, STAND } from './pictures.mjs';
 import { fed, startProgram } from './views.mjs';
 
 /** The gallery's own, in its order. */
@@ -34,8 +34,7 @@ const frames = 'await new Promise((ok) => { requestAnimationFrame(() => requestA
 const stand = `(async () => {
   await document.fonts.ready;
   ${frames}
-  let moved = 0;
-  for (const a of document.getAnimations()) { if (a.playState === 'running') moved++; if (a.effect.getComputedTiming().endTime === Infinity) { a.pause(); a.currentTime = 400; } else a.finish(); }
+  const moved = ${STAND};
   // What was stopped is drawn at its moment before the picture is taken.
   if (moved) { ${frames} }
   return true;
