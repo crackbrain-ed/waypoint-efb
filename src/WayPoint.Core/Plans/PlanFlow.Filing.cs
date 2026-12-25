@@ -25,7 +25,11 @@ public sealed partial class PlanFlow
     public MatchDifference? BookingDifference => _airline && _picked is { } plan && _pick is { } pick
         ? PlanBookingMatch.Judge(plan, _start, pick).FirstOrDefault(d => !d.CantCompare) : null;
 
-    private string? FilingWindowState => Filing is not { } step ? null
+    /// <summary>The one press was made, and its network was switched off: nobody sees whether the plan was filed, and no window of it opens.</summary>
+    private bool FiledUnseen => NetworkOff && FilingPressed;
+    private string FiledUnseenWords => $"wayPoint pressed {FilingPress}. {_names.Network} is switched off, so it can't see whether the plan was filed. Look at {FilingSite} in your browser, then press Done.";
+
+    private string? FilingWindowState => FiledUnseen || Filing is not { } step ? null
         : step.Works ? "working" : step.Waits || step.At == FilingAt.StillConnected ? "waiting" : FilingUntil is not null ? "limited" : "stopped";
 
     /// <summary>When wayPoint files by itself again, as the whole minute after its limit; null when it is not waiting for that.</summary>
@@ -55,7 +59,7 @@ public sealed partial class PlanFlow
     private string FilingPress => _filesOn?.Button ?? "filing";
 
     /// <summary>The one filled button, by what it does; null while wayPoint works and nothing is to be pressed.</summary>
-    private string? FilingOpenWords => Filing is not { } step || step.Works || FilingUntil is not null || step.At == FilingAt.StillConnected ? null
+    private string? FilingOpenWords => FiledUnseen || Filing is not { } step || step.Works || FilingUntil is not null || step.At == FilingAt.StillConnected ? null
         : FilingPressed || step.At is FilingAt.CantTell or FilingAt.NotRecorded ? FilingLookWords
         : step.At switch
         {
@@ -70,7 +74,7 @@ public sealed partial class PlanFlow
     private bool FilingLimited => Filing is { At: FilingAt.Limited } && !FilingPressed && FilingUntil is null;
 
     /// <summary>The press was made, and whether it filed is not known: nothing invites a second filing.</summary>
-    private bool MayBeFiled => Filing is { Works: false } step && step.At != FilingAt.NotRecorded && (FilingPressed || step.At == FilingAt.CantTell);
+    private bool MayBeFiled => FiledUnseen || Filing is { Works: false } step && step.At != FilingAt.NotRecorded && (FilingPressed || step.At == FilingAt.CantTell);
 
     /// <summary>How the pilot files it: on the booking only at an airline that said it has the button for it. A network without a filing page wayPoint knows is only named.</summary>
     private string FileYourself => _site.SendsPlans ? $"Press {FileItMyselfWords}: your airline's site opens, and Send to {_names.Network} on your booking files the plan."

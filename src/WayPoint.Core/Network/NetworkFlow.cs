@@ -244,11 +244,12 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private static string Named(string field) => field == "level" ? "level" : field == "aircraft" ? "aircraft" : field;
 
     /// <summary>The filing check. Absent once the pilot passed over the filing, and before there is a plan.</summary>
-    public CheckView? FilingCheck(PlanSummary? plan, bool skipped)
+    /// <param name="ownWord">The pilot said it is filed: nothing is told until the network shows a filing to compare.</param>
+    public CheckView? FilingCheck(PlanSummary? plan, bool skipped, bool ownWord = false)
     {
         if (plan is null || skipped) return null;
         if (FiledFor(plan) is not { } filed)
-            return _filingsUntold ? new("filing", "cantTell", $"Can't tell: {on.Name} doesn't show what is filed") : new("filing", "waiting", "not filed yet");
+            return ownWord ? null : _filingsUntold ? new("filing", "cantTell", $"Can't tell: {on.Name} doesn't show what is filed") : new("filing", "waiting", "not filed yet");
         var verdict = FilingComparison.Judge(plan, filed);
         return verdict.State switch
         {

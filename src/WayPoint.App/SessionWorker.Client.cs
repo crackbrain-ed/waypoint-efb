@@ -121,6 +121,8 @@ public sealed partial class SessionWorker
         if (parts.Folder is not { } folder || _plans is not { } plans) return;
         if (_installedAt is { } at && parts.Clock.GetElapsedTime(at) < InstallPace) return;
         _installedAt = parts.Clock.GetTimestamp();
+        // Kept out by a switch: nothing is written beside the client, and nothing taken away there.
+        if (KeptOut(folder.Tool)) return;
         var settings = plans.Setup.Settings;
         var on = plans.Setup.Of(folder.Tool).On(SettingUse.Connect) && settings.Stored && settings.Tools.GetValueOrDefault(folder.Tool);
         plans.Setup.Plugin = await Task.Run(() => folder.Apply(on), _stop.Token);

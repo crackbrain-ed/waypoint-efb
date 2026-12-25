@@ -133,7 +133,11 @@ public sealed class CataloguePageTests
         Assert.Equal(["plugins"], JsonDocument.Parse(plain).RootElement.EnumerateObject().Select(p => p.Name));
         foreach (var other in new[] { "?with=", "?with=pages", "?with=Page", "?page=1", "?with=page&with=page" }) Assert.Equal(plain, await host.Http.GetStringAsync(Path + other));
         var asked = JsonDocument.Parse(await host.Http.GetStringAsync(Asked)).RootElement;
-        Assert.Equal(JsonDocument.Parse(plain).RootElement.GetProperty("plugins").GetRawText(), asked.GetProperty("plugins").GetRawText());
+        // The switch of a plugin is only in the answer to a page that asks: an earlier one would draw it wrongly.
+        Assert.DoesNotContain("\"use\":", plain);
+        var rows = System.Text.Json.Nodes.JsonNode.Parse(asked.GetProperty("plugins").GetRawText())!.AsArray();
+        foreach (var row in rows) Assert.Equal(row!["ticked"] is null, row.AsObject().Remove("use"));
+        Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(plain)!["plugins"], rows));
         var page = asked.GetProperty("page").GetRawText();
         Assert.Equal(JsonSerializer.Serialize(Shipped, Snapshot.Json), page);
     }

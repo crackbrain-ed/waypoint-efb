@@ -58,7 +58,7 @@ public sealed partial class FlightSession
     /// <summary>Once when the plan is in, and once at the top of descent; null in between. Only the destination's code is sent.</summary>
     public RealWeatherTicket? RealWeatherRequest(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight)) return null;
+        if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight) || KeptOut(ForecastId)) return null;
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Touching, state.Lying, state.Holding, state.Reading, state.Arrival) = (plan.RequestId, null, null, [], [], null, default, null);
         var descent = Reached(flight, FlightStage.Descent, FlightStage.Approach);

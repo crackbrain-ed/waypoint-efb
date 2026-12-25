@@ -192,6 +192,8 @@ public sealed partial class PlanFlow
 
     private string? ChartsOf(PlanSummary plan)
     {
+        // Switched off, there is no link anywhere, also not the one made before.
+        if (_charts is { Plugin.Off: not null }) return null;
         if (_chartsLink is { } made && ReferenceEquals(made.Plan, plan)) return made.Link;
         var link = ChartsLink.Of(plan, _charts, out var settled);
         if (settled) _chartsLink = (plan, link);
@@ -286,9 +288,11 @@ public sealed partial class PlanFlow
         && TonightsPlan.Acceptable(plan, _start, _flown, _cancelled, _planTag) ? plan : null;
 
     public bool MakePlanSkipped => _asks[AskId.MakePlan] is { Done: true, Close: "skipped" };
+    /// <summary>The pilot left the plan out, or said that it is made while its planner was off: wayPoint reads none for this flight.</summary>
+    private bool NoPlanComes => _asks[AskId.MakePlan] is { Done: true, Close: "skipped" or "done" };
     private bool Newer => _picked is not null && _latest is not null && _latest.RequestId != _picked.RequestId;
 
-    public ReadContext ReadContext => new(HasPlan: true, MakePlanSkipped);
+    public ReadContext ReadContext => new(HasPlan: true, NoPlanComes);
 
     public Filled<ILoadingStatus>? Loader => _loader is { } loader && InUse(loader.Plugin.Id) ? loader : null;
     public bool LoaderUnread => _loaderSaid is null;
@@ -313,7 +317,7 @@ public sealed partial class PlanFlow
     /// <summary>"Use this plan" on the older plan the last press found. The planner is not asked again.</summary>
     public (CommandResult Result, PlanEffects Effects) UseOffered(string? shown, DateTimeOffset now)
     {
-        if (Offered is not { } plan || plan.RequestId != shown || MakePlanSkipped) return (CommandResult.QuestionChanged, PlanEffects.None);
+        if (Offered is not { } plan || plan.RequestId != shown || NoPlanComes) return (CommandResult.QuestionChanged, PlanEffects.None);
         return (CommandResult.Ok, Read(_got!, now, chosen: true));
     }
 
@@ -334,7 +338,7 @@ public sealed partial class PlanFlow
         List<PlanEvent> events = [];
         _readAt = now;
         _asked = true;
-        if (MakePlanSkipped)
+        if (NoPlanComes)
         {
             _read = "idle";
             return PlanEffects.None;
@@ -443,7 +447,7 @@ public sealed partial class PlanFlow
     public (CommandResult Result, PlanEffects Effects) Done(AskId id, DateTimeOffset now)
     {
         if (!_asks.TryGetValue(id, out var ask)) return (CommandResult.NoAsk, PlanEffects.None);
-        if (ask.Done || !(ask.Kind == "done" || AskIds.Tracker(id))) return (CommandResult.AskClosed, PlanEffects.None);
+        if (ask.Done || !(ask.Kind == "done" || AskIds.Tracker(id) || Unseen(id) || (id == AskId.MakePlan && PlannerOff))) return (CommandResult.AskClosed, PlanEffects.None);
         // Tracking begun before wayPoint watched the log is not seen, so a second Done still closes it.
         if (id == AskId.TrackerStart && _readable && !_tracking && !ask.Doubted)
         {
@@ -650,10 +654,7 @@ public sealed partial class PlanFlow
             (held.Done, held.ClosedAt, held.Fact) = (true, at, fact);
             held.Close = row.Kind == EventKind.AskSkipped ? "skipped" : row.Kind == EventKind.AskDone ? "done" : "seen";
         }
-        if (MakePlanSkipped)
-        {
-            WithoutPlan();
-        }
+        if (NoPlanComes) WithoutPlan();
         if (_asks.TryGetValue(AskId.Connect, out var connect)) _connectDue = connect.RaisedAt;
         else if (connectUnraised) _connectDue = _start.At;
         // An ask raised and still open left no event of its own.
@@ -686,7 +687,7 @@ public sealed partial class PlanFlow
         var kind = how == "skipped" ? EventKind.AskSkipped : how == "done" ? EventKind.AskDone : EventKind.AskSeen;
         Add(events, now, kind, new { ask = AskIds.Shown(id), fact, at = now });
         // Without a plan to come there is nothing to load for.
-        if (id == AskId.MakePlan && how == "skipped") WithoutPlan();
+        if (NoPlanComes) WithoutPlan();
     }
 
     /// <summary>The asks that need a plan go with it.</summary>
@@ -708,7 +709,7 @@ public sealed partial class PlanFlow
 
     private void Advance(DateTimeOffset now, List<PlanEvent> events)
     {
-        if (MakePlanSkipped || _picked is null) return;
+        if (NoPlanComes || _picked is null) return;
         if (_asks[AskId.MakePlan].Open && Judged(_picked) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
                 $"Plan made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
@@ -776,7 +777,7 @@ public sealed partial class PlanFlow
     {
         get
         {
-            if (_picked is null || IsOpen(AskId.MakePlan) || MakePlanSkipped) return null;
+            if (_picked is null || IsOpen(AskId.MakePlan) || NoPlanComes) return null;
             if (_matched is { Plan: null, Equal: false }) return new("otherFlight", $"No plan in {_planner.Planner} fits this flight now");
             if (_matched is null && Newer && Judged(_latest!) is not (Verdict.Tonights or Verdict.Unsure))
                 return new("otherFlight", $"{_planner.Planner}'s latest plan is another flight");
@@ -812,10 +813,10 @@ public sealed partial class PlanFlow
             if (id == AskId.TrackerStart && ask is { Open: true, Doubted: true } && _readable
                 && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or tap Done again to close this.";
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
-            if (id == AskId.SubmitFiling) line = FilingLine(ask.Open, line);
-            AskView view = new(AskIds.Shown(id), state, ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
+            if (id == AskId.SubmitFiling) line = ask.Open && FiledUnseen ? FiledUnseenWords : FilingLine(ask.Open, line);
+            AskView view = new(AskIds.Shown(id), state, ask.Open && Unseen(id) ? "done" : ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
             {
-                CanDone = ask.Kind == "done" || AskIds.Tracker(id), Amber = amber,
+                CanDone = ask.Kind == "done" || AskIds.Tracker(id) || (ask.Open && Unseen(id)), Amber = amber,
                 Window = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingWindowState : MakingWindowState
                     : id == AskId.SubmitFiling ? FilingWindowState : TrackerWorks(id) ? "working" : null,
                 Open = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingOpenWords : MakingOpenWords
@@ -837,7 +838,20 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>The pilot pressed, the planner was read, and the new plan was not there.</summary>
-    private bool NotThere => _asked && _picked is null && _read != "checking";
+    private bool NotThere => _asked && _picked is null && _read != "checking" && !PlannerOff;
+
+    /// <summary>The flight's planner is switched off: wayPoint makes and reads no plan. Set on the way out, as <see cref="Making"/> is.</summary>
+    public bool PlannerOff { get; set; }
+
+    /// <summary>The flight's network is switched off: wayPoint sees neither the filing nor the connection.</summary>
+    public bool NetworkOff { get; set; }
+
+    /// <summary>wayPoint would see this ask's step on the network, and can't while that is off: the pilot says that it is done.</summary>
+    private bool Unseen(AskId id) => NetworkOff && id is AskId.SubmitFiling or AskId.Connect or AskId.Disconnect;
+
+    private string NoPlanRead => $"{_planner.Planner} is switched off, so wayPoint reads no plan.";
+    /// <summary>What follows once the pilot has booked.</summary>
+    private string BackWords => PlannerOff ? $"Come back and press I've booked it to go on. {NoPlanRead}" : "Come back and press I've booked it: wayPoint then reads the plan.";
 
     /// <summary>What the last press found instead of the new plan, and that the press may be made again.</summary>
     private (string Title, string Line) NotThereWords()
@@ -866,15 +880,16 @@ public sealed partial class PlanFlow
         return id switch
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
-            AskId.MakePlan when _read == "checking" && !BooksInWindow && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Make your own, then press I've generated it to go on."),
+            AskId.MakePlan when _read == "checking" && !PlannerOff && !BooksInWindow && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
             AskId.MakePlan when NotThere && !BooksInWindow && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
-                $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. Come back and press I've booked it: wayPoint then reads the plan."),
+                $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. {BackWords}"),
             AskId.MakePlan when BooksInBrowser => ($"Book your flight in {_site.Name}",
-                $"Pick your flight in your browser, set network {NetworkWord} and {_planner.Planner} on, then press {BookButton}. Come back and press I've booked it: wayPoint then reads the plan."),
+                $"Pick your flight in your browser, set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton}. {BackWords}"),
             AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in {_site.Name}",
-                $"Network {NetworkWord}, {_planner.Planner} on, set the departure time, then {BookButton}."),
+                $"Network {NetworkWord},{(PlannerOff ? "" : $" {_planner.Planner} on,")} set the departure time, then {BookButton}."),
             // It takes no flight from wayPoint: no page was filled in.
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
@@ -883,6 +898,8 @@ public sealed partial class PlanFlow
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
                 ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
                 : $"In {TheTracker} press Next, then Start Flight."),
+            AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ($"Look at your report in {TheTracker}",
+                $"wayPoint pressed Submit in {TheTracker} for this flight. Look there before you press anything."),
             AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
             AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),

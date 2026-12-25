@@ -60,6 +60,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     return of !== 'free' && (draft.nets?.[of] ?? (kind === of ? online : last?.kind === of ? last.online : setup.vatsim === 'saved'));
   };
   const planned = hasPlan(scenario);
+  /** The plugins a flight of this kind needs that are switched off: what they are for is the pilot's part. */
+  const out = snapshot.needs?.[scenario] ?? [];
   // Fly in front of the pilot with vAMSYS chosen, as on the last flight too: the flights come without a press. Once for each
   // time Fly is opened, never behind another window, and the core serves a reading of the last minutes again.
   const asked = useRef(false);
@@ -201,7 +203,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   ];
   const signedOut = sites.find((s): s is SessionSite => !!s && snapshot.sessions?.[s] === 'signedOut') ?? null;
   const bar = barFor({
-    scenario, from, to, registration, callsign, books: airline && listed, plans: airline ? listed : !!setup.makePlan, apps: null,
+    scenario, from, to, registration, callsign, books: airline && listed, plans: !out.includes(SITE.planner) && (airline ? listed : !!setup.makePlan), apps: null,
     missing: openBooking ? 'You have an open booking in vAMSYS, so wayPoint books no other flight.' : otherFlight ? "SimBrief's latest plan is for another flight. Choose on its card." : same ?? (missingSlot ? `One thing missing: ${missingWords[missingSlot]}` : waitingFrom), setup: needs, signedOut,
   });
 
@@ -405,7 +407,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, wrong, typing, writeFrom, writeTo, open, setOpen,
-    listed, cantList, airport, openAirline, waits,
+    listed, cantList, out, airport, openAirline, waits,
     checkPlan: () => {
       setRefusal(null);
       setPlanEarly(null);

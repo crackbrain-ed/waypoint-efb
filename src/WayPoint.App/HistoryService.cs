@@ -13,7 +13,7 @@ using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
-public enum HistoryResult { Ok, NoId, Running, Wait, Changed, StoreUnavailable, Question, BadChoice, NotRemoved }
+public enum HistoryResult { Ok, NotInUse, NoId, Running, Wait, Changed, StoreUnavailable, Question, BadChoice, NotRemoved }
 
 /// <param name="State">idle, reading, preview or failed.</param>
 /// <param name="Read">Rows received so far, while reading.</param>
@@ -140,6 +140,7 @@ public sealed class HistoryService(
     /// <summary>Starts a read and answers at once.</summary>
     public async Task<(HistoryResult, HistoryStateView?)> ReadAsync()
     {
+        if (setup.Programs.KeptOut(network.Id)) return (HistoryResult.NotInUse, null);
         if (Saved is not { } id) return (HistoryResult.NoId, null);
         lock (_gate)
         {
@@ -308,6 +309,7 @@ internal static class HistoryRoutes
     /// <param name="network">Its name.</param>
     internal static IResult Refusal(HistoryResult result, string network) => result switch
     {
+        HistoryResult.NotInUse => Failure(409, "not-in-use", $"{ClientNames.First(network)} is switched off."),
         HistoryResult.NoId => Failure(409, "history-no-id", $"Save your {network} ID in Settings, Plugins first."),
         HistoryResult.Running => Failure(409, "history-running", $"wayPoint is already reading your {network} history."),
         HistoryResult.Wait => Failure(409, "history-wait", $"wayPoint waits between two reads of {network}. Try again in a few minutes."),
@@ -370,7 +372,7 @@ internal static class NetworkRoutes
         {
             var body = await Body<SkipBody>(request);
             return await Member(null, body?.Version, body?.History);
-        });
+        }) { Saves = true };
         // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
         // a settings file read late fires that too. Turned off, it is answered once what it takes back has ended.
         yield return new(id, "fileForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, async (on, shown) =>

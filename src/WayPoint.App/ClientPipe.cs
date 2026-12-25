@@ -185,8 +185,8 @@ public sealed class ClientPipe : IClientLink, IDisposable
 
     private long Failures => _client!.Plugin.Counts.GetValueOrDefault(nameof(INetworkClient))?.Failures ?? 0;
 
-    /// <summary>The plugin is not asked any more until wayPoint restarts.</summary>
-    private bool IsOff => _client!.Plugin.Failed is not null || _client.Plugin.Counts.GetValueOrDefault(nameof(INetworkClient))?.Off == true;
+    /// <summary>The plugin is not asked any more: until wayPoint restarts, or while the pilot's switches keep it out.</summary>
+    private bool IsOff => !_client!.Plugin.Usable || _client.Plugin.Counts.GetValueOrDefault(nameof(INetworkClient))?.Off == true;
 
     private void Malformed() => _log?.Invoke($"The {_client!.Plugin.Name} plugin sent a line that can't be read: the link is dropped.");
 

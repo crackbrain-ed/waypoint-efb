@@ -171,6 +171,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 if (tools.Any(session.Trackers.Contains)) _trackerTaken++;
                 _work.Writer.TryWrite((s, now) => s.TicksTaken(tools, now));
             };
+            plans.Setup.SwitchedOff = off =>
+            {
+                if (off.Any(session.Trackers.Contains)) _trackerTaken++;
+                _work.Writer.TryWrite((s, now) => s.SwitchedOff(off, now));
+            };
             WireSessions();
             WireLists();
             WireJumpseat();
@@ -732,7 +737,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             if (result == CommandResult.Ok && s.OfAirline && s.FlightId is { } id
                 && s.OpenPlanPage(id) is { Address: { } address })
             {
-                if (!Book(s, id, address, now)) _plans?.Opener.Open(address);
+                // Nothing of an airline that is switched off opens by itself, in no window and in no browser.
+                if (!Book(s, id, address, now) && !KeptOut(s.AirlineId)) _plans?.Opener.Open(address);
             }
             // The planner's filled page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
             // plan chosen on Fly there is none to make: it is read, and the planner opens only on a press.
@@ -750,6 +756,12 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         }
         return answer;
     }
+
+    /// <summary>A switch of the pilot's keeps this plugin out now.</summary>
+    internal bool KeptOut(string? plugin) => _plans?.Setup.Programs.KeptOut(plugin) == true;
+
+    /// <summary>The network whose events and past the pilot has is switched off.</summary>
+    internal bool NetworkOff => KeptOut(_plans?.Setup.Pilots.Network);
 
     private string? ProfileName(FlightSession s, string? id) => string.IsNullOrEmpty(id) ? null
         : _plans?.Profiles?.NameOf(id) ?? s.SavedAirframes.FirstOrDefault(a => a.Id == id)?.Name;
@@ -828,6 +840,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     public Task<(CommandResult Result, Snapshot Snapshot)> PlanReadAsync(string id, ReadReason reason) => Command((s, now) =>
     {
+        // "I've booked it", "I've generated it" with the planner switched off: nothing is read, and the flight goes on without the plan.
+        if (s.PlannerOff(id)) return s.DoneAsk(id, AskId.MakePlan, now);
         var (result, ticket) = s.PlanRead(id, reason);
         if (ticket is null || _plans is null) return result;
         var decision = Begin(ticket, now);
