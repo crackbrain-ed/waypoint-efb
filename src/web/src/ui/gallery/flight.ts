@@ -66,7 +66,7 @@ export const STAGES: Record<string, Stage> = {
 /** The scenes' list for the screen reader. The page builds its own from its words. */
 export function said(p: LinePicture): string[] {
   const looks: Record<StretchKind, string> = {
-    flown: p.aircraft.at < 0 ? 'Done to here.' : 'Flown to here.', flownOffline: 'Flown offline.', aheadAtc: 'ATC online ahead.', aheadNoAtc: 'Then no ATC seen online.', aheadUnknown: 'The rest is still to come.', turbulence: 'Turbulence ahead.', storms: 'Storms ahead.',
+    flown: p.aircraft.at < 0 ? 'Done to here.' : 'Flown to here.', flownOffline: 'Flown offline.', aheadAtc: 'ATC online ahead.', aheadNoAtc: 'Then no ATC seen online.', aheadUnknown: 'The rest is still to come.', turbulence: 'Turbulence ahead.', storms: 'Storms ahead.', untold: 'Warnings not read.',
   };
   const lines = p.stretches.map((s) => ({ at: s.from, last: (s.kind === 'turbulence' || s.kind === 'storms'), text: s.kind === 'aheadNoAtc' && s.from <= p.aircraft.at ? 'No ATC seen online here.' : looks[s.kind] }));
   const sectors = p.marks.filter((m) => m.kind === 'sector' && m.at > p.aircraft.at).map((m) => ({ at: m.at, last: false, text: `ATC ahead: ${[m.label, m.likely && 'likely', m.frequency].filter(Boolean).join(', ')}.` }));

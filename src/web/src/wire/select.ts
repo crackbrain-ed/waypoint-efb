@@ -160,6 +160,10 @@ export const live = {
   brief: (s: Snapshot) => s.flight?.brief?.lines,
   warning: (s: Snapshot) => s.flight?.warning,
   warningKind: (s: Snapshot) => s.flight?.warning?.kind,
+  sector: (s: Snapshot) => s.flight?.sector,
+  sectorRead: (s: Snapshot) => s.flight?.sector?.read,
+  sectorReadAt: (s: Snapshot) => s.flight?.sector?.readAt,
+  sectorGate: (s: Snapshot) => s.flight?.sector?.gate,
   sectorWinds: (s: Snapshot) => s.flight?.sector?.winds,
   sectorWarnings: (s: Snapshot) => s.flight?.sector?.warnings,
 

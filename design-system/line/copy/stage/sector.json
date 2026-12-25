@@ -1,0 +1,19 @@
+[
+  "On this sector",
+  "From where you were at {time}",
+  "Real-world warnings",
+  "Further on",
+  { "says": "Warnings not read", "from": "sectorWeather.ts" },
+  { "says": "Warnings not read in full", "from": "sectorWeather.ts" },
+  { "says": "Can't tell the warnings: those read are over", "from": "sectorWeather.ts" },
+  { "says": "Can't tell the warnings now", "from": "sectorWeather.ts" },
+  { "says": "No storm or turbulence warnings on this stretch", "from": "sectorWeather.ts" },
+  { "says": "No plan, so only what the sim reads", "from": "sectorWeather.ts" },
+  { "says": "wayPoint can't place you on the plan route", "from": "sectorWeather.ts" },
+  { "says": "level not told", "from": "sectorWeather.ts" },
+  { "says": "Until top of climb", "from": "sectorWeather.ts" },
+  { "says": "Until top of descent", "from": "sectorWeather.ts" },
+  { "says": "Until landing", "from": "sectorWeather.ts" },
+  { "says": "Wind at {place}", "from": "sectorWeather.ts" },
+  { "says": "Calm", "from": "sectorWeather.ts" }
+]

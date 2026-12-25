@@ -142,7 +142,7 @@ function Picture({ model, label, drawing = null, steps: given, apps, activity, r
         {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
         {all.points.map(({ mark, x: px, y: py, words }) => <g key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" />{words && <text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>}</g>)}
         {all.stops.map((s) => <LineNode key={s.stop.id} {...s} />)}
-        {lines.map(({ kind, words, i }) => words && LOOKS[kind] && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
+        {lines.map(({ kind, words, i }) => words && !isWarning(kind) && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
         {all.sectors.map((s) => <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} />)}
         {all.away && <AwayMark {...all.away} soon={model.away?.soon} />}
         {lines.map(({ kind, from, to, words, i }) => isWarning(kind) && <Stretch key={i} kind={kind as 'turbulence' | 'storms'} path={track(view, from, to, true)} words={words} />)}

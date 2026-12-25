@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { flightBand, gateRows } from '../flightBand.ts';
+import { legSector } from '../flightPage.ts';
 import type { Text } from '../flightScreen.ts';
 import { level, openLeg } from '../openLeg.ts';
-import type { Snapshot, StageId, Value } from '../state.ts';
+import type { SectorWeather, Snapshot, StageId, Value } from '../state.ts';
 import { load } from '../testing/snapshots.ts';
 import { values as map } from '../wire/values/index.ts';
 import { footOf } from './foot.ts';
@@ -15,13 +16,19 @@ import { flightToday, type TodayRow } from './todayMap.ts';
 
 Object.assign(globalThis, { __TABLET__: false });
 /** What stands on today's page: its key, its words, and whether it could be read. */
-interface Item { key: string; text: string; read: boolean; why?: string; of?: string }
+interface Item { key: string; text: string; read: boolean; why?: string; of?: string; /** All its words are there, not only its figures. */ whole?: true; /** It carries the tag of the plan. */ plan?: true }
 const words = (v: Text[] | null) => (v ?? []).map((t) => [t.text, t.unit].filter(Boolean).join(' ')).join(' ');
 function today(s: Snapshot, lost: boolean): Item[] {
   const leg = openLeg(s, lost), view = leg.instrument?.view;
   // The wind of the sim, where no report tells the airport's, is another value than the report's.
   const keyOf = (v: { key: string; label: string }) => (v.label === 'Wind here' ? 'windHere' : v.key);
+  const sector = legSector(leg, s, lost), whole = true;
   return [
+    ...(!sector ? [] : [
+      ...sector.lines.map((l): Item => ({ key: l.strong ? 'sector warning' : 'sector said', text: `${l.strong ?? ''}${l.text}`, read: true, whole })),
+      ...(sector.until ? [{ key: 'sector until', text: sector.until, read: true, whole } as const] : []), ...(sector.foot ? [{ key: 'sector read', text: sector.foot, read: true, whole } as const] : []), ...(sector.more ? [{ key: 'sector more', text: sector.more, read: true, whole } as const] : []),
+      ...sector.rows.filter((r) => r.key.startsWith('plan')).map((r): Item => ({ key: 'sector wind', text: `${r.label} ${r.value || 'not on the plan'}`, read: true, whole, ...(r.state === 'plan' && { plan: true }) })),
+    ]),
     ...leg.values.flatMap((v): Item[] => [
       { key: `value ${keyOf(v)}`, text: words(v.value), read: !!v.value, why: v.plan ?? v.flag },
       ...(v.value && v.plan ? [{ key: `under ${keyOf(v)}`, text: v.plan, read: true }] : []),
@@ -52,7 +59,7 @@ const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage,
 /** What the new page has under an id, where: on the screen, on the line, in a list. */
 function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
-  const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}`);
+  const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}${r.tag === 'plan' ? ' plan' : ''}`);
   if (at === 'list') return rows;
   if (at === 'foot') return footThere(s, lost, d).flatMap((a) => [...a.cells.filter((c) => has(c.wire)).map((c) => `${c.label ?? ''} ${c.text}`), ...a.list.rows.filter((r) => has(r.wire ?? '')).map((r) => `${r.label} ${r.text}`)]);
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
@@ -70,7 +77,7 @@ function missing(s: Snapshot, lost: boolean, rows: Record<string, TodayRow> = fl
   const m = stageModel(s, { lost });
   assert.ok(m.built);
   const old = lost || s.sim.state === 'paused', planned = !!s.flight!.plan;
-  return [...today(s, lost), ...also].flatMap(({ key, text, read, why, of }) => {
+  return [...today(s, lost), ...also].flatMap(({ key, text, read, why, of, whole, plan }) => {
     const row = rows[key];
     if (!row) return [`${key}: it has no row`];
     if (row.until || (row.freshOnly && old)) return [];
@@ -82,6 +89,8 @@ function missing(s: Snapshot, lost: boolean, rows: Record<string, TodayRow> = fl
     if (!read && !there.length && row.at === 'foot' && footThere(s, lost, m).some((a) => a.none && a.list.rows.some((r) => r.wire === 'more.why'))) return [];
     if (!read && !there.length) return m.values.flatMap((v) => v.more.rows).some((r) => r.wire === 'more.why' && !/\d/.test(r.text.replace(why ?? '', ''))) ? [] : [`${key}: it can't be read, and nothing says why`];
     if (!there.length) return [`${key}: it is not on the new page`];
+    const bare = (t: string) => t.replaceAll(',', '');
+    if (whole && !there.some((t) => bare(t).includes(bare(text)) && (!plan || t.endsWith(' plan')))) return [`${key}: "${text}" is not in "${there.join(' | ')}"`];
     const said = numbers(there.join(' ')), lacks = numbers(text).filter((n) => !said.includes(n));
     return read && lacks.length ? [`${key}: ${lacks.join(' and ')} of "${text}" is not in "${there.join(' | ')}"`] : [];
   });
@@ -99,6 +108,14 @@ const ways: [name: string, change: (s: Snapshot) => void, lost?: boolean][] = [
   ['no runway at all', (s) => { s.flight!.network = null; if (s.flight!.plan) Object.assign(s.flight!.plan, { originRunway: null, destinationRunway: null }); }],
   ...['groundSpeed', 'windFrom', 'windSpeed', 'temperature', 'indicatedSpeed', 'verticalSpeed', 'flaps', 'flapName'].map((n): [string, (s: Snapshot) => void] => [`no ${n}`, (s) => set(s, n, { value: null, state: 'unavailable', reason: 'notReported' })]),
 ];
+/** What the sector ahead can have beside what the examples have. */
+const withSector = (change: (of: SectorWeather) => void) => (s: Snapshot) => { if (s.flight!.sector) change(s.flight!.sector); };
+const storm: SectorWeather['warnings'][number] = { kind: 'storms', near: null, aheadNm: 62, from: '2026-01-10T11:00:00+00:00', until: '2026-01-10T15:00:00+00:00', topFt: null, levelTold: false };
+ways.push(
+  ['a second warning', withSector((of) => { of.warnings.push(storm); })], ['no wind on the plan', withSector((of) => { of.winds[0].kt = null; of.more = 4; })],
+  ...(['none', 'part', 'over', 'whole'] as const).map((read): [string, (s: Snapshot) => void] => [`warnings read: ${read}`, withSector((of) => { of.read = read; of.warnings = []; if (read === 'none') of.readAt = null; })]),
+  ['the sector lost', withSector((of) => { of.warnings.push(storm); }), true], ['no sector', (s) => { s.flight!.sector = null; }],
+);
 const fixtures = [
   'plan-loading', 'vatsim-connected', 'vatsim-ready', 'prepare', 'vatsim-taxi-out', 'plan-taxi-out', 'taxi-out', 'vatsim-climb', 'plan-climb', 'climb', 'climb-by-itself', 'vatsim-cruise', 'plan-cruise', 'cruise',
   'vatsim-descent', 'plan-descent', 'descent', 'vatsim-approach', 'plan-approach', 'approach', 'vatsim-taxi-in', 'plan-taxi-in', 'taxi-in',
@@ -136,7 +153,7 @@ test('risk 11: a row whose reading is not there has the reason and no figure', (
     for (const n of names) set(s, n, { state: 'unavailable', value });
     const m = stageModel(s, { lost: false });
     assert.ok(m.built);
-    const rows = m.list.rows.filter((r) => r.label.startsWith(label));
+    const rows = m.list.rows.filter((r) => r.label.startsWith(label) && r.wire !== 'more.sector.wind');
     assert.deepEqual(rows, [{ wire: 'more.why', label: `${label}, not read now`, text: "The aircraft doesn't report it." }]);
     assert.doesNotMatch(JSON.stringify([m.values, m.list]), /77,?777/);
   }
