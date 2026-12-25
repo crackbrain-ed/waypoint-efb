@@ -355,6 +355,7 @@ public sealed class DesktopWindow : IDisposable
         Follow(form);
         var timer = new System.Windows.Forms.Timer { Interval = 50 };
         Task<string>? asked = null;
+        long askedAt = 0;
         long? free = null;
         timer.Tick += (_, _) =>
         {
@@ -373,10 +374,12 @@ public sealed class DesktopWindow : IDisposable
             if (!Splash!.Standing || free <= Environment.TickCount64)
             {
                 timer.Dispose();
+                if (free is null) _log(_core is null ? "The window is shown before its browser is there." : "The window is shown before its page is drawn.");
                 Reveal(form);
             }
-            // Never two questions at once: a page that is busy answers late.
-            else if (free is null && asked is not { IsCompleted: false }) asked = DrawnAsync();
+            // One question at a time: a page that is busy answers late. One that a load has swallowed is asked anew.
+            else if (free is null && (asked is not { IsCompleted: false } || Environment.TickCount64 - askedAt > 500))
+                (asked, askedAt) = (DrawnAsync(), Environment.TickCount64);
         };
         timer.Start();
     }

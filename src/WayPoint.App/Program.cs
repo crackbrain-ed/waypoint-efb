@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Builder;
@@ -71,6 +72,16 @@ internal static class Program
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         // On a thread of its own from here on; nothing of the start waits for it.
         using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: true, UnseenWindows.On), options.DataFolder, options.Port, log.Write);
+        return Start(args, options, fixture, log, url, reset, second, splash);
+    }
+
+    /// <summary>
+    /// The whole start and the run. A method of its own: its code is made, and what it needs loaded, while the
+    /// splash is on its way, not before Main begins.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int Start(string[] args, AppOptions options, FixtureFlight? fixture, FileLog log, string url, FolderReset reset, SecondStart second, Splash? splash)
+    {
         if (options.Reset) reset.Ask(ResetKind.Settings);
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
@@ -223,7 +234,7 @@ internal static class Program
                 // A sign-in done: back to wayPoint, not left behind the window that has closed.
                 services.Sessions.SignedInByPilot += _ => shown.Open();
                 // The Windows notifications, while the window is not in front. A test run only writes them to the log.
-                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, () => !pin.AnyUnlocked, log.Write,
+                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), () => splash?.Standing != true && Foreground.IsOurs(), () => !pin.AnyUnlocked, log.Write,
                     async (id, round) => await worker.StopClientAsync(id, round),
                     told =>
                     {

@@ -190,6 +190,16 @@ test('the root says that the page is drawn, with a picture, after it and without
   assert.equal(bare.document.documentElement.hasAttribute('data-drawn'), true);
 });
 
+test('the root says it without a frame too, a moment later', () => {
+  const s = started();
+  Object.assign(s.window, { requestAnimationFrame: () => 0 });
+  s.takeOver()();
+  s.pass(149);
+  assert.equal(s.root.hasAttribute('data-drawn'), false);
+  s.pass(150);
+  assert.equal(s.root.hasAttribute('data-drawn'), true);
+});
+
 test('a page that never comes: the sentence at 5 s, and the next load is a first one again', () => {
   const s = started();
   s.pass(4999);

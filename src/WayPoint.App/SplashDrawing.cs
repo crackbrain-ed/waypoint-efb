@@ -239,9 +239,9 @@ internal sealed class SplashFont : IDisposable
 {
     public const string Regular = "B612-Regular.ttf", Bold = "B612-Bold.ttf";
     private readonly PrivateFontCollection _own = new();
+    private readonly FontFamily[] _families = [];
     /// <summary>
-    /// The program's own two files, read once and kept to its end: GDI+ remembers a font by its place in memory, and would
-    /// take another file at the same place for the one before it.
+    /// The program's own two files, read once and kept to its end: GDI+ reads the font from this memory.
     /// </summary>
     private static readonly ConcurrentDictionary<string, (IntPtr At, int Length)> Kept = new();
 
@@ -255,10 +255,16 @@ internal sealed class SplashFont : IDisposable
                 var (at, length) = open is null ? Kept.GetOrAdd(name, n => Copied(typeof(SplashFont).Assembly.GetManifestResourceStream(n))) : Copied(open(name));
                 _own.AddMemoryFont(at, length);
             }
-            Family = _own.Families.Single(f => f.IsStyleAvailable(FontStyle.Regular) && f.IsStyleAvailable(FontStyle.Bold));
+            _families = _own.Families;
+            Family = _families.Single(f => f.IsStyleAvailable(FontStyle.Regular) && f.IsStyleAvailable(FontStyle.Bold));
         }
         // Without its font the picture still comes, in Windows' own.
-        catch (Exception) { Family = SystemFonts.MessageBoxFont!.FontFamily; }
+        catch (Exception)
+        {
+            using var own = SystemFonts.MessageBoxFont!;
+            // One of its own: the font's goes with the font.
+            _families = [.. _families, Family = new FontFamily(own.Name)];
+        }
         Words = [.. SplashDrawing.Stops.Select(s => Outline(s.Word, FontStyle.Regular, SplashDrawing.WordSize, s.At.X, s.Baseline)),
             Outline(SplashDrawing.Name, FontStyle.Bold, SplashDrawing.NameSize, SplashDrawing.Mark.X, SplashDrawing.NameBaseline)];
     }
@@ -291,6 +297,8 @@ internal sealed class SplashFont : IDisposable
     public void Dispose()
     {
         foreach (var word in Words) word.Dispose();
+        // Before the collection they point into.
+        foreach (var family in _families) family.Dispose();
         _own.Dispose();
     }
 }

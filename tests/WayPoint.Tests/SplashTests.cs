@@ -212,11 +212,12 @@ public sealed class SplashTests : IDisposable
         {
             Begin(shown: () => free.Wait());
             await using var pages = await LocalPages.Start();
-            var clock = Stopwatch.StartNew();
             var window = await Waiting(_splash!, pages);
+            // From the page on: how long the browser itself takes to start is the PC's.
+            var clock = Stopwatch.StartNew();
             await Draws(window);
             await DesktopRig.Until(() => window.OnScreen, "the window");
-            Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5.5);
+            Assert.InRange(clock.Elapsed.TotalSeconds, 0, 1.5);
             await DesktopRig.Until(() => !_splash!.Standing, "the splash to end");
             clock.Restart();
             _splash.End();
@@ -278,6 +279,67 @@ public sealed class SplashTests : IDisposable
         // The test's own cloak is never lifted.
         Assert.True(Win.Of(_rig.Handle(window)).Cloaked);
         End();
+    }
+
+    [RuntimeFact]
+    public async Task The_first_look_at_the_window_has_the_page_in_it_and_not_the_bare_ground()
+    {
+        // The page draws late and says so as startPicture.ts does. Its colour is none of the window's.
+        await using var pages = await LocalPages.Start(_ => """
+            <!doctype html><body style="margin:0"><script>setTimeout(function () {
+              document.body.innerHTML = '<div style="height:100vh;background:#20c060"></div>';
+              requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.setAttribute('data-drawn', ''); }); });
+            }, 700)</script>
+            """);
+        var splash = new StandIn();
+        var window = Behind(splash, pages.Origin);
+        window.Open();
+        await DesktopRig.Until(() => window.OnScreen, "the window");
+        var handle = _rig.Handle(window);
+        using var look = Picture(handle);
+        foreach (var (x, y) in new[] { (0.3, 0.3), (0.5, 0.5), (0.8, 0.9) })
+        {
+            var seen = look.GetPixel((int)(look.Width * x), (int)(look.Height * y));
+            Assert.True(seen is { G: > 170, R: < 60, B: > 70 and < 120 }, $"{seen}");
+        }
+        End();
+    }
+
+    private static Bitmap Picture(IntPtr window)
+    {
+        GetWindowRect(window, out var at);
+        var picture = new Bitmap(at.Right - at.Left, at.Bottom - at.Top);
+        using var graphics = Graphics.FromImage(picture);
+        var to = graphics.GetHdc();
+        // 2: with what the browser draws.
+        var done = PrintWindow(window, to, 2);
+        graphics.ReleaseHdc(to);
+        Assert.True(done);
+        return picture;
+    }
+
+    /// <summary>Windows' own events of this program: what a screen reader hears.</summary>
+    [RuntimeFact]
+    public async Task It_raises_no_alert_and_no_focus_from_its_first_frame_to_its_end()
+    {
+        var heard = new List<(uint Event, IntPtr Window)>();
+        Heard hear = (_, what, window, _, _, _, _) => { lock (heard) heard.Add((what, window)); };
+        // 2 an alert, 3 a window in front, 0x8002 shown, 0x8005 the focus.
+        var hooks = _rig.On(() => new[] { SetWinEventHook(2, 3, 0, hear, Environment.ProcessId, 0, 0), SetWinEventHook(0x8002, 0x8005, 0, hear, Environment.ProcessId, 0, 0) });
+        try
+        {
+            Assert.DoesNotContain(IntPtr.Zero, hooks);
+            Begin();
+            var window = await Window();
+            await DesktopRig.Until(() => { lock (heard) return heard.Contains((0x8002, window.Handle)); }, "its own show");
+            await Task.Delay(300);
+            _splash!.End();
+            await Gone();
+            await Task.Delay(100);
+            lock (heard) Assert.DoesNotContain(heard, h => h.Window == window.Handle && h.Event is (2 or 3 or 0x8005));
+        }
+        finally { _rig.On(() => { foreach (var hook in hooks) UnhookWinEvent(hook); }); }
+        GC.KeepAlive(hear);
     }
 
     [RuntimeFact]
@@ -460,6 +522,10 @@ public sealed class SplashTests : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     private struct Edges { public int Left, Top, Right, Bottom; }
 
+    private delegate void Heard(IntPtr hook, uint what, IntPtr window, int thing, int child, uint thread, uint time);
+    [DllImport("user32.dll")] private static extern IntPtr SetWinEventHook(uint from, uint to, IntPtr module, Heard heard, int process, uint thread, uint how);
+    [DllImport("user32.dll")] private static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr window, IntPtr to, uint how);
     [DllImport("user32.dll", EntryPoint = "GetForegroundWindow")] private static extern IntPtr Foreground();
     [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
     [DllImport("user32.dll")] private static extern IntPtr GetFocus();

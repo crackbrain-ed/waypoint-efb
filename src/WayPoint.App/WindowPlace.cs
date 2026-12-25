@@ -83,10 +83,14 @@ public static class WindowPlace
     }
 }
 
+/// <summary>How window.json is read and written, made by the build: the splash reads it before anything else is warm.</summary>
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web, WriteIndented = true)]
+[JsonSerializable(typeof(SavedWindow))]
+internal sealed partial class SavedWindowJson : JsonSerializerContext;
+
 /// <summary>window.json in the data folder.</summary>
 public sealed class WindowFile(string folder, Action<string> log)
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     private SavedWindow? _held;
 
     private string File_ => Path.Combine(folder, "window.json");
@@ -96,7 +100,7 @@ public sealed class WindowFile(string folder, Action<string> log)
     {
         try
         {
-            var read = JsonSerializer.Deserialize<SavedWindow>(Text(), Json);
+            var read = JsonSerializer.Deserialize(Text(), SavedWindowJson.Default.SavedWindow);
             _held = read is { Width: > 0, Height: > 0 } && double.IsFinite(read.Width) && double.IsFinite(read.Height) ? read : null;
             // Any other word is none. What is held stays as the file has it, so the next save writes it clean.
             return _held is { Theme: not (null or "dark" or "light") } ? _held with { Theme = null } : _held;
@@ -119,7 +123,7 @@ public sealed class WindowFile(string folder, Action<string> log)
         {
             Directory.CreateDirectory(folder);
             var temp = File_ + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(window, Json));
+            File.WriteAllText(temp, JsonSerializer.Serialize(window, SavedWindowJson.Default.SavedWindow));
             File.Move(temp, File_, true);
             _held = window;
         }
