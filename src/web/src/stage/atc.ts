@@ -67,7 +67,8 @@ const SURFACE: readonly (Role | undefined)[] = ['delivery', 'ground', 'tower'];
 function stationsOf(s: Snapshot, page: Page) {
   const stage = screenStage(s), end = (ends as Partial<Record<string, 'from' | 'to'>>)[stage] ?? null, chain = chains[nearLanding(s, page.last) !== null ? 'near' : stage];
   const airport = end === 'from' ? live.networkFrom(s) : end === 'to' ? live.networkTo(s) : null, online = end === 'from' ? live.stationsFrom(s) : end === 'to' ? live.stationsTo(s) : undefined;
-  const known = fresh(s), here = known ? (live.atcHere(s) ?? []).map(placed('atc.here')) : [], next = known ? (live.atcNext(s) ?? []).map(placed('atc.next')) : [];
+  // Where nobody can tell the stage, nothing is counted down.
+  const known = fresh(s), here = known ? (live.atcHere(s) ?? []).map(placed('atc.here')) : [], next = known ? (live.atcNext(s) ?? []).map(placed('atc.next')).map((x) => (stage === 'unknown' ? { ...x, note: 'likely next' } : x)) : [];
   const order = (x: Station) => ROLES.indexOf(x.role!), by = (a: Station, b: Station) => order(a) - order(b) || (a.name < b.name ? -1 : a.name > b.name ? 1 : a.frequency < b.frequency ? -1 : 1);
   const there = known ? (online ?? []).map((o): Station => { const kind = kindAt(airport?.icao, o.name); return { wire: 'txi.freq', name: o.name, frequency: o.frequency, kind, role: roleOf(kind, o.name), note: end === 'to' && stage !== 'taxiIn' ? 'at arrival' : null }; }).sort(by) : [];
   // A Control or an Approach with an outline is told by that, and stays likely. Tower, Ground and Delivery are the airport's own.

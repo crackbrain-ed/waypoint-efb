@@ -31,7 +31,7 @@ export interface AroundLine {
   actions: LinePress[];
   apps?: LineApp[];
 }
-export interface AroundPage { lost: boolean; place: Place; page: PageId }
+export interface AroundPage { lost: boolean; place: Place; page: PageId; /** The page of today is what stands there, and it does not say that the settings can't be read. */ today?: boolean }
 
 /** The words of a line. */
 export const lineText = ({ title, body }: Pick<AroundLine, 'title' | 'body'>): string => both(title, body);
@@ -124,18 +124,19 @@ function recorder(s: Snapshot, { page }: AroundPage): AroundLine[] {
 }
 
 const plain = (id: 'lost' | 'recorder') => (b: BannerText): AroundLine => ({ id, ...(id === 'recorder' && { wire: 'rec.line' }), ...caution, title: b.title, body: b.body, actions: [] });
-/** Where no flight says it: on Start, and on the first questions, which are asked again while nobody can read the answers. */
-const unread = (s: Snapshot, page: PageId): AroundLine[] => ((page === 'start' || page === 'firstRun') && settingsUnread(s) ? [{ id: 'settings', wire: 'set.unread', tone: 'caution', icon: 'failed', ...UNREAD, actions: [] }] : []);
+/** Where no sentence of a flight says it: on Start, on the first questions, which are asked again while nobody can read the answers, on every flight that is drawn by the page of today, and on one that was interrupted. */
+const saysNot = (s: Snapshot, { page, today }: AroundPage): boolean => page === 'start' || page === 'firstRun' || (page === 'flight' && (!!today || interrupted(s)));
+const unread = (s: Snapshot, at: AroundPage): AroundLine[] => (saysNot(s, at) && settingsUnread(s) ? [{ id: 'settings', wire: 'set.unread', tone: 'caution', icon: 'failed', ...UNREAD, actions: [] }] : []);
 const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
 /**
  * The first is the one that shows; the others are one press behind it. Without the core only that is said, once: a flight's own sentence says
  * it on its page, and nothing else is of now.
  */
 export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
-  if (at.page === 'firstRun') return at.lost ? [] : unread(s, at.page);
+  if (at.page === 'firstRun') return at.lost ? [] : unread(s, at);
   if (at.lost) return at.page === 'flight' ? [] : banners(null, true, false).map(plain('lost'));
   const start = at.page === 'start';
   return [
-    ...unread(s, at.page), countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(start ? [update(s, at.place) ?? (at.place === 'pc' ? null : named(s)), crash(s)] : NEWS.includes(at.page) ? [named(s)] : []),
+    ...unread(s, at), countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(start ? [update(s, at.place) ?? (at.place === 'pc' ? null : named(s)), crash(s)] : NEWS.includes(at.page) ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

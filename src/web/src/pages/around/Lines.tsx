@@ -23,7 +23,7 @@ const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => (
 
 /** That the settings can't be read, over a page of today: that page does not say it. */
 export function SettingsLine({ told, lost, place, page }: Omit<LinesProps, 'actions'>) {
-  const line = linesOf(told, { lost, place, page }).find((l) => l.id === 'settings');
+  const line = linesOf(told, { lost, place, page, today: true }).find((l) => l.id === 'settings');
   return line ? <Banner {...drawn(line)} actions={[]} /> : null;
 }
 

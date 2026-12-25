@@ -1786,12 +1786,12 @@
      },
      "times": {
       "local": {
-       "time": "08:39",
+       "time": "08:24",
        "word": "local"
       },
-      "zulu": "10:39Z",
-      "note": "landing, day",
-      "said": "Local 08:39, 10:39 Zulu, landing, day"
+      "zulu": "10:24Z",
+      "note": "now",
+      "said": "Local 08:24, 10:24 Zulu, now"
      },
      "first": true,
      "city": "off",
@@ -1908,7 +1908,7 @@
   "next": {
    "figure": "124.200",
    "icon": "atc-approach",
-   "text": "XEXB Approach, likely in 9 min"
+   "text": "XEXB Approach, likely next"
   },
   "calls": false,
   "clear": null,
@@ -2026,12 +2026,12 @@
      {
       "wire": "atc.next",
       "label": "XEXB Approach",
-      "text": "124.200, likely in 9 min"
+      "text": "124.200, likely next"
      },
      {
       "wire": "atc.next",
       "label": "XEXB Tower",
-      "text": "122.100, likely in 14 min"
+      "text": "122.100, likely next"
      },
      {
       "wire": "more.source",
@@ -2138,7 +2138,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 nm, in 4 min"
+      "text": "29 nm"
      }
     ]
    },
@@ -2153,7 +2153,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 nm, in 15 min"
+      "text": "107 nm"
      }
     ]
    },

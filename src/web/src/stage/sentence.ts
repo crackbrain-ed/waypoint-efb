@@ -7,6 +7,7 @@ import { waitingForFlight } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { oldText, sinceText } from './old.ts';
+import { notSaved } from './trouble.ts';
 import type { Page } from './values.ts';
 
 const order = ['failed', 'turn', 'caution', 'working', 'plain'] as const;
@@ -32,10 +33,10 @@ const stands = (s: Snapshot): boolean => live.sim(s) === 'paused' || silent(s);
 export const allOldSince = (s: Snapshot, page: Page): string | null | undefined => (page.lost || stands(s) ? live.simReadAt(s) : undefined);
 
 export const UNANSWERED = "wayPoint isn't answering.";
-/** Nothing on the page is new any more, so nothing else is said. The time stands, and an age would stand with it: so the time of the values is said. */
+/** Nothing on the page is new any more, so nothing else is said but that the flight was not being saved. The time stands, and an age would stand with it: so the time of the values is said. */
 export function notAnswering(s: Snapshot, page: Page): StageSentence {
-  const at = allOldSince(s, page);
-  return { tone: 'caution', icon: null, text: at ? `wayPoint isn't answering. The values were read at ${formatTime(at)}.` : UNANSWERED };
+  const at = allOldSince(s, page), second = notSaved(s);
+  return { tone: 'caution', icon: null, text: at ? `wayPoint isn't answering. The values were read at ${formatTime(at)}.` : UNANSWERED, ...(second && { second }) };
 }
 
 /** While the flight is open and saved it is kept. Before it has moved there is nothing to keep. */

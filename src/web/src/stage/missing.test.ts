@@ -10,6 +10,8 @@ import { answers } from '../testing/wire.ts';
 import { cantTellReason, navFoot, reasonText } from '../viewModel.ts';
 import { flying } from '../wire/values/flying.ts';
 import { linesOf } from './around.ts';
+import { footOf } from './foot.ts';
+import { interruptedOf } from './interrupted.ts';
 import { remember, stageModel, type StageDrawing } from './model.ts';
 import { mostUrgent, type StageSentence, type Tone } from './sentence.ts';
 import type { LastPlace, Page } from './values.ts';
@@ -259,4 +261,37 @@ test('risk 2: with something asked, what failed stands in front and both keep th
   off.flight!.asks = structuredClone(asking.flight!.asks);
   const d = draw(off);
   assert.ok(d.step && d.sentence && d.sentence.text !== 'Sim not connected.', d.sentence?.text);
+});
+
+test('E2.10: where today\'s page or the interruption is what stands there, the line says it, and beside a sentence of its own it does not', () => {
+  const said = (s: Snapshot, today = false, lost = false) => linesOf(settingsGone(s), { lost, place: 'pc', page: 'flight', today }).filter((l) => l.id === 'settings').length;
+  for (const name of ['vatsim-away', 'vatsim-on-stand', 'vamsys-complete', 'dispatch-booking-ask']) assert.equal(said(load(name), true), 1, name);
+  for (const name of ['interrupted-restart', 'resume-waiting']) assert.deepEqual([said(load(name)), said(load(name), true)], [1, 1], name);
+  assert.equal(said(flight()), 0);
+  assert.equal(linesOf(load('vatsim-away'), { lost: false, place: 'pc', page: 'flight', today: true }).filter((l) => l.id === 'settings').length, 0, 'read again it is gone');
+});
+
+test('without the core a flight that was not being saved still says so, under the sentence, and on the interruption too', () => {
+  for (const problem of ['store-unreadable', '', 'backups-unavailable']) {
+    const s = unsaved(flight(), problem), here = draw(s).sentence!, lost = draw(s, gone).sentence!;
+    assert.match(lost.text, /^wayPoint isn't answering\./);
+    assert.equal(lost.second, `${here.text} ${here.second}`, problem);
+    assert.equal(interruptedOf(unsaved(load('interrupted-restart'), problem), gone)!.sentence.second, lost.second, problem);
+  }
+  assert.equal(draw(flight(), gone).sentence!.second, undefined);
+});
+
+test('E2.9: a stage nobody can tell counts nothing down anywhere: not to the next controller, not in a list', () => {
+  const ahead = /\bin (about |under )?\d+ (min|h|nm)\b/, d = draw(ambiguous(flight()));
+  assert.match(draw(flight()).atc!.next!.text, ahead, 'the same flight with its stage does');
+  assert.equal(d.atc!.next!.text, 'XEXB Approach, likely next');
+  assert.equal(d.atc!.next!.figure, draw(flight()).atc!.next!.figure);
+  for (const part of [d.atc, d.values, d.list, d.sentence, d.stops]) assert.doesNotMatch(JSON.stringify(part), ahead);
+});
+
+test('the foot has no landing time of a sim that is silent or gone', () => {
+  const at = (s: Snapshot) => { const m = draw(s); return footOf(s, m.stage as never, m.line, { from: null, to: null }, { from: null, to: null }).find((a) => a.end === 'to')!.times; };
+  const now = at(flight());
+  assert.match(now.note!, /^landing/);
+  for (const s of [silence(flight()), simOff(flight())]) { assert.equal(at(s).note, 'now'); assert.notEqual(at(s).zulu, now.zulu); assert.doesNotMatch(at(s).said, /landing/); }
 });
