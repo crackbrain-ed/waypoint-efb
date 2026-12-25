@@ -163,7 +163,7 @@ function draw(data: Data, box: Box) {
       {rows.score && <text className="wl-chart__word" x={box.left - 8} y={row(first + rows.gates.length) + 5} textAnchor="end">{rows.score.name}</text>}
       {rows.score && points.map((p, i) => p.score && <text className={i === at ? 'wl-chart__word wl-chart__word--strong' : 'wl-chart__word'} x={x(i)} y={row(first + rows.gates.length) + 5} textAnchor="middle" key={p.id}>{p.score}</text>)}
       {tall && chosen && <text className="wl-chart__word wl-chart__word--strong" x={Math.max(half, Math.min(box.width - half, x(at)))} y="14" textAnchor="middle">{chosen.figure}</text>}
-      {!tall && <FootWords box={box} words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x)]} />}
+      {!tall && <FootWords box={box} words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x).filter((m) => !(chosen?.name.endsWith(` ${m.text}`) && Math.abs(x(at) - m.x) < wordWidth(chosen.name) + 24))]} />}
     </>
   );
 }
