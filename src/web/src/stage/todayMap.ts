@@ -5,8 +5,8 @@ import type { StageId } from '../state.ts';
 export interface TodayRow {
   /** Its ids in the maps. It is found under any of them. */
   wires: readonly string[];
-  /** On the screen, on the line, only in a list one press away, or with the airports of the foot: in a cell, or in the list of its name. */
-  at: 'screen' | 'line' | 'list' | 'foot';
+  /** On the screen, on the line, only in a list one press away, or with the airports of the foot: in a cell, or in the list of its name; a press or a link under a list. */
+  at: 'screen' | 'line' | 'list' | 'foot' | 'press' | 'link';
   /** The task that shows it, while it can't be seen yet. */
   until?: string;
   /** Left out while the reading is old: what it compares is of now. */
@@ -65,6 +65,8 @@ const runwayDrawn: Rows = { 'drawing runway': { wires: ['std.rwy', 'air.run'], a
 export const flightToday: Partial<Record<StageId, Rows>> = {
   prepare: {
     ...everywhere, ...brief, ...departure, ...report,
+    'pass again': { wires: ['dis.read'], at: 'press' },
+    'link ofp': { wires: ['out.ofp'], at: 'link' }, 'link ofp foot': { wires: ['out.ofp'], at: 'link' },
     'value windHere': { wires: ['more.wind.sim'], at: 'list' },
     'under windHere': { wires: ['more.wind.sim'], at: 'list' },
     'value temperature': { wires: ['foot.temp'], at: 'foot' },

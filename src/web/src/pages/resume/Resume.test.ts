@@ -70,6 +70,25 @@ test('End asks first: what is kept is said, Keep the flight sends nothing, and a
   end();
 });
 
+test('the list has how long and how far it had flown, its track and the autopilot, or why that is not known', () => {
+  const rows = (s: Snapshot) => interruptedOf(s, now)!.values[0].more.rows.filter((r) => r.wire !== 'int.board').map((r) => [r.label, r.text]);
+  const flown = [['In the air', '16 min'], ['Flown', '92 nm'], ['Track, true', '090°']];
+  assert.deepEqual(rows(load('interrupted-sim-closed')), [...flown, ['Autopilot, not known', "MSFS isn't running."]]);
+  assert.deepEqual(rows(load('interrupted-restart')).at(-1), ['Autopilot', 'On, read 10:26Z']);
+  const s = load('interrupted-sim-closed');
+  s.flight!.figures.takeOffAt = null;
+  assert.deepEqual(rows(s), [], 'on the ground there is none of it');
+});
+
+test('while the sim is off the waiting page says to start it, and that wayPoint keeps listening', () => {
+  const s = load('resume-waiting'), second = () => interruptedOf(s, now)!.sentence.second;
+  assert.equal(second(), 'Start MSFS, wayPoint keeps listening for it. Then load it on the world map. The time from 10:24Z stays marked as not recorded.');
+  s.tools = [{ ...s.tools![0], id: 'msfs2024', state: 'running' }];
+  assert.match(second()!, /^MSFS isn't connected yet, wayPoint keeps listening for it\. /);
+  s.sim.state = 'running';
+  assert.equal(second(), 'In MSFS, on the world map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.');
+});
+
 test('while Resume waits the next step leads: load the aircraft, with the position to copy', async () => {
   const { sent, end } = await openLine(load('resume-waiting'));
   assert.match(words(), /^Load your aircraft at the last position\./);

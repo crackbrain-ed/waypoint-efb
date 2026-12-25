@@ -1,14 +1,14 @@
 // A flight that was interrupted: what was saved, where the aircraft was last, and what each of the two answers does. Nothing here is of now.
 import { cannotTell, lastPosition, resumeNote, stagesFlown } from '../recoveryWords.ts';
 import type { Interruption, Snapshot } from '../state.ts';
-import { ask, stageName } from '../viewModel.ts';
-import { altitudeText, degreesText, formatNumber, formatTime } from '../wire/format.ts';
+import { ask, reasonText, simNotLinkedYet, stageName } from '../viewModel.ts';
+import { altitudeText, degreesText, durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import type { StageButtons } from './buttons.ts';
 import { headOf } from './head.ts';
 import { lineOf } from './line.ts';
 import { AT_STAND, DOWN, type Place } from './linePlace.ts';
-import { row, type StageList } from './more.ts';
+import { row, type StageList, type StageRow } from './more.ts';
 import { pictureOf, type StagePicture } from './picture.ts';
 import { notAnswering, type StageSentence } from './sentence.ts';
 import type { Page, StageValue } from './values.ts';
@@ -51,13 +51,27 @@ function lastSeen(i: Interruption, position: string | null, list: StageList): St
   return [{ ...lead, lead: true, more: list, ...(position && { under: { wire: 'int.position', text: `at ${position}` } }) }, ...others];
 }
 
+/** What today's page has beside the last values: how long and how far it had flown, its track, and the autopilot. Up to the interruption, or to the last reading where wayPoint tracks again. */
+function flownSoFar(s: Snapshot, i: Interruption): StageRow[] {
+  const up = live.takeOffAt(s), flown = live.flown(s), track = live.track(s), v = live.autopilot(s), until = i.landedAt ?? (i.recordingSince && live.simReadAt(s)) ?? i.lastSeen?.at ?? i.at;
+  if (!up) return [];
+  return [
+    row('more.air', 'In the air', durationText(Math.max(0, Date.parse(until) - Date.parse(up)))), ...(flown == null ? [] : [row('more.flown', 'Flown', `${formatNumber(flown)} nm`)]), ...(track == null ? [] : [row('more.track', 'Track, true', degreesText(track))]),
+    ...(i.landedAt ? [] : [v?.state !== 'unavailable' && typeof v?.value === 'boolean' ? row('air.autopilot', 'Autopilot', [v.value ? 'On' : 'Off', v.at && `read ${formatTime(v.at)}`].filter(Boolean).join(', ')) : row('more.why', 'Autopilot, not known', `${reasonText(s, v?.reason === 'simOff' ? 'simOff' : 'notReported')}.`)]),
+  ];
+}
+
+/** The first thing to do while the sim is not there. */
+const load = (s: Snapshot): string => (live.sim(s) !== 'off' ? 'In MSFS, on the world map. wayPoint will see it.'
+  : `${simNotLinkedYet(s) ? "MSFS isn't connected yet" : 'Start MSFS'}, wayPoint keeps listening for it. Then load it on the world map.`);
+
 export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | null {
   const i = live.interruption(s), flight = live.flightId(s), asked = ask(s);
   if (!i || !flight || !asked || !interrupted(s)) return null;
   const at = formatTime(i.at), started = formatTime(live.startedAt(s)!), position = lastPosition(s), args = { flight, question: i }, [what, why] = cannotTell[i.cause], before = i.stageBefore && stageName(i.stageBefore);
   const list: StageList = { title: 'What wayPoint knows', rows: [
     row('int.board', 'Recorded', i.offBlocksAt ? `Off blocks ${formatTime(i.offBlocksAt)} to ${at}` : `${started} to ${at}`), row('int.board', 'Stages', stagesFlown(i)),
-    ...(i.lastSeen ? [row('int.board', 'Last seen', formatTime(i.lastSeen.at))] : []), ...(i.recordingSince ? [row('int.board', 'Tracking again', `Since ${formatTime(i.recordingSince)}`)] : []),
+    ...(i.lastSeen ? [row('int.board', 'Last seen', formatTime(i.lastSeen.at))] : []), ...(i.recordingSince ? [row('int.board', 'Tracking again', `Since ${formatTime(i.recordingSince)}`)] : []), ...flownSoFar(s, i),
     row('int.board', what, why), row('int.board', 'Resume flight', resumeNote(i)),
   ] };
   const shape = lastStage(i.stageBefore), last = page.last?.flight === flight ? page.last : null, place: Place = { at: last?.at ?? shape.at, placed: false };
@@ -66,7 +80,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
   return {
     key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting}`,
     sentence: page.lost ? notAnswering(s, page) : i.resumeWaiting
-      ? { tone: 'turn', icon: 'hand', text: 'Load your aircraft at the last position.', second: `In MSFS, on the world map. wayPoint will see it. The time from ${at} stays marked as not recorded.` }
+      ? { tone: 'turn', icon: 'hand', text: 'Load your aircraft at the last position.', second: `${load(s)} The time from ${at} stays marked as not recorded.` }
       : { tone: 'turn', icon: 'needs-you', text: `This flight was interrupted at ${at}.`, second: `${causes[i.cause]} wayPoint saved the flight up to that moment. ${resumes(i)}` },
     values: lastSeen(i, position, list), list, picture: pictureOf(line, headOf(s), null), position,
     buttons: i.resumeWaiting

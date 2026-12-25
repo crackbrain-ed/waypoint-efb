@@ -6,11 +6,14 @@ import { briefBox } from '../brief.ts';
 import { flightBand, gateRows } from '../flightBand.ts';
 import { legSector } from '../flightPage.ts';
 import type { Text } from '../flightScreen.ts';
+import { passShown } from '../flyModel.ts';
 import { level, openLeg } from '../openLeg.ts';
 import type { SectorWeather, Snapshot, StageId, Value } from '../state.ts';
 import { load } from '../testing/snapshots.ts';
+import { presses } from '../wire/presses/index.ts';
 import { values as map } from '../wire/values/index.ts';
 import { footOf } from './foot.ts';
+import { interruptedOf } from './interrupted.ts';
 import { endsOf } from './light.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { flightToday, type TodayRow } from './todayMap.ts';
@@ -25,9 +28,11 @@ function today(s: Snapshot, lost: boolean): Item[] {
   const keyOf = (v: { key: string; label: string }) => (v.label === 'Wind here' ? 'windHere' : v.key);
   const sector = legSector(leg, s, lost), whole = true, brief = briefBox(s, []);
   return [
+    // The boarding pass: the plan can be read once more.
+    ...(passShown(s) && s.flight!.plan ? [{ key: 'pass again', text: 'Read plan again', read: true, whole } as const] : []),
     ...(!brief ? [] : [
       ...(brief.lines ?? []).flatMap((l): Item[] => [{ key: 'brief line', text: `${l.before ?? ''}${l.strong ?? ''}${l.text}`, read: true, whole }, ...(l.more ?? []).map((text): Item => ({ key: 'brief more', text, read: true, whole }))]),
-      ...brief.rows.map((r): Item => ({ key: 'brief row', text: `${r.label} ${r.value}`, read: true, whole })), ...(brief.foot ? [{ key: 'brief read', text: brief.foot, read: true, whole } as const] : []),
+      ...brief.rows.map((r): Item => ({ key: 'brief row', text: `${r.label} ${r.value}`, read: true, whole })), ...(brief.foot ? [{ key: 'brief read', text: brief.foot, read: true, whole } as const] : []), ...(brief.ofp ? [{ key: 'link ofp', text: brief.ofp, read: true, whole } as const, { key: 'link ofp foot', text: brief.ofp, read: true, whole } as const] : []),
     ]),
     ...(!sector ? [] : [
       ...sector.lines.map((l): Item => ({ key: l.strong ? 'sector warning' : 'sector said', text: `${l.strong ?? ''}${l.text}`, read: true, whole })),
@@ -65,6 +70,8 @@ const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage,
 function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}${r.tag === 'plan' ? ' plan' : ''}`);
+  if (at === 'link') return key.endsWith('foot') ? footThere(s, lost, d).flatMap((a) => a.list.ofp ?? []) : d.values.flatMap((v) => v.more.ofp ?? []);
+  if (at === 'press') return d.values.flatMap((v) => v.more.presses ?? []).filter((p) => has(p.press)).map((p) => p.label);
   if (at === 'list') return rows;
   if (at === 'foot') return footThere(s, lost, d).flatMap((a) => [...a.cells.filter((c) => has(c.wire)).map((c) => `${c.label ?? ''} ${c.text}`), ...a.list.rows.filter((r) => has(r.wire ?? '')).map((r) => `${r.label} ${r.text}`)]);
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
@@ -138,9 +145,19 @@ test('risk 4: every value of today has its place in every stage, with a plan and
   }
   const rows = Object.entries(flightToday).flatMap(([stage, of]) => Object.entries(of).map(([key, r]) => [`${stage} ${key}`, r] as const));
   assert.deepEqual(rows.map(([key]) => key).filter((key) => !seen.has(key)), [], 'no row is for something today does not have');
-  assert.deepEqual(rows.flatMap(([, r]) => r.wires).filter((w) => !(w in map)), []);
+  assert.deepEqual(rows.flatMap(([, r]) => r.wires).filter((w) => !(w in map) && !(w in presses)), []);
   const waits = rows.filter(([, r]) => r.until);
   t.diagnostic(`not to be seen yet: ${waits.map(([key, r]) => `${key} (${r.wires.join(', ')}; ${r.until})`).join('; ')}`);
+});
+
+test('an interrupted flight keeps what today has beside its last values, with the same figures', () => {
+  for (const name of ['interrupted-sim-closed', 'interrupted-restart', 'resume-waiting'] as const) {
+    const s = load(name), rows = interruptedOf(s, { lost: false })!.values[0].more.rows;
+    for (const [key, wire] of [['air', 'more.air'], ['flown', 'more.flown'], ['track', 'more.track']] as const) {
+      const was = openLeg(s, false).also.find((r) => r.key === key)!;
+      assert.deepEqual(rows.filter((r) => r.wire === wire).map((r) => r.text), [was.value], `${name}, ${was.label}`);
+    }
+  }
 });
 
 test('risk 10: one that has no row, and one that is gone from the page, are found', () => {
