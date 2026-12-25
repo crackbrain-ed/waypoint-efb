@@ -63,3 +63,22 @@ test('the messages of a controller do not hide what else can be done in the list
   assert.ok(['dis.read', 'atc.clear'].every((id) => list().querySelector(`[data-press="${id}"]`)), list().innerHTML.slice(-600));
   end();
 });
+
+test('risk 2: the flight time stands between the airports at the stand, as the plan\'s, and on a phone in the list alone', async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { page, end } = await openLine(load('plan-loading')), middle = all('.wl-between');
+    assert.deepEqual(middle.map((e) => e.textContent), phone ? [] : ['35 min plan']);
+    page.click(lead());
+    assert.equal(list().querySelector('[data-v="more.flightTime"]')!.textContent, '35 min plan');
+    end();
+  }
+  media.phone = false;
+  const s = load('plan-loading');
+  s.flight!.plan!.times.landing = null;
+  for (const told of [s, load('vatsim-cruise'), load('prepare')]) {
+    const { end } = await openLine(told);
+    assert.equal(all('.wl-between').length, 0);
+    end();
+  }
+});

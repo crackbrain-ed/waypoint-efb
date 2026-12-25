@@ -5,12 +5,14 @@ import { placeLine } from '../../wire/placeName.ts';
 import { footOf } from '../../stage/foot.ts';
 import { endsOf } from '../../stage/light.ts';
 import type { StageDrawing } from '../../stage/model.ts';
+import { flightTime } from '../../stage/planFacts.ts';
 import { lightOf } from '../../stage/sky.ts';
 import type { ScreenStage } from '../../flightScreen.ts';
 import { MoreList } from '../../ui/base/MoreList.tsx';
 import type { LineProps } from '../../ui/line/Line.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
 import { Popover } from '../../ui/overlay/Popover.tsx';
+import { Between } from '../../ui/weather/Between.tsx';
 import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
 import { Foot, Pictures, UnderLine, useShown, type Airport } from '../../ui/lib/airports.tsx';
 import { read, subscribe, write } from '../../wire/keep.ts';
@@ -26,7 +28,7 @@ const kept = { from: 'weatherFrom', to: 'weatherTo' } as const;
 export interface AroundStage {
   sky: ReactNode;
   under: NonNullable<LineProps['children']>;
-  bands: Pick<Bands, 'foot' | 'pictures'>;
+  bands: Pick<Bands, 'foot' | 'pictures' | 'between'>;
   /** The open list. */
   drawn: ReactNode;
   /** What the light on the line says, for who can't see it. */
@@ -48,13 +50,16 @@ export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told'
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
+  // On a phone, which shows one airport, it is in the list of the plan alone.
+  const time = stage === 'prepare' && shown.length === 2 ? flightTime(told) : null;
   const bands = useMemo((): AroundStage['bands'] => (shown.length === 0 ? {} : {
     foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
       mode: modes[end], onMode: (mode) => write(kept[end], mode),
       more: { press: 'wx.more', open: open === end, onPress: (from) => { opener.current = from; setOpen(end); } },
     })} />,
     pictures: <Pictures airports={shown} phone={phone} still={still} bare={bare} />,
-  }), [shown, phone, stage, modes, open, still, bare]);
+    ...(time && { between: <div data-v="more.flightTime"><Between time={time} tag="plan" /></div> }),
+  }), [time, shown, phone, stage, modes, open, still, bare]);
   return {
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,

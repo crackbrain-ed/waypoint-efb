@@ -16,6 +16,7 @@ after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
 const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
+const { flightTime } = await source('/src/stage/planFacts.ts') as typeof import('../../stage/planFacts.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
@@ -51,7 +52,7 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
-    around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, modes },
+    around: { ...(m.stage === 'prepare' && flightTime(s) && { time: flightTime(s) }), sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, modes },
   }));
 }
 

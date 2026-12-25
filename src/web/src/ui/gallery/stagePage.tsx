@@ -14,6 +14,7 @@ import { Popover } from '../overlay/Popover.tsx';
 import { AppShell } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
 import { NavRail, type Place } from '../shell/NavRail.tsx';
+import { Between } from '../weather/Between.tsx';
 import { NetState, type NetStateProps } from '../shell/NetState.tsx';
 import type { WindOver } from '../line/WindArrow.tsx';
 import { SkyGround, type SkyColour } from '../shell/SkyGround.tsx';
@@ -65,7 +66,7 @@ export interface Drawn {
   label: string;
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
-  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
+  around: { time?: string; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
 type StepOf = StepsUnderProps['steps'][number];
@@ -114,6 +115,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           next: next && <Value wire="atc.next" next={next} />,
           actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} bare={over !== null} />,

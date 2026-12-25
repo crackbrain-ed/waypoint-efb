@@ -10,6 +10,7 @@ import { passShown } from '../flyModel.ts';
 import { level, openLeg } from '../openLeg.ts';
 import type { SectorWeather, Snapshot, StageId, Value } from '../state.ts';
 import { load } from '../testing/snapshots.ts';
+import { durationText } from '../wire/format.ts';
 import { presses } from '../wire/presses/index.ts';
 import { values as map } from '../wire/values/index.ts';
 import { footOf } from './foot.ts';
@@ -29,7 +30,7 @@ function today(s: Snapshot, lost: boolean): Item[] {
   const sector = legSector(leg, s, lost), whole = true, brief = briefBox(s, []);
   return [
     // The boarding pass: the plan can be read once more.
-    ...(passShown(s) && s.flight!.plan ? [{ key: 'pass again', text: 'Read plan again', read: true, whole } as const] : []),
+    ...(passShown(s) && s.flight!.plan ? [{ key: 'pass again', text: 'Read plan again', read: true, whole } as const, ...passOf(s.flight!.plan)] : []),
     ...(!brief ? [] : [
       ...(brief.lines ?? []).flatMap((l): Item[] => [{ key: 'brief line', text: `${l.before ?? ''}${l.strong ?? ''}${l.text}`, read: true, whole }, ...(l.more ?? []).map((text): Item => ({ key: 'brief more', text, read: true, whole }))]),
       ...brief.rows.map((r): Item => ({ key: 'brief row', text: `${r.label} ${r.value}`, read: true, whole })), ...(brief.foot ? [{ key: 'brief read', text: brief.foot, read: true, whole } as const] : []), ...(brief.ofp ? [{ key: 'link ofp', text: brief.ofp, read: true, whole } as const, { key: 'link ofp foot', text: brief.ofp, read: true, whole } as const] : []),
@@ -61,6 +62,11 @@ function today(s: Snapshot, lost: boolean): Item[] {
       { key: 'about a gate', of: g.id, text: gateRows(g).map((r) => r.at?.slice(11, 16) ?? r.words).join(' '), read: !!g.at || g.state !== 'todo' && g.state !== 'next' },
     ]),
   ];
+}
+
+/** Its head and its middle, as components/BoardingPass.tsx draws them. */
+function passOf({ times: { takeOff, landing } }: NonNullable<NonNullable<Snapshot['flight']>['plan']>): Item[] {
+  return takeOff && landing ? [{ key: 'pass time', text: durationText(Date.parse(landing) - Date.parse(takeOff)), read: true, whole: true, plan: true }] : [];
 }
 
 type Drawing = StageDrawing & { stage: Parameters<typeof footOf>[1] };
