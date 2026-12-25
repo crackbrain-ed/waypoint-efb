@@ -47,7 +47,8 @@ function today(s: Snapshot, lost: boolean): Item[] {
 }
 
 type Drawing = StageDrawing & { stage: Parameters<typeof footOf>[1] };
-const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage, d.line, endsOf(s, null, null), { from: null, to: null }, { lost, top: d.values });
+/** The airport of the stage alone: the other one's equal figure is no place. */
+const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage, d.line, endsOf(s, null, null), { from: null, to: null }, { lost, top: d.values }).filter((a) => a.first);
 /** What the new page has under an id, where: on the screen, on the line, in a list. */
 function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);

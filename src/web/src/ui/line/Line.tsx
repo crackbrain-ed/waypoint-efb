@@ -66,7 +66,13 @@ export function Line(props: LineProps) {
   };
   // The room changes with the window and with what stands over and under the line: a report shown as it was sent makes the foot higher.
   useLayoutEffect(measure);
-  useEffect(() => { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }, []);
+  useEffect(() => {
+    window.addEventListener('resize', measure);
+    // A foot that grows without the line being drawn anew, such as when the typeface comes in.
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    sizes?.observe(place.current!);
+    return () => { window.removeEventListener('resize', measure); sizes?.disconnect(); };
+  }, []);
   return (
     <div className="wl-line__room" ref={place} data-wl-motion={still ? 'still' : undefined}>
       {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}

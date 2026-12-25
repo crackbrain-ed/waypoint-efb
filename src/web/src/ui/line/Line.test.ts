@@ -232,3 +232,23 @@ test('E3.9: a new part that a later station cuts in two keeps its first half, an
   } finally { console.error = was; }
   assert.deepEqual(said, []);
 });
+
+test('a room that changes without the line being drawn anew is measured, and one that has left is let go', () => {
+  const seen = new Set<Element>();
+  let tell = () => {};
+  class Observer {
+    constructor(changed: () => void) { tell = changed; }
+    observe(place: Element) { seen.add(place); }
+    disconnect() { seen.clear(); }
+  }
+  Object.assign(globalThis, { ResizeObserver: Observer });
+  try {
+    const { find, again } = draw(line(cruise(6), { still: true })), top = () => Number(/, ?(\S+?)\)|\s(\S+?)\)/.exec(find('.wl-aircraft').getAttribute('transform')!)!.slice(1).find(Boolean)), before = top();
+    assert.equal(seen.size, 1);
+    room.height = 300;
+    act(() => tell());
+    assert.ok(top() < before, 'the line stays over a foot that has grown');
+    again(null);
+    assert.equal(seen.size, 0);
+  } finally { room.height = 384; Reflect.deleteProperty(globalThis, 'ResizeObserver'); }
+});
