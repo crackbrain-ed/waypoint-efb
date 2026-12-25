@@ -35,11 +35,11 @@ export function Sentence({ tone = 'plain', children, icon, app, second, tag, sha
   const [said, setSaid] = useState({ about, words });
   if (said.about !== about) setSaid({ about, words });
   return (
-    <p className="wl-sentence" data-tone={tone}>
+    <p className="wl-sentence" data-tone={tone} data-align="left">
       <span className="wl-said" role="status" aria-live="polite">{failed ? '' : said.words}</span>
       <span className="wl-said" role="alert" aria-live="assertive">{failed ? said.words : ''}</span>
       {tag && <><Tag tone={tone === 'turn' ? 'turn' : tone === 'caution' ? 'caution' : 'plain'}>{tag}</Tag> </>}
-      {tone === 'working' && icon ? <WorkingRing icon={icon} app={app} work={work} share={share} /> : app ? <AppIcon id={app} state={tone === 'failed' ? 'failed' : undefined} /> : icon && <Icon name={icon} />}
+      {(icon || app) && <span className="wl-sentence__sign">{tone === 'working' && icon ? <WorkingRing icon={icon} app={app} work={work} share={share} /> : app ? <AppIcon id={app} state={tone === 'failed' ? 'failed' : undefined} /> : <Icon name={icon!} />}</span>}
       <span className="wl-sentence__words">{children}{second && <> <span className="wl-sentence__second">{second}</span></>}</span>
       {time && <> <span className="wl-sentence__time">{time}</span></>}
     </p>

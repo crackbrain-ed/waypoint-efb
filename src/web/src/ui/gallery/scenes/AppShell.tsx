@@ -174,7 +174,7 @@ export function check(view = 'ready', full = true): string[] {
     main.scrollTop = 0;
     if (view === 'page') return wrong;
   }
-  const [values, said, form, side, line, foot, airports, pictures, way] = ['values', 'said', 'form', 'side', 'line', 'foot', 'airports', 'pictures', 'between'].map(box);
+  const [values, said, form, side, line, foot, airports, pictures, way] = ['values', 'said', 'boxes', 'side', 'line', 'foot', 'airports', 'pictures', 'between'].map(box);
   const order = [values, said, form, rail && !document.querySelector('.wl-app-shell__side--atc') ? undefined : rail && innerWidth > 1160 ? undefined : side, line].filter((b) => b !== undefined);
   order.forEach((b, i) => { if (i && b.top < order[i - 1].bottom - 0.5) wrong.push(`band ${i + 1} begins at ${b.top}, over the end of the one before at ${order[i - 1].bottom}`); });
   if (main.querySelector('.wl-app-shell__said, .wl-app-shell__values')?.className === 'wl-app-shell__values' && said) wrong.push('the sentence is not read first');

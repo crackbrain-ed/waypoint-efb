@@ -15,7 +15,7 @@ export interface Stage {
   next?: ReactNode;
   /** The buttons. */
   actions?: ReactNode;
-  /** The form before a flight: its boxes, and what stands under them. */
+  /** The form before a flight: its boxes, and what stands under them. Both stand in one grid, so that a note can begin under its box. */
   boxes?: ReactNode;
   set?: ReactNode;
   line: ReactNode;
@@ -69,8 +69,8 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
           )}
           {values && <div className="wl-app-shell__values">{values}</div>}
         </div>
-        {(boxes || set) && <div className="wl-app-shell__form">{boxes && <div className="wl-app-shell__boxes">{boxes}</div>}{set}</div>}
-        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`}>{atc && <div className="wl-app-shell__call">{atc}{next}</div>}{actions}</div>}
+        {boxes && <div className="wl-app-shell__boxes" data-align="left">{boxes}{set}</div>}
+        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`} data-align="right">{atc && <div className="wl-app-shell__call">{atc}{next}</div>}{actions}</div>}
       </div>
       <div className="wl-app-shell__line">{line}</div>
       {footed && <div className="wl-app-shell__foot">

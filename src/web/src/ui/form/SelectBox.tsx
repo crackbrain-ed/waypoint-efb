@@ -227,7 +227,7 @@ export function SelectBox(props: SelectBoxProps) {
         onClick={() => setOpen(true)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
         {sign}
         <span className="wl-select-box__words">
-          {!row && <><span className="wl-select-box__label">{label}</span>{' '}</>}
+          {!row && <><span className="wl-select-box__label" data-align="label">{label}</span>{' '}</>}
           <span className="wl-select-box__value" id={id} data-v={wire?.value}>
             {value?.text ?? (reads ? words.reading : placeholder)}
             {value?.unit && <span className="wl-select-box__unit">{value.unit}</span>}

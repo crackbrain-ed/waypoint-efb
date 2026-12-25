@@ -1,5 +1,6 @@
 // Where everything of the line stands, in pixels, for a picture it is given and the room it has. Pure: nothing here knows the time,
 // asks for a frame or reads the page. The picture is the page's; what is not in it is not drawn.
+import { widthOf } from '../lib/letters.ts';
 
 export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms' | 'untold';
 export interface LineStretch { from: number; to: number; kind: StretchKind; label?: string | null }
@@ -48,7 +49,7 @@ export interface LinePicture {
   away?: { at: number; label: string; soon?: boolean } | null;
 }
 
-export interface Size { width: number; height: number }
+export interface Size { width: number; height: number; /** From the side of the room to the page's edge, where the ends of the line stand. */ edge?: number }
 export interface Box { left: number; right: number; top: number; bottom: number }
 
 /** Under this width the line is drawn for a phone. */
@@ -160,8 +161,40 @@ export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'sk
 /** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
 
+/** The smallest side of a mark: the ring at the end of the line, or a stop whose words have no room. */
+const RING = DOT + 1;
+/**
+ * The ends of the line stand on the page's edges where they are in the picture: its first ring, or the words of its first stop, begin at the
+ * left one, and the words of its last stop end at the right one, or its ring where they have no room beside the stop before. The aircraft
+ * stands there whole all the same. The outer stop at a side that fades stays where it is, clear of the fade.
+ */
+function ends(p: LinePicture, was: { from: number; to: number; first: number; last: number; width: number; edge: number }, plane: { at: number; side: number } | null): [number, number] {
+  const { first, last, width, edge } = was, xOf = (at: number) => ((at - was.from) / (was.to - was.from)) * width, seen = p.nodes.filter((n) => n.at >= was.from && n.at <= was.to);
+  const stopAt = (at: number) => p.nodes.find((n) => n.at === at), real = (n?: LineStop) => (n ? Math.max((MARK + 1) * 2, widthOf(n.label, 13), widthOf(lastLine(n, p.words), 13)) / 2 : RING);
+  const stop = stopAt(last), before = p.nodes.filter((n) => n.at < last).at(-1);
+  let { from, to } = was, left = { at: from, x: 0 }, right = { at: to, x: width };
+  const draw = () => {
+    const px = right.at > left.at && right.x > left.x ? (right.x - left.x) / (right.at - left.at) : width / (to - from), hold = first < from && last <= to ? right : left;
+    from = hold.at - hold.x / px;
+    to = from + width / px;
+    return px;
+  };
+  for (let pass = 0; pass < 2; pass++) {
+    const [low, high] = [seen[0]?.at ?? was.from, seen.at(-1)?.at ?? was.to];
+    left = first >= from ? { at: first, x: edge + real(stopAt(first)) } : { at: low, x: xOf(low) };
+    right = last <= to ? { at: last, x: width - edge - real(stop) } : { at: high, x: xOf(high) };
+    const px = draw();
+    if (stop && before && last <= to && (last - before.at) * px < half(stop, p.words) + half(before, p.words) + 4) { right.x = width - edge - RING; draw(); }
+  }
+  if (plane) {
+    const x = ((plane.at - from) / (to - from)) * width;
+    if (x < plane.side) { if (plane.at < right.at) left = { at: plane.at, x: plane.side }; draw(); } else if (x > width - plane.side) { if (plane.at > left.at) right = { at: plane.at, x: width - plane.side }; draw(); }
+  }
+  return [from, to];
+}
+
 /** The size and the places of the picture, for the room it has. */
-export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hanging: Hanging | null = null): View {
+export function viewOf(p: LinePicture, now: Drawn, { width, height, edge = 0 }: Size, hanging: Hanging | null = null): View {
   const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = Math.max(p.start, ...p.stretches.map((s) => s.to), ...p.nodes.map((n) => n.at));
   let { from, to } = now;
   const own = p.nodes.find((n) => n.id === p.own);
@@ -181,6 +214,7 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hang
     if (x < low && at < to && (always || first < from)) from = to - ((to - at) * width) / (width - low);
     else if (x > high && at > from && (always || last > to)) to = from + ((at - from) * width) / high;
   }
+  if (edge) [from, to] = ends(p, { from, to, first, last, width, edge }, plane > 0 ? { at: now.at, side: usual(width) * 0.63 } : null);
   const px = width / (to - from);
 
   const height01 = heightOf(p.heights), room = Math.max(0, height - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));

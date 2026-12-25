@@ -36,6 +36,8 @@ import { useBefore } from './useBefore.ts';
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
 const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
+/** With so many boxes the network is the last of their one row, and who controls stands under it. */
+const BESIDE = 4;
 type Held = ReturnType<typeof useBefore>;
 
 function Box({ box, held }: { box: FormBox; held: Held }) {
@@ -47,8 +49,8 @@ function Box({ box, held }: { box: FormBox; held: Held }) {
   );
 }
 
-const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line: FormLine; onPress: (link: FormLink) => void }) => (
-  <div className="wl-page-before__line" data-tone={tone} data-said={!!text}>
+const Under = ({ line: { text, wire, act, work, tone, atc, links }, onPress }: { line: FormLine; onPress: (link: FormLink) => void }) => (
+  <div className="wl-page-before__line" data-align="note" data-tone={tone} data-atc={atc} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined}>
     {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}
     {text && <span role={work ? 'status' : undefined} data-v={wire} data-act={act}>{text}</span>}
     {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href && !__TABLET__ ? !l.disabled && <a key={l.text} className="wl-button wl-button--link" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>
@@ -83,14 +85,17 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Box box={box} held={held} /></div> : <Box key={box.id} box={box} held={held} />))}
-            {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options as [Option, Option]} value={nets.value} disabled={nets.disabled} onPick={held.network} /></div>}
+            {nets && <div className="wl-page-before__net" data-v="pre.net"><Choice boxed label="Network" press="fly.pick.net" options={nets.options as [Option, Option]} value={nets.value} disabled={nets.disabled} onPick={held.network} /></div>}
           </>,
           set: (
-            <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
+            <div className="wl-page-before__under" data-beside={(!!nets && form.boxes.length === BESIDE) || undefined}>
+              <div className="wl-page-before__stack">
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
               <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>
-              {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
-              {form.lines.map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
+              {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
+              {form.lines.filter((l) => !l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
+              </div>
+              {form.lines.filter((l) => l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
             </div>
           ),
           line: drawing !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={drawing} still={still} activity={activity} steps={small && { ...small, steps: small.steps.map(({ name, state }) => ({ name, state })), words: wordsOf('act.jumpseat') }} />, tight: !!small,

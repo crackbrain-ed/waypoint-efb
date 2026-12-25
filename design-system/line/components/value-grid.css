@@ -3,31 +3,31 @@
    States: two rows, one row, three columns on a phone, two with long units.
    Where: Fly. */
 @layer wl-components {
-  .wl-value-grid { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: start; align-items: baseline; gap: var(--wl-space-3) var(--wl-space-8); }
+  .wl-value-grid { display: grid; --wl-value-grid-step: minmax(calc(var(--wl-size-step) - var(--wl-space-8)), max-content); grid-template-columns: auto repeat(3, var(--wl-value-grid-step)); justify-content: start; align-items: baseline; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-value-grid__item { min-width: 0; }
   .wl-value-grid__item:empty { display: none; }
   /* The large value stands beside both rows and begins with the first one, however high a row is. */
   .wl-value-grid__lead { grid-column: 1; grid-row: 1 / span 2; align-self: start; margin-right: var(--wl-space-2); min-width: auto; }
   /* The seventh small value begins a row under the small ones, not under the large one. */
   .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(8):not(.wl-value-grid__under) { grid-column: 2; }
-  .wl-value-grid--row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
+  .wl-value-grid--row { grid-template-columns: auto; grid-auto-flow: column; grid-auto-columns: var(--wl-value-grid-step); }
   .wl-value-grid--row .wl-value-grid__lead { grid-column: auto; grid-row: auto; align-self: auto; min-width: 0; }
   .wl-value-grid .wl-value-grid__under { grid-column: 1 / -1; }
   .wl-value-grid--row .wl-value-grid__under { grid-column: 1 / span 4; grid-row: 2; }
   @media (max-width: 1160px) {
-    .wl-value-grid { gap: var(--wl-space-3) var(--wl-space-4); }
+    .wl-value-grid { --wl-value-grid-step: minmax(calc(var(--wl-size-step) - var(--wl-space-4)), max-content); gap: var(--wl-space-3) var(--wl-space-4); }
     .wl-value-grid__lead { margin-right: 0; }
   }
   @media (max-width: 900px) {
-    .wl-value-grid, .wl-value-grid--row { grid-template-columns: repeat(3, auto); grid-auto-flow: row; }
+    .wl-value-grid, .wl-value-grid--row { grid-template-columns: repeat(3, var(--wl-value-grid-step)); grid-auto-flow: row; }
     .wl-value-grid .wl-value-grid__lead { grid-column: 1 / -1; grid-row: auto; align-self: auto; min-width: 0; }
     .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(8):not(.wl-value-grid__under) { grid-column: auto; }
     .wl-value-grid--row .wl-value-grid__under { grid-column: 1 / -1; grid-row: auto; }
   }
   @media (max-width: 700px) {
-    .wl-value-grid, .wl-value-grid--row { justify-content: space-between; gap: var(--wl-space-2); }
+    .wl-value-grid, .wl-value-grid--row { --wl-value-grid-step: minmax(min-content, 1fr); gap: var(--wl-space-2); }
     /* With long units: two columns, so that none is cut. */
-    .wl-value-grid--two { grid-template-columns: repeat(2, auto); }
+    .wl-value-grid--two { grid-template-columns: repeat(2, var(--wl-value-grid-step)); }
     /* A value alone in its row of three has the whole of it. */
     .wl-value-grid:not(.wl-value-grid--two) .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(3n + 2):last-child { grid-column: 1 / -1; }
   }

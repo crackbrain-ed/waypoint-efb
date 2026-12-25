@@ -34,8 +34,11 @@
   .wl-app-shell__pair { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
   .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
-  .wl-app-shell__form { display: grid; grid-column: 1 / -1; gap: var(--wl-space-3); }
-  .wl-app-shell__boxes { display: grid; grid-template-columns: repeat(5, minmax(calc(var(--wl-size-hit) * 2), max-content)); gap: var(--wl-space-3); }
+  /* On the middle of the big word. */
+  .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: var(--wl-space-2); }
+  .wl-app-shell__boxes { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(calc(var(--wl-size-hit) * 2), max-content)) minmax(0, 1fr); gap: var(--wl-space-3); }
+  /* The sixth track is the rest of the row, for the notes: no box stands in it. */
+  .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: 1; }
   /* The small steps hang from the line into the space above the weather: the drawings lie under them, and the empty part of the foot takes no press. */
   .wl-app-shell__line { position: relative; min-width: 0; min-height: var(--wl-size-foot); }
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__line { min-height: 0; }
@@ -47,6 +50,7 @@
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
   @media (max-width: 1160px) {
     .wl-app-shell__boxes { grid-template-columns: repeat(4, minmax(calc(var(--wl-size-hit) * 2), max-content)); }
+    .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: auto; }
     .wl-app-shell__side--atc { flex-direction: row; justify-content: space-between; align-items: center; grid-column: 1 / -1; grid-row: auto; }
     /* The next frequency beside the call. */
     .wl-app-shell__call { grid-auto-flow: column; align-items: baseline; }
@@ -70,7 +74,9 @@
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
+    .wl-app-shell__pair[data-links] { justify-content: start; gap: var(--wl-space-6); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
+    .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
     /* With small steps under the line: the next frequency beside the call. */
     .wl-app-shell__stage[data-tight="true"] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__foot { padding-bottom: var(--wl-space-1); }

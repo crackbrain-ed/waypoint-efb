@@ -38,7 +38,7 @@ import scenes from '../../../../../../design-system/line/scenes/before.json';
  * pages/fly/beforeScene.test.ts holds the data to the page.
  */
 interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
-interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; links: Link[] }
+interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; atc?: true; links: Link[] }
 interface Link { press: string; text: string; icon?: string; disabled?: true; args?: object; href?: string; name?: string }
 interface Drawn {
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
@@ -75,6 +75,12 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   const eventAt = (end: 'from' | 'to') => events[end] && <EventLine event={events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={none} />;
   const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
+  const under = ({ key, text, wire, work, tone, atc, links }: Under) => (
+    <div className="wl-page-before__line" data-align="note" data-tone={tone} data-atc={atc} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>
+      {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
+      {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
+    </div>
+  );
   const drawn = (
     <div className="wl-root">
       <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} {...over} /> : undefined}
@@ -92,18 +98,16 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Drawing box={box} /></div> : <Drawing key={box.id} box={box} />))}
-            {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
+            {nets && <div className="wl-page-before__net" data-v="pre.net"><Choice boxed label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
           </>,
           set: (
-            <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
+            <div className="wl-page-before__under" data-beside={(!!nets && form.boxes.length === 4) || undefined}>
+              <div className="wl-page-before__stack">
               <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={link} press="evt.open" onEvents={none} /></div>
-              {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
-              {form.lines.map(({ key, text, wire, work, tone, links }) => (
-                <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
-                  {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
-                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
-                </div>
-              ))}
+              {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
+              {form.lines.filter((l) => !l.atc).map(under)}
+              </div>
+              {form.lines.filter((l) => l.atc).map(under)}
             </div>
           ),
           line: <Line model={line} label={label} list={list} drawing={AIRLINER} activity={activity} steps={small} />, tight: !!small,
