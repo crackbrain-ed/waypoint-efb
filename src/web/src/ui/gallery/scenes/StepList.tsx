@@ -19,7 +19,11 @@ const FLOW = [step('book', 'ticket', 'Book the flight', 'Example Air'), step('pl
   step('connect', 'headset', 'Connect to the network', 'the client, plugin off', false, { link: { text: 'Plugins', press: 'example', onPress: none } }), step('report', 'file', 'Send the report', 'the tracker', false)];
 const LONG = 'Example Extended Ground Service Tracker and Loader';
 
-export const views = ['flow', 'open', 'apps', 'long', 'device', 'focus'];
+const STATES = [step('a', 'ticket', 'Book the flight', 'Example Air', false, { notes: ['What it brings is read here, before it is switched on.'] }), step('b', 'route-plane', 'Make the plan', 'the planner', true, { word: 'By itself' }),
+  step('c', 'globe', 'File the plan', 'the network', false, { state: { text: 'Not set up', tone: 'caution' }, link: { text: 'Set up', press: 'example', onPress: none } }), step('d', 'headset', 'Connect to the network', 'the client', true, { state: { text: 'Checking the sign-in' } }),
+  step('e', 'file', 'Send the report', 'you', false, { still: true })];
+
+export const views = ['flow', 'open', 'apps', 'long', 'device', 'focus', 'states'];
 export const keys = { focus: ['Tab', 'Enter'] };
 
 export default function Scene({ view = 'flow' }: { view?: string }) {
@@ -28,7 +32,7 @@ export default function Scene({ view = 'flow' }: { view?: string }) {
       order={{ onMove: none, press: { earlier: 'example', later: 'example' }, earlier: (a) => `${a} earlier`, later: (a) => `${a} later` }}
       apps={[{ id: '1', name: 'Example Sim', on: true }, { id: '2', name: 'Example Tracker', on: true }, { id: '3', name: 'Example Weather', on: false }]} /> }), step('connect', 'headset', 'Connect to the network', 'the client')]
     : view === 'long' ? [step('a', 'ticket', 'Book the flight with the airline of this evening', LONG), step('b', 'power', 'UnbrokenUnbrokenUnbrokenUnbrokenUnbroken', 'UnbrokenUnbrokenUnbrokenUnbrokenUnbroken', false), step('c', 'file', 'Being saved', 'the tracker', true, { busy: true })]
-    : view === 'focus' ? FLOW.slice(1, 3) : FLOW));
+    : view === 'states' ? STATES : view === 'focus' ? FLOW.slice(1, 3) : FLOW));
   const change = (id: string, to: Partial<ListedStep>) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, ...to } : s)));
   return (
     <div style={{ maxWidth: 760, padding: 24 }}>

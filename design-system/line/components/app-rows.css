@@ -1,15 +1,22 @@
 /* AppRows: The apps wayPoint found, in the order they start.
    Use it to choose the apps and their order. Not to turn a plugin on or off; that is in Settings.
-   States: on, off, not found, first and last.
+   States: on, off, not found, first and last, open, under a word of its own.
    Where: Flows, first start. */
 @layer wl-components {
-  .wl-app-rows__app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-app-rows__app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; align-content: center; gap: 0 var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
   .wl-app-rows__name { min-width: 0; padding: var(--wl-space-1) 0; overflow-wrap: break-word; }
+  .wl-app-rows__name--opens { display: flex; align-items: center; justify-content: space-between; gap: var(--wl-space-2); min-height: var(--wl-size-hit); text-align: left; }
+  .wl-app-rows__name--opens > span { min-width: 0; }
+  .wl-app-rows__name--opens > .wl-icon { flex: none; color: var(--wl-color-muted); }
+  .wl-app-rows__name--opens:hover { color: var(--wl-color-accent); }
+  .wl-app-rows__name--opens[aria-expanded="true"] > .wl-icon { transform: rotate(180deg); }
+  .wl-app-rows__part { padding: var(--wl-space-4) 0 var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-app-rows__notes { grid-column: 2 / -1; grid-row: 2; color: var(--wl-color-muted); font: var(--wl-type-label); overflow-wrap: break-word; }
   .wl-app-rows__state { display: inline-flex; align-items: center; gap: var(--wl-space-1); min-width: 0; max-width: 100%; margin-left: var(--wl-space-2); vertical-align: top; overflow-wrap: anywhere; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-app-rows__state[data-tone="caution"] { color: var(--wl-color-caution); }
   .wl-app-rows__order { display: flex; }
   .wl-app-rows__end { display: grid; grid-column: 4; justify-self: end; }
-  .wl-app-rows__more { grid-column: 2 / -1; padding-bottom: var(--wl-space-2); }
+  .wl-app-rows__more { grid-column: 2 / -1; grid-row: 3; padding-bottom: var(--wl-space-2); }
   .wl-app-rows__move { display: grid; place-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); color: var(--wl-color-muted); }
   .wl-app-rows__move:hover { color: var(--wl-color-text); }
   .wl-app-rows__move:disabled { opacity: .35; }
