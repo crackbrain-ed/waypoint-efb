@@ -7,7 +7,7 @@ import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import type { Activity } from './activity.ts';
 import type { StageButton, StageButtons } from './buttons.ts';
-import type { StageAtc } from './atc.ts';
+import { nearLanding, type StageAtc } from './atc.ts';
 import { climb } from './climb.ts';
 import { cruise } from './cruise.ts';
 import { approach, descent } from './descent.ts';
@@ -38,7 +38,7 @@ export interface StageDrawing {
   atc: StageAtc | null;
   /** A controller waits for an answer. */
   calls: boolean;
-  /** Takes the messages away. It stands in the list that has them. */
+  /** Takes the messages away. While the connection is lost its place is in the list that has them. */
   clear: StageButton | null;
   ways: StageWays;
   activity: Activity | null;
@@ -76,10 +76,14 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
 /** The snapshot's own time, for the age of what is old. */
 export const nowOf = (s: Snapshot): string => live.now(s);
 
-/** What the page hands back with the next snapshot, so that an aircraft that can't be placed is held where it was: the last place of this flight. */
+/**
+ * What the page hands back with the next snapshot, so that an aircraft that can't be placed is held where it was: the last place of this
+ * flight, and that it has come near the landing.
+ */
 export function remember(s: Snapshot, m: StageModel, before: LastPlace | null): LastPlace | null {
   const flight = live.flightId(s);
   if (!flight) return null;
-  if (m.built && m.line.aircraft.placed) return { flight, at: m.line.aircraft.at };
-  return before?.flight === flight ? before : null;
+  const was = before?.flight === flight ? before : null, no = nearLanding(s, was), near: { near?: number } = no === null ? {} : { near: no };
+  if (m.built && (m.line.aircraft.placed || (!was && no !== null))) return { flight, at: m.line.aircraft.at, ...near };
+  return !was || was.near === near.near ? was : { flight, at: was.at, ...near };
 }

@@ -10,7 +10,7 @@ import { answers, file, withoutComments } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
 import { activities } from '../wire/activities.ts';
 import { stationKind, stationSign } from './atc.ts';
-import { stageModel, type StageDrawing } from './model.ts';
+import { remember, stageModel, type StageDrawing } from './model.ts';
 import { CONNECTING } from './net.ts';
 import type { Page } from './values.ts';
 
@@ -90,7 +90,7 @@ test('risk 8: a station of the airport without an outline is shown at the stand,
     s.flight!.network![end].online = [];
     assert.equal(drawn(s).atc!.value.sign, `Nobody is online at ${icao}.`, name);
   }
-  // Its Ground first, then its Tower.
+  // With all of them online its Ground is first where Delivery is not, then its Tower.
   const { value, next } = drawn(stageViews.atc.stand()[0]).atc!;
   assert.deepEqual([value.label, value.figure, next], ['XEXA Ground', '121.900', { figure: '120.500', icon: 'tower', text: 'Tower, next' }]);
 });
@@ -121,9 +121,10 @@ test('a controller\'s call leads: the frequency, whose turn it is, and the messa
   assert.deepEqual([lead.label, lead.figure, d.sentence?.tag, d.sentence?.text, d.calls, d.atc], ['Call on', '126.700', 'Your turn', 'Example Control wants to talk to you.', true, null]);
   assert.ok(!d.values.some((v) => v.wire === 'air.fuel') && lead.more.rows.some((r) => r.wire === 'air.fuel'), 'the fuel is in the list');
   assert.ok(lead.more.rows.some((r) => r.text.endsWith(': XAMPLE1, contact me on 126.700 please.')));
-  assert.equal(d.clear?.press, 'atc.clear');
+  assert.equal(d.sentence?.second, 'XAMPLE1, contact me on 126.700 please.');
+  assert.deepEqual([d.buttons.link?.label, d.buttons.link?.press, d.clear], ['Clear', 'atc.clear', null]);
   const unnamed = drawn(calling(stations(load('vatsim-cruise')), { from: 'XEXD_OBS', kind: 'private', frequency: undefined }));
-  assert.deepEqual([unnamed.values[0].label, unnamed.values[0].sign, unnamed.values[0].figure], ['ATC message', 'press to read', null]);
+  assert.deepEqual([unnamed.values[0].wire, unnamed.sentence?.text, unnamed.sentence?.second], ['air.togo', 'XEXD_OBS wants to talk to you.', 'XAMPLE1, contact me on 126.700 please.'], 'without a frequency nothing is there to call on');
 });
 
 test('risk 4: a lost connection is the amber sentence with its way back, and the state beside the callsign', () => {
@@ -135,7 +136,7 @@ test('risk 4: a lost connection is the amber sentence with its way back, and the
   assert.deepEqual([only.net.state, only.buttons.filled, only.sentence?.second], ['lost', null, 'Check vPilot and connect again.']);
   // It comes before a call and a warning.
   const both = drawn(calling(droppedOut(stations(load('vatsim-cruise')))));
-  assert.deepEqual([both.sentence?.tone, both.values[0].wire, both.calls, both.list.rows[0].wire], ['caution', 'air.togo', false, 'atc.calls']);
+  assert.deepEqual([both.sentence?.tone, both.values[0].wire, both.calls, both.list.rows[0].wire, both.clear?.press, both.buttons.link?.press], ['caution', 'air.togo', false, 'atc.calls', 'atc.clear', 'away.stay']);
 });
 
 test('risk 9: a way out is there only where it works, and the model opens nothing', () => {
@@ -178,4 +179,71 @@ const span = (kind: AtcSpan['kind'], fromNm: number, toNm: number): AtcSpan => (
 test('where spans lie over each other a station counts, and what a span leaves out is not known', () => {
   const d = cruise((s) => { s.flight!.atc!.spans = [span('noneSeen', 0, 60), span('station', 20, 40)]; });
   assert.deepEqual(ahead(d).map((s) => s.kind), ['aheadNoAtc', 'aheadAtc', 'aheadNoAtc', 'aheadUnknown']);
+});
+
+// ---- E3.10a: which one leads
+
+const PORT = { Delivery: '121.700', Ground: '121.900', Tower: '118.300', Departure: '119.100', Approach: '124.200' };
+type At = keyof typeof PORT | 'Control';
+const ALL = [...Object.keys(PORT), 'Control'] as At[];
+const at = { stand: 'vatsim-ready', taxiOut: 'vatsim-taxi-out', far: 'vatsim-approach', near: 'vatsim-approach', taxiIn: 'vatsim-taxi-in' } as const;
+/** So many of the airport online, in this order of the feed, and Control by its outline. */
+function manned(where: keyof typeof at, there: At[], toGo: number | null = where === 'near' ? 6 : 12): Snapshot {
+  const s = load(at[where]), leaving = where === 'stand' || where === 'taxiOut', icao = leaving ? 'XEXA' : 'XEXB', f = s.flight!;
+  f.atc = { state: there.includes('Control') ? 'ok' : 'none', why: null, hereKnown: true, here: there.includes('Control') ? [control] : [], next: [], nearUnplaced: [], spans: [] };
+  f.network![leaving ? 'departure' : 'arrival'].online = there.filter((x) => x !== 'Control').map((x) => ({ name: `${icao} ${x}`, frequency: PORT[x as keyof typeof PORT] }));
+  if (where === 'far' || where === 'near') { if (toGo === null) f.place = { cantTell: 'The plan has no route to place the aircraft on.' }; else Object.assign(f.place!, { toGoNm: toGo }); }
+  return s;
+}
+const word = (text?: string) => /(Delivery|Ground|Tower|Departure|Approach|Control)(, likely|, next|, likely next)?$/.exec(text ?? '')?.[1] ?? null;
+const two = (s: Snapshot, page = here) => { const { value, next } = drawn(s, page).atc!; return [word(value.label), word(next?.text)]; };
+const chain: Record<keyof typeof at, { calls: At[]; next?: At }> = {
+  stand: { calls: ['Delivery', 'Ground', 'Tower', 'Departure', 'Approach', 'Control'] }, taxiOut: { calls: ['Ground', 'Tower', 'Departure', 'Approach', 'Control'] },
+  far: { calls: ['Approach', 'Control', 'Tower'], next: 'Tower' }, near: { calls: ['Tower', 'Approach', 'Control'], next: 'Ground' }, taxiIn: { calls: ['Ground', 'Tower', 'Approach', 'Control'] },
+};
+
+test('E3.10a: in each stage the first of its row that is online leads, however the feed is sorted, with all online and with each one missing', () => {
+  // Every order that turns the row round, and the row backwards.
+  const orders = (all: At[]) => [...all.map((_, i) => [...all.slice(i), ...all.slice(0, i)]), all.toReversed()];
+  for (const where of Object.keys(at) as (keyof typeof at)[]) for (const missing of [null, ...ALL]) for (const feed of orders(ALL.filter((x) => x !== missing))) {
+    const { calls, next } = chain[where], left = calls.filter((x) => x !== missing), after = next && next !== missing && next !== left[0] ? next : left[1];
+    assert.deepEqual(two(manned(where, feed)), [left[0], after], `${where} without ${missing}: ${feed}`);
+    const { more } = drawn(manned(where, feed)).atc!.value;
+    for (const x of feed) assert.ok(more.rows.some((r) => word(r.label) === x), `${where}: ${x} is in the list`);
+  }
+});
+
+test('E3.10a: an outline keeps its "likely", the airport\'s own Tower has none, and who is not called now is said without a frequency', () => {
+  assert.equal(drawn(manned('far', ['Control', 'Tower'])).atc!.value.label, 'Example Control, likely');
+  assert.deepEqual(drawn(manned('stand', ['Tower', 'Control'])).atc!.next!.text, 'Example Control, likely next');
+  const s = manned('far', ['Approach', 'Tower']);
+  s.flight!.atc!.here = [{ ...control, callsign: 'XEXB_APP', name: 'XEXB Approach', frequency: PORT.Approach }];
+  assert.equal(drawn(s).atc!.value.label, 'XEXB Approach, likely');
+  s.flight!.atc!.next = [{ ...control, callsign: 'XEXB_TWR', name: 'XEXB Tower', frequency: PORT.Tower, distanceNm: 6, minutes: 2 }];
+  assert.deepEqual(drawn(s).atc!.next!.text, 'Tower, next');
+  assert.deepEqual([drawn(manned('taxiOut', ['Delivery'])).atc!.value.sign, drawn(manned('taxiOut', ['Delivery'])).atc!.value.figure], ['Only Delivery online at XEXA', null]);
+});
+
+test('E3.10a: at 8 nm the Tower takes over once and stays, without a distance the Approach leads, and after a go-around it starts anew', () => {
+  const step = (toGo: number | null, last: Page['last'], change: (s: Snapshot) => void = () => {}) => {
+    const s = manned('far', ALL, toGo);
+    change(s);
+    const m = stageModel(s, { lost: false, last });
+    assert.ok(m.built);
+    return { leads: word(m.atc!.value.label), last: remember(s, m, last ?? null) };
+  };
+  const again = (s: Snapshot) => { s.flight!.stages.push({ id: 'climb', at: s.now, repeat: true }, { id: 'approach', at: s.now, repeat: true }); };
+  assert.deepEqual([step(null, null).leads, step(8, null).leads, step(7.9, null).leads], ['Approach', 'Approach', 'Tower']);
+  let { leads, last } = step(8.1, null);
+  const seen = [leads];
+  for (const toGo of [7.9, 8.2, 12, null, 8.4, 3]) { ({ leads, last } = step(toGo, last)); seen.push(leads); }
+  assert.deepEqual(seen, ['Approach', ...Array(6).fill('Tower')]);
+  ({ leads, last } = step(12, last, again));
+  assert.equal(leads, 'Approach');
+  assert.deepEqual([step(7, last, again).leads, step(12, { ...last!, flight: 'other', near: 1 }).leads], ['Tower', 'Approach']);
+});
+
+test('without the core the next station and its minutes are gone, and the one here is old', () => {
+  const { value, next } = cruise(undefined, { lost: true }).atc!;
+  assert.deepEqual([value.state, value.figure, next], ['stale', '126.700', null]);
 });

@@ -77,7 +77,7 @@ type Built = Extract<StageModel, { built: true }>;
 /** Every word of a drawing, those too that come from a file of today. A figure without a word is none. */
 const drawn = (m: Built): string[] => [
   m.sentence?.text, m.sentence?.second, m.sentence?.tag, m.net.text,
-  m.atc?.value.sign, /, (.*)$/.exec(m.atc?.next?.text ?? '')?.[1], m.clear?.label, ...m.ways.menu.flatMap((w) => [w.text, w.opens]), ...m.ways.outs.map((w) => w.text),
+  m.atc?.value.sign, /^.*, next$|(?<=, ).*$/.exec(m.atc?.next?.text ?? '')?.[0], m.clear?.label, ...m.ways.menu.flatMap((w) => [w.text, w.opens]), ...m.ways.outs.map((w) => w.text),
   ...m.values.flatMap((v) => [v.label, v.unit, v.sign, v.tag?.text, v.under?.text, /\p{Ll}{3}/u.test(v.figure ?? '') ? v.figure : null]),
   ...[m.buttons.filled, m.buttons.quiet, m.buttons.link].map((b) => b?.label),
   ...m.line.nodes.flatMap((n) => [n.label, n.note]), ...m.line.stretches.map((s) => s.label), ...m.line.marks.map((k) => k.label),

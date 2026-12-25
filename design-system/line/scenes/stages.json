@@ -795,12 +795,12 @@
      {
       "wire": "txi.freq",
       "label": "XEXA Tower",
-      "text": "120.500, next"
+      "text": "120.500"
      },
      {
       "wire": "atc.here",
       "label": "Example Control",
-      "text": "126.700, likely here"
+      "text": "126.700, likely"
      },
      {
       "wire": "atc.next",
@@ -2918,19 +2918,19 @@
   ],
   "buttons": [],
   "atc": {
-   "wire": "atc.here",
-   "label": "Example Control, likely",
-   "icon": "atc-control",
-   "figure": "126.700",
+   "wire": "txi.freq",
+   "label": "XEXB Tower",
+   "icon": "tower",
+   "figure": "122.100",
    "more": {
     "press": "more.value",
     "open": false
    }
   },
   "next": {
-   "figure": "122.100",
-   "icon": "tower",
-   "text": "XEXB Tower, at arrival"
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "Approach, next"
   },
   "calls": false,
   "clear": null,
@@ -3163,14 +3163,9 @@
      }
     ]
    },
-   "atc.here": {
+   "txi.freq": {
     "title": "ATC",
     "rows": [
-     {
-      "wire": "atc.here",
-      "label": "Example Control",
-      "text": "126.700, likely here"
-     },
      {
       "wire": "txi.freq",
       "label": "XEXB Tower",
@@ -3180,6 +3175,11 @@
       "wire": "txi.freq",
       "label": "XEXB Approach",
       "text": "124.200, at arrival"
+     },
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely"
      },
      {
       "wire": "more.source",
@@ -3648,19 +3648,19 @@
   ],
   "buttons": [],
   "atc": {
-   "wire": "atc.here",
-   "label": "Example Control, likely",
-   "icon": "atc-control",
-   "figure": "126.700",
+   "wire": "txi.freq",
+   "label": "XEXB Tower",
+   "icon": "tower",
+   "figure": "122.100",
    "more": {
     "press": "more.value",
     "open": false
    }
   },
   "next": {
-   "figure": "122.100",
-   "icon": "tower",
-   "text": "XEXB Tower"
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "Approach, next"
   },
   "calls": false,
   "clear": null,
@@ -3805,14 +3805,9 @@
      }
     ]
    },
-   "atc.here": {
+   "txi.freq": {
     "title": "ATC",
     "rows": [
-     {
-      "wire": "atc.here",
-      "label": "Example Control",
-      "text": "126.700, likely here"
-     },
      {
       "wire": "txi.freq",
       "label": "XEXB Tower",
@@ -3822,6 +3817,11 @@
       "wire": "txi.freq",
       "label": "XEXB Approach",
       "text": "124.200"
+     },
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely"
      },
      {
       "wire": "more.source",

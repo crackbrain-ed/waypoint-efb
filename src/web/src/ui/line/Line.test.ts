@@ -189,7 +189,7 @@ test('what is drawn under the line is told where the steps stand, and nothing wi
 });
 
 test('E3.9: a stretch whose ATC changes with the feed is marked new once; none is when the line is first drawn or when nothing changed', () => {
-  const at = (kinds: ('aheadAtc' | 'aheadNoAtc' | 'aheadUnknown')[], now = 6) => { const m = cruise(now); return { ...m, stretches: kinds.map((kind, i) => ({ from: now + ((12 - now) * i) / kinds.length, to: now + ((12 - now) * (i + 1)) / kinds.length, kind, label: null })) }; };
+  const at = (kinds: ('aheadAtc' | 'aheadNoAtc' | 'aheadUnknown')[], now = 6) => { const m = cruise(now); return { ...m, stretches: kinds.map((kind, i) => { const to = 12 - 2 * (kinds.length - 1 - i); return { from: i ? to - 2 : now, to, kind, label: null }; }) }; };
   const { place, again } = draw(line(at(['aheadAtc', 'aheadNoAtc', 'aheadAtc']), { still: true })), fresh = () => [...place.querySelectorAll('.wl-line__path[data-new]')];
   assert.equal(fresh().length, 0);
   again(line(at(['aheadAtc', 'aheadNoAtc', 'aheadAtc'], 6.5), { still: true }));
@@ -200,4 +200,18 @@ test('E3.9: a stretch whose ATC changes with the feed is marked new once; none i
   // The next reading leaves it as it is, so it does not fade again; the first stretch goes when it is flown, and the others are the same.
   again(line(at(['aheadAtc', 'aheadAtc'], 8), { still: true }));
   assert.equal(fresh()[0], one);
+});
+
+test('E3.9: where one station splits a stretch only what has changed fades, and what stood there stays', () => {
+  const at = (...ends: [number, 'aheadAtc' | 'aheadNoAtc'][]) => { let from = 6; return { ...cruise(6), stretches: ends.map(([to, kind]) => { const s = { from, to, kind, label: null }; from = to; return s; }) }; };
+  const c = { still: true }, { place, again } = draw(line(at([12, 'aheadNoAtc']), c)), of = (what: string) => [...place.querySelectorAll(`.wl-line__path${what}`)];
+  again(line(at([8, 'aheadNoAtc'], [9, 'aheadAtc'], [12, 'aheadNoAtc']), c));
+  assert.deepEqual([of('[data-new]').length, of('--ahead[data-new]').length, of('--none').length], [1, 1, 2]);
+  const [one] = of('[data-new]');
+  // The next reading has the ends a little elsewhere.
+  again(line(at([8.1, 'aheadNoAtc'], [9.1, 'aheadAtc'], [12, 'aheadNoAtc']), c));
+  assert.deepEqual(of('[data-new]'), [one]);
+  // It goes offline: only its part of the dotted line is new.
+  again(line(at([12, 'aheadNoAtc']), c));
+  assert.deepEqual([of('--ahead').length, of('--none').length, of('--none[data-new]').length], [0, 3, 1]);
 });

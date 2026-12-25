@@ -40,6 +40,7 @@
    "tone": "turn",
    "icon": "headset",
    "words": "Example Control wants to talk to you.",
+   "second": "XAMPLE1, contact me on 126.700 please.",
    "tag": "Your turn",
    "work": true
   },
@@ -130,16 +131,18 @@
     "label": "Step away",
     "press": "away.leave",
     "disabled": false
+   },
+   {
+    "kind": "link",
+    "label": "Clear",
+    "press": "atc.clear",
+    "disabled": false
    }
   ],
   "atc": null,
   "next": null,
   "calls": true,
-  "clear": {
-   "label": "Clear",
-   "press": "atc.clear",
-   "disabled": false
-  },
+  "clear": null,
   "outs": [
    {
     "text": "Charts",
@@ -4234,7 +4237,7 @@
      {
       "wire": "txi.freq",
       "label": "XEXA Tower",
-      "text": "120.500, next"
+      "text": "120.500"
      },
      {
       "wire": "atc.next",

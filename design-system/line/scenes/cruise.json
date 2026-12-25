@@ -1823,11 +1823,7 @@
     "open": false
    }
   },
-  "next": {
-   "figure": "124.200",
-   "icon": "atc-approach",
-   "text": "XEXB Approach, likely in 9 min"
-  },
+  "next": null,
   "calls": false,
   "clear": null,
   "outs": [],

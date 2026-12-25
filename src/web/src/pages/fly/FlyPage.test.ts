@@ -305,7 +305,7 @@ test('risk 3: a name and a message with markup stand as they were typed', async 
   const bad = '<script>alert(1)</script>', s = calling(stageViews.cruise.flying()[0], { text: bad });
   s.flight!.atc!.here[0].name = bad;
   const { page, end } = await openLine(s);
-  assert.equal(page.text('.wl-sentence__words'), `${bad} wants to talk to you.`);
+  assert.equal(page.text('.wl-sentence__words'), `${bad} wants to talk to you. ${bad}`);
   page.click(valueOf(page, 'atc.calls'));
   assert.ok(panel()!.textContent!.includes(bad));
   assert.equal(document.querySelectorAll('.wl-root script').length, 0);
@@ -316,8 +316,8 @@ test('a call: rings leave the aircraft, not in still mode, and Clear sends once 
   const { page, sent, end } = await openLine(calling(stageViews.cruise.flying()[0]));
   assert.ok(page.find('.wl-tag').textContent === 'Your turn' && page.all('.wl-app-shell__side--atc .wl-value').length === 0);
   assert.equal(page.all('.wl-line-activity').length, 1);
-  page.click(valueOf(page, 'atc.calls'));
-  page.click(panel()!.querySelector<HTMLElement>('[data-press="atc.clear"]')!);
+  assert.match(page.text('.wl-sentence__second')!, /^XAMPLE1, contact me/, 'the message stands there at once');
+  page.click(page.button('Clear'));
   await tick();
   assert.equal(sent.length, 1);
   page.update(stageViews.cruise.flying()[0]);
