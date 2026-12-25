@@ -159,6 +159,9 @@ try {
             shots.push(decode(await page.shot()));
           }
           await page.evaluate("window.behind.pale('done', false)");
+          // The fade of now is drawn again before anything else is read.
+          await page.evaluate(frames);
+          await page.until("document.querySelector('.wl-sky-ground__picture') && window.behind.settled()", 'the fade to be back');
           for (const [what, one] of paler(at, [shots[0], shots[1], shots[3], shots[2]], per)) fail(`${where}${screen ? `, ${screen} screens down` : ''}: ${what} stands out by ${one.now.toFixed(1)}, before by ${one.was.toFixed(1)}`);
         }
         for (const one of read) {
