@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { load, openLine, openMore, pressThere, tick } from '../../testing/aroundViews.ts';
 import { dispatchViews } from '../../testing/dispatchViews.ts';
+import { stageModel } from '../../stage/model.ts';
+import { activities } from '../../wire/activities.ts';
 import { clipboard, close, document, media } from '../../testing/dom.ts';
 
 after(close);
@@ -30,6 +32,36 @@ test('F14: "Stop here" stands beside the running step, asks what More asks, and 
     assert.equal(words(), here, 'the question of More');
     end();
   }
+});
+
+test('F14: on a phone it shares the row of a link or of one press, never that of two, and with several questions it stands in a row of theirs', async () => {
+  media.phone = true;
+  const beside = () => { const row = stop()[0].closest('.wl-app-shell__pair, .wl-app-shell__presses'); return row && [...row.querySelectorAll('button')].map((b) => b.textContent); };
+  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop here']], ['three', ['Not this time', 'Stop here']], ['count', ['Leave it to me', 'Stop here']]] as const) {
+    const { end } = await openLine(dispatchViews[name]()[0]);
+    assert.equal(stop().length, 1, name);
+    assert.deepEqual(beside(), stands, name);
+    end();
+  }
+  media.phone = false;
+  const { end } = await openLine(dispatchViews.three()[0]);
+  assert.ok(stop()[0].closest('.wl-app-shell__side'), 'on a PC beside the questions');
+  end();
+});
+
+test('F3: on a phone with little room the line that says only how it ends stands in the list of its stop, and else under the sentence', async () => {
+  for (const [name, stop] of [['talks', 'connect'], ['failedTalks', 'file'], ['alreadyConnected', 'connect']] as const) for (const phone of [false, true]) {
+    media.phone = phone;
+    const s = dispatchViews[name]()[0], { end } = await openLine(s);
+    assert.equal(/wayPoint will see it\./.test(document.querySelector('.wl-app-shell__said')!.textContent!), !phone, `${name}, ${phone}`);
+    const m = stageModel(s, { lost: false, acts: activities });
+    assert.ok(m.built && m.stops[stop].rows.some((r) => r.label === 'How it ends' && r.text === 'wayPoint will see it.'), name);
+    end();
+  }
+  media.phone = true;
+  const { end } = await openLine(dispatchViews.failed()[0]);
+  assert.match(document.querySelector('.wl-app-shell__said')!.textContent!, /wayPoint will see it\./, 'with room it stays');
+  end();
 });
 
 test('risk 3: pressed twice, the flight is stopped once, by the route of today', async () => {

@@ -75,11 +75,11 @@ export const typeOf = (s: Snapshot): string | null => text(live.aircraftType(s))
 const profileOf = (s: Snapshot) => ticketView(s, askQueue(s, null), null).open.values.find((v) => v.key === 'profile')?.value?.[0].text;
 const some = (wire: string, label: string, said: string | null | undefined): StageRow[] => (said ? [row(wire, label, said)] : []);
 
-/** Where an airline's flight goes from and to, and who says so. */
+/** Where an airline's flight goes from and to, and who says so. While a jumpseat is asked for, the pilot is not where the flight starts. */
 function ends(s: Snapshot): StageRow[] {
-  const { from: a, to: b, scenario } = live.start(s) ?? {}, wire = 'dis.facts';
+  const { from: a, to: b, scenario } = live.start(s) ?? {}, wire = 'dis.facts', away = live.asks(s)?.some((x) => x.id === 'jumpseat' && (x.state === 'current' || x.state === 'waiting'));
   if (!isAirline(scenario) || live.plan(s)) return [];
-  return [...some(wire, 'From', a && `${a}, where ${live.listsAirline(s)?.name ?? 'your airline'} has you`), ...some(wire, 'To', b && `${b}, from the flight you picked`)];
+  return [...some(wire, 'From', away || !a ? null : `${a}, where ${live.listsAirline(s)?.name ?? 'your airline'} has you`), ...some(wire, 'To', b && `${b}, from the flight you picked`)];
 }
 
 function factsOf(s: Snapshot, id: StopId, lost: boolean): StageRow[] {
@@ -115,8 +115,8 @@ export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepO
     return { id, at: stopAt[id], ...drawn[id], note: noteOf(s, id, now, step), time: null, state: now, above: false, ...(off && { yours: true }) };
   });
   const stops = Object.fromEntries(nodes.map((n): [string, StageList] => {
-    const id = n.id as StopId, stopped = step?.stop === id && step.look === 'stopped';
-    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true }) }];
+    const id = n.id as StopId, ends = [step, ...(step?.also ?? [])].find((x) => x?.stop === id && x.sentence?.ends)?.sentence?.second, stopped = step?.stop === id && step.look === 'stopped';
+    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...some('dis.state', 'How it ends', ends), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true }) }];
   }));
   return { nodes, start: stopAt[first.stop] - AHEAD[first.stop], stops };
 }

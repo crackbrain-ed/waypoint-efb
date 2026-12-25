@@ -97,7 +97,7 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   // Where it stopped and only the pilot goes on, it is their turn.
   const waits = stands === 'turn' || (stands === 'stopped' && !!filled), icon = stands === 'work' ? row.icon : ask.anyway ? 'users' : marks[stands as keyof typeof marks];
   const sentence: StageSentence = {
-    tone: waits ? 'turn' : tones[stands], icon, text, ...(second && { second }), ...(waits && { tag: TURN }),
+    tone: waits ? 'turn' : tones[stands], icon, text, ...(second && { second }), ...(second && row.stop && second === closes(c) && { ends: true as const }), ...(waits && { tag: TURN }),
     ...(works && !counts && workedFor(since, live.now(s)) && { time: workedFor(since, live.now(s))! }),
   };
   // The press is made, so what is waited for is that the network has it. Only its own data says that it does.

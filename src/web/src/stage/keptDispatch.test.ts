@@ -41,6 +41,7 @@ test('F3: each ask says how it ends', () => {
   for (const [name, s, says] of cases) assert.match(second(s), says, name);
 });
 
+const NOT_PRESSED = { line: 'Example line.', activity: { at: 'pageChanged', since: '2026-01-10T10:00:00+00:00' } };
 test('risk 1: no line says that wayPoint sees what it can\'t', () => {
   const sees = /wayPoint (will see it|sees the booking)/;
   // The plugin of the network is off: the pilot says that it is done.
@@ -51,6 +52,13 @@ test('risk 1: no line says that wayPoint sees what it can\'t', () => {
   for (const at of ['closed', 'noRuntime', 'limited', 'cantTell', 'alreadyBooked', 'bookingOpen']) assert.doesNotMatch(second(asks('vamsys-window-stopped', { line: 'Example line.', activity: { at, since: '2026-01-10T10:00:00+00:00' } })), sees, at);
   // The core is gone, or wayPoint is at it itself.
   for (const name of ['vatsim-submit', 'vatsim-connect', 'vamsys-refresh'] as const) assert.doesNotMatch(JSON.stringify(now(load(name), { lost: true }).sentence), /will see it|can't see it/, name);
+  // The same of a question that stands with others, whose sentence stays while the core is lost.
+  const own = (s: Snapshot, more: Partial<Page> = {}) => { const q = now(s, more).step!.questions!.find((x) => x.key === current(s).id)!; assert.ok(q.sentence.text); return q.sentence.second ?? ''; };
+  assert.match(own(dispatchViews.count()[0]), sees);
+  assert.doesNotMatch(own(dispatchViews.count()[0], { lost: true }), sees);
+  // The page of the airline is open, with the press not made, and then with one that may have been.
+  assert.match(second(asks('vamsys-window-stopped', NOT_PRESSED)), sees);
+  assert.doesNotMatch(second(asks('vamsys-window-stopped', { ...NOT_PRESSED, mayBeBooked: true })), sees);
   let walked = 0;
   for (const [name, answer] of answers().live) {
     const s = answer as Snapshot, m = stageModel(s, page), ask = m.built && (live.asks(s) ?? []).find((a) => a.state === 'current');
@@ -138,6 +146,9 @@ test('F19: each value of Dispatch says whose it is, and the network what becomes
   const at = (state: 'seen' | 'skipped') => { const x = dispatchViews.fill()[0]; x.flight!.network!.filing.state = state; return list(now(x), 'dis.net')['Flight plan']; };
   assert.deepEqual([at('seen'), at('skipped')], ['Filed', 'Nothing is filed']);
   assert.deepEqual([stop(d, 'book').From, stop(d, 'book').To], ['XEXA, where your airline has you', 'XEXB, from the flight you picked']);
+  // The question says the pilot is elsewhere.
+  const seat = stop(now(asks('vamsys-jumpseat')), 'book');
+  assert.deepEqual([seat.From, seat.To], [undefined, `${asks('vamsys-jumpseat').flight!.start!.to}, from the flight you picked`]);
 });
 
 test('F20: the stop that comes next says what happens there, and no other does', () => {

@@ -34,7 +34,7 @@ export interface Drawn {
   places: Place[];
   header: { callsign?: string; from: string; to: string; meta: string; clock: string; old: boolean };
   net: NetStateProps;
-  sentence: (Omit<SentenceProps, 'children'> & { words: string }) | null;
+  sentence: (Omit<SentenceProps, 'children'> & { words: string; ends?: boolean }) | null;
   lead?: ValueProps & { word?: boolean };
   /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
   act?: string;
@@ -89,10 +89,11 @@ function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElem
   return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
 }
 
-/** On a phone it shares the row of a link, or of the only press. */
-const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && (drawn.length === 1 || drawn.at(-1)?.key?.startsWith('link')) ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
+/** On a phone it shares the row of a link, or of the only press, and never that of two. */
+const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && drawn.at(-1)?.key !== 'pair' && (drawn.length === 1 || drawn.at(-1)?.key?.startsWith('link')) ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
 
-const said = ({ words, ...s }: NonNullable<Drawn['sentence']>) => <Sentence {...s}>{words}</Sentence>;
+/** With little room the line that says only how it ends is left to the list. */
+const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => <Sentence {...s} second={little && ends ? undefined : second}>{words}</Sentence>;
 const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} onPress={() => {}}>{label}</Button>;
 
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
@@ -103,6 +104,8 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
+  // With several questions it stands on a phone where one press stands alone, the last of them first, else under the last question.
+  const lone = questions?.map((q) => q.presses.length).lastIndexOf(1) ?? -1, within = phone && questions && stop ? (lone < 0 ? questions.length - 1 : lone) : -1;
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
   return (
@@ -112,12 +115,12 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
         header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: sentence && !questions && said(sentence), asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence), presses: q.presses.map(pressed) })),
+          sentence: sentence && !questions && said(sentence, phone && !!atc), asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence, phone), presses: (i === within ? [...q.presses, stop!] : q.presses).map(pressed) })),
           tight: !!steps?.wide || !!questions,
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
-          actions: (buttons.length > 0 || stop) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && pressed(stop), phone && !questions),
+          actions: (buttons.length > 0 || (stop && within < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && within < 0 ? pressed(stop) : undefined, phone && !questions),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,

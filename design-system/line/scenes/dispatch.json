@@ -7337,6 +7337,7 @@
    "words": "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it.",
    "second": "Nothing is read until you press.",
    "tag": "Your turn",
+   "ends": true,
    "work": true
   },
   "lead": {
@@ -7490,6 +7491,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "Nothing is read until you press."
      },
      {
       "wire": "dis.facts",
@@ -8901,6 +8907,7 @@
    "icon": "failed",
    "words": "vPilot says it is already connected: look in vPilot.",
    "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
   },
   "lead": {
@@ -9460,6 +9467,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.conn",
@@ -10730,6 +10742,7 @@
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
    "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
   },
   "lead": {
@@ -11073,6 +11086,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.facts",
@@ -18067,6 +18085,7 @@
      "words": "Paste the callsign and the type in vPilot, then press Connect.",
      "second": "wayPoint will see it.",
      "tag": "Your turn",
+     "ends": true,
      "work": true
     },
     "presses": [
@@ -18631,6 +18650,11 @@
       "text": "your turn"
      },
      {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
+     },
+     {
       "wire": "dis.conn",
       "label": "Callsign",
       "text": "XAMPLE1"
@@ -19178,6 +19202,7 @@
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
    "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
   },
   "questions": [
@@ -19188,6 +19213,7 @@
      "icon": "failed",
      "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
      "second": "wayPoint will see it.",
+     "ends": true,
      "work": true
     },
     "presses": [
@@ -19581,6 +19607,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.facts",
@@ -20333,6 +20364,7 @@
    "words": "Paste the callsign and the type in vPilot, then press Connect.",
    "second": "wayPoint will see it.",
    "tag": "Your turn",
+   "ends": true,
    "work": true
   },
   "questions": [
@@ -20344,6 +20376,7 @@
      "words": "Paste the callsign and the type in vPilot, then press Connect.",
      "second": "wayPoint will see it.",
      "tag": "Your turn",
+     "ends": true,
      "work": true
     },
     "presses": [
@@ -20908,6 +20941,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.conn",
