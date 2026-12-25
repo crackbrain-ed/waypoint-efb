@@ -9,7 +9,7 @@ import { limitsOf, MOST_SHOWN, strengthOf, showLimit, tintOf } from '../stage/be
 import { setTheme } from '../ui/base/theme.ts';
 import { MOST_FADE_STEP, stepsOf } from '../ui/gallery/fadeStep.ts';
 import { groundsOf } from '../ui/gallery/readable.ts';
-import { keyOf } from '../ui/gallery/keptLimits.ts';
+import { keyOf, packed } from '../ui/gallery/keptLimits.ts';
 import { Over } from '../ui/gallery/over.ts';
 import bright from '../ui/gallery/pictures/bright.svg?no-inline';
 import busy from '../ui/gallery/pictures/busy.svg?no-inline';
@@ -117,7 +117,7 @@ function cost(): number {
   const under = given.limits(null);
   return Array.from({ length: 21 }, () => { const from = performance.now(); sharesOf(under, MOST_SHOWN / 100, innerWidth, innerHeight); return performance.now() - from; }).sort((a, b) => a - b)[10];
 }
-/** What the gallery has to know of its own pictures (ui/gallery/keptLimits.ts): for each sky its pages have, in parts four times as large. */
+/** What the gallery has to know of its own pictures (ui/gallery/keptLimits.ts): for each sky its pages have. */
 async function kept(): Promise<Record<string, string>> {
   const all: Record<string, string> = {};
   for (const [picture, src, accent] of [['bright', bright, 'theme'], ['dark', dark, 'theme'], ['busy', busy, 'theme'], ['evening', evening, 'blue'], ['morning', morning, 'theme']] as const) for (const theme of ['dark', 'light'] as const) {
@@ -126,7 +126,7 @@ async function kept(): Promise<Record<string, string>> {
     if (showLimit(ends, theme, tint) === MOST_SHOWN) continue;
     const told: LimitsUnder = (sky) => {
       const now = limitsOf(parts, ends, theme, tint, sky);
-      all[keyOf(picture, theme, tint, sky)] = [now.even, ...Array.from({ length: now.bands * 160 }, (_, i) => Math.min(...Array.from({ length: 16 }, (_x, n) => now.shares[(Math.floor(i / 16) * 4 + (n >> 2)) * now.cols + (i % 16) * 4 + (n % 4)])))].map((share) => String.fromCharCode(48 + Math.round(100 * share))).join('');
+      all[keyOf(picture, theme, tint, sky)] = packed([now.even, ...now.shares]);
       return now;
     };
     for (const page of Object.keys(pages)) flushSync(() => root.render(<OverPicture key={src + theme} page={page} src={src} most={MOST_SHOWN} words={0} limits={told} tint={tint} ahead={1} />));
