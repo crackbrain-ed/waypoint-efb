@@ -14,7 +14,7 @@ import { otherConnection } from './dropped.ts';
 import { gatesOf, milesAhead, type LineAway } from './linePlace.ts';
 import { row, type StageRow } from './more.ts';
 import { planTag } from './runway.ts';
-import type { StageSentence } from './sentence.ts';
+import { unheard, type StageSentence } from './sentence.ts';
 import type { SmallStep } from './step.ts';
 import { placedNow, type Page, type StageValue } from './values.ts';
 
@@ -86,6 +86,8 @@ function away(c: Case): Says {
   const { s, away: a, lost } = c, by = need(s, { lost }), who = nameHere(c), COME = 'Come back.';
   if (a.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not connect.", second: say('You are still off {network}.') };
   if (who) return caution('headset', `${who} is online where you are. ${COME}`);
+  // Without the sim nothing can be watched, so the page does not say that it is. A silent one is told under this (sentence.ts).
+  if (unheard(s)) return caution('unknown', "wayPoint can't tell when to call you back.", live.sim(s) === 'off' ? 'Sim not connected.' : undefined);
   if (by?.already && by.by === 'topOfDescent') return caution('stage-descent', `Your aircraft has started down. ${COME}`);
   if (by && by.minutes < SOON) {
     const left = by.minutes < 1 ? 'under 1 min' : `${by.minutes} min`;
