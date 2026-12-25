@@ -26,7 +26,7 @@ import { passportViews } from './passportViews.ts';
 import { catalogueFor } from './plugins.ts';
 import { settingsViews, type SettingsView } from './settingsViews.ts';
 import { load, loadSetup } from './snapshots.ts';
-import { stageViews } from './stageViews.ts';
+import { eventsOf, stageViews } from './stageViews.ts';
 import { interruptedViews, standing, type Standing } from './standingViews.ts';
 import { youViews } from './youViews.ts';
 
@@ -79,12 +79,12 @@ const OPEN = '.wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-toast', more = '.wl
 const namesOf = (all: { icao: string }[]) => Object.fromEntries(all.map((a) => [a.icao, a]));
 
 /** A stage of a flight. How each airport is told is this browser's own choice. */
-const stage = (make: () => [Snapshot, boolean, Modes?]) => (): Held => {
+const stage = (scene: string, make: () => [Snapshot, boolean, Modes?]) => (): Held => {
   const [told, lost, modes = {}] = make();
   // A line that lost the core before it was drawn has no part that has just changed: the page is left and opened again.
-  return { told, lost, until: '.wl-line', presses: lost ? [place('Settings'), { wait: '.wl-page-settings' }, place('Fly'), { wait: '.wl-line' }] : undefined, keeps: { 'wl-weather-from': modes.from ?? 'brief', 'wl-weather-to': modes.to ?? 'brief' } };
+  return { told, lost, answers: { events: eventsOf(scene, told) }, until: '.wl-line', presses: lost ? [place('Settings'), { wait: '.wl-page-settings' }, place('Fly'), { wait: '.wl-line' }] : undefined, keeps: { 'wl-weather-from': modes.from ?? 'brief', 'wl-weather-to': modes.to ?? 'brief' } };
 };
-const stages = Object.fromEntries(Object.entries(stageViews).map(([scene, views]) => [scene, Object.fromEntries(Object.entries(views).map(([view, make]) => [view, stage(make)]))])) as Record<keyof typeof stageViews, Views>;
+const stages = Object.fromEntries(Object.entries(stageViews).map(([scene, views]) => [scene, Object.fromEntries(Object.entries(views).map(([view, make]) => [view, stage(scene, make)]))])) as Record<keyof typeof stageViews, Views>;
 const listOf = (view: () => Held, press: string): (() => Held) => () => ({ ...view(), opens: [press] });
 const valueList = (wire: string) => `[data-press="more.value"][data-v="${wire}"]`;
 
@@ -105,7 +105,8 @@ const eventsOne = (one: EventsCase): Held => {
   return {
     ...base, told, flat: true, until: one.flight ? '.wl-page-events' : '.wl-select-box', at: one.flight ? `&p=events&key=${one.picked}` : undefined,
     answers: { ...base.answers, 'airline/': lists(one), events: one.events === 'reading' ? 'waits' : one.events === 'gone' ? { refuse: { error: { code: 'x', message: 'no answer' } }, status: 500 } : one.events, 'sessions/check': told, 'airports/names': says[`/api/airports/names?${directory.map((a) => a.icao).join()}`]() as object },
-    presses: one.flight ? undefined : ['[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
+    // The flight is chosen once the airline's list is read. Before that the link leads to the page without one.
+    presses: one.flight ? undefined : [{ wait: '[data-v="pre.set"]' }, '[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
   };
 };
 

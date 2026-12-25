@@ -8,9 +8,9 @@ import { panels, panelsOf, underStop } from './steps.ts';
 import type { StageSentence } from '../../stage/sentence.ts';
 import type { Snapshot } from '../../state.ts';
 import type { Modes } from '../../testing/footViews.ts';
-import { stageViews } from '../../testing/stageViews.ts';
+import { eventsOf, stageViews } from '../../testing/stageViews.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
-import { openLine } from '../../testing/line.ts';
+import { openLine, tick } from '../../testing/line.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
@@ -21,10 +21,11 @@ const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
 const { footOf } = await source('/src/stage/foot.ts') as typeof import('../../stage/foot.ts');
 const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
+const { airlineName, flightNow, footEvents } = await source('/src/stage/events.ts') as typeof import('../../stage/events.ts');
 const { write } = await source('/src/wire/keep.ts') as typeof import('../../wire/keep.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
-function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
+function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
   const m = stageModel(s, { lost, acts: activities });
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
@@ -51,13 +52,13 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
-    around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, modes },
+    around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, events: footEvents(eventsOf(scene, s), flightNow(s, m.stage), airlineName(s)), modes },
   }));
 }
 
 for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scene has the data of the page, and draws what the page draws`, async () => {
   const file = new URL(`../../../../../design-system/line/scenes/${scene}.json`, import.meta.url);
-  const now = Object.fromEntries(Object.entries(told).map(([view, make]) => [view, dataOf(make())]));
+  const now = Object.fromEntries(Object.entries(told).map(([view, make]) => [view, dataOf(scene, make())]));
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene, views } = await source(`/src/ui/gallery/scenes/${scene}.tsx`);
@@ -80,7 +81,9 @@ for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scen
     const [snapshot, lost, modes]: [Snapshot, boolean, Modes?] = make();
     write('weatherFrom', modes?.from ?? null);
     write('weatherTo', modes?.to ?? null);
-    const { page, end } = await openLine(snapshot, { lost });
+    const { page, end } = await openLine(snapshot, { lost, lists: { view: () => new Promise(() => {}), profiles: () => new Promise(() => {}), events: async () => eventsOf(scene, snapshot) } });
+    // The foot has the events a moment after the line.
+    await tick();
     const drawn = plain(page.find('.wl-app-shell'));
     end();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);

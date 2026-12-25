@@ -24,6 +24,7 @@ import { Between } from '../../weather/Between.tsx';
 import { keptSizes } from '../keptSizes.ts';
 import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import { Over } from '../over.ts';
+import { eventsFree } from '../weather.tsx';
 import { Opens } from '../Opens.tsx';
 import { AIRLINER } from '../plane.ts';
 import { check as shell } from './AppShell.tsx';
@@ -127,6 +128,7 @@ export function check(): string[] {
   // The last flights begin where the first screen ends, so it scrolls by them alone. With one row of boxes the line keeps its place.
   const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
   for (const name of document.querySelectorAll('.wl-event-line__name')) if (name.scrollWidth > name.clientWidth) wrong.push(`the event "${name.textContent}" is cut in the foot`);
+  wrong.push(...eventsFree());
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
   const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below!.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top;

@@ -83,12 +83,20 @@ export function measureFoot(landmarks: { left: number; right: number }): string[
   return wrong;
 }
 
+/** Nothing that hangs from the line, and no distance, stands on an event of the foot. */
+export function eventsFree(): string[] {
+  const wrong: string[] = [];
+  for (const over of document.querySelectorAll('.wl-line text, .wl-aircraft, .wl-line-node, .wl-line__steps, .wl-line__apps, .wl-between > *')) for (const event of document.querySelectorAll('.wl-event-line')) if (cross(boxOf(over)!, boxOf(event)!, 2)) wrong.push(`"${over.textContent || over.getAttribute('class')}" stands on the event "${event.textContent}"`);
+  return wrong;
+}
+
 /** No words of the foot cover each other or leave the page, and none reaches into the line. */
 export function footApart(): string[] {
   const wrong: string[] = [], area = { left: innerWidth <= 700 ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wl-size-rail')), right: innerWidth };
   const texts = [...document.querySelectorAll('.wl-weather-block__title, .wl-weather-block__age, .wl-weather-block .wl-choice, .wl-weather-block__time, .wl-weather-block__word, .wl-weather-block__words, .wl-weather-block__metar, .wl-weather-block__none, .wl-weather-block__event, .wl-between > *')].map((e) => ({ e, box: boxOf(e)! }));
   texts.forEach((a, i) => { for (const b of texts.slice(i + 1)) if (cross(a.box, b.box, 1)) wrong.push(`"${a.e.textContent}" and "${b.e.textContent}" cover each other`); });
   for (const { e, box } of texts) if (box.right > area.right || box.left < area.left) wrong.push(`"${e.textContent}" does not fit the page`);
+  wrong.push(...eventsFree());
   for (const over of document.querySelectorAll('.wl-line text, .wl-aircraft')) for (const block of document.querySelectorAll('.wl-weather-block')) if (cross(boxOf(over)!, boxOf(block)!, 2)) wrong.push(`"${over.textContent || 'the aircraft'}" of the line stands on the weather`);
   return wrong;
 }

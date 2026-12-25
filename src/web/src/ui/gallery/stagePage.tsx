@@ -6,6 +6,7 @@ import { Sentence, type SentenceProps } from '../base/Sentence.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
 import type { StripApp } from '../data/AppStrip.tsx';
+import { EventLine, type EventLineProps } from '../data/EventLine.tsx';
 import type { LinePicture } from '../line/geometry.ts';
 import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
@@ -65,7 +66,7 @@ export interface Drawn {
   label: string;
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
-  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
+  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; events: Record<'from' | 'to', EventLineProps['event'] | null>; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
 type StepOf = StepsUnderProps['steps'][number];
@@ -97,6 +98,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
+  const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
@@ -115,7 +117,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
+            foot: <Foot airports={shown} phone={phone} ground={around.ground} event={{ from: eventAt('from'), to: eventAt('to') }} room={!!steps} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} bare={over !== null} />,
           }),
         }} />
@@ -123,6 +125,17 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
       <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
     </div>
   );
+}
+
+/** An event that comes or goes moves nothing: the line and the weather stand where they stand without it. */
+function eventMoves(): string[] {
+  const events = [...document.querySelectorAll<HTMLElement>('.wl-weather-block__event')], where = () => [...document.querySelectorAll('.wl-app-shell__line, .wl-app-shell__foot, .wl-weather-block__head')].map((e) => { const { top, bottom } = e.getBoundingClientRect(); return [top, bottom].map(Math.round).join(); }).join(' ');
+  if (!events.length) return [];
+  const held = where();
+  for (const e of events) e.style.display = 'none';
+  const without = where();
+  for (const e of events) e.style.display = '';
+  return held === without ? [] : [`the event moves the page: ${held}, without it ${without}`];
 }
 
 /** The page as it stands, for every stage. */
@@ -135,7 +148,7 @@ export function checkStage(): string[] {
   const values = tops('.wl-app-shell__values')[0], said = tops('.wl-app-shell__said')[0], figure = tops('.wl-lead-value')[0];
   if (values && said && figure && said.top - Math.max(values.bottom, figure.bottom) < 12) wrong.push('the sentence stands tight under the values');
   if (document.querySelector('.wl-app-shell__foot') && !document.querySelector('.wl-weather-block')) wrong.push('a foot without content takes room');
-  wrong.push(...footApart(), ...readable(), ...arrowsSeen());
+  wrong.push(...footApart(), ...eventMoves(), ...readable(), ...arrowsSeen());
   for (const word of document.querySelectorAll('.wl-digits__word')) if (parseFloat(getComputedStyle(word).fontSize) > 14) wrong.push('"about" is as large as the time');
   return wrong;
 }

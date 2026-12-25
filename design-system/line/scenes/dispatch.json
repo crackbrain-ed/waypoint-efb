@@ -537,6 +537,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -960,6 +967,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -1383,6 +1397,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -2439,6 +2460,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -3491,6 +3523,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -4552,6 +4595,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -5768,6 +5822,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -6871,6 +6936,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -7299,6 +7375,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -7725,6 +7808,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -8254,6 +8344,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -9481,6 +9578,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -10010,6 +10118,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -11061,6 +11176,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -11591,6 +11717,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -12669,6 +12802,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -13911,6 +14055,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -15029,6 +15184,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -15831,6 +15997,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -16952,6 +17125,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -18069,6 +18253,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -19179,6 +19374,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -20277,6 +20483,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -21288,6 +21505,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {
     "from": "metar"
    }
@@ -22355,6 +22583,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  },
@@ -22887,6 +23126,13 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -23906,6 +24152,17 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Morning",
+     "when": "10:00Z to 13:00Z",
+     "who": "VATSIM"
+    }
+   },
    "modes": {}
   }
  }

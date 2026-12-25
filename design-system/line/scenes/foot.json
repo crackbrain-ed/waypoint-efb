@@ -276,6 +276,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -1503,6 +1507,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -2661,6 +2669,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -3742,6 +3754,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -4898,6 +4914,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -6094,6 +6114,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {}
   }
  },
@@ -7243,6 +7267,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {
     "to": "metar"
    }
@@ -8310,6 +8338,10 @@
      "drawing": "airfield"
     }
    ],
+   "events": {
+    "from": null,
+    "to": null
+   },
    "modes": {
     "from": "metar",
     "to": "metar"

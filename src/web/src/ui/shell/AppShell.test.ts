@@ -65,7 +65,7 @@ test('a sheet, a dialog or a toast of the page lies over the rail and the bottom
 });
 
 test('the distance keeps its room to the weather in a narrow window, and the next frequency stands beside the call', () => {
-  assert.equal(styles('__between', '(max-width: 900px)')['margin-bottom'], 'var(--wl-space-6)');
+  assert.equal(styles('__between', '(max-width: 900px)')['margin-bottom'], 'calc(var(--wl-space-6) + var(--wl-space-10))');
   assert.equal(styles('__call', '(max-width: 1160px)')['grid-auto-flow'], 'column');
 });
 

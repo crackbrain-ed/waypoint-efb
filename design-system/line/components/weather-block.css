@@ -6,6 +6,11 @@
   /* Its middle is the airport's axis: as far from its inner edge as from the page's. */
   .wl-weather-block { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; width: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); min-width: 0; max-width: 100%; }
   .wl-weather-block--two { grid-template: auto auto auto / minmax(0, var(--wl-size-weather)) minmax(0, var(--wl-size-weather-side)); gap: 0 var(--wl-space-4); width: auto; }
+  /* It stands over the block and takes no room: an event that comes or goes moves neither the weather nor the line. */
+  .wl-weather-block__event { display: grid; align-content: end; justify-items: start; height: 0; }
+  /* What hangs from the line reaches down to the block: the event's place is always kept, so that one that comes stands on nothing. */
+  .wl-weather-block[data-room="true"] { padding-top: var(--wl-space-10); }
+  .wl-weather-block[data-room="true"] .wl-weather-block__event { position: relative; top: var(--wl-space-1); }
   .wl-weather-block__head { display: flex; align-items: center; gap: var(--wl-space-2); min-width: 0; font: var(--wl-type-control-strong); }
   .wl-weather-block__title { min-width: 0; font: var(--wl-type-control-strong); }
   .wl-weather-block__name[data-long="true"] { display: block; overflow-wrap: break-word; }
@@ -44,6 +49,8 @@
   .wl-weather-block--two .wl-weather-block__later ~ .wl-weather-block__more { grid-row: 4; }
   /* As it was sent it has the whole width: it can be long. */
   .wl-weather-block--two[data-raw="true"] .wl-weather-block__report { grid-column: 1 / -1; }
+  /* A window of 1024 by 768 has that place too, and does not scroll. */
+  @media (max-width: 1160px) { .wl-weather-block[data-room="true"] { margin-bottom: calc(var(--wl-space-3) * -1); padding-top: var(--wl-space-8); } .wl-weather-block[data-room="true"] .wl-weather-block__event { top: var(--wl-space-3); } }
   @media (max-width: 1160px) { .wl-weather-block__report, .wl-weather-block__more, .wl-weather-block__later { font: var(--wl-type-small); } }
   @media (max-width: 900px) { .wl-weather-block--two { grid-template: auto auto auto / repeat(2, minmax(0, 1fr)); gap: 0 var(--wl-space-4); width: 100%; } }
   @media (max-width: 700px) {

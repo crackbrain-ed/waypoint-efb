@@ -53,8 +53,8 @@
   @media (max-width: 900px) {
     .wl-app-shell__call { grid-auto-flow: row; }
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
-    /* Between the line and the weather, with room to both. */
-    .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
+    /* Between the line and the weather, with room to both, and over the place of an event. */
+    .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: calc(var(--wl-space-6) + var(--wl-space-10)); transform: none; }
     /* The route in large is whole beside the button of a case. */
     .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { column-gap: var(--wl-space-4); }
     .wl-app-shell__boxes { grid-template-columns: minmax(calc(var(--wl-size-hit) * 5), 1fr) repeat(2, minmax(0, 1fr)); }
