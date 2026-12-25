@@ -45,5 +45,3 @@ export function untold(s: Snapshot, page: Page): StageDrawing {
   const line = { ...d.line, winds: [], marks: [] };
   return { ...d, line, picture: pictureOf(line, headOf(s), null), atc: null };
 }
-/** Whether the page can't tell where the aircraft is: then its light is not known either. */
-export const isUntold = (s: Snapshot): boolean => screenStage(s) === 'unknown';
