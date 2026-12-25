@@ -18,9 +18,9 @@ test('every warning ahead is in the list, not only the nearest', () => {
   const s = cruise();
   s.flight!.sector!.warnings.push(storm, { ...storm, near: null, from: null, topFt: null, levelTold: false });
   assert.deepEqual(rows(s).filter((r) => r.wire === 'more.sector.warning'), [
-    { wire: 'more.sector.warning', label: 'Severe turbulence', text: 'near XAAAC, up to FL300, until 14:00Z', tone: 'caution', toneSaid: 'caution', icon: 'turbulence' },
-    { wire: 'more.sector.warning', label: 'Thunderstorms', text: 'near XAAAE, up to FL350, from 11:00Z until 15:00Z', tone: 'caution', toneSaid: 'caution', icon: 'weather-storm' },
-    { wire: 'more.sector.warning', label: 'Thunderstorms', text: 'in 62 nm, level not told, until 15:00Z', tone: 'caution', toneSaid: 'caution', icon: 'weather-storm' },
+    { wire: 'more.sector.warning', label: 'Severe turbulence', text: 'near XAAAC, up to FL300, until 14:00Z', iconSaid: 'caution', icon: 'turbulence' },
+    { wire: 'more.sector.warning', label: 'Thunderstorms', text: 'near XAAAE, up to FL350, from 11:00Z until 15:00Z', iconSaid: 'caution', icon: 'weather-storm' },
+    { wire: 'more.sector.warning', label: 'Thunderstorms', text: 'in 62 nm, level not told, until 15:00Z', iconSaid: 'caution', icon: 'weather-storm' },
   ]);
   assert.deepEqual(text(s, 'more.sector'), ['Until top of descent.']);
   assert.deepEqual(text(s, 'more.sector.read'), ['read 10:00Z']);
