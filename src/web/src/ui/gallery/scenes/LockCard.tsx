@@ -30,7 +30,7 @@ export function check(view?: string): string[] {
   if (!card) return view === 'open' ? [] : ['no card'];
   for (let x = 2; x < innerWidth; x += 24) for (let y = 2; y < innerHeight; y += 24) if (!card.contains(document.elementFromPoint(x, y))) wrong.push(`something else is at ${x}, ${y}`);
   if (card.querySelector('.wl-header__clock')?.textContent !== '09:50Z' || card.querySelectorAll('.wl-nav-rail__place:disabled').length !== 4) wrong.push('the time or the places are missing');
-  if (card.querySelector('.wl-lock-card__mark')!.getBoundingClientRect().width !== 30) wrong.push('the mark is not there');
+  if (card.querySelector('.wl-lock-card__mark')!.getBoundingClientRect().width !== (innerWidth > 700 ? 0 : 30)) wrong.push('the mark stands once: in the rail, or here');
   const middle = card.querySelector('.wl-lock-card__middle')!, unlock = middle.querySelector(':scope > .wl-button')!.getBoundingClientRect(), box = middle.getBoundingClientRect();
   if (unlock.top < box.top - 1 || unlock.bottom > box.bottom + 1 || unlock.height < 43.5) wrong.push('Unlock is not reached without scrolling');
   const field = card.querySelector<HTMLElement>('input')!, was = document.activeElement as HTMLElement;

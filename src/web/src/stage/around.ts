@@ -3,11 +3,12 @@
 import { backupWords } from '../backupWords.ts';
 import type { PageId } from '../page.ts';
 import type { ClosingView, Snapshot } from '../state.ts';
-import { DOWNLOAD, updateWords } from '../update.ts';
+import { DOWNLOAD, updateLine, updateWords } from '../update.ts';
 import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, type BannerText } from '../viewModel.ts';
 import { nameOf } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { countdownOf } from './dialogs.ts';
+import { interrupted } from './interrupted.ts';
 
 type Place = 'pc' | 'device';
 /** `press` is its id in the maps, `args` what it is sent with. `href`: it leads out, and the browser follows it. */
@@ -94,6 +95,12 @@ function crash(s: Snapshot): AroundLine | null {
   return { id: 'crash', wire: 'crash.ask', tone: 'plain', icon: 'info', title: 'wayPoint stopped unexpectedly last time.', actions: [{ label: 'Report it', press: 'report.crash' }, { label: 'Not now', press: 'report.crashSeen' }] };
 }
 
+/** Everywhere else a newer wayPoint is only named, as in today's head. Never while a flight is open. */
+function named(s: Snapshot): AroundLine | null {
+  const title = live.flightId(s) ? null : updateLine(live.update(s) ?? undefined);
+  return title ? { id: 'update', wire: 'update.line', tone: 'plain', icon: 'info', title, actions: [] } : null;
+}
+
 /** On Start of the PC alone: the PC is what is updated. */
 function update(s: Snapshot, place: Place): AroundLine | null {
   const u = live.update(s), at = { id: 'update', wire: 'update.line', tone: 'plain', icon: 'refresh' } as const;
@@ -108,7 +115,14 @@ function update(s: Snapshot, place: Place): AroundLine | null {
   };
 }
 
+/** An open flight's own sentence says that it is not saved. One that was interrupted has no such sentence, and no line of a backup. */
+function recorder(s: Snapshot, { page }: AroundPage): AroundLine[] {
+  if (page === 'flight' && !interrupted(s)) return [];
+  return banners(page === 'flight' ? { ...s, backup: undefined } : s, false, false).map(plain('recorder'));
+}
+
 const plain = (id: 'lost' | 'recorder') => (b: BannerText): AroundLine => ({ id, ...caution, title: b.title, body: b.body, actions: [] });
+const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
 /**
  * The first is the one that shows; the others are one press behind it. Without the core only that is said, once: a flight's own sentence says
  * it on its page, and nothing else is of now.
@@ -118,6 +132,6 @@ export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
   if (at.lost) return at.page === 'flight' ? [] : banners(null, true, false).map(plain('lost'));
   const start = at.page === 'start';
   return [
-    countdown(s, at), app(s, at), backup(s, at), ...(at.page === 'flight' ? [] : banners(s, false, false).map(plain('recorder'))), closing(s, false), ...(start ? [update(s, at.place), crash(s)] : []),
+    countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(start ? [update(s, at.place) ?? (at.place === 'pc' ? null : named(s)), crash(s)] : NEWS.includes(at.page) ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

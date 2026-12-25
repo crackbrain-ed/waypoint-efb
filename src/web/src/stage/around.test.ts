@@ -23,8 +23,8 @@ const all = { ...changed, ...noBackup, ...closing('closing', working), ...newer,
 test('the countdown is first, what needs an answer is next, and the news come last', () => {
   assert.deepEqual(ids(all), ['app', 'backup', 'closing', 'update', 'crash']);
   assert.deepEqual(ids({ ...all, ...closing('countdown', [], 8) }), ['count', 'app', 'backup', 'update', 'crash']);
-  // The news are for Start alone, and a backup never comes between the pilot and the flight.
-  assert.deepEqual(ids(all, { page: 'settings' }), ['app', 'backup', 'closing']);
+  // Only Start asks about the news, and a backup never comes between the pilot and the flight.
+  assert.deepEqual(ids(all, { page: 'settings' }), ['app', 'backup', 'closing', 'update']);
   assert.deepEqual(ids(all, { page: 'flight' }), ['app', 'closing']);
   assert.deepEqual(ids(all, { page: 'firstRun' }), []);
   assert.deepEqual(ids({}), []);
@@ -44,7 +44,7 @@ test('risk 2: on a phone and in the tablet an app, a backup and an update have n
   for (const page of ['start', 'settings', 'flows', 'logbook', 'debrief'] as const) assert.deepEqual(presses({ ...changed, ...noBackup, ...newer }, { place: 'device', page }), []);
   assert.deepEqual(presses({ ...failed, ...damaged }, { place: 'device' }), []);
   for (const line of told({ ...changed, ...noBackup }, { place: 'device' })) assert.match(lineText(line), /Answer on the PC\.$/);
-  assert.deepEqual(ids(newer, { place: 'device' }), []);
+  assert.deepEqual(told(newer, { place: 'device' }).map((l) => [l.id, l.actions]), [['update', []]]);
 });
 
 test('the update: newer, by hand, not gone through, on its way and ready', () => {
@@ -54,6 +54,25 @@ test('the update: newer, by hand, not gone through, on its way and ready', () =>
   assert.deepEqual([work.act, work.work, work.actions], ['act.update', true, []]);
   assert.deepEqual(presses(ready), [['update.press', { press: 'install' }]]);
   assert.match(told(byHand)[0].actions[0].href!, /^https:\/\/github\.com\/.*\/releases\/latest$/);
+});
+
+test('a newer wayPoint is named in Flows, the Logbook and Settings without a press, and not while a flight is open', () => {
+  for (const page of ['flows', 'logbook', 'settings'] as const) for (const [update, says] of [[newer, /^wayPoint .* is out$/], [ready, /^Version .* is ready$/]] as const) {
+    const [line, ...rest] = told(update, { page });
+    assert.match(lineText(line), says);
+    assert.deepEqual([line.actions, rest], [[], []]);
+  }
+  assert.deepEqual(ids(installing, { page: 'settings' }), []);
+  assert.deepEqual(ids(newer, { page: 'debrief' }), []);
+  assert.deepEqual(linesOf({ ...load('vatsim-cruise'), ...newer } as Snapshot, { ...pc, page: 'logbook' }).filter((l) => l.id === 'update'), []);
+});
+
+test('a flight that was interrupted says that it can not be saved, an open one has its own sentence for it', () => {
+  const failing = (s: Snapshot, problem: string | null): Snapshot => ({ ...s, backup: { state: 'replacing' }, recorder: { ...s.recorder, state: 'failed', problem } }) as Snapshot, flight = { ...pc, page: 'flight' } as const;
+  for (const [problem, says] of [[null, /can't save the flight/], ['store-unreadable', /can't use the flight file/], ['backups-unavailable', /can't read your backups/]] as const) {
+    assert.match(linesOf(failing(load('interrupted-restart'), problem), flight).map(lineText).join(), says);
+    assert.deepEqual(linesOf(failing(load('vatsim-cruise'), problem), flight).filter((l) => l.id === 'recorder'), []);
+  }
 });
 
 test('closing: only what the core tells, and each app with its own state and why', () => {
