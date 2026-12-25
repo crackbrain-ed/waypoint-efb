@@ -87,17 +87,19 @@ function look(p, used, shapeOf) {
 /** The pages on which Dispatch is at work: there the line can go on, every other page is a page of its own. */
 const GOES_ON = (page) => page > 0 && page < 6;
 
-function drawCut(cut, moments, { size: [width], low }, used, shapeOf) {
-  const ready = moments[0].parts, last = moments.length - 1, rail = cut === 'phone' ? 0 : 88;
+function drawCut(cut, moments, { from = 0, to, low }, used, shapeOf) {
+  const ready = moments[0].parts, last = moments.length - 1, rail = cut === 'phone' ? from : 88;
   /** The line goes on from one page to the next: only then its stops move. */
   const flownOf = (page) => moments[page]?.lines.find((o) => o.kind === 'flown'), heightOf = (page) => { const l = moments[page]?.lines[0]; return l && pointsOf(l)[0][1]; };
   const goesOn = (page) => GOES_ON(page) && Math.abs(heightOf(page) - heightOf(page - 1)) < 1;
   /** Each thing that moves, with what it consists of: { id, at: {page: [x, y]}, parts: [{ look, x, y, from, to }] }. */
   const things = [];
   const level = pointsOf(moments[0].lines[0])[0][1];
+  // The foot of a part; the short line between two steps of a list goes with the lower one.
+  const foot = (p) => p.y + (p.kind === 'text' ? 4 : (p.h ?? 0) + (p.w === 2 ? 16 : 0));
   moments.forEach(({ parts: all }, page) => {
     // In a small window what stands lowest would be cut through by the edge: it is left out.
-    const parts = ['small', 'phone'].includes(cut) ? all.filter((p) => p.y < low - (page < last ? 16 : p.of ? 0 : 40)) : all;
+    const parts = ['small', 'phone'].includes(cut) ? all.filter((p) => (page < last ? foot(p) <= low - 6 : p.of || p.y < low - 40)) : all;
     const count = new Map(), go = parts.find((p) => p.press && p.kind === 'box'), whole = figures(parts);
     for (const p of parts) {
       const of = page === 0 && go && p.press ? { id: 'go', x: go.x + go.w / 2, y: go.y + go.h / 2 } : p.kind === 'aircraft' ? { ...p.of, id: page === last ? 'flying' : 'standing' } : p.of, drawn = look(p, used, shapeOf);
@@ -136,13 +138,16 @@ function drawCut(cut, moments, { size: [width], low }, used, shapeOf) {
     }
     return `<g${on(page, page, `${goesOn(page) ? 'i' : ''}${goesOn(page + 1) ? 'o' : ''}`)}${page ? '' : ' data-line'}><path d="M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}" fill="none" stroke="${l.stroke}" stroke-width="${n(l.width)}" stroke-linecap="round"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}${l.opacity < 1 ? ` opacity="${l.opacity}"` : ''}${grow}/></g>`;
   }));
-  const first = pointsOf(moments[0].lines[0]), stops = moments[0].nodes.map((o) => `${o.id}:${n(o.x)}`).join(' ');
-  return `<svg class="film__cut film__cut--${cut}" data-goes="${moments.map((_, page) => page).filter(goesOn).join(' ')}" data-stops="${stops}" data-rail="${n(first[0][0])},${n(first.at(-1)[0])},${n(first[0][1])}" viewBox="0 0 ${width} ${low}" aria-hidden="true" focusable="false">
-<mask id="film-${cut}-end" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${low}"><rect x="${rail}" width="${width - rail}" height="${low}" fill="url(#film-fade)"/></mask>
+  const first = pointsOf(moments[0].lines[0]), stops = moments[0].nodes.map((o) => `${o.id}:${n(o.x - from)}`).join(' ');
+  return `<svg class="film__cut film__cut--${cut}" data-goes="${moments.map((_, page) => page).filter(goesOn).join(' ')}" data-stops="${stops}" data-rail="${n(first[0][0] - from)},${n(first.at(-1)[0] - from)},${n(first[0][1])}" viewBox="${from} 0 ${to - from} ${low}" aria-hidden="true" focusable="false">
+<clipPath id="film-${cut}-room"><rect x="${from - 16}" width="${to - from + 32}" height="${low}"/></clipPath>
+<mask id="film-${cut}-end" maskUnits="userSpaceOnUse" x="${from}" y="0" width="${to - from}" height="${low}"><rect x="${rail}" width="${to - rail}" height="${low}" fill="url(#film-fade)"/></mask>
+<g clip-path="url(#film-${cut}-room)">
 ${things.filter((t) => t.back).map(drawThing).join('\n')}
 <g mask="url(#film-${cut}-end)">
 ${lines.join('\n')}
 </g>
 ${things.filter((t) => !t.back).map(drawThing).join('\n')}
+</g>
 </svg>`;
 }

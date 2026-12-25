@@ -18,8 +18,9 @@ import { saidWrong } from './saidWrong.mjs';
 import { startProgram } from './views.mjs';
 
 const { values: { exe, shots } } = parseArgs({ options: { exe: { type: 'string' }, shots: { type: 'string' } } });
-/** The window of the program for a wide page, for a tablet and for a phone. The film shows all of it but what stands under `low`. */
-const CUTS = { wide: { size: [1200, 640], low: 640 }, mid: { size: [860, 640], low: 590 }, small: { size: [760, 640], low: 600 }, phone: { size: [350, 760], low: 600 } };
+/** The window of the program for a wide page, for a tablet and for a phone. The film shows it down to `low`, and from
+ * `from` to `to`, where the page's own words begin and end: so they stand on the column of the website. */
+const CUTS = { wide: { size: [1200, 640], low: 640, to: 1160 }, mid: { size: [860, 640], low: 590, to: 832 }, small: { size: [760, 640], low: 600, to: 732 }, phone: { size: [350, 760], low: 570, from: 18, to: 332 } };
 
 const wrongs = [], pages = {}, program = await startProgram({ exe });
 let edge;

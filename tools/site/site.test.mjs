@@ -231,12 +231,12 @@ test('all of the page is there without scrolling to it, and it gives no number o
 /** The film: by hand it is drawn on a canvas, after that it is the program's own pages, in a drawing for each width. */
 const FILM = /<!-- film: written by src\/web\/scripts\/siteFilm\.mjs -->([\s\S]*?)<!-- \/film -->/;
 const PLAYER = /(\/\*\n \* The film\.[\s\S]*?\nfunction film\(\) \{[\s\S]*?\n\})\n/;
-const CUTS = { wide: 1200, mid: 860, small: 760, phone: 350 };
+const CUTS = { wide: 1160, mid: 832, small: 732, phone: 314 };
 /** The one drawing that stands at each width, how large its words are there, and its left edge. */
 function filmWidths(html) {
   const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1], wrong = [], { document } = new JSDOM(html).window;
   const at = [...css.matchAll(/@container ([^{]*)\{ \.film__cut--(\w+) \{ display: block; \} \}/g)].map((m) => ({ cut: m[2], min: +(/min-width: ([\d.]+)px/.exec(m[1])?.[1] ?? 0), max: +(/max-width: ([\d.]+)px/.exec(m[1])?.[1] ?? Infinity) }));
-  if (!/\.film__cut \{ display: none; width: 100%; height: auto; \}/.test(css) || /\.film(?:-fig)? \{[^}]*(?:padding|margin-(?:left|inline))/.test(css)) wrong.push('it does not stand on the column of the page');
+  if (!/\.film__cut \{ display: none; width: 100%; height: auto; overflow: visible; \}/.test(css) || /\.film(?:-fig)? \{[^}]*(?:padding|margin-(?:left|inline))/.test(css)) wrong.push('it does not stand on the column of the page');
   for (const window of [360, 390, 430, 480, 768, 900, 1019, 1100, 1200, 1280, 1440, 1920]) {
     const wide = Math.min(1200, window - 2 * Math.min(48, Math.max(20, window * 0.05))), now = at.filter((o) => wide >= o.min && wide <= o.max);
     if (now.length !== 1) { wrong.push(`${window}: ${now.length} drawings`); continue; }
