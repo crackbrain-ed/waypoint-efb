@@ -1,0 +1,10 @@
+/* SettingRows: Settings drawn from what the page says of each.
+   Use it where the settings come from the core and the page can't know them. Not for a setting of the page's own; that is a Row.
+   States: a switch, a press, a field, a box, open with rows under it, steps to read, being saved, saved, refused.
+   Where: Settings. */
+@layer wl-components {
+  .wl-setting-rows__switch { display: contents; }
+  .wl-setting-rows__steps { padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-setting-rows__list { padding-left: var(--wl-space-5); list-style: decimal; }
+  .wl-setting-rows__step { padding: var(--wl-space-1) 0; }
+}
