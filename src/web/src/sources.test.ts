@@ -12,7 +12,7 @@ const skipped = /(^|[\\/])(node_modules|dist|bin|obj|testing)([\\/]|$)|\.test\.t
 function checked(file: string, text: string): string {
   // The list of known apps names the products there are, among them one whose name is also in the design's example.
   // The city table names the airports of the drawn cities: its keys, in that file only.
-  return /(^|[\\/])web[\\/]src[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
+  return /(^|[\\/])web[\\/]src[\\/]ui[\\/]lib[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
     // An aircraft's profile names its types and its maker, and nothing else of the list.
     : /(^|[\\/])WayPoint\.Plugins[\\/]Aircraft[\\/][\w-]+\.json$/.test(file) ? text.replace(/\bA\d{2}[0-9A-Z]\b|\bFenix\b/g, '')
     // The limits of a landing go by the type's code: this one is on the list, and passes in quotes in that file only.

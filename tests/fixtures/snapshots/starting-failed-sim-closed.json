@@ -193,7 +193,8 @@
         "report": null,
         "text": null,
         "why": "Active Sky isn\u0027t running.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",

@@ -4,8 +4,10 @@ import { said } from './flight.ts';
 import './line.css';
 import { PLANE } from './plane.ts';
 
+/** One line, where the page of a scene has its band. */
+export const InPage = (props: Omit<LineProps, 'label' | 'list'>) => <Line label="XEXA to XEXB as one line" list={said(props.model)} drawing={PLANE} {...props} />;
 /** One line in the room it has in the page. */
-export const InBand = (props: Omit<LineProps, 'label' | 'list'>) => <div className="g-band"><Line label="XEXA to XEXB as one line" list={said(props.model)} drawing={PLANE} {...props} /></div>;
+export const InBand = (props: Omit<LineProps, 'label' | 'list'>) => <div className="g-band"><InPage {...props} /></div>;
 
 const boxes = (selector: string) => [...document.querySelectorAll<Element>(selector)].map((e) => ({ name: e.matches('.wl-aircraft') ? 'the aircraft' : e.matches('.wl-line__steps') ? 'the steps' : `"${e.textContent}"`, box: e.getBoundingClientRect() }));
 /** Nothing stands in the faded ends or outside of the room, and nothing covers a word, the steps, a mark or the aircraft. */

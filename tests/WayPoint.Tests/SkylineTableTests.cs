@@ -4,7 +4,7 @@ using WayPoint.Core.Airports;
 namespace WayPoint.Tests;
 
 /// <summary>
-/// The page's table of drawn cities (src/web/src/skyline.ts, plan 1.0.12 V2, risk 2): every airport in it is in the
+/// The page's table of drawn cities (src/web/src/ui/lib/skyline.ts, plan 1.0.12 V2, risk 2): every airport in it is in the
 /// shipped airport directory, named for that city and close to it. A field that only borrows the name keeps the airfield.
 /// </summary>
 public sealed partial class SkylineTableTests
@@ -35,7 +35,7 @@ public sealed partial class SkylineTableTests
 
     private static List<(string Code, string City)> Rows()
     {
-        var text = File.ReadAllText(Path.Combine(Root(), "src", "web", "src", "skyline.ts"));
+        var text = File.ReadAllText(Path.Combine(Root(), "src", "web", "src", "ui", "lib", "skyline.ts"));
         var table = Table().Match(text);
         Assert.True(table.Success, "the table is in skyline.ts");
         var body = table.Groups["rows"].Value;

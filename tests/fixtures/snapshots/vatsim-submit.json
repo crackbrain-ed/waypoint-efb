@@ -419,7 +419,10 @@
         },
         "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
         "why": null,
-        "differs": null
+        "differs": null,
+        "acrossKt": 8,
+        "acrossSide": "right",
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -482,7 +485,23 @@
         },
         "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
         "why": null,
-        "differs": null
+        "differs": null,
+        "acrossKt": 10,
+        "acrossGustKt": 19,
+        "acrossSide": "left",
+        "zone": -120,
+        "atLanding": {
+          "for": "2026-01-10T10:43:00\u002B00:00",
+          "issuedAt": "2026-01-10T05:00:00\u002B00:00",
+          "readAt": "2026-01-10T10:00:00\u002B00:00",
+          "storms": "atTimes",
+          "rain": "moderate",
+          "rainHow": "atTimes",
+          "gustKt": 28,
+          "gustHow": "atTimes",
+          "cloudCover": "BKN",
+          "cloudBaseFt": 1400
+        }
       }
     },
     "brief": {

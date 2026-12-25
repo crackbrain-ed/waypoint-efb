@@ -1,4 +1,4 @@
-import { skylineOf } from '../skyline.ts';
+import { skylineOf } from '../ui/lib/skyline.ts';
 
 /**
  * An airport's city, or the airfield: decoration only, hidden from screen readers. Its box crops from the left, so the

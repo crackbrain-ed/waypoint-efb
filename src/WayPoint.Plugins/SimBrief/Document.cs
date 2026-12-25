@@ -11,6 +11,12 @@ public static partial class SimBriefDocument
 {
     private const double PoundsToKg = 0.45359237;
 
+    /// <summary>
+    /// Whether the plan's zones count summer time is not proven: they were seen in winter only, and SimBrief doesn't say. Until then
+    /// the core takes them for either. A plan with summer time in force settles it: this is the one switch.
+    /// </summary>
+    private const bool ZonesCountSummer = false;
+
     public static SourcePlan? Parse(string json)
     {
         try
@@ -61,6 +67,7 @@ public static partial class SimBriefDocument
                 Passengers = Number(Get(root, "weights"), "pax_count") is { } pax and >= 0 and < PlanLimits.Passengers ? (int)pax : null,
                 Fixes = fixes.ToImmutable(),
                 DepartureRunway = Text(Get(root, "origin"), "plan_rwy"), ArrivalRunway = Text(Get(root, "destination"), "plan_rwy"),
+                FromZone = Zone(Text(times, "orig_timezone")), ToZone = Zone(Text(times, "dest_timezone")), ZonesCountSummer = ZonesCountSummer,
                 Route = Text(general, "route"), Airline = Text(general, "icao_airline"), FlightNumber = Text(general, "flight_number"),
                 // SimBrief's own prefilled address, one for each network it knows.
                 FilingLinks = Text(Get(Get(root, "prefile"), "vatsim"), "link") is { } link ? ImmutableDictionary<string, string>.Empty.Add("vatsim", link) : ImmutableDictionary<string, string>.Empty,
@@ -92,6 +99,18 @@ public static partial class SimBriefDocument
 
     [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?\z")]
     private static partial Regex DatedTime();
+
+    [GeneratedRegex(@"^([+-])([0-9]{2}):([0-5][0-9]):00\z")]
+    private static partial Regex Ahead();
+
+    /// <summary>Minutes ahead of UTC, from "+05:30:00". Any other form, or one outside the limits, is none.</summary>
+    public static int? Zone(string? text)
+    {
+        if (text is null || Ahead().Match(text) is not { Success: true } zone) return null;
+        int Part(int group) => int.Parse(zone.Groups[group].ValueSpan, CultureInfo.InvariantCulture);
+        var minutes = (60 * Part(2) + Part(3)) * (zone.Groups[1].ValueSpan is "-" ? -1 : 1);
+        return minutes is >= PlanLimits.LeastZone and <= PlanLimits.MostZone ? minutes : null;
+    }
 
     /// <summary>Seconds, as a number or as H:MM:SS.</summary>
     private static double? Duration(JsonElement? node, string name)

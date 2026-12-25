@@ -1616,7 +1616,8 @@
         "report": null,
         "text": null,
         "why": "Active Sky\u0027s file is not read yet.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -1628,7 +1629,8 @@
         "report": null,
         "text": null,
         "why": "Active Sky\u0027s file is not read yet.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       }
     },
     "flow": [

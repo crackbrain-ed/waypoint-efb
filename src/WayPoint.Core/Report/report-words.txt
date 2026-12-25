@@ -249,6 +249,7 @@ closed
 closes
 closing
 cloud
+clouds
 coaching
 code
 colours
@@ -287,6 +288,7 @@ couldn't
 count
 countdown
 counted
+country
 counts
 cover
 creator
