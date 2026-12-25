@@ -1,0 +1,148 @@
+// The debrief of one flight: its landing, one finding, the whole line, and what is left to do. A flight from the Logbook has the same page
+// without anything that could send its report or end a connection.
+import { callsignOf } from '../../flightPage.ts';
+import { answers, homeNotes } from '../../insightsHome.ts';
+import type { Debrief, Snapshot } from '../../state.ts';
+import { isOnline } from '../../viewModel.ts';
+import { durationText, formatNumber } from '../../wire/format.ts';
+import { say } from '../../wire/names.ts';
+import { live } from '../../wire/select.ts';
+import type { ActivityId } from '../../wire/rows.ts';
+import type { Step } from '../activity.ts';
+import type { StageButton, StageButtons } from '../buttons.ts';
+import { headOf } from '../head.ts';
+import { touchOf } from '../insights/touch.ts';
+import { gateAt, type LineModel, type LineStretch } from '../linePlace.ts';
+import { measured, planKilos, planRow, row, type StageList, type StageRow } from '../more.ts';
+import { netOf, type StageNet } from '../net.ts';
+import { pictureOf, type StagePicture } from '../picture.ts';
+import { mostUrgent, notAnswering, type StageSentence } from '../sentence.ts';
+import { stopsOf } from '../stops.ts';
+import { touchdown } from '../taxi.ts';
+import type { StageValue } from '../values.ts';
+import { waysOf, type StageWays } from '../ways.ts';
+import { storedFlight } from './flight.ts';
+import { pathOf } from './path.ts';
+import { disconnectOf, reportOf, reportWord, type Left } from './report.ts';
+
+export interface Asked {
+  lost: boolean;
+  /** Done was pressed while the report was not seen as sent. */
+  asked: boolean;
+  /** "Send it" was pressed and taken. */
+  sent: boolean;
+  /** Why the recording could not be read. */
+  unread: string | null;
+}
+export interface DebriefTop {
+  /** The flight as a snapshot has it: the open one, or the stored one put into its shape. */
+  told: Snapshot;
+  sentence: StageSentence | null;
+  values: StageValue[];
+  buttons: StageButtons;
+  /** The report's question is on the page: "Finish without it" stands there. */
+  asking: boolean;
+  line: LineModel;
+  picture: StagePicture;
+  list: StageList;
+  stops: Record<string, StageList>;
+  net: StageNet;
+  ways: StageWays;
+  /** What is at work or waits, with its small steps under the landing. */
+  act: ActivityId | null;
+  steps: { steps: Step[]; work: boolean } | null;
+  moves: { kind: 'run' | 'ask'; from: number; to: number; work: boolean; doneAt: null } | null;
+  /** What the pilot can still say of the asks that are open. */
+  open: NonNullable<Left['ask']>[];
+}
+
+const SAVED = 'The flight is saved.', NO_LANDING = 'The landing was not recorded.', NONE = 'Nothing was recorded for it.';
+const lasts = (from: string | null | undefined, to: string | null | undefined) => (from && to && Date.parse(to) >= Date.parse(from) ? Math.round((Date.parse(to) - Date.parse(from)) / 60000) : null);
+const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')}`;
+/** How long it took against the plan. Under the time, as a line of its own. */
+const beside = (took: number, planned: number | null) => (planned === null ? null : took === planned ? 'as planned' : `${Math.abs(took - planned)} min ${took > planned ? 'longer' : 'shorter'} than planned`);
+
+function lasted(wire: 'deb.air' | 'deb.block', label: string, took: number | null, planned: number | null, method: string): StageValue | null {
+  if (took === null) return null;
+  const text = beside(took, planned);
+  return { wire, label, figure: clock(took), unit: 'h', state: 'ok', ...(text && { under: { wire, text } }), more: { title: label, rows: [...planRow('more.airTime', label, planned !== null && durationText(planned * 60000)), measured(method)] } };
+}
+
+/** The landing: G with its word and the rate, else the rate and where it stands in the pilot's band. Null: none was recorded, so there is no large figure. */
+function landing(s: Snapshot, d: Debrief | null): StageValue | null {
+  const v = touchdown(s, 'deb.land'), rate = live.touchdownRate(s) ?? null;
+  if (!v || v.state === 'sign') return null;
+  const touch = live.touchdownG(s) == null && rate !== null && d?.band ? touchOf({ g: null, word: null, rate }, d.band) : null;
+  return touch ? { ...v, tag: { wire: 'deb.land', text: touch.word, muted: !touch.held } } : v;
+}
+
+function stable(d: Debrief | null): StageValue | null {
+  const at = d && answers(d)[1];
+  if (!at?.value) return null;
+  return { wire: 'deb.stable', label: /^\d/.test(at.value) ? 'Stable at' : 'Stable', figure: at.value, state: 'ok', more: { title: 'Stable', rows: [...(at.flag ? [row('deb.stable', 'Gates', at.flag)] : []), measured('Speed, sink rate, flaps, gear and path at 1,000 and at 500 ft. The approach below has each of them.')] } };
+}
+
+/** The page's one finding, from the notes of the core: what went well, then the one thing to try. */
+function finding(d: Debrief | null, recorded: boolean): StageSentence | null {
+  if (!d) return null;
+  const notes = homeNotes(d), text = notes.map((n) => n.text).join(' ');
+  if (!recorded) return { tone: 'plain', icon: 'landing', text: NO_LANDING, ...(text && { second: text }) };
+  return text ? { tone: 'plain', icon: notes[0].kind === 'good' ? 'award' : 'target', text } : null;
+}
+
+/** The connection of a flight that is over. That it was there is said where it was seen, and the core's own state where it still is. */
+function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
+  const now = netOf(s, { lost });
+  if (!own) return isOnline(live.start(s)?.scenario) ? { state: 'unknown', text: say('{network}?'), stale: false } : { state: 'offline', text: 'Offline', stale: false };
+  if (now.state !== 'notYet' && now.state !== 'lost') return now;
+  const was = live.asks(s)?.some((a) => (a.id === 'connect' && a.state === 'seen') || a.id === 'disconnect');
+  return { state: 'notYet', text: was ? say('Was on {network}') : 'Not online', ...(was && { short: 'Not online' }), stale: lost };
+}
+
+export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost, asked, sent, unread }: Asked, offline: readonly LineStretch[] = []): DebriefTop | null {
+  if (!own && !d) return null;
+  const told = own ? s : storedFlight(s, d!), page = { lost }, flight = live.flightId(told)!, f = live.figures(told), plan = live.plan(told)?.times, line = pathOf(told, d, lost, offline);
+  const lead = landing(told, d), recorded = lead !== null || (!d && !f?.landedAt), callsign = callsignOf(told);
+  const report = own ? reportOf(s, lost) : null, leave = own ? disconnectOf(s, lost) : null, left = [report, leave].filter((x) => x !== null);
+  const first = left.find((x) => x.stop) ?? left.find((x) => x.state !== 'done') ?? null;
+
+  const may = own ? live.report(s) : null, sending = !!may?.canSend && sent, asking = !!may && !sending && (asked || may.afterRestart), counts = first?.stop ?? null;
+  const press = (id: string, label: string, icon: string | null, args: object = {}): StageButton => ({ press: id, label, icon, args: { flight, ...args }, disabled: lost });
+  const opens = say('Open {tracker}'), openTracker = press('fly.openTracker', opens, 'external'), finish = press('deb.done', 'Finish without it', null, { without: true });
+  const off = own && live.disconnectsOnNext(s) && callsign ? callsign : null, on = press('deb.flyOn', 'Fly on from here', 'route-plane', { disconnect: off !== null }), done = press('deb.done', 'Done', 'check');
+  const hidden = !asking && first?.state === 'turn' && live.asks(s)?.some((a) => a.state === 'current' && a.open === opens);
+  const buttons: StageButtons = !own ? { filled: null, quiet: null, link: null }
+    : asking ? { filled: may.canSend ? press('deb.reportSend', 'Send it', null) : openTracker, quiet: counts ? finish : null, link: counts ?? finish }
+      : hidden ? { filled: openTracker, quiet: on, link: done } : { filled: done, quiet: on, link: counts };
+
+  const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say('Your report may already be sent. Look in {tracker} before you press anything.') : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.') } : null;
+  const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('wayPoint is sending the report in {tracker}. Press Done once it is sent.') } : null;
+  const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief can't be read.", second: unread } : null;
+  const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: 'check', text: SAVED } : null);
+  // A question, and a countdown, come before what else there is to say.
+  const now = counts ? first!.sentence : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
+  const second = off && !asking ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;
+  const sentence = lost ? notAnswering(s, page) : now && second ? { ...now, second: [now.second, second].filter(Boolean).join(' ') } : now;
+
+  const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], word = own ? reportWord(s) : null;
+  const all = [
+    lead, stable(d),
+    lasted('deb.air', 'In the air', lasts(f?.takeOffAt, f?.landedAt), lasts(plan?.takeOff, plan?.landing), 'From the take-off to the landing, as wayPoint saw them.'),
+    lasted('deb.block', 'Block time', lasts(f?.offBlocksAt, f?.onBlocksAt), lasts(plan?.offBlocks, plan?.onBlocks), 'From the first movement to the stop at the stand, as wayPoint saw them.'),
+    word && ({ wire: 'deb.report', label: 'Report', figure: word.figure, state: 'ok', more: { title: 'Report', rows: [row('deb.report', word.figure, word.why), ...saved] } } satisfies StageValue),
+  ].filter((v) => v !== null);
+  const distance = live.flown(told), rows: StageRow[] = [
+    ...(word ? [] : saved), ...(distance == null ? [] : [row('more.flown', 'Flown', `${formatNumber(distance)} nm`)]),
+    ...planRow('more.fuel.landing', 'Landing fuel', planKilos(live.planLandingFuel(told))),
+  ];
+  const list: StageList = { title: 'Debrief', rows }, values = all.map((v) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : v));
+  const drawn = left.flatMap((x) => x.steps);
+  return {
+    told, sentence, buttons, asking, line, picture: pictureOf(line, headOf(told), null), list, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
+    values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
+    net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
+    act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,
+    moves: !lost && first?.state === 'work' ? { ...(first.act === 'act.report' ? { kind: 'run', from: gateAt.ld, to: gateAt.on } : { kind: 'ask', from: gateAt.ld, to: gateAt.ld }), work: true, doneAt: null } : null,
+    open: left.flatMap((x) => (x.ask && !x.stop && x.state !== 'work' ? [x.ask] : [])),
+  };
+}
