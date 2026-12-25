@@ -11,7 +11,9 @@ const drawnIn = (markup: string, mark: string) => [...markup.matchAll(new RegExp
 
 /** The line is one drawing and writes no ids, and neither does the sentence: what is found in them stands for their rows. */
 const onTheLine: Record<string, RegExp> = {
-  'say.text': /class="wl-sentence"/,
+  'say.text': /class="wl-sentence"/, 'say.since': /class="wl-sentence__time"/,
+  // The countdown is the sentence, with the press that stops it.
+  'trk.count': /class="wl-sentence"[^]*data-press="deb\.leave"/,
   // The row of its own is the same drawing: the frame gives it one in a narrow window.
   'atc.row': /wl-app-shell__side--atc/, 'atc.line': /wl-line__path--(ahead|none)"/, 'atc.mark': /class="wl-sector-mark"/,
   'out.charts.show': /data-press="out\.charts"/, 'out.radar.show': /data-press="net\.track"/,

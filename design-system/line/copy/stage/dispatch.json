@@ -1,4 +1,8 @@
 [
+  "Aircraft",
+  "1 app",
+  "{n} apps",
+  { "says": "Start {sim}", "from": "flightScreen.ts" },
   "Read plan again",
   "Not this time",
   "{ask} myself",
@@ -105,5 +109,16 @@
   "Booking",
   "Planning",
   "Filing",
-  "Starting"
+  "Starting",
+  { "says": "Plan goes to {airport}. You typed {typed}.", "from": "planScreen.ts" },
+  { "says": "Plan goes from {airport}. You typed {typed}.", "from": "planScreen.ts" },
+  { "says": "Use the plan's airport makes this flight {from} to {to}. Open {planner} takes you back to plan {typed_from} to {typed_to}.", "reads": "Use the plan's airport makes this flight {from} to {to}. Open SimBrief takes you back to plan {typed_from} to {typed_to}.", "from": "planScreen.ts" },
+  { "says": "Use the plan's airport makes this flight {from} to {to}. Open {airline} takes you back to your airline's site.", "reads": "Use the plan's airport makes this flight {from} to {to}. Open vAMSYS takes you back to your airline's site.", "from": "planScreen.ts" },
+  { "says": "Use the plan's airport", "from": "planScreen.ts" },
+  { "says": "Read the plan again", "from": "planScreen.ts" },
+  { "says": "Your aircraft is {far}. The plan starts there.", "from": "planScreen.ts" },
+  { "says": "Load the {type} at {airport} in the World Map. wayPoint sees it as soon as the flight loads.", "from": "planScreen.ts" },
+  { "says": "Filed {filed}. The plan says {planned}.", "from": "planScreen.ts" },
+  { "says": "Airports, alternate, aircraft and route are the same.", "from": "planScreen.ts" },
+  { "says": "Check again", "from": "planScreen.ts" }
 ]

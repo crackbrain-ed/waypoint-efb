@@ -30,7 +30,7 @@ function stateOf(id: StopId, state: ReturnType<typeof stepsOf>[number]['state'],
   if (step?.stop === id && step.look !== 'next') return step.look === 'work' ? 'working' : step.look === 'stopped' ? 'turn' : step.look;
   return ({ done: 'done', off: 'skipped', working: 'working', needs: 'turn', waiting: 'ahead' } as const)[state];
 }
-const apps = (n: number) => `${n} ${n === 1 ? 'app' : 'apps'}`;
+const apps = (n: number) => (n === 1 ? '1 app' : `${n} apps`);
 /** Its last line: who does it, and what became of it where the name does not say. One with a state to tell has the word of the state. */
 function noteOf(s: Snapshot, id: StopId, state: LineNode['state'], step: StageStep | null): string | null {
   const mine = step?.stop === id ? step : null, run = live.starting(s), of = { book: 'airline', plan: 'planner', file: 'network', connect: 'client' } as const;
@@ -49,7 +49,7 @@ function over(s: Snapshot, id: StopId): StageRow[] {
   const stop: StopId = at('tonights') || at('atOrigin') ? 'plan' : 'file', asked = (live.asks(s) ?? []).find((a) => a.differs && (a.state === 'current' || a.state === 'waiting'));
   const its: Partial<Record<PlanAsk['id'], StopId>> = { makePlan: 'book', submitFiling: 'file' }, both = asked?.differs;
   return [
-    ...(differs && stop === id ? differs.sides.map((x) => sides(x.code, x.label)) : []),
+    ...(differs && (id === stop || id === 'plan') ? differs.sides.map((x) => sides(x.code, x.label)) : []),
     ...(both && its[asked.id] === id ? [both.here, both.there].map((x) => sides(x.value ?? 'not there', x.name)) : []),
   ];
 }

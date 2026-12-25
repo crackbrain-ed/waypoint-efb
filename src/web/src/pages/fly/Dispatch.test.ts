@@ -1,0 +1,151 @@
+// Dispatch on the page, with a core of the test's: what is drawn sends nothing, a press goes out once, and an ask comes forward from More.
+import assert from 'node:assert/strict';
+import { after, afterEach, test } from 'node:test';
+import { ASK } from '../../oldNames.ts';
+import type { PlanAsk, Snapshot } from '../../state.ts';
+import { dispatchViews } from '../../testing/dispatchViews.ts';
+import { clipboard, close, document, media } from '../../testing/dom.ts';
+import { load, openLine, openMore, pressThere, tick } from '../../testing/aroundViews.ts';
+import type { StageAsk } from '../../stage/dispatch.ts';
+import { STEP_ROWS, underStop } from './steps.ts';
+
+after(close);
+afterEach(() => { media.phone = false; clipboard.refuse = false; });
+const words = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.textContent!.trim());
+const there = (press: string) => document.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!;
+
+test('risk 3: drawing Dispatch, and opening its lists and menus, sends the core nothing', async () => {
+  for (const [name, view] of Object.entries(dispatchViews)) {
+    const [s, lost] = view(), { page, sent, end } = await openLine(s, { lost });
+    for (const press of ['more.stop', 'dis.values', 'dis.ways', 'steps.all']) for (const b of document.querySelectorAll<HTMLButtonElement>(`[data-press="${press}"]`)) if (!b.disabled) page.click(b);
+    await tick();
+    assert.deepEqual(sent.map(({ url }) => url), [], name);
+    end();
+  }
+});
+
+test('risk 1, 4: a press goes to today\'s route once, and none is offered twice while it is on its way', async () => {
+  const [s] = dispatchViews.notPressed(), { page, sent, end } = await openLine(s);
+  const button = page.button('Try again');
+  page.click(button);
+  await tick();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, `/api/flights/${s.flight!.id}/booking/retry`);
+  assert.equal(there('dis.retry').disabled, true);
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-press="dis.retry"]')) page.click(b);
+  await tick();
+  assert.equal(sent.length, 1, 'a second press sends nothing');
+  await sent[0].answer(s);
+  end();
+});
+
+test('what the core refuses keeps its words, and the press is there again', async () => {
+  const { page, sent, end } = await openLine(dispatchViews.notPressed()[0]);
+  page.click(page.button('Try again'));
+  await tick();
+  await sent[0].answer({ error: { message: 'The page is busy.', code: 'x' }, fix: 'Try it in a minute.' }, 409);
+  assert.equal(page.find('.wl-sentence').dataset.tone, 'failed');
+  assert.equal(page.text('.wl-sentence__words'), 'The page is busy. Try it in a minute.');
+  assert.equal(there('dis.retry').disabled, false);
+  end();
+});
+
+test('risk 2: failed, at work and the pilot\'s turn are told apart on the page', async () => {
+  const seen: Record<string, (string | undefined)[]> = {};
+  for (const name of ['fill', 'file', 'failed'] as const) {
+    const { page, end } = await openLine(dispatchViews[name]()[0]);
+    seen[name] = [page.find('.wl-sentence').dataset.tone, page.all('.wl-sentence .wl-tag')[0]?.textContent ?? undefined];
+    end();
+  }
+  assert.deepEqual(seen, { fill: ['working', undefined], file: ['turn', 'Your turn'], failed: ['failed', undefined] });
+});
+
+test('on a phone a press that can\'t be taken back asks once more, and Go back sends nothing', async () => {
+  media.phone = true;
+  const { page, sent, end } = await openLine(dispatchViews.failed()[0]);
+  const choose = () => { page.click(there('dis.ways')); page.click(document.querySelector('.wl-menu [data-press="dis.skip"]')!); };
+  choose();
+  await tick();
+  assert.deepEqual(sent.map(({ url }) => url), []);
+  page.click(there('dis.again'));
+  await tick();
+  assert.equal(document.querySelectorAll('[data-press="dis.again"]').length, 0);
+  choose();
+  page.click(document.querySelector('.wl-page-around__sure [data-press="dis.skip"]')!);
+  await tick();
+  assert.equal(sent.length, 1);
+  await sent[0].answer(dispatchViews.failed()[0]);
+  end();
+});
+
+test('a value to copy is copied as its form wants it, and a clipboard that refuses says nothing', async () => {
+  const { page, end } = await openLine(load('vatsim-connect')), copy = async () => { page.click(there('dis.values')); page.click(document.querySelector('.wl-menu [data-press="dis.copy"]')!); await tick(); };
+  clipboard.text = null;
+  clipboard.refuse = true;
+  await copy();
+  assert.equal(clipboard.text, null);
+  assert.ok(!/copied/.test(document.body.textContent!));
+  clipboard.refuse = false;
+  await copy();
+  assert.equal(clipboard.text, 'XAMPLE1');
+  assert.match(document.body.textContent!, /Callsign copied/);
+  end();
+});
+
+test('E7.2a: the steps hang under their stop, shortened where there are more than fit, and the press in the list is the filled one', async () => {
+  const step = (n: number, work: number): StageAsk => ({ act: 'act.book', under: 'book', steps: Array.from({ length: n }, (_, i) => ({ name: `Step ${i}`, state: i < work ? 'done' : i === work ? 'work' : 'toCome' })), work: true, moves: null, ways: [], copies: [], wrong: false });
+  const phone = underStop(step(7, 3), true)!, wide = underStop(step(7, 3), false)!;
+  assert.ok(phone.steps.length <= STEP_ROWS.phone && phone.steps.some((x) => x.state === 'work'));
+  assert.ok(phone.before && phone.after);
+  assert.deepEqual([wide.steps.length, wide.before, wide.after], [7, undefined, undefined]);
+  const { end } = await openLine(dispatchViews.failed()[0]);
+  assert.ok(document.querySelectorAll('[data-press="dis.filingOpen"]').length >= 1);
+  end();
+});
+
+test('E7.17: the page draws a refused connection that is tried again as at work', async () => {
+  const s = load('vatsim-connect-sent'), ask = s.flight!.asks!.find((a) => a.state === 'current')!;
+  Object.assign(ask, { window: 'working', activity: { at: 'simNotReady', since: s.now }, line: 'The sim is not ready yet. wayPoint tries again.' });
+  const { page, end } = await openLine(s);
+  assert.equal(page.find('.wl-sentence').dataset.tone, 'working');
+  assert.equal(page.all('.wl-sentence .wl-tag').length, 0);
+  assert.match(page.text('.wl-sentence__words'), /The sim is not ready yet/);
+  end();
+});
+
+/** Three asks, the first in front. */
+function three(): Snapshot {
+  const s = load('vatsim-connect'), base = s.flight!.asks!.find((a) => a.id === 'connect')!, ask = (id: PlanAsk['id'], title: string, state: PlanAsk['state']): PlanAsk => ({ ...base, id, title, state, line: 'Example line.' });
+  s.flight!.asks = [{ ...base, state: 'current' }, ask('loadAtOrigin', 'Load the aircraft at XEXA', 'waiting'), ask(ASK.refresh as PlanAsk['id'], 'Refresh the list', 'waiting')];
+  return s;
+}
+test('E7.19: of three asks the third comes forward from More, and gives way when one is urgent', async () => {
+  const s = three(), { page, sent, end } = await openLine(s);
+  assert.match(page.text('.wl-sentence__words'), /Connect/);
+  openMore(page);
+  pressThere('more.asks');
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-press="more.bring"]')], third = rows.find((r) => /Refresh the list/.test(r.closest('li, tr, div')!.textContent!))!;
+  assert.ok(third, words('[data-press="more.bring"]').join());
+  page.click(third);
+  await tick();
+  assert.match(page.text('.wl-sentence__words'), /^Refresh the list/);
+  assert.deepEqual(sent.map(({ url }) => url), [], 'the core is told nothing');
+  // The same state again keeps it, an amber ask takes the page back.
+  page.update(structuredClone(s));
+  assert.match(page.text('.wl-sentence__words'), /^Refresh the list/);
+  const amber = structuredClone(s);
+  amber.flight!.asks![0].amber = true;
+  page.update(amber);
+  await tick();
+  assert.doesNotMatch(page.text('.wl-sentence__words'), /^Refresh the list/);
+  end();
+});
+
+test('a name from the catalogue or the core is text on the page, never markup', async () => {
+  const s = load('vatsim-connect'), ask = s.flight!.asks!.find((a) => a.id === 'connect')!;
+  Object.assign(ask, { said: true, title: '<img src=x onerror=alert(1)>', line: 'Look at <img src=x onerror=alert(1)>.' });
+  const { page, end } = await openLine(s);
+  assert.equal(document.querySelectorAll('img[src="x"]').length, 0);
+  assert.match(page.text('.wl-sentence__words'), /<img src=x/);
+  end();
+});

@@ -400,10 +400,9 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
 export const HIT = 44;
 /** Whether the button of a stop stands over the line, for stops from left to right: where two are closer than a finger is wide, the lower one in rank makes room. */
 export function lifted(stops: readonly PlacedStop[]): boolean[] {
-  const up = stops.map(() => false), near = (i: number, j: number) => !!stops[j] && Math.abs(stops[j].x - stops[i].x) < HIT && rank(stops[j].stop) > rank(stops[i].stop) && !up[j];
-  // The highest first: beside one that is lifted itself there is room on the line.
-  for (const i of stops.map((_, k) => k).sort((a, b) => rank(stops[b].stop) - rank(stops[a].stop))) up[i] = near(i, i - 1) || near(i, i + 1);
-  return up;
+  // Connect has the name before Off blocks, and its button makes room for it: Off blocks has the taxi close on its other side.
+  const order = (n: LineStop) => (n.id === 'connect' && rank(n) < 9 ? 5.5 : rank(n));
+  return stops.map(({ x, stop }, i) => [stops[i - 1], stops[i + 1]].some((n) => n && Math.abs(n.x - x) < HIT && order(n.stop) > order(stop)));
 }
 
 /** The aircraft's length in pixels for a drawing so many units long. */
