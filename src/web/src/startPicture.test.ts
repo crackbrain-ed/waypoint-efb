@@ -81,6 +81,11 @@ test('start.js reads three things, calls nothing, and is small and plain', () =>
 
 test('index.html has no inline script, no inline style and no outside address', () => {
   assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|https?:|(?:src|href)="\/\//i);
+  // A preload needs crossorigin, or the browser fetches the font a second time for the page's own faces.
+  const early = [...page.querySelectorAll('head > link[rel="preload"]')];
+  assert.deepEqual(early.map((l) => [l.getAttribute('href'), l.getAttribute('as'), l.hasAttribute('crossorigin')]),
+    ['Regular', 'Bold'].map((weight) => [`../../design-system/line/fonts/B612-${weight}.ttf`, 'font', true]));
+  assert.deepEqual([...read('design-system/line/fonts.css').matchAll(/font-display: (\w+)/g)].map(([, how]) => how), ['block', 'block']);
   assert.deepEqual([...page.querySelectorAll('script')].map((s) => [s.getAttribute('src'), s.textContent]), [['/start.js', ''], ['/src/main.tsx', '']]);
 });
 
