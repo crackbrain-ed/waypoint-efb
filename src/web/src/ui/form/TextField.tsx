@@ -22,6 +22,10 @@ export interface TextFieldProps {
   onType?: (value: string) => void;
   /** It is on its way. When this ends without an `error`, the field shows `value` again. */
   busy?: boolean;
+  /** It was not saved, and nothing is wrong with it: what was typed stays. */
+  kept?: boolean;
+  /** Of a secret: what was typed is gone with the press, also when it is refused. */
+  once?: boolean;
   /** Why it was refused. What was typed stays. */
   error?: string;
   /** What is going on or was done: "Saving", "Saved". */
@@ -30,17 +34,17 @@ export interface TextFieldProps {
 }
 
 /** A line to type in. */
-export function TextField({ label, value = '', hint, kind = 'text', most, press, save, onSave, onType, busy = false, error, note, disabled = false }: TextFieldProps) {
+export function TextField({ label, value = '', hint, kind = 'text', most, press, save, onSave, onType, busy = false, kept = false, once = false, error, note, disabled = false }: TextFieldProps) {
   const secret = kind === 'secret', id = useId(), name = useName(undefined), field = useRef<HTMLInputElement>(null), was = useRef(busy);
   const [typed, setTyped] = useState<string | null>(null), [given, setGiven] = useState(false);
   useEffect(() => {
-    if (was.current && !busy && !error) {
+    if (was.current && !busy && !error && !kept) {
       setTyped(null);
       setGiven(false);
       if (secret) field.current!.value = '';
     }
     was.current = busy;
-  }, [busy, error, secret]);
+  }, [busy, error, kept, secret]);
   const change = (one: HTMLInputElement) => {
     if (kind === 'code') {
       const at = one.selectionStart;
@@ -53,7 +57,12 @@ export function TextField({ label, value = '', hint, kind = 'text', most, press,
   };
   const send = () => {
     const now = field.current!.value;
-    if (!busy && !disabled && (!secret || now)) onSave?.(now);
+    if (busy || disabled || (secret && !now)) return;
+    if (secret && once) {
+      field.current!.value = '';
+      setGiven(false);
+    }
+    onSave?.(now);
   };
   return (
     <div className="wl-text-field" data-state={error ? 'refused' : undefined}>

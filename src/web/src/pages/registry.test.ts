@@ -36,12 +36,13 @@ test('each page of today marks its place', () => {
 });
 
 test('risk 9: a page nobody registered is the page of today in the new frame', async () => {
-  assert.equal(entryFor('settings'), null);
+  assert.equal(entryFor('flows'), null);
   const { page, end } = await openLine(load('vatsim-cruise'));
   const place = () => page.find('.wl-nav-rail__place[aria-current="page"]').textContent;
   assert.equal(place(), 'Fly');
   assert.equal(page.all('.wp-app').length, 0);
-  for (const name of ['Flows', 'Logbook', 'Settings']) {
+  // Settings has a page of its own: settings/SettingsPage.test.ts.
+  for (const name of ['Flows', 'Logbook']) {
     page.click(page.button(name));
     assert.equal(place(), name);
     assert.equal(page.all('.wl-page-around__today .wp-app').length, 1, name);

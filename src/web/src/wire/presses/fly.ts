@@ -24,9 +24,9 @@ export const fly = {
   },
   'fly.lists.show': { on: "The button that opens the airline's site", does: "show wayPoint's airline window", who: 'all', opens: 'yes', send: () => lists.show(), until: 'E9b' },
   'fly.airline.open': { on: "The link that changes it at the airline's site", does: 'open the site for the pilot; never a cancel', who: 'all', opens: 'yes', snapshot: true, send: () => lists.open(), until: 'E9b' },
-  'fly.airline.choose': { on: 'Option "Another airline"', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose(), until: 'E9a' },
+  'fly.airline.choose': { on: 'Option "Another airline"', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose() },
   // The map has no window here. The core marks the route as one that opens a window, so the tablet asks.
-  'fly.airline.switch': { on: 'Option in "Fly with"', does: 'switch the airline', who: 'all', kind: 'box', opens: 'yes', works: 'act.switch', send: ({ id, name }: { id: string; name: string }) => lists.switchAirline(id, name), until: 'E9a' },
+  'fly.airline.switch': { on: 'Option in "Fly with"', does: 'switch the airline', who: 'all', kind: 'box', opens: 'yes', works: 'act.switch', send: ({ id, name }: { id: string; name: string }) => lists.switchAirline(id, name) },
   // As fly.airline.switch. "It did not go through" opens nothing.
   'fly.jumpseat': { on: 'Button "Jumpseat"', does: 'move by jumpseat', who: 'all', opens: 'may', works: 'act.jumpseat', send: ({ icao, notThrough }: { icao: string; notThrough: boolean }) => lists.jumpseat(icao, notThrough), until: 'E9b' },
   'fly.profiles.read': { on: 'Link "Read again" in the profile list', does: "read the planner's profiles", who: 'all', send: ({ type, registration }: { type: string; registration: string }) => lists.readProfiles(type, registration), until: 'E9a' },
