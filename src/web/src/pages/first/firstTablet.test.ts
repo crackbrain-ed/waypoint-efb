@@ -21,3 +21,12 @@ test('the tablet goes through every question to the end, with no app to add, no 
   assert.equal(seen.length, 6);
   end();
 });
+
+test('kept 1: the tablet has the switch "Use" it has in Plugins, and no switch that starts an app', async () => {
+  const told = firstViews.device(), { page, core, press, end } = await openFirst({ ...told, device: false });
+  assert.deepEqual(page.all('.wl-app-rows__app [role="switch"]').map((e) => e.dataset.press), ['plg.use.app']);
+  await press(page.find('[data-press="plg.use.app"]'));
+  assert.deepEqual(core.posts.map(([to]) => to), ['tools']);
+  assert.equal(page.find('[data-press="plg.use.app"]').getAttribute('aria-checked'), 'false');
+  end();
+});

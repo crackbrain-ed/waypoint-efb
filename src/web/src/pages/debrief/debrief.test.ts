@@ -1,7 +1,7 @@
 // The page of a debrief under jsdom: what it says, what its presses send, and what a stored flight does not have.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { act, close, document, media, pageTools, window, type Page } from '../../testing/dom.ts';
+import { act, close, document, media, pageTools, source, window, type Page } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews, whole } from '../../testing/debriefViews.ts';
 import { openLine, tick } from '../../testing/line.ts';
@@ -236,5 +236,30 @@ test('risk 5: two countdowns at once stand with a press each, and each sends its
 test('a time away lies on the line of the debrief', async () => {
   const { page, end } = await openDebrief(debriefViews.stored());
   assert.equal(page.all('.wl-app-shell__line .wl-line__path--away').length, 1);
+  end();
+});
+
+const { airportNames } = await source('/src/airports.ts') as typeof import('../../airports.ts');
+const ends = (page: Page) => page.all('[data-v="deb.path"] .wl-profile-chart__names span').map((e) => e.textContent);
+/** A flight between two airports nobody has asked for yet. */
+const between = (from: string, to: string) => { const told = debriefViews.done(); told.debrief = { ...told.debrief!, start: { ...told.debrief!.start!, from, to } }; return told; };
+const known = (icao: string, city: string | null, name: string | null = null) => act(() => airportNames.put({ icao, iata: null, name, city, country: null }));
+
+test('kept 2: without a name the code stands alone, and a name that comes late appears under it', async () => {
+  const { page, end } = await openDebrief(between('XQAA', 'XQAB'));
+  assert.deepEqual(page.all('[data-v="deb.path"] .wl-profile-chart__foot span').map((e) => e.textContent).filter((t) => /^XQA/.test(t!)), ['XQAA', 'XQAB']);
+  assert.deepEqual(ends(page), []);
+  known('XQAB', 'Example Ridge');
+  assert.deepEqual(ends(page), ['', 'Example Ridge'], 'it stands at its own end');
+  known('XQAA', 'Example Bay', 'Example Bay International');
+  assert.deepEqual(ends(page), ['Example Bay International', 'Example Ridge']);
+  end();
+});
+
+test('kept 2: a name with markup is text', async () => {
+  const bad = '<img src=x onerror=alert(1)>', { page, end } = await openDebrief(between('XQAC', 'XQAD'));
+  known('XQAC', bad);
+  assert.deepEqual(ends(page), [bad, '']);
+  assert.equal(page.all('[data-v="deb.path"] img').length, 0);
   end();
 });

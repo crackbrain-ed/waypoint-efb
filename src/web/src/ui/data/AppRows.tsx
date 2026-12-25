@@ -16,6 +16,8 @@ export interface ListedApp {
   notes?: readonly string[];
   /** The press of its switch, where it is not that of the list. */
   press?: string;
+  /** The name of its switch, where it is not that of the list. */
+  switchName?: string;
   /** The change is being saved. */
   busy?: boolean;
   /** In place of the switch: where it can be changed. */
@@ -90,7 +92,7 @@ export function AppRows({ apps, onSwitch, order, press, switchName, opens, readO
             {readOnly ? <span className="wl-app-rows__state">{app.on ? readOnly.on : readOnly.off}</span>
               : app.word !== undefined ? <span className="wl-app-rows__state">{app.word}</span>
               : app.link ? <Button kind="link" press={app.link.press} name={app.link.name} onPress={app.link.onPress}>{app.link.text}</Button>
-              : <Switch on={app.on} label={switchName(app.name)} press={app.press ?? press} busy={app.busy} onPress={(to) => onSwitch(app.id, to)} />}
+              : <Switch on={app.on} label={app.switchName ?? switchName(app.name)} press={app.press ?? press} busy={app.busy} onPress={(to) => onSwitch(app.id, to)} />}
           </span>
           {app.more && !readOnly && <div className="wl-app-rows__more">{app.more}</div>}
         </li>

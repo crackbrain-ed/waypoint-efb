@@ -36,6 +36,8 @@ export interface Stage {
 export type AppShellProps = {
   /** The page's name, for who can't see it: its heading, which takes the focus when the page opens. */
   title?: string;
+  /** What the page is for, in one line at its top. */
+  about?: string;
   /** Where the page is open: on wayPoint's own PC, or on another device or the sim's tablet. */
   place: 'pc' | 'device';
   nav: ReactNode;
@@ -84,7 +86,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
 export const Ground = createContext<ReactNode>(null);
 
 /** The frame of every page. It fills the window; only the page inside it scrolls. */
-export function AppShell({ title, place, nav, header, banner, sky, stage, children }: AppShellProps) {
+export function AppShell({ title, about, place, nav, header, banner, sky, stage, children }: AppShellProps) {
   const ground = useContext(Ground), heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
   return (
     <div className="wl-app-shell" data-place={place}>
@@ -92,7 +94,7 @@ export function AppShell({ title, place, nav, header, banner, sky, stage, childr
       <div className="wl-app-shell__nav">{nav}</div>
       <div className="wl-app-shell__main">
         <div className="wl-app-shell__head">{banner}{header}</div>
-        {stage ? <Bands title={heading} stage={stage} /> : <main className="wl-app-shell__page">{heading}{children}</main>}
+        {stage ? <Bands title={heading} stage={stage} /> : <main className="wl-app-shell__page">{heading}{about && <p className="wl-app-shell__about" data-v="tips">{about}</p>}{children}</main>}
       </div>
     </div>
   );

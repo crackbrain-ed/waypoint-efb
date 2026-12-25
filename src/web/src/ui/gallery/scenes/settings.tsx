@@ -18,6 +18,7 @@ import { check as rows } from './Row.tsx';
  */
 interface Drawn {
   title: string;
+  about?: string;
   places: Place[];
   place: 'pc' | 'device';
   header: HeaderProps;
@@ -38,7 +39,7 @@ const all = JSON.parse(JSON.stringify(settings).replaceAll('{phone}', PHONE).rep
 export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'topOnDevice', 'phoneOnDevice', 'waypointInFlight'];
 
 export default function Scene({ view = 'accounts' }: { view?: string }) {
-  const { title, places, place, header, accounts, parts, to, look, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
+  const { title, about, places, place, header, accounts, parts, to, look, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
   const draw = (rows: Setting[], wires?: { control: string; version: string }) => <SettingRows rows={rows} words={words} onPress={() => {}} wires={wires} link={(l) => <a className="wl-button wl-button--link" data-press={l.press ?? 'acct.find'} href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} />;
   useLayoutEffect(() => {
     const at = [...document.querySelectorAll('h2, h3')].find((h) => h.textContent === to), page = document.querySelector('.wl-app-shell__page');
@@ -50,7 +51,7 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
   }, [to]);
   return (
     <div className="wl-root">
-      <AppShell title={title} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} />}>
+      <AppShell title={title} about={about} place={place} nav={<NavRail places={places} value="settings" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} />}>
         <div className="wl-page-settings">
           <div data-v="set.rows"><RowGroup title="Look">{draw(look)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="Window">{draw(own)}</RowGroup></div>

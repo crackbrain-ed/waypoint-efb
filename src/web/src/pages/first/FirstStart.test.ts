@@ -481,3 +481,53 @@ test('"Where do I find it?" stands at each field of a service, closed until it i
     end();
   }
 });
+
+const uses = (page: Page) => row(page, 'Example Loader').querySelector<HTMLElement>('[role="switch"]')!;
+const places = (page: Page) => page.all('.wl-app-rows__name').map((n) => n.textContent);
+
+test('kept 1: an app that comes with the sim has the switch "Use" of Plugins: one press, one request, and the others keep their ticks', async () => {
+  const { page, core, press, next, title, end } = await openFirst(), before = places(page);
+  assert.deepEqual(['aria-label', 'data-press', 'aria-checked'].map((name) => uses(page).getAttribute(name)), ['Use Example Loader', 'plg.use.app', 'true']);
+  await press(uses(page));
+  assert.deepEqual(core.posts.map(([to, { version: _, ...b }]) => [to, b]), [['tools', { ticked: ['wx', 'msfs2024', 'chat', 'track'] }]]);
+  assert.equal(uses(page).getAttribute('aria-checked'), 'false', 'its row stays, for the way back');
+  assert.deepEqual(places(page), before, 'no row moves');
+  await next();
+  assert.deepEqual([title(), core.posts.length, core.view.tools.find((t) => t.id === 'load')!.ticked], [NAME, 1, false], 'Next does not tick it again');
+  await press(page.all('[data-press="first.stop"]')[0]);
+  await press(uses(page));
+  assert.deepEqual([...core.posts.at(-1)![1].ticked as string[]].sort(), ['chat', 'load', 'msfs2024', 'track', 'wx']);
+  assert.equal(uses(page).getAttribute('aria-checked'), 'true');
+  end();
+});
+
+test('kept 1: a refused "Use" says why at its row and stays as it was', async () => {
+  const { page, core, press, end } = await openFirst();
+  core.refuses.tools = { code: 'x', message: 'The disk is full.' };
+  await press(uses(page));
+  assert.equal(uses(page).getAttribute('aria-checked'), 'true');
+  assert.match(row(page, 'Example Loader').textContent!, /The disk is full\./);
+  end();
+});
+
+test('kept 1: a phone has the same switch as in Plugins there, and nothing else of the app', async () => {
+  const { page, core, press, end } = await openFirst(firstViews.device());
+  assert.deepEqual([...row(page, 'Example Loader').querySelectorAll<HTMLElement>('[data-press]')].map((e) => e.dataset.press), ['flows.app.open', 'plg.use.app']);
+  assert.equal(page.all('[data-press="plg.use.plugin"], [data-press="flows.add.open"], [data-press="flows.scan"]').length, 0);
+  await press(uses(page));
+  assert.deepEqual(core.posts.map(([to]) => to), ['tools']);
+  end();
+});
+
+test('kept 1: where Plugins has no switch for it, or could not read it, there is none here', async () => {
+  const none = firstViews.apps();
+  delete none.catalogue.plugins.find((p) => p.id === 'load')!.ticked;
+  const unread = firstViews.apps();
+  unread.snapshot.plugins = [{ id: 'load', reason: 'The settings could not be read.' }] as never;
+  for (const told of [none, unread]) {
+    const { page, end } = await openFirst(told);
+    assert.equal(page.all('[data-press="plg.use.app"]').length, 0);
+    assert.match(row(page, 'Example Loader').textContent!, /With the sim/);
+    end();
+  }
+});

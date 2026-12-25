@@ -49,7 +49,7 @@ export const plugins = {
     },
   },
   // The route takes the whole list: every other app goes back as it is.
-  'plg.use.app': { ...ofSetup, on: "Switch of an app's row", does: 'wayPoint may use the apps that are ticked', kind: 'switch', send: ({ version, ticked }: Shown & { ticked: string[] }) => postSetup(version, 'tools', { ticked }) },
+  'plg.use.app': { ...ofSetup, on: "Switch of an app's row, and at the first start of one that comes with the sim", does: 'wayPoint may use the apps that are ticked', kind: 'switch', send: ({ version, ticked }: Shown & { ticked: string[] }) => postSetup(version, 'tools', { ticked }) },
   // Route and body are the row's own, as the core gave them, for every plugin but an app. The version is in them.
   'plg.use.plugin': { ...ofPc, on: "Switch of a plugin's row", does: 'wayPoint may use it, or not', kind: 'switch', send: ({ use: { route, with: more, field }, on }: { use: PluginRoute; on: boolean }) => postPlugin(route, { ...more, [field ?? 'value']: on }) },
   'plg.details': { on: '"Details" and "Close" at a plugin', does: 'open what it does and goes with under the row, or close it', who: 'all' },

@@ -30,6 +30,7 @@ import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
 import { stepWords } from '../fly/steps.ts';
+import { useNames } from '../logbook/useNames.ts';
 import type { PageProps } from '../registry.ts';
 import { drawSentence, useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
 
@@ -120,6 +121,8 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
+  // A name that is not known yet comes once the core has answered.
+  const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
   const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
   const stand = questions?.map((q) => ({ key: q.key, name: q.sentence.text, sentence: <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, presses: q.presses.filter((b) => may(b.press as SentId, place)).map((b) => button(b, b.kind)) }));
   const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
@@ -136,7 +139,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           actions: own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
             steps={top.steps && { under: HANGS, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
-          below: debrief && below && <DebriefRows below={below} approach={debrief} approachWords={approachWords} ends={{ from: debrief.start?.from ?? null, to: debrief.start?.to ?? null }} words={headings} measured={measured}
+          below: debrief && below && <DebriefRows below={below} approach={debrief} approachWords={approachWords} ends={{ from: dep, to: arr }} names={{ from: dep && nameOf(dep), to: arr && nameOf(arr) }} words={headings} measured={measured}
             read={(at) => readAt(debrief, below.path.chart, at)} busy={busy} lost={lost} onMute={(topic, forGood) => void mute(topic as MuteTopic, forGood)} onCompare={() => void compare()} />,
         }} />
       {more.drawn}{around.drawn}

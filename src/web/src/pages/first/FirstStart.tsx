@@ -4,7 +4,7 @@ import { useContext, useEffect, useId, useRef, useState, type ReactNode } from '
 import { BookContext } from '../../book.ts';
 import { LockContext } from '../../components/LockButton.tsx';
 import {
-  appsOf, askedOf, booksIn, bookSays, follows, lastSays, proofOf, pinWrong, questionsOf, savedIn, savedNow, stopsOf, ticksOf, turned, waysIn, waysOf, waysSay, whereOf, wrongIn, type FieldId, type Question,
+  appsOf, askedOf, booksIn, bookSays, follows, lastSays, proofOf, pinWrong, questionsOf, savedIn, savedNow, stopsOf, ticksOf, turned, usedWith, waysIn, waysOf, waysSay, whereOf, wrongIn, type FieldId, type Question,
 } from '../../stage/first.ts';
 import type { Insights, SetupView } from '../../state.ts';
 import { useTools } from '../../tools.ts';
@@ -53,7 +53,7 @@ export default function FirstStart(props: PageProps) {
   const [wrong, setWrong] = useState<string | null>(null), [skips, setSkips] = useState(false), [badPin, setBadPin] = useState<ReturnType<typeof pinWrong>>(null);
   const pins = [useRef<PinHandle>(null), useRef<PinHandle>(null)], id = useId(), title = useRef<HTMLHeadingElement>(null), typing = useRef(false);
 
-  // Nobody has chosen yet: before the first change of an app the found ones are ticked, as Next does it. The first start takes no tick away.
+  // Nobody has chosen yet: before the first change of an app the found ones are ticked, as Next does it. The first start takes no tick away by itself.
   const change: Held['save'] = (key, one) => held.save(key, async (now, history) => {
     if (now.view.toolsChosen) return one(now, history);
     const out = await send('first.save.tools', { version: now.view.version, ticked: ticksOf(now.view) });
@@ -179,8 +179,9 @@ export default function FirstStart(props: PageProps) {
   const under = view && at === 'ways' ? waysSay(waysNow(view)) : asked?.under ?? [];
   const refused = said && (said.key === LEAVE || (said.key === SAVE && !field) || (said.key === BOOK && chosen === 'airline' && !field)) ? said.text : null;
 
-  /** The switch of an app that is not ticked ticks it; every other one is that of Flows. */
-  const turn: typeof apps.turn = (app, on) => (app.press === 'first.save.tools' ? void saved(appKey(app.id), ({ view: now }) => send('first.save.tools', { version: now.version, ticked: [...ticksOf(now), app.id] })) : apps.turn(app, on));
+  /** The switch of an app that is not ticked ticks it, and that of one that comes with the sim is the one of Plugins; every other one is that of Flows. */
+  const turn: typeof apps.turn = (app, on) => (app.press === 'plg.use.app' ? void saved(appKey(app.id), ({ view: now }) => send('plg.use.app', { version: now.version, ticked: usedWith(now, app.id, on) }))
+    : app.press === 'first.save.tools' ? void saved(appKey(app.id), ({ view: now }) => send('first.save.tools', { version: now.version, ticked: [...ticksOf(now), app.id] })) : apps.turn(app, on));
 
   const fields = (now: SetupView): ReactNode => {
     if (at === 'apps') {

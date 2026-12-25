@@ -35,7 +35,9 @@ export interface FlowApp {
   state?: Mark;
   notes: string[];
   /** The press behind its switch. Without one a word or a link stands there. */
-  press?: 'flows.app.on' | 'flows.startTool.start' | 'first.save.tools';
+  press?: 'flows.app.on' | 'flows.startTool.start' | 'first.save.tools' | 'plg.use.app';
+  /** What its switch is called, where it does not start the app. */
+  switchName?: string;
   word?: string;
   link?: RowPress;
   way: { earlier: string | null; later: string | null } | null;

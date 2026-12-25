@@ -22,6 +22,7 @@ const { backupRows } = await source('/src/stage/setBackup.ts') as typeof import(
 const { waypointRows } = await source('/src/stage/setWaypoint.ts') as typeof import('../../stage/setWaypoint.ts');
 const { about } = await source('/src/pages/settings/legal.ts') as typeof import('./legal.ts');
 const { VERSION, BUILD } = await source('/src/version.ts') as typeof import('../../version.ts');
+const { placeLine } = await source('/src/stage/placeLine.ts') as typeof import('../../stage/placeLine.ts');
 const { learn } = await source('/src/tools.ts') as typeof import('../../tools.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/settings.tsx');
@@ -36,7 +37,7 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
   const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(s, view, open), none = { phone: null, pin: null };
   // No address of the net stands in the design system: the scene puts what it begins with before it.
   return JSON.parse(JSON.stringify({
-    title: 'Settings', places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
+    title: 'Settings', about: placeLine(s, 'settings'), places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
     accounts: accountRows(page), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
     look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, sky: null, ends: null, draft: {}, busy: null, reading: false }),
     window: windowRows(s, view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
