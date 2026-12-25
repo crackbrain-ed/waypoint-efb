@@ -13,13 +13,14 @@ import dark from '../ui/gallery/pictures/dark.svg?no-inline';
 import evening from '../ui/gallery/pictures/evening.svg?no-inline';
 import morning from '../ui/gallery/pictures/morning.svg?no-inline';
 import Away from '../ui/gallery/scenes/away.tsx';
+import Debrief from '../ui/gallery/scenes/debrief.tsx';
 import { OverPicture, pages } from '../ui/gallery/scenes/behind.tsx';
 import { CELL, sharesOf } from '../ui/lib/fade.ts';
 import type { LimitsUnder } from '../ui/shell/SkyGround.tsx';
 import { partsOf, pictureLight } from '../wire/pictureLight.ts';
 
-// More pages than the gallery keeps: a time away, and one with two questions at once.
-Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" /> });
+// More pages than the gallery keeps: a time away, one with two questions at once, and the debrief, which is some screens long.
+Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away view="called" />, asked: () => <Away view="asked" />, debrief: () => <Debrief view="done" /> });
 const root = createRoot(document.getElementById('gallery')!), pause = (ms: number) => new Promise((ok) => { setTimeout(ok, ms); });
 let limits: LimitsUnder | null = null;
 let longest = 0, here = '';
@@ -116,11 +117,12 @@ window.behind = {
     await document.querySelector<HTMLImageElement>('.wl-sky-ground__picture')!.decode();
     return { longest };
   },
-  foot: () => { const page = main(), more = page.scrollHeight - page.clientHeight > 1; page.scrollTop = more ? page.scrollHeight : 0; return more; },
+  /** One screen further down. False at the end of the page, and then it is at its top again. */
+  further: () => { const page = main(), more = page.scrollHeight - page.clientHeight - page.scrollTop > 1; page.scrollTop = more ? page.scrollTop + page.clientHeight * 0.9 : 0; return more; },
   turned: () => turned.splice(0), words: () => groundsOf(), step: () => [stepsOf(), MOST_FADE_STEP],
 };
 declare global {
   interface Window {
-    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; foot: () => boolean; turned: () => string[]; moves: () => number };
+    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; further: () => boolean; turned: () => string[]; moves: () => number };
   }
 }

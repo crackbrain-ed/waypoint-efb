@@ -1,6 +1,6 @@
 // The words over a picture, by the pixels of a real browser: every page of the gallery's scene "behind", and a time away with one question and with two, is drawn over each of the shipped pictures and
 // over hard ones of a pilot's own, at the slider's highest value, with the light the page itself measures. Then the words are hidden, and every pixel that
-// was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. A page that scrolls is measured at its top and at its foot.
+// was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. A page that scrolls is measured from its top to its foot.
 // An accent is mixed in over some of the pictures too. It also looks for an edge in the fade, and changes, moves and scrolls the words, opens lists, puts another
 // page in the place and turns the window: the fade is drawn anew only for another size, and that in the first frame.
 //
@@ -98,8 +98,7 @@ try {
       step = Math.max(step, most);
       if (most > limit) fail(`${where}: the fade has an edge, ${most.toFixed(2)} %`);
       if (out) writeFileSync(join(out, `${name}-${picture}${accent === 'theme' ? '' : `-${accent}`}-${theme}-${width}x${height}.png`), await page.shot());
-      for (const foot of [false, true]) {
-        if (foot && !await page.evaluate('window.behind.foot()')) break;
+      for (let screen = 0; !screen || await page.evaluate('window.behind.further()'); screen++) {
         await page.evaluate(frames);
         const read = await page.evaluate('window.behind.words()');
         // Hidden, everything keeps its place.
@@ -112,7 +111,7 @@ try {
           const least = leastOf(one, ground, per), kind = one.least > 3 ? 'words' : 'signs';
           looked++;
           lowest[kind] = Math.min(lowest[kind], least);
-          if (least < one.least - 0.005) fail(`${where}${foot ? ', at its foot' : ''}: ${one.what} has ${least.toFixed(2)} to 1`);
+          if (least < one.least - 0.005) fail(`${where}${screen ? `, ${screen} screens down` : ''}: ${one.what} has ${least.toFixed(2)} to 1`);
         }
       }
     }
