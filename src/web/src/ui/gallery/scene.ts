@@ -14,6 +14,8 @@ export interface Scene {
   keys?: Record<string, string[]>;
   /** The views that are only a sky: no colour may jump by more than one step, so that no band shows. */
   smooth?: string[];
+  /** Still, the scene is the same but for the soft edges of a line that has just drawn itself: no still picture is kept, and more than those edges is a fault. */
+  stillAlike?: boolean;
   /** Measures the drawn scene at every size; gives a sentence for each thing that is wrong. */
   check?: (view?: string) => string[];
 }
