@@ -54,7 +54,7 @@ test('still: only the route, as far as it is done; the page\'s own switch counts
   try { assert.equal(still({ kind: 'run', still: undefined }).childElementCount, 0); } finally { root.removeAttribute('data-wl-motion'); }
 });
 
-test('an aircraft stands on the route: at the end of what is drawn, level at the top once it is whole, and the plain one for a type nobody knows', () => {
+test('an aircraft stands on the route: at the end of what is drawn, level at the top from the half on, never going back, and the plain one for a type nobody knows', () => {
   const at = (share: number, more = {}) => {
     const { find } = draw(h(LineActivity, { from: { x: 0, y: 100 }, to: { x: 400, y: 100 }, lift: 100, kind: 'route', share, work: false, still: true, ...more }));
     const [, x, y, turn] = /translate\((\S+) (\S+)\) rotate\((\S+)\)/.exec(find('.wl-aircraft').getAttribute('transform')!)!.map(Number);
@@ -63,11 +63,14 @@ test('an aircraft stands on the route: at the end of what is drawn, level at the
   };
   assert.deepEqual(at(1), { x: 200, y: 50, turn: 0 });
   assert.deepEqual(at(1, { drawing: '<svg viewBox="-10 -5 20 10"><path d="M0 0L9 2L0 4Z"/></svg>' }), { x: 200, y: 50, turn: 0 });
-  const [first, second] = [at(1 / 3), at(2 / 3)];
+  const first = at(1 / 3);
   // The dashes end a third of the line's length along, which is a little before a third of its width.
   assert.ok(first.x > 120 && first.x < 134 && first.y > 52 && first.y < 60, JSON.stringify(first));
-  assert.ok(first.turn < 0 && second.turn > 0, 'its nose up on the way up, down on the way down');
-  assert.ok(Math.abs(first.x + second.x - 400) < 0.2 && Math.abs(first.y - second.y) < 0.2);
+  assert.ok(first.turn < 0, 'its nose up on the way up');
+  // The plan arrives after 2/3 or 3/4 of the line: the aircraft waits at the top and does not jump back.
+  const way = Array.from({ length: 100 }, (_, i) => at((i + 1) / 100));
+  way.slice(1).forEach((now, i) => assert.ok(now.x >= way[i].x && now.y <= way[i].y, `from ${i + 1} to ${i + 2} of a hundred`));
+  for (const share of [1 / 2, 2 / 3, 3 / 4]) assert.deepEqual(at(share), at(1));
 });
 
 test('risk 6: a style of the line repeats a movement only while there is work, and not in still mode', () => {

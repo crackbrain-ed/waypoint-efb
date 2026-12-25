@@ -44,16 +44,29 @@ test('a route and a line of the flight without an aircraft in view are found', (
   const proto = window.Element.prototype as unknown as { getPointAtLength: unknown; getTotalLength: unknown }, box = (x: number, y: number, width: number, height: number) => () => new window.DOMRect(x, y, width, height);
   Object.assign(proto, { getTotalLength: () => 400, getPointAtLength: (x: number) => ({ x, y: 300 }) });
   Object.assign(globalThis, { innerWidth: 1280 });
+  window.document.body.style.backgroundColor = 'rgb(11, 13, 16)';
   const seen = (html: string, plane = box(170, 290, 60, 20)) => {
     window.document.body.innerHTML = html;
     for (const one of window.document.querySelectorAll('svg')) one.getBoundingClientRect = box(0, 0, 1280, 700);
     for (const one of window.document.querySelectorAll('.wl-aircraft')) one.getBoundingClientRect = plane;
     return aircraftSeen();
   };
-  const route = (inside: string) => `<svg class="wl-line" data-flight="false"><g class="wl-line-activity"><path class="wl-line-activity__route"></path>${inside}</g></svg>`, plane = '<g class="wl-aircraft"></g>', none = ['the route stands without an aircraft'];
+  const route = (inside: string) => `<svg class="wl-line" data-flight="false"><g class="wl-line-activity"><path class="wl-line-activity__route"></path>${inside}</g></svg>`, WHITE = 'fill: rgb(241, 244, 248)', drawn = (style: string, path = '', more = '') => `<g class="wl-aircraft" style="${style}" ${more}><path style="${path || style}"></path></g>`, plane = drawn(WHITE), none = ['the route stands without an aircraft'];
   assert.deepEqual(seen(route(plane)), []);
   assert.deepEqual(seen(route('')), none);
-  assert.deepEqual(seen(route('<g class="wl-aircraft" style="opacity: 0"></g>')), none);
+  assert.deepEqual(seen(route(drawn(`${WHITE}; opacity: 0`))), none);
+  // Drawn, but nobody sees it.
+  for (const [name, style] of Object.entries({
+    hidden: `${WHITE}; visibility: hidden`, 'the colour of the ground': 'fill: rgb(11, 13, 16)', 'close to it': 'fill: rgb(70, 74, 80)', 'no fill': 'fill: none',
+    'a clear fill': 'fill: rgba(241, 244, 248, 0)', 'fill-opacity 0': `${WHITE}; fill-opacity: 0`, 'a faint fill': `${WHITE}; fill-opacity: 0.2`,
+  })) for (const one of [drawn(style), drawn(WHITE, style)]) assert.deepEqual(seen(route(one)), none, name);
+  assert.deepEqual(seen(route('<g class="wl-aircraft"></g>')), none, 'nothing in it');
+  // Faint on purpose, as a flight that has stopped; not when its colour is the ground's.
+  assert.deepEqual(seen(route(drawn(`${WHITE}; opacity: 0.4`, WHITE, 'data-dim="true"'))), []);
+  assert.deepEqual(seen(route(drawn('opacity: 0.4', 'fill: rgb(11, 13, 16)', 'data-dim="true"'))), none);
+  const sky = (tone: string) => `<div class="wl-sky-ground" style="--wl-sky-ground-left: rgb(56, 52, 49); --wl-sky-ground-middle: rgb(64, 49, 42); --wl-sky-ground-right: rgb(22, 35, 52); --wl-sky-ground-tone: ${tone}"></div>`;
+  assert.deepEqual(seen(sky('rgb(15, 22, 31)') + route(plane)), []);
+  assert.deepEqual(seen(sky('rgb(240, 240, 240)') + route(plane)), none, 'a light sky behind a light aircraft');
   assert.deepEqual(seen(route(plane), box(1300, 290, 60, 20)), none, 'outside of the window');
   assert.deepEqual(seen(route(plane), box(170, 290, 2, 1)), none, 'too small to be seen');
   assert.match(seen(route(plane), box(170, 100, 60, 20)).join(), /190 px off the route/);

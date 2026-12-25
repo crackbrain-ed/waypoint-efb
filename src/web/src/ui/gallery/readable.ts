@@ -146,8 +146,29 @@ export function aircraftSeen(): string[] {
   const wrong: string[] = [];
   // In a low window the page scrolls, and the line may begin under its edge.
   const scrolls = (one: Element): boolean => { for (let at = one.parentElement; at; at = at.parentElement) if (at.scrollHeight > at.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(at).overflowY)) return true; return false; };
+  type Rgb = [number, number, number, number];
+  const rgb = (text: string): Rgb | null => { const all = /^rgba?\(([^)]+)\)$/.exec(text.trim())?.[1].split(/[\s,/]+/).map(Number); return all && all.length >= 3 && all.every(Number.isFinite) ? [all[0], all[1], all[2], all[3] ?? 1] : null; };
+  const light = (c: number[]) => { const [r, g, b] = c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  // The colours of the sky with the tone over it, or of the ground the drawing stands on.
+  const groundsAt = (one: Element): Rgb[] => {
+    const sky = document.querySelector<HTMLElement>('.wl-sky-ground'), all = ['left', 'middle', 'right', 'tone'].map((part) => rgb(sky?.style.getPropertyValue(`--wl-sky-ground-${part}`) ?? '')).filter((c) => c !== null);
+    if (all.length === 4) return all;
+    for (let at: Element | null = sky ?? one; at; at = at.parentElement) { const c = rgb(getComputedStyle(at).backgroundColor); if (c?.[3] === 1) return [c]; }
+    return [];
+  };
+  // Its colour is seen: 3 to 1 to all that can be behind it. An aircraft of a flight that has stopped is faint on purpose, and counts at its full strength.
+  const drawn = (one: Element) => {
+    const grounds = groundsAt(one), dim = one.getAttribute('data-dim') === 'true';
+    return grounds.length > 0 && [...one.querySelectorAll('path')].some((path) => {
+      const style = getComputedStyle(path), fill = rgb(style.fill);
+      if (!fill || !path.checkVisibility() || style.visibility !== 'visible') return false;
+      let share = fill[3] * Number(style.fillOpacity || 1);
+      for (let at: Element | null = path; at; at = at.parentElement) if (!(dim && at === one)) share *= Number(getComputedStyle(at).opacity || 1);
+      return grounds.every((ground) => { const a = light([0, 1, 2].map((i) => fill[i] * share + ground[i] * (1 - share))), b = light(ground.slice(0, 3)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3; });
+    });
+  };
   const seen = (one: Element | undefined, room: Element) => {
-    if (!one || !one.checkVisibility()) return false;
+    if (!one || !one.checkVisibility() || !drawn(one)) return false;
     const box = one.getBoundingClientRect(), { left, top, right, bottom } = room.getBoundingClientRect(), x = (box.left + box.right) / 2, y = (box.top + box.bottom) / 2;
     let share = 1;
     for (let at: Element | null = one; at; at = at.parentElement) share *= Number(getComputedStyle(at).opacity || 1);

@@ -26,10 +26,10 @@ const DOTS = 4;
 /** The aircraft on the route: this share of its width, and no longer than this. */
 const PLANE = { share: 0.14, most: 64 };
 
-/** Where the aircraft stands on the route: at the end of what is drawn, and level at the top once it is whole. The share is one of the line's length, as the dashes are. */
+/** Where the aircraft stands on the route: at the end of what is drawn, up to the top. There it waits, level, while the line goes on to the city. The share is one of the line's length, as the dashes are. */
 function onRoute(from: Point, to: Point, lift: number, share: number) {
   const top = Math.min(from.y, to.y) - lift, at = (u: number) => ({ x: from.x + (to.x - from.x) * u, y: (1 - u) ** 2 * from.y + 2 * u * (1 - u) * top + u * u * to.y });
-  if (share >= 1) return { ...at(0.5), pitch: 0 };
+  if (share >= 0.5) return { ...at(0.5), pitch: 0 };
   const steps = Array.from({ length: 100 }, (_, i) => { const a = at(i / 100), b = at((i + 1) / 100); return Math.hypot(b.x - a.x, b.y - a.y); });
   let left = steps.reduce((sum, s) => sum + s, 0) * share, i = 0;
   while (i < 99 && left > steps[i]) left -= steps[i++];
