@@ -10,6 +10,9 @@ export default async function carried(): Promise<Scene[]> {
     const { page, end } = await openLine(make()[0], { lock: { here: place } });
     page.click(page.find('.wl-lead-value[data-press="more.value"], .wl-lead-value [data-press="more.value"]'));
     scenes.push({ name: `${name}, on ${place}`, place, markup: document.body.innerHTML });
+    page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+    page.click(page.find('[data-press="wx.more"]'));
+    scenes.push({ name: `${name}, the list of an airport, on ${place}`, place, markup: document.body.innerHTML });
     end();
   }
   return scenes;

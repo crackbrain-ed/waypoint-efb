@@ -14,6 +14,7 @@ import { planFacts } from './planFacts.ts';
 import { appRows, asRead, startFailed } from './starting.ts';
 import { renamed, stepOf, stepsOf, type StageStep } from './step.ts';
 import type { Page } from './values.ts';
+import { ofpOf } from './ways.ts';
 import { workedFor } from './working.ts';
 
 export const stopAt: Record<StopId, number> = { book: -10, plan: -8, file: -6, start: -4, connect: -2 };
@@ -100,8 +101,9 @@ const again = (s: Snapshot, page: Page): StageButton[] => (live.planReadAt(s) ==
  */
 export const readAgain = (s: Snapshot, page: Page): Partial<StageList> => {
   const before = live.stage(s) === null || live.stage(s) === 'prepare';
+  const ofp = ofpOf(s);
   if (!live.plan(s) || !live.start(s) || !before || live.status(s) !== 'open' || live.interruption(s)) return {};
-  return { presses: [readPress({ flight: live.flightId(s)!, lost: page.lost || live.planReadAt(s) === 'checking' })] };
+  return { presses: [readPress({ flight: live.flightId(s)!, lost: page.lost || live.planReadAt(s) === 'checking' })], ...(ofp && { ofp }) };
 };
 
 export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepOf(s, page)): Before | null {
@@ -113,7 +115,7 @@ export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepO
   });
   const stops = Object.fromEntries(nodes.map((n): [string, StageList] => {
     const id = n.id as StopId, stopped = step?.stop === id && step.look === 'stopped';
-    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true }) }];
+    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true, ...(ofpOf(s) && { ofp: ofpOf(s)! }) }) }];
   }));
   return { nodes, start: stopAt[first.stop] - AHEAD[first.stop], stops };
 }

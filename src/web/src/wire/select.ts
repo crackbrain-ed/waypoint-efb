@@ -114,6 +114,7 @@ export const live = {
   planType: (s: Snapshot) => s.flight?.plan?.aircraftIcao,
   planRegistration: (s: Snapshot) => s.flight?.plan?.registration,
   planCharts: (s: Snapshot) => s.flight?.plan?.charts,
+  planOfp: (s: Snapshot) => s.flight?.plan?.ofp,
   planFixes: (s: Snapshot) => s.flight?.plan?.fixes,
   planFixPlaces: (s: Snapshot) => s.flight?.plan?.fixes.map((f) => f.lat),
   planFixMinutes: (s: Snapshot) => s.flight?.plan?.fixes.map((f) => f.minutesFromTakeOff),
@@ -158,6 +159,7 @@ export const live = {
   cargo: (s: Snapshot) => s.flight?.loading?.cargoPercent,
 
   brief: (s: Snapshot) => s.flight?.brief?.lines,
+  briefKind: (s: Snapshot) => s.flight?.brief?.kind,
   warning: (s: Snapshot) => s.flight?.warning,
   warningKind: (s: Snapshot) => s.flight?.warning?.kind,
   sector: (s: Snapshot) => s.flight?.sector,

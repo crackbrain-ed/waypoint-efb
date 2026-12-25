@@ -34,6 +34,18 @@ for (const place of ['pc', 'device'] as const) test(`risk 4: the plan is read on
   end();
 });
 
+test('risk 5: the printed plan is a link in the list of the plan and of the departure, and only an address of the web is one', async () => {
+  const s = load('plan-ready'), links = () => all('[data-press="out.ofp"]') as HTMLAnchorElement[];
+  for (const [opener, ofp, there] of [['lead', 'https://ofp.example.test/1.pdf', 1], ['foot', 'https://ofp.example.test/1.pdf', 1], ['lead', 'javascript:window.hit=1', 0], ['foot', 'file:///C:/x', 0]] as const) {
+    s.flight!.plan!.ofp = ofp;
+    const { page, sent, end } = await openLine(s);
+    page.click(opener === 'lead' ? lead() : all('[data-press="wx.more"]')[0]);
+    assert.deepEqual(links().map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]), there ? [['Open the OFP', ofp, '_blank', 'noreferrer']] : [], `${opener} ${ofp}`);
+    assert.equal(sent.length, 0);
+    end();
+  }
+});
+
 test('risk 3: markup in a warning, a point or a line of the brief is drawn as text', async () => {
   const bad = '<img src=x onerror="window.hit=1">', s = twoWarnings(load('vatsim-cruise'));
   s.flight!.sector!.warnings[1].near = bad;

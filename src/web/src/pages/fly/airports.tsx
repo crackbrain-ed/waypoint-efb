@@ -16,6 +16,7 @@ import { Foot, Pictures, UnderLine, useShown, type Airport } from '../../ui/lib/
 import { read, subscribe, write } from '../../wire/keep.ts';
 import { BehindContext } from '../Behind.tsx';
 import { SkyOf, useAirportsOf } from '../PageSky.tsx';
+import { OfpLink } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 
 const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
@@ -39,7 +40,7 @@ function useSame<T>(now: T): T {
   return kept.current;
 }
 
-export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
+export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told' | 'lost' | 'still' | 'actions'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
   const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: placeLine(infos.from), to: placeLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
@@ -58,7 +59,7 @@ export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost'
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,
     bands,
-    drawn: <Popover anchor={opener} open={list !== undefined} onClose={() => setOpen(null)} title={list?.title ?? ''} heading close="Close">{list && <MoreList rows={list.rows} />}</Popover>,
+    drawn: <Popover anchor={opener} open={list !== undefined} onClose={() => setOpen(null)} title={list?.title ?? ''} heading close="Close">{list && <MoreList rows={list.rows} actions={list.ofp && told.flight && <OfpLink href={list.ofp} flight={told.flight.id} actions={actions} />} />}</Popover>,
     said: light.mark ? [light.mark.time] : [],
   };
 }

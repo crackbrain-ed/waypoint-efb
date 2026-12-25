@@ -8,8 +8,9 @@ import { nameOf } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { End } from './runway.ts';
 import { madeAt } from './weather.ts';
+import { ofpOf } from './ways.ts';
 
-export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tag?: string; tone?: 'caution'; icon?: string }[] }
+export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tag?: string; tone?: 'caution'; icon?: string }[]; /** The address of the printed plan, where the flight brief stands. */ ofp?: string }
 type Rows = AirportList['rows'];
 
 const parts: Record<string, string> = {
@@ -73,5 +74,6 @@ export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | 
       ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
       ...briefRows(s, end), ...reportRows(w), ...acrossRow(w),
     ],
+    ...(end === 'from' && ofpOf(s) && { ofp: ofpOf(s)! }),
   };
 }

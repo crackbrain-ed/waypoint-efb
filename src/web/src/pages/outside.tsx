@@ -14,6 +14,12 @@ export function useOutside(actions: Actions) {
   };
 }
 
+/** The plan as its maker prints it. */
+export function OfpLink({ href, flight, actions }: { href: string; flight: string; actions: Actions }) {
+  const outside = useOutside(actions);
+  return <OutLink className="wl-button wl-button--link" href={href} press="out.ofp" onOpen={() => void outside('out.ofp', { flight })}>Open the OFP</OutLink>;
+}
+
 /** `onGo`: it was pressed, whichever of the two it is. Only an address of the web is a link: anything else would run in the page. */
 export function OutLink({ href, press, className, onGo, onOpen, children }: { href: string; press: SentId; className: string; onGo?: () => void; onOpen: () => void; children: ReactNode }) {
   if (__TABLET__) return <button type="button" className={className} data-press={press} onClick={() => { onGo?.(); onOpen(); }}>{children}</button>;

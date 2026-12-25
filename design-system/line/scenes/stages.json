@@ -183,7 +183,19 @@
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "std.pax": {
     "title": "On board",
@@ -453,7 +465,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "start": {
     "title": "Start",
@@ -871,7 +884,8 @@
         "label": "Temperature",
         "text": "5 °C"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {

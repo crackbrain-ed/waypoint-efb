@@ -12,6 +12,9 @@ import type { Page } from './values.ts';
 export interface StageWay { press: string; icon: string; text: string; args: Record<string, unknown>; href: string | null; opens: string | null }
 export interface StageWays { /** In the head. */ outs: StageWay[]; /** In the menu, those of the head too: a narrow window has them only there. */ menu: StageWay[] }
 
+/** The plan as its maker prints it: its address, while the flight brief is there, as on the page of today. */
+export const ofpOf = (s: Snapshot): string | null => (live.briefKind(s) === 'flight' ? live.planOfp(s) ?? null : null);
+
 const CHARTS = 'charts';
 export function waysOf(s: Snapshot, page: Page): StageWays {
   const flight = live.flightId(s), charts = live.planCharts(s), outs: StageWay[] = [], menu: StageWay[] = [];

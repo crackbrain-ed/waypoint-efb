@@ -19,7 +19,7 @@ import { ToastContext } from '../../useToast.ts';
 import { may } from '../../wire/place.ts';
 import type { PressId } from '../../wire/presses/index.ts';
 import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
-import { OutLink, useOutside } from '../outside.tsx';
+import { OfpLink, OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import { drawSentence, useEarly } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
@@ -118,12 +118,13 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
     tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: drawn, questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
-    underList: ({ presses = [], charts: led }) => {
+    underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
-      return its.length > 0 || (led && charts) ? (
+      return its.length > 0 || (led && charts) || ofp ? (
         <>
           {its.map((b) => b.press === 'dis.read' && early !== null ? <p key={b.press} role="status">{early}</p> : <Button key={b.press} kind="link" icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>)}
           {led && charts?.href && <OutLink className="wl-button wl-button--link" href={charts.href} press="out.charts" onOpen={() => void outside('out.charts', { flight: charts.args.flight as string })}>{charts.text}</OutLink>}
+          {ofp && <OfpLink href={ofp} flight={told.flight!.id} actions={actions} />}
         </>
       ) : undefined;
     },

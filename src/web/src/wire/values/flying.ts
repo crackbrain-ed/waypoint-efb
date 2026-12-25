@@ -62,6 +62,7 @@ export const flying = {
   'more.taxi': { shows: 'How long the taxi takes until now', reads: ['live.figures', 'live.simReadAt', 'live.simSince'], shape: ['stage/taxi.ts'], missing: 'hide', stale: { says: 'it stands at the last reading' }, pace: 'snap' },
   'more.squawk.sent': { shows: 'The squawk the network sees', reads: ['live.squawkSent'], shape: ['stage/taxi.ts'], missing: 'hide', pace: '15 s' },
   'more.first': { shows: 'The first point after the take-off', reads: ['live.planFixes', 'live.planFixMinutes'], shape: ['stage/taxi.ts'], missing: 'hide', pace: 'once' },
+  'out.ofp.show': { shows: 'The way to the printed plan, while the flight brief is there', reads: ['live.planOfp', 'live.briefKind'], shape: ['stage/ways.ts'], missing: 'hide', pace: 'once' },
   'more.block': { shows: 'The block time until now', reads: ['live.figures', 'live.simReadAt', 'live.simSince'], shape: ['stage/taxi.ts'], missing: { says: 'why it is not known' }, stale: { says: 'it stands at the last reading' }, pace: 'snap' },
   'more.airTime': { shows: 'The time in the air, and that of the plan', reads: ['live.figures', 'live.plan'], shape: ['stage/taxi.ts'], missing: { says: 'why it is not known' }, pace: 'once' },
   'more.touch.limit': { shows: 'The limit the word of the G goes by, and its source', reads: ['live.touchdownLimit'], shape: ['stage/taxi.ts'], missing: 'hide', pace: 'once' },

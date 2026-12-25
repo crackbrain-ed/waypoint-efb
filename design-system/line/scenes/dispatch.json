@@ -1756,7 +1756,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -2287,7 +2288,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -2808,7 +2810,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -3339,7 +3342,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -3864,7 +3868,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -4400,7 +4405,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -4800,7 +4806,19 @@
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "std.pax": {
     "title": "On board",
@@ -5082,7 +5100,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -5616,7 +5635,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -6027,7 +6047,19 @@
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "std.pax": {
     "title": "On board",
@@ -6310,7 +6342,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -6808,7 +6841,8 @@
         "label": "Temperature",
         "text": "3 °C"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -8513,7 +8547,19 @@
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "std.pax": {
     "title": "On board",
@@ -8795,7 +8841,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -9329,7 +9376,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -10378,7 +10426,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -10909,7 +10958,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -11986,7 +12036,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -12517,7 +12568,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -12938,7 +12990,19 @@
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "std.pax": {
     "title": "On board",
@@ -13220,7 +13284,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -13759,7 +13824,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -14326,7 +14392,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -14877,7 +14944,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -15398,7 +15466,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "start": {
     "title": "Start",
@@ -15768,7 +15837,8 @@
         "label": "Brief read from",
         "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -16249,7 +16319,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -16800,7 +16871,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -17234,7 +17306,19 @@
       "text": "3 of 4 match",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "std.off": {
     "title": "Off blocks",
@@ -17508,7 +17592,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -18006,7 +18091,8 @@
         "label": "Temperature",
         "text": "3 °C"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -18496,7 +18582,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -19027,7 +19114,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -19453,7 +19541,19 @@
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
      }
-    ]
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "std.pax": {
     "title": "On board",
@@ -19716,7 +19816,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -20214,7 +20315,8 @@
         "label": "Temperature",
         "text": "3 °C"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -20650,7 +20752,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -21136,7 +21239,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -21663,7 +21767,8 @@
       "disabled": false
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -22203,7 +22308,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
@@ -23267,7 +23373,8 @@
       "disabled": true
      }
     ],
-    "charts": true
+    "charts": true,
+    "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
    },
    "file": {
     "title": "File",
@@ -23777,7 +23884,8 @@
         "label": "Across the runway",
         "text": "8 kt from the right"
        }
-      ]
+      ],
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf"
      },
      "times": {
       "local": {
