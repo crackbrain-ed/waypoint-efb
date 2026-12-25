@@ -173,3 +173,8 @@ test('each stage has its own stop with its words in every width, beside the airc
     }
   }
 });
+
+test('the fuel of the taxi in says that its weights were converted, where they were', () => {
+  const read = (from: boolean) => at('taxiIn', (s) => { s.flight!.plan!.converted = from; }).values.find((v) => v.wire === 'txi.fuel')!.more.rows.some((r) => /Weights converted from pounds\./.test(r.text ?? ''));
+  assert.deepEqual([read(true), read(false)], [true, false]);
+});
