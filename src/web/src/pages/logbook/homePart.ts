@@ -1,5 +1,5 @@
 // The sections of Insights under the last flight, in their order. Each registers itself with a file of its own, pages/logbook/homeParts/<name>.ts:
-// { id, load }, and gets what a tab gets. One that has none is still drawn by today's page, under the new ones.
+// { id, load }, and gets what a tab gets. Nothing of today's page is left while You has its own part: that holds the muted notes.
 import type { Tab } from '../../book.ts';
 import type { Insights } from '../../state.ts';
 import { gathered, type Part } from '../registry.ts';

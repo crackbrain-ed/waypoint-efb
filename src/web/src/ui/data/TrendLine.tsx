@@ -1,4 +1,5 @@
-import { FEW, freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
+import { freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
+import { fewOf, recorded } from '../lib/shown.ts';
 import { Band, BestMark, Chart, Dot, FootWords, Line, sideOf, SideWords, type Sign, type Signs } from './Chart.tsx';
 import { GATE_ROW, GateMarks, type Gate } from './GateDots.tsx';
 
@@ -101,12 +102,11 @@ function table({ head, points, also, gates = [], gateWords, score, usual, second
     })),
   };
 }
-const recorded = (points: readonly TrendPoint[]) => points.filter((p) => p.value !== null || p.other).length;
 const briefly = <T extends Name>(row: T): T => ({ ...row, name: row.short ?? row.name });
-/** The last ten, unless there is nothing to compare in them, with the short names of the rows. */
+/** The last flights that a phone has, with the short names of the rows. */
 function lately(data: Data): Data {
-  const last = data.points.slice(-FEW), { other, gates, score } = data;
-  return { ...data, points: recorded(last) < 2 ? data.points : last, other: other && briefly(other), gates: gates?.map(briefly), score: score && briefly(score) };
+  const { other, gates, score } = data;
+  return { ...data, points: fewOf(data.points), other: other && briefly(other), gates: gates?.map(briefly), score: score && briefly(score) };
 }
 const pointsOf = (data: Data) => data.points;
 
@@ -163,7 +163,7 @@ function draw(data: Data, box: Box) {
       {rows.score && <text className="wl-chart__word" x={box.left - 8} y={row(first + rows.gates.length) + 5} textAnchor="end">{rows.score.name}</text>}
       {rows.score && points.map((p, i) => p.score && <text className={i === at ? 'wl-chart__word wl-chart__word--strong' : 'wl-chart__word'} x={x(i)} y={row(first + rows.gates.length) + 5} textAnchor="middle" key={p.id}>{p.score}</text>)}
       {tall && chosen && <text className="wl-chart__word wl-chart__word--strong" x={Math.max(half, Math.min(box.width - half, x(at)))} y="14" textAnchor="middle">{chosen.figure}</text>}
-      {!tall && <FootWords box={box} words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x)]} />}
+      {!tall && <FootWords box={box} words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x).filter((m) => !(chosen?.name.endsWith(` ${m.text}`) && Math.abs(x(at) - m.x) < wordWidth(chosen.name) + 24))]} />}
     </>
   );
 }

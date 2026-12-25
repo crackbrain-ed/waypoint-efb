@@ -36,10 +36,12 @@ interface Columns {
   line?: string;
   /** What a column is, for the key beside the marked one. */
   bar?: string;
-  /** The one column to see, the newest or the most, and what the key says of it. */
-  marked?: { id: string; text: string };
+  /** The one column to see, the newest or the most, and what the key says of it. Without the words the name under the column says it. */
+  marked?: { id: string; text?: string };
   /** The numbers at the side, with a line across at each. */
   ticks?: readonly { at: number; text: string }[];
+  /** Its key stands at the chart beside it, which has the same pieces. */
+  keyless?: boolean;
   /** What the table and the key say where nothing was recorded. */
   none?: string;
   /** Shown where there is no column yet. */
@@ -61,7 +63,7 @@ const table = ({ head, columns, series = [], line, none = '' }: Data) => ({
 function footed(columns: readonly BarColumn[], box: Box) {
   const n = columns.length, all = columns.map((c, i) => {
     const text = c.foot ?? '', half = wordWidth(text) / 2;
-    return { text, half, x: Math.max(half, Math.min(box.width - half, xAt(i, n, box))) };
+    return { text, half, x: Math.max(half + 2, Math.min(box.width - half - 2, xAt(i, n, box))) };
   });
   for (let step = 1; step < n; step++) {
     const some = all.filter((w, i) => w.text && (n - 1 - i) % step === 0);
@@ -117,7 +119,7 @@ const signs = ({ columns, series = [], line, bar, marked, none }: Data): Signs =
   const there = marked && columns.some((c) => c.id === marked.id && c.value !== null);
   return [
     ...series.slice(0, STACK.length).map((text, i) => ({ kind: STACK[i], text })), ...(bar && (there || line !== undefined) ? [{ kind: line === undefined ? 'bar' as const : 'bar-quiet' as const, text: bar }] : []),
-    ...(there ? [{ kind: 'bar-marked' as const, text: marked.text }] : []), ...(line !== undefined && columns.some((c) => c.line) ? [{ kind: 'line' as const, text: line }] : []),
+    ...(there && marked.text ? [{ kind: 'bar-marked' as const, text: marked.text }] : []), ...(line !== undefined && columns.some((c) => c.line) ? [{ kind: 'line' as const, text: line }] : []),
     ...(none && columns.some((c) => c.value === null) ? [{ kind: 'none' as const, text: none }] : []),
   ];
 };
@@ -125,8 +127,8 @@ const signs = ({ columns, series = [], line, bar, marked, none }: Data): Signs =
 /** Names with a bar and a figure each, or columns over time: plain, stacked, or with a line over them. */
 export function Bars({ label, head, ...given }: BarsProps) {
   if ('columns' in given) {
-    const { empty, ...data } = given;
-    return <Chart label={label} data={{ head, ...data }} draw={draw} table={table} edges={edges} height={() => 176} signs={signs} empty={given.columns.length ? undefined : empty ?? ''} />;
+    const { empty, keyless, ...data } = given;
+    return <Chart label={label} data={{ head, ...data }} draw={draw} table={table} edges={edges} height={() => 176} signs={keyless ? () => [] : signs} empty={given.columns.length ? undefined : empty ?? ''} />;
   }
   return (
     <div className="wl-bars" role="table" aria-label={label}>

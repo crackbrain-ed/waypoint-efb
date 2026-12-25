@@ -5,10 +5,10 @@ import type { AirportWeather, Snapshot, WeatherReport } from '../state.ts';
 import { load } from '../testing/snapshots.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { learn, withRole } from '../tools.ts';
-import { footOf } from './foot.ts';
+import { airportAt, footOf } from './foot.ts';
 import { endsOf } from './light.ts';
 import { stageModel } from './model.ts';
-import { airportAt, isClear, isOld, pictureFresh, pictureOf, wordOf } from './weather.ts';
+import { isClear, isOld, pictureFresh, pictureOf, wordOf } from './weather.ts';
 
 Object.assign(globalThis, { __TABLET__: false });
 const NOW = '2026-01-10T10:24:10Z';
@@ -71,17 +71,17 @@ test('"clear" is only said where the report says so, or was read whole', () => {
   assert.ok(!clear({ unread: ['SCT0//'] }) && !clear({ notGiven: ['//////'] }) && !clear({ visibilityM: null }) && !clear({ visibilityM: 3000, noClouds: true }) && !clear({ weather: ['RA'] }));
   // The sim tells of no cloud at all.
   assert.ok(!clear({}, { source: 'sim' }));
-  assert.deepEqual(at(w({ visibilityM: 10000 }, { source: 'sim' })).cells.map((c) => c.key), ['arr.visibility', 'arr.runway']);
+  assert.deepEqual(at(w({ visibilityM: 10000 }, { source: 'sim' })).cells.map((c) => c.key), ['arr.visibility', 'arr.cloud', 'arr.runway']);
 });
 
 test('the cells say wind, visibility, cloud, runway and QNH, and leave out what is not told', () => {
   const s = load('vatsim-cruise'), words = (end: 'from' | 'to') => airportAt(s, end, null, null, false)!.cells.map((c) => c.text);
-  assert.deepEqual(words('from'), ['250° 8 kt', 'over 10 km', 'broken, 2,500 ft', '16, ILS', 'QNH 1012']);
-  assert.deepEqual(words('to'), ['220° 12 kt, gusts 22', 'over 10 km', 'broken, 3,000 ft', '34, ILS', 'QNH 1012']);
+  assert.deepEqual(words('from'), ['250° 8 kt, 8 across', 'over 10 km', '2,500 ft', '16, ILS', 'QNH 1012', 'ATIS C']);
+  assert.deepEqual(words('to'), ['220° 12 kt, gusts 22, 10 across', 'over 10 km', '3,000 ft', '34, ILS', 'QNH 1012', 'ATIS K']);
   // The bolt in the picture stands in the words, once.
-  const bolt = (r: Partial<WeatherReport>) => at(w({ clouds: [{ cover: 'SCT', baseFt: 1800, kind: 'CB' }], ...r })).cells[0].muted;
+  const bolt = (r: Partial<WeatherReport>) => at(w({ clouds: [{ cover: 'SCT', baseFt: 1800, kind: 'CB' }], ...r })).cells.find((c) => c.key === 'arr.cloud')!.muted;
   assert.deepEqual([bolt({}), bolt({ weather: ['TS'] })], ['storm cloud', undefined]);
-  assert.deepEqual(at(w({})).cells.map((c) => c.key), ['arr.runway']);
+  assert.deepEqual(at(w({})).cells.map((c) => c.key), ['arr.runway', 'arr.qnh', 'arr.atis'], 'the QNH that is not told keeps its column');
 });
 
 test('the arrow points where the wind blows to, has its gusts, and is not there under 4 kt or without a direction', () => {
@@ -116,7 +116,7 @@ test('the source, the age and the brief stand in the list of their airport', () 
   assert.ok(m.built);
   const foot = () => footOf(s, m.stage, m.line, endsOf(s, null, null), { from: null, to: 'Sampleville' });
   const [from, to] = foot();
-  assert.deepEqual([from.list.title, from.list.rows.map((r) => r.wire)], ['XEXA', ['wx.source', 'wx.source']]);
+  assert.deepEqual([from.list.title, from.list.rows.map((r) => r.wire)], ['XEXA', ['wx.source', 'wx.source', 'foot.wind', 'foot.vis', 'foot.cloud', 'foot.temp', 'foot.rwy', 'foot.wind']]);
   assert.equal(to.list.title, 'XEXB, Sampleville');
   assert.deepEqual(to.list.rows.slice(0, 3), [
     { wire: 'wx.source', label: 'Weather read from', text: 'ATIS K' }, { wire: 'wx.source', label: 'Report of', text: '09:50Z, 43 min ago' },

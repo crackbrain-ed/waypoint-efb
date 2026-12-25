@@ -13,7 +13,7 @@ import { PIN } from '../findHelp.ts';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
 import { NavRail, PlacesContext, type OpenOnArrival } from './NavRail.tsx';
-import { waitWords } from './LockScreen.tsx';
+import { waitWords } from '../lockWords.ts';
 import { PcCard } from './PcOnly.tsx';
 import { PhoneCard } from './PhoneCard.tsx';
 import { ResetCard } from './ResetCard.tsx';

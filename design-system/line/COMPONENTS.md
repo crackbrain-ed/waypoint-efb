@@ -163,7 +163,7 @@ States: rolling, still. Where: Fly.
 
 The facts behind a value: plan, reading, source and age. Use it one press away from a value or a stop. Not for something the pilot must see now.
 
-States: short, scrolling. Where: Fly.
+States: short, scrolling, a row that is a caution. Where: Fly.
 
 ### Switch
 
@@ -205,13 +205,31 @@ States: beside the rows, above them on a narrow page. Where: Settings.
 
 A line to type in. Use it for a name, a code or a key. Not when wayPoint already knows the possible answers; that is a SelectBox. The page turns a code into capitals as it is typed; the style never does.
 
-States: empty, typed, being saved, refused with the reason, a secret. Where: Settings, first start.
+States: empty, typed, being saved, refused with the reason, a secret, large. Where: Settings, first start.
 
 ### PinField
 
 A field for the PIN, shown as dots. Use it for the lock and to set the PIN. Not for any other secret; that is a TextField.
 
 States: empty, typed, wrong, wait, with the tablet's own keys. Where: lock screen, Settings.
+
+### PinForm
+
+The fields of a PIN and the button that saves them. Use it to set, change or take away the PIN. Not to unlock; that is one PinField.
+
+States: empty, two that differ, refused at a field, wait, being saved. Where: Settings.
+
+### ResetAsk
+
+The question before something is taken away for good. Use it where the pilot must see what goes and what stays, and type a word. Not for a plain question; that is a Dialog.
+
+States: with a word to type, without one, refused, on its way, done. Where: Settings.
+
+### WindowsNote
+
+How a notification looks in Windows, as a picture. Use it beside the switches of the notifications. Not for a message of the page; that is a Toast.
+
+States: drawn. Where: Settings.
 
 ### Tabs
 
@@ -223,11 +241,11 @@ States: chosen, not chosen, scrolling on a phone. Where: Logbook.
 
 Settings drawn from what the page says of each. Use it where the settings come from the core and the page can't know them. Not for a setting of the page's own; that is a Row.
 
-States: a switch, a press, a field, a box, open with rows under it, steps to read, being saved, saved, refused. Where: Settings.
+States: a switch, a press, a field, a box, open with rows under it, steps to read, the fields of a PIN, an address for a camera, pages outside, a paragraph, pictures to choose from, a slider, being saved, saved, refused. Where: Settings.
 
 ### SelectBox
 
-A box that shows the choice and opens the full list. Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service or a network has a sign. Not to step through values one by one.
+A box that shows the choice and opens the full list. Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service, a network or a colour has a sign. Not to step through values one by one.
 
 States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused. Where: Fly, Settings.
 
@@ -373,7 +391,7 @@ States: normal, under 3 minutes. Where: Fly.
 
 One airport's weather, time, runway and ATIS. Use one per airport, at the foot of the page. Not for a value already shown at the top.
 
-States: brief, METAR, no report, old, the sim differs, opens a list, one or two columns. Where: Fly.
+States: brief, METAR, Zulu only, no report, old, wind shear, the sim differs, opens a list, one or two columns. Where: Fly.
 
 ### Conditions
 
@@ -403,13 +421,13 @@ States: sunset, sunrise, stars. Where: Fly.
 
 The steps of a flight from top to bottom. Use it to choose who does each step. Not to show how far a flight is; that is the Line.
 
-States: wayPoint does it, you do it. Where: Flows, first start.
+States: wayPoint does it, you do it, not set up, nobody switches it. Where: Flows, first start.
 
 ### AppRows
 
 The apps wayPoint found, in the order they start. Use it to choose the apps and their order. Not to turn a plugin on or off; that is in Settings.
 
-States: on, off, not found, first and last. Where: Flows, first start.
+States: on, off, not found, first and last, open, under a word of its own. Where: Flows, first start.
 
 ### Chart
 

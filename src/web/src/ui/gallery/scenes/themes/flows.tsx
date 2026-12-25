@@ -32,7 +32,7 @@ export default function Scene({ view }: { view?: string }) {
           </div>
         </div>
         <Sentence>Yours: send the report.</Sentence>
-        <StepList steps={steps} press={{ open: 'example', on: 'example' }} controlName={(name) => `wayPoint does it: ${name}`} onOpen={(id, open) => change(id, { open })} onSwitch={(id, on) => change(id, { on })} />
+        <StepList steps={steps} press={{ open: 'example', on: 'example' }} controlName={(name) => `Let wayPoint do it: ${name}`} onOpen={(id, open) => change(id, { open })} onSwitch={(id, on) => change(id, { on })} />
       </div>
     </Page>
   );

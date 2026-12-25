@@ -1,0 +1,17 @@
+[
+  "In the sim's tablet",
+  "wayPoint can't tell whether MSFS is running. It {does} the app when MSFS is closed.",
+  "MSFS is running. wayPoint {does} the app when MSFS is closed.",
+  "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
+  "Added. MSFS shows it after its next start.",
+  "wayPoint can't find your Community folder.{more}",
+  "It removes the app once the folder is there.",
+  "A folder named {folder} is there and is not wayPoint's. wayPoint leaves it alone.",
+  "Windows did not let wayPoint write there: {reason}.",
+  "Removed. Some files in that folder are not wayPoint's. They were left.",
+  "This copy of wayPoint doesn't hold the app for the tablet.",
+  "Add to the tablet",
+  "Cancel",
+  "Choose the folder",
+  "Remove it here before you uninstall wayPoint."
+]

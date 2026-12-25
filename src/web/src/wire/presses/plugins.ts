@@ -36,9 +36,9 @@ export const plugins = {
   'acct.key.keep': { on: '"Keep it" in the dialog', does: 'close the dialog', who: 'all' },
   'acct.key.usage': { ...ofSetup, on: '"Read again" at the usage; opening the account', does: 'read what was used', send: ({ version }: Shown) => postSetup(version, KEY.usage) },
   'acct.key.limit': { ...ofSetup, on: 'Field of the monthly limit', does: 'save the limit', kind: 'field', send: save },
-  'acct.skip.planner': { ...ofSetup, on: "Link \"Skip\" at the planner's name", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.planner}/skip`), until: 'F4' },
-  'acct.skip.network': { ...ofSetup, on: "Link \"Skip\" at the network's ID", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.network}/skip`), until: 'F4' },
-  'acct.skip.airline': { ...ofSetup, on: "Link \"Skip\" at the airline's site", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, 'airline/skip'), until: 'F4' },
+  'acct.skip.planner': { ...ofSetup, on: "Link \"Skip\" at the planner's name", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.planner}/skip`) },
+  'acct.skip.network': { ...ofSetup, on: "Link \"Skip\" at the network's ID", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.network}/skip`) },
+  'acct.skip.airline': { ...ofSetup, on: "Link \"Skip\" at the airline's site", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, 'airline/skip') },
 
   'plg.read': {
     on: 'Opening Settings; "Read again"', does: 'read the plugins', who: 'all', newest: true, each: ({ turn }: Turn) => String(turn),
@@ -65,8 +65,5 @@ export const plugins = {
     send: ({ save: to, version, value, history }: Saved & { history: HistoryChoice }) => write(to, version, value, { history }),
   },
   'hist.question.leave': { on: 'The same dialog: Don\'t change the ID', does: 'close it; nothing is changed', who: 'all' },
-  'hist.question.skip': { ...ofSetup, on: 'The same dialog, with the ID left out', does: 'answer with the ID taken away', send: ({ version, history }: Shown & { history: HistoryChoice }) => postSetup(version, `${SITE.network}/skip`, { history }), until: 'F4' },
-  // Until the last group of Settings is built.
-  'set.today': { on: '"The other settings, as today"', does: "open today's Settings in the new frame", who: 'all' },
-  'set.back': { on: '"Back to the new Settings" over today\'s page', does: 'open the new rows again, and read both anew', who: 'all' },
+  'hist.question.skip': { ...ofSetup, on: 'The same dialog, with the ID left out', does: 'answer with the ID taken away', send: ({ version, history }: Shown & { history: HistoryChoice }) => postSetup(version, `${SITE.network}/skip`, { history }) },
 } as const satisfies Record<string, PressRow>;

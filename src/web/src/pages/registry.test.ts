@@ -10,7 +10,7 @@ import { openLine } from '../testing/line.ts';
 import { load } from '../testing/snapshots.ts';
 
 after(close);
-const { around, entryFor, gathered, pages, placeFor } = await source('/src/pages/registry.ts') as typeof import('./registry.ts');
+const { around, entryFor, gathered, pages, placeFor, places } = await source('/src/pages/registry.ts') as typeof import('./registry.ts');
 const here = fileURLToPath(new URL('.', import.meta.url)), folders = readdirSync(here, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
 
 test('risk 9: every folder with a page registers it, in one file of its own', () => {
@@ -36,21 +36,14 @@ test('each page of today marks its place', () => {
 });
 
 test('risk 9: a page nobody registered is the page of today in the new frame', async () => {
-  assert.equal(entryFor('flows'), null);
-  const { page, end } = await openLine(load('vatsim-cruise'));
-  const place = () => page.find('.wl-nav-rail__place[aria-current="page"]').textContent;
-  assert.equal(place(), 'Fly');
-  assert.equal(page.all('.wp-app').length, 0);
-  // Settings and the Logbook have pages of their own: settings/SettingsPage.test.ts, logbook/.
-  for (const name of ['Flows']) {
-    page.click(page.button(name));
-    assert.equal(place(), name);
-    assert.equal(page.all('.wl-page-around__today .wp-app').length, 1, name);
-    assert.equal(page.all('.wl-page-around__head .wl-header').length, 1, name);
-    // The reset of the new styles would take the page of today apart.
-    assert.equal(page.all('.wl-root .wp-app').length, 0, name);
-  }
-  page.click(page.button('Fly'));
-  assert.equal(page.all('.wl-app-shell').length, 1);
+  // The four places of the rail have pages of their own; the page a flight is started from waits for its task.
+  assert.deepEqual(places.map(({ id }) => pages.some((e) => e.rail === id)), [true, true, true, true]);
+  assert.equal(entryFor('start'), null);
+  const { page, end } = await openLine(load('start-empty'));
+  assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
+  assert.ok(page.all('.wl-page-around__today .wp-app').length > 0);
+  assert.equal(page.all('.wl-page-around__head .wl-header').length, 1);
+  // The reset of the new styles would take the page of today apart.
+  assert.equal(page.all('.wl-root .wp-app').length, 0);
   end();
 });

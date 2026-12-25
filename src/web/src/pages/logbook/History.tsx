@@ -21,7 +21,10 @@ const answered = async (press: Promise<Outcome<HistoryState>>): Promise<HistoryS
 
 const Facts = ({ facts }: { facts: Fact[] }) => <ul className="wl-page-logbook__facts">{facts.map(({ id, ...f }) => <li className="wl-page-logbook__fact" key={id}><Value wire="hist.facts" {...f} state={f.sign ? 'sign' : 'ok'} /></li>)}</ul>;
 
-export function History({ view, lost, actions, again, network, history: look }: TabProps) {
+/** `bare`: the page around it has said what it is about. */
+export interface HistoryProps extends Pick<TabProps, 'lost' | 'actions' | 'again' | 'network' | 'history'> { view: Pick<TabProps['view'], 'imported' | 'now'>; bare?: boolean }
+
+export function History({ view, lost, actions, again, network, history: look, bare = false }: HistoryProps) {
   const [asking, setAsking] = useState(false), running = useSyncExternalStore(actions.subscribe, actions.running);
   const read = useCallback(() => answered(actions.press('hist.read')), [actions]), drop = useCallback(() => answered(actions.press('hist.drop')), [actions]);
   const history = useHistory({ history: look, readHistory: read, dropHistory: drop, bringIn: (preview) => answered(actions.press('hist.bring', { preview })), removeHistory: () => answered(actions.press('hist.remove')) }, again);
@@ -75,7 +78,7 @@ export function History({ view, lost, actions, again, network, history: look }: 
   const offer = offerOf(state);
   return (
     <section className="wl-page-logbook__group" aria-label={offer.title} data-v="hist.offer">
-      <h2 className="wl-page-logbook__title">{offer.title}</h2>
+      {!bare && <h2 className="wl-page-logbook__title">{offer.title}</h2>}
       <p className="wl-page-logbook__text">{offer.body}</p>
       <div className="wl-page-logbook__group" data-v={state.state === 'idle' ? undefined : 'hist.preview'}>{step(offer)}</div>
       {refused}

@@ -28,6 +28,7 @@ const flights: [string, unknown][] = [
   ...answers().live.filter(([n]) => /(cruise|vatsim-(taxi-out|climb|descent|approach|taxi-in))\.json$/.test(n)), ['a cruise off its route', stageViews.cruise.offroute()[0]],
   ['at the stand', stageViews.stages.stand()[0]], ['at the stand without a report', noReport(stageViews.stages.stand()[0])], ['a landing with its G', stageViews.stages.taxiIn()[0]],
   ...Object.entries(airportViews).map(([name, make]): [string, unknown] => [`the light or the weather: ${name}`, make()]),
+  ...Object.entries(stageViews.foot).map(([name, view]): [string, unknown] => [`the foot: ${name}`, view()[0]]),
   ...Object.entries(stageViews.atc).map(([name, view]): [string, unknown] => [`ATC: ${name}`, view()[0]]),
 ];
 for (const [name, answer] of flights) for (const place of ['pc', 'device'] as const) {
@@ -107,8 +108,6 @@ for (const place of ['pc', 'device'] as const) {
   await tick();
   add('the question of the history');
   page.click([...document.querySelectorAll<HTMLElement>('.wl-dialog button')].at(0)!);
-  page.click(page.button('The other settings, as today'));
-  add("today's page with the way back");
   end();
 }
 const unread = await openSettings({ holds: { ...settingsViews.accounts(), reads: [], fails: { setup: Response.json({ error: { code: 'x', message: 'The file is locked.' } }, { status: 500 }) } } });

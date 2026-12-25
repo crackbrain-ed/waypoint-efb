@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LockState } from '../answer.ts';
+import { waits, waitWords } from '../lockWords.ts';
+import { useSecond } from '../useSecond.ts';
 import { formatTime } from '../viewModel.ts';
 import { Mark } from './Mark.tsx';
 import { NavRail } from './NavRail.tsx';
 import { codeOf, wordsOf } from './PinFields.tsx';
-
-/** Up to 120 s in seconds, above that in whole minutes rounded up. */
-export const waitWords = (seconds: number) => `Wait ${seconds > 120 ? `${Math.ceil(seconds / 60)} min` : `${seconds} s`}, then try again.`;
-
-const waits = (n: number, what: string) => `${n} ${what}${n === 1 ? ' is' : 's are'} waiting`;
 
 /** The tablet's keys for the PIN. A press that comes before the last one is drawn still counts. */
 const PinKeys = ({ disabled, press }: { disabled: boolean; press: (next: (pin: string) => string) => void }) => (
@@ -25,12 +22,8 @@ export function LockScreen({ lock, unlock }: { lock: LockState; unlock: (pin: st
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [now, setNow] = useState(() => new Date().toISOString());
+  const now = useSecond();
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const tick = window.setInterval(() => setNow(new Date().toISOString()), 1000);
-    return () => window.clearInterval(tick);
-  }, []);
   const waiting = lock.waitSeconds > 0;
   // A disabled field loses the focus: it takes it again when the wait ends and after each try.
   // Not in the tablet: with the focus here the sim's keys would leave the aircraft. The PIN is pressed on the page's own keys.

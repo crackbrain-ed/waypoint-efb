@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 
 process.env.WAYPOINT_PAGE = 'tablet';
-const { close, document } = await import('../../testing/dom.ts');
+const { close, document, window } = await import('../../testing/dom.ts');
 const { allOpen, core, openSettings, tick } = await import('../../testing/settings.ts');
 const { catalogueFor } = await import('../../testing/plugins.ts');
 const { load, loadSetup } = await import('../../testing/snapshots.ts');
-after(close);
+after(() => { window.close(); return close(); });
 
 test('risk 5 and 10: the tablet has no field for a key and no switch of a service, and asks before a window opens on the PC', async () => {
   const snapshot = load('start-empty');
@@ -25,5 +25,16 @@ test('risk 5 and 10: the tablet has no field for a key and no switch of a servic
   await press('account-vatsim-signIn', 'acct.sign');
   assert.equal(sent.length, 0);
   assert.match(document.querySelector('.wl-dialog')!.textContent!, /Open on the PC\?/);
+  end();
+});
+
+test('risk 3 and 9: the tablet changes the notifications and the look only, and asks the core for no PIN, backup, reset or app of its own', async () => {
+  const snapshot = load('start-empty'), view = loadSetup('vamsys-done');
+  const { page, holds, row, end } = await openSettings({ snapshot, holds: core(view, catalogueFor(view, snapshot.sessions)), lock: { here: 'pc' } });
+  const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
+  assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.theme', 'set.toLogbook']);
+  for (const key of ['window-onTop', 'window-keepAwake', 'phone-on', 'pin', 'tablet-app', 'backup-on', 'waypoint-version', 'reset']) assert.match(row(key).textContent!, /Change this on the PC\.$/, key);
+  assert.deepEqual([...new Set(holds.reads)].sort(), ['plugins', 'setup']);
+  assert.equal(page.all('a[data-press="set.page"]').length, 0, 'its own browser follows no link: the PC opens it');
   end();
 });

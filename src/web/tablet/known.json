@@ -154,6 +154,10 @@
         "names": "Array Boolean DOMRect Date Error ErrorEvent Event FormData HTMLElement JSON Math NaN Node Number Object Reflect RegExp String TypeError URL WeakMap WeakSet addEventListener btoa clearInterval clearTimeout clipboardData console devicePixelRatio dispatchEvent document encodeURIComponent event getComputedStyle innerHeight isNaN location navigator performance removeEventListener requestAnimationFrame scrollTo scrollX scrollY setInterval setTimeout undefined window"
       },
       {
+        "source": "likely: older than that browser (2017); the look settings read how light a picture is with it, and where it fails the page takes the worst",
+        "names": "Image"
+      },
+      {
         "source": "likely: older than that browser (2017), used by the filler and the helper",
         "names": "CSS Document Element FileReader Function Infinity MediaQueryList MouseEvent RangeError parseFloat"
       },

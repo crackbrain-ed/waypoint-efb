@@ -20,11 +20,11 @@ export const under = (folder: string, ending: RegExp): string[] =>
 
 const json = (folder: string) => under(`tests/fixtures/${folder}/`, /\.json$/).map((path): [string, unknown] => [path, JSON.parse(file(path))]);
 export type Answer = ReaderId extends `${infer A}.${string}` ? A : never;
-/** The core's pinned answers, by what they answer. None of the last ten is pinned. */
+/** The core's pinned answers, by what they answer. None of the last eleven is pinned. */
 export const answers = (): Record<Answer, [string, unknown][]> => ({
   live: json('snapshots'), lists: json('airline'), setup: json('setup'), insights: json('insights'), debrief: json('debriefs'),
   plugins: [['tests/fixtures/pin/catalogue-on.json', { ...catalogue(), page: cataloguePage() }]],
-  events: [], approaches: [], history: [], profiles: [], airports: [], lock: [], pin: [], phone: [], reset: [], backup: [],
+  events: [], approaches: [], history: [], profiles: [], airports: [], lock: [], pin: [], phone: [], reset: [], backup: [], tablet: [],
 });
 
 /** One value or more: an empty list has none, a list of values that are all missing neither. */
@@ -79,9 +79,11 @@ export const samples: Record<string, unknown[]> = {
   'set.wallpaper.add': [{ version, picture: new Blob(['a']), thumb: new Blob(['b']) }], 'set.wallpaper.remove': [{ version, id: 'example' }],
   'set.look.motion': [{ version, less: true }],
   'set.pin.set': [{ pin: '2468' }], 'set.pin.remove': [{ current: '2468' }], 'set.pin.lockAfter': [{ minutes: 15 }], 'set.phone.on': [{ on: true, address: '192.168.0.20' }],
+  'set.phone.read': [{ turn: 1 }], 'set.pin.read': [{ turn: 1 }], 'set.backup.read': [{ turn: 1 }], 'set.tablet.read': [{ turn: 1 }], 'set.reset.read': [{ turn: 1 }], 'set.page': [{ page: ['about-page'] }],
   'set.reset': [{ kind: 'settings', word: '', copy: false }, { kind: 'settings', word: '', copy: true }],
   'set.backup.on': [{ on: true }], 'set.backup.use': [{ at: '2026-01-02T10:00:00Z' }],
   'hist.question.change': [{ version, value: '1', history: 'keep', save: { route: '/api/setup/vatsim', field: 'value' } }], 'hist.question.skip': [{ version, history: 'remove' }], 'hist.bring': [{ preview: 's1' }],
+  'first.save.name': [{ version, value: 'example' }, { version, value: '' }],
   'first.save.scenarios': [{ version, scenarios: ['justFly'] }], 'first.save.tools': [{ version, ticked: ['example'] }], 'first.done': [{ version, later: false }],
   'ins.goals.save': [{ goals: [{ id: 'stable', from: null, to: null }], version }],
 };

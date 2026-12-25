@@ -58,8 +58,8 @@ const elsewhere = (s: Snapshot): boolean => [
   live.status(s) !== 'open' || !!live.interruption(s),
   !!live.asks(s)?.some((a) => a.state === 'current' || a.state === 'waiting'),
   !!live.altimeter(s)?.wrong,
-  // The programs: a run that is not through, one that is missing, the notice of one, and the countdowns to a press or to closing them.
-  runShown(live.starting(s)) || runShort(live.starting(s)), !!live.appNotices(s)?.length, !!live.trackerCountdown(s), !!live.closing(s),
+  // The programs: a run that is not through, one that is missing, and the countdown to a press. A notice of one and the closing of them stand over the head (around.ts).
+  runShown(live.starting(s)) || runShort(live.starting(s)), !!live.trackerCountdown(s),
   !['running', 'paused'].includes(live.sim(s)), live.recorder(s) === 'failed',
 ].some(Boolean) || (screenStage(s) === 'prepare' && atStand(s));
 /** Before it moves: a flight that nobody started, what differs from the plan, a plan that is not read as it is now, a tracker that does not track, and a sim without an aircraft. */
