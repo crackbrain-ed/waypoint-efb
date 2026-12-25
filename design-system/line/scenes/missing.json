@@ -966,6 +966,11 @@
       "tag": "plan"
      },
      {
+      "wire": "more.why",
+      "label": "Altimeter, not read now",
+      "text": "An old setting is not shown."
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, last read 10:22Z"
@@ -1966,6 +1971,11 @@
       "tag": "plan"
      },
      {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, just now"
@@ -2936,6 +2946,11 @@
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
@@ -4103,6 +4118,11 @@
       "tag": "plan"
      },
      {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, just now"
@@ -5181,6 +5201,11 @@
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
@@ -6327,6 +6352,11 @@
       "label": "Cruise level",
       "text": "FL250",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",

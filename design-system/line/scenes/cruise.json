@@ -258,6 +258,11 @@
       "tag": "plan"
      },
      {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, just now"
@@ -1407,6 +1412,11 @@
       "tag": "plan"
      },
      {
+      "wire": "more.why",
+      "label": "Altimeter, not read now",
+      "text": "An old setting is not shown."
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, last read 10:21Z"
@@ -2519,6 +2529,11 @@
       "tag": "plan"
      },
      {
+      "wire": "more.why",
+      "label": "Altimeter, not read now",
+      "text": "An old setting is not shown."
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, last read 10:24Z"
@@ -3536,6 +3551,11 @@
       "tag": "plan"
      },
      {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, just now"
@@ -4420,6 +4440,11 @@
       "wire": "more.method",
       "label": "How the outside air is read",
       "text": "The outside air the sim has at the aircraft."
+     },
+     {
+      "wire": "more.method",
+      "label": "How the altimeter is read",
+      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "wire": "more.source",
