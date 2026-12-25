@@ -127,7 +127,7 @@ export const noApproach: FlownApproach = { approach: { points: [], touchdownRate
 const REASONS: Record<string, string> = { never: "The value never changed all flight, so wayPoint can't trust it.", slope: 'No glide path signal was received.', touchdown: 'No touchdown was recorded.' };
 const why = (reason: string | null) => REASONS[reason ?? ''] ?? 'This flight has no reading of it.';
 export const APPROACH_WORDS: ApproachWords = {
-  label: 'The approach from 10 nautical miles to the touchdown: path, speed, sink rate and configuration, with the gates.', lanes: { path: 'Path', speed: 'Speed', sink: 'Sink rate', configuration: 'Configuration' },
+  label: 'The approach from 10 nautical miles to the touchdown in four lanes: path, speed, sink rate and configuration, with the gates.', lanes: { path: 'Path', speed: 'Speed', sink: 'Sink rate', configuration: 'Configuration' },
   number: (n) => grouped(Math.abs(Math.round(n))), ft: (n) => `${n} ft`, kt: (n) => `${n} kt`, fpm: (n) => `${n} ft/min`, nm: (n) => `${n} nm`, touchdown: 'Touchdown', atTouchdown: 'at touchdown',
   flaps: (position) => `Flaps position ${position}`, trend: { steady: 'steady', notSteady: 'not steady', slowing: 'still slowing', speeding: 'speeding up' },
   path: (_, g) => (g.checks.find((c) => c.id === 'path')!.ok === null ? null : 'On the glide path'), noPath: (reason) => `Against the path: not judged. ${why(reason)}`,

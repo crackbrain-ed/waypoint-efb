@@ -33,7 +33,7 @@ import { useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
 export const stepWords: StepsWords = {
   states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps',
 };
-const BACK = 'Back';
+export const BACK = 'Back';
 /** Every press of this page whose refusal is said in the place of its sentence. */
 const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'deb.mute', 'deb.compare'];
 /** Done was refused because the report is open: the page asks, and that is the answer. */

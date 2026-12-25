@@ -1,0 +1,54 @@
+import { useState } from 'react';
+import data from '../../../../../../design-system/line/scenes/debrief.json';
+import { Button } from '../../base/Button.tsx';
+import { LeadValue } from '../../base/LeadValue.tsx';
+import { Sentence } from '../../base/Sentence.tsx';
+import { Value, type ValueProps } from '../../base/Value.tsx';
+import { ValueGrid } from '../../base/ValueGrid.tsx';
+import { UnderLine } from '../../lib/airports.tsx';
+import { DebriefRows, type Below, type DebriefWords } from '../../lib/debrief.tsx';
+import { Line, type LineProps } from '../../line/Line.tsx';
+import { AppShell } from '../../shell/AppShell.tsx';
+import { Header } from '../../shell/Header.tsx';
+import { NavRail } from '../../shell/NavRail.tsx';
+import { NetState } from '../../shell/NetState.tsx';
+import { SkyGround } from '../../shell/SkyGround.tsx';
+import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
+import { PLANE } from '../plane.ts';
+import { APPROACH_WORDS } from '../recorded.ts';
+import { checkStage, type Drawn } from '../stagePage.tsx';
+
+/** The debrief as pages/debrief draws it, from data that was worked out once. pages/debrief/debriefScene.test.ts holds the data to the page. */
+type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
+  lead: ValueProps | null; stops: string[];
+  header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; below: Below; ends: { from: string | null; to: string | null };
+  words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
+};
+const { done, ...others } = data as unknown as Record<string, View>;
+/** What is not told of a view is as in the first one. */
+const all: Record<string, View> = { done, ...Object.fromEntries(Object.entries(others).map(([name, one]) => [name, { ...done, ...one }])) };
+export const views = Object.keys(all);
+export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' ? [[1392, 814], [800, 1280], [390, 844]] : [[1392, 814]]]));
+
+const nothing = () => {};
+export default function Scene({ view = 'done' }: { view?: string }) {
+  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, words, measured, approach, stops } = all[view], [open, setOpen] = useState<string | null>(null);
+  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], own = !buttons.some((b) => b.press === 'deb.back');
+  const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
+  const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
+  return (
+    <div className="wl-root" data-act={act ?? undefined}>
+      <AppShell title={title} place="pc" nav={<NavRail places={places} value={own ? 'fly' : 'logbook'} onPick={nothing} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
+        sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} route={route} outs={[]} net={<NetState {...net} />} />}
+        stage={{
+          sentence: sentence && <div data-v="deb.say" tabIndex={-1}><Sentence {...sentence}>{sentence.words}</Sentence></div>,
+          values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
+          actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
+          line: <Line model={{ ...line, nodes: line.nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={PLANE} steps={steps} activity={activity}>
+            {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
+          below: <DebriefRows below={below} approach={approach} approachWords={APPROACH_WORDS} ends={ends} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
+        }} />
+    </div>
+  );
+}
+export const check = checkStage;
