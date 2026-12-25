@@ -469,3 +469,15 @@ test('Fly in front of the pilot with vAMSYS kept from the last flight: the fligh
   delete (document as unknown as Record<string, unknown>).hasFocus;
   assert.ok(focus);
 });
+
+test('a flight that needs a plugin that is off says so, and promises no plan', async () => {
+  const snapshot = planned({ aircraft: [entry('X-EXMP', 'XTWN')], lastFlown: 'X-EXMP', from: { icao: 'XEXA', source: 'sim' } });
+  snapshot.setup = { ...snapshot.setup, vatsim: 'saved', makePlan: true, featured: 'simbriefOffline' };
+  snapshot.needs = { simbriefOffline: ['simbrief'], simbriefVatsim: ['simbrief', 'vatsim'] };
+  const page = render(snapshot);
+  airport(page, '#fly-to', 'XEXB');
+  await tick();
+  assert.match(page.text(), /SimBrief is off in Settings, Plugins: that part of the flight is yours\./);
+  assert.ok(!/wayPoint makes the plan|Generate there/.test(page.text()));
+  page.unmount();
+});

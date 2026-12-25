@@ -16,6 +16,9 @@ public interface IPluginFacts
 
     /// <summary>The press that shows the site's own page to sign in at; null when wayPoint has none.</summary>
     SettingRoute? SignIn(string site);
+
+    /// <summary>The settings as they are shown, which a switch sends back; null where nothing can be switched.</summary>
+    string? Version => null;
 }
 
 public sealed record ProgramFacts(bool Found, bool Ticked)

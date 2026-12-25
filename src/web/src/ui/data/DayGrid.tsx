@@ -67,7 +67,7 @@ function draw(data: Data, box: Box) {
 }
 
 const signsOf = ({ flown, imported, more }: DayGridProps['signs']) => ({ days }: Data): Signs => {
-  const sign = (text: string, flights: number, sessions: number) => ({ mark: <Square x={5} y={1} size={14} flights={flights} imported={sessions} />, text });
+  const sign = (text: string, flights: number, sessions: number) => ({ kind: { drawn: <Square x={5} y={1} size={14} flights={flights} imported={sessions} /> }, text });
   return [...(days.some((d) => d.flights) ? [sign(flown, 1, 0)] : []), ...(days.some((d) => d.imported) ? [sign(imported, 0, 1)] : []), ...(days.some((d) => d.flights + d.imported > 1) ? [sign(more, 2, 0)] : [])];
 };
 

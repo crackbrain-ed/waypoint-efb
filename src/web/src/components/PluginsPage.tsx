@@ -29,7 +29,9 @@ function groupsOf(plugins: Plugin[]) {
 export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, signIn, toFlows, under }: {
   get: () => Promise<PluginCatalogue>;
   sessions?: Partial<Record<SessionSite, SessionState>>; lost: boolean;
-  setup: { view: SetupView | null; busy: boolean; problem: string | null; post: (...what: SetupPost) => Promise<SetupView | null>; postTelling: (refused: (words: string) => void, ...what: SetupPost) => Promise<SetupView | null> };
+  setup: { view: SetupView | null; busy: boolean; problem: string | null; post: (...what: SetupPost) => Promise<SetupView | null>; postTelling: (refused: (words: string) => void, ...what: SetupPost) => Promise<SetupView | null>;
+    /** Reads the setup again, after a change that did not go through `post`. */
+    again: () => Promise<void> };
   /** A row to open and take the focus to: a press elsewhere that leads straight to it. */
   arrival?: { plugin?: string; refused?: boolean } | null; onArrived: () => void;
   signIn: (site: SessionSite) => void;
@@ -41,12 +43,13 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   const { plugins, kept, problem, read } = usePlugins(get, JSON.stringify(sessions ?? null), lost);
   // The pilot's own aircraft profiles: their switches and their folder, on the PC only.
   const onDevice = useContext(LockContext).here === 'device';
-  const [own, setOwn] = useState<{ busy: boolean; problem?: string }>({ busy: false });
-  const press = async (route: string, body: Record<string, unknown>) => {
+  const [own, setOwn] = useState<{ busy: boolean; problem?: string; at?: string }>({ busy: false });
+  /** `at`: the group whose foot says why it was refused. */
+  const press = async (route: string, body: Record<string, unknown>, at = 'aircraft') => {
     setOwn({ busy: true });
     const problem = await postPlugin(route, body).then(() => undefined, (e: Error) => e.message);
     await read();
-    setOwn({ busy: false, problem });
+    setOwn({ busy: false, problem, at });
   };
   // One row is open at a time. Only the page knows which: opening and shutting post nothing.
   const [open, setOpen] = useState<string | null>(null);
@@ -108,7 +111,9 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   const tick = async (plugin: Plugin, on: boolean) => {
     if (plugin.use) {
       const { route, field, with: shown } = plugin.use;
-      return press(route, { ...shown, [field!]: on });
+      await press(route, { ...shown, [field!]: on }, plugin.group ?? '');
+      // It is kept with the setup: the next change there goes by the setup as it is now.
+      return plugin.yours ? undefined : setup.again();
     }
     // The route takes the whole list: every other program goes back as it is.
     await setup.post('tools', { ticked: view.tools.filter((t) => (t.id === plugin.id ? on : t.ticked)).map((t) => t.id) });
@@ -146,8 +151,8 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
                 {!onDevice && <button type="button" className="wp-button wp-button--sm" disabled={own.busy} onClick={() => void press(ownFolder, { key: 'open' })}>Open the folder</button>}
                 <button type="button" className="wp-button wp-button--sm" onClick={() => { setOwn({ busy: false }); void read(); }}>Read again</button>
               </div>
-              {own.problem && <p className="wp-field__error" role="alert"><Icon name="mismatch" />{own.problem}</p>}
             </>}
+            {!stale && own.problem && own.at === group && <p className="wp-field__error" role="alert"><Icon name="mismatch" />{own.problem}</p>}
           </section>
         );
       })}

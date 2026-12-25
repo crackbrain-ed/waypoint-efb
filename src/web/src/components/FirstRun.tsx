@@ -126,8 +126,9 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     const next = await setup();
     if (held.current) show({ ...held.current, apps: next.apps });
   };
+  const again = () => setup().then(show, (e: Error) => setProblem(e.message));
   const question = asking && <HistoryQuestion answer={asking} />;
-  return { view, problem, busy, post, postTelling, looking, scan, readApps, question, turnedDown };
+  return { view, problem, busy, post, postTelling, again, looking, scan, readApps, question, turnedDown };
 }
 
 function Tiles({ ids }: { ids: string[] }) {

@@ -33,6 +33,10 @@ public sealed class PinnedFlightTests
         run.Programs.Stays = ProgramId.ActiveSky;
         foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         var flown = await Fly(run, scenario, Support.Example());
+        // A plugin that a test brought along has its row in the state; the pin is of the program's own.
+        var own = WayPoint.Plugins.BuiltIn.All.Select(make => make().Manifest.Id).ToHashSet();
+        foreach (var rows in flown.Select(m => m!["state"]?["plugins"]).OfType<JsonArray>())
+            foreach (var guest in rows.Where(p => !own.Contains(p!["id"]!.GetValue<string>())).ToList()) rows.Remove(guest);
 
         // The sim goes: the countdown, then who is asked, and who stays.
         run.Programs.Runs(ProgramId.Msfs2024, false);

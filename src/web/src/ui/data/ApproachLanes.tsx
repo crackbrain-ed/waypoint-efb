@@ -154,10 +154,10 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
     rows: pathOf({ points }).map((p, i) => ({ id: `${p.nm}`, cells: [say.nm(p.nm), cell(p.value, say.height), cell(own === null ? null : by.get(p.nm), say.speed), cell(points[i].flaps, (n) => config.step(n).text), points[i].gearDown === null ? say.none : points[i].gearDown ? say.down : say.up] })),
   };
   const key: Signs = [
-    ...(lanes.some((l) => l.newest.length) ? [{ mark: <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} newest />, text: signs.newest }] : []),
+    ...(lanes.some((l) => l.newest.length) ? [{ kind: { drawn: <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} newest /> }, text: signs.newest }] : []),
     ...(lanes.some((l) => l.before.length) ? [{ kind: 'quiet' as const, text: signs.before }] : []),
-    ...(lanes.length ? [{ kind: 'band' as const, text: signs.zone }, { mark: <path className="wl-approach-lanes__gate" d="M12 0V16" />, text: signs.gate }] : []),
-    ...(gear ? [{ mark: <Dot x={12} y={8} kind="in" newest size={5} />, text: signs.gear }] : []), ...(usual ? [{ mark: <Mark x={12} y={8} />, text: signs.usual }] : []),
+    ...(lanes.length ? [{ kind: 'band' as const, text: signs.zone }, { kind: { drawn: <path className="wl-approach-lanes__gate" d="M12 0V16" /> }, text: signs.gate }] : []),
+    ...(gear ? [{ kind: { drawn: <Dot x={12} y={8} kind="in" newest size={5} /> }, text: signs.gear }] : []), ...(usual ? [{ kind: { drawn: <Mark x={12} y={8} /> }, text: signs.usual }] : []),
   ];
   return (
     <div>

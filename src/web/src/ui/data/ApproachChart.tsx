@@ -82,8 +82,8 @@ function under(chart: Data, box: Box) {
 }
 
 const signsOf = (legend: { flown: string; atGate: string; gate: string }): Signs => [
-  { kind: 'line', text: legend.flown }, { mark: <circle className="wl-approach-chart__point" cx="12" cy="8" r="4" />, text: legend.atGate },
-  { mark: <path className="wl-approach-chart__gate" d="M12 0V16" />, text: legend.gate },
+  { kind: 'line', text: legend.flown }, { kind: { drawn: <circle className="wl-approach-chart__point" cx="12" cy="8" r="4" /> }, text: legend.atGate },
+  { kind: { drawn: <path className="wl-approach-chart__gate" d="M12 0V16" /> }, text: legend.gate },
 ];
 
 /** One approach from 10 nm to the touchdown in four lanes: height, speed, sink rate, and flaps with the gear. */

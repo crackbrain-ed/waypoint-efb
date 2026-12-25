@@ -424,9 +424,19 @@ export interface Plugin {
   ticked?: boolean;
   /** A file of the pilot's own; absent for all that is built in. */
   yours?: boolean;
-  /** What switches it on and off, where this page may; else absent. */
+  /** While it is off: what the pilot goes without, in one line. */
+  whenOff?: string;
+  /** True while a switch of the pilot's keeps it out, whatever the state says; absent while it is on. */
+  isOff?: boolean;
+  /** What switches it on and off, where this page may; else absent. A program has its tick instead. */
   use?: PluginRoute;
   settings?: PluginSetting[];
+}
+/** How one plugin stands with the pilot's switches (WayPoint.Core/Setup/ProgramList.cs). */
+export interface PluginUse {
+  id: string; on: boolean; reason?: string; line?: string;
+  /** A program that is off by its missing tick alone: wayPoint doesn't start it. A network's client can still be connected once it runs. */
+  unticked?: boolean;
 }
 /** "Where do I find it?" of one plugin: text, and a link that may lead to its own hosts only. */
 export interface CatalogueHelp { steps: string[]; cant: string; link?: string; words?: string; hosts?: string[] }
@@ -1092,6 +1102,10 @@ export interface Snapshot {
   pegasus?: PegasusCountdown;
   /** Whether the pilot is signed in, per site; a site nothing is known of is left out. */
   sessions?: Partial<Record<SessionSite, SessionState>>;
+  /** Whether wayPoint may use each plugin: `reason` says why one that is switched on can't work, `line` what is gone while it is off. */
+  plugins?: PluginUse[];
+  /** By way to fly, the plugins a flight of it needs that are off; absent while none is. */
+  needs?: Record<string, string[]>;
   /** What is said or asked about the pilot's apps, oldest first. */
   appNotices?: AppNotice[];
 }

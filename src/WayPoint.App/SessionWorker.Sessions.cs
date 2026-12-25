@@ -2,6 +2,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
 
 namespace WayPoint.App;
 
@@ -59,7 +60,7 @@ public sealed partial class SessionWorker
 
     // Reading a list needs only what is saved, not the switch that lets wayPoint press. A planner is never opened by itself: the plan
     // is made in its own window or the pilot's browser.
-    private bool SwitchedOn(string plugin) => Is<IAirline>(plugin) ? SiteOf(plugin) is not null && _plans!.Booking is not null
+    private bool SwitchedOn(string plugin) => KeptOut(plugin) ? false : Is<IAirline>(plugin) ? SiteOf(plugin) is not null && _plans!.Booking is not null
         : Is<IFlyingNetwork>(plugin) && _plans!.Setup.Of(plugin) is var saved && saved.On(SettingUse.File) && saved.Member is not null
             && _plans.Setup.Settings.Scenarios.Any(s => _plans.Setup.Programs.Scenarios.Of(s).Network == plugin);
 
@@ -129,7 +130,9 @@ public sealed partial class SessionWorker
             var (was, now) = (_sessionOf.GetValueOrDefault(plugin), AccountAt(plugin));
             _sessionOf[plugin] = now;
             var other = was is not null && !string.Equals(now, was, Is<IAirline>(plugin) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-            if (Is<IFlyingNetwork>(plugin) ? other || !plans.Setup.Of(plugin).On(SettingUse.File) : Is<IPlanSource>(plugin) ? now is null : now is null || other) sessions.Forget(site);
+            // The whole plugin switched off closes a window of wayPoint's own there. How the pilot stands with the site is not forgotten.
+            if (KeptOut(plugin)) sessions.Stop(site);
+            if (Is<IFlyingNetwork>(plugin) ? other || !plans.Setup.Settings.Of(plans.Setup.Programs.Declared(plugin)).On(SettingUse.File) : Is<IPlanSource>(plugin) ? now is null : now is null || other) sessions.Forget(site);
             if (plugin == PilotsAirline) (another, gone) = (other, was is not null && now is null);
             // The airframes belong to the identifier they were read under.
             if (plugin != plans.Setup.Pilots.Planner || !other) continue;

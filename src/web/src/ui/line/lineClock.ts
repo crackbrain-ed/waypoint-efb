@@ -58,6 +58,21 @@ export function makeClock(page: ClockPage): LineClock {
   };
 }
 
+/** A finger moves more often than the page is drawn: only the last of its moves in a frame is drawn. `drop` forgets the one that waits. */
+export function onceAFrame(page: Pick<ClockPage, 'ask' | 'drop'> = { ask: (frame) => requestAnimationFrame(frame), drop: (id) => cancelAnimationFrame(id) }) {
+  let newest = () => {}, asked: number | null = null;
+  return {
+    draw(what: () => void) {
+      newest = what;
+      asked ??= page.ask(() => { asked = null; newest(); });
+    },
+    drop() {
+      if (asked !== null) page.drop(asked);
+      asked = null;
+    },
+  };
+}
+
 /** Still mode: the switch, Windows' own setting and the tablet all set it on the root. */
 export const isStill = () => document.documentElement.getAttribute('data-wl-motion') === 'still';
 /** The clock of this page. */

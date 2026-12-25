@@ -52,7 +52,7 @@ public sealed partial class SessionWorker
 
     /// <summary>The sentence of Settings, Plugins while the plugin of the pilot's airline can't be read; null while it can, and without an airline.</summary>
     internal string? AirlineOff => _plans?.Setup is not { } setup || setup.Pilots.Airline is not { } airline ? null
-        : setup.Programs.Plugins.FirstOrDefault(p => p.Id == airline) is { } plugin ? plugin.TroubleOf(typeof(IAirline), typeof(IAirlinePages)) : "Your airline's plugin is missing.";
+        : setup.Programs.Plugins.FirstOrDefault(p => p.Id == airline) is { } plugin ? plugin.TroubleOf(typeof(IAirline), typeof(IAirlinePages)) ?? plugin.Off : "Your airline's plugin is missing.";
 
     /// <summary>Where an airline of the pilot's is.</summary>
     private WayPoint.Core.Setup.AirlineSite? SiteOf(string? airline) => _plans?.Setup.Of(airline).Site;
