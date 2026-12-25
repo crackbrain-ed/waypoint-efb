@@ -10,4 +10,9 @@ export const kept = keptSizes.atc;
 export default function Scene({ view = 'call' }: { view?: string }) {
   return <StagePage drawn={all[view]} />;
 }
-export const check = checkStage;
+/** A sector mark in the picture tells its frequency, on a phone at the stand above all. */
+export function check(view = 'call'): string[] {
+  const marks = [...document.querySelectorAll('.wl-sector-mark')].map((m) => m.textContent ?? ''), wrong = checkStage();
+  if (view === 'stand' && !marks.some((m) => m.includes('Example Control') && m.includes('126.700'))) wrong.push('the next sector at the stand has no frequency');
+  return wrong;
+}

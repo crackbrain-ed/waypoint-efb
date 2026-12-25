@@ -23,6 +23,7 @@ const scenes: Scene[] = [];
 const flights: [string, unknown][] = [
   ...answers().live.filter(([n]) => /(cruise|vatsim-(taxi-out|climb|descent|approach|taxi-in))\.json$/.test(n)), ['a cruise off its route', stageViews.cruise.offroute()[0]],
   ['at the stand', stageViews.stages.stand()[0]], ['at the stand without a report', noReport(stageViews.stages.stand()[0])], ['a landing with its G', stageViews.stages.taxiIn()[0]],
+  ...Object.entries(stageViews.atc).map(([name, view]): [string, unknown] => [`ATC: ${name}`, view()[0]]),
 ];
 for (const [name, answer] of flights) for (const place of ['pc', 'device'] as const) {
   const { page, end } = await openLine(answer as Snapshot, { lock: { here: place } });
@@ -43,6 +44,11 @@ for (const [name, answer] of flights) for (const place of ['pc', 'device'] as co
     scenes.push({ name: `${name} on ${place}, a stop`, place, markup: document.querySelector('.wl-popover')!.outerHTML });
     page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   });
+  for (const opens of page.all('[data-press="net.menu"]').slice(0, 1)) {
+    page.click(opens);
+    scenes.push({ name: `${name} on ${place}, the menu of the online state`, place, markup: document.querySelector('.wl-popover')!.outerHTML });
+    page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  }
   if (place === 'pc' && page.all('[data-press="away.leave"]').length) {
     page.click(page.button('Step away'));
     scenes.push({ name: `${name}, a press on its way`, place, markup: page.app.outerHTML });

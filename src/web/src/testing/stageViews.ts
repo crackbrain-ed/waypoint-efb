@@ -69,6 +69,12 @@ function grounded(s: Snapshot): Snapshot {
   s.flight!.network!.departure.online = [{ name: 'XEXA Tower', frequency: '120.500' }, { name: 'XEXA Ground', frequency: '121.900' }];
   return s;
 }
+/** At the stand: the departure's Tower first, and Control soon after the take-off, so that the next sector is in the picture. */
+function leaving(s: Snapshot): Snapshot {
+  const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = Math.round(toGo * 0.2 * 10) / 10, tower = station('XEXA_TWR', 'XEXA Tower', '120.500');
+  s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [], next: [{ ...control, distanceNm: at, minutes: null }], nearUnplaced: [], spans: [span('station', 0, at, tower), span('station', at, toGo, control)] };
+  return grounded(s);
+}
 type Views = Record<string, () => [Snapshot, boolean]>;
 export const stageViews = {
   cruise: {
@@ -83,6 +89,6 @@ export const stageViews = {
   // Who is online, and what comes from there.
   atc: {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
-    unseen: () => [unseen(online()), false], stand: () => [grounded(stations(load('vatsim-ready'))), false],
+    unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
   },
 } satisfies Record<string, Views>;

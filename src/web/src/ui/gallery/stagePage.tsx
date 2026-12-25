@@ -46,8 +46,8 @@ export interface Drawn {
   list: string[];
 }
 
-/** A link where it has an address, and a press that does nothing here. */
-const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href } : { onPress: () => {} }) });
+/** A link where the page has one, to nowhere, and a press that does nothing here. */
+const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
 
 export function StagePage({ drawn }: { drawn: Drawn }) {
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list } = drawn;

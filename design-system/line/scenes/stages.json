@@ -106,20 +106,21 @@
   ],
   "buttons": [],
   "atc": null,
+  "next": null,
   "calls": false,
   "clear": null,
   "outs": [
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+    "href": "#"
    }
   ],
   "menu": [
    {
     "text": "Route in Navigraph Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
@@ -620,16 +621,15 @@
    "label": "XEXA Ground",
    "icon": "stage-taxi-out",
    "figure": "121.900",
-   "next": {
-    "wire": "atc.next",
-    "figure": "120.500",
-    "icon": "tower",
-    "text": "Tower, next"
-   },
    "more": {
     "press": "more.value",
     "open": false
    }
+  },
+  "next": {
+   "figure": "120.500",
+   "icon": "tower",
+   "text": "Tower, next"
   },
   "calls": false,
   "clear": null,
@@ -637,7 +637,7 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+    "href": "#"
    },
    {
     "text": "Radar",
@@ -654,7 +654,7 @@
    {
     "text": "Route in Navigraph Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
@@ -1300,16 +1300,15 @@
    "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
-   "next": {
-    "wire": "atc.next",
-    "figure": "124.200",
-    "icon": "atc-approach",
-    "text": "XEXB Approach, likely in 9 min"
-   },
    "more": {
     "press": "more.value",
     "open": false
    }
+  },
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
   },
   "calls": false,
   "clear": null,
@@ -1317,7 +1316,7 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+    "href": "#"
    },
    {
     "text": "Radar",
@@ -1334,7 +1333,7 @@
    {
     "text": "Route in Navigraph Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
@@ -2106,16 +2105,15 @@
    "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
-   "next": {
-    "wire": "atc.next",
-    "figure": "124.200",
-    "icon": "atc-approach",
-    "text": "XEXB Approach, likely in 9 min"
-   },
    "more": {
     "press": "more.value",
     "open": false
    }
+  },
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
   },
   "calls": false,
   "clear": null,
@@ -2123,7 +2121,7 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+    "href": "#"
    },
    {
     "text": "Radar",
@@ -2140,7 +2138,7 @@
    {
     "text": "Route in Navigraph Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
@@ -2924,16 +2922,15 @@
    "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
-   "next": {
-    "wire": "atc.next",
-    "figure": "122.100",
-    "icon": "tower",
-    "text": "XEXB Tower, at arrival"
-   },
    "more": {
     "press": "more.value",
     "open": false
    }
+  },
+  "next": {
+   "figure": "122.100",
+   "icon": "tower",
+   "text": "XEXB Tower, at arrival"
   },
   "calls": false,
   "clear": null,
@@ -2941,7 +2938,7 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+    "href": "#"
    },
    {
     "text": "Radar",
@@ -2958,7 +2955,7 @@
    {
     "text": "Route in Navigraph Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
@@ -3655,16 +3652,15 @@
    "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
-   "next": {
-    "wire": "atc.next",
-    "figure": "122.100",
-    "icon": "tower",
-    "text": "XEXB Tower"
-   },
    "more": {
     "press": "more.value",
     "open": false
    }
+  },
+  "next": {
+   "figure": "122.100",
+   "icon": "tower",
+   "text": "XEXB Tower"
   },
   "calls": false,
   "clear": null,
@@ -3672,7 +3668,7 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+    "href": "#"
    },
    {
     "text": "Radar",
@@ -3689,7 +3685,7 @@
    {
     "text": "Route in Navigraph Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
@@ -4317,16 +4313,15 @@
    "label": "Example Control, likely",
    "icon": "atc-control",
    "figure": "126.700",
-   "next": {
-    "wire": "atc.next",
-    "figure": "124.200",
-    "icon": "atc-approach",
-    "text": "XEXB Approach, likely in 9 min"
-   },
    "more": {
     "press": "more.value",
     "open": false
    }
+  },
+  "next": {
+   "figure": "124.200",
+   "icon": "atc-approach",
+   "text": "XEXB Approach, likely in 9 min"
   },
   "calls": false,
   "clear": null,
@@ -4334,7 +4329,7 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+    "href": "#"
    },
    {
     "text": "Radar",
@@ -4351,7 +4346,7 @@
    {
     "text": "Route in Navigraph Charts",
     "press": "out.charts",
-    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }

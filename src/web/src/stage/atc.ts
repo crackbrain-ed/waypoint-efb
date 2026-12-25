@@ -11,14 +11,14 @@ import type { StageSentence } from './sentence.ts';
 import type { Page, StageValue } from './values.ts';
 
 export type StationKind = 'delivery' | 'ground' | 'tower' | 'approach' | 'control';
-const endings = new Map<string, StationKind>([['DEL', 'delivery'], ['GND', 'ground'], ['TWR', 'tower'], ['APP', 'approach'], ['DEP', 'approach'], ['CTR', 'control'], ['FSS', 'control']]);
+const endings = new Map<string, StationKind>(Object.entries({ DEL: 'delivery', GND: 'ground', TWR: 'tower', APP: 'approach', DEP: 'approach', CTR: 'control', FSS: 'control' }));
 /** By the end of the callsign, as the core reads it. Any other end has no kind. */
 export function stationKind(callsign: string): StationKind | undefined {
   const at = callsign.lastIndexOf('_');
   return at < 0 ? undefined : endings.get(callsign.slice(at + 1));
 }
 /** The core sends an airport's station under the name it makes of its kind, "XEXA Tower", and any other under its callsign. */
-const called = new Map<string, StationKind>([['Delivery', 'delivery'], ['Ground', 'ground'], ['Tower', 'tower'], ['Approach', 'approach'], ['Departure', 'approach']]);
+const called = new Map<string, StationKind>(Object.entries({ Delivery: 'delivery', Ground: 'ground', Tower: 'tower', Approach: 'approach', Departure: 'approach' }));
 const kindAt = (icao: string | null | undefined, name: string): StationKind | undefined =>
   (icao && name.startsWith(`${icao} `) ? called.get(name.slice(icao.length + 1)) : undefined) ?? stationKind(name);
 /** The sign before a station's name. */

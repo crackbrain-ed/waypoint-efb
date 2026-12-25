@@ -19,7 +19,8 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
-  const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ?? undefined });
+  // The address itself stays out of the design system.
+  const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
   return JSON.parse(JSON.stringify({
     title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, share: sentence.share, work: !lost },
@@ -47,6 +48,7 @@ for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scen
     for (const path of copy.querySelectorAll(':is([data-kind="turbulence"], [data-kind="storms"]) path')) path.removeAttribute('d');
     // The page stands still here, the scene moves.
     for (const arrow of copy.querySelectorAll('.wl-wind-arrow')) { arrow.removeAttribute('data-move'); arrow.removeAttribute('style'); }
+    for (const link of copy.querySelectorAll('a[href]')) link.setAttribute('href', 'https://example.test/');
     return copy.outerHTML.replace(/(id="|url\(#)[^")]*/g, '$1').split(/(?=<)/);
   };
   for (const [view, make] of Object.entries(told)) {
