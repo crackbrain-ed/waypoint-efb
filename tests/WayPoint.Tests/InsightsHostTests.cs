@@ -52,7 +52,7 @@ public sealed class InsightsHostTests : IDisposable
     {
         await using var host = await Start(12);
         var view = await View(host);
-        Assert.Equal(("insights 1", "draft 1", 12), (view.GetProperty("method").GetString(),
+        Assert.Equal(("insights 1", "draft 2", 12), (view.GetProperty("method").GetString(),
             view.GetProperty("scoreMethod").GetString(), view.GetProperty("flights").GetInt32()));
         foreach (var name in new[] { "now", "unreadable", "through", "band", "home", "you", "types", "airports", "evenings", "logbook", "coaching" })
             Assert.True(view.TryGetProperty(name, out _), name);

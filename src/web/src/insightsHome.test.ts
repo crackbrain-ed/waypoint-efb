@@ -38,8 +38,9 @@ async function depth(view: Insights, approaches: () => Promise<ApproachesView>) 
 test('I1: with one flight the last flight is full, the strip has 19 empty places, and the form shows now only', async () => {
   const page = await home(withLatest('one'));
   assert.match(page.text('.ix-hero'), /Last night · XMP100.*XQAA.*XQAB/);
-  assert.match(page.text('.ix-score'), /77.*Stable at the gates18\/35.*Landing rate in band25\/25.*Touchdown pointnot measured yet.*Flight score/);
+  assert.match(page.text('.ix-score'), /77.*Stable at the gates18\/35.*Touchdown25\/25.*Pitch and bank15\/15.*Touchdown pointnot measured yet.*Flight score/);
   assert.match(page.text('.ix-answers'), /Landing150ft\/minin your band.*Stable500 ftnot yet stable at 1,000 ft.*Air time0:35has planned/);
+  assert.match(page.text('.ix-next'), /Ten soft or good in a row9 to go/);
   assert.ok(page.app.querySelector('.ix-profile__flown'));
   assert.equal(page.all('.ix-col').length, 20);
   assert.equal(page.all('.ix-col[title]').length, 1);
@@ -109,6 +110,14 @@ test('the answers are the core\'s words', () => {
   assert.deepEqual([answers(d)[0].value, answers(d)[0].flag], [null, null]);
 });
 
+test('a firm or hard landing gets no check for its rate', () => {
+  const d = loadDebrief('scored');
+  for (const [word, tone] of [['soft', 'ok'], ['good', 'ok'], ['firm', null], ['hard', null], [null, 'ok']] as const) {
+    d.figures.touchdown!.word = word;
+    assert.deepEqual([answers(d)[0].flag, answers(d)[0].tone], ['in your band', tone]);
+  }
+});
+
 test('the ring closes whatever counted, and a short level part puts its words outside', () => {
   const d = loadDebrief('scored');
   const parts = ring(d.landing!);
@@ -129,6 +138,8 @@ test('the notes are short, and say no day', () => {
   const d = loadDebrief('scored');
   d.notes = [{ kind: 'good', topic: 'inBand', values: {}, history: 'streak', count: 9, ofLast: null }, { kind: 'try', topic: 'slowEarlier', values: {}, history: null, count: null, ofLast: null }];
   assert.deepEqual(homeNotes(d).map((n) => n.text), ['9 landings in a row in your band.', 'Slow a little earlier, before the glide path.']);
+  d.notes[0] = { ...d.notes[0], history: null, count: null };
+  assert.equal(homeNotes(d)[0].text, 'Landing in your band.');
 });
 
 test('the strip, the weeks and the stamps', () => {

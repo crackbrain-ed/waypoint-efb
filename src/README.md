@@ -792,7 +792,7 @@ The `--sim fake` run uses the real Windows protection and the real confirmation,
 
 ## The scores on the fake flight
 
-The debrief scores the landing and the flight out of 100 ("draft 1"), gives at most two notes and draws the final approach in four lanes. Use the approach fixture: the older `example-flight.jsonl` has none of the new values.
+The debrief scores the landing and the flight out of 100 ("draft 2"), gives at most two notes and draws the final approach in four lanes. Use the approach fixture: the older `example-flight.jsonl` has none of the new values.
 
 ```
 dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures/example-flight-approach.jsonl --speed 30 --data <an empty folder>
@@ -804,7 +804,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 
 The history flights are written before the program starts, so Fly lists them under Recent flights. A flight already written is left as it is: use an empty folder to change the number.
 
-The draft's numbers are all in `src/WayPoint.Core/Insights/ScoreDraft.cs`. Scores and notes are worked out from the stored metrics each time a debrief is opened, so a changed number shows at once. A change to how a metric is measured also needs a new `FlightMetrics.Method`, and the metrics are then worked out again.
+The draft's numbers are all in `src/WayPoint.Core/Insights/ScoreDraft.cs`, those of the G at touchdown in `Touchdown.cs` beside it. Scores and notes are worked out from the stored metrics each time a debrief is opened, so a changed number shows at once. A change to how a metric is measured also needs a new `FlightMetrics.Method`, and the metrics are then worked out again.
 
 ## Your apps
 
