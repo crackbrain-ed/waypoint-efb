@@ -164,7 +164,7 @@ test('every picture is one the picture script takes, with no words inside the fi
   }
   const png = readFileSync(new URL('img/ready.png', docs)), end = png.length - 12, block = (type) => Buffer.concat([Buffer.from([0, 0, 0, 1]), Buffer.from(type), Buffer.from([65, 0, 0, 0, 0])]);
   for (const type of ['tEXt', 'iTXt', 'zTXt', 'eXIf', 'tIME']) assert.deepEqual(strangeIn(Buffer.concat([png.subarray(0, end), block(type), png.subarray(end)])), [`a block ${type}`]);
-  assert.deepEqual(strangeIn(Buffer.concat([png, Buffer.from('C:\\Users\\')])), ['something after its end']);
+  assert.deepEqual(strangeIn(Buffer.concat([png, Buffer.from('C:\\example\\')])), ['something after its end']);
 });
 
 /** The script asks for both stops with the words of the page, and ends before it writes. */
@@ -176,7 +176,7 @@ test('the script takes them from the example flight, and stops at a name in the 
   assert.ok(stops(script));
   for (const line of [STOP, END]) assert.ok(!stops(plant(script, line, '')), `${line} is not missed`);
   for (const name of ['Jan', 'Jan Smith', 'Captain', "Jan-Piet van 't Example", 'Łukasz']) assert.deepEqual(saidWrong(`Fly\nHi ${name}, where do you want to go today?\nDispatch`), ['a name in the greeting'], name);
-  for (const path of ['C:\\dev\\example', 'D:/example/a.exe', 'in c:\\Users\\example', '\\\\pc\\Users\\example', '/Users/example']) assert.deepEqual(saidWrong(`Settings\n${path}`), ['a path of this PC'], path);
+  for (const path of ['C:\\dev\\example', 'D:/example/a.exe', 'in c:\\folder\\example', '\\\\pc\\Users\\example', '/Users/example']) assert.deepEqual(saidWrong(`Settings\n${path}`), ['a path of this PC'], path);
   assert.deepEqual(saidWrong('Hi, where do you want to go today?\nXEXA to XEXB, 10:03Z\nhttps://example.test/a\nOff blocks: 10:03\nHigh wind, gusts 22'), []);
 });
 
