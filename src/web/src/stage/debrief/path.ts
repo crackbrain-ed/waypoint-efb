@@ -30,7 +30,7 @@ export const missedAt = (d: Debrief, times: Points): LineStretch[] => d.profile.
 export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: readonly LineStretch[] = []): LineModel {
   const at = gateAt.on, nodes = nodesOf(s, lost, at), start = nodes[0]?.at ?? gateAt.off, times = d ? seenTimes(d) : [];
   return {
-    nodes, start, own: 'ld', heights: (d && flownHeights(d, times)) ?? heightsOf(s), marks: [], winds: [],
+    nodes, start, own: null, heights: (d && flownHeights(d, times)) ?? heightsOf(s), marks: [], winds: [],
     stretches: [{ from: start, to: at, kind: 'flown', label: null }, ...(d ? missedAt(d, times) : []), ...offline],
     aircraft: { at, placed: true, pitch: 0, type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: true, dim: false },
     camera: { from: -0.9, to: 13.7, rise: 1.05 },

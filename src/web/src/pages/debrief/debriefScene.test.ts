@@ -27,7 +27,7 @@ function dataOf({ told, debrief: d, own }: DebriefView) {
   return JSON.parse(JSON.stringify({
     title: top.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta: meta || undefined, clock, old: false }, free, act: top.act, net: { state, text, short, old: stale || undefined, work: !stale },
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, work: true },
-    lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
+    lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
     below: belowOf(d, false), ends: { from: d.start?.from ?? null, to: d.start?.to ?? null }, words: headings, measured, approach: { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },

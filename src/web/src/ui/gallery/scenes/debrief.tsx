@@ -51,4 +51,15 @@ export default function Scene({ view = 'done' }: { view?: string }) {
     </div>
   );
 }
-export const check = checkStage;
+/** The page scrolls to its rows. In them a figure stands beside others with a line under it, so their labels are not those of the head. */
+export function check(): string[] {
+  const main = document.querySelector('main')!, rows = document.querySelector('.wl-app-shell__below')!, wrong: string[] = [];
+  const wide = [...rows.querySelectorAll('*')].filter((e) => !e.closest('.wl-said, svg') && e.getBoundingClientRect().right > innerWidth + 1);
+  if (main.scrollWidth > main.clientWidth || wide.length) wrong.push(`the rows are wider than the page: ${wide[0]?.textContent?.slice(0, 40)}`);
+  // While a countdown runs, the press that stops it is on the screen without scrolling.
+  for (const stop of document.querySelectorAll('[data-press="deb.leave"], [data-press="dis.stop"]')) if (stop.getBoundingClientRect().bottom > main.getBoundingClientRect().bottom) wrong.push('the press that stops the countdown is out of sight');
+  rows.remove();
+  wrong.push(...checkStage().filter((w) => !/^\d+ px are cut off$/.test(w)));
+  main.append(rows);
+  return wrong;
+}

@@ -60,7 +60,7 @@ const SAVED = 'The flight is saved.', NO_LANDING = 'The landing was not recorded
 const lasts = (from: string | null | undefined, to: string | null | undefined) => (from && to && Date.parse(to) >= Date.parse(from) ? Math.round((Date.parse(to) - Date.parse(from)) / 60000) : null);
 const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')}`;
 /** How long it took against the plan. Under the time, as a line of its own. */
-const beside = (took: number, planned: number | null) => (planned === null ? null : took === planned ? 'as planned' : `${Math.abs(took - planned)} min ${took > planned ? 'longer' : 'shorter'} than planned`);
+const beside = (took: number, planned: number | null) => (planned === null ? null : took === planned ? 'as planned' : `${Math.abs(took - planned)} min ${took > planned ? 'over' : 'under'} plan`);
 
 function lasted(wire: 'deb.air' | 'deb.block', label: string, took: number | null, planned: number | null, method: string): StageValue | null {
   if (took === null) return null;
@@ -94,8 +94,8 @@ function finding(d: Debrief | null, recorded: boolean): StageSentence | null {
 function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
   const now = netOf(s, { lost });
   if (!own) return isOnline(live.start(s)?.scenario) ? { state: 'unknown', text: say('{network}?'), stale: false } : { state: 'offline', text: 'Offline', stale: false };
-  if (now.state !== 'notYet' && now.state !== 'lost') return now;
   const was = live.asks(s)?.some((a) => (a.id === 'connect' && a.state === 'seen') || a.id === 'disconnect');
+  if (!['notYet', 'lost', 'offline'].includes(now.state) || (now.state === 'offline' && !was)) return now;
   return { state: 'notYet', text: was ? say('Was on {network}') : 'Not online', ...(was && { short: 'Not online' }), stale: lost };
 }
 
