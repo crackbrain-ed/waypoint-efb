@@ -10,8 +10,8 @@
   .wl-chart__turned > .wl-chart__place { cursor: grab; touch-action: none; }
   .wl-chart__word { fill: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-chart__word--strong { fill: var(--wl-color-text); font: var(--wl-type-small-strong); }
-  .wl-chart__grid { stroke: var(--wl-color-chart-grid); stroke-width: var(--wl-size-hair); }
-  .wl-chart__band { fill: var(--wl-color-chart-band); }
+  .wl-chart__grid { stroke: var(--wl-behind-grid, var(--wl-color-chart-grid)); stroke-width: var(--wl-size-hair); }
+  .wl-chart__band { fill: var(--wl-behind-band, var(--wl-color-chart-band)); }
   .wl-chart__line { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); stroke-linejoin: round; }
   .wl-chart__line[data-newest] { stroke: var(--wl-color-chart-newest); }
   .wl-chart__line[data-quiet] { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-hair); }

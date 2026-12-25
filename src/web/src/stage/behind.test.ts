@@ -161,7 +161,7 @@ test('risk 1: over the plain ground a see-through fill or rule has the colour th
   const css = readFileSync(new URL('../../../../design-system/line/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const block = (selector: string) => Object.fromEntries([...css.slice(css.indexOf(`${selector} {`)).split('}')[0].matchAll(/--wl-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
   const dark = block(':root'), light = { ...dark, ...block('[data-wl-theme="light"]') };
-  const TOKENS = { '--wl-behind-fill': 'color-picked', '--wl-behind-rule': 'color-rule', '--wl-color-chart-grid': 'color-chart-grid', '--wl-color-chart-band': 'color-chart-band' };
+  const TOKENS = { '--wl-behind-fill': 'color-picked', '--wl-behind-rule': 'color-rule', '--wl-behind-grid': 'color-chart-grid', '--wl-behind-band': 'color-chart-band' };
   for (const [name, plain] of [['dark', dark], ['light', light]] as const) {
     const read = (value: string): number[] => {
       const other = /^var\(--wl-([\w-]+)\)$/.exec(value);

@@ -9,8 +9,8 @@
   .wl-form-tape__word[data-quiet] { color: var(--wl-color-muted); }
   .wl-form-tape__figures { grid-column: 1 / -1; color: var(--wl-color-muted); }
   .wl-form-tape__tape { position: relative; grid-column: 1 / -1; height: var(--wl-space-5); }
-  .wl-form-tape__tape::before { content: ""; position: absolute; inset: 50% 0 auto; height: var(--wl-size-stroke); background: var(--wl-color-chart-grid); }
-  .wl-form-tape__aim { position: absolute; top: 20%; height: 60%; border-radius: var(--wl-radius-s); background: var(--wl-color-chart-band); }
+  .wl-form-tape__tape::before { content: ""; position: absolute; inset: 50% 0 auto; height: var(--wl-size-stroke); background: var(--wl-behind-grid, var(--wl-color-chart-grid)); }
+  .wl-form-tape__aim { position: absolute; top: 20%; height: 60%; border-radius: var(--wl-radius-s); background: var(--wl-behind-band, var(--wl-color-chart-band)); }
   .wl-form-tape__way { position: absolute; top: 50%; height: var(--wl-size-stroke); background: var(--wl-color-chart); }
   .wl-form-tape__point { position: absolute; top: 50%; width: var(--wl-size-dot); height: var(--wl-size-dot); border: var(--wl-size-stroke) solid var(--wl-color-muted); border-radius: var(--wl-radius-round); background: var(--wl-color-ground); transform: translate(-50%, -40%); }
   .wl-form-tape__point--last { border-color: var(--wl-color-chart-newest); background: var(--wl-color-chart-newest); }

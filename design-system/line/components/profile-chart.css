@@ -11,7 +11,7 @@
   .wl-profile-chart__real { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); stroke-dasharray: 9 6; }
   .wl-profile-chart__ground, .wl-profile-chart__leader { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-profile-chart__read { stroke: var(--wl-color-text); stroke-width: var(--wl-size-hair); }
-  .wl-profile-chart__gap { fill: var(--wl-color-chart-grid); fill-opacity: .5; }
+  .wl-profile-chart__gap { fill: var(--wl-behind-grid, var(--wl-color-chart-grid)); fill-opacity: .5; }
   .wl-profile-chart__mark { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
   .wl-profile-chart__mark[data-state="plan"] { fill: var(--wl-color-ground); }
   .wl-profile-chart__estimate { fill: var(--wl-color-muted); }
