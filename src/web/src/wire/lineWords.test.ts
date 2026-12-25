@@ -81,7 +81,7 @@ const coreSays = (s: Snapshot): string => JSON.stringify([s.flight?.asks, s.flig
 const ofCore = (text: string, s: Snapshot, listed: (one: string) => boolean) => text.split(/(?<=\.) /).every((one) => listed(one) || coreSays(s).includes(JSON.stringify(one.replace(/\.$/, '')).slice(1, -1).toLowerCase()));
 /** Every word of a drawing, those too that come from a file of today. A figure without a word is none. */
 const drawn = (m: Built): string[] => [
-  m.sentence?.text, m.sentence?.second, ...(m.step ? [...m.step.steps.map((x) => x.name), ...m.step.ways.map((w) => w.label), ...m.step.copies.map((c) => c.name),
+  m.sentence?.text, m.sentence?.second, ...(m.step ? [...m.step.steps.filter((x) => !x.app).map((x) => x.name), ...m.step.ways.map((w) => w.label), ...m.step.copies.map((c) => c.name),
     ...(m.step.questions ?? []).flatMap((q) => [q.sentence.text, q.sentence.second, q.sentence.tag, q.filled?.label, q.quiet?.label, ...q.ways.map((w) => w.label), ...q.copies.map((c) => c.name)])] : []), m.sentence?.tag, m.net.text,
   m.atc?.value.sign, /^.*, next$|(?<=, ).*$/.exec(m.atc?.next?.text ?? '')?.[0], m.clear?.label, ...m.ways.menu.flatMap((w) => [w.text, w.opens]), ...m.ways.outs.map((w) => w.text),
   ...m.values.flatMap((v) => [v.label, v.unit, v.sign, v.tag?.text, v.under?.text, /\p{Ll}{3}/u.test(v.figure ?? '') ? v.figure : null]),
@@ -93,7 +93,7 @@ const drawn = (m: Built): string[] => [
 /** An entry as a pattern: what is filled in may be anything that is there. */
 const pattern = (says: string) => new RegExp(`^${say(says).split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
 const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
-  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || c.name === 'dispatch')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
+  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || c.name === 'dispatch' || c.name === 'starting')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
   // The last line of a stop is the name of the program.
   const names = Object.values(UNTIL_TOLD) as string[], listed = (text: string) => there.some((p) => p.test(text));
   return drawn(m).filter((text) => !names.includes(text) && !listed(text) && !(s && ofCore(text, s, listed)));

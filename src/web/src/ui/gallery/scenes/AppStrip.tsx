@@ -23,13 +23,13 @@ export default function Scene() {
 /** At most six signs, a failed one always among them, and a phone shows a strip only when one has failed. */
 export function check(): string[] {
   const wrong: string[] = [], phone = innerWidth <= 700, strips = [...document.querySelectorAll<HTMLElement>('.wl-app-strip')];
-  if (strips.length !== 6) wrong.push(`${strips.length} strips`);
+  if (strips.length !== 7) wrong.push(`${strips.length} strips`);
   for (const strip of strips) {
     if (strip.querySelectorAll('svg').length > 6) wrong.push('more than six signs');
     if (strip.checkVisibility() !== (!phone || strip.dataset.failed === 'true')) wrong.push('a strip is there when it should not be, or the other way round');
     if (strip.dataset.failed === 'true' && !strip.querySelector('svg[data-state="failed"]')) wrong.push('the failed app is not among those shown');
   }
-  const under = (state: string) => { const at = getComputedStyle(document.querySelector(`.wl-app-strip__app[data-state="${state}"]`)!, '::after'); return at.content === 'none' ? 'nothing' : at.width; };
-  if (new Set(['notRunning', 'running', 'failed'].map(under)).size !== 3) wrong.push('two states differ by their colour only');
+  const under = (state: string) => ['::before', '::after'].map((mark) => { const at = getComputedStyle(document.querySelector(`.wl-app-strip__app[data-state="${state}"]`)!, mark); return at.content === 'none' ? 'nothing' : at.width; }).join();
+  if (new Set(['notRunning', 'running', 'failed', 'unknown'].map(under)).size !== 4) wrong.push('two states differ by their colour only');
   return wrong;
 }

@@ -52,7 +52,7 @@ test('risk 1: going on without the tracker, the client or the sim says what will
   assert.match(many.sentence!.second!, /Without them: no tracking, no connection to VATSIM and no report\.$/);
   assert.ok(labels(many).includes('Go on without them'));
   // One of them brought forward says it as well.
-  const s = startingViews.many()[0] as Snapshot, m = stageModel(s, { lost: false, front: 'startPegasus', acts: activities as Activities });
+  const s = startingViews.many()[0] as Snapshot, m = stageModel(s, { lost: false, front: 'startPegasusApp', acts: activities as Activities });
   assert.ok(m.built && /Without Pegasus, no report will be sent\./.test(said(m)) && labels(m).includes('Go on without Pegasus'));
 });
 
@@ -109,8 +109,8 @@ test('risk 5: one the core can\'t tell about has its own mark and word, and is n
 
 test('risk 6: the names are the catalogue\'s, a plain word without one, and never the wrong one', () => {
   const named = wholeCatalogue(), all = () => (Object.keys(startingViews) as (keyof typeof startingViews)[]).map((n) => { const d = view(n); return [said(d), ...labels(d), ...(d.step?.steps ?? []).map((x) => `${x.name} ${x.said}`), ...d.stops.start?.rows.map((r) => `${r.label} ${r.text}`) ?? []].join(' | '); }).join('\n')
-    // The core's own lines come with its own names.
-    .replace(/(Still to start:|Submit|Your airline's site)[^|]*/g, '');
+    // The core's own lines and titles come with its own names.
+    .replace(/(Still to start:|Submit|Your airline's site|Start [^|]* myself)[^|]*/g, '');
   const about = named.page!.about.filter((a) => a.role && a.called), shipped = about.map((a) => a.called!);
   assert.ok(/Pegasus/.test(all()) && /vPilot/.test(all()));
   const invented: PluginCatalogue = { plugins: named.plugins.map((p) => ({ ...p, name: `Example ${p.id.length}` })), page: { ...named.page!, about: named.page!.about.map((a) => ({ ...a, called: `Example ${a.role}` })), tiles: named.page!.tiles.map((t) => ({ ...t, name: 'Example Tile' })) } };
@@ -125,7 +125,7 @@ test('risk 6: the names are the catalogue\'s, a plain word without one, and neve
 
 test('nothing of today is lost: every app of the run and of the flight is in the list with its own state and why it did not start', () => {
   for (const [name, make] of Object.entries(startingViews)) {
-    const s = make()[0] as Snapshot, d = now(s), rows = (d.stops.start?.rows ?? []).filter((r) => r.wire === 'dis.apps.row');
+    const s = make()[0] as Snapshot, d = now(s), rows = (d.stops.start?.rows ?? []).filter((r) => r.wire.startsWith('dis.apps.'));
     assert.ok(rows.length >= live.starting(s)!.tools.length, name);
     assert.ok(rows.every((r) => r.text), name);
   }

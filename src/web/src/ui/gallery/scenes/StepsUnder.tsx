@@ -7,7 +7,7 @@ const LONG = 'Check the plan against the one the network has for XAMPLE1 this mo
 const press = { id: 'example', label: 'Start it again', icon: 'refresh', run: () => {} };
 const ALL: Step[] = [
   { name: 'Open the page', state: 'done' }, { name: 'Fill in the form', state: 'work' }, { name: 'Tick the box on its page', state: 'turn' },
-  { name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press }, { name: 'Example Client', state: 'stopped' }, { name: 'Send', state: 'toCome' },
+  { name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press }, { name: 'Example Client', state: 'stopped' }, { name: 'Send', state: 'toCome' }, { name: 'Example App', state: 'unknown' },
 ];
 const onAll = () => {};
 const APPS: Omit<StepsUnderProps, 'left'> & { under: string } = {

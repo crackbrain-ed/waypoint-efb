@@ -1245,7 +1245,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "Pegasus",
       "text": "Didn't start: it was not seen running",
       "app": {
@@ -1279,6 +1279,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without Pegasus, no report will be sent."
      },
      {
       "wire": "dis.apps.row",
@@ -1550,7 +1555,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "Pegasus",
       "text": "Didn't start: it was not seen running",
       "app": {
@@ -1584,6 +1589,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without Pegasus, no report will be sent."
      },
      {
       "wire": "dis.apps.row",
@@ -2234,7 +2244,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "vPilot",
       "text": "Didn't start: it asks for administrator rights",
       "app": {
@@ -2539,7 +2549,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "vPilot",
       "text": "Didn't start: it asks for administrator rights",
       "app": {
@@ -3183,7 +3193,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Loading, not ready yet",
       "app": {
@@ -3245,7 +3255,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Loading, not ready yet",
       "app": {
@@ -4804,7 +4814,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "MSFS 2024",
       "text": "Didn't start: Windows didn't start it",
       "app": {
@@ -5181,7 +5191,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "MSFS 2024",
       "text": "Didn't start: Windows didn't start it",
       "app": {
@@ -5915,7 +5925,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Loading, not ready yet",
       "app": {
@@ -5977,7 +5987,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Loading, not ready yet",
       "app": {
@@ -6332,7 +6342,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Closed",
       "app": {
@@ -6357,6 +6367,11 @@
        "icon": "beyondatc",
        "state": "dim"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without the sim, wayPoint can't follow the flight."
      }
     ]
    }
@@ -6394,7 +6409,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Closed",
       "app": {
@@ -6419,6 +6434,11 @@
        "icon": "beyondatc",
        "state": "dim"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without the sim, wayPoint can't follow the flight."
      }
     ]
    }
@@ -6802,7 +6822,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "vPilot",
       "text": "Didn't start: it asks for administrator rights",
       "app": {
@@ -6845,6 +6865,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without vPilot, wayPoint can't connect you to VATSIM."
      },
      {
       "wire": "dis.apps.row",
@@ -7107,7 +7132,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.failed",
       "label": "vPilot",
       "text": "Didn't start: it asks for administrator rights",
       "app": {
@@ -7150,6 +7175,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without vPilot, wayPoint can't connect you to VATSIM."
      },
      {
       "wire": "dis.apps.row",
@@ -7802,7 +7832,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Closed",
       "app": {
@@ -7854,6 +7884,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without them: no tracking, no connection to VATSIM and no report."
      },
      {
       "wire": "dis.apps.row",
@@ -8113,7 +8148,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Closed",
       "app": {
@@ -8165,6 +8200,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without them: no tracking, no connection to VATSIM and no report."
      },
      {
       "wire": "dis.apps.row",
@@ -8858,6 +8898,11 @@
       }
      },
      {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without vPilot, wayPoint can't connect you to VATSIM."
+     },
+     {
       "wire": "dis.apps.row",
       "label": "Order",
       "text": "In flow order. wayPoint never starts GSX or Any2GSX."
@@ -9161,6 +9206,11 @@
        "icon": "simbrief",
        "state": "lit"
       }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without vPilot, wayPoint can't connect you to VATSIM."
      },
      {
       "wire": "dis.apps.row",
@@ -9755,7 +9805,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Waiting",
       "app": {
@@ -9861,7 +9911,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Waiting",
       "app": {
@@ -10202,7 +10252,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Waiting for Active Sky",
       "app": {
@@ -10237,7 +10287,7 @@
       }
      },
      {
-      "wire": "dis.apps.row",
+      "wire": "dis.apps.sim",
       "label": "MSFS 2024",
       "text": "Waiting for Active Sky",
       "app": {

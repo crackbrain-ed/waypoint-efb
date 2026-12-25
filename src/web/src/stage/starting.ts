@@ -21,10 +21,10 @@ interface App extends StageApp { step: StepState }
 
 /** An app's own name as it was given, a tool's from the catalogue, else the plain word for its job. */
 export const appName = (t: Pick<StartingTool, 'id' | 'name'>): string => t.name ?? calledOf(t.id);
-const begins = (text: string) => text[0].toUpperCase() + text.slice(1);
+const begins = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
 /** As a sentence or a row begins: a plain word gets a capital, a name keeps its letters. */
 const first = (t: Pick<StartingTool, 'id' | 'name'>): string => (t.name || knownTool(t.id) ? appName(t) : begins(appName(t)));
-const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+const list = (names: string[], word: 'and' | 'or' = 'and'): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} ${word} ${names.at(-1)}` : names[0]);
 
 /** How far the sim itself is: its program runs before it lets wayPoint in. */
 function simAt(s: Snapshot, run: Starting): 'loading' | 'notReady' | 'closed' | null {
@@ -64,13 +64,14 @@ function othersOf(s: Snapshot): StageApp[] {
 }
 
 const signs: Record<AppLook, 'dim' | 'lit' | 'failed'> = { notRunning: 'dim', unknown: 'dim', running: 'lit', failed: 'failed' };
-const rowOfApp = (a: StageApp): StageRow => ({ ...row('dis.apps.row', a.name, a.said), app: { icon: a.icon, state: signs[a.state] } });
+const rowOfApp = (a: StageApp): StageRow => ({ ...row(a.state === 'failed' ? 'dis.apps.failed' : a.id === SIM && a.state !== 'running' ? 'dis.apps.sim' : 'dis.apps.row', a.name, a.said), app: { icon: a.icon, state: signs[a.state] } });
 /** Every app with its state, one press away. */
 export function appRows(s: Snapshot): StageRow[] {
-  const run = live.starting(s), others = othersOf(s), withSim = others.filter((a) => WITH_SIM.includes(roleOf(a.id)));
+  const run = live.starting(s), others = othersOf(s), withSim = others.filter((a) => WITH_SIM.includes(roleOf(a.id))), gone = run && !run.live ? lost(missingIn(run)) : null;
   return [
     ...[...(run ? appsIn(s, run) : []), ...others].map(rowOfApp),
-    ...(run && withSim.length ? [row('dis.apps.row', 'Order', `In flow order. wayPoint never starts ${list(withSim.map((a) => calledOf(a.id))).replace(/ and ([^ ]+)$/, ' or $1')}.`)] : []),
+    ...(gone ? [row('dis.without', 'If you go on', gone)] : []),
+    ...(run && withSim.length ? [row('dis.apps.row', 'Order', `In flow order. wayPoint never starts ${list(withSim.map((a) => calledOf(a.id)), 'or')}.`)] : []),
   ];
 }
 export const appList = (s: Snapshot): StageList => ({ title: 'Apps', rows: appRows(s) });
