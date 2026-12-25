@@ -31,10 +31,12 @@ export interface TextFieldProps {
   /** What is going on or was done: "Saving", "Saved". */
   note?: string;
   disabled?: boolean;
+  /** The one field of a page that asks one question: large, on a line of its own. */
+  large?: boolean;
 }
 
 /** A line to type in. */
-export function TextField({ label, value = '', hint, kind = 'text', most, press, save, onSave, onType, busy = false, kept = false, once = false, error, note, disabled = false }: TextFieldProps) {
+export function TextField({ label, value = '', hint, kind = 'text', most, press, save, onSave, onType, busy = false, kept = false, once = false, error, note, disabled = false, large = false }: TextFieldProps) {
   const secret = kind === 'secret', id = useId(), name = useName(undefined), field = useRef<HTMLInputElement>(null), was = useRef(busy);
   const [typed, setTyped] = useState<string | null>(null), [given, setGiven] = useState(false);
   useEffect(() => {
@@ -65,7 +67,7 @@ export function TextField({ label, value = '', hint, kind = 'text', most, press,
     onSave?.(now);
   };
   return (
-    <div className="wl-text-field" data-state={error ? 'refused' : undefined}>
+    <div className={large ? 'wl-text-field wl-text-field--large' : 'wl-text-field'} data-state={error ? 'refused' : undefined}>
       {label !== undefined && <label className="wl-text-field__label" htmlFor={id}>{label}</label>}
       <div className="wl-text-field__line">
         <input className="wl-text-field__input" id={id} ref={field} type={secret ? 'password' : 'text'} inputMode={kind === 'number' ? 'numeric' : undefined}

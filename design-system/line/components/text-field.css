@@ -1,6 +1,6 @@
 /* TextField: A line to type in.
    Use it for a name, a code or a key. Not when wayPoint already knows the possible answers; that is a SelectBox. The page turns a code into capitals as it is typed; the style never does.
-   States: empty, typed, being saved, refused with the reason, a secret.
+   States: empty, typed, being saved, refused with the reason, a secret, large.
    Where: Settings, first start. */
 @layer wl-components {
   .wl-text-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
@@ -9,6 +9,11 @@
   .wl-text-field__input { flex: 1; min-width: 0; min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); color: var(--wl-color-text); font: var(--wl-type-control); }
   .wl-text-field__input::placeholder { color: var(--wl-color-muted); }
   .wl-text-field[data-state="refused"] .wl-text-field__input { border: var(--wl-size-stroke) solid var(--wl-color-danger); }
+  /* One question on a page: the words on a line, as a PIN has them. */
+  .wl-text-field--large .wl-text-field__input { min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: 0; border: 0; border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge-strong); border-radius: 0; background: none; font: var(--wl-type-value); }
+  .wl-text-field--large .wl-text-field__input::placeholder { font: var(--wl-type-lead); }
+  .wl-text-field--large .wl-text-field__input:focus { border-color: var(--wl-color-accent); }
+  .wl-text-field--large[data-state="refused"] .wl-text-field__input { border: 0; border-bottom: var(--wl-size-line) solid var(--wl-color-danger); }
   .wl-text-field__error { color: var(--wl-color-danger); }
   .wl-text-field__note { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-text-field__error:empty, .wl-text-field__note:empty { position: absolute; }
