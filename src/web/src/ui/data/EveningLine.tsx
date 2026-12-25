@@ -72,7 +72,7 @@ function draw(data: Data, box: Box) {
 /** The pieces without room for their word, in their order. */
 function under(data: Data, box: Box) {
   const { placed, words } = placedIn(data, box), rest = placed.filter((p) => !words.some((w) => w.i === p.i));
-  return rest.length > 0 && <ul className="wl-evening-line__rest">{rest.map((p) => <li key={p.i}><b>{p.word}</b> {p.figure}</li>)}</ul>;
+  return rest.length > 0 && <ul className="wl-evening-line__rest">{rest.map((p) => <li className="wl-evening-line__part" key={p.i}><b className="wl-evening-line__name">{p.word}</b> {p.figure}</li>)}</ul>;
 }
 
 const signsOf = (signs: EveningLineProps['signs']) => ({ pieces, marks = [] }: Data): Signs => [
