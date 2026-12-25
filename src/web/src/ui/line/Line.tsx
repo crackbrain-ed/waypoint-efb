@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
-import { besideAircraft, between, drawnOf, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -28,7 +28,7 @@ export interface LineProps {
   still?: boolean;
   clock?: LineClock;
   /** What else stands on the line, drawn under it: the wind, the light. `steps` is where the small steps stand, which hide what is under them. */
-  children?: (view: View, steps: { left: number; right: number; top: number } | null) => ReactNode;
+  children?: (view: View, steps: { left: number; right: number; top: number } | null, taken: readonly Box[]) => ReactNode;
 }
 
 const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
@@ -108,7 +108,7 @@ function Picture({ model, label, drawing = null, steps: given, activity, route, 
   return (
     <>
       <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
-        {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top })}
+        {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top }, all.taken)}
         {lines.flatMap(({ kind, from, to, i }) => (LOOKS[kind] ? pieces({ kind, from, to }, come).map((p, j) => { const d = track(view, p.from, p.to); return d && <path key={p.id ? newKey(p.id) : `${i} ${j}`} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} data-new={p.id !== undefined || undefined} d={d} />; }) : []))}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
         {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}

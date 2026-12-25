@@ -1,0 +1,3966 @@
+{
+ "last": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "77",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "25",
+      "of": "of 25",
+      "max": 25,
+      "got": 25
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "hard": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.92",
+    "unit": "G, a hard landing"
+   },
+   "say": null,
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "640",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "52",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "0",
+      "of": "of 25",
+      "max": 25,
+      "got": 0
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "unscored": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": null,
+     "sign": "No score"
+    }
+   ],
+   "score": {
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": null,
+      "of": "of 35",
+      "max": 35,
+      "got": null,
+      "why": "wayPoint didn't see the touchdown."
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": null,
+      "of": "of 25",
+      "max": 25,
+      "got": null,
+      "why": "wayPoint didn't see the touchdown."
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "wayPoint didn't see the touchdown."
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "without a G": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "220",
+    "unit": "ft/min, in your band"
+   },
+   "say": null,
+   "small": [
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "77",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "25",
+      "of": "of 25",
+      "max": 25,
+      "got": 25
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "gap": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "77",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "25",
+      "of": "of 25",
+      "max": 25,
+      "got": 25
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [
+     {
+      "from": 13.15,
+      "to": 18.15,
+      "words": "Not recorded 10:21Z to 10:26Z."
+     }
+    ],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "unread": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    }
+   ],
+   "score": null,
+   "noProfile": "The recording of this flight can't be read.",
+   "notes": [],
+   "open": "Open debrief",
+   "profile": null
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "first": {
+  "start": "No flights yet. Start one.",
+  "first": {
+   "says": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+   "scores": {
+    "title": "Your scores",
+    "none": "No flights yet. Fly once and your landing, your approach and your flight against the plan show up here."
+   },
+   "coming": {
+    "title": "Milestones",
+    "rows": [
+     {
+      "name": "First flight in your logbook",
+      "when": "After your first flight"
+     },
+     {
+      "name": "Trends",
+      "when": "After 5 flights"
+     },
+     {
+      "name": "Goals and your own range",
+      "when": "After 20 flights"
+     }
+    ]
+   },
+   "offer": {
+    "title": "Start with the flying you have already done",
+    "body": "VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes. Nothing is kept until you bring it in.",
+    "lines": [],
+    "main": {
+     "press": "hist.read",
+     "text": "See what VATSIM has"
+    }
+   }
+  }
+ },
+ "imported": {
+  "start": "No flights yet. Start one.",
+  "imported": {
+   "says": "6 hours online before your first flight with wayPoint. Imported history fills the calendar and the airport list; landings start with your first flight.",
+   "name": "Flights, imported",
+   "rows": [
+    {
+     "id": "imported-0",
+     "route": "XQAB to XQAA, filed",
+     "date": "9 Jan",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "2 h 15 min online"
+     }
+    },
+    {
+     "id": "imported-1",
+     "route": "XEXA to XEXB, filed",
+     "names": "Exampleton to Sampleville International",
+     "date": "8 Jan",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "1 h 30 min online"
+     }
+    },
+    {
+     "id": "imported-2",
+     "route": "XEXB to XHAA, filed",
+     "names": "Sampleville International to XHAA",
+     "date": "3 Jan",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "1 h 30 min online"
+     }
+    },
+    {
+     "id": "imported-3",
+     "route": "No route: no filing",
+     "date": "20 Dec 2025",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "1 h 00 min online"
+     }
+    }
+   ],
+   "broughtIn": {
+    "title": "Your VATSIM history is in",
+    "lines": [
+     "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
+     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+    ],
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Imported",
+      "figure": "4",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "6",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Filings with a route",
+      "figure": "3",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Dec 2025"
+     }
+    ],
+    "again": {
+     "press": "hist.read",
+     "text": "Bring in again"
+    },
+    "how": {
+     "title": "Imported history",
+     "measure": {
+      "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
+      "age": "Brought in at 09:00Z",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
+     }
+    },
+    "ask": "Remove the imported history"
+   }
+  }
+ }
+}

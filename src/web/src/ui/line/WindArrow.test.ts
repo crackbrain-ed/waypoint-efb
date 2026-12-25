@@ -53,6 +53,14 @@ test('the arrows of one sky never fade all at once, and each keeps its moment', 
   assert.equal(arrow({ sky: { x: 0, y: 0, nth: 2 } })!.getAttribute('style'), null, 'without movement there is none');
 });
 
+test('no arrow over the line crosses a word: it moves up or down, and with no room it is left out', () => {
+  const view = { width: 400, height: 300, inn: 0, end: 400, x: (at: number) => at * 40, y: () => 130 }, winds = [{ from: 1, to: 4, kt: -20, plan: true, old: false, label: 'Wind' }];
+  const at = (taken: { left: number; right: number; top: number; bottom: number }[]) => [...draw(h('svg', null, h(WindArrows, { view, move: true, winds, taken }))).place.querySelectorAll('.wl-wind-arrow')].map((a) => Number(a.getAttribute('y')) + Number(a.getAttribute('height')) / 2);
+  const [own] = at([]), word = { left: 60, right: 140, top: own - 6, bottom: own + 6 }, [moved] = at([word]);
+  assert.ok(moved - 9 >= word.bottom || moved + 9 <= word.top, `${own} to ${moved}`);
+  assert.deepEqual(at([{ ...word, top: -50, bottom: 130 }]), []);
+});
+
 test('the winds over the line stand clear of the words over its stops, and only over their own part', () => {
   const view = { width: 400, height: 300, inn: 0, end: 400, x: (at: number) => at * 40, y: () => 130 }, base = { plan: true, old: false, label: 'Wind at XAAAC, plan: 20 kt from behind' };
   const svg = draw(h('svg', null, h(WindArrows, { view, move: false, winds: [{ ...base, from: 1, to: 4, kt: -20 }, { ...base, from: 4, to: 9, kt: 40 }] }))).place;

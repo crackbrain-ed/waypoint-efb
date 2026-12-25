@@ -15,9 +15,9 @@ export async function openLogbook({ told, insights, history }: LogbookView, tab:
   const line = await openLine(told, { insights: read, history: async () => structuredClone(history), ...options }), { page } = line;
   page.click(page.button('Logbook'));
   // The code of the page and of the part come one after the other.
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('[role="tabpanel"] > *').length;) await settle();
-  await settle();
-  const go = async (name: string) => { page.click(page.all('[role="tab"]').find((t) => t.textContent === name)!); await settle(); await settle(); };
+  const drawn = async () => { for (const end = Date.now() + 20_000; Date.now() < end && !page.all('[role="tabpanel"] > *').length;) await settle(); await settle(); };
+  await drawn();
+  const go = async (name: string) => { page.click(page.all('[role="tab"]').find((t) => t.textContent === name)!); await settle(); await drawn(); };
   if (tab) await go(tab);
   return { ...line, go, main: () => page.text('.wl-app-shell__page') };
 }

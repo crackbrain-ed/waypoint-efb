@@ -5,6 +5,8 @@ import { Choice } from '../form/Choice.tsx';
 export interface WeatherCell {
   /** What it says, as "arr.wind": its last word is wind, visibility, cloud, runway, qnh or atis. */
   key: string;
+  /** Its row, for the wiring, where that is another one than its key. */
+  wire?: string;
   /** A sign by its name, or a drawing, as the wind's arrow. */
   icon?: ReactNode;
   /** Null: not known. It keeps its place, and the others theirs. A cell that is not wanted here is not given. */
@@ -42,7 +44,7 @@ export interface WeatherBlockProps {
   /** What the sim has otherwise than the report, as one line. */
   differs?: string | null;
   /** Makes the name a button that opens the list of what else is known, with a small arrow down. The list itself is drawn outside the block. */
-  more?: { press: string; open: boolean; onPress: () => void };
+  more?: { press: string; open: boolean; onPress: (from: HTMLElement) => void };
   /** Said when there is no report. What else is given is still shown. */
   none?: string | null;
   /** Over the name: an event at this airport. */
@@ -56,7 +58,7 @@ const CODE = 5;
 const FIRST = ['visibility', 'cloud'], kindOf = (cell: WeatherCell) => cell.key.slice(cell.key.lastIndexOf('.') + 1);
 
 const Cell = ({ cell }: { cell: WeatherCell }) => (
-  <p className="wl-weather-block__cell" data-cell={kindOf(cell)} data-v={cell.key}>
+  <p className="wl-weather-block__cell" data-cell={kindOf(cell)} data-v={cell.wire ?? cell.key}>
     {cell.text !== null && <>
       {cell.icon && <span className="wl-weather-block__sign">{typeof cell.icon === 'string' ? <Icon name={cell.icon} size={18} /> : cell.icon}</span>}
       {cell.label && <span className="wl-said">{cell.label} </span>}
@@ -79,7 +81,7 @@ export function WeatherBlock({ name, word, icon, forecast, cells, times, metar, 
       <div className="wl-weather-block__head">
         {icon && <Icon name={icon} />}
         <h3 className="wl-weather-block__title">{more
-          ? <button type="button" className="wl-weather-block__open" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={() => more.onPress()}><span>{title}</span><Icon name="chevron-down" size={18} /></button>
+          ? <button type="button" className="wl-weather-block__open" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}><span>{title}</span><Icon name="chevron-down" size={18} /></button>
           : title}</h3>
         {age && <span className="wl-weather-block__age">{age}</span>}
         {sent && (

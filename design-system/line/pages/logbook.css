@@ -20,6 +20,13 @@
   /* Today's part of a tab under the new tabs. */
   .wl-page-logbook__before { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; }
   .wl-page-logbook__before-tabs { padding: var(--wl-space-4) var(--wl-space-page) 0; }
+  /* The new sections around what is left of today's. */
+  .wl-page-logbook__both { height: 100%; overflow-y: auto; background: var(--wl-color-ground); }
+  /* Today's lines over the page stay in sight while it scrolls. */
+  .wl-page-logbook__both-lines { position: sticky; top: 0; z-index: var(--wl-layer-sticky); }
+  .wl-page-logbook__both-new { padding: var(--wl-space-6) var(--wl-space-page) 0; }
+  .wl-page-logbook__both-tabs { padding-top: var(--wl-space-4); }
+  .wl-page-logbook__both-end { padding-bottom: var(--wl-space-10); }
   .wl-page-logbook__before-part { min-width: 0; min-height: 0; }
 
   .wl-page-logbook { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--wl-space-12); }

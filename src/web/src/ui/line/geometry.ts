@@ -253,6 +253,8 @@ export interface Layout {
   /** The word of each stretch that has one, by its place in the picture's list. */
   stretches: Map<number, Words>;
   away: { x: number; top: number; bottom: number; words: Words } | null;
+  /** Every place that is taken: by words, marks, the steps and the aircraft. */
+  taken: Box[];
 }
 
 /** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, before the flight Connect, and the taxis last. */
@@ -393,7 +395,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     if (words) taken.push(boxOf(words, 8));
     points.push({ mark, x, y, words: words ?? null });
   }
-  return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, points, stretches, away };
+  return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, points, stretches, away, taken };
 }
 
 /** A finger's width: the button over a stop. */
