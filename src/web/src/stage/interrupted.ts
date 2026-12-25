@@ -39,12 +39,14 @@ function lastSeen(i: Interruption, position: string | null, list: StageList): St
   // The sentence gives the time for all of them.
   const old = { state: 'stale', at: seen.at, said: true } as const, more: StageList = { title: '', rows: [] };
   const all: (StageValue | null)[] = [
-    position ? { ...old, more, wire: 'int.position', label: 'Last position', figure: position, code: true } : null,
-    level ? { ...old, more, wire: 'int.level', label: 'Level', figure: level.text, ...(level.unit && { unit: level.unit }) } : null,
+    level ? { ...old, more, wire: 'int.level', label: 'Last level', figure: level.text, ...(level.unit && { unit: level.unit }) } : null,
     seen.headingMagneticDeg === null ? null : { ...old, more, wire: 'int.heading', label: 'Heading', figure: degreesText(seen.headingMagneticDeg) },
     seen.groundSpeedKt === null ? null : { ...old, more, wire: 'int.speed', label: 'Ground speed', figure: formatNumber(seen.groundSpeedKt), unit: 'kt' },
   ];
-  return all.filter((v) => v !== null).map((v, n) => (n ? v : { ...v, lead: true, more: list }));
+  // The place is long: it stands whole under the large value, and is that one itself only where nothing else was read.
+  const [lead, ...others] = all.filter((v) => v !== null);
+  if (!lead) return position ? [{ ...old, wire: 'int.position', label: 'Last position', figure: position, code: true, lead: true, more: list }] : [];
+  return [{ ...lead, lead: true, more: list, ...(position && { under: { wire: 'int.position', text: `at ${position}` } }) }, ...others];
 }
 
 export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | null {

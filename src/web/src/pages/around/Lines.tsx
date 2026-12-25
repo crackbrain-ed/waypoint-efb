@@ -65,7 +65,7 @@ export function Lines({ told, lost, place, page, actions }: LinesProps) {
       <Banner {...drawn(first)} actions={[...pressed(first), ...(first.apps ? [opens('apps', 'Which apps', 'line.apps')] : []), ...(rest.length ? [opens('lines', `${rest.length} more`, 'line.more')] : [])]} />
       <Popover anchor={opener} open={open === 'apps' && !gone} onClose={close} title="Your apps" heading close="Close">{apps(first)}</Popover>
       <Popover anchor={opener} open={open === 'lines' && !gone} onClose={close} title="Also about wayPoint" heading close="Close">
-        {rest.map((line) => <div className="wl-page-around__also" key={line.id + line.title}><Banner {...drawn(line)} actions={pressed(line)} />{apps(line)}</div>)}
+        {rest.map((line) => <div className="wl-page-around__also" key={line.id + line.title}><Banner inPanel {...drawn(line)} actions={pressed(line)} />{apps(line)}</div>)}
       </Popover>
     </>
   );

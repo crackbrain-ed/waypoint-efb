@@ -22,6 +22,8 @@ export interface BannerProps {
   count?: string;
   /** wayPoint is at work: the ring turns around the sign. Left out where nothing is. */
   work?: boolean;
+  /** In a panel, under others: its presses stand under the words, on the panel's own ground. */
+  inPanel?: boolean;
   /** Its ids, for the wiring: of the value, and of the action it shows. */
   wire?: string;
   act?: string;
@@ -35,9 +37,9 @@ function Action({ text, press, onPress, href, opens, busy }: BannerAction): Reac
 }
 
 /** One line across the page about wayPoint itself. The page shows one at a time. */
-export function Banner({ tone = 'plain', icon, text, count, work, wire, act, actions = [] }: BannerProps) {
+export function Banner({ tone = 'plain', icon, text, count, work, inPanel, wire, act, actions = [] }: BannerProps) {
   return (
-    <div className="wl-banner" data-tone={tone} data-v={wire} data-act={act}>
+    <div className={inPanel ? 'wl-banner wl-banner--panel' : 'wl-banner'} data-tone={tone} data-v={wire} data-act={act}>
       {work === undefined ? <Icon name={icon} size={18} /> : <WorkingRing icon={icon} work={work} />}
       <p className="wl-banner__text"><span role="status">{text}</span>{count && <span className="wl-banner__count" aria-hidden="true">{count}</span>}</p>
       {actions.length > 0 && <span className="wl-banner__actions">{actions.map((a) => <Action key={a.press + a.text} {...a} />)}</span>}

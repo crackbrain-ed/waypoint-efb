@@ -5,7 +5,7 @@
   .wl-page-around__sim { display: grid; justify-items: center; padding: 0 var(--wl-space-1) var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-small); text-align: center; }
   .wl-page-around__sim[data-state="stale"] .wl-page-around__sim-state { color: var(--wl-color-muted); }
   /* The other lines about wayPoint, in the panel behind the first. */
-  .wl-page-around__also { padding-bottom: var(--wl-space-2); }
+  .wl-page-around__also { padding: var(--wl-space-1) 0; border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
   .wl-page-around__sim-state { color: var(--wl-color-text); font: var(--wl-type-small-strong); }
   .wl-page-around__head { grid-column: 2; min-width: 0; padding-bottom: var(--wl-space-2); }
   .wl-page-around__back { padding: 0 var(--wl-space-page); }

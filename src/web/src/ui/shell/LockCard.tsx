@@ -44,8 +44,10 @@ export function LockCard({ title, label, unlock, onUnlock, press, pinPress, onTy
       <div className="wl-lock-card__nav"><NavRail {...nav} /></div>
       <Header clock={clock} old={old} />
       <div className="wl-lock-card__middle">
-        <Mark className="wl-lock-card__mark" />
-        <h1 className="wl-lock-card__title" id={`${id}title`}>{title}</h1>
+        <div className="wl-lock-card__brand">
+          <Mark className="wl-lock-card__mark" />
+          <h1 className="wl-lock-card__title" id={`${id}title`}>{title}</h1>
+        </div>
         <PinField ref={field} label={label} digits={8} press={pinPress} onDone={onUnlock} onType={onType} error={message} waiting={waiting} busy={busy} focus keys={keys} tablet={tablet} />
         <Button press={press} onPress={() => field.current!.done()} busy={busy} disabled={waiting}>{unlock}</Button>
         {notes.map((note) => <p className="wl-lock-card__note" key={note}>{note}</p>)}

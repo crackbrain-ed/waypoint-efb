@@ -1,6 +1,7 @@
 [
   "Last position",
-  "Level",
+  "Last level",
+  "at {position}",
   "Heading",
   "Ground speed",
   "What wayPoint knows",
