@@ -1,0 +1,47 @@
+// The Settings page of the new look under jsdom, with a core of the test's that answers what is read. What is saved waits in `sent`.
+import type { LockState } from '../answer.ts';
+import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
+import { document, type Page } from './dom.ts';
+import { type } from './flows.ts';
+import { openLine, tick } from './line.ts';
+import { catalogueFor } from './plugins.ts';
+import { load, loadSetup } from './snapshots.ts';
+
+export interface Core { view: SetupView; catalogue: PluginCatalogue; /** In place of an answer. */ fails?: { setup?: Response; plugins?: Response }; reads: string[] }
+/** What the core holds. A test changes it between two answers. */
+export const core = (view: SetupView = loadSetup('done'), catalogue?: PluginCatalogue, snapshot?: Snapshot, onDevice = false): Core =>
+  ({ view, catalogue: catalogue ?? catalogueFor(view, snapshot?.sessions, onDevice), reads: [] });
+
+export async function openSettings({ snapshot = load('start-signed-out'), holds = core(undefined, undefined, snapshot), lock, lost }: { snapshot?: Snapshot; holds?: Core; lock?: Partial<LockState>; lost?: boolean } = {}) {
+  const read = (what: 'setup' | 'plugins', now: () => unknown) => () => {
+    holds.reads.push(what);
+    return holds.fails?.[what]?.clone() ?? now();
+  };
+  const opened = await openLine(snapshot, { lock, lost, gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue) } });
+  const { page } = opened;
+  page.click(page.button('Settings'));
+  for (let i = 0; i < 100 && !page.all('.wl-page-settings').length; i++) await tick();
+  await tick();
+  await tick();
+  /** The row with this key, or with this label in the group. */
+  const row = (key: string): HTMLElement => {
+    const name = document.getElementById(key);
+    if (!name) throw new Error(`no row ${key}: ${page.all('.wl-row__name').map((n) => n.id).join(', ')}`);
+    return name.closest<HTMLElement>('.wl-row')!;
+  };
+  /** A control in a row, not in the rows under it: by its press, and its text where there are two. */
+  const control = (key: string, press: string) => [...row(key).querySelectorAll<HTMLElement>(`[data-press="${press}"]`)].find((c) => c.closest('.wl-row') === row(key) && c.tagName !== 'INPUT');
+  const press = async (key: string, id: string) => {
+    const one = control(key, id);
+    if (!one) throw new Error(`no ${id} in ${key}`);
+    page.click(one);
+    await tick();
+  };
+  return { ...opened, holds, row, control, press, text: (key: string) => row(key).textContent ?? '', type: (key: string, value: string) => type(row(key).querySelector('input')!, value) };
+}
+/** Opens every account, its steps and every plugin. */
+export async function allOpen(page: Page) {
+  for (const press of ['acct.open', 'plg.details', 'acct.where']) for (const one of page.all(`[data-press="${press}"][aria-expanded="false"]`)) page.click(one);
+  await tick();
+}
+export { tick };

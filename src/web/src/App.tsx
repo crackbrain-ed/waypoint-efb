@@ -8,7 +8,7 @@ import { LockScreen } from './components/LockScreen.tsx';
 import { OnThePc } from './components/OnThePc.tsx';
 import { ReportSheet } from './components/ReportSheet.tsx';
 import { Settings } from './components/Settings.tsx';
-import { PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
+import { ArrivalContext, PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
 import { DebriefScreen } from './components/DebriefScreen.tsx';
 import { InsightsPages, type InsightsCalls } from './components/InsightsPages.tsx';
 import type { HistoryCalls } from './useHistory.ts';
@@ -379,7 +379,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
             <ToastContext.Provider value={showToast}>
               <ReportContext.Provider value={reports}>
-                <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
+                <ArrivalContext.Provider value={{ opening: then, onOpened: () => setThen(null) }}>
+                  <WallpaperContext.Provider value={{ preview, setPreview }}>{drawnPage()}</WallpaperContext.Provider>
+                </ArrivalContext.Provider>
               </ReportContext.Provider>
               {/* After the page: the styles find it as the page's next sibling. */}
               {!line && <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />}

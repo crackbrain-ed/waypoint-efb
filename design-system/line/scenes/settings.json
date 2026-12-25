@@ -1,0 +1,2621 @@
+{
+ "accounts": {
+  "title": "Settings",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Planner",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Planner",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Add key",
+     "name": "Add key: Example Flights",
+     "opens": false
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "site"
+       },
+       "name": "Use Example Airlines",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Planner",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "plans"
+       },
+       "name": "Use Example Planner",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Planner"
+       }
+      ]
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "live"
+       },
+       "name": "Use Example Network",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "real"
+       },
+       "name": "Use Example Flights",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ]
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "sky"
+       },
+       "name": "Use Example Forecast",
+       "on": true
+      },
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "xtwn"
+       },
+       "name": "Use Example XTWN",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "own-xjet"
+       },
+       "name": "Use Example XJET",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "control": {
+       "kind": "button",
+       "press": "plg.folder",
+       "args": {},
+       "text": "Open the folder"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "open": {
+  "title": "Settings",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Planner",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Close",
+     "name": "Close: Example Planner",
+     "opens": true
+    },
+    "under": [
+     {
+      "key": "account-plans-identity",
+      "label": "Pilot name",
+      "wide": true,
+      "note": "The name on your account page.",
+      "control": {
+       "kind": "field",
+       "press": "acct.save",
+       "args": {
+        "save": {
+         "route": "/api/setup/simbrief",
+         "field": "value",
+         "with": {
+          "from": "connections"
+         }
+        },
+        "setting": "account-plans-identity"
+       },
+       "type": "text",
+       "value": "example-pilot",
+       "hint": "Pilot ID or username",
+       "text": "Save",
+       "name": "Save: Pilot name"
+      }
+     },
+     {
+      "key": "account-plans-where",
+      "label": "",
+      "steps": {
+       "press": {
+        "press": "acct.where",
+        "args": {
+         "key": "account-plans-where"
+        },
+        "text": "Where do I find it?",
+        "name": "Where do I find it? Example Planner",
+        "opens": true
+       },
+       "list": [
+        "Sign in there in your browser and open your account page.",
+        "Copy the number shown at the top."
+       ],
+       "cant": "Can't find it? It is also in the first email you got.",
+       "link": {
+        "url": "plans.example/account",
+        "words": "plans.example/account",
+        "page": [
+         "help-plans"
+        ]
+       }
+      }
+     },
+     {
+      "key": "account-plans-signIn",
+      "label": "Sign-in",
+      "state": "Not signed in",
+      "tone": "caution"
+     },
+     {
+      "key": "account-plans-browser",
+      "label": "Use my browser instead",
+      "note": "For a sign-in with another account. The plan opens in your browser, and you press Generate there.",
+      "control": {
+       "kind": "switch",
+       "press": "acct.browser",
+       "args": {
+        "save": {
+         "route": "/api/setup/simbrief/browser",
+         "field": "on"
+        },
+        "setting": "account-plans-browser"
+       },
+       "name": "Use my browser instead",
+       "on": false
+      }
+     }
+    ]
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Close",
+     "name": "Close: Example Flights",
+     "opens": true
+    },
+    "under": [
+     {
+      "key": "account-real-key",
+      "label": "Key",
+      "wide": true,
+      "control": {
+       "kind": "field",
+       "press": "acct.key.save",
+       "args": {
+        "save": {
+         "route": "/api/setup/fr24",
+         "field": "token"
+        },
+        "setting": "account-real-key"
+       },
+       "type": "secret",
+       "value": "",
+       "text": "Save",
+       "name": "Save: Key"
+      },
+      "note": "Without a key a free source is used. The key stays on this PC."
+     },
+     {
+      "key": "account-real-ceiling",
+      "label": "Monthly limit",
+      "wide": true,
+      "control": {
+       "kind": "field",
+       "press": "acct.key.limit",
+       "args": {
+        "save": {
+         "route": "/api/setup/fr24-ceiling",
+         "field": "ceiling"
+        },
+        "setting": "account-real-ceiling"
+       },
+       "type": "number",
+       "value": "2000",
+       "text": "Save",
+       "name": "Save: Monthly limit"
+      }
+     }
+    ]
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "site"
+       },
+       "name": "Use Example Airlines",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Planner",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "plans"
+       },
+       "name": "Use Example Planner",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Planner"
+       }
+      ]
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "live"
+       },
+       "name": "Use Example Network",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "real"
+       },
+       "name": "Use Example Flights",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ]
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "sky"
+       },
+       "name": "Use Example Forecast",
+       "on": true
+      },
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "xtwn"
+       },
+       "name": "Use Example XTWN",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "own-xjet"
+       },
+       "name": "Use Example XJET",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "control": {
+       "kind": "button",
+       "press": "plg.folder",
+       "args": {},
+       "text": "Open the folder"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "plugins": {
+  "title": "Settings",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Planner",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Planner",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Add key",
+     "name": "Add key: Example Flights",
+     "opens": false
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "site"
+       },
+       "name": "Use Example Airlines",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Planner",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "plans"
+       },
+       "name": "Use Example Planner",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Planner"
+       }
+      ]
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "live"
+       },
+       "name": "Use Example Network",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "real"
+       },
+       "name": "Use Example Flights",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ]
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "sky"
+       },
+       "name": "Use Example Forecast",
+       "on": true
+      },
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "xtwn"
+       },
+       "name": "Use Example XTWN",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "own-xjet"
+       },
+       "name": "Use Example XJET",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "control": {
+       "kind": "button",
+       "press": "plg.folder",
+       "args": {},
+       "text": "Open the folder"
+      }
+     }
+    ]
+   }
+  ],
+  "to": "Networks"
+ },
+ "apps": {
+  "title": "Settings",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Planner",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Planner",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Add key",
+     "name": "Add key: Example Flights",
+     "opens": false
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "site"
+       },
+       "name": "Use Example Airlines",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Planner",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "plans"
+       },
+       "name": "Use Example Planner",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Planner"
+       }
+      ]
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "live"
+       },
+       "name": "Use Example Network",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "real"
+       },
+       "name": "Use Example Flights",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ]
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "sky"
+       },
+       "name": "Use Example Forecast",
+       "on": true
+      },
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Close",
+        "name": "Close: Example Weather for the whole of the simulated world",
+        "opens": true
+       }
+      ],
+      "under": [
+       {
+        "key": "plugin-wx-startClose",
+        "label": "Started and closed by wayPoint",
+        "control": {
+         "kind": "button",
+         "press": "plg.toFlows",
+         "args": {
+          "plugin": "wx"
+         },
+         "text": "See Flows",
+         "name": "Started and closed by wayPoint: see Flows"
+        }
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "xtwn"
+       },
+       "name": "Use Example XTWN",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "own-xjet"
+       },
+       "name": "Use Example XJET",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "control": {
+       "kind": "button",
+       "press": "plg.folder",
+       "args": {},
+       "text": "Open the folder"
+      }
+     }
+    ]
+   }
+  ],
+  "to": "Apps on this PC"
+ },
+ "aircraft": {
+  "title": "Settings",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Planner",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Planner",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Add key",
+     "name": "Add key: Example Flights",
+     "opens": false
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "site"
+       },
+       "name": "Use Example Airlines",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Planner",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "plans"
+       },
+       "name": "Use Example Planner",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Planner"
+       }
+      ]
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Off. Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "live"
+       },
+       "name": "Use Example Network",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "real"
+       },
+       "name": "Use Example Flights",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ]
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "sky"
+       },
+       "name": "Use Example Forecast",
+       "on": true
+      },
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "xtwn"
+       },
+       "name": "Use Example XTWN",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.plugin",
+       "args": {
+        "plugin": "own-xjet"
+       },
+       "name": "Use Example XJET",
+       "on": false
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "control": {
+       "kind": "button",
+       "press": "plg.folder",
+       "args": {},
+       "text": "Open the folder"
+      }
+     }
+    ]
+   }
+  ],
+  "to": "Aircraft"
+ },
+ "device": {
+  "title": "Settings",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "device",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Planner",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Planner",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Change",
+     "name": "Change: Example Flights",
+     "opens": false
+    }
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Planner",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Planner"
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "state": "Off",
+      "links": [],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the warnings.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours, off",
+      "links": [],
+      "more": "Change this on the PC."
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "more": "Change this on the PC."
+     }
+    ]
+   }
+  ],
+  "to": "Networks"
+ }
+}

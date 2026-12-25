@@ -16,6 +16,9 @@ export interface OpenOnArrival {
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
 export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});
 
+/** What the page that opens is to open on arrival, and that it has done so. The new pages take it from here. */
+export const ArrivalContext = createContext<{ opening: OpenOnArrival | null; onOpened: () => void }>({ opening: null, onOpened: () => {} });
+
 const items: [icon: string, label: string, page: OwnPage | null][] = [
   ['plane', 'Fly', null], ['flows', 'Flows', 'flows'], ['logbook', 'Logbook', 'logbook'], ['settings', 'Settings', 'settings'],
 ];
