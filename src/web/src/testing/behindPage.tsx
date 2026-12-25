@@ -95,7 +95,7 @@ async function kept(): Promise<Record<string, string>> {
     if (showLimit(ends, theme, tint) === MOST_SHOWN) continue;
     const told: LimitsUnder = (sky) => {
       const now = limitsOf(parts, ends, theme, tint, sky);
-      all[keyOf(picture, theme, tint, sky)] = Array.from({ length: 160 }, (_, i) => String.fromCharCode(48 + Math.round(100 * Math.min(...Array.from({ length: 16 }, (_x, n) => now.shares[(Math.floor(i / 16) * 4 + (n >> 2)) * now.cols + (i % 16) * 4 + (n % 4)]))))).join('');
+      all[keyOf(picture, theme, tint, sky)] = [now.even, ...Array.from({ length: now.bands * 160 }, (_, i) => Math.min(...Array.from({ length: 16 }, (_x, n) => now.shares[(Math.floor(i / 16) * 4 + (n >> 2)) * now.cols + (i % 16) * 4 + (n % 4)])))].map((share) => String.fromCharCode(48 + Math.round(100 * share))).join('');
       return now;
     };
     for (const page of Object.keys(pages)) flushSync(() => root.render(<OverPicture key={src + theme} page={page} src={src} most={MOST_SHOWN} words={0} limits={told} tint={tint} ahead={1} />));

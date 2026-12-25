@@ -71,21 +71,23 @@ export function showLimit(ends: Ends | null, theme: Theme, tint: Colour | null =
 interface PartsOf { cols: number; rows: number; side: number; wide: number; high: number; least: ArrayLike<number>; most: ArrayLike<number> }
 /** Colours this near to one another are taken for one, the one that is harder to read on. */
 const ALIKE = 8;
-/** The sky of now as it lies over a picture, at each height of the page where its tone changes. Without one the flat ground. */
-function veilsOf(sky: SkyNow | null, theme: Theme, tint: Colour | null): readonly Colour[] {
+/** In so many steps the tone over the sky is looked at, from none at the foot of the page to whole at its top. */
+const BANDS = 8;
+/** The sky of now as it lies over a picture, in each step of its tone. Without one the flat ground. */
+function veilsOf(sky: SkyNow | null, theme: Theme, tint: Colour | null): readonly (readonly Colour[])[] {
   const over = (c: Colour) => (tint ? mix(c, tint, TINT_SHARE) : c);
-  return sky ? sky.colors.flatMap((c) => [0, 0.38, 0.82, 1].map((share) => mix(over(c), over(sky.ground), share))) : [over(GROUND[theme])];
+  return sky ? Array.from({ length: BANDS }, (_, i) => sky.colors.flatMap((c) => [i, i + 1].map((n) => mix(over(c), over(sky.ground), n / BANDS)))) : [[over(GROUND[theme])]];
 }
-/** How much of each part of a picture may show behind words and signs under this sky, and how much everywhere, each 0 to 0.6. */
+/** How much of each part of a picture may show behind words and signs under this sky, and how much everywhere, each 0 to 0.6. `even` is what one strength for the whole page would be, under every sky there can be. */
 export function limitsOf({ least, most, ...rest }: PartsOf, ends: Ends | null, theme: Theme, tint: Colour | null = null, sky: SkyNow | null = null) {
-  const veils = veilsOf(sky, theme, tint), hard = theme === 'dark' ? most : least, to = (v: number) => (theme === 'dark' ? Math.min(255, Math.ceil(v / ALIKE) * ALIKE) : Math.floor(v / ALIKE) * ALIKE), had = new Map<number, number>();
-  const shares = Array.from({ length: rest.cols * rest.rows }, (_, i) => {
+  const bands = veilsOf(sky, theme, tint), hard = theme === 'dark' ? most : least, to = (v: number) => (theme === 'dark' ? Math.min(255, Math.ceil(v / ALIKE) * ALIKE) : Math.floor(v / ALIKE) * ALIKE);
+  const shares = bands.flatMap((veils) => { const had = new Map<number, number>(); return Array.from({ length: rest.cols * rest.rows }, (_, i) => {
     const colour = [0, 1, 2].map((c) => to(hard[i * 3 + c])) as unknown as Colour, key = colour[0] * 65536 + colour[1] * 256 + colour[2];
     let share = had.get(key);
     if (share === undefined) had.set(key, share = showLimit([colour], theme, tint, veils, true) / 100);
     return share;
-  });
-  return { ...rest, shares, least: showLimit(ends, theme, tint, veils, true) / 100 };
+  }); });
+  return { ...rest, bands: bands.length, shares, least: showLimit(ends, theme, tint, bands.flat(), true) / 100, even: showLimit(ends, theme, tint) / 100 };
 }
 
 /** What is drawn of a saved strength. One that shows more than the words allow is drawn at the limit; what is saved stays. */

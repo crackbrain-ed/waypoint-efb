@@ -1,11 +1,11 @@
-// The fade of a picture behind the page: one calm, even change over the whole page, faint at the top where most words stand and clear towards the foot.
+// The fade of a picture behind the page: one calm, even change over the whole page. The picture shows as much as the slider says wherever words allow it.
 // No word has a patch of its own. Each part of the picture shows as much as a word on it allows, whether one stands there or not, and what is hard to read
 // on makes it fainter far around. So words may stand, move and scroll anywhere, and nothing has to be looked up while they do.
 
 /** All that says how the fade looks. */
 export const FADE = {
-  /** At the top of the page there is so much of what may show, and from `from` to `to` all of it comes: shares of the page's height. */
-  top: 0.5, from: 0.1, to: 0.7,
+  /** At the top of the page there is so much of what may show, 1 for all of it (but no less than one strength for the whole page would show), and from `from` to `to` all of it comes: shares of the page's height. */
+  top: 1, from: 0.1, to: 0.7,
   /** A part of the picture that is hard to read on makes it fainter so far around: a share of the page's longer side, and no less than so many pixels. */
   calm: 0.1, calmLeast: 64,
 };
@@ -15,7 +15,15 @@ export const CELL = 8;
 const soft = (v: number): number => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
 
 /** How much of a picture may show behind words in each part of it, 0 to 1, and how much everywhere. The parts are square and go across from the top. */
-export interface Limits { cols: number; rows: number; shares: ArrayLike<number>; least: number; /** The size of the picture, and of one part. */ wide: number; high: number; side: number }
+export interface Limits {
+  cols: number; rows: number; shares: ArrayLike<number>; least: number;
+  /** The tone over the sky is stronger towards the top. All parts come once for each of so many steps of it, from none to whole. */
+  bands: number;
+  /** What one strength for the whole page would show: the fade leaves no less, as far as the parts allow it. */
+  even: number;
+  /** The size of the picture, and of one part. */
+  wide: number; high: number; side: number;
+}
 /** How much of the picture shows in each square of the page, across from the top. */
 export interface Shares { cols: number; rows: number; all: Float32Array }
 
@@ -29,16 +37,16 @@ function smooth(from: Float32Array, to: Float32Array, cols: number, rows: number
 }
 
 /** How much may show in each square of the page, for a picture that fills it from its middle. A square counts with those beside it. */
-export function allowedOf(cols: number, rows: number, { cols: across, rows: down, shares, least, wide, high, side }: Limits, width: number, height: number): Float32Array {
+export function allowedOf(cols: number, rows: number, { cols: across, rows: down, shares, least, bands, wide, high, side }: Limits, width: number, height: number): Float32Array {
   const all = new Float32Array(cols * rows), by = Math.max(width / wide, height / high), part = side * by, left = (width - wide * by) / 2, top = (height - high * by) / 2, w = width / cols, h = height / rows;
   const ends = (at: number, size: number, from: number, many: number) => [Math.max(0, Math.min(many - 1, Math.floor(((at - 1) * size - from) / part))), Math.max(0, Math.min(many - 1, Math.floor(((at + 2) * size - from) / part)))];
   const xs = Array.from({ length: cols }, (_, col) => ends(col, w, left, across));
   for (let row = 0, i = 0; row < rows; row++) {
-    const [y0, y1] = ends(row, h, top, down);
+    const [y0, y1] = ends(row, h, top, down), band = (at: number) => Math.min(bands - 1, Math.floor(toneAt(Math.min(1, Math.max(0, at / rows))) * bands)), b0 = band(row + 2), b1 = band(row - 1);
     for (let col = 0; col < cols; col++, i++) {
       const [x0, x1] = xs[col];
       let most = 1;
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) most = Math.min(most, shares[y * across + x]);
+      for (let b = b0; b <= b1; b++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) most = Math.min(most, shares[(b * down + y) * across + x]);
       all[i] = Math.max(most, least);
     }
   }
@@ -64,12 +72,12 @@ export function calmOf(allowed: Float32Array, cols: number, rows: number): Float
   return now;
 }
 
-/** How much of the picture shows in each square, 0 to `most`, where the slider is at its highest. */
-export function sharesOf(limits: Limits, most: number, width: number, height: number): Shares {
+/** How much of the picture shows in each square: `share`, as the slider says, wherever the words allow it, and what they allow elsewhere. */
+export function sharesOf(limits: Limits, share: number, width: number, height: number): Shares {
   const cols = Math.max(1, Math.ceil(width / CELL)), rows = Math.max(1, Math.ceil(height / CELL)), all = calmOf(allowedOf(cols, rows, limits, width, height), cols, rows);
   for (let row = 0, i = 0; row < rows; row++) {
     const comes = FADE.top + (1 - FADE.top) * soft(((row + 0.5) / rows - FADE.from) / (FADE.to - FADE.from));
-    for (let col = 0; col < cols; col++, i++) all[i] = Math.min(most, all[i]) * comes;
+    for (let col = 0; col < cols; col++, i++) all[i] = Math.min(share, Math.max(all[i] * comes, Math.min(limits.even, all[i])));
   }
   return { cols, rows, all };
 }
@@ -84,7 +92,7 @@ function toneAt(down: number): number {
   return between(was, is, (down - from) / (to - from));
 }
 
-/** The fade as points of a small drawing: the sky's own colour, so that nothing but less of the picture is seen. `most`: the highest share there can be. */
+/** The fade as points of a small drawing: the sky's own colour, so that nothing but less of the picture is seen. `most`: what shows where nothing is taken away. */
 export function pointsOf({ cols, rows, all }: Shares, { across, tone }: SkyOver, most: number): Uint8ClampedArray<ArrayBuffer> {
   const points = new Uint8ClampedArray(cols * rows * 4);
   for (let row = 0, i = 0; row < rows; row++) {

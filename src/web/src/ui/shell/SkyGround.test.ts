@@ -86,7 +86,7 @@ function fading() {
   proto.getContext = (() => ({ createImageData: (w: number, n: number) => ({ data: new Uint8ClampedArray(w * n * 4) }), putImageData: ({ data }: { data: Uint8ClampedArray }) => { put.push(data); } })) as never;
   return { told, put, noPen: () => { proto.getContext = (() => null) as never; }, end: () => { delete world.ResizeObserver; proto.getContext = had; } };
 }
-const limits = (share: number) => () => ({ cols: 1, rows: 1, side: 100, wide: 100, high: 100, shares: [share], least: share });
+const limits = (share: number) => () => ({ cols: 1, rows: 1, side: 100, wide: 100, high: 100, shares: [share], bands: 1, least: share, even: share });
 const veilOf = (at: HTMLElement) => at.style.getPropertyValue('--wl-sky-ground-veil');
 
 test('F8: a picture with its limits is faded; without them, or in a browser that can\'t, it is faint everywhere', () => {
@@ -99,8 +99,8 @@ test('F8: a picture with its limits is faded; without them, or in a browser that
     assert.deepEqual([...find('.wl-sky-ground').children].map((c) => c.className), ['wl-sky-ground__picture', 'wl-sky-ground__fade', 'wl-sky-ground__veil']);
     assert.equal(veilOf(find('.wl-sky-ground')), '0.4');
     told.at(-1)!(800, 600);
-    // Of the 60 % that can show, 6 are left at the foot, and less at the top.
-    assert.ok(foot() >= 0.9 && foot() < 0.905 && put.at(-1)![3] / 255 > 0.94, `${foot()}`);
+    // Of the 60 % that can show, 6 are left, at the top as at the foot.
+    assert.ok(foot() >= 0.9 && foot() < 0.905 && put.at(-1)![3] / 255 === foot(), `${foot()}`);
     told.at(-1)!(800, 600);
     again(h(SkyGround, { ...props }));
     assert.equal(put.length, 1, 'the same size, sky and picture are not drawn again');
@@ -108,6 +108,8 @@ test('F8: a picture with its limits is faded; without them, or in a browser that
     assert.equal(put.length, 2, 'a turned device');
     again(h(SkyGround, { ...props, limits: limits(0.3) }));
     assert.ok(foot() >= 0.5 && foot() < 0.505 && put.length === 3, 'another picture is drawn at once');
+    again(h(SkyGround, { ...props, limits: limits(0.3), veil: 0.8 }));
+    assert.ok(foot() === 0 && put.length === 4, 'the slider at 20 where 30 may show: nothing is taken away');
     again(h(SkyGround, { ...props, limits: null }));
     assert.deepEqual([veilOf(find('.wl-sky-ground')), place.querySelectorAll('canvas').length], ['0.95', 0], 'no limits');
     again(h(SkyGround, { ...props, picture: null }));

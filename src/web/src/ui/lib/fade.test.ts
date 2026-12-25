@@ -9,10 +9,10 @@ let seed = 11;
 const chance = (most: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return (seed / 2147483648) * most; };
 const SIZES = [[1280, 800], [2560, 1440], [800, 1280], [390, 844], [360, 640], [333, 217]] as const, MOST = 0.6;
 /** A picture that is easy to read on but for the parts it is given. */
-const picture = (hard: [col: number, row: number, share: number][], cols = 64, rows = 40, least = 0.05): Limits => {
-  const shares = new Float32Array(cols * rows).fill(MOST);
+const picture = (hard: [col: number, row: number, share: number][], cols = 64, rows = 40, least = 0.05, even = least, rest = MOST): Limits => {
+  const shares = new Float32Array(cols * rows).fill(rest);
   for (const [col, row, share] of hard) shares[row * cols + col] = share;
-  return { cols, rows, side: 40, wide: cols * 40, high: rows * 40, shares, least };
+  return { cols, rows, side: 40, wide: cols * 40, high: rows * 40, shares, least, bands: 1, even };
 };
 const some = (cols = 64, rows = 40) => picture(Array.from({ length: 1 + chance(30) }, () => [Math.floor(chance(cols)), Math.floor(chance(rows)), 0.05 + chance(0.5)]), cols, rows);
 
@@ -27,15 +27,42 @@ test('risk 1: nowhere does more of a part of the picture show than a word on it 
   }
 });
 
-test('the picture is fainter at the top and clear towards the foot, the same all across, and has no hole where a word could be', () => {
+test('where words allow it the picture is the same all across and never fainter further down, and has no hole where a word could be', () => {
   for (const [width, height] of SIZES) {
     const { cols, rows, all } = sharesOf(picture([]), MOST, width, height), column = Array.from({ length: rows }, (_, row) => all[row * cols]);
     assert.ok(Math.abs(column[0] - MOST * FADE.top) < 0.01 && Math.abs(column.at(-1)! - MOST) < 1e-6);
     assert.ok(column.every((v, i) => !i || v >= column[i - 1]));
     assert.ok(all.every((v, i) => Math.abs(v - column[Math.floor(i / cols)]) < 1e-6));
   }
-  // Where nothing is known but the worst, it is as faint as that everywhere.
-  assert.ok(sharesOf(picture([], 1, 1, 0.05), 0.05, 1280, 800).all.every((v) => v <= 0.05 + 1e-6 && v >= 0.05 * FADE.top - 1e-6));
+});
+
+test('the slider means what it says: so much shows wherever words allow it, and more of it never shows less', () => {
+  for (const [width, height] of SIZES) for (const limits of [some(), some(), picture([], 1, 1, 0.05, 0.05, 0.05), picture([], 64, 40, 0.3, 0.05, 0.3)]) {
+    const highest = sharesOf(limits, MOST, width, height).all;
+    let before = new Float32Array(highest.length);
+    for (let slider = 10; slider <= 60; slider += 5) {
+      const { all } = sharesOf(limits, slider / 100, width, height);
+      assert.ok(all.every((v, i) => Math.abs(v - Math.min(slider / 100, highest[i])) < 1e-6 && v >= before[i]), `${width}x${height}, ${slider}`);
+      before = all;
+    }
+  }
+  assert.ok(sharesOf(picture([], 64, 40, 0.3, 0.05, 0.3), 0.2, 1280, 800).all.every((v) => Math.abs(v - 0.2) < 1e-6), 'at 20 there is 20 % on the whole page where 30 may show');
+});
+
+test('no less shows than one strength for the whole page would, whatever the fade takes away at the top', () => {
+  const was = FADE.top;
+  for (const top of [was, 0.5, 0]) {
+    Object.assign(FADE, { top });
+    for (const [width, height] of SIZES) for (const slider of [0.1, 0.2, MOST]) assert.ok(sharesOf(picture([[30, 22, 0.12]], 64, 40, 0.12, 0.12), slider, width, height).all.every((v) => v >= Math.min(slider, 0.12) - 1e-6));
+  }
+  Object.assign(FADE, { top: was });
+});
+
+test('risk 1: under a tone that is stronger at the top each height has the limit of its own step of the tone', () => {
+  const flat = picture([], 8, 5), bands = 4, shares = [0.1, 0.2, 0.3, 0.4].flatMap((share) => new Array<number>(40).fill(share)), { rows, cols, all } = sharesOf({ ...flat, shares, bands, least: 0.1, even: 0.1 }, MOST, 1280, 800);
+  const toneOf = (down: number) => { const i = TONE.findIndex(([at]) => at >= down), [a, x] = TONE[i - 1], [b, y] = TONE[i]; return x + ((y - x) * (down - a)) / (b - a); };
+  for (let row = 0; row < rows; row++) assert.ok(all[row * cols] <= [0.1, 0.2, 0.3, 0.4][Math.min(3, Math.floor(toneOf((row + 0.999) / rows) * 4))] + 1e-6, `row ${row}`);
+  assert.ok(all[0] > 0.3 && all.at(-1)! <= 0.1 + 1e-6);
 });
 
 test('risk 3: from one pixel to the next no more than 1.5 % of the picture comes or goes, also around the one white lamp in a black picture', () => {
