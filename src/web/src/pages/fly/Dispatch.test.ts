@@ -149,3 +149,26 @@ test('a name from the catalogue or the core is text on the page, never markup', 
   assert.match(page.text('.wl-sentence__words'), /<img src=x/);
   end();
 });
+
+test('a controller who wants to talk leaves the ask its words, beside its presses', async () => {
+  const [s] = dispatchViews.talks(), { page, end } = await openLine(s);
+  const groups = [...document.querySelectorAll<HTMLElement>('.wl-app-shell__ask')];
+  assert.equal(groups.length, 2);
+  assert.match(groups[0].textContent!, /wants to talk to you/);
+  assert.match(groups[1].textContent!, /Paste the callsign and the type/);
+  assert.equal(groups[1].querySelectorAll('[data-press="dis.skip"]').length, 1);
+  assert.equal(groups[0].querySelectorAll('[data-press^="dis."]').length, 0);
+  assert.equal(page.all('.wl-app-shell__side [data-press^="dis."]').length, 0);
+  end();
+});
+
+test('what the core refuses of one question keeps the words of all of them', async () => {
+  const { page, sent, end } = await openLine(dispatchViews.count()[0]), before = page.text('.wl-app-shell__ask .wl-sentence__words');
+  page.click(page.button('Leave it to me'));
+  await tick();
+  await sent[0].answer({ error: { message: 'It is too late to stop it.', code: 'x' } }, 409);
+  assert.match(document.querySelector('.wl-app-shell__said')!.textContent!, /It is too late to stop it\./);
+  assert.equal(document.querySelectorAll('.wl-app-shell__ask').length, 2);
+  assert.equal(page.text('.wl-app-shell__ask .wl-sentence__words'), before);
+  end();
+});

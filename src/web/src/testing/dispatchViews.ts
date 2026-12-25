@@ -17,6 +17,13 @@ const rests = (name: Name, at: string, line: string, more: Partial<PlanAsk> = {}
 });
 /** The network's own check of who is there: the core opens the place, the pilot answers. */
 const human = (): Snapshot => rests('vatsim-file-working', 'robotCheck', 'VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that.', { open: 'Do the security check' });
+/** The countdown to a press in the tracker. */
+const counting = (s: Snapshot): Snapshot => { s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 }; return s; };
+/** A controller who wants to talk while something is asked. */
+const talking = (s: Snapshot): Snapshot => {
+  s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXA_TWR', frequency: '120.500', at: new Date(Date.parse(s.now) - 20000).toISOString(), text: 'XAMPLE1, contact me on 120.500 please.' }];
+  return s;
+};
 export const dispatchViews = {
   book: () => [after('vamsys-window-working', 1), false], plan: () => [after('plan-window-working', 4), false], wait: () => [after('plan-window-pressed', 13), false],
   fill: () => [after('vatsim-file-working', 6), false], file: () => [human(), false], sent: () => [after('vatsim-file-pressed', 12), false], conn: () => [after('vatsim-connect-sent', 3), false],
@@ -29,5 +36,8 @@ export const dispatchViews = {
   alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); }), false],
   failed: () => [rests('vatsim-file-working', 'pageChanged', 'wayPoint did not file: the page is not the form it knows. Press Look at the form to check it and file it there.', { open: 'Look at the form' }), false],
   stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed. Press Open vAMSYS again to go on.", { open: 'Open vAMSYS again' }), false],
+  // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.
+  count: () => [counting(load('vatsim-submit')), false], counts: () => [counting(load('vatsim-connect-countdown')), false], filed: () => [load('vatsim-differs'), false], place: () => [load('plan-wrong-airport'), false],
+  three: () => [counting(load('vatsim-differs')), false], talks: () => [talking(load('vatsim-connect')), false],
   asks: () => [load('vamsys-window-stopped'), false], lost: () => [after('vatsim-file-working', 6), true],
 } satisfies Record<string, () => [Snapshot, boolean]>;

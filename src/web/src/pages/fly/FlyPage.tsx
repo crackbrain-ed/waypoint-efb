@@ -26,7 +26,7 @@ function Stage({ told, lost, place, actions, still, nav, front, drawing }: PageP
       <AppShell title={drawing.list.title} place={place} nav={nav} sky={around.sky}
         header={<Head told={told} lost={lost} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
         stage={{
-          sentence: sentence.drawn,
+          sentence: sentence.drawn, asks: asks.questions,
           values: <ValueGrid lead={lead && <LeadValue {...lead} word={values.some((v) => v.lead && v.word)} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call more={more.of(atc.value)} />,
           next: atc?.next && <Value wire="atc.next" next={atc.next} />,

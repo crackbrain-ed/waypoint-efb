@@ -81,7 +81,8 @@ const coreSays = (s: Snapshot): string => JSON.stringify([s.flight?.asks, s.flig
 const ofCore = (text: string, s: Snapshot, listed: (one: string) => boolean) => text.split(/(?<=\.) /).every((one) => listed(one) || coreSays(s).includes(JSON.stringify(one.replace(/\.$/, '')).slice(1, -1).toLowerCase()));
 /** Every word of a drawing, those too that come from a file of today. A figure without a word is none. */
 const drawn = (m: Built): string[] => [
-  m.sentence?.text, m.sentence?.second, ...(m.step ? [...m.step.steps.map((x) => x.name), ...m.step.ways.map((w) => w.label), ...m.step.copies.map((c) => c.name)] : []), m.sentence?.tag, m.net.text,
+  m.sentence?.text, m.sentence?.second, ...(m.step ? [...m.step.steps.map((x) => x.name), ...m.step.ways.map((w) => w.label), ...m.step.copies.map((c) => c.name),
+    ...(m.step.questions ?? []).flatMap((q) => [q.sentence.text, q.sentence.second, q.sentence.tag, q.filled?.label, q.quiet?.label, ...q.ways.map((w) => w.label), ...q.copies.map((c) => c.name)])] : []), m.sentence?.tag, m.net.text,
   m.atc?.value.sign, /^.*, next$|(?<=, ).*$/.exec(m.atc?.next?.text ?? '')?.[0], m.clear?.label, ...m.ways.menu.flatMap((w) => [w.text, w.opens]), ...m.ways.outs.map((w) => w.text),
   ...m.values.flatMap((v) => [v.label, v.unit, v.sign, v.tag?.text, v.under?.text, /\p{Ll}{3}/u.test(v.figure ?? '') ? v.figure : null]),
   ...[m.buttons.filled, m.buttons.quiet, m.buttons.link].map((b) => b?.label),

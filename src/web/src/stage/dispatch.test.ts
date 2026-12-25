@@ -28,7 +28,7 @@ const askOf = (s: Snapshot, id?: PlanAsk['id']) => s.flight!.asks!.find((a) => (
 const steps = (d: StageDrawing) => d.step!.steps.map((x) => `${x.name}: ${x.state}`);
 const node = (d: StageDrawing, id: string) => d.line.nodes.find((n) => n.id === id)!;
 /** Every press that is offered, with those in the menu. */
-const offered = (d: StageDrawing) => [d.buttons.filled, d.buttons.quiet, d.buttons.link, ...(d.step?.ways ?? [])].filter((b) => !!b);
+const offered = (d: StageDrawing) => [d.buttons.filled, d.buttons.quiet, d.buttons.link, ...(d.step?.ways ?? []), ...(d.step?.questions ?? []).flatMap((q) => [q.filled, q.quiet, ...q.ways])].filter((b) => !!b);
 
 beforeEach(() => learn(wholeCatalogue()));
 afterEach(() => learn(wholeCatalogue()));

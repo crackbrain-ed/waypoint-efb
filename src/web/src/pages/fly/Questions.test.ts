@@ -1,0 +1,100 @@
+// Several questions at once: a press never stands without the sentence it answers, and none of today's page is missing or only in More.
+import assert from 'node:assert/strict';
+import { after, afterEach, test } from 'node:test';
+import { onStandAsks } from '../../asks.ts';
+import { askRows } from '../../stage/asks.ts';
+import type { PlanAsk, Snapshot } from '../../state.ts';
+import { close, document, media, render } from '../../testing/dom.ts';
+import { load, openLine, tick } from '../../testing/aroundViews.ts';
+
+after(close);
+afterEach(() => { media.phone = false; });
+
+const checks = { tonights: { id: 'tonights', state: 'differs', note: 'plan to XEXD, you typed XEXB', distanceNm: null }, filing: { id: 'filing', state: 'differs', note: 'level filed FL240, plan FL250', distanceNm: null },
+  atOrigin: { id: 'atOrigin', state: 'differs', note: '148 nm from XEXA', distanceNm: 148 } } as const;
+const countdowns = { none: [], tracker: ['tracker'], client: ['client'], both: ['tracker', 'client'] } as const;
+/** The flight with this ask, this countdown and this difference at once. */
+function at(id: PlanAsk['id'], count: keyof typeof countdowns, differs: keyof typeof checks | 'none'): Snapshot {
+  const s = load('vatsim-differs'); if (id === 'jumpseat') s.flight!.start = { ...load('vamsys-jumpseat').flight!.start!, scenario: 'vamsysVatsim' };
+  const flight = s.flight!, model = flight.asks!.find((a) => a.state === 'current')!, on: readonly string[] = countdowns[count];
+  const ask = (x: PlanAsk['id'], more: Partial<PlanAsk> = {}): PlanAsk => ({ ...model, id: x, state: 'current', title: `Title of ${x}`, line: `Words of ${x}.`, said: true, ...more });
+  const client = ask(id === 'disconnect' ? id : 'connect', { countdown: { round: 4, secondsLeft: 6 } });
+  flight.asks = on.includes('client') ? [client, ...(id === client.id ? [] : [ask(id, { state: 'waiting' })])] : [ask(id)];
+  flight.checks = differs === 'none' ? [] : [checks[differs]] as unknown as typeof flight.checks;
+  if (on.includes('tracker')) s.pegasus = { flightId: flight.id, step: 'refresh', round: 3, secondsLeft: 8 } as Snapshot['pegasus'];
+  return s;
+}
+
+const all = (host: ParentNode, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
+const label = (b: HTMLElement) => b.textContent!.trim();
+/** Today's page says some of them in other words. */
+const same: Record<string, string> = { 'Read the plan again': 'Read plan again' };
+const sorted = (words: string[]) => words.map((w) => same[w] ?? w).sort();
+const plain = (text: string) => text.replace(/\s+/g, ' ');
+
+/** What today's page offers, by the question it answers. */
+async function today(s: Snapshot, lock: { here: 'pc' | 'tablet' }) {
+  const page = render(s, { lock: { locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, ...lock } });
+  await tick();
+  const offered = {
+    tracker: all(document, 'button').map(label).filter((w) => w === 'Leave it to me'),
+    differs: sorted(all(document, '.wp-differ__actions button').map(label)),
+    // An ask in the tracker stands twice on it.
+    asked: sorted([...new Set(all(document, '.ol-ask__actions button').map(label).filter((w) => w !== 'Other ways'))]),
+    copies: all(document, '.ol-ask__copy, .ol-ask__foldp').length > 0,
+  };
+  page.unmount();
+  return offered;
+}
+
+/** What the line offers, by the question whose words stand beside it: with its menu open, whose title says which one it answers. */
+async function online(page: Awaited<ReturnType<typeof openLine>>['page']) {
+  const groups = all(document, '.wl-app-shell__ask'), seen: Record<string, { words: string; presses: string[]; copies: boolean }> = {};
+  const hosts: [string, HTMLElement, HTMLElement][] = groups.length
+    ? groups.map((g) => [g.dataset.ask!, g, g]) : [['one', document.querySelector<HTMLElement>('.wl-app-shell__said')!, document.querySelector<HTMLElement>('.wl-app-shell__side')!]];
+  for (const [key, said, host] of hosts) {
+    const words = plain(said.querySelector('.wl-sentence')!.textContent!), presses = all(host, 'button:not([data-press="dis.ways"], [data-press="dis.values"], [data-press^="more."], [data-press^="atc."])').map(label);
+    for (const menu of all(host, '[data-press="dis.ways"]')) {
+      page.click(menu);
+      await tick();
+      const open = document.querySelector('.wl-popover, .wl-bottom-sheet')!;
+      if (groups.length) assert.ok(words.includes(plain(open.querySelector('h2')!.textContent!)), `${key}: the menu does not name its question`);
+      presses.push(...all(open, '[role="menuitem"]').map(label));
+      page.click(menu);
+      await tick();
+    }
+    seen[key] = { words, presses: sorted(presses), copies: !!host.querySelector('[data-press="dis.values"]') };
+  }
+  return seen;
+}
+
+test('every ask with every countdown and every difference: each has its words, its own presses beside them, and all that today\'s page offers', async () => {
+  let walked = 0, together = 0;
+  const places = ['pc', 'tablet', 'phone'] as const;
+  for (const id of (Object.keys(askRows) as PlanAsk['id'][]).filter((x) => !onStandAsks.includes(x))) {
+    for (const count of Object.keys(countdowns) as (keyof typeof countdowns)[]) for (const differs of ['none', 'tonights', 'filing', 'atOrigin'] as const) {
+      const place = places[walked++ % 3], of = `${id}, countdown ${count}, difference ${differs}, ${place}`, lock = { here: place === 'pc' ? 'pc' : 'tablet' } as const;
+      media.phone = place === 'phone';
+      const old = await today(at(id, count, differs), lock), { page, sent, end } = await openLine(at(id, count, differs), { lock }), now = await online(page);
+      const client = count === 'client' || count === 'both', tracker = count === 'tracker' || count === 'both';
+      // Every question that stands has its own sentence, and says what it asks.
+      const own = Object.keys(now), askKey = client ? (id === 'disconnect' ? id : 'connect') : id;
+      assert.deepEqual([...own].sort(), own.length === 1 ? ['one'] : [...(tracker ? ['tracker'] : []), ...(differs === 'none' ? [] : ['differs']), askKey].sort(), of);
+      const asked = now[own.length === 1 ? 'one' : askKey];
+      assert.ok(asked.words.includes(`Words of ${askKey}.`), `${of}: ${asked.words}`);
+      assert.deepEqual(asked.presses, old.asked, `${of}: the ask`);
+      assert.equal(asked.copies, old.copies, `${of}: the values to copy`);
+      if (tracker) { assert.match(now.tracker.words, /Refreshing your bookings/); assert.deepEqual(now.tracker.presses, old.tracker, `${of}: the countdown`); assert.equal(old.tracker.length, 1, of); }
+      if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 nm/); assert.deepEqual(now.differs.presses, old.differs, `${of}: the difference`); }
+      if (own.length > 1) {
+        together++;
+        // No press of the step stands outside a question.
+        assert.deepEqual(all(document, '.wl-app-shell__side [data-press^="dis."], .wl-app-shell__side [data-press="deb.leave"]').map(label), [], of);
+        assert.ok(all(document, '.wl-app-shell__ask .wl-button:not(.wl-button--quiet, .wl-button--link)').length <= 1, `${of}: more than one filled`);
+      }
+      assert.equal(sent.length, 0, of);
+      end();
+    }
+  }
+  assert.ok(walked > 150 && together > 130, `${walked} ${together}`);
+});

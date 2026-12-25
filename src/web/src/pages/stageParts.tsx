@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
 import type { StageList } from '../stage/more.ts';
+import type { StageSentence } from '../stage/sentence.ts';
 import type { StageValue } from '../stage/values.ts';
 import type { StageWay } from '../stage/ways.ts';
 import { MoreList } from '../ui/base/MoreList.tsx';
@@ -68,10 +69,15 @@ export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, acti
 
 /** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
 const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read'];
+/** A sentence of the model as it is drawn. */
+export const drawSentence = ({ tone, icon, text, second, tag, share, time }: StageSentence, lost: boolean): ReactNode => <Sentence tone={tone} icon={icon} second={second} tag={tag} share={share} time={time} work={!lost}>{text}</Sentence>;
 /** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. */
 export function useSaid({ sentence, buttons, step }: StageDrawing, lost: boolean, actions: Actions): { drawn: ReactNode; refused: boolean } {
-  const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...(step?.ways ?? []).map((w) => w.press as SentId), ...OF_THE_HEAD])];
+  const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...[step, ...(step?.questions ?? [])].flatMap((q) => q?.ways ?? []).map((w) => w.press as SentId), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet]).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
   const refused = useSyncExternalStore(actions.subscribe, () => ids.map(actions.refusal).find((r) => r !== null) ?? null);
-  if (refused && !lost) return { refused: true, drawn: <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence> };
-  return { refused: false, drawn: sentence && <Sentence tone={sentence.tone} icon={sentence.icon} second={sentence.second} tag={sentence.tag} share={sentence.share} time={sentence.time} work={!lost}>{sentence.text}</Sentence> };
+  // Questions that stand together are drawn with their presses, so here is only what is said over them.
+  const own = sentence && !step?.questions ? drawSentence(sentence, lost) : null;
+  // The presses of a step stay, and so do the words they answer.
+  if (refused && !lost) return { refused: true, drawn: <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{step && own}</> };
+  return { refused: false, drawn: own };
 }

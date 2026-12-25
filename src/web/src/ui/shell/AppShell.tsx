@@ -6,6 +6,8 @@ export interface Stage {
   values?: ReactNode;
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
+  /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[] }[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -39,7 +41,7 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
-function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, set, line, before, foot, between, pictures } }: { title: ReactNode; stage: Stage }) {
+function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, between, pictures } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
   return (
     <main className="wl-app-shell__stage" data-before={before || undefined} data-foot={footed ? undefined : 'none'}>
@@ -47,7 +49,17 @@ function Bands({ title, stage: { values, sentence, atc, next, actions, boxes, se
       <div className="wl-app-shell__top">
         {title}
         <div className="wl-app-shell__now">
-          {sentence && <div className="wl-app-shell__said">{sentence}</div>}
+          {(sentence || asks.length > 0) && (
+            <div className="wl-app-shell__said">
+              {sentence}
+              {asks.map((a) => (
+                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
+                  {a.sentence}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
+                </div>
+              ))}
+            </div>
+          )}
           {values && <div className="wl-app-shell__values">{values}</div>}
         </div>
         {(boxes || set) && <div className="wl-app-shell__form">{boxes && <div className="wl-app-shell__boxes">{boxes}</div>}{set}</div>}

@@ -14,7 +14,8 @@ export const STEP_ROWS = { phone: 4, wide: 7 };
 
 export interface UnderStop { under: string; steps: SmallStep[]; work: boolean; before?: string; after?: string }
 export function underStop(step: StageAsk | null | undefined, phone: boolean): UnderStop | null {
-  if (!step || step.steps.length === 0) return null;
+  // Three questions leave a phone no room under the line. Each says its own step.
+  if (!step || step.steps.length === 0 || (phone && (step.questions?.length ?? 0) > 2)) return null;
   const { shown, hidden } = shortened(step.steps, phone ? STEP_ROWS.phone : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} stopped`].filter(Boolean).join(', ');
   return { under: step.under, steps: shown, work: step.work, ...(hidden.done > 0 && { before: `${hidden.done} done` }), ...(after && { after }) };
 }
@@ -24,4 +25,6 @@ export const panels: Record<Panel, { press: PressId; label: string; icon: string
   values: { press: 'dis.values', label: 'Values to copy', icon: 'copy' }, ways: { press: 'dis.ways', label: 'Other ways', icon: 'more' },
 };
 /** Which of the two stand there. A report can be written where it went wrong. */
-export const panelsOf = (step: Pick<StageAsk, 'ways' | 'copies' | 'wrong'> | null | undefined): Panel[] => [...(step?.copies.length ? ['values' as const] : []), ...(step && (step.ways.length || step.wrong) ? ['ways' as const] : [])];
+export const panelsOf = (step: { ways: readonly unknown[]; copies: readonly unknown[]; wrong: boolean } | null | undefined): Panel[] => [...(step?.copies.length ? ['values' as const] : []), ...(step && (step.ways.length || step.wrong) ? ['ways' as const] : [])];
+/** On a phone a question with ATC over it, or two questions, take the whole page: the weather is back with the answer. */
+export const fills = ({ phone, asked, called, filled, several }: Record<'phone' | 'asked' | 'called' | 'filled' | 'several', boolean>): boolean => phone && asked && (several || (called && filled));

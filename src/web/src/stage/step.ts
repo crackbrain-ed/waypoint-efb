@@ -24,6 +24,8 @@ import { isSlow, LONGER, workedFor } from './working.ts';
 /** `words` and `press`: why it failed, or what the pilot has to do, and the press for it. */
 export interface SmallStep { name: string; state: StepState; words?: string; press?: AskPress }
 export interface StageStep {
+  /** What it is about: the id of an ask, or its own name. */
+  key: string;
   /** Its stop; null for one that is asked later in the flight. */
   stop: StopId | null;
   act: ActivityId | null;
@@ -33,6 +35,8 @@ export interface StageStep {
   /** What hangs under the stop. */
   steps: SmallStep[];
   filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; copies: Copy[];
+  /** What stands beside it at the same time, each with its own sentence and presses. */
+  also?: StageStep[];
 }
 
 const NO_STEPS: ActivityMap = { steps: [], done: [], yours: [], failed: [], stopped: [], moves: 'nothing' };
@@ -101,14 +105,14 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   // A countdown is stopped with a button, and at the amber brake Done stands beside the way there.
   const quiet = ask.countdown ? rest[0] : ask.amber ? rest.find((w) => w.press === 'dis.done') ?? null : null;
   return {
-    stop: row.stop, act, look: stands, sentence, activity: activity ?? (act ? { state, steps: [], moves: 'nothing' } : null),
+    key: ask.id, stop: row.stop, act, look: stands, sentence, activity: activity ?? (act ? { state, steps: [], moves: 'nothing' } : null),
     steps: works ? all : [{ name: does ?? ask.title.replace(/\.$/, ''), state, ...(does && does !== text && { words: text }), ...(filled && { press: filled }) }],
     filled, quiet, ways: [...rest.filter((w) => w !== quiet), ...offPress(s, row.stop, page.lost)], copies,
   };
 }
 
-/** A plan that is not the flight as it was typed, or a filing that is not the plan. It comes before the asks, whose presses stay beside its own. */
-function ofDifference(s: Snapshot, page: Page, flight: string, behind: StageStep | null): StageStep | null {
+/** A plan that is not the flight as it was typed, or a filing that is not the plan. */
+function ofDifference(s: Snapshot, page: Page, flight: string): StageStep | null {
   const over = overFlight(s), checks = live.checks(s), start = live.start(s), plan = live.plan(s);
   if (!over) return null;
   const differs = (id: string) => checks?.some((c) => c.id === id && c.state === 'differs'), stop: StopId = differs('tonights') ? 'plan' : differs('atOrigin') ? 'start' : 'file';
@@ -121,10 +125,9 @@ function ofDifference(s: Snapshot, page: Page, flight: string, behind: StageStep
       case 'read': return go('dis.read', words, 'refresh');
     }
   });
-  const [filled = behind?.filled ?? null, ...others] = mine, text = renamed(over.title), taken = new Set([filled, ...others].map((p) => p?.press));
-  const rest = behind ? [behind.filled, ...behind.ways].filter((p): p is AskPress => !!p && p !== filled && !taken.has(p.press)) : [];
+  const [filled = null, ...others] = mine, text = renamed(over.title);
   return {
-    stop, act: null, look: 'turn', activity: null, quiet: null, filled, ways: [...others, ...rest], copies: behind?.copies ?? [],
+    key: 'differs', stop, act: null, look: 'turn', activity: null, quiet: null, filled, ways: others, copies: [],
     sentence: { tone: 'turn', icon: 'mismatch', text, tag: TURN, ...(over.line && { second: renamed(over.line) }) },
     steps: [{ name: { plan: 'Check the plan', start: 'Load the aircraft', file: 'Check the filing' }[stop as 'plan' | 'start' | 'file'], state: 'turn', ...(filled && { press: filled }) }],
   };
@@ -132,14 +135,14 @@ function ofDifference(s: Snapshot, page: Page, flight: string, behind: StageStep
 
 /** The countdown to a press in the tracker, and that press. */
 export const trackerSteps: readonly string[] = ['continue', 'refresh', 'next', 'start', 'forward'];
-function ofTracker(s: Snapshot, page: Page, asked: StageStep | null): StageStep | null {
+function ofTracker(s: Snapshot, page: Page): StageStep | null {
   const step = live.trackerStep(s), count = step && trackerSteps.includes(step) ? countdownOf(s, page.lost) : null;
   if (!count || count.press !== 'deb.leave') return null;
   const names = namesOf(s, 'act.tracker'), activity = activityOf(page.acts?.['act.tracker'] ?? NO_STEPS, 'counting')!;
   return {
-    stop: 'start', act: 'act.tracker', look: 'work', activity, steps: activity.steps.map((x, i) => ({ name: names[i], state: x.state })), filled: null, copies: [],
+    key: 'tracker', stop: 'start', act: 'act.tracker', look: 'work', activity, steps: activity.steps.map((x, i) => ({ name: names[i], state: x.state })), filled: null, copies: [],
     sentence: { tone: 'working', icon: 'record', text: count.text.replace(/([^.!?])$/, '$1.'), ...(count.second && { second: count.second }) },
-    quiet: { press: count.press, label: count.label, icon: 'stopped', args: { ...count.args }, disabled: page.lost }, ways: (asked?.ways ?? []).filter((w) => w.press === 'dis.skip'),
+    quiet: { press: count.press, label: count.label, icon: 'stopped', args: { ...count.args }, disabled: page.lost }, ways: [],
   };
 }
 
@@ -152,7 +155,7 @@ function ofChain(s: Snapshot, page: Page, flight: string): StageStep | null {
   const all = stepsOf(s), now = all.find((x) => x.state === 'working' || x.state === 'needs') ?? all.find((x) => x.state === 'waiting') ?? all.at(-1);
   if (!now) return null;
   const step = (text: string, more: Partial<StageStep> = {}): StageStep => ({
-    stop: now.stop, act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: offPress(s, now.stop, page.lost), copies: [], sentence: { tone: 'plain', icon: 'stage-prepare', text }, ...more,
+    key: 'chain', stop: now.stop, act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: offPress(s, now.stop, page.lost), copies: [], sentence: { tone: 'plain', icon: 'stage-prepare', text }, ...more,
   });
   if (live.planReadAt(s) === 'checking') return reads(s, page.acts, step('', { stop: 'plan' }));
   if (now.stop === 'start') return step(simComing(s) === 'loading' ? 'The sim is loading. Nothing for you now.' : 'No aircraft in the sim yet.');
@@ -168,31 +171,46 @@ const notRead = (s: Snapshot, page: Page, flight: string, step: StageStep): Stag
   return { ...step, act: 'act.read', look: 'failed', activity: { state: 'failed', steps: [], moves: 'nothing' }, steps: [{ name: 'Read the plan', state: 'failed', words: text, press: filled }], filled, sentence: { tone: 'failed', icon: 'failed', text } };
 };
 
-/** What is in front: an ask the pilot brought there, what counts down, what differs, the ask that is due, then the step of Dispatch. Null in a flight that is asked nothing. */
-export function stepOf(s: Snapshot, page: Page): StageStep | null {
-  const flight = live.flightId(s);
-  if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
-  const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
-  const asked = item?.ask ? ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight) : null, brought = !!item && item.id === page.front, tracker = item?.ask?.countdown ? null : ofTracker(s, page, asked);
-  if (tracker) return tracker;
-  const differs = before && !brought && !item?.ask?.countdown ? ofDifference(s, page, flight, asked) : null;
-  if (differs) return differs;
-  if (asked) return asked;
-  if (item) {
-    const { stop, icon, second, later } = simAskRow, text = `${item.title}.`;
-    return { stop, act: null, look: 'turn', activity: null, steps: [{ name: item.title, state: 'turn' }], filled: null, quiet: null, copies: [], sentence: { tone: 'turn', icon, text, second, tag: TURN }, ways: [{ press: 'dis.later', label: later, icon: 'skipped', args: { flight }, disabled: false }] };
-  }
-  if (!before) return null;
-  const none: StageStep = { stop: 'plan', act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: [], copies: [], sentence: null };
+/** The page's own ask, while no sim runs. */
+const ofSim = (item: AskItem, flight: string): StageStep => {
+  const { stop, icon, second, later } = simAskRow;
+  return {
+    key: item.id, stop, act: null, look: 'turn', activity: null, steps: [{ name: item.title, state: 'turn' }], filled: null, quiet: null, copies: [], sentence: { tone: 'turn', icon, text: `${item.title}.`, second, tag: TURN },
+    ways: [{ press: 'dis.later', label: later, icon: 'skipped', args: { flight }, disabled: false }],
+  };
+};
+
+/** Nothing is asked: the step of Dispatch, or what became of the read of the plan. */
+function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {
+  const none: StageStep = { key: 'plan', stop: 'plan', act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: [], copies: [], sentence: null };
   if (ticketShown(s)) return ofChain(s, page, flight);
   if (live.planReadAt(s) === 'checking') return reads(s, page.acts, none);
   if (live.planReadAt(s) === 'failed') return notRead(s, page, flight, none);
   const idle = live.trackerIdle(s);
-  return idle ? { ...none, stop: null, look: 'turn', sentence: { tone: 'turn', icon: 'record', text: idle, tag: TURN } } : null;
+  return idle ? { ...none, key: 'idle', stop: null, look: 'turn', sentence: { tone: 'turn', icon: 'record', text: idle, tag: TURN } } : null;
+}
+
+/**
+ * What is in front, and what stands beside it: the countdown in the tracker, the ask that counts down, the ask the pilot brought forward,
+ * what differs, and the ask that is due. None takes the place of another: each keeps its sentence and its own presses.
+ */
+export function stepOf(s: Snapshot, page: Page): StageStep | null {
+  const flight = live.flightId(s);
+  if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
+  const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
+  const asked = item ? (item.ask ? ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight) : ofSim(item, flight)) : null, plain = asked || !before ? null : unasked(s, page, flight);
+  const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
+  // With no press of its own the difference stands after the ask, whose presses are the way on.
+  const last = !differs?.filled || !!item?.ask?.countdown || (!!item && item.id === page.front);
+  const all = [tracker, ...(last ? [asked, differs] : [differs, asked])].filter((x) => x !== null);
+  // Nothing is asked, so only a read that failed or runs is said beside another.
+  if (plain && (all.length === 0 || plain.act === 'act.read')) all.push(plain);
+  const [first, ...also] = all;
+  return first ? { ...first, ...(also.length > 0 && { also }) } : null;
 }
 
 /** The step's word, large. */
 export const words: Record<StopId, string> = { book: 'Booking', plan: 'Planning', file: 'Filing', start: 'Starting', connect: 'Connecting' };
 /** For the press map: every press of a step, once. */
-export const pressesOf = (step: StageStep | null): StageButton[] => (step ? [step.filled, step.quiet, ...step.ways].filter((p) => p !== null) : []);
+export const pressesOf = (step: StageStep | null): StageButton[] => (step ? [step, ...(step.also ?? [])].flatMap((x) => [x.filled, x.quiet, ...x.ways]).filter((p) => p !== null) : []);
 export const askStop = (s: Snapshot, item: AskItem) => stepOfAsk(item, live.start(s)?.scenario);

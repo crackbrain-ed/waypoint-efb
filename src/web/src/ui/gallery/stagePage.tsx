@@ -40,6 +40,8 @@ export interface Drawn {
   route?: number;
   values: ValueProps[];
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
+  /** Several that stand at once, each with its sentence and its presses. */
+  questions?: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[];
   atc: ValueProps | null;
   next: ValueProps['next'] | null;
   /** How many asks wait in More. */
@@ -76,11 +78,14 @@ function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode
   return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
 }
 
+const said = ({ words, ...s }: NonNullable<Drawn['sentence']>) => <Sentence {...s}>{words}</Sentence>;
+const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} onPress={() => {}}>{label}</Button>;
+
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
 
 export function StagePage({ drawn }: { drawn: Drawn }) {
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, moves, route, waits, around } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, moves, route, waits, questions, around } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports);
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
@@ -93,13 +98,13 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
         header={<Header {...header} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,
+          sentence: sentence && !questions && said(sentence), asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence), presses: q.presses.map(pressed) })),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
-          actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, ({ label, ...b }) => <Button key={b.press} {...b} onPress={() => {}}>{label}</Button>),
+          actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'])} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
-          ...(shown.length > 0 && !(phone && steps && atc && buttons.some((b) => b.kind === 'filled')) && {
+          ...(shown.length > 0 && !(phone && steps && (questions || (atc && buttons.some((b) => b.kind === 'filled')))) && {
             foot: <Foot airports={shown} phone={phone} modes={modes} wire="wx.brief" of={({ end }) => ({ mode: 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: <Pictures airports={shown} phone={phone} still={false} />,
           }),
