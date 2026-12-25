@@ -6,6 +6,8 @@
   .wl-page-insights__small { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; align-items: start; gap: var(--wl-space-4) var(--wl-space-8); padding-top: var(--wl-space-2); }
   .wl-page-insights__wide { grid-column: 1 / -1; min-width: 0; }
   .wl-page-insights__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4) var(--wl-space-10); }
+  /* Also with no notes beside it the button is as wide as its words. */
+  .wl-page-insights__foot > :only-child { justify-self: start; }
   .wl-page-insights__notes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--wl-space-2) var(--wl-space-10); font: var(--wl-type-control); }
   .wl-page-insights__section { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-3); }
   .wl-page-insights__empty { display: grid; align-items: end; min-height: var(--wl-size-stops); padding-bottom: var(--wl-space-3); border-bottom: var(--wl-size-hair) solid var(--wl-color-rule); color: var(--wl-color-muted); }

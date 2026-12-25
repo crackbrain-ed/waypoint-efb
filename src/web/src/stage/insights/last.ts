@@ -4,6 +4,7 @@ import { dayText, plural, RUN_RULE } from '../../insights.ts';
 import { against, answers, homeNotes, PARTS, planNodes } from '../../insightsHome.ts';
 import { REASON_WORDS } from '../../score.ts';
 import type { Debrief, ImportedView, Insights, Score } from '../../state.ts';
+import { isOnline, networkOf } from '../../viewModel.ts';
 import { altitudeText, formatNumber, formatTime } from '../../wire/format.ts';
 import { flownRoute } from '../logbook.ts';
 import { measuredBy } from './measured.ts';
@@ -99,7 +100,7 @@ export function lastFlight(view: Insights): LastFlight | null {
   const touch = touchOf(row, view.band), byG = touch?.by === 'g';
   const profile = d?.figures.readable ? profileOf(d, row.from, row.to) : null;
   return {
-    id: row.id, head: `Last flight, ${dayText(row.date, view.today)}, ${flownRoute(row)}`,
+    id: row.id, head: [`Last flight, ${dayText(row.date, view.today)}, ${flownRoute(row)}`, ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', '),
     lead: touch ? { figure: touch.figure, unit: byG ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}` } : { figure: null, sign: 'Landing not recorded' },
     say: byG && touch.held ? runText(view.home.run) : null,
     small: [...(byG ? [touch.rate ? { id: 'rate', label: 'Touchdown rate', figure: touch.rate.split(' ')[0], unit: 'ft/min' } : { id: 'rate', label: 'Touchdown rate', figure: null, sign: none }] : []), ...(d ? smallOf(d) : [])],

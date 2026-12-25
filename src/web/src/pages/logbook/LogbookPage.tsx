@@ -1,5 +1,6 @@
 // The Logbook: its tabs, the flights as they are read, and the part that is open. A part comes from tabs/, else it is today's.
-import { useContext, useLayoutEffect, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
+import { BannerPlace } from '../../bannerPlace.ts';
 import { BookContext, type Book, type Tab } from '../../book.ts';
 import { readingWords } from '../../reading.ts';
 import { newestOf, tabNames, words } from '../../stage/logbook.ts';
@@ -26,7 +27,7 @@ const Waiting = ({ lost }: { lost: boolean }) => (
 
 function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & { book: Book }) {
   const { view, failed, again, change, calls } = useView(book, newestOf(told));
-  const sub = placeIn(view, book.sub), entry = tabFor(sub.tab), Part = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
+  const sub = placeIn(view, book.sub), entry = tabFor(sub.tab), Part = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null), [above, setAbove] = useState<HTMLElement | null>(null);
   // The page's code may come after the place was pressed, and the frame changes with the part: what had the focus is gone then.
   const today = view !== null && Part === null, gone = view && !today ? entry?.rest?.(view, (tab) => !!tabFor(tab)) ?? null : null;
   const frame = today ? 'today' : gone ? 'both' : 'new', was = useRef<{ tab: Tab; frame: string; byTab: boolean } | null>(null);
@@ -54,10 +55,12 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div ref={page}>
         <Today nav={nav} head={head} sim={<Sim told={told} />}>
           <div className="wl-page-logbook__both">
+            {/* A lost connection, the countdown and a question stand over everything, also over the new part. */}
+            <div className="wl-page-logbook__both-lines" ref={setAbove} />
             <div className="wl-root wl-page-logbook__both-new wl-page-logbook__both-tabs"><h1 className="wl-said" tabIndex={-1}>{words.title}</h1>{tabs}</div>
             <div id={PANEL} role="tabpanel" aria-labelledby={label}>
               {unread && <div className="wl-root wl-page-logbook__both-new">{unread}</div>}
-              {Part && <Part {...props} rest={<Rest today={book.today} calls={calls} gone={gone} />} />}
+              {Part && <Part {...props} rest={<BannerPlace value={above}><Rest today={book.today} calls={calls} gone={gone} /></BannerPlace>} />}
             </div>
           </div>
         </Today>

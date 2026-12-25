@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { close, source, window, type Page } from '../../testing/dom.ts';
+import { SCENARIO } from '../../oldNames.ts';
 import { homeViews, landed, latest, unscored } from '../../testing/homeViews.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
@@ -38,6 +39,24 @@ test("today's sections stand under it once, without their frame, their last flig
   const order = page.all('.wl-page-insights__last, .wl-page-logbook__rest, [data-v="ins.how"]').map((e) => e.className.split(' ').at(-1) || e.getAttribute('data-v'));
   assert.deepEqual(order, ['wl-page-insights__last', 'wl-page-logbook__rest', 'ins.how']);
   end();
+});
+
+test('a lost connection stands over the last flight, and comes with its own tree', async () => {
+  const { page, end } = await open(latest(), { lost: true }), lines = page.all('.wp-app__banner'), last = page.find('.wl-page-insights__last');
+  assert.equal(lines.length, 1);
+  assert.ok(lines[0].compareDocumentPosition(last) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(lines[0].compareDocumentPosition(page.find('[role="tablist"]')) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  end();
+});
+
+test('a flight on a network says so in its head, and one offline does not', async () => {
+  for (const [scenario, says] of [[SCENARIO.plannedOnline, true], [SCENARIO.plannedOffline, false]] as const) {
+    const view = latest();
+    view.home.latest!.start = { ...view.home.latest!.start!, scenario };
+    const { page, end } = await open(view);
+    assert.equal(/, on [^,]+$/.test(text(page, 'ins.last.head')), says, text(page, 'ins.last.head'));
+    end();
+  }
 });
 
 test('the places of H2 to H4: their order, and today\'s part goes when all have come', () => {
