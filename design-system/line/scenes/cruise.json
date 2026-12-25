@@ -252,6 +252,12 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -1406,6 +1412,12 @@
     "title": "Level",
     "rows": [
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -2522,6 +2534,12 @@
    "air.level": {
     "title": "Level",
     "rows": [
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
      {
       "wire": "more.cruise",
       "label": "Cruise level",

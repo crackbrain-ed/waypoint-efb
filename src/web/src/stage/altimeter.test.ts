@@ -70,6 +70,14 @@ test('a wrong one says in the list what to set, whatever has the sentence, and o
   assert.deepEqual(rows(setting(load('vatsim-cruise'), {})), []);
 });
 
+test('the plan\'s level that gives way to a caution on a phone is in the list of Level', () => {
+  for (const view of ['climb', 'descent'] as const) {
+    const v = draw(wrong(stages[view]()[0])).values.find((x) => x.wire === 'air.level')!, here = /^plan (.+) here$/.exec(v.under?.text ?? '')?.[1];
+    assert.ok(here, view);
+    assert.deepEqual(v.more.rows.filter((r) => r.label === 'Plan here').map((r) => [r.text, r.tag]), [[here, 'plan']], view);
+  }
+});
+
 test('risk 1: with no level to read the setting is in the list of the stage, once', () => {
   for (const [change, text] of [[(s: Snapshot) => setting(s, { hpa: 1013.2, kind: 'std' }), 'STD'], [(s: Snapshot) => { delete s.flight!.altimeter; return s; }, 'not read']] as const) for (const view of ['climb', 'descent', 'approach'] as const) {
     const s = change(stages[view]()[0]);

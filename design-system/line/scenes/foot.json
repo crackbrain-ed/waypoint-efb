@@ -1759,6 +1759,12 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -2897,6 +2903,12 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -3984,6 +3996,12 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
      },
      {
       "wire": "more.cruise",
@@ -5134,6 +5152,12 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
      },
      {
       "wire": "more.cruise",
@@ -6326,6 +6350,12 @@
       "text": "On the plan"
      },
      {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250",
@@ -7469,6 +7499,12 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250",
+      "tag": "plan"
      },
      {
       "wire": "more.cruise",
