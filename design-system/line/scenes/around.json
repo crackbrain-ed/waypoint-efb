@@ -1322,6 +1322,1023 @@
    ]
   ]
  },
+ "real": {
+  "kind": "panel",
+  "title": "More",
+  "inside": [
+   [
+    "p",
+    {
+     "class": "wl-page-around__whole"
+    },
+    [
+     [
+      "b",
+      {},
+      [
+       "XAMPLE1"
+      ]
+     ],
+     " ",
+     [
+      "span",
+      {},
+      [
+       "XEXA",
+       " to ",
+       "XEXB"
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flight"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.example"
+          },
+          [
+           "Example flight"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flown with"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.scenario"
+          },
+          [
+           "SimBrief offline"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Airline"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.airline"
+          },
+          [
+           "XMP"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Registration"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.registration"
+          },
+          [
+           "XX-EXA"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row",
+         "data-long": "true"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Real flight"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.real"
+          },
+          [
+           "On this route: XAMPLE1, not seen today. Data: adsb.lol (ODbL)"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__brief"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-row"
+      },
+      [
+       [
+        "span",
+        {
+         "class": "wl-row__text"
+        },
+        [
+         [
+          "span",
+          {
+           "class": "wl-row__name",
+           "id": "i0"
+          },
+          [
+           "Briefing"
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-row__note",
+           "id": "i1",
+           "role": "status",
+           "data-tone": "caution"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-choice wl-choice--small",
+         "role": "radiogroup",
+         "aria-labelledby": "i0",
+         "aria-describedby": "i2"
+        },
+        [
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "true",
+           "tabindex": "0",
+           "data-press": "more.figures"
+          },
+          [
+           "Text"
+          ]
+         ],
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "false",
+           "tabindex": "-1",
+           "data-press": "more.figures"
+          },
+          [
+           "Figures"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.asks"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-list",
+           "xlink:href": "#wl-i-list"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Asks and steps in this flight",
+         [
+          "span",
+          {
+           "class": "wl-menu__note"
+          },
+          [
+           "1",
+           " ",
+           "more for you"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.apps"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-power",
+           "xlink:href": "#wl-i-power"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Apps"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.record"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stages",
+           "xlink:href": "#wl-i-stages"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Flight record"
+        ]
+       ]
+      ]
+     ],
+     [
+      "a",
+      {
+       "class": "wl-menu__item",
+       "href": "#",
+       "target": "_blank",
+       "rel": "noreferrer",
+       "data-press": "more.charts"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-map",
+           "xlink:href": "#wl-i-map"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Charts"
+        ]
+       ],
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-external",
+           "xlink:href": "#wl-i-external"
+          },
+          []
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.flows"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-flows",
+           "xlink:href": "#wl-i-flows"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Change the start order in Flows"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.cancel"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-x",
+           "xlink:href": "#wl-i-x"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Cancel this flight"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
+ "key": {
+  "kind": "panel",
+  "title": "More",
+  "inside": [
+   [
+    "p",
+    {
+     "class": "wl-page-around__whole"
+    },
+    [
+     [
+      "b",
+      {},
+      [
+       "XAMPLE1"
+      ]
+     ],
+     " ",
+     [
+      "span",
+      {},
+      [
+       "XEXA",
+       " to ",
+       "XEXB"
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-more-list",
+     "data-scroll": ""
+    },
+    [
+     [
+      "dl",
+      {},
+      [
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flight"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.example"
+          },
+          [
+           "Example flight"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Flown with"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.scenario"
+          },
+          [
+           "SimBrief offline"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Airline"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.airline"
+          },
+          [
+           "XMP"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Registration"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.registration"
+          },
+          [
+           "XX-EXA"
+          ]
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-more-list__row",
+         "data-long": "true"
+        },
+        [
+         [
+          "dt",
+          {
+           "class": "wl-more-list__name"
+          },
+          [
+           "Real flight"
+          ]
+         ],
+         [
+          "dd",
+          {
+           "class": "wl-more-list__text",
+           "data-v": "more.real"
+          },
+          [
+           "Not looked up: Flightradar24 did not accept your key."
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "div",
+      {
+       "class": "wl-more-list__actions"
+      },
+      [
+       [
+        "button",
+        {
+         "type": "button",
+         "class": "wl-button wl-button--link",
+         "data-press": "more.key"
+        },
+        [
+         "Enter a new key"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__brief"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-row"
+      },
+      [
+       [
+        "span",
+        {
+         "class": "wl-row__text"
+        },
+        [
+         [
+          "span",
+          {
+           "class": "wl-row__name",
+           "id": "i0"
+          },
+          [
+           "Briefing"
+          ]
+         ],
+         [
+          "span",
+          {
+           "class": "wl-row__note",
+           "id": "i1",
+           "role": "status",
+           "data-tone": "caution"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "div",
+        {
+         "class": "wl-choice wl-choice--small",
+         "role": "radiogroup",
+         "aria-labelledby": "i0",
+         "aria-describedby": "i2"
+        },
+        [
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "true",
+           "tabindex": "0",
+           "data-press": "more.figures"
+          },
+          [
+           "Text"
+          ]
+         ],
+         [
+          "button",
+          {
+           "type": "button",
+           "class": "wl-choice__option",
+           "role": "radio",
+           "aria-checked": "false",
+           "tabindex": "-1",
+           "data-press": "more.figures"
+          },
+          [
+           "Figures"
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.asks"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-list",
+           "xlink:href": "#wl-i-list"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Asks and steps in this flight"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.apps"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-power",
+           "xlink:href": "#wl-i-power"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Apps"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.record"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stages",
+           "xlink:href": "#wl-i-stages"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Flight record"
+        ]
+       ]
+      ]
+     ],
+     [
+      "a",
+      {
+       "class": "wl-menu__item",
+       "href": "#",
+       "target": "_blank",
+       "rel": "noreferrer",
+       "data-press": "more.charts"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-map",
+           "xlink:href": "#wl-i-map"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Charts"
+        ]
+       ],
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-external",
+           "xlink:href": "#wl-i-external"
+          },
+          []
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "more.end"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stopped",
+           "xlink:href": "#wl-i-stopped"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "End this flight"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ]
+ },
  "counting": {
   "kind": "panel",
   "title": "Flight record",

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { ReportFact } from '../../report.ts';
 import type { Snapshot } from '../../state.ts';
-import { focused, hold, key, load, openLine, openMore, pressThere, shownNow, reportPress, tick, wide, type Shown } from '../../testing/aroundViews.ts';
+import { focused, hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, reportPress, tick, wide, type Shown } from '../../testing/aroundViews.ts';
 import { act, clipboard, close, document, media, window, type Page } from '../../testing/dom.ts';
 
 after(close);
@@ -333,6 +333,10 @@ test('the scenes of the gallery are what the page draws', async () => {
   openMore(open.page); pressThere('more.record'); view('record'); open.end();
   open = await openLine(load('plan-make'));
   openMore(open.page); view('before'); open.end();
+  open = await openLine(load('twin-adsblol'));
+  openMore(open.page); view('real'); open.end();
+  open = await openLine(refusedKey());
+  openMore(open.page); view('key'); open.end();
   open = await openLine(load('closing-countdown'));
   openMore(open.page); pressThere('more.record'); view('counting'); open.end();
   open = await asked(load('vatsim-cruise'), 'more.end'); view('end'); open.end();
