@@ -9,6 +9,7 @@ import { belowOf } from './debrief/below.ts';
 import { debriefTop, type Asked } from './debrief/debrief.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
+import { pathOf } from './debrief/path.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
 const top = (told: Snapshot | Name, more: Partial<Asked> = {}, d: Debrief | null = whole(), own = true, offline?: LineStretch[]) => debriefTop(typeof told === 'string' ? load(told) : told, d, own, { ...quiet, ...more }, offline)!;
@@ -170,4 +171,11 @@ test('the whole line is flown; a part off the network and a part that was not re
   assert.deepEqual(t.line.stretches, [{ from: 0, to: 12.6, kind: 'flown', label: null }, off]);
   const { told, debrief } = debriefViews.stored(), missed = top(told, {}, debrief, false).line.stretches.find((x) => x.kind !== 'flown')!;
   assert.ok(missed.kind === 'aheadUnknown' && missed.from > 4.4 && missed.to < 8.2 && missed.label === 'not recorded 10:21Z to 10:26Z', JSON.stringify(missed));
+});
+
+test('of a flight of which nothing was recorded no part of the line is drawn as flown', () => {
+  const { told, debrief } = debriefViews.unrecorded(), d = structuredClone(debrief!) as Debrief;
+  assert.equal(d.profile.points.length, 0);
+  const m = pathOf(told as Snapshot, d, false);
+  assert.deepEqual(m.stretches, [{ from: m.start, to: m.aircraft.at, kind: 'aheadUnknown', label: 'not recorded' }]);
 });

@@ -28,7 +28,9 @@ export const missedAt = (d: Debrief, times: Points): LineStretch[] => d.profile.
 
 /** `offline`: the parts that were flown off the network, by the same places (`seenTimes`). */
 export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: readonly LineStretch[] = []): LineModel {
-  const at = gateAt.on, nodes = nodesOf(s, lost, at), start = nodes[0]?.at ?? gateAt.off, times = d ? seenTimes(d) : [], missed = d ? missedAt(d, times) : [];
+  const at = gateAt.on, nodes = nodesOf(s, lost, at), start = nodes[0]?.at ?? gateAt.off, times = d ? seenTimes(d) : [];
+  // Without one point there is no gap to be told either: none of it was recorded.
+  const missed: LineStretch[] = !d ? [] : d.profile.points.length === 0 ? [{ from: start, to: at, kind: 'aheadUnknown', label: 'not recorded' }] : missedAt(d, times);
   // The line is solid only where the flight was recorded.
   const edges = [start, ...missed.flatMap((m) => [m.from, m.to]), at], flown = edges.flatMap((from, i): LineStretch[] => (i % 2 === 0 && edges[i + 1] > from ? [{ from, to: edges[i + 1], kind: 'flown', label: null }] : []));
   return {
