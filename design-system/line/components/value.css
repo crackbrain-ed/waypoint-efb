@@ -34,7 +34,6 @@
   @media (max-width: 700px) {
     .wl-value__unit { font: var(--wl-type-small); }
     /* A figure is never cut: its unit, or what stands under it, goes on in a second line. */
-    .wl-value__figure { flex-wrap: wrap; row-gap: 0; }
     .wl-value__unit, .wl-value__under { white-space: normal; }
     .wl-value__unit, .wl-value__under .wl-value__name { overflow: visible; }
     .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
