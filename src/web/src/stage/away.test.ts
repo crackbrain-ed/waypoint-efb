@@ -155,6 +155,12 @@ test('risk 1: while connected in a time away a controller\'s call has its words,
     assert.ok(m.calls && !m.atc && m.clear === null, step);
     assert.deepEqual([m.values[0].figure, m.values.filter((v) => v.label === 'Call on').length], [HERE.frequency, 1], step);
   }
+  // The connection ended by itself, and the client is connected as another callsign: the call beside the way back.
+  const other = built(called(awayViews.other()[0])), plain = built(awayViews.other()[0]), kept = other.step!.questions!.find((q) => q.key === 'stage')!;
+  assert.deepEqual(other.step!.questions!.map((q) => q.key).sort(), ['call', 'stage']);
+  assert.equal(kept.sentence.text, plain.sentence!.text);
+  assert.deepEqual([kept.filled?.press, kept.quiet?.press, kept.ways[0]?.press], [plain.buttons.filled?.press, plain.buttons.quiet?.press, plain.buttons.link?.press]);
+  assert.ok(other.calls && other.clear === null);
   for (const step of ['away', 'taken', 'connectByHand'] as const) {
     const m = built(called(at(step)));
     assert.ok(!m.calls && !m.step!.questions && m.clear, `${step}: off the network nobody can be answered, and the message stays in the list`);

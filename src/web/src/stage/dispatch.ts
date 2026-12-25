@@ -132,10 +132,10 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
 /** The call beside the step of a time away, by how urgent each is. Every press keeps its place in its own question. */
 export function withCall(d: StageDrawing): StageDrawing {
   const { over: call, step, sentence, buttons: { filled, quiet, link } } = d;
-  if (!call || !step || !sentence) return d;
-  const all = [...(step.questions ?? [{ key: 'stage', sentence, filled, quiet, ways: [...(link ? [link] : []), ...step.ways], copies: step.copies, wrong: step.wrong }])], less = all.findIndex((q) => asUrgent(call.sentence, q.sentence));
+  if (!call || !sentence) return d;
+  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }])], less = all.findIndex((q) => asUrgent(call.sentence, q.sentence));
   all.splice(less < 0 ? all.length : less, 0, call);
-  return { ...d, sentence: all[0].sentence, step: { ...step, ways: [], copies: [], wrong: false, questions: all }, buttons: { filled: null, quiet: null, link: null } };
+  return { ...d, sentence: all[0].sentence, step: { act: null, under: 'aircraft', steps: [], work: false, moves: null, ...step, ways: [], copies: [], wrong: false, questions: all }, buttons: { filled: null, quiet: null, link: null } };
 }
 
 /** What is asked at the stand once Dispatch is through, and later in the flight: it goes over the stage that is there. */

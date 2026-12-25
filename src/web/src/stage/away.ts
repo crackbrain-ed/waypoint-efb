@@ -269,7 +269,7 @@ export interface OverStage {
 /** The client is connected, as this flight or as another callsign such as an observer: a controller's message can be answered. */
 export function canAnswer(s: Snapshot): boolean {
   const a = live.away(s);
-  return !a?.offline || !!a.observer || ['observer', 'coordinate', 'connectedAs'].includes(a.step);
+  return !!a && (!a.offline || !!a.observer || ['observer', 'coordinate', 'connectedAs'].includes(a.step));
 }
 
 /** Null without a time away that has something of its own to say. `here`: where the aircraft is on the line. */
