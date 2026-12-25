@@ -21,7 +21,7 @@
   .wl-page-logbook__before { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; }
   .wl-page-logbook__before-tabs { padding: var(--wl-space-4) var(--wl-space-page) 0; }
   /* The new sections around what is left of today's. */
-  .wl-page-logbook__both { height: 100%; overflow-y: auto; background: var(--wl-color-ground); }
+  .wl-page-logbook__both { position: relative; height: 100%; overflow-y: auto; background: var(--wl-color-ground); }
   /* Today's lines over the page stay in sight while it scrolls. */
   .wl-page-logbook__both-lines { position: sticky; top: 0; z-index: var(--wl-layer-sticky); }
   .wl-page-logbook__both-new { padding: var(--wl-space-6) var(--wl-space-page) 0; }

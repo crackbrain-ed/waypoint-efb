@@ -25,7 +25,7 @@
   "round": ["app-strip", "steps-under", "net-state", "switch", "line-node", "slider", "working-ring", "step-list", "picture-choice", "gate-dots", "form-tape", "trend-line", "type-strips", "line"],
   "accentGround": ["app-strip", "button", "switch", "step-list", "steps-under", "picture-choice", "progress", "bars", "score-bar", "form-tape", "day-grid", "gate-dots", "evening-line", "slider"],
   "frame": ["button", "lead-value", "tag", "switch", "choice", "slider", "picture-choice", "text-field", "pin-field", "select-box", "tabs", "row", "row-group", "popover", "bottom-sheet", "dialog", "menu", "toast", "banner", "lock-card", "step-list", "app-rows", "flight-list", "event-list", "more-list", "steps-under", "net-state", "between", "globe", "gate-dots", "form-tape", "day-grid", "stamps", "qr-code", "line-node", "working-ring"],
-  "caution": ["sentence", "tag", "net-state", "banner", "stretch", "away-mark", "steps-under", "line-node", "row", "app-rows", "header"],
+  "caution": ["sentence", "tag", "net-state", "banner", "stretch", "weather-block", "away-mark", "steps-under", "line-node", "row", "app-rows", "header"],
   "danger": ["sentence", "app-icon", "app-strip", "line-node", "steps-under", "text-field", "pin-field", "select-box"],
   "shadow": ["popover"],
   "repeats": ["working-ring", "steps-under", "line-activity", "net-state", "wind-arrow", "conditions"],

@@ -36,8 +36,8 @@ interface Columns {
   line?: string;
   /** What a column is, for the key beside the marked one. */
   bar?: string;
-  /** The one column to see, the newest or the most, and what the key says of it. */
-  marked?: { id: string; text: string };
+  /** The one column to see, the newest or the most, and what the key says of it. Without the words the name under the column says it. */
+  marked?: { id: string; text?: string };
   /** The numbers at the side, with a line across at each. */
   ticks?: readonly { at: number; text: string }[];
   /** What the table and the key say where nothing was recorded. */
@@ -117,7 +117,7 @@ const signs = ({ columns, series = [], line, bar, marked, none }: Data): Signs =
   const there = marked && columns.some((c) => c.id === marked.id && c.value !== null);
   return [
     ...series.slice(0, STACK.length).map((text, i) => ({ kind: STACK[i], text })), ...(bar && (there || line !== undefined) ? [{ kind: line === undefined ? 'bar' as const : 'bar-quiet' as const, text: bar }] : []),
-    ...(there ? [{ kind: 'bar-marked' as const, text: marked.text }] : []), ...(line !== undefined && columns.some((c) => c.line) ? [{ kind: 'line' as const, text: line }] : []),
+    ...(there && marked.text ? [{ kind: 'bar-marked' as const, text: marked.text }] : []), ...(line !== undefined && columns.some((c) => c.line) ? [{ kind: 'line' as const, text: line }] : []),
     ...(none && columns.some((c) => c.value === null) ? [{ kind: 'none' as const, text: none }] : []),
   ];
 };

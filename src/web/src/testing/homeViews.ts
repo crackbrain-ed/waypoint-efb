@@ -3,11 +3,14 @@ import type { Debrief, Insights } from '../state.ts';
 import { historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
 import { load, loadDebrief, loadInsights } from './snapshots.ts';
 
+/** The days of the calendar as the core counts them: those of the flights in the logbook. */
+export const daysOf = (days: string[]) => [...new Set(days)].sort().map((date) => ({ date, flights: days.filter((d) => d === date).length, imported: 0 }));
 /** The newest flight with its recording. */
 export function latest(change: (d: Debrief) => void = () => {}, more: Partial<Insights> = {}): Insights {
   const view = twenty({ imported: null, unreadable: 0, ...more }), d = loadDebrief('scored');
   d.id = view.logbook[0].id;
   change(d);
+  view.you = { ...view.you, calendar: { ...view.you.calendar, days: daysOf(view.logbook.map((r) => r.date)) } };
   return { ...view, home: { ...view.home, latest: d, run: { now: 16, longest: 16 } } };
 }
 export function landed(word: 'firm' | 'hard', g: number, rate: number): Insights {

@@ -58,15 +58,21 @@ function useGlide(now: Drawn, placed: boolean, width: number, still: boolean, cl
 
 /** The whole flight as one line, from Book to On blocks, with the aircraft, ATC, warnings and the steps of what is at work. */
 export function Line(props: LineProps) {
-  const { model, list, steps, still = isStill() } = props;
+  const { model, list, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0 });
   const measure = () => {
     const { clientWidth: width, clientHeight: height } = place.current!, axis = parseFloat(window.getComputedStyle(place.current!).getPropertyValue('--wl-size-axis')) || 199;
     setSize((was) => (was.width === width && was.height === height && was.axis === axis ? was : { width, height, axis }));
   };
-  // The room changes with the window and with what stands over the line, which comes with a new model.
-  useLayoutEffect(measure, [model, steps]);
-  useEffect(() => { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }, []);
+  // The room changes with the window and with what stands over and under the line: a report shown as it was sent makes the foot higher.
+  useLayoutEffect(measure);
+  useEffect(() => {
+    window.addEventListener('resize', measure);
+    // A foot that grows without the line being drawn anew, such as when the typeface comes in.
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    sizes?.observe(place.current!);
+    return () => { window.removeEventListener('resize', measure); sizes?.disconnect(); };
+  }, []);
   return (
     <div className="wl-line__room" ref={place} data-wl-motion={still ? 'still' : undefined}>
       {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}

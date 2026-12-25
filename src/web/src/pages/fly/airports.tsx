@@ -1,6 +1,6 @@
 // The light and the weather on the page of a flight: the sky behind it, what stands under the line, and the airports in the foot with the
 // list behind each name. The words come from stage/, the choice Brief or METAR is this browser's.
-import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { airportLine } from '../../airports.ts';
 import { footOf } from '../../stage/foot.ts';
 import { endsOf } from '../../stage/light.ts';
@@ -19,6 +19,7 @@ import { SkyOf, useAirportsOf } from '../PageSky.tsx';
 import type { PageProps } from '../registry.ts';
 
 const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
+const WIRES = { local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' } as const;
 const kept = { from: 'weatherFrom', to: 'weatherTo' } as const;
 
 export interface AroundStage {
@@ -31,24 +32,32 @@ export interface AroundStage {
   said: string[];
 }
 
+/** The same as before while nothing in it has changed: what is drawn from it is not drawn again with every reading of the sim. */
+function useSame<T>(now: T): T {
+  const kept = useRef(now), was = useRef(''), text = JSON.stringify(now);
+  if (was.current !== text) { was.current = text; kept.current = now; }
+  return kept.current;
+}
+
 export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
-  const { drawn: picture } = useContext(BehindContext), infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
+  const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: airportLine(infos.from), to: airportLine(infos.to) };
-  const foot = footOf(told, stage, line, ends, names, lost), airports: Airport[] = foot.map((a) => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), { shown, phone } = useShown(airports);
-  const modes = { from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' };
+  const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
+  const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
+  const bands = useMemo((): AroundStage['bands'] => (shown.length === 0 ? {} : {
+    foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
+      mode: modes[end], onMode: (mode) => write(kept[end], mode),
+      more: { press: 'wx.more', open: open === end, onPress: (from) => { opener.current = from; setOpen(end); } },
+    })} />,
+    pictures: <Pictures airports={shown} phone={phone} still={still} bare={bare} />,
+  }), [shown, phone, stage, modes, open, still, bare]);
   return {
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,
-    bands: shown.length === 0 ? {} : {
-      foot: <Foot airports={shown} phone={phone} modes={MODES} wire="wx.brief" of={({ end }) => ({
-        mode: modes[end], onMode: (mode) => write(kept[end], mode),
-        more: { press: 'wx.more', open: open === end, onPress: (from) => { opener.current = from; setOpen(end); } },
-      })} />,
-      pictures: <Pictures airports={shown} phone={phone} still={still} bare={!!picture} />,
-    },
+    bands,
     drawn: <Popover anchor={opener} open={list !== undefined} onClose={() => setOpen(null)} title={list?.title ?? ''} heading close="Close">{list && <MoreList rows={list.rows} />}</Popover>,
     said: light.mark ? [light.mark.time] : [],
   };
