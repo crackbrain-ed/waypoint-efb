@@ -289,7 +289,7 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
     switch (s.id) {
       case 'book': {
         const w = making?.window;
-        if (planned) return { ...s, state: 'done', tool: w === 'booked' ? 'Booked' : 'From your plan' };
+        if (planned) return { ...s, state: 'done', tool: w === 'booked' || !flight.plan ? 'Booked' : 'From your plan' };
         if (w === 'booked') return { ...s, state: 'done', tool: 'Booked' };
         if (w === 'working') return { ...s, state: 'working', tool: 'Booking…' };
         if (w === 'waiting') return { ...s, state: 'needs', tool: 'Needs you' };

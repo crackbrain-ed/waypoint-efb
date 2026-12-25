@@ -44,6 +44,23 @@ public sealed record PluginUse(string Id, bool On,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Line,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Unticked = false);
 
+/// <summary>The choices for a flight whose plugin is switched off. This is the one place that makes them; only a test sets the other side of one.</summary>
+public sealed class SwitchedOffRules
+{
+    /// <summary>
+    /// wayPoint still books at the airline while the flight's planner is off. The airline has its plan made itself, so its booking needs
+    /// nothing of the planner here: only the plan is then the pilot's. With false the booking is the pilot's too, and its window, its press
+    /// and its sentences follow.
+    /// </summary>
+    public bool BooksWithoutPlanner { get; internal set; } = true;
+
+    /// <summary>
+    /// The pilot's own word for a step whose plugin is off ("Done", "I've booked it", "I've generated it") counts as that step done, and
+    /// the flight's programs start. With false they wait for one more press, as they do after a skip.
+    /// </summary>
+    public bool OwnWordIsDone { get; internal set; } = true;
+}
+
 /// <summary>
 /// The programs wayPoint works with. The sim is the core's own; every other is there because its plugin declared it, under the
 /// plugin's id. What is not on this list is not looked for, started or closed.
@@ -122,12 +139,8 @@ public sealed class ProgramList
         return new PluginUse(p.Id, on, needs ?? (own ? off : null), on ? null : p.WhenOff, Unticked: !own && needs is null && p.Manifest!.Kind == PluginKind.App);
     })];
 
-    /// <summary>
-    /// Whether wayPoint still books at the airline while the flight's planner is switched off. The airline has its plan made itself, so its
-    /// booking needs nothing of the planner here: only the plan is then the pilot's. This is the one place that says so. With false the
-    /// booking is the pilot's too, and its window, its press and its sentences follow.
-    /// </summary>
-    public static bool BooksWithoutPlanner { get; } = true;
+    /// <summary>What a flight does where a plugin of its own is switched off.</summary>
+    public SwitchedOffRules Rules { get; init; } = new();
 
     /// <summary>By way to fly, the plugins a flight of it needs and can't have now; null while none is off.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs()

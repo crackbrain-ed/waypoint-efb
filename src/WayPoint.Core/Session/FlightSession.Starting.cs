@@ -68,16 +68,20 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// What the flight's programs still wait for: its booking, its plan or its filing, each seen; null when nothing. A step
-    /// the pilot left out is not seen, and neither is one of a flight whose rows are not read.
+    /// the pilot left out is not seen, and neither is one of a flight whose rows are not read. Where wayPoint can't see it, as
+    /// its plugin is switched off, the pilot's own word for it counts by <see cref="SwitchedOffRules.OwnWordIsDone"/>.
     /// </summary>
     private (string? For, bool Skipped) StartGate()
     {
         if (_flight?.Start is null || !On.HasPlan) return (null, false);
         var plan = Plan;
+        var ownWord = _programs.Rules.OwnWordIsDone;
         if (plan?.StateOf(AskId.MakePlan) is var made && made != "seen")
-            return (On.Booked && _flight.State.Booking?.Number is null ? "booking" : "plan", made == "skipped");
-        if (On.Online && plan?.StateOf(AskId.SubmitFiling) is var filed && filed != "seen")
-            return ("filing", filed == "skipped");
+            // Without a plan wayPoint knows, no filing is asked for either.
+            return made == "done" && ownWord ? (null, false)
+                : (On.Booked && _flight.State.Booking?.Number is null ? "booking" : "plan", made is "skipped" or "done");
+        if (On.Online && plan?.StateOf(AskId.SubmitFiling) is var filed && filed != "seen" && !(filed == "done" && ownWord))
+            return ("filing", filed is "skipped" or "done");
         return (null, false);
     }
 

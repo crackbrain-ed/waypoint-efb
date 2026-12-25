@@ -203,20 +203,22 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
     ...(canOpen ? [{ words: myselfWords, primary: !unseen, icon: 'external' as const, disabled: busy, go: () => post({ type: 'filingOpen' }) }] : []),
     ...(unseen ? [done] : []),
   ];
+  // Sent already and never to be seen: the core's line says so, and nothing here opens a page to file it once more.
+  const sent = unseen && !!ask.mayBeFiled;
   if (ask.id === 'submitFiling' && filesOnBooking) {
-    const canOpen = !!network?.filing.canOpen;
+    const canOpen = !!network?.filing.canOpen && !sent;
     return {
       ...shared,
-      line: canOpen ? ask.line : `Press Send to ${networkOf(start?.scenario)} on your booking at your airline's site.`,
+      line: canOpen || sent ? ask.line : `Press Send to ${networkOf(start?.scenario)} on your booking at your airline's site.`,
       close: filingSeen,
       actions: filingPresses(canOpen),
     };
   }
   if (ask.id === 'submitFiling') {
-    const canOpen = !!network?.filing.canOpen;
+    const canOpen = !!network?.filing.canOpen && !sent;
     return {
       ...shared,
-      line: canOpen ? ask.line : 'Submit the filing at myVATSIM.',
+      line: canOpen || sent ? ask.line : 'Submit the filing at myVATSIM.',
       close: filingSeen,
       actions: filingPresses(canOpen),
     };

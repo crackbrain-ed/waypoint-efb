@@ -85,8 +85,8 @@ public sealed class PluginOffFlightTests
                     ["flight"]!["id"]!.GetValue<string>();
                 await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle", "The first look");
                 run.Outside.Made = true;
-                // The pilot's press; refused where the planner is off.
-                await run.Refused($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
+                // The pilot's press; with the planner off it is their own word that it is made.
+                await run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
                 await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle"
                     && (s["flight"]!["plan"] is not null || !s["plugins"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == "simbrief")!["on"]!.GetValue<bool>()), "The plan");
             }
@@ -203,7 +203,7 @@ public sealed class PluginOffFlightTests
             {
                 var its = ask["id"]!.GetValue<string>();
                 // With the planner off wayPoint still books. Only the plan is the pilot's.
-                if (Steps(id).Contains(its) && !(id == "simbrief" && ProgramList.BooksWithoutPlanner)) Assert.False(ByWayPoint(ask), $"{second}: {ask.ToJsonString()}");
+                if (Steps(id).Contains(its) && !(id == "simbrief" && new SwitchedOffRules().BooksWithoutPlanner)) Assert.False(ByWayPoint(ask), $"{second}: {ask.ToJsonString()}");
                 if (ask["closedAt"] is null) Assert.Empty(SwitchedOffWords.Promised(id, ask["line"]!.GetValue<string>()));
             }
         });
@@ -211,6 +211,112 @@ public sealed class PluginOffFlightTests
         else Assert.Equal(0, Used(run, id, asked, states));
         if (id == "vamsys") Assert.DoesNotContain("pegasus", run.Programs.Started);
         if (id == "vatsim") Assert.DoesNotContain("vpilot", run.Programs.Started);
+    }
+
+    private static async Task<PinnedRun> Dispatched(string way, Action<SwitchedOffRules>? choose = null, bool books = false)
+    {
+        var run = await PinnedRun.Start(PinnedRun.Everything with { PluginsOff = ["simbrief"], BookForMe = books, MakePlan = false });
+        if (choose is not null) foreach (var plugins in run.Plugins) choose(plugins.Rules);
+        run.FlightId = (await run.Post("/api/flights", new { scenario = way, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" }))
+            ["flight"]!["id"]!.GetValue<string>();
+        await run.Pass(5);
+        return run;
+    }
+
+    private static async Task<(bool Held, bool Skipped, int Started, string Plan)> Stands(PinnedRun run)
+    {
+        await run.Pass(5);
+        var state = await run.State();
+        var starting = state["flight"]!["starting"]!;
+        return (starting["held"]?.GetValue<bool>() == true, starting["skipped"]?.GetValue<bool>() == true, run.Programs.Started.Count,
+            AsksOf(state).Single(a => a["id"]!.GetValue<string>() == "makePlan")["state"]!.GetValue<string>());
+    }
+
+    /// <summary>
+    /// "I've generated it" and "I've booked it" with the planner off, on the route and behind the gate of all that goes outside: the pilot's
+    /// word counts as the step done, the flight's programs start without another press, and the planner is asked nothing.
+    /// </summary>
+    [Theory]
+    [InlineData("simbriefOffline")]
+    [InlineData("simbriefVatsim")]
+    [InlineData("vamsysOffline")]
+    [InlineData("vamsysVatsim")]
+    public async Task With_the_planner_off_the_pilots_own_word_starts_the_programs(string way)
+    {
+        await using var run = await Dispatched(way);
+        Assert.Equal((true, false, 0), (await Stands(run)) is var (held, skipped, started, _) ? (held, skipped, started) : default);
+        await run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
+        var after = await Stands(run);
+        Assert.Equal((false, false, "done"), (after.Held, after.Skipped, after.Plan));
+        Assert.True(after.Started > 0);
+        Assert.DoesNotContain(run.Outside.Sent, s => HostsOf(run, "simbrief").Any(h => s.Contains($"//{h}", StringComparison.Ordinal)));
+        // Said once, it is over: a second press changes nothing.
+        Assert.Equal(409, (await run.Refused($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" })).Status);
+    }
+
+    /// <summary>A real skip stays a skip, and with the other choice the pilot's word waits for one more press as well.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_skip_waits_for_one_more_press_and_so_does_the_pilots_word_by_the_other_choice(bool skip)
+    {
+        await using var run = await Dispatched("vamsysOffline", skip ? null : rules => rules.OwnWordIsDone = false);
+        if (skip) await run.Post($"/api/flights/{run.FlightId}/asks/makePlan/skip");
+        else await run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
+        Assert.Equal((true, true, 0, skip ? "skipped" : "done"), await Stands(run));
+        await run.Post($"/api/flights/{run.FlightId}/starting/anyway");
+        Assert.True((await Stands(run)).Started > 0);
+    }
+
+    /// <summary>The other side of the choice on booking: with the planner off the booking is the pilot's, its window only looks, and the lines say so.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task With_the_planner_off_the_booking_is_whose_the_one_choice_says(bool books)
+    {
+        await using var run = await Dispatched("vamsysOffline", rules => rules.BooksWithoutPlanner = books, books: true);
+        var state = await run.State();
+        var ask = AsksOf(state).Single(a => a["id"]!.GetValue<string>() == "makePlan");
+        Assert.Equal(books ? "working" : "stopped", ask["window"]!.GetValue<string>());
+        Assert.Equal(!books, ask["line"]!.GetValue<string>().StartsWith("Press Book it in vAMSYS.", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// With the network off the pilot's Done on the filing counts as the filing: the programs start. The connection is asked for after it and
+    /// closes by Done as well.
+    /// </summary>
+    [Fact]
+    public async Task With_the_network_off_Done_on_the_filing_starts_the_programs_and_Done_on_the_connection_closes_it()
+    {
+        var hands = new PinnedHands("handled");
+        await using var run = await Start(Without("vatsim"), hands);
+        int? filed = null, connected = null;
+        await Fly(run, 60, async second =>
+        {
+            var asks = AsksOf(await run.State()).ToDictionary(a => a["id"]!.GetValue<string>());
+            if (filed is null && asks.TryGetValue("submitFiling", out var filing))
+            {
+                // The booking stands first: all that is missing is the filing.
+                var starting = (await run.State())["flight"]!["starting"]!;
+                Assert.Equal((true, "filing", false, 0), (starting["held"]!.GetValue<bool>(), starting["heldFor"]!.GetValue<string>(), starting["skipped"]?.GetValue<bool>() == true, run.Programs.Started.Count));
+                Assert.Equal((true, "done"), (filing["canDone"]!.GetValue<bool>(), filing["kind"]!.GetValue<string>()));
+                await run.Post($"/api/flights/{run.FlightId}/asks/submitFiling/done");
+                filed = second;
+            }
+            else if (filed is not null && connected is null && asks.TryGetValue("connect", out var connect) && connect["closedAt"] is null)
+            {
+                Assert.True(connect["canDone"]!.GetValue<bool>());
+                await run.Post($"/api/flights/{run.FlightId}/asks/connect/done");
+                connected = second;
+            }
+        });
+        Assert.NotNull(filed);
+        Assert.NotNull(connected);
+        var state = await run.State();
+        Assert.Equal(["done", "done"], new[] { "submitFiling", "connect" }.Select(id => AsksOf(state).Single(a => a["id"]!.GetValue<string>() == id)["state"]!.GetValue<string>()));
+        Assert.NotEqual(true, state["flight"]!["starting"]!["held"]?.GetValue<bool>());
+        Assert.NotEmpty(run.Programs.Started);
+        Assert.DoesNotContain("vpilot", run.Programs.Started);
     }
 
     /// <summary>

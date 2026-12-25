@@ -64,8 +64,8 @@ public sealed partial class PlanFlow
     /// <summary>No window yet, after a restart or with the switch turned on since Start: with the press unused, it presses.</summary>
     private bool BookingIdle => Booking is null && BooksInWindow && !BookPressed;
 
-    /// <summary>Booked, and the plan did not come by itself.</summary>
-    private bool BookedNoPlan => Booking is { At: BookingAt.NoPlanYet };
+    /// <summary>Booked, and the plan did not come by itself, or can't: its planner is switched off.</summary>
+    private bool BookedNoPlan => Booking is { At: BookingAt.NoPlanYet } || (PlannerOff && Booking is { At: BookingAt.Booked });
 
     /// <summary>The pilot said it is booked, and the plan wasn't there: that is said over where the window stands.</summary>
     private bool BookedNotThere => NotThere && Booking is { At: BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime };
@@ -126,8 +126,7 @@ public sealed partial class PlanFlow
         {
             BookingAt.Yours => $"Press {BookThereWords}. Pick your flight, set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton} there. "
                 + (PlannerOff ? $"Then press I've booked it to go on. {NoPlanRead}" : "wayPoint reads the plan after that."),
-            BookingAt.Booked when PlannerOff => $"Booked. {NoPlanRead} Press Skip the plan to go on.",
-            BookingAt.NoPlanYet when PlannerOff => $"Booked. {NoPlanRead} Press I've booked it to go on.",
+            BookingAt.Booked or BookingAt.NoPlanYet when PlannerOff => $"Booked. {NoPlanRead} Press I've booked it to go on.",
             BookingAt.Opening => Working("opening the route list"),
             BookingAt.Finding => Working("finding the flight"),
             BookingAt.FormOpening => Working("opening the form"),

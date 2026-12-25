@@ -841,7 +841,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     public Task<(CommandResult Result, Snapshot Snapshot)> PlanReadAsync(string id, ReadReason reason) => Command((s, now) =>
     {
         // "I've booked it", "I've generated it" with the planner switched off: nothing is read, and the flight goes on without the plan.
-        if (s.PlannerOff(id)) return s.SkipAsk(id, AskId.MakePlan, now);
+        if (s.PlannerOff(id)) return s.DoneAsk(id, AskId.MakePlan, now);
         var (result, ticket) = s.PlanRead(id, reason);
         if (ticket is null || _plans is null) return result;
         var decision = Begin(ticket, now);

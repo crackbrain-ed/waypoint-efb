@@ -90,6 +90,35 @@ public sealed class SwitchedOffWordsTests
         Assert.All(new[] { "pegasus", "report" }, id => Assert.Equal((true, false, false), (lines[id].Control!.On, lines[id].ByWayPoint, lines[id].PluginOut)));
     }
 
+    /// <summary>By the other choice the booking is the pilot's while the planner is off, and its line says so.</summary>
+    [Fact]
+    public void With_the_other_choice_the_booking_is_the_pilots_while_the_planner_is_off()
+    {
+        var plugins = Support.BuiltIns();
+        var s = On with { PluginsOff = ["simbrief"] };
+        (plugins.SwitchedOn, plugins.Rules.BooksWithoutPlanner) = (p => s.HasOn(p), false);
+        var line = FlowLines.For(plugins.Programs, Tools.VamsysOffline, s, Found, AppsFacts.None, [], true).Single(l => l.Id == "vamsys");
+        Assert.Equal((false, "You book in vAMSYS, in wayPoint's window"), (line.ByWayPoint, line.Does));
+    }
+
+    /// <summary>"I've generated it" is kept over a restart: no plan is asked for again, and nothing that needs one.</summary>
+    [Fact]
+    public void The_pilots_word_for_the_plan_is_kept_over_a_restart()
+    {
+        var flow = Flow(Tools.SimBriefVatsim);
+        var (result, effects) = flow.Done(AskId.MakePlan, Support.T0);
+        Assert.Equal((Core.Session.CommandResult.Ok, "done"), (result, Ask(flow).State));
+        var again = Flow(Tools.SimBriefVatsim);
+        again.PlannerOff = false;
+        again.Restore(null, null, [.. effects.Events.Select((e, i) => new Core.Recording.EventRow(i + 1, e.At, e.Kind, e.Detail, 1))]);
+        Assert.Equal("done", Assert.Single(again.Asks()).State);
+        Assert.False(again.ReadContext is { HasPlan: true, MakePlanSkipped: false });
+        // With the planner on it is no press of the pilot's to close the ask by hand.
+        var on = Flow(Tools.SimBriefVatsim);
+        on.PlannerOff = false;
+        Assert.Equal(Core.Session.CommandResult.AskClosed, on.Done(AskId.MakePlan, Support.T0).Result);
+    }
+
     /// <summary>A tick alone takes nothing but the start: the lines are those of a wayPoint without switches for its plugins.</summary>
     [Fact]
     public void An_app_that_is_only_not_ticked_keeps_its_line_and_its_switches()

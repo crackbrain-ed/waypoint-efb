@@ -31,8 +31,11 @@ public sealed partial class SessionWorker
 
     public Task<CommandResult> AtWorkAsync() => Command<CommandResult>((s, _) => AtWork(s));
 
-    /// <summary>Why the planner can't be asked for the flight's plan now. A short gap is waited out.</summary>
-    public OutsideHold? PlanHeld => _plans is { } plans ? plans.Outside?.Until(plans.Reader.SiteOf(_session.PlannerId)) : null;
+    /// <summary>
+    /// Why the planner can't be asked for the flight's plan now. A short gap is waited out. A planner that is switched off holds nothing
+    /// back: it is not asked, and the press is the pilot's own word.
+    /// </summary>
+    public OutsideHold? PlanHeld => _plans is { } plans && !KeptOut(_session.PlannerId) ? plans.Outside?.Until(plans.Reader.SiteOf(_session.PlannerId)) : null;
 
     /// <returns>Held: why the planner can't be asked now and from when it can. Nothing was read, and what was read stays.</returns>
     public async Task<(CommandResult Result, Snapshot Snapshot, OutsideHold? Held)> CheckPlanAsync()

@@ -267,6 +267,14 @@ test('with the network off the pilot says that the filing and the connection are
   assert.deepEqual(labels(page), ['File it myself', 'Skip filing', 'Done']);
   assert.ok(!/wayPoint will see it/.test(page.text('.ol-step__now')));
   page.unmount();
+  // Sent by wayPoint before the switch: nothing opens a page to file it again, and the core's words stay.
+  const line = "wayPoint pressed File Plan. VATSIM is switched off, so it can't see whether the plan was filed. Look at myVATSIM in your browser, then press Done.";
+  Object.assign(s.flight!.asks!.find((a) => a.id === 'submitFiling')!, { window: null, open: null, mayBeFiled: true, line });
+  page = render(s);
+  assert.deepEqual(labels(page), ['Skip filing', 'Done']);
+  assert.ok(page.text('.ol-step__now').includes(line));
+  assert.ok(!/wayPoint will see it|File it myself/.test(page.text('.ol-step__now')));
+  page.unmount();
   const c = load('vatsim-connect');
   Object.assign(c.flight!.asks!.find((a) => a.id === 'connect')!, { kind: 'done', canDone: true });
   page = render(c);

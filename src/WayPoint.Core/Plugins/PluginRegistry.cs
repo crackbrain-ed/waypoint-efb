@@ -365,7 +365,10 @@ public sealed class PluginRegistry
             GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient, Tracks = p.Plugin is IFlightTracker,
             WithSim = program.Start is null && p.Plugin is (IGroundHandling or ILoadingStatus),
             ByHand = [.. (manifest.Window?.Controls ?? []).Where(c => c.For.Count == 0).Select(c => c.Key)] };
-    })) { Plugins = _all, Scenarios = Scenarios, Known = Known, PlansOfBookings = _airlines.ToDictionary(a => a.Key.Id, a => a.Value.PlanOfBooking is not null) };
+    })) { Rules = Rules, Plugins = _all, Scenarios = Scenarios, Known = Known, PlansOfBookings = _airlines.ToDictionary(a => a.Key.Id, a => a.Value.PlanOfBooking is not null) };
+
+    /// <summary>The same ones for every list of programs made here.</summary>
+    internal Setup.SwitchedOffRules Rules { get; } = new();
 
     /// <summary>The profiles of the aircraft in use.</summary>
     public AircraftProfiles Profiles => new(_all.Where(p => p.Usable).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());

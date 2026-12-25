@@ -315,11 +315,11 @@ public sealed class PluginSwitchHostTests
         Assert.True(tried);
     }
 
-    /// <summary>With the planner off wayPoint still books, by the one decision in <see cref="ProgramList.BooksWithoutPlanner"/>, and says that it reads no plan.</summary>
+    /// <summary>With the planner off wayPoint still books, by the one choice in <see cref="SwitchedOffRules"/>, and says that it reads no plan.</summary>
     [Fact]
     public async Task With_the_planner_off_the_booking_goes_on_and_the_plan_is_the_pilots()
     {
-        Assert.True(ProgramList.BooksWithoutPlanner);
+        Assert.True(new SwitchedOffRules().BooksWithoutPlanner);
         var pages = new ScriptedPages();
         await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
         await host.SetUp();
@@ -334,11 +334,13 @@ public sealed class PluginSwitchHostTests
         Assert.False(pages.Window.Closed);
         var id = (await host.State()).GetProperty("flight").GetProperty("id").GetString()!;
         Assert.True(await host.Command((s, now) => s.Booked(id, "9000001", now)));
-        Assert.Contains("SimBrief is switched off, so wayPoint reads no plan.", Plan(await host.State()).GetProperty("line").GetString());
+        // Booked by wayPoint, and the press that goes on without a plan is there.
+        Assert.Contains("Booked. SimBrief is switched off, so wayPoint reads no plan. Press I've booked it to go on.", Plan(await host.State()).GetProperty("line").GetString());
+        Assert.True(Plan(await host.State()).GetProperty("reads").GetBoolean());
         // The pilot's word is taken, nothing is read, and the flight goes on.
         var asked = ((FixturePlans)host.SimBrief).Requests;
         await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
-        Assert.Equal(("skipped", asked), (Plan(await host.State()).GetProperty("state").GetString(), ((FixturePlans)host.SimBrief).Requests));
+        Assert.Equal(("done", asked), (Plan(await host.State()).GetProperty("state").GetString(), ((FixturePlans)host.SimBrief).Requests));
 
         static JsonElement Plan(JsonElement state) => state.GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
     }
@@ -367,27 +369,62 @@ public sealed class PluginSwitchHostTests
             .Any(a => a.GetProperty("id").GetString() == "makePlan" && a.TryGetProperty("window", out var w) && w.GetString() is "working" or "waiting");
     }
 
-    /// <summary>Risk 9: the filing was sent when its network was switched off. Its answer is read, once, and nothing is sent again.</summary>
+    /// <summary>
+    /// Risk 9: the filing was sent when its network was switched off. The window's answer to it is read and kept: once the network is on
+    /// again the ask says that it can't tell, and no longer that wayPoint waits. Nothing is sent again.
+    /// </summary>
     [Fact]
     public async Task A_filing_already_sent_is_read_to_its_answer_after_the_switch()
     {
-        await using var run = await FilingWindowHostTests.Run.Start();
-        await run.Planned();
-        await run.Feed();
-        await run.Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
+        await using var run = await Sent();
         var window = run.Pages.Window;
         var pressed = run.Record!.PressedAt;
         await Use(run.Host, "vatsim", false);
         await run.Host.Command((_, _) => true);
         Assert.False(window.Closed);
-        var looks = window.Commands.Count;
-        await run.Until(() => window.Commands.Count > looks);
+        // The time a press has to be proved goes by with the network off: that is the window's answer.
+        run.Clock!.Advance(new Core.Network.FilingLimits().Confirm + TimeSpan.FromSeconds(1));
+        await run.Host.Filing.LookAsync();
+        await run.Host.Command((_, _) => true);
         await Use(run.Host, "vatsim", true);
+        var ask = FilingWindowHostTests.Run.Filing(await run.Host.State());
+        Assert.Equal(("stopped", "Can't tell if the plan was filed. Press Look at myVATSIM to see."), (ask.GetProperty("window").GetString(), ask.GetProperty("line").GetString()));
         await run.Quiet();
         await run.Feed();
         await run.Quiet();
         Assert.Equal((1, pressed), (run.Pages.Windows.Sum(w => w.Clicks), run.Record!.PressedAt));
         Assert.Single(run.Pages.Windows, w => w.Request.Start.Query.Length > 0);
+    }
+
+    /// <summary>Sent, and then the network off: it can never be seen. The ask promises nothing, offers no window and takes the pilot's Done.</summary>
+    [Fact]
+    public async Task A_filing_already_sent_is_closed_by_the_pilots_Done_while_the_network_is_off()
+    {
+        await using var run = await Sent();
+        await Use(run.Host, "vatsim", false);
+        var ask = FilingWindowHostTests.Run.Filing(await run.Host.State());
+        Assert.Equal("wayPoint pressed File Plan. VATSIM is switched off, so it can't see whether the plan was filed. Look at myVATSIM in your browser, then press Done.", ask.GetProperty("line").GetString());
+        Assert.Equal(("done", true, true), (ask.GetProperty("kind").GetString(), ask.GetProperty("canDone").GetBoolean(), ask.GetProperty("mayBeFiled").GetBoolean()));
+        foreach (var name in new[] { "window", "open" }) Assert.False(ask.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null, name);
+        await run.Host.Ok($"/api/flights/{run.Id}/asks/submitFiling/done");
+        Assert.Equal("done", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("state").GetString());
+        Assert.Equal(1, run.Pages.Windows.Sum(w => w.Clicks));
+    }
+
+    /// <summary>A filing pressed in the window, whose own clock stands.</summary>
+    private static async Task<FilingWindowHostTests.Run> Sent()
+    {
+        var run = await FilingWindowHostTests.Run.Start(clock: new ManualClock());
+        await run.Planned();
+        await run.Feed();
+        await run.Until(() => run.Pages.Windows.Count == 1);
+        for (var i = 0; run.Clicks == 0; i++)
+        {
+            Assert.True(i < 200, "the filing was never pressed");
+            run.Clock!.Advance(Core.Network.FilingWindow.Every);
+            await run.Host.Filing.LookAsync();
+        }
+        return run;
     }
 
     /// <summary>Risk 3: not pressed yet, its window goes with the switch and the press is never made, also once it is on again.</summary>

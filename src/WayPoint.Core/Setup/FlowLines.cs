@@ -85,7 +85,7 @@ public static class FlowLines
         foreach (var app in apps.Apps.Where(a => a.On && a.Moment == AppMoment.WithWayPoint)) App(app, "wayPoint starts it with itself");
         if (on.Airline is { } airline)
         {
-            var books = Its(airline).On(SettingUse.Book) && (planless is null || ProgramList.BooksWithoutPlanner);
+            var books = Its(airline).On(SettingUse.Book) && (planless is null || programs.Rules.BooksWithoutPlanner);
             var control = Switch("account", airline, SettingUse.Book);
             Service(airline, books ? "wayPoint books the flight" : control is null ? $"You book at {Name(airline)}" : $"You book in {Name(airline)}, in wayPoint's window", books, control);
         }

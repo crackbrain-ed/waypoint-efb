@@ -82,7 +82,7 @@ public sealed partial class FlightSession
     private bool BooksForMe => Does(On.Airline, Plugins.Contracts.SettingUse.Book) && !PlannerOut;
 
     /// <summary>The flight's planner is switched off, or was in this flight, and that takes the booking from wayPoint too.</summary>
-    private bool PlannerOut => !ProgramList.BooksWithoutPlanner && On.Planner is { } planner && (KeptOut(planner) || TakenOff(planner));
+    private bool PlannerOut => !_programs.Rules.BooksWithoutPlanner && On.Planner is { } planner && (KeptOut(planner) || TakenOff(planner));
 
     /// <summary>A switch took this flight's booking from wayPoint.</summary>
     public bool BookingOut(string id) => _flight is { } flight && flight.Id == id && (KeptOut(On.Airline) || PlannerOut);
