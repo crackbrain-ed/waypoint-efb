@@ -155,13 +155,14 @@ try {
       for (const view of scene.views) for (const theme of ['dark', 'light']) {
         const moving = await pictures(scene, view, theme), still = await pictures(scene, view, theme, moving);
         for (const [size, picture] of moving) {
-          if (scene.kept && !scene.kept.some((s) => size.startsWith(`${s.join('x')}-`))) continue;
+          const kept = Array.isArray(scene.kept) ? scene.kept : scene.kept?.[view];
+          if (kept && !kept.some((s) => size.startsWith(`${s.join('x')}-`))) continue;
           const file = `${view ? `${view}-` : ''}${size}`;
           hold(`${file}.png`, picture);
           // The still picture is kept only where it is another one; without one it has to be the same as the moving one.
           const off = scene.stillAlike && difference(picture, still.get(size))?.pixels;
           if (off > EDGES) fail(`${scene.name}/${file}`, `still, ${off} pixels are others; the scene says it is the same`);
-          else if (!scene.stillAlike && differs(picture, still.get(size))) hold(`${file}-still.png`, still.get(size));
+          else if (!scene.stillAlike && !scene.stillElsewhere && differs(picture, still.get(size))) hold(`${file}-still.png`, still.get(size));
         }
       }
       for (const file of existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((f) => f.isFile() && !used.has(f.name)).map((f) => f.name) : []) {
