@@ -130,8 +130,9 @@ public sealed partial class FlightSession
     {
         List<CheckView> checks = [.. plan.Checks(Moved(flight))];
         if (Network is not { } network) return checks;
-        // "done" is the pilot's own word while the network is off: there is nothing to compare then either.
-        if (network.FilingCheck(plan.Picked, plan.StateOf(AskId.SubmitFiling) is "skipped" or "done") is { } filing) checks.Insert(1, filing);
+        // "done" is the pilot's own word while the network is off. Switched on again, a filing that differs is told all the same.
+        var filed = plan.StateOf(AskId.SubmitFiling);
+        if (network.FilingCheck(plan.Picked, filed == "skipped" || (filed == "done" && KeptOut(On.Network)), filed == "done") is { } filing) checks.Insert(1, filing);
         if (network.CallsignCheck(plan.Picked, plan.StateOf(AskId.Connect) is "skipped" or "done", now) is { } callsign) checks.Add(callsign);
         return checks;
     }

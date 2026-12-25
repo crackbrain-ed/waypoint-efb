@@ -27,6 +27,9 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
     /// <summary>What the services of invented plugins answer; null for an address that is none of theirs.</summary>
     public Func<HttpRequestMessage, string?>? Guests { get; init; }
 
+    /// <summary>While it is not done, no service has answered yet: for a step that is only there as long as a read runs.</summary>
+    public Task Held { get; set; } = Task.CompletedTask;
+
     /// <summary>Every call in order: the service it is counted under, and the address without what is the pilot's.</summary>
     public IReadOnlyList<string> Asked { get { lock (_asked) return _asked.ToList(); } }
 
@@ -38,7 +41,7 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
     public static string Read(params string[] path) => File.ReadAllText(Path.Combine([Fixtures, .. path]))
         .Replace("XAMPLE1", "WPT101").Replace("\"XMP\"", "\"WPT\"").Replace("\"123\"", "\"101\"");
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var to = request.RequestUri!;
         var id = System.Web.HttpUtility.ParseQueryString(to.Query)["static_id"];
@@ -50,11 +53,12 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
             _asked.Add(said.Replace("example-pilot", "{pilot}"));
             _sent.Add(whole);
         }
+        await Held.WaitAsync(ct);
         var body = Guests?.Invoke(request) ?? Answer(to, id);
-        return Task.FromResult(new HttpResponseMessage(body is null ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
+        return new HttpResponseMessage(body is null ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
         {
             Content = new StringContent(body ?? "{}", Encoding.UTF8, "application/json"),
-        });
+        };
     }
 
     private string? Answer(Uri to, string? plan) => (to.Host, to.AbsolutePath) switch
