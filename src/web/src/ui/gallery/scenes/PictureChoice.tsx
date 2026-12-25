@@ -3,7 +3,7 @@ import { PictureChoice, type Picture, type PictureChoiceProps } from '../../form
 import evening from '../pictures/evening.svg?no-inline';
 import morning from '../pictures/morning.svg?no-inline';
 
-const SKY: Picture = { id: '', name: 'Sky, by time of day', icon: 'weather-sun' };
+const SKY: Picture = { id: '', name: 'Sky, by time of day', sky: { colors: [[56, 96, 140], [78, 122, 160], [104, 140, 168]], ground: [24, 34, 48] } };
 const OWN: Picture = { id: 'own', name: 'My picture', src: morning, removable: true };
 
 export const views = ['choose', 'states', 'full', 'busy', 'focus'];

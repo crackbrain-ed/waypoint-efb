@@ -2,7 +2,8 @@
 import type { UpdateView } from '../../state.ts';
 import type { Scene } from '../coverage.ts';
 import { document } from '../dom.ts';
-import { openSettings, tick } from '../settings.ts';
+import { lit, openLook, own } from '../look.ts';
+import { core, openSettings, tick } from '../settings.ts';
 import { backupNow, others, phoneOn, resetNow, FIX, type Others } from '../settingsOthers.ts';
 import { settingsViews } from '../settingsViews.ts';
 
@@ -31,6 +32,16 @@ export default async function settings(): Promise<Scene[]> {
       await tick();
     }
     end();
+  }
+  // Look, with a picture behind the page, and with its button's plugin off.
+  lit({});
+  for (const device of [false, true]) for (const look of [{ picture: 'chart-lines', own: [own(1)] }, {}]) {
+    const o = await openLook({ device, look, holds: (view) => {
+      const holds = core(view);
+      return look.picture ? holds : { ...holds, catalogue: { ...holds.catalogue, plugins: holds.catalogue.plugins.map((p) => (p.id === 'charts' ? { ...p, state: 'off' as const, isOff: true } : p)) } };
+    } });
+    scenes.push({ name: `Settings, Look, ${look.picture ?? 'the sky'}`, place: device ? 'device' : 'pc', markup: document.body.innerHTML });
+    o.end();
   }
   return scenes;
 }

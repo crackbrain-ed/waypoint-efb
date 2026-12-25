@@ -3,7 +3,7 @@ import type { ValueRow } from '../rows.ts';
 
 export const logbookHome = {
   'ins.first': { shows: 'The first page, with no flights', reads: ['insights.flights', 'history.state', 'history.hasId'], shape: ['stage/insights/last.ts'], missing: 'never', pace: 'open' },
-  'ins.imported': { shows: 'Imported history and no recorded flight, on every tab', reads: ['insights.flights', 'insights.imported'], shape: ['stage/insights/last.ts', 'InsightsYou.InsightsYou'], missing: 'never', pace: 'open' },
+  'ins.imported': { shows: 'Imported history and no recorded flight, on every tab', reads: ['insights.flights', 'insights.imported'], shape: ['stage/insights/last.ts', 'stage/insights/you.ts'], missing: 'never', pace: 'open' },
   'ins.g': {
     shows: 'G at touchdown with its word, wherever a landing is named', reads: ['insights.landingG', 'insights.landingWords', 'insights.trend', 'insights.logbook'], shape: ['stage/insights/touch.ts'], missing: { says: 'the landing rate leads, with its band and no word' }, pace: 'open',
   },

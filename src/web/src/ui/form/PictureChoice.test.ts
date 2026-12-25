@@ -5,7 +5,7 @@ import { act, click, createElement as h, draw, part, window } from '../../testin
 
 const PictureChoice = await part('form/PictureChoice');
 const options = [
-  { id: '', name: 'Sky, by time of day', icon: 'weather-sun' }, { id: 'dusk', name: 'Dusk city', src: '/api/wallpapers/dusk/thumb' },
+  { id: '', name: 'Sky, by time of day', sky: { colors: [[1, 2, 3], [4, 5, 6], [7, 8, 9]], ground: [9, 9, 9] } }, { id: 'dusk', name: 'Dusk city', src: '/api/wallpapers/dusk/thumb' },
   { id: 'mine', name: 'My picture', src: '/api/wallpapers/mine/thumb', removable: true }, { id: 'new', name: 'Reading the picture.', loading: true, removable: true },
 ];
 const words = { options, value: 'dusk', label: 'Behind the page', press: 'set.picture', onPick: () => {} };

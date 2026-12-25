@@ -5,9 +5,9 @@ import { SettingRows, type SettingRowsProps } from '../../ui/form/SettingRows.ts
 import type { ArgsOf } from '../../wire/presses/index.ts';
 import type { GroupProps } from './group.ts';
 
-export function SetRows({ rows, group: { held, page: { actions } }, onPress, onPins }: { rows: readonly SettingRow[]; group: GroupProps; onPress: SettingRowsProps['onPress']; onPins?: SettingRowsProps['onPins'] }) {
+export function SetRows({ rows, group: { held, page: { actions } }, onPress, onMove, onPins }: { rows: readonly SettingRow[]; group: GroupProps; onPress: SettingRowsProps['onPress']; onMove?: SettingRowsProps['onMove']; onPins?: SettingRowsProps['onPins'] }) {
   return (
-    <SettingRows rows={rows} busy={held.busy} said={held.said} done={held.done} kept={held.kept} words={{ saving: 'Saving', saved: 'Saved' }} onPress={onPress} onPins={onPins}
+    <SettingRows rows={rows} busy={held.busy} said={held.said} done={held.done} kept={held.kept} words={{ saving: 'Saving', saved: 'Saved' }} onPress={onPress} onMove={onMove} onPins={onPins}
       link={(link) => {
         const { page } = link as typeof link & ArgsOf<'set.page'>[0];
         // The tablet's own browser can't show it: the PC opens it.
