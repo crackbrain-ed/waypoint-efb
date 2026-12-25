@@ -7,6 +7,7 @@ import { formatAge, formatTime } from '../wire/format.ts';
 import { nameOf } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { End } from './runway.ts';
+import type { StageSentence } from './sentence.ts';
 import { madeAt } from './weather.ts';
 import { ofpOf } from './ways.ts';
 
@@ -27,6 +28,12 @@ function briefRows(s: Snapshot, end: End): Rows {
   if (!box || (box.title === 'Flight brief' ? 'from' : 'to') !== end) return [];
   const rows = box.lines ? box.lines.flatMap((l) => [briefLine(l), ...(l.more ?? []).map((text) => ({ wire: 'wx.brief', label: 'Also on the route', text }))]) : box.rows.map((r) => ({ wire: 'wx.brief', label: r.label, text: String(r.value ?? '') }));
   return rows.length ? [...rows, ...(box.foot ? [{ wire: 'wx.brief', label: 'Brief read from', text: box.foot }] : [])] : [];
+}
+
+/** The first line of the brief, for a stage that has nothing to say. One that warns is a caution there too. */
+export function briefSentence(s: Snapshot): StageSentence | null {
+  const line = (live.brief(s) ?? [])[0], text = line && `${line.before ?? ''}${line.strong ?? ''}${line.text}`.trim();
+  return text ? { tone: line.warn ? 'caution' : 'plain', icon: line.warn ? (/thunderstorms/i.test(text) ? 'weather-storm' : 'turbulence') : 'note', text: text[0].toUpperCase() + text.slice(1) } : null;
 }
 
 const said: Partial<Record<WeatherRow['key'], [wire: string, label: string]>> = {

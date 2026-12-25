@@ -2,6 +2,7 @@
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import { altimeterSentence, settingRows } from './altimeter.ts';
+import { briefSentence } from './footList.ts';
 import { awayOf, canAnswer } from './away.ts';
 import { atcOf, callOf } from './atc.ts';
 import { stepAway, type StageButton } from './buttons.ts';
@@ -14,7 +15,7 @@ import type { StageDrawing } from './model.ts';
 import { planRow, underRows, type StageList } from './more.ts';
 import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
-import { mostUrgent, notAnswering, warningSentence, withPause, type StageSentence } from './sentence.ts';
+import { mostUrgent, notAnswering, unheard, warningSentence, withPause, type StageSentence } from './sentence.ts';
 import { byItself, selfRows, silentRows } from './self.ts';
 import { stopsOf } from './stops.ts';
 import { trouble } from './trouble.ts';
@@ -48,7 +49,8 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   const cautions = [altimeterSentence(s, page), warningSentence(s, page)];
   // What a time away says is the pilot's next step. Only while nothing is wanted does a caution come before it.
   const aside = away?.sentence.tone === 'plain' && live.awayStep(s) === 'away' ? mostUrgent(...cautions, away.sentence) : away?.sentence;
-  const rest = aside ?? mostUrgent(droppedSentence(s), gone ? null : call?.sentence ?? null, ...cautions, ...says, byItself(s)), wrong = trouble(s);
+  const rest = aside ?? mostUrgent(droppedSentence(s), gone ? null : call?.sentence ?? null, ...cautions, ...says, byItself(s)) ?? (gone || page.lost || unheard(s) ? null : briefSentence(s)), wrong = trouble(s);
+  // Where nothing else speaks the first line of the brief does. All of it is in the list of its airport.
   // What is wrong with wayPoint itself comes first. What needs the pilot, and every step off the network, stands beside it with its presses.
   const both = !!wrong && !!rest && (off || rest.tone === 'turn');
   const over = page.lost ? [] : [...(off && call && clear ? [question('call', call.sentence, [clear])] : []), ...(both ? [question('trouble', wrong!)] : [])];
