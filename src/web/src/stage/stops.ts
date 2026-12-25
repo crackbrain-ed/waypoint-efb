@@ -1,0 +1,42 @@
+// The list of each stop of the line: the plan, what was seen or is expected, how far apart they are, and how far it still is.
+import { flightBand, gateRows, type GateId } from '../flightBand.ts';
+import type { Snapshot } from '../state.ts';
+import { durationText, formatNumber, formatTime } from '../wire/format.ts';
+import { live } from '../wire/select.ts';
+import type { LineNode } from './linePlace.ts';
+import { row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import type { Page } from './values.ts';
+
+const WIRE = 'line.stop.more';
+const tops = { toc: [live.toTopOfClimb, live.topOfClimbMinutes, 'air.toc'], tod: [live.toTopOfDescent, live.topOfDescentMinutes, 'air.tod'], ld: [live.toGo, live.toGoMinutes, WIRE] } as const;
+
+/** How far it is to a gate in the air, while the aircraft is placed on the route. */
+function distance(s: Snapshot, page: Page, id: GateId): StageRow[] {
+  if (id !== 'toc' && id !== 'tod' && id !== 'ld') return [];
+  const [nmTo, minutesTo, wire] = tops[id], nm = nmTo(s), minutes = minutesTo(s);
+  return nm == null ? [] : [simRow(s, page, wire, 'Distance', [`${formatNumber(nm)} nm`, minutes != null && `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '))];
+}
+
+/** A taxi has no time of its own: how long the plan has for it, and how long it took. */
+function taxi(s: Snapshot, page: Page, node: LineNode): StageRow[] {
+  const times = live.plan(s)?.times, f = live.figures(s), out = node.id === 'taxiOut';
+  const [planA, planB, a, b] = out ? [times?.offBlocks, times?.takeOff, f?.offBlocksAt, f?.takeOffAt] : [times?.landing, times?.onBlocks, f?.landedAt, f?.onBlocksAt];
+  const lasts = (from: string | null | undefined, to: string | null | undefined) => (from && to && Date.parse(to) >= Date.parse(from) ? durationText(Date.parse(to) - Date.parse(from)) : null);
+  const planned = lasts(planA, planB), took = lasts(a, b);
+  return [
+    ...(node.note ? [row(WIRE, 'Way', node.note)] : []), row(WIRE, 'Plan', planned ?? (times ? 'not on the plan' : 'no plan')),
+    ...(took ? [row(WIRE, 'Actual', took)] : a && !b ? [simRow(s, page, WIRE, 'Until now', durationText(runsUntil(s) - Date.parse(a)))] : node.state === 'done' ? [row(WIRE, 'Actual', 'not seen')] : []),
+  ];
+}
+
+export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[]): Record<string, StageList> {
+  const { gates } = flightBand(s, page.lost);
+  return Object.fromEntries(nodes.map((n) => {
+    const g = gates.find((x) => x.id === n.id);
+    const rows = !g ? taxi(s, page, n) : [
+      ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
+      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...distance(s, page, g.id),
+    ];
+    return [n.id, { title: n.label, rows }];
+  }));
+}

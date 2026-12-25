@@ -12,7 +12,8 @@ export interface LineStop {
   note?: string | null;
   /** Its words stand above the line. */
   above?: boolean;
-  press?: { id: string; run: () => void };
+  /** Makes it a button. It is given itself, so that what it opens can stand beside it; `open`: whether that is there now. */
+  press?: { id: string; open?: boolean; run: (from: HTMLElement) => void };
 }
 /** The looks that share their shape with another, or warn: they always have a word. */
 export type ToldStretch = 'flownOffline' | 'aheadNoAtc' | 'turbulence' | 'storms';
@@ -24,9 +25,9 @@ export interface LineWords {
   likely: string;
 }
 export type StationKind = 'delivery' | 'ground' | 'tower' | 'approach' | 'control';
-/** The line draws where a sector begins. The wind and the light are the weather's to draw, through `children`. */
+/** The line draws where a sector begins, and a point of the plan's route, with its words where there is room. The wind and the light are the weather's to draw, through `children`. */
 export interface LineMark {
-  at: number; kind: 'sector' | 'wind' | 'light'; label: string;
+  at: number; kind: 'sector' | 'point' | 'wind' | 'light'; label: string;
   frequency?: string | null; station?: StationKind; likely?: boolean;
 }
 export interface LinePicture {
@@ -209,28 +210,32 @@ export function stretchNow(s: LineStretch, reading: number, at: number): LineStr
 /** So much of a warning, and of a part flown offline, is seen beside the aircraft, in pixels. */
 const SEEN = 16;
 /**
- * A stretch the aircraft would hide reaches a little past it: a warning past the nose, time offline past the tail. It ends before the next stop,
- * and not for a warning that is behind. Its word stays at its real place.
+ * A warning is never drawn over the aircraft: one it has reached begins at the nose. A stretch the aircraft would hide reaches a little past it:
+ * a warning past the nose, time offline past the tail. It ends before the next stop, and not for a warning that is behind. Its word stays at its
+ * real place.
  */
 export function besideAircraft(s: LineStretch, at: number, v: View, aircraft: Box | null, stops: readonly PlacedStop[]): LineStretch {
   const warning = isWarning(s.kind);
   if (!aircraft || (!warning && s.kind !== 'flownOffline') || (warning && s.to <= at) || !(s.to > s.from)) return s;
   const from = v.x(s.from), to = v.x(s.to), ahead = Math.max(0, to - Math.max(from, aircraft.right)), behind = Math.max(0, Math.min(to, aircraft.left) - from);
-  if (ahead + behind >= SEEN || to < aircraft.left || from > aircraft.right) return s;
+  if (from > aircraft.right || (!warning && (ahead + behind >= SEEN || to < aircraft.left))) return s;
   const place = (x: number) => (x - v.x(0)) / (v.x(1) - v.x(0)), reach = (n: PlacedStop) => (n.look === 'dot' ? DOT : MARK);
-  if (warning) return { ...s, to: place(Math.max(to, aircraft.right + 7, Math.min(aircraft.right + SEEN, ...stops.filter((n) => n.look !== 'words' && n.x > aircraft.right).map((n) => n.x - reach(n) - 3)))) };
+  if (warning && ahead >= SEEN) return { ...s, from: place(aircraft.right) };
+  if (warning) return { ...s, from: place(aircraft.right), to: place(Math.max(to, aircraft.right + 7, Math.min(aircraft.right + SEEN, ...stops.filter((n) => n.look !== 'words' && n.x > aircraft.right).map((n) => n.x - reach(n) - 3)))) };
   return { ...s, from: place(Math.min(from, Math.max(aircraft.left - SEEN, ...stops.filter((n) => n.look !== 'words' && n.x < aircraft.left).map((n) => n.x + reach(n))))) };
 }
 
 /** Words that stand somewhere: the middle of them, or where they begin or end. */
 export interface Words { x: number; y: number; text: string; anchor: 'start' | 'middle' | 'end' }
 export interface PlacedStop { stop: LineStop; last: string; x: number; y: number; look: 'full' | 'words' | 'dot'; wordsX: number; wordY: number; timeY: number }
+export interface PlacedPoint { mark: LineMark; x: number; y: number; words: Words | null }
 export interface PlacedSector { mark: LineMark; x: number; y: number; words: Words; sign: { x: number; y: number } | null; frequency: string | null; likely: string | null }
 export interface Layout {
   aircraft: Box | null;
   steps: { left: number; top: number; width: number; flip: boolean } | null;
   stops: PlacedStop[];
   sectors: PlacedSector[];
+  points: PlacedPoint[];
   /** The word of each stretch that has one, by its place in the picture's list. */
   stretches: Map<number, Words>;
   away: { x: number; top: number; bottom: number; words: Words } | null;
@@ -356,8 +361,25 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       break;
     }
   }
-  return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, stretches, away };
+
+  // The points come last: one that something else stands on is left out, and one whose words have no room is a point alone.
+  const points: PlacedPoint[] = [], marked = p.marks.filter((m) => m.kind === 'point' && m.at > now.at).sort((a, b) => a.at - b.at).flatMap((mark) => {
+    const x = v.x(mark.at), y = v.y(mark.at), box = { left: x - DOT, right: x + DOT, top: y - DOT, bottom: y + DOT };
+    if (!free(box)) return [];
+    taken.push(box);
+    return [{ mark, x, y }];
+  });
+  for (const { mark, x, y } of marked) {
+    const words = !mark.label ? undefined : [-14, 24, -30, 40].map((dy): Words => ({ x, y: y + dy, text: mark.label, anchor: 'middle' })).find((w) => free(boxOf(w, 8)) && !crossed(boxOf(w)));
+    if (words) taken.push(boxOf(words, 8));
+    points.push({ mark, x, y, words: words ?? null });
+  }
+  return { aircraft, steps, stops: stops.sort((a, b) => a.stop.at - b.stop.at), sectors, points, stretches, away };
 }
+
+/** How wide the button over each of them is, for places from left to right: a finger's width, and where two stand close, no wider than leaves each its own. */
+export const HIT = 44, HIT_LEAST = 24;
+export const hitsOf = (xs: readonly number[]) => xs.map((x, i) => clamp(Math.min(x - (xs[i - 1] ?? -Infinity), (xs[i + 1] ?? Infinity) - x), HIT_LEAST, HIT));
 
 /** The aircraft's length in pixels for a drawing so many units long. */
 export const planeLength = (v: { width: number }, units: number) => usual(v.width) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);

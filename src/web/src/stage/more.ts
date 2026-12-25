@@ -1,5 +1,6 @@
 // The lists one press away: the facts behind each value of a stage, and the list of the stage itself with all that has no value of its own
 // on the screen. Each row has its id in the maps. A row whose reading is not there has the reason and no figure.
+import { flapsText, level as levelText } from '../openLeg.ts';
 import { FUEL_UNPROVEN } from '../plan.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { noseWords, temperatureWords } from '../weatherWords.ts';
@@ -8,18 +9,21 @@ import { degreesText, durationText, formatNumber, formatTime } from '../wire/for
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { readText } from './old.ts';
-import type { Page } from './values.ts';
+import { offPlan, ON_PLAN, type Page } from './values.ts';
 
-export interface StageRow { wire: string; label: string; text: string }
+/** One that comes from the plan and not from a reading carries its tag, so that nobody takes it for one. */
+export interface StageRow { wire: string; label: string; text: string; tag?: 'plan' }
 export interface StageList { title: string; rows: StageRow[] }
 
 const kilos = (n: number) => `${formatNumber(n)} kg`;
-const row = (wire: string, label: string, text: string): StageRow => ({ wire, label, text });
-const from = (source: string, when: string | null): StageRow => row('more.source', 'Read from', when ? `${source}, ${when}` : source);
-const measured = (text: string, label = 'How it is measured'): StageRow => row('more.method', label, text);
+export const row = (wire: string, label: string, text: string): StageRow => ({ wire, label, text });
+export const planRow = (wire: string, label: string, text: string | null | undefined | false): StageRow[] => (text ? [{ ...row(wire, label, text), tag: 'plan' }] : []);
+export const planKilos = (n: number | null | undefined) => (n == null ? null : kilos(n));
+export const from = (source: string, when: string | null): StageRow => row('more.source', 'Read from', when ? `${source}, ${when}` : source);
+export const measured = (text: string, label = 'How it is measured'): StageRow => row('more.method', label, text);
 
 type Read = { at: string | null; good: { state: string } };
-const ofSim = (s: Snapshot, r: Read): StageRow => from('the sim', readText(r.at, live.now(s), r.good.state === 'stale'));
+export const ofSim = (s: Snapshot, r: Read): StageRow => from('the sim', readText(r.at, live.now(s), r.good.state === 'stale'));
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';
 const ofPlace = (s: Snapshot, page: Page): StageRow => from("the plan's route and the sim's position", readText(live.simReadAt(s), live.now(s), old(s, page)));
 
@@ -28,13 +32,16 @@ export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
     title: 'To go', rows: [ofPlace(s, page), measured("Computed by wayPoint on the plan's route: the distance between the plan's points from where you are.")],
   }),
-  level: (s: Snapshot, _: Page, read: Read, high: boolean): StageList => ({
-    title: 'Level', rows: [ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
+  level: (s: Snapshot, page: Page, read: Read, high: boolean): StageList => ({
+    title: 'Level', rows: [...againstPlan(s, page), ...planRow('more.cruise', 'Cruise level', levelText(live.plan(s)?.initialAltitudeFt)), ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
   }),
   airspeed: (s: Snapshot, _: Page, read: Read, mach: boolean): StageList => ({
     title: 'IAS', rows: [ofSim(s, read), measured(mach ? 'Indicated airspeed and Mach number as the sim reads them.' : 'Indicated airspeed as the sim reads it.')],
   }),
   groundSpeed: (s: Snapshot, _: Page, read: Read): StageList => ({ title: 'Ground speed', rows: [ofSim(s, read), measured('Ground speed as the sim reads it.')] }),
+  verticalSpeed: (s: Snapshot, page: Page, read: Read, three: boolean): StageList => ({
+    title: 'Climb and descent', rows: [...(three ? threeDegrees(s, page) : []), ofSim(s, read), measured('Vertical speed as the sim reads it.')],
+  }),
   /** Against the track only while it is read now. */
   wind: (s: Snapshot, page: Page, deg: Read & { n: number }, kt: Read & { n: number }, track: number | null): StageList => ({
     title: 'Wind', rows: [
@@ -44,12 +51,12 @@ export const ownList = {
     ],
   }),
   fuel: (s: Snapshot, unread: boolean): StageList => {
-    const landing = live.planLandingFuel(s), taken = live.planTakenAt(s);
+    const landing = live.planLandingFuel(s);
     return {
       title: 'Fuel', rows: [
-        ...(landing == null ? [] : [row('more.fuel.landing', 'Landing fuel, plan', kilos(landing))]),
+        ...(landing == null ? [] : planRow('more.fuel.landing', 'Landing fuel', kilos(landing))),
         ...(unread ? [row('more.why', 'Not read now', live.toGo(s) == null ? notPlaced(s) : 'Not on the plan.')] : []),
-        ...(taken ? [from(say('the plan from {planner}'), `read ${formatTime(taken)}`)] : []),
+        ...ofPlan(s),
         measured(`The plan's fuel at the last point passed. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`),
       ],
     };
@@ -59,12 +66,25 @@ export const ownList = {
   }),
 };
 
+/** The plan, and when it was read. */
+export const ofPlan = (s: Snapshot): StageRow[] => { const taken = live.planTakenAt(s); return taken ? [{ ...from(say('the plan from {planner}'), `read ${formatTime(taken)}`), tag: 'plan' }] : []; };
+/** How far the aircraft is above or below the plan. Of an old reading nothing is compared. */
+function againstPlan(s: Snapshot, page: Page): StageRow[] {
+  const off = old(s, page) ? null : offPlan(s, page);
+  return off === null ? [] : [row('more.level.off', 'Against the plan', Math.abs(off) < ON_PLAN ? 'On the plan' : `${formatNumber(Math.abs(off))} ft ${off > 0 ? 'above' : 'below'} the plan`)];
+}
+/** Five times the ground speed is the sink rate of a path of 3 degrees. */
+function threeDegrees(s: Snapshot, page: Page): StageRow[] {
+  const gs = old(s, page) ? null : number(live.groundSpeed(s));
+  return gs === null || gs < 40 ? [] : [row('more.vs.three', 'For 3 degrees', `about ${formatNumber(Math.round(gs / 2) * 10)} ft/min`)];
+}
+
 /** Why there is no distance to go. The core's own reason where it gives one. */
-const notPlaced = (s: Snapshot): string => live.notPlaced(s) ?? "wayPoint can't place you on the plan's route.";
-const NOT_REPORTED = "The aircraft doesn't report it.";
+export const notPlaced = (s: Snapshot): string => live.notPlaced(s) ?? "wayPoint can't place you on the plan's route.";
+export const NOT_REPORTED = "The aircraft doesn't report it.";
 
 /** A row of the sim's: its text, and when it was read last if that is old. */
-const simRow = (s: Snapshot, page: Page, wire: string, label: string, text: string, v?: Value): StageRow => {
+export const simRow = (s: Snapshot, page: Page, wire: string, label: string, text: string, v?: Value): StageRow => {
   const stale = old(s, page) || v?.state === 'stale', when = stale ? readText(v?.at ?? live.simReadAt(s), live.now(s), true) : null;
   return row(wire, label, when ? `${text}, ${when}` : text);
 };
@@ -82,30 +102,47 @@ function autopilot(s: Snapshot, page: Page): StageRow[] {
 const number = (v: Value | undefined): number | null => (v && v.state !== 'unavailable' && typeof v.value === 'number' && Number.isFinite(v.value) ? v.value : null);
 
 /** What the sim does not give now closes its place on the screen. Here it says why. */
-function unread(s: Snapshot): StageRow[] {
+function unread(s: Snapshot, rate: boolean): StageRow[] {
   const gone: [label: string, there: boolean][] = [
     ['Level', number(live.pressureAltitude(s)) !== null || number(live.altitude(s)) !== null], ['IAS', number(live.indicatedSpeed(s)) !== null], ['Ground speed', number(live.groundSpeed(s)) !== null],
-    ['Wind', number(live.windFrom(s)) !== null && number(live.windSpeed(s)) !== null], ['Outside air', number(live.outsideAir(s)) !== null],
+    ['Wind', number(live.windFrom(s)) !== null && number(live.windSpeed(s)) !== null], ['Outside air', number(live.outsideAir(s)) !== null], ...(rate ? [['Climb and descent', number(live.verticalSpeed(s)) !== null] as [string, boolean]] : []),
   ];
   return gone.filter(([, there]) => !there).map(([label]) => row('more.why', `${label}, not read now`, NOT_REPORTED));
 }
 
-/** The list of cruise: what the large value stands for first, then what has no value of its own on the screen. */
-export function cruiseList(s: Snapshot, page: Page): StageList {
-  const minutes = live.toGoMinutes(s), took = live.takeOffAt(s), track = live.track(s), flown = live.flown(s), air = live.outsideAir(s), degrees = number(air), placed = live.toGo(s) != null;
-  // It stands where the sim stands: a time that runs on would say more than was read.
-  const until = (live.sim(s) === 'paused' ? live.simSince(s) : live.simReadAt(s)) ?? live.now(s);
+/** The lever's place, in words. In the climb it stands until the flaps are up. */
+export function flaps(s: Snapshot, page: Page, untilUp = false): StageRow[] {
+  const v = live.flaps(s), at = number(v), text = flapsText(at, live.flapName(s)?.value, live.flapPositions(s)?.value);
+  if (untilUp && at === 0) return [];
+  if (text === null) return [row('more.why', 'Flaps, not read now', NOT_REPORTED)];
+  return [simRow(s, page, 'air.flaps', 'Flaps', text, v), measured('The position of the flap lever, read from the sim. Not the flaps themselves.', 'How the flaps are read')];
+}
+
+/** Until when a time that is still running is told. It stands where the sim stands: one that runs on would say more than was read. */
+export const runsUntil = (s: Snapshot): number => Date.parse((live.sim(s) === 'paused' ? live.simSince(s) : live.simReadAt(s)) ?? live.now(s));
+
+/** The points of the plan ahead, without its tops: those are stops of the line. */
+export const pointsAhead = (s: Snapshot) => (live.upcoming(s) ?? []).filter(({ ident }) => ident !== 'TOC' && ident !== 'TOD' && ident !== live.planTo(s));
+/** So many of them are told. */
+const POINTS = 3;
+const points = (s: Snapshot): StageRow[] => pointsAhead(s).slice(0, POINTS).flatMap((p) =>
+  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} nm`, p.minutes !== null && `${Math.round(p.minutes)} min`, levelText(p.altitudeFt)].filter(Boolean).join(', ')));
+
+/** The list of a stage in the air: what the large value stands for first, then what has no value of its own on the screen, last what only this stage has. */
+export function airList(s: Snapshot, page: Page, title: string, { cruise = false, more = [] }: { cruise?: boolean; more?: StageRow[] } = {}): StageList {
+  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} nm`, minutes == null ? null : `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '),
+    took = live.takeOffAt(s), track = live.track(s), flown = live.flown(s), air = live.outsideAir(s), degrees = number(air), placed = nm != null;
   const planned = !!live.plan(s) || hasPlan(live.start(s)?.scenario);
   return {
-    title: 'Cruise', rows: [
-      ...(minutes == null ? [] : [simRow(s, page, 'more.togo.in', 'To go', `in ${durationText(minutes * 60000)}`)]),
+    title, rows: [
+      ...(way ? [simRow(s, page, 'more.togo.in', 'To go', way)] : []),
       ...(!placed && planned ? [row('more.why', 'To go, not read now', notPlaced(s))] : []),
       ...autopilot(s, page),
       ...(track == null ? [] : [simRow(s, page, 'more.track', 'Track, true', degreesText(track))]),
-      ...(took ? [row('more.air', 'In the air', durationText(Date.parse(until) - Date.parse(took)))] : []),
+      ...(took ? [simRow(s, page, 'more.air', 'In the air', durationText(runsUntil(s) - Date.parse(took)))] : []),
       ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} nm`)]),
       ...(degrees === null ? [] : [simRow(s, page, 'more.oat', 'Outside air', temperatureWords(degrees), air), measured('The outside air the sim has at the aircraft.', 'How the outside air is read')]),
-      ...unread(s),
+      ...points(s), ...more, ...unread(s, !cruise),
     ],
   };
 }
