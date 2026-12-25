@@ -1,21 +1,22 @@
-// What wayPoint's own window costs: the built program, with a folder and a port of its own, flies the example flight at its real speed, and its window
-// is really on the screen. The page of today and the new one are measured in turns, shown and hidden, so what else the PC does falls on both.
+// What wayPoint's own window costs: the built program runs with a folder and a port of its own, and its window is really on the screen. The page is told
+// a reading a second of the example flight in cruise, as the core told it in the pinned answer, so both pages get the same. The page of today and the
+// new one are measured in turns, shown and hidden, so what else the PC does falls on both.
 // It never starts or asks the sim. It reads the program, sends nothing, writes only its table into --out, and ends the program in `finally`.
 //
-//   node scripts/windowCost.mjs [--rounds 3] [--seconds 20] [--from 1400] [--only new-weather,old] [--out <folder>]
+//   node scripts/windowCost.mjs [--rounds 3] [--seconds 20] [--only new-rain,old] [--out <folder>]
 //
 // Take the lock of the tests first (mkdir C:/dev/waypoint-fulltest.lock): other runs with real windows disturb it.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { costView } from '../src/testing/costViews.ts';
+import { costView, later } from '../src/testing/costViews.ts';
 import { counts, drawn, measured } from './cost.mjs';
 import { browserOf, pageOf, sleep } from './edge.mjs';
 import { guard, openHeld } from './held.mjs';
 import { startProgram } from './views.mjs';
 
 const args = process.argv.slice(2), given = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args[at + 1]; };
-const rounds = Number(given('rounds', 3)), seconds = Number(given('seconds', 20)), from = Number(given('from', 1400)), only = given('only')?.split(','), out = given('out');
+const rounds = Number(given('rounds', 3)), seconds = Number(given('seconds', 20)), only = given('only')?.split(','), out = given('out');
 
 /** One answer of PowerShell, which every Windows has. */
 const shell = (script) => new Promise((ok, fail) => {
@@ -40,16 +41,16 @@ async function graphics(pids, s) {
 /** Puts the window of this program away, or back. 6 minimises, 9 restores: the program itself then hides its page. */
 const window = (pid, how) => shell(`Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'; $h = (Get-Process -Id ${pid}).MainWindowHandle; if ($h -eq 0) { exit 3 }; [void][W.U]::ShowWindow($h, ${how}); exit 0`);
 
-/** What is measured: which page, whether the window is shown, whether the page is in front, and a scene that is held in place of the flight. */
+/** What is measured: the scene, whether it is on the page of today, whether the page is in front, whether the window is put away. */
 const cases = {
-  old: { look: '' }, 'old-hidden': { look: '', hidden: true },
-  'new-rest': { look: '?look=line' }, 'new-weather': { look: '?look=line', front: true }, 'new-hidden': { look: '?look=line', front: true, hidden: true }, 'new-still': { look: '?look=line&motion=still', front: true },
-  'new-work': { held: ['file', 'none'], front: true }, 'new-work-rain': { held: ['file', 'rain'], front: true },
+  old: { scene: 'cruise/rain', look: '', until: '.wp-app' }, 'new-rest': { scene: 'cruise/rain' }, 'new-rain': { scene: 'cruise/rain', front: true }, 'new-wind': { scene: 'cruise/wind', front: true },
+  'new-climb': { scene: 'climb/none', front: true }, 'new-work': { scene: 'file/none', front: true }, 'new-work-rain': { scene: 'file/rain', front: true }, 'new-still': { scene: 'cruise/rain', front: true, look: '?look=line&motion=still' },
+  'old-hidden': { scene: 'cruise/rain', look: '', until: '.wp-app', hidden: true }, 'new-hidden': { scene: 'cruise/rain', hidden: true },
 };
 const names = Object.keys(cases).filter((c) => !only || only.includes(c));
 if (!names.length || !(rounds > 0) || !(seconds > 0)) { console.log(`nothing to measure: there are ${Object.keys(cases).join(', ')}`); process.exit(1); }
 
-const rows = [], program = await startProgram({ seen: true, speed: 1, from });
+const rows = [], program = await startProgram({ seen: true, speed: 1 });
 let page, browser;
 try {
   const profile = join(program.data, 'replay', 'app-profile', 'EBWebView');
@@ -59,21 +60,21 @@ try {
   browser = await browserOf({ profile });
   await page.send('Performance.enable');
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: counts });
-  // Only a held scene has answers of its own; the flight is the program's. Nothing is sent in either.
   const now = { answers: {}, count: new Map(), asking: new Map() }, wrongs = new Set();
   await guard(page, program.url, now, (why) => wrongs.add(why));
   for (let round = 0; round < rounds; round++) for (const name of names) {
-    const { look, front = false, hidden = false, held } = cases[name];
+    const { scene, look, until = '.wl-line', front = false, hidden = false } = cases[name], told = costView(...scene.split('/'));
     await window(program.pid, 9);
-    // In front is what the page itself says of its window. Said here for each case, so that a click elsewhere on this PC changes nothing.
-    await page.send('Emulation.setFocusEmulationEnabled', { enabled: front });
-    if (held) await openHeld(page, program.url, { told: costView(...held), until: '.wl-line' }, now);
-    else { now.answers = { 'sessions/check': 'gone' }; await page.go(`${program.url}${look}`); await page.until(look ? "!!document.querySelector('.wl-line')" : "!!document.querySelector('.wp-app')", name); }
+    await openHeld(page, program.url, { told, look, until, answers: { 'sessions/check': told } }, now);
+    // Said to the page for each case: whoever clicks elsewhere on this PC changes nothing.
+    await page.evaluate(`document.hasFocus = () => ${front}; dispatchEvent(new Event('${front ? 'focus' : 'blur'}'))`);
     if (hidden) await window(program.pid, 6);
     await sleep(4000);
+    let second = 0;
+    const flown = (s) => async () => { for (const end = performance.now() + s * 1000; performance.now() < end;) { await page.evaluate(`window.heldTell(${JSON.stringify(JSON.stringify(later(told, ++second)))})`); await sleep(990); } };
     const is = await page.evaluate("({ hidden: document.hidden, focus: document.hasFocus(), size: innerWidth + 'x' + innerHeight, moving: document.querySelectorAll('[data-move=on]:not([data-held])').length, stage: document.querySelector('.wl-sentence, h1')?.textContent ?? '' })");
     if (is.hidden !== hidden) throw new Error(`${name}: the page is ${is.hidden ? 'hidden' : 'shown'}`);
-    const { pids, ...cost } = await measured(page, browser, () => sleep(seconds * 1000)), card = await graphics([program.pid, ...pids], Math.min(seconds, 15)), frames = await drawn(page, browser, () => sleep(5000));
+    const { pids, ...cost } = await measured(page, browser, flown(seconds)), many = Math.min(seconds, 15), [card] = await Promise.all([graphics([program.pid, ...pids], many), flown(many)()]), frames = await drawn(page, browser, flown(5));
     rows.push({ name, round, ...is, ...cost, ...card, ...frames });
     console.log(`${name} ${round + 1}, ${is.size}, ${is.moving} moving, "${is.stage}": page ${cost.page} %, graphics process ${cost.gpu} %, whole browser ${cost.all} %, card ${card.card} %, script ${cost.scriptMs} ms/s, frames ${frames.perSecond}/s; the rest: processor ${cost.others} %, card ${card.cardOthers} %`);
   }

@@ -109,7 +109,7 @@ export async function openHeld(page, url, held, now) {
   await page.send('Network.setCacheDisabled', { cacheDisabled: Object.keys(now.answers).some((a) => a.startsWith('/')) });
   const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ ...held, css: styles(held) }) });
   try {
-    await page.go(`${url}${held.tablet ? 'tablet/' : ''}?look=line${held.at ?? ''}`);
+    await page.go(`${url}${held.tablet ? 'tablet/' : ''}${held.look ?? `?look=line${held.at ?? ''}`}`);
     await page.until(`!!document.querySelector(${JSON.stringify(held.until)})`, held.until, 10000, 20);
     if (held.lost) {
       // First the page has read what it needs, as the names of the plugins; that the core is gone it has seen once it tries again.
