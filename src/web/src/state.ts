@@ -417,6 +417,8 @@ export interface Plugin {
   id: string; name: string;
   /** All four null for one whose own description could not be used. */
   group: string | null; icon: string | null; tint: string | null; benefit: string | null;
+  /** The plugin's own version, and that of the program on the PC, each a short text to draw as text; absent where none was given. */
+  version?: string; programVersion?: string;
   state: PluginState; reason: string | null;
   /** Whether the pilot uses this program; absent where there is no such tick. */
   ticked?: boolean;

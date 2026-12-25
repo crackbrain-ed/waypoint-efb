@@ -24,6 +24,12 @@ public sealed class PinnedCatalogueTests
         // The identifiers are "set", as a pin names none.
         foreach (var setting in answer["plugins"]!.AsArray().SelectMany(p => p!["settings"]?.AsArray() ?? []))
             if (setting!["kind"]!.GetValue<string>() == "account" && setting["value"] is not null) setting["value"] = "set";
+        // A plugin's own version goes up with each release: held to its manifest here, and to one number in the file.
+        foreach (var plugin in answer["plugins"]!.AsArray())
+        {
+            Assert.Equal(Support.BuiltIns().Find(plugin!["id"]!.GetValue<string>())!.Manifest!.Version, plugin["version"]!.GetValue<string>());
+            plugin["version"] = "1.0.0";
+        }
         PinnedFile.Check(name, answer);
     }
 }

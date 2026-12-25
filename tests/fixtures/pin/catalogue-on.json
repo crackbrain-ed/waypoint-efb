@@ -9,6 +9,7 @@
       "benefit": "Your airline's booking page.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "site",
@@ -40,6 +41,7 @@
       "benefit": "The plan and its waypoints, and the prefilled planning page.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "identity",
@@ -79,6 +81,7 @@
       "benefit": "Filing check, connect check, ATIS, who is online, your squawk.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "id",
@@ -110,6 +113,7 @@
       "benefit": "The real flight on your route, for the debrief.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [
         {
           "key": "key",
@@ -134,7 +138,17 @@
         }
       ]
     },
-    {"id":"adsblol","name":"adsb.lol","group":"networks","icon":"plane","tint":"slate","benefit":"A free source, which only knows the route.","state":"on","reason":null},
+    {
+      "id": "adsblol",
+      "name": "adsb.lol",
+      "group": "networks",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "A free source, which only knows the route.",
+      "state": "on",
+      "reason": null,
+      "version": "1.0.0"
+    },
     {
       "id": "forecast",
       "name": "Forecast",
@@ -143,7 +157,8 @@
       "tint": "slate",
       "benefit": "The forecast and the warnings, from aviationweather.gov.",
       "state": "on",
-      "reason": null
+      "reason": null,
+      "version": "1.0.0"
     },
     {
       "id": "charts",
@@ -153,9 +168,22 @@
       "tint": "azure",
       "benefit": "Opens tonight's route in Navigraph Charts, in your browser.",
       "state": "on",
-      "reason": null
+      "reason": null,
+      "version": "1.0.0"
     },
-    {"id":"gsx","name":"GSX","group":"apps","icon":"truck","tint":"sand","benefit":"Boarding, refuel and pushback progress.","state":"on","reason":null,"ticked":true},
+    {
+      "id": "gsx",
+      "name": "GSX",
+      "group": "apps",
+      "icon": "truck",
+      "tint": "sand",
+      "benefit": "Boarding, refuel and pushback progress.",
+      "state": "on",
+      "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
+      "ticked": true
+    },
     {
       "id": "any2gsx",
       "name": "Any2GSX",
@@ -165,6 +193,8 @@
       "benefit": "The loading phase, and which plan it holds.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": true
     },
     {
@@ -176,6 +206,8 @@
       "benefit": "Started for you before MSFS, so the weather is ready.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": true,
       "settings": [{"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"}]
     },
@@ -188,6 +220,8 @@
       "benefit": "Started for you after MSFS is ready.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": true,
       "settings": [
         {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
@@ -210,6 +244,8 @@
       "benefit": "Started for you after MSFS is ready.",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
+      "programVersion": "1.2.3",
       "ticked": true,
       "settings": [
         {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
@@ -233,6 +269,7 @@
       "benefit": "Types: BCS3",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names; parking brake from the aircraft's own switch."}]
     },
     {
@@ -244,6 +281,7 @@
       "benefit": "Types: A318, A319, A320, A321, A19N, A20N, A21N",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names."}]
     },
     {
@@ -255,6 +293,7 @@
       "benefit": "Types: A320",
       "state": "on",
       "reason": null,
+      "version": "1.0.0",
       "settings": [{"key":"reads","kind":"info","label":"Reads","words":"parking brake from the aircraft's own switch."}]
     }
   ]

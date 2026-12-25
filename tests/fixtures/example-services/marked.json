@@ -94,6 +94,7 @@
         "benefit": "An example.",
         "state": "notSetUp",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "key",
@@ -105,7 +106,7 @@
           }
         ]
       },
-      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null},
+      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null,"version":"1.0.0"},
       {
         "id": "examplenet",
         "name": "Example Net",
@@ -115,6 +116,7 @@
         "benefit": "An example.",
         "state": "on",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "id",
