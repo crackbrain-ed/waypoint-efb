@@ -145,7 +145,7 @@ test('risk 3: on a device no app of the pilot can be changed, moved, added or fo
 
 test('risk 4: "Not found", "Not set up" and "Not signed in" keep their sign and their words, at a step and at an app', async () => {
   const told = await openFlowsPage(flowsViews.marks()), { page, press } = told;
-  const mark = (of: Element) => { const at = of.querySelector('[data-tone="caution"]')!; return [at.textContent, at.querySelectorAll('svg').length]; };
+  const mark = (of: Element) => { const at = of.querySelector('[data-tone="caution"]')!; return [at.textContent, (at.closest('.wl-step-list__state') ?? at).querySelectorAll('svg').length]; };
   assert.deepEqual(['plan', 'file', 'connect'].map((id) => mark(step(page, id))), [['Not set up', 1], ['Not signed in', 1], ['Not found', 1]]);
   await press('[data-step="start"] > [aria-expanded]');
   assert.deepEqual([mark(row(page, 'Example Client')), mark(row(page, 'Example Moving Map'))], [['Not found', 1], ['Not found', 1]]);

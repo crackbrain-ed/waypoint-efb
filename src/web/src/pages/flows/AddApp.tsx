@@ -52,8 +52,8 @@ export function AddApp({ actions, onPick, onClose }: { actions: Actions; onPick:
           </>
         ) : list === null ? !wrong && <Sentence tone="working" icon="search">Reading the apps on this PC.</Sentence>
           : list.length === 0 ? <p>Nothing found here.</p>
-          : <AppRows press="flows.app.on" switchName={(name) => name} onSwitch={() => {}}
-            apps={list.map((app) => ({ id: app.id, icon: app.id, name: app.name, on: false, link: { text: 'Add', name: `Add ${app.name}`, press: 'flows.app.on', onPress: () => onPick(app) } }))} />}
+          : <div className="wl-page-flows__apps"><AppRows press="flows.app.on" switchName={(name) => name} onSwitch={() => {}}
+            apps={list.map((app) => ({ id: app.id, icon: app.id, name: app.name, on: false, link: { text: 'Add', name: `Add ${app.name}`, press: 'flows.app.on', onPress: () => onPick(app) } }))} /></div>}
       </div>
     </Dialog>
   );

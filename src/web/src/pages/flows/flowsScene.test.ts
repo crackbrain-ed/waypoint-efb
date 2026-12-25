@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
-import { openFlowsPage } from '../../testing/flowsLine.ts';
+import { dialog, openFlowsPage } from '../../testing/flowsLine.ts';
 import { flowsViews as told, type FlowsView } from '../../testing/flowsViews.ts';
 
 after(close);
@@ -15,12 +15,12 @@ const { places } = await source('/src/pages/registry.ts') as typeof import('../r
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/flows.tsx');
 const file = new URL('../../../../../design-system/line/scenes/flows.json', import.meta.url);
 
-function dataOf({ snapshot: s, view, catalogue, device, scenario, step, app }: FlowsView) {
+function dataOf({ snapshot: s, view, catalogue, device, scenario, step, app, found }: FlowsView) {
   learn(catalogue);
   const { callsign, free, meta, clock } = headOf(s), place = device ? 'device' : 'pc';
   return JSON.parse(JSON.stringify({
     title: 'Flows', places, place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
-    head: flowHead(scenario), flow: flowOf({ s, view, catalogue, lost: false, place, tablet: false, scenario, open: new Set() }), step, app,
+    head: flowHead(scenario), flow: flowOf({ s, view, catalogue, lost: false, place, tablet: false, scenario, open: new Set() }), step, app, found,
   }).replaceAll('"url":"https://', '"url":"'));
 }
 
@@ -31,11 +31,11 @@ test('the scene has the data of the page, and draws what the page draws', async 
   assert.deepEqual(views, Object.keys(told));
   const plain = (shell: Element) => shell.outerHTML.replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').split(/(?=<)/);
   for (const view of views) {
-    const { page, end } = await openFlowsPage(told[view]()), drawn = plain(page.find('.wl-app-shell'));
+    const { page, end } = await openFlowsPage(told[view]()), drawn = [plain(page.find('.wl-app-shell')), ...[dialog()].flatMap((d) => (d ? [plain(d)] : []))];
     end();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);
     act(() => root.render(createElement(Scene, { view })));
-    assert.deepEqual(plain(place.querySelector('.wl-app-shell')!), drawn, view);
+    assert.deepEqual([plain(place.querySelector('.wl-app-shell')!), ...[dialog()].flatMap((d) => (d ? [plain(d)] : []))], drawn, view);
     act(() => root.unmount());
   }
 });

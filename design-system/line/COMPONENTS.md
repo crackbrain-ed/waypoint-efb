@@ -403,13 +403,13 @@ States: sunset, sunrise, stars. Where: Fly.
 
 The steps of a flight from top to bottom. Use it to choose who does each step. Not to show how far a flight is; that is the Line.
 
-States: wayPoint does it, you do it. Where: Flows, first start.
+States: wayPoint does it, you do it, not set up, nobody switches it. Where: Flows, first start.
 
 ### AppRows
 
 The apps wayPoint found, in the order they start. Use it to choose the apps and their order. Not to turn a plugin on or off; that is in Settings.
 
-States: on, off, not found, first and last. Where: Flows, first start.
+States: on, off, not found, first and last, open, under a word of its own. Where: Flows, first start.
 
 ### Chart
 

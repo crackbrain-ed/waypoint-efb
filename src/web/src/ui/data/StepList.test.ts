@@ -35,7 +35,7 @@ test('a step can have a word in place of the switch, a mark, sentences that are 
   const { place } = draw(h(StepList, { ...words, onSwitch: (...a: unknown[]) => told.push(a), steps: [step('Plan', true, { word: 'By itself' }), step('File', false, { state: { text: 'Not set up', tone: 'caution' }, notes: ['Read this.'], wire: 'a.value', still: true })] }));
   const [plan, file] = place.querySelectorAll<HTMLElement>('li');
   assert.deepEqual([plan.querySelector('[role="switch"]'), plan.lastElementChild!.textContent], [null, 'By itself']);
-  assert.deepEqual([file.querySelector('[data-tone="caution"]')!.textContent, file.querySelectorAll('[data-tone="caution"] svg').length, file.querySelector('[role="status"]')!.textContent, file.querySelector('[data-v="a.value"]')!.textContent], ['Not set up', 1, 'Read this.', 'you']);
+  assert.deepEqual([file.querySelector('[data-tone="caution"]')!.textContent, file.querySelectorAll('.wl-step-list__state svg').length, file.querySelector('[role="status"]')!.textContent, file.querySelector('[data-v="a.value"]')!.textContent], ['Not set up', 1, 'Read this.', 'you']);
   click(file.querySelector('[role="switch"]')!);
   assert.deepEqual(told, []);
 });

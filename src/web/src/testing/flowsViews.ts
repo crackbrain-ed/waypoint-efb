@@ -3,7 +3,7 @@ import type { AppRow, FlowLine, PluginCatalogue, SetupView, Snapshot } from '../
 import { invented } from './settingsViews.ts';
 import { load, loadSetup } from './snapshots.ts';
 
-export interface FlowsView { snapshot: Snapshot; view: SetupView; catalogue: PluginCatalogue; device: boolean; scenario: keyof NonNullable<SetupView['flows']>; step?: string; app?: string }
+export interface FlowsView { snapshot: Snapshot; view: SetupView; catalogue: PluginCatalogue; device: boolean; scenario: keyof NonNullable<SetupView['flows']>; step?: string; app?: string; /** What "Add an app" lists, where it is open. */ found?: { id: string; name: string }[] }
 
 /** The roles of the settings' plugins, with a second app that comes with the sim. */
 export function flowsCatalogue(): PluginCatalogue {
@@ -96,6 +96,7 @@ export const flowsViews: Record<string, () => FlowsView> = {
   booking: () => make({}, ({ view }) => { view.bookForMe = false; view.pegasus.submit = true; change(view, 'site', { byWayPoint: false, does: 'You book in Example Air' }); change(view, 'report', { byWayPoint: true }); }),
   apps: () => make({ step: 'start' }),
   app: () => make({ step: 'start', app: 'x-1' }, ({ view }) => { view.suggestedOrder = false; }),
+  add: () => make({ step: 'start', found: [{ id: 'inst-1', name: 'Example Radar' }, { id: 'inst-2', name: 'Example Extended Ground Service Tracker and Loader' }] }),
   report: () => make({ step: 'report' }),
   off: () => make({ step: 'start' }, (v) => { plugOff(v, 'track'); plugOff(v, 'chat'); plugOff(v, 'live'); }),
   marks: () => make({ step: 'connect', scenario: 'simbriefVatsim' }, marked),

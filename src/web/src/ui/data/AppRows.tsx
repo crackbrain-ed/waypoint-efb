@@ -59,10 +59,10 @@ export function AppRows({ apps, onSwitch, order, press, switchName, opens, readO
     if (at && at !== document.body && !both.includes(at as HTMLButtonElement)) return;
     (both.find((b) => b.dataset.way === last.way && !b.disabled) ?? both.find((b) => !b.disabled))?.focus();
   }, [apps]);
-  const move = (app: ListedApp, way: 'earlier' | 'later', label: string) => {
+  const move = (app: ListedApp, way: 'earlier' | 'later', called: string) => {
     const at = on.indexOf(app), ended = app.way ? app.way[way] === null : at === (way === 'earlier' ? 0 : on.length - 1);
     return (
-      <button type="button" className="wl-app-rows__move" data-press={order!.press[way]} data-app={app.id} data-way={way} aria-label={app.way?.[way] ?? label} disabled={ended}
+      <button type="button" className="wl-app-rows__move" data-press={order!.press[way]} data-app={app.id} data-way={way} aria-label={called} disabled={ended}
         onClick={() => { moved.current = { id: app.id, way, from: now }; order!.onMove(app.id, way === 'earlier' ? -1 : 1); }}>
         <Icon name={way === 'earlier' ? 'arrow-up' : 'arrow-down'} size={18} />
       </button>
@@ -81,11 +81,11 @@ export function AppRows({ apps, onSwitch, order, press, switchName, opens, readO
           <AppIcon id={app.icon ?? ''} />
           {opens && app.open !== undefined && !readOnly ? (
             <button type="button" className="wl-app-rows__name wl-app-rows__name--opens" data-press={opens.press} data-opens={app.id} aria-expanded={app.open} onClick={() => opens.onOpen(app.id, !app.open)}>
-              <span>{inside(app)}</span><Icon name="chevron-down" size={18} />
+              <span className="wl-app-rows__inside">{inside(app)}</span><span className="wl-app-rows__turn"><Icon name="chevron-down" size={18} /></span>
             </button>
           ) : <span className="wl-app-rows__name">{inside(app)}</span>}
           <div className="wl-app-rows__notes" role="status">{app.notes?.map((note) => <p key={note}>{note}</p>)}</div>
-          {arrows && (app.way === undefined ? app.on : app.way) && <span className="wl-app-rows__order">{move(app, 'earlier', order.earlier(app.name))}{move(app, 'later', order.later(app.name))}</span>}
+          {arrows && (app.way === undefined ? app.on : app.way) && <span className="wl-app-rows__order">{move(app, 'earlier', app.way?.earlier ?? order.earlier(app.name))}{move(app, 'later', app.way?.later ?? order.later(app.name))}</span>}
           <span className="wl-app-rows__end">
             {readOnly ? <span className="wl-app-rows__state">{app.on ? readOnly.on : readOnly.off}</span>
               : app.word !== undefined ? <span className="wl-app-rows__state">{app.word}</span>

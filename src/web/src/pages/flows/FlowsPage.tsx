@@ -131,8 +131,8 @@ export default function FlowsPage(props: PageProps) {
                 <div className="wl-page-flows__adds">
                   <Button kind="quiet" press="flows.add.open" onPress={() => setAdding(true)}>Add an app</Button>
                   <Button kind="link" press="flows.scan" disabled={looking} onPress={() => void save(SCAN, ({ view: { version } }) => send('flows.scan', { version }))}>Look again</Button>
-                  {looking && <div data-act="act.scan"><Sentence tone="working" icon="search" work={!lost}>Looking on this PC.</Sentence></div>}
-                  {said && <Sentence tone="failed" icon="failed">{said}</Sentence>}
+                  {looking && <div className="wl-page-flows__told" data-act="act.scan"><Sentence tone="working" icon="search" work={!lost}>Looking on this PC.</Sentence></div>}
+                  {said && <div className="wl-page-flows__told"><Sentence tone="failed" icon="failed">{said}</Sentence></div>}
                 </div>
               )} />
           )}

@@ -7,6 +7,8 @@ import { AppRows, type ListedApp } from '../../data/AppRows.tsx';
 import { StepList, type ListedStep } from '../../data/StepList.tsx';
 import { Choice, type Option } from '../../form/Choice.tsx';
 import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
+import { tabId, Tabs } from '../../form/Tabs.tsx';
+import { Dialog } from '../../overlay/Dialog.tsx';
 import { SettingRows, type Setting, type SettingPress } from '../../form/SettingRows.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
 import { Header, type HeaderProps } from '../../shell/Header.tsx';
@@ -15,7 +17,7 @@ import flows from '../../../../../../design-system/line/scenes/flows.json';
 
 /**
  * The Flows page, from data that was worked out once: `line` as it opens, `booking` with the pilot's own booking, `apps` with the found apps,
- * `app` with one of them open, `report`, `off` with three plugins off, `marks` with what is not set up or not found, `free` without a
+ * `app` with one of them open, `add` with "Add an app", `report`, `off` with three plugins off, `marks` with what is not set up or not found, `free` without a
  * network, `device` on a phone. pages/flows/flowsScene.test.ts holds the data to the page.
  */
 type App = Omit<ListedApp, 'link' | 'more' | 'open'> & { says: string[]; rows: Setting[]; link?: SettingPress };
@@ -24,17 +26,17 @@ interface Drawn {
   title: string; places: Place[]; place: 'pc' | 'device'; header: HeaderProps;
   head: { ways: SelectOption[]; way: string; nets: [Option, Option] | null; net: string };
   flow: { does: string; of: string; yours: string; flown?: string; steps: Step[]; after: Setting[] };
-  step?: string; app?: string;
+  step?: string; app?: string; found?: { id: string; name: string }[];
 }
 const all = flows as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['line', 'booking', 'apps', 'app', 'report', 'off', 'marks', 'free', 'device'];
+export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'marks', 'free', 'device'];
 
 const texts = (list: string[]) => list.map((text) => <p className="wl-page-flows__text" key={text}>{text}</p>);
 const rows = (list: Setting[]) => list.length > 0 && <ul><SettingRows rows={list} words={{ saving: 'Saving', saved: 'Saved' }} onPress={none} link={(l) => <a className="wl-button wl-button--link" data-press="acct.find" href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} /></ul>;
 const link = (l?: SettingPress) => l && { text: l.text, name: l.name, press: l.press, onPress: none };
 
 export default function Scene({ view = 'line' }: { view?: string }) {
-  const { title, places, place, header, head, flow, step, app } = all[view], way = head.ways.find((w) => w.id === head.way)!;
+  const { title, places, place, header, head, flow, step, app, found } = all[view], way = head.ways.find((w) => w.id === head.way)!;
   // The open step is in view, as the pilot has it who has just opened it.
   useLayoutEffect(() => {
     const at = document.querySelector(app ? `[data-opens="${app}"]` : `[data-step="${step}"]`), page = document.querySelector('.wl-app-shell__page');
@@ -75,6 +77,14 @@ export default function Scene({ view = 'line' }: { view?: string }) {
           {rows(flow.after)}
         </div>
       </AppShell>
+      {found && (
+        <Dialog title="Add an app" onClose={none} actions={[{ text: 'Cancel', press: 'flows.add.close', onPress: none }]}>
+          <Tabs tabs={[{ id: 'installed', text: 'Installed' }, { id: 'running', text: 'Running now' }, { id: 'browse', text: 'Browse' }]} value="installed" label="Where to look" panel="found" press="flows.add.tab" onPick={none} />
+          <div className="wl-page-flows__found" id="found" role="tabpanel" aria-labelledby={tabId('found', 'installed')}>
+            <div className="wl-page-flows__apps"><AppRows press="flows.app.on" switchName={(name) => name} onSwitch={none} apps={found.map((a) => ({ ...a, icon: a.id, on: false, link: { text: 'Add', name: `Add ${a.name}`, press: 'flows.app.on', onPress: none } }))} /></div>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

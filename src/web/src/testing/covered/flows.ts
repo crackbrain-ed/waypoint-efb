@@ -16,6 +16,8 @@ export default async function flows(): Promise<Scene[]> {
   const scenes: Scene[] = [], views: Record<string, () => FlowsView> = { ...flowsViews, 'two weather apps': twoWeathers, 'a flight that is open': () => ({ ...flowsViews.line(), snapshot: load('cruise') }) };
   for (const place of ['pc', 'device'] as const) for (const [name, view] of Object.entries(views)) {
     const told = view();
+    // The dialog is opened below, with each of its tabs.
+    if (told.found) continue;
     if (place === 'device' && !told.device) Object.assign(told, { device: true }, told.view.apps!.canChange = false);
     if (place === 'pc' && told.device) continue;
     const { page, sent, press, end } = await openFlowsPage(told, { gets: { '/api/apps/choices?from=running': () => new Response('', { status: 500 }), '/api/apps/choices?from=installed': () => ({ apps: [{ id: 'inst-1', name: 'Example Radar' }] }) } }), add = (what: string) => scenes.push({ name: `Flows, ${name}${what}, on ${place}`, place, markup: document.body.innerHTML });

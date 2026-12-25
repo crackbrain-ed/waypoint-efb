@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
 import { Icon } from '../base/Icon.tsx';
+import { Tag } from '../base/Tag.tsx';
 import { WorkingRing } from '../base/WorkingRing.tsx';
 
 export interface ListedStep {
@@ -64,7 +65,7 @@ export function StepList({ steps, onOpen, onSwitch, press, controlName, readOnly
           <button type="button" className="wl-step-list__name" data-press={press.open} aria-expanded={s.open} aria-controls={s.open && s.children ? id + s.id : undefined} onClick={() => onOpen(s.id, !s.open)}>
             <span className="wl-step-list__word">{s.name}</span>{' '}
             <span className="wl-step-list__by" data-v={s.wire}>{s.by}</span>
-            {s.state && <>{' '}<span className="wl-step-list__state" data-tone={s.state.tone}>{s.state.tone && <Icon name="needs-you" size={18} />}{s.state.text}</span></>}
+            {s.state && <>{' '}<span className="wl-step-list__state">{s.state.tone ? <><Icon name="needs-you" size={18} /><Tag tone={s.state.tone}>{s.state.text}</Tag></> : s.state.text}</span></>}
           </button>
           <div className="wl-step-list__notes" role="status">{s.notes?.map((note) => <p key={note}>{note}</p>)}</div>
           {readOnly ? <span className="wl-step-list__by">{s.on ? readOnly.on : readOnly.off}</span>

@@ -19,7 +19,7 @@ export async function openFlowsPage(told: FlowsView = flowsViews.line(), { lock,
   // The flow that is looked at is the one that was flown last.
   told.snapshot.setup.featured = told.scenario;
   const opened = await openLine(told.snapshot, { lock: { here: told.device ? 'device' : 'pc', ...lock }, lost, setup: () => holds.view,
-    gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue), ...gets } }), { page } = opened;
+    gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue), ...(told.found && { '/api/apps/choices?from=installed': () => ({ apps: told.found }) }), ...gets } }), { page } = opened;
   page.click(page.button('Flows'));
   for (let i = 0; i < 100 && !page.all('.wl-page-flows').length; i++) await tick();
   for (let i = 0; i < 300 && !page.all('.wl-step-list__step, .wl-page-flows__problem').length; i++) await tick();
@@ -27,6 +27,7 @@ export async function openFlowsPage(told: FlowsView = flowsViews.line(), { lock,
   const press = async (selector: string) => { page.click(page.find(selector)); await tick(); };
   if (told.step) await press(`[data-step="${told.step}"] [data-press="flows.step.open"]`);
   if (told.app) await press(`[data-opens="${told.app}"]`);
+  if (told.found) await press('[data-press="flows.add.open"]');
   return { ...opened, holds, press };
 }
 export const dialog = () => document.querySelector<HTMLElement>('.wl-dialog');

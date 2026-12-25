@@ -23,7 +23,6 @@
   .wl-step-list__control[aria-busy="true"] { opacity: .55; }
   .wl-step-list__control:disabled { opacity: .35; }
   .wl-step-list__state { display: inline-flex; align-items: center; gap: var(--wl-space-1); min-width: 0; overflow-wrap: anywhere; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-step-list__state[data-tone="caution"] { color: var(--wl-color-caution); }
   .wl-step-list__notes { grid-column: 2 / -1; grid-row: 2; color: var(--wl-color-muted); font: var(--wl-type-label); overflow-wrap: break-word; }
   .wl-step-list__open { grid-column: 2 / -1; grid-row: 3; }
   @media (max-width: 700px) { .wl-step-list__step { gap: 0 var(--wl-space-4); } .wl-step-list__name { display: grid; gap: 0; align-content: center; } }
