@@ -10,18 +10,21 @@ export interface MoreRow {
   tag?: string;
 }
 
+/** Longer than this a text stands under its label: beside it, it would be a narrow column. */
+const LONG = 32;
+
 /**
  * The one list "one press away": the facts behind a value or a stop, or all steps of an action. It stands in the panel that opened,
- * beside the value and never in it, and scrolls inside when it is long.
+ * beside the value and never in it, and scrolls inside when it is long. It has no title where the panel says it.
  */
-export function MoreList({ title, rows, actions }: { title: string; rows: MoreRow[]; actions?: ReactNode }) {
+export function MoreList({ title, rows, actions }: { title?: string; rows: MoreRow[]; actions?: ReactNode }) {
   const id = useId();
   return (
-    <div className="wl-more-list" role="group" aria-labelledby={id}>
-      <p className="wl-more-list__title" id={id}>{title}</p>
+    <div className="wl-more-list" data-scroll="" role={title === undefined ? undefined : 'group'} aria-labelledby={title === undefined ? undefined : id}>
+      {title !== undefined && <p className="wl-more-list__title" id={id}>{title}</p>}
       <dl>
         {rows.map((row, i) => (
-          <div className="wl-more-list__row" key={i}>
+          <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} key={i}>
             <dt className="wl-more-list__name">{row.label}</dt>
             <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag>{row.tag}</Tag></>}</dd>
           </div>

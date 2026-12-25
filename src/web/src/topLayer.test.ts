@@ -308,7 +308,8 @@ test('N1.1: every small popover is opened by the shared popups, and the top laye
   const src = new URL('./', import.meta.url);
   const callers = readdirSync(src, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.test.ts'))
     .filter((f) => /showPopover\(|showOnTop\(/.test(readFileSync(new URL(f.replaceAll('\\', '/'), src), 'utf8')));
-  assert.deepEqual(callers.map((f) => f.replaceAll('\\', '/')).sort(), ['topLayer.ts', 'usePopups.ts']);
+  // The new library may not bring in the files of today, so it has one way of its own; ui/boundary.test.ts holds it to that one.
+  assert.deepEqual(callers.map((f) => f.replaceAll('\\', '/')).sort(), ['topLayer.ts', 'ui/overlay/layer.ts', 'usePopups.ts']);
 });
 
 test('N1.3: one rule takes off the browser\'s own popover look', () => {

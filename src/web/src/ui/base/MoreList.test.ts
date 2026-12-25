@@ -23,3 +23,8 @@ test('risk 3: markup in a row is only text', () => {
   assert.equal(place.querySelector('img'), null);
   assert.equal(place.textContent!.split(words).length, 5);
 });
+
+test('a long text stands under its label, a short one beside it', () => {
+  const { place } = draw(h(MoreList, { rows: [{ label: 'Autopilot', text: 'On' }, { label: 'How it is read', text: 'The switch in the sim. Off is said only once it was on.' }] }));
+  assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-more-list__row')].map((r) => r.dataset.long), [undefined, 'true']);
+});

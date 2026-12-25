@@ -1,10 +1,13 @@
+import { useRef, useState } from 'react';
 import { Button } from '../../base/Button.tsx';
 import { LeadValue } from '../../base/LeadValue.tsx';
+import { MoreList, type MoreRow } from '../../base/MoreList.tsx';
 import { Sentence, type SentenceProps } from '../../base/Sentence.tsx';
 import { Value, type ValueProps } from '../../base/Value.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import type { LinePicture } from '../../line/geometry.ts';
 import { Line } from '../../line/Line.tsx';
+import { Popover } from '../../overlay/Popover.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
 import { Header } from '../../shell/Header.tsx';
 import { NavRail, type Place } from '../../shell/NavRail.tsx';
@@ -26,6 +29,8 @@ interface Drawn {
   lead?: ValueProps;
   values: ValueProps[];
   button: { icon: string; label: string; press: string; disabled: boolean } | null;
+  /** The list behind each value, by its id. */
+  lists: Record<string, { title: string; rows: MoreRow[] }>;
   line: LinePicture;
   label: string;
   list: string[];
@@ -34,17 +39,20 @@ const all = cruise as unknown as Record<string, Drawn>;
 export const views = ['flying', 'paused', 'lost', 'offroute', 'free'];
 
 export default function Scene({ view = 'flying' }: { view?: string }) {
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, button, line, label, list } = all[view];
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, button, lists, line, label, list } = all[view];
+  const [open, setOpen] = useState<string | null>(null), opener = useRef<HTMLElement>(null);
+  const opens = (v: ValueProps): ValueProps => ({ ...v, more: { press: v.more!.press, open: open === v.wire, onPress: (from) => { opener.current = from; setOpen(v.wire); } } });
   return (
     <div className="wl-root">
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" />}
         header={<Header {...header} route={<><b>{from}</b> to <b>{to}</b></>} net={<NetState {...net} />} />}
         stage={{
           sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,
-          values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{values.map((v) => <Value key={v.wire} {...v} />)}</ValueGrid>,
+          values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           actions: button && <Button kind="quiet" icon={button.icon} press={button.press} disabled={button.disabled} onPress={() => {}}>{button.label}</Button>,
           line: <Line model={line} label={label} list={list} drawing={null} />,
         }} />
+      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open ? lists[open].title : ''} heading close="Close">{open && <MoreList rows={lists[open].rows} />}</Popover>
     </div>
   );
 }
