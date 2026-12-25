@@ -80,7 +80,8 @@ try {
     await windows(theme);
     await page.evaluate(`localStorage.setItem('wl-theme', '${theme === 'dark' ? 'light' : 'dark'}')`);
     page.url = `${program.url}${look}`;
-    await fed('start-recent.json', '.wp-app')(page);
+    // Before a flight the new look has a page of its own. With a callsign that is still connected the page of today stands in it.
+    await fed('start-recent.json', '.wp-app', (s) => ({ ...s, stillConnected: 'XAMPLE1' }))(page);
     const scheme = await page.evaluate(`getComputedStyle(document.querySelector('.wp-app')).colorScheme`), name = `today-${look ? 'in-the-new-frame' : 'alone'}-${theme}`;
     if (keep) writeFileSync(join(out, `${name}.png`), await page.shot());
     if (scheme === theme) console.log(`ok   ${name}`); else fail(`${name}: the browser's own parts are ${scheme}`);
