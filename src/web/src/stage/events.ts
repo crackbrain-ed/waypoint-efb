@@ -2,13 +2,12 @@
 // network's list and the globe. The rules are today's (events.ts); here are the words and what is drawn. Every time is real UTC, and an event
 // is held against real times only: now, the planned departure and the planned landing. The sim's own clock is never asked.
 import {
-  airlineState, current, networkFor, readTime, startsWords,
-  type AirlineEvent, type EventsAt, type EventsPress, type EventsState, type EventsView, type EventsWords, type NetworkEvent,
+  airlinePage, airlineState, asksNetwork, current, networkFor, networkPage, readTime, startsWords,
+  type AirlineEvent, type EventsAt, type EventsFlight, type EventsPress, type EventsState, type EventsView, type EventsWords, type NetworkEvent,
 } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
 import type { ScreenStage } from '../flightScreen.ts';
 import { SITE } from '../oldNames.ts';
-import type { StartDraft } from '../startFields.ts';
 import type { AirlineLists, Snapshot } from '../state.ts';
 import { withRole } from '../tools.ts';
 import { knowsWay, shortDate, switchesOf, type ScenarioId } from '../viewModel.ts';
@@ -26,29 +25,27 @@ const plural = (n: number, one: string) => (n === 1 ? `1 ${one}` : `${n} ${one}s
 
 // ---- The flight an event is held against
 
-export interface EventsFlight {
-  from: string | null; to: string | null;
-  /** When it leaves and lands by the plan, in real time. Null: not known. */
-  departs: string | null; lands: string | null;
-  online: boolean;
-  /** It has landed: no event counts for it any more. */
-  landed: boolean;
-}
-
 /** The flight that is open. Its landing is the one expected now; on the ground before, the plan's. Without a reading of the sim nothing is expected. */
 export function flightNow(s: Snapshot, stage: ScreenStage): EventsFlight | null {
   if (!live.flightId(s)) return null;
   const { from, to } = headOf(s), ground = stage === 'prepare' || stage === 'taxiOut', on = live.flownOn(s)?.value;
-  return { from, to, departs: live.planOffBlocks(s) ?? null, lands: (unheard(s) ? null : live.landingAbout(s)) ?? (ground ? live.planLanding(s) : null) ?? null, online: !!on && on !== 'offline', landed: stage === 'taxiIn' || stage === 'onStand' };
+  return { from, to, departs: live.planOffBlocks(s) ?? null, lands: (unheard(s) ? null : live.landingAbout(s)) ?? (ground ? live.planLanding(s) : null) ?? null, online: !!on && on !== 'offline', left: !ground, landed: stage === 'taxiIn' || stage === 'onStand' };
 }
 
+/** `connected`: the airline's site is saved. `listed`: the core can read its lists. What of the snapshot decides whether the airline's events may be read, and which airports are the pilot's. */
+export function readerOf(s: Snapshot, connected: boolean, listed: boolean) {
+  const offer = live.offer(s), flightOpen = !offer;
+  return { offer, flightOpen, may: connected && !!live.books(s) && (listed || flightOpen), signedIn: live.sessions(s)?.[SITE.airline] === 'signedIn', airline: airlineName(s) };
+}
+/** The airline by its name, where the core says it. */
+export const airlineName = (s: Snapshot): string | null => live.listsAirline(s)?.name ?? null;
+
 /** What "Flights to" an airport does on Fly: the airline's flights with it, or where the pilot's own route goes. Null: nothing can be chosen with it there, or a flight is open. */
-export function goesTo(s: Snapshot, set: Snapshot['setup'], draft: Pick<StartDraft, 'scenario'>, held: AirlineLists | null): 'flights' | 'to' | null {
-  const way = draft.scenario ?? set.featured;
+export function goesTo(s: Snapshot, has: Record<'airline' | 'planner' | 'network', boolean>, way: string | null | undefined, held: AirlineLists | null): 'flights' | 'to' | null {
   if (!live.offer(s) || (way && !knowsWay(way))) return null;
-  const { kind, online } = way ? switchesOf(way as ScenarioId) : { kind: set.airline === 'saved' ? 'airline' : set.simbrief === 'saved' ? 'planned' : 'free', online: false };
-  if (online && set.vatsim !== 'saved') return null;
-  if (kind !== 'airline') return kind === 'free' || set.simbrief === 'saved' ? 'to' : null;
+  const { kind, online } = way ? switchesOf(way as ScenarioId) : { kind: has.airline ? 'airline' : has.planner ? 'planned' : 'free', online: false };
+  if (online && !has.network) return null;
+  if (kind !== 'airline') return kind === 'free' || has.planner ? 'to' : null;
   return held?.flights.length && live.sessions(s)?.[SITE.airline] !== 'signedOut' && held.at !== 'signedOut' ? 'flights' : null;
 }
 
@@ -63,10 +60,10 @@ interface One {
 /** Only an address of the web leads out of wayPoint. Any other is no link. */
 export const linkOf = (link: string | null): string | null => (link && /^https?:\/\//i.test(link) ? link : null);
 const ofAirline = (e: AirlineEvent): One => ({
-  id: `a${e.id}`, name: e.name, of: 'airline', kind: e.kind, start: e.start, end: e.end, at: e.airports, connected: e.connected, ways: [], link: linkOf(e.link), page: ['airline-event', e.id], points: e.points, needs: e.vatsimRequired,
+  id: `a${e.id}`, name: e.name, of: 'airline', kind: e.kind, start: e.start, end: e.end, at: e.airports, connected: e.connected, ways: [], link: linkOf(e.link), page: airlinePage(e), points: e.points, needs: asksNetwork(e),
 });
 const ofNetwork = (e: NetworkEvent): One => ({
-  id: `n${e.id}`, name: e.name, of: 'network', kind: 'network', start: e.start, end: e.end, at: e.airports, connected: [], ways: e.routes, link: linkOf(e.link), page: ['vatsim-event', `${e.id}`], points: null, needs: false,
+  id: `n${e.id}`, name: e.name, of: 'network', kind: 'network', start: e.start, end: e.end, at: e.airports, connected: [], ways: e.routes, link: linkOf(e.link), page: networkPage(e), points: null, needs: false,
 });
 const airportsOf = (e: One) => [...new Set([...e.at, ...e.connected, ...e.ways.flatMap((w) => [w.from, w.to])])];
 /** Where it counts: a focus airport only at itself, any other also at the airports it goes to. */
@@ -81,7 +78,8 @@ function countsFor(view: EventsView, end: 'from' | 'to', f: EventsFlight): One[]
   const code = f[end], moment = end === 'from' ? f.departs ?? view.now : f.lands;
   if (!code || f.landed) return [];
   const all = [...read.airline(view).filter((e) => e.kind).map(ofAirline), ...(f.online ? read.network(view).map(ofNetwork) : [])];
-  return all.filter((e) => countsAt(e, code) && holds(e, moment)).sort((a, b) => rank(a) - rank(b));
+  // One that is over by now never counts, whatever the plan says.
+  return all.filter((e) => countsAt(e, code) && holds(e, moment) && ms(e.end)! >= ms(view.now)!).sort((a, b) => rank(a) - rank(b));
 }
 
 // ---- Times
@@ -113,10 +111,10 @@ export function footEvents(view: EventsView | null, f: EventsFlight | null, airl
 const mine = (served: ReadonlySet<string>, f: EventsFlight | null): Set<string> => new Set([...served, ...[f?.from, f?.to].filter((c): c is string => !!c)]);
 const isOn = (e: { start: string | null; end: string | null }, now: string) => startsWords(e, now) === 'on now';
 
-/** "Event at XEXB, 2 more", "3 events", "Events". */
+/** "Event at XEXB, 2 more", "3 events", and "Events" where no flight is chosen or none is on. */
 export function linkWords(view: EventsView | null, served: ReadonlySet<string>, f: EventsFlight | null): string {
-  if (!view) return 'Events';
-  const to = f ? countsFor(view, 'to', f) : [], from = f ? countsFor(view, 'from', f) : [], at = to.length ? f!.to : from.length ? f!.from : null;
+  if (!view || !f) return 'Events';
+  const to = countsFor(view, 'to', f), from = countsFor(view, 'from', f), at = to.length ? f.to : from.length ? f.from : null;
   const on = [...read.airline(view).map(ofAirline), ...networkFor(view, mine(served, f), false).map(ofNetwork)].filter((e) => isOn(e, view.now));
   const all = new Set([...to, ...from, ...on].map((e) => e.id)).size;
   if (at) return all > 1 ? `Event at ${at}, ${all - 1} more` : `Event at ${at}`;
@@ -126,7 +124,7 @@ export function linkWords(view: EventsView | null, served: ReadonlySet<string>, 
 // ---- The page
 
 export const words = {
-  title: 'Events', back: 'Fly', way: 'On your way:', all: 'All events', mine: 'Only my airports', globe: 'On the globe', whose: 'Network events shown', own: 'Your airline',
+  title: 'Events', back: 'Fly', way: 'On your way:', all: 'All events', mine: 'Only my airports', globe: 'On the globe', own: 'Your airline',
   again: 'Read again', lands: 'on when you land', leaves: 'on when you leave',
 };
 /** What the globe always says. */
@@ -150,7 +148,7 @@ const says = (text: string, more: Partial<EventsState> = {}) => (): EventsState 
 const airlineWords = (): EventsWords => ({
   states: {
     none: says('Not read yet.', { presses: ['read'] }),
-    reading: (name) => ({ words: name ? say(`Reading the events of ${name} in {airline}`) : say('Reading the events in {airline}'), reads: true, presses: [] }),
+    reading: (name) => ({ words: say(`Reading ${name ?? 'your airline'}'s events in {airline}`), reads: true, presses: [] }),
     ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
     signedOut: says("You're signed out of {airline}.", { presses: ['signIn'] }),
     unreadable: says("wayPoint couldn't read the events page of {airline}.", { presses: ['again', 'open'] }),
@@ -204,8 +202,10 @@ const kinds: Record<NonNullable<AirlineEvent['kind']>, { text: string; icon: str
 
 /** "on now", "starts in 40 min", "on when you land". */
 function stands(e: One, { view, flight: f }: EventsTold): string | null {
-  const counts = f ? [countsFor(view, 'from', f).some((x) => x.id === e.id) && words.leaves, countsFor(view, 'to', f).some((x) => x.id === e.id) && words.lands].filter(Boolean) : [];
-  return list(e.of === 'network' && startsWords(e, view.now), ...counts) || null;
+  const counts = f ? [!f.left && countsFor(view, 'from', f).some((x) => x.id === e.id) && words.leaves, countsFor(view, 'to', f).some((x) => x.id === e.id) && words.lands].filter(Boolean) : [];
+  // The airline's own begin and end by the day: when is said by its dates, and the hours only once they are few.
+  const starts = startsWords(e, view.now), soon = (ms(e.start) ?? 0) - (ms(view.now) ?? 0) < DAY;
+  return list((e.of === 'network' || (soon && starts?.startsWith('starts'))) && starts, ...counts) || null;
 }
 function rowOf(e: One, told: EventsTold): EventsRow {
   const kind = e.kind === null || e.kind === 'network' ? null : kinds[e.kind];
@@ -215,8 +215,9 @@ function rowOf(e: One, told: EventsTold): EventsRow {
     airports: airportsOf(e).map((code) => { const name = told.infoOf(code)?.name; return { code, ...(name && { name }), label: `${name ? `${code}, ${name}` : code}, show it on the globe` }; }),
   };
 }
+const networkOff = ({ s, view }: EventsTold) => read.networkAt(view) === 'notInUse' || isOff(s, 'network');
 const own = (told: EventsTold): One[] => current(read.airline(told.view), told.view.now).map(ofAirline);
-const theirs = (told: EventsTold): One[] => networkFor(told.view, mine(told.served, told.flight), told.all).map(ofNetwork);
+const theirs = (told: EventsTold): One[] => (networkOff(told) ? [] : networkFor(told.view, mine(told.served, told.flight), told.all).map(ofNetwork));
 const readAt = (at: string | null, now: string) => (at ? `read ${readTime(at, now)}` : null);
 
 function airlinePart(told: EventsTold): EventsPart {
@@ -224,9 +225,7 @@ function airlinePart(told: EventsTold): EventsPart {
   if (isOff(s, 'airline')) return { ...part, read: readAt(at, view.now), again: null, beside: null, state: off('airline') };
   const failed = read.airlineAt(view) === 'notInUse';
   const said = airlineState({ view, name: airline, connected: told.connected, reads, flightOpen, signedIn: told.signedIn, refused: told.refused.airline, waits: waits.airline }, w);
-  const state: EventsSay | null = !said || (said.reads && told.silent) ? null
-    // What is wrong with the plugin is told in Settings, not at the airline's site.
-    : failed && told.connected && reads ? { text: said.words, reads: false, links: off('airline').links } : { text: said.words, reads: !!said.reads, links: said.presses.map(linkFor) };
+  const state: EventsSay | null = !said || (said.reads && told.silent) ? null : { text: said.words, reads: !!said.reads, links: said.presses.filter((p) => !waits.airline || (p !== 'read' && p !== 'again')).map(linkFor) };
   const working = !!at && read.airlineAt(view) === 'reading' && !told.silent, wait = at ? (flightOpen ? w.after : waits.airline) : null;
   // One press reads again: where the state has it already, it does not stand twice.
   const again = !at || !told.connected || !reads || flightOpen || failed || working || wait || state?.links.some((l) => l.does === 'again' || l.does === 'read') ? null : linkFor('again');
@@ -234,9 +233,9 @@ function airlinePart(told: EventsTold): EventsPart {
 }
 
 function networkPart(told: EventsTold): EventsPart {
-  const { s, view, waits, networkReading, all } = told, at = read.networkReadAt(view), stand = read.networkAt(view), title = say('{network}');
+  const { view, waits, networkReading, all } = told, at = read.networkReadAt(view), stand = read.networkAt(view), title = say('{network}');
   const base = { title, more: null, none: null };
-  if (stand === 'notInUse' || isOff(s, 'network')) return { ...base, rows: [], read: null, again: null, beside: null, state: off('network') };
+  if (networkOff(told)) return { ...base, rows: [], read: null, again: null, beside: null, state: off('network') };
   const rows = theirs(told).map((e) => rowOf(e, told)), known = mine(told.served, told.flight), hidden = networkFor(view, known, true).length - networkFor(view, known, false).length;
   const reading = say("Reading {network}'s events"), press = (text: string): EventsLink => ({ does: 'network', text, press: 'fly.events.read.network' });
   const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say("{network}'s events could not be read.") : stand === 'none' ? 'Not read yet.' : null);
@@ -288,7 +287,7 @@ export interface EventsPage {
 }
 export function eventsPage(told: EventsTold): EventsPage {
   const { view, flight: f } = told, network = networkPart(told);
-  const way = f ? (['to', 'from'] as const).flatMap((end) => countsFor(view, end, f).slice(0, 1).map((e) => ({ id: end, name: e.name, where: `at ${f[end]}, ${end === 'to' ? words.lands : words.leaves}` }))) : [];
+  const way = f ? (f.left ? ['to'] as const : ['to', 'from'] as const).flatMap((end) => countsFor(view, end, f).slice(0, 1).map((e) => ({ id: end, name: e.name, where: `at ${f[end]}, ${end === 'to' ? words.lands : words.leaves}` }))) : [];
   return { way, airline: airlinePart(told), network, globe: globeOf(told), whose: network.state?.links[0]?.does === 'plugin' ? null : { all: told.all } };
 }
 

@@ -2,7 +2,7 @@
 // and the way from an answer of the new presses to what useFly.ts waits for.
 import { createContext } from 'react';
 import { CoreError, type ListCalls } from './answer.ts';
-import type { EventsFlight } from './stage/events.ts';
+import type { EventsFlight } from './events.ts';
 import { emptyDraft, type StartDraft } from './startFields.ts';
 
 /** What goes between Fly and the page of the events. It outlives both. */

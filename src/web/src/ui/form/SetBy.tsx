@@ -10,10 +10,12 @@ export interface SetByProps {
   events?: string;
   press?: string;
   onEvents?: () => void;
+  /** The link is there and can't be pressed now. */
+  disabled?: boolean;
 }
 
 /** What the airline has set for the flight. Nothing of it can be changed here, so nothing of it looks like a control. */
-export function SetBy({ by, facts, events, press, onEvents }: SetByProps) {
+export function SetBy({ by, facts, events, press, onEvents, disabled }: SetByProps) {
   return (
     <div className="wl-set-by">
       {facts.length > 0 && (
@@ -24,7 +26,7 @@ export function SetBy({ by, facts, events, press, onEvents }: SetByProps) {
           </b>
         </p>
       )}
-      {events && press && onEvents && <Button kind="link" press={press} onPress={onEvents}>{events}</Button>}
+      {events && press && onEvents && <Button kind="link" press={press} disabled={disabled} onPress={onEvents}>{events}</Button>}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 // What stands around the form before a flight: the stops on the line, the two airports in the foot, the way between them and the light.
+import type { EventsFlight } from '../events.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { withRole, type Role } from '../tools.ts';
 import type { FlightKind, ScenarioId } from '../viewModel.ts';
@@ -6,7 +7,6 @@ import { say } from '../wire/names.ts';
 import { live, setup } from '../wire/select.ts';
 import { stopAt } from './before.ts';
 import { betweenAirports, type Way } from './between.ts';
-import type { EventsFlight } from './events.ts';
 import type { Form, FormFly } from './form.ts';
 import type { StageHead } from './head.ts';
 import { heightsBefore, type Ends, type Heights } from './light.ts';
@@ -82,6 +82,6 @@ export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot;
     picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
     ...wayBefore(s, ends, form.minutes, off),
     // What an event is held against: the time that is chosen, and how long the flight takes.
-    flight: form.to ? { from: form.from, to: form.to, departs: off, lands: off && form.minutes !== null ? new Date(Date.parse(off) + form.minutes * 60_000).toISOString() : null, online: f.online, landed: false } satisfies EventsFlight : null,
+    flight: form.to ? { from: form.from, to: form.to, departs: off, lands: off && form.minutes !== null ? new Date(Date.parse(off) + form.minutes * 60_000).toISOString() : null, online: f.online, left: false, landed: false } satisfies EventsFlight : null,
   };
 }

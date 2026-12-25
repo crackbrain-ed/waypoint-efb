@@ -1,13 +1,12 @@
 // The line above an airport's name in the foot: an event that counts there for this flight. A press opens the page of the events.
 import { useContext, useMemo, type ReactNode } from 'react';
 import type { ScreenStage } from '../../flightScreen.ts';
-import type { EventsView } from '../../events.ts';
-import { flightNow, footEvents, type EventsFlight, type FootEvent } from '../../stage/events.ts';
+import type { EventsFlight, EventsView } from '../../events.ts';
+import { airlineName, flightNow, footEvents, type FootEvent } from '../../stage/events.ts';
 import { StartContext } from '../../startView.ts';
 import { useTools } from '../../tools.ts';
 import { EventLine } from '../../ui/data/EventLine.tsx';
 import { useEvents } from '../../useEvents.ts';
-import { live } from '../../wire/select.ts';
 import type { Told } from '../registry.ts';
 
 type Lines = Partial<Record<'from' | 'to', ReactNode>>;
@@ -19,7 +18,7 @@ export function eventLines(view: EventsView | null, flight: EventsFlight | null,
 
 /** During the flight, until it has landed. It asks only for what the core holds. */
 export function useFootEvents(told: Told, stage: ScreenStage): Lines | undefined {
-  const start = useContext(StartContext), flight = flightNow(told, stage), names = useTools(), { view } = useEvents(start?.reads.events, !!flight && !flight.landed), airline = live.listsAirline(told)?.name ?? null;
+  const start = useContext(StartContext), flight = flightNow(told, stage), names = useTools(), { view } = useEvents(start?.reads.events, !!flight && !flight.landed), airline = airlineName(told);
   // What is drawn stays the same until an event comes or goes.
   const key = JSON.stringify(footEvents(view, flight, airline)), open = start?.events?.open;
   return useMemo(() => (open && view && flight ? eventLines(view, flight, airline, () => open(null)) : undefined), [key, names, !!open]);

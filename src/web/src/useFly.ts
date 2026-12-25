@@ -21,7 +21,7 @@ import { hasPlan, isOnline, scenarioFor, switchesOf, type FlightKind, type Scena
 import { tooEarly, useWait, type Wait } from './wait.ts';
 
 /** Which accounts are set up, and how the plan is made, by the job of each and not by its name. */
-export const accountsOf = (setup: Snapshot['setup']) => ({ airline: setup.airline === 'saved', planner: setup.simbrief === 'saved', inBrowser: !!setup.simBriefInBrowser, generates: !!setup.makePlan });
+export const accountsOf = (setup: Snapshot['setup']) => ({ airline: setup.airline === 'saved', planner: setup.simbrief === 'saved', network: setup.vatsim === 'saved', inBrowser: !!setup.simBriefInBrowser, generates: !!setup.makePlan });
 
 /** What Dispatch posts of the profile. A default that only stands in for a list that can't be read is not remembered. */
 const profilePost = (id: string, read: ProfilesView | null) => ({

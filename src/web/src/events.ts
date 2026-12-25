@@ -19,6 +19,11 @@ export interface AirlineEvent {
   id: string; name: string; kind: AirlineEventKind | null; points: number | null; start: string | null; end: string | null;
   airports: string[]; connected: string[]; networks: string[]; flightTime: string | null; link: string | null; vatsimRequired: boolean;
 }
+/** It counts only for who flies it on the network. */
+export const asksNetwork = (e: AirlineEvent): boolean => e.vatsimRequired;
+/** What the PC opens by its name: the event's own page. */
+export const airlinePage = (e: AirlineEvent): PcPage => ['airline-event', e.id];
+export const networkPage = (e: NetworkEvent): PcPage => ['vatsim-event', `${e.id}`];
 export interface NetworkEvent {
   id: number; type: string | null; name: string; link: string | null; airports: string[]; routes: { from: string; to: string }[];
   start: string; end: string; description: string | null;
@@ -31,6 +36,18 @@ export interface EventsView {
   networkAt: EventsAt; networkReadAt: string | null; network: NetworkEvent[];
   atc: Record<string, string[]> | null;
   places: Record<string, [number, number]>;
+}
+
+/** The flight an event is held against. */
+export interface EventsFlight {
+  from: string | null; to: string | null;
+  /** When it leaves and lands by the plan, in real time. Null: not known. */
+  departs: string | null; lands: string | null;
+  online: boolean;
+  /** It has left the ground: what is on where it began is no longer on its way. */
+  left: boolean;
+  /** It has landed: no event counts for it any more. */
+  landed: boolean;
 }
 
 export type EventFilter = 'focus' | 'events' | 'both' | 'now';
@@ -148,17 +165,17 @@ export function passLines(from: string, to: string, departure: string, view: Eve
     const kind = e.kind === 'focus' ? 'Focus airport' : e.kind === 'tour' ? 'Tour' : 'Event';
     lines.push({
       kind: 'airline',
-      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? `${networkName()} required` : null, periodWords(e)].filter(Boolean).join(' · '),
+      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, asksNetwork(e) ? `${networkName()} required` : null, periodWords(e)].filter(Boolean).join(' · '),
       link: e.link,
     });
-    if (__TABLET__) lines[lines.length - 1].page = ['airline-event', e.id];
-    if (e.vatsimRequired && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on ${networkName()}`, link: null });
+    if (__TABLET__) lines[lines.length - 1].page = airlinePage(e);
+    if (asksNetwork(e) && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on ${networkName()}`, link: null });
   }
   if (online) {
     for (const e of networkFor(view, served, true)) {
       const where = [from, to].find((a) => e.airports.includes(a));
       if (where) lines.push({ kind: 'network', words: `Event at ${where} · ${e.name} · ${periodWords(e)}`, link: e.link });
-      if (__TABLET__ && where) lines[lines.length - 1].page = ['vatsim-event', `${e.id}`];
+      if (__TABLET__ && where) lines[lines.length - 1].page = networkPage(e);
     }
     lines.push({ kind: 'atc', words: atcWords([from, to].filter((a) => a.length === 4), view.atc), link: null });
   }

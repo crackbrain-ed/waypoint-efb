@@ -68,7 +68,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
     ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={held.where} onChange={held.typed}
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
     : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title!} />} />, { recent } = held;
-  const across = useContext(StartContext)?.events, toEvents = () => across?.open(flight), its = form.case, small = underStop(steps, phone, sentence?.text);
+  const across = useContext(StartContext)?.events, toEvents = () => { if (!fly.busy) across?.open(flight); }, its = form.case, small = underStop(steps, phone, sentence?.text);
   return (
     <div className="wl-root" data-act={form.act ?? undefined}>
       <AppShell title="Fly" place={place} nav={nav} sky={heights ? <SkyOf heights={heights} /> : undefined} header={<Head told={told} lost={lost} chosen={head} net={net && <NetState {...net} />} />}
@@ -88,7 +88,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           set: (
             <div className="wl-page-before__under">
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={toEvents} /></div>
+              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={toEvents} disabled={fly.busy} /></div>
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
             </div>

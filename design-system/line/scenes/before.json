@@ -426,6 +426,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -888,6 +893,11 @@
   "between": {
    "nm": "190 nm",
    "time": "about 0:40 h"
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
   },
   "airports": [
    {
@@ -1380,6 +1390,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -1699,6 +1714,11 @@
   "between": {
    "nm": "190 nm",
    "time": null
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
   },
   "airports": [
    {
@@ -2109,6 +2129,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -2428,6 +2453,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -2890,6 +2920,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -3286,6 +3321,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -3583,6 +3623,11 @@
   "between": {
    "nm": "190 nm",
    "time": null
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
   },
   "airports": [
    {
@@ -4067,6 +4112,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -4352,6 +4402,11 @@
   "list": [],
   "sky": null,
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": []
  },
  "account": {
@@ -4595,6 +4650,11 @@
   "list": [],
   "sky": null,
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": []
  },
  "unknownWay": {
@@ -4773,6 +4833,11 @@
   "list": [],
   "sky": null,
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": []
  },
  "same": {
@@ -5293,6 +5358,11 @@
    "nm": "0 nm",
    "time": null
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -5801,6 +5871,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -6223,6 +6298,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -6684,6 +6764,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -7144,6 +7229,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -7566,6 +7656,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -8027,6 +8122,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -8453,6 +8553,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -8990,6 +9095,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -9418,6 +9528,11 @@
    "nm": "190 nm",
    "time": "about 0:41 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -9760,6 +9875,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -10048,7 +10168,14 @@
     {
      "key": "event-0",
      "wire": "pre.events",
-     "links": [],
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Focus Week",
+       "href": "https://example.test/e1"
+      }
+     ],
      "text": "Focus airport, Example Focus Week, +50 points, 8 Jun to 14 Jun"
     },
     {
@@ -10226,6 +10353,14 @@
   "between": {
    "nm": "190 nm",
    "time": "about 0:40 h"
+  },
+  "link": "Event at XEXB, 1 more",
+  "events": {
+   "from": null,
+   "to": {
+    "name": "Example Focus Week",
+    "when": "Example Air, until 14 Jun"
+   }
   },
   "airports": [
    {
@@ -10709,6 +10844,11 @@
    "nm": "190 nm",
    "time": "about 0:40 h"
   },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
@@ -11131,6 +11271,11 @@
    }
   },
   "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
   "airports": [
    {
     "end": "from",
