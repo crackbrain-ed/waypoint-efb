@@ -679,7 +679,8 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const dur = airline ? durationWords(row?.duration ?? null) : plan ? hoursWords(plan.blockMinutes) : hoursWords(flownBefore?.blockMinutes);
   const target = (slot: string) => (missingSlot === slot && !same ? { 'data-missing': '' } : {});
   const planTag = <span className="fx-tag">plan</span>;
-  const sub = airline && !fly.listed ? `vAMSYS opens in wayPoint's window. Your apps start once the flight is ${online ? 'booked, planned and filed' : 'booked and planned'}.`
+  const sub = fly.out.length > 0 ? `${toolNames(fly.out)} ${fly.out.length > 1 ? 'are' : 'is'} off in Settings, Plugins: that part of the flight is yours.`
+    : airline && !fly.listed ? `vAMSYS opens in wayPoint's window. Your apps start once the flight is ${online ? 'booked, planned and filed' : 'booked and planned'}.`
     : airline ? `Your apps start last, once the flight is ${online ? 'booked, planned and filed' : 'booked and planned'}.`
     : kind === 'free' ? 'No plan and no booking. wayPoint starts your apps and tracks the flight.'
       : plan ? `The plan already made is used. Your apps start once it is ${online ? 'filed' : 'read'}.`
@@ -688,6 +689,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
 
   const title = busy ? `Dispatching · 1 of ${steps.length}`
     : missingAccount ? `One thing missing: ${missingAccount === 'planner' ? 'SimBrief' : missingAccount === 'network' ? 'VATSIM' : 'vAMSYS'} is not connected`
+      : bar.ready && fly.out.length > 0 ? 'Ready. One press does the rest.'
       : bar.ready ? pressWords(pressed(steps), airline && !fly.listed ? 'book in vAMSYS' : kind === 'planned' && !plan ? (fly.setup.makePlan && !fly.setup.simBriefInBrowser ? null : 'generate in SimBrief') : null) : bar.line;
   const dispatch = (
     <div className="fx-go__actions">

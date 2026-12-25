@@ -27,13 +27,15 @@ public sealed record SetupSettings(
     bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? CallMe = null)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? CallMe = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? PluginsOff = null)
 {
     // The values marked are a plugin's: their names are the file's from before there were plugins, and they are read and written
     // through PluginValues. What a later plugin saves is in OfPlugins, by its own name.
 
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
+    // PluginsOff: the plugins the pilot switched off, by id, and never a program's: that has its tick. One that is not in it is on.
     // CallMe: what wayPoint calls the pilot, by the rules of PilotName. Personal: only SetupService reads it.
     // SimTabletPc: the PC both belong to, not its name. On another PC neither counts: read them through SetupService.
 
@@ -42,6 +44,12 @@ public sealed record SetupSettings(
 
     /// <summary>The most credits a month wayPoint may spend at the source of real flights that has a key (0 to 100,000).</summary>
     public const int MaxCreditCeiling = 100_000;
+
+    /// <summary>
+    /// Whether the pilot has this plugin switched on: a program by its tick, any other by its switch. What nothing is saved of is on.
+    /// </summary>
+    public bool HasOn(Plugins.Contracts.PluginManifest plugin) =>
+        plugin.Kind == Plugins.Contracts.PluginKind.App ? Tools.GetValueOrDefault(plugin.Id, true) : PluginsOff?.Contains(plugin.Id) != true;
 
     /// <summary>The one reading of the second switch: it does nothing without the first, however the file says it.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

@@ -9,7 +9,8 @@ public sealed record OpenReads(bool Altimeter, bool Pitch, bool Time);
 /// </summary>
 /// <param name="declared">The plugins' variables. No round waits for them: the last value read goes with each sample.</param>
 /// <param name="open">The program's own gates when left out.</param>
-public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = null, OpenReads? open = null)
+/// <param name="counts">Whether a declared variable counts now, by its key; all of them when left out.</param>
+public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = null, OpenReads? open = null, Func<string, bool>? counts = null)
 {
     private readonly OpenReads _open = open ?? new(SimVariables.AltimeterRead, SimVariables.PitchRead, SimVariables.TimeRead);
     private readonly Dictionary<string, DeclaredVariable> _known = (declared ?? []).ToDictionary(v => v.Key);
@@ -129,7 +130,7 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
         bool? B(SimField f) => N(f) switch { 0 => false, 1 => true, _ => null };
         double? Dated(SimField f) => _dated.TryGetValue(f, out var d) && at - d.At <= BrakeFresh ? d.Value : null;
         // What is an aircraft's own is as old as the sim's brake may be, and no older.
-        var own = _declared.Where(d => !_known[d.Key].OfAircraft || at - d.Value.At <= BrakeFresh).ToDictionary(d => d.Key, d => d.Value.Value);
+        var own = _declared.Where(d => counts?.Invoke(d.Key) != false && (!_known[d.Key].OfAircraft || at - d.Value.At <= BrakeFresh)).ToDictionary(d => d.Key, d => d.Value.Value);
         var sample = new SimSample
         {
             Declared = own,

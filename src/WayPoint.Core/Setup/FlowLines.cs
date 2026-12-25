@@ -53,9 +53,12 @@ public static class FlowLines
         PluginEntry? Entry(string id) => programs.Plugins.FirstOrDefault(p => p.Id == id);
         string Name(string? id) => id is null ? "" : Entry(id)?.Name ?? id;
         PluginValues Its(string? id) => s.Of(programs.Declared(id));
-        // The switch of what a program's plugin does itself: with the plugin not in use that is the pilot's, whatever is saved.
-        bool Works(string id) => Entry(id) is { Failed: null };
-        bool Does(string id, SettingUse use) => Works(id) && Its(id).On(use);
+        // The switch of what a program's plugin does itself: with the plugin not in use that is the pilot's, whatever is saved. A program
+        // that is only not ticked is not started, and keeps its line and its switches.
+        bool Works(string id) => Entry(id) is { Failed: null } its && (programs.Has(id) ? its.Needs : its.Off) is null;
+        // Nothing of a flight is known without its plan: wayPoint files, connects and handles by the plan it read.
+        var planless = programs.KeptOut(on.Planner) ? $" while {Name(on.Planner)} is off" : null;
+        bool Does(string id, SettingUse use) => Works(id) && planless is null && Its(id).On(use);
 
         void App(PilotApp a, string does, string? place = null) =>
             lines.Add(new(a.Id, a.Name, does, true, apps.Missing.Contains(a.Id) ? "missing" : "found",
@@ -74,7 +77,7 @@ public static class FlowLines
         // The service with this id, by what is saved of it. One that is not in use does nothing, and there is nothing to switch.
         void Service(string id, string does, bool byWayPoint, FlowControl? control) =>
             lines.Add(Works(id) ? new(id, Name(id), does, byWayPoint, Its(id).Lacks ? "notSetUp" : "account", control)
-                : new(id, Name(id), Entry(id)?.Trouble ?? "Its plugin is missing", false, "missing", null) { PluginOut = true });
+                : new(id, Name(id), Entry(id) is { } entry ? entry.NotUsed! : "Its plugin is missing", false, "missing", null) { PluginOut = true });
 
         FlowControl? Switch(string kind, string id, SettingUse use, bool enabled = true) =>
             programs.Declared(id)?.Settings.Any(x => x.Use == use) == true ? new(kind, Its(id).On(use), enabled) : null;
@@ -82,7 +85,7 @@ public static class FlowLines
         foreach (var app in apps.Apps.Where(a => a.On && a.Moment == AppMoment.WithWayPoint)) App(app, "wayPoint starts it with itself");
         if (on.Airline is { } airline)
         {
-            var books = Its(airline).On(SettingUse.Book);
+            var books = Its(airline).On(SettingUse.Book) && (planless is null || programs.Rules.BooksWithoutPlanner);
             var control = Switch("account", airline, SettingUse.Book);
             Service(airline, books ? "wayPoint books the flight" : control is null ? $"You book at {Name(airline)}" : $"You book in {Name(airline)}, in wayPoint's window", books, control);
         }
@@ -100,8 +103,9 @@ public static class FlowLines
         if (on.Network is { } network)
         {
             var files = programs.Fills<IFilesPlans>(network);
-            Service(network, !files ? "You file your plan; wayPoint checks it" : Its(network).On(SettingUse.File) ? "wayPoint files the plan once every value matches" : "wayPoint checks your filing; you press Submit",
-                true, new("account", true));
+            Service(network, planless is not null ? $"You file your plan{planless}"
+                    : !files ? "You file your plan; wayPoint checks it" : Its(network).On(SettingUse.File) ? "wayPoint files the plan once every value matches" : "wayPoint checks your filing; you press Submit",
+                planless is null, new("account", true));
         }
         var own = apps.Apps.ToDictionary(a => a.Id);
         foreach (var entry in programs.Order.Shown(s with { Apps = apps.Apps }, scenario))
@@ -125,16 +129,17 @@ public static class FlowLines
             }
             else if (tool == on.Client)
             {
-                var client = Client(programs, tool, found.GetValueOrDefault(tool), On(tool), Does(tool, SettingUse.Connect));
+                // Without its network it is not started either.
+                var client = Client(programs, tool, found.GetValueOrDefault(tool), On(tool) && !(programs.KeptOut(tool) && s.Tools.GetValueOrDefault(tool)), Does(tool, SettingUse.Connect));
                 lines.Add(client with { Place = place, Control = Works(tool) ? client.Control : null, PluginOut = !Works(tool) });
             }
             else if (tool == on.Tracker)
             {
                 var handles = Does(tool, SettingUse.Handle);
-                lines.Add(new(entry.Id, entry.Name, !handles ? "You handle it"
+                lines.Add(new(entry.Id, entry.Name, !handles ? $"You handle it{(Works(tool) ? planless : null)}"
                         : byHand.Contains("refresh") || byHand.Contains("start") ? "wayPoint completes the flight; you press Refresh and Start"
                         : "wayPoint handles it",
-                    handles, found.GetValueOrDefault(tool) ? "found" : "missing", Works(tool) ? new("switch", handles) : null, Place: place) { PluginOut = !Works(tool) });
+                    handles, found.GetValueOrDefault(tool) ? "found" : "missing", Works(tool) ? new("switch", Its(tool).On(SettingUse.Handle)) : null, Place: place) { PluginOut = !Works(tool) });
             }
             else Program(tool, "wayPoint starts it", place);
         }
@@ -145,12 +150,19 @@ public static class FlowLines
         if (on.Tracker is { } tracker)
         {
             var submits = Does(tracker, SettingUse.Submit);
-            lines.Add(new("report", "Flight report", submits ? $"wayPoint submits it in {programs.Name(tracker)}" : "You press Submit", submits,
-                found.GetValueOrDefault(tracker) ? "found" : "missing", Works(tracker) ? new("switch", submits, Does(tracker, SettingUse.Handle)) : null) { PluginOut = !Works(tracker) });
+            lines.Add(new("report", "Flight report", submits ? $"wayPoint submits it in {programs.Name(tracker)}" : $"You press Submit{(Works(tracker) ? planless : null)}", submits,
+                found.GetValueOrDefault(tracker) ? "found" : "missing", Works(tracker) ? new("switch", Its(tracker).On(SettingUse.Submit), Its(tracker).On(SettingUse.Handle)) : null) { PluginOut = !Works(tracker) });
         }
         if (programs.Scenarios.RealFlights is { } realFlights)
-            lines.Add(new(realFlights, Name(realFlights), "Finds the real flight on your route for the debrief; without a key a free source is used", true,
-                keyed ? "account" : "notSetUp", new("account", keyed)));
+        {
+            // The free source is asked where there is no key, and is a plugin with a switch of its own.
+            var free = programs.Plugins.Where(p => p.Plugin is IRealFlights && p.Id != realFlights).ToList();
+            var noFree = free.Count > 0 && free.All(p => p.Off is not null);
+            if (programs.KeptOut(realFlights)) Service(realFlights, "", false, null);
+            else lines.Add(new(realFlights, Name(realFlights), !noFree ? "Finds the real flight on your route for the debrief; without a key a free source is used"
+                    : keyed ? "Finds the real flight on your route for the debrief" : "Finds no real flight without its key while the free source is off",
+                keyed || !noFree, keyed ? "account" : "notSetUp", new("account", keyed)));
+        }
         return [.. lines.Select(l => Entry(l.Id)?.Trouble is { } trouble && trouble != l.Does ? l with { Trouble = trouble } : l)];
     }
 

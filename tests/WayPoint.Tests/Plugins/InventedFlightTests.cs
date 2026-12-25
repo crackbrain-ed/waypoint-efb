@@ -38,15 +38,19 @@ public sealed class InventedFlightTests
         HashSet<string> lines = [];
         await PinnedFlightTests.Fly(run, Way, Support.Example(), pilot: false, each: async second =>
         {
+            // The answer waits until the step that reads it was looked at; without this it may come first.
+            var read = new TaskCompletionSource();
             if (second == 10)
             {
                 made = true;
+                run.Outside.Held = read.Task;
                 await run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
             }
             (filed, online) = (second >= 60, second >= 100);
             if ((await run.State())["flight"] is not { } flight) return;
             lines.UnionWith(flight["asks"]!.AsArray().Select(a => a!["line"]?.GetValue<string>() ?? ""));
             foreach (var ask in flight["asks"]!.AsArray().Select(a => $"{a!["id"]} {a["state"]}: {a["title"]}").Where(a => a.Contains(" current: ") && !asks.Contains(a))) asks.Add(ask);
+            read.SetResult();
         });
 
         // What no plugin does is the pilot's, in the words of this flight's services.

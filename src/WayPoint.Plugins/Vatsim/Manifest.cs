@@ -13,6 +13,7 @@ public sealed partial class VatsimPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "globe", "teal",
         "Filing check, connect check, ATIS, who is online, your squawk.")
     {
+        WhenOff = "The network is Offline only. No filing, no ATC, no ATIS, no Radar and no VATSIM events.",
         Capabilities = [Capability.OutsideHttp, Capability.PageWindow, Capability.File],
         // As the site's "copy link" gives it.
         MapStart = "https://vatsim-radar.com/?pilot=",

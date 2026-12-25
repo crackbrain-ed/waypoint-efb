@@ -58,6 +58,14 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<AppNoticeView>? AppNotices { get; init; }
 
+    /// <summary>Whether wayPoint may use each plugin, by the pilot's switches. A value or a step of one that is off is not wayPoint's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Setup.PluginUse>? Plugins { get; init; }
+
+    /// <summary>By way to fly, the plugins that a flight of it needs and that are off; null while none is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs { get; init; }
+
     /// <summary>The picture to draw now; null when none is chosen, and while "plain background in flight" applies.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WallpaperView? Wallpaper { get; init; }

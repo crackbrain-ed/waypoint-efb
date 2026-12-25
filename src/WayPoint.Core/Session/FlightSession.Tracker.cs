@@ -34,7 +34,7 @@ public sealed partial class FlightSession
     {
         get
         {
-            if (_plugins is null || _flight is not { Start: { } start } flight || On.Tracker is not { } its || !Flow(start).Contains(its)) return null;
+            if (_plugins is null || _flight is not { Start: { } start } flight || On.Tracker is not { } its || !(Flow(start).Contains(its) || ReportAwaited)) return null;
             if (_tracked?.FlightId != flight.Id)
             {
                 if (ReportOnly && its != _reports?.Tracker || _plugins.Filler<IFlightTracker>(its)?.Plugin is not { } chosen) return null;
@@ -46,6 +46,13 @@ public sealed partial class FlightSession
         }
     }
 
+    /// <summary>
+    /// wayPoint pressed Submit for this flight and its ask is still open. From then on the log is read to its answer whatever is switched off
+    /// or not ticked. Only the log: with the tracker out nothing looks at its window or presses in it.
+    /// </summary>
+    public bool ReportAwaited => _flight is { } flight && _plan is { } plan && plan.FlightId == flight.Id
+        && plan.TrackerPressed(TrackerStep.Submit) && plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open";
+
     /// <summary>The id of the program that follows the held flight; null when none does.</summary>
     public string? TrackerId => Tracker?.Id;
 
@@ -56,7 +63,7 @@ public sealed partial class FlightSession
     public string TrackerName => Tracker?.Called ?? "your tracker";
 
     /// <summary>"wayPoint handles it" is on, and the pilot did not take the tracker's tick away in this flight.</summary>
-    private bool HandlesTracker => Its(On.Tracker).On(SettingUse.Handle) && !TakenOff(On.Tracker!);
+    private bool HandlesTracker => Does(On.Tracker, SettingUse.Handle);
 
     /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
     private TrackerHandling? Handled()
