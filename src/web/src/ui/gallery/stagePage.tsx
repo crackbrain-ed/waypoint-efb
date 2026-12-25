@@ -99,7 +99,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
-  const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', run: () => stopped(one, crowd) } }))] } });
+  const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', leads: true, run: () => stopped(one, crowd) } }))] } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
   return (
     <div className="wl-root" data-act={act}>

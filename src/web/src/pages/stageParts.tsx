@@ -31,7 +31,7 @@ export function valueProps(v: StageValue, now: string, lost: boolean, said = tru
 }
 
 /** The way from the list of a stop to that of one so close beside it that a finger can't tell them apart. */
-const besideRow = (label: string, run: () => void): MoreRow => ({ label, text: 'close beside it', press: { id: 'more.beside', run } });
+const besideRow = (label: string, run: () => void): MoreRow => ({ label, text: 'close beside it', press: { id: 'more.beside', leads: true, run } });
 
 /**
  * The lists of a stage, behind its values and the stops of its line: what makes each of them the button of its list, and the one that is open.
