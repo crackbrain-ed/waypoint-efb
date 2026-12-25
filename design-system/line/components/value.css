@@ -19,6 +19,7 @@
   .wl-value__tag, .wl-value__arrow, .wl-value__opens { flex: none; }
   /* A tag never makes the label's line higher, so all the labels of a row stand on one line. */
   .wl-value__tag { display: flex; margin-block: calc(var(--wl-size-stroke) * -1); }
+  .wl-value__caution { display: inline-block; margin-right: var(--wl-space-1); vertical-align: bottom; }
   /* The sign has air of its own at both sides. */
   .wl-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
   .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
@@ -41,7 +42,7 @@
     .wl-value__unit, .wl-value__under { white-space: normal; }
     .wl-value__unit, .wl-value__under .wl-value__name { overflow: visible; }
     /* The sign of a caution would take the room of the label; the sentence has it. */
-    .wl-value__tag .wl-icon { display: none; }
+    .wl-value__caution { display: none; }
     .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
     .wl-value__opens { margin: 0 calc(var(--wl-space-2) * -1) 0 calc(var(--wl-space-1) * -1 - var(--wl-size-stroke)); }
   }

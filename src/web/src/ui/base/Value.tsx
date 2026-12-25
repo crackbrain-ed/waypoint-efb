@@ -9,7 +9,7 @@ export interface ValueProps {
   /** Null or left out where a sign stands. Without both nothing is drawn. */
   figure?: string | null;
   unit?: string;
-  /** Beside the label. `muted`: what it says is not read. */
+  /** Beside the label. `muted`: what it says is not read. `icon`: the sign of a caution, in the tag. */
   tag?: { wire?: string; text: string; tone?: 'plain' | 'caution'; muted?: boolean; icon?: string };
   /** Before the label: the kind of an ATC station. */
   icon?: string;
@@ -51,7 +51,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
         <span className={`${block}__label`}>
           {icon && <Icon name={icon} size={18} />}
           {label && <span className={`${block}__name`}>{label}</span>}
-          {tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone} icon={tag.icon}>{tag.text}</Tag></span>}
+          {tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.icon && <span className={`${block}__caution`}><Icon name={tag.icon} size={18} /></span>}{tag.text}</Tag></span>}
           {opens}
           {' '}
         </span>

@@ -14,6 +14,12 @@ const heard = (place: Element) => {
 const css = (name: string) => readFileSync(new URL(`../../../../../design-system/line/components/${name}.css`, import.meta.url), 'utf8');
 
 for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', LeadValue, 'wl-lead-value']] as const) {
+  test(`${name}: a caution beside the label can have its sign, which nobody hears`, () => {
+    const { place } = draw(h(Part, { ...fuel, tag: { text: 'QNH 1013', tone: 'caution', icon: 'gauge' } }));
+    assert.equal(place.querySelectorAll('.wl-tag[data-tone="caution"] svg[aria-hidden="true"]').length, 1);
+    assert.equal(heard(place), 'Fuel, plan QNH 1013 5,400 kg');
+  });
+
   test(`${name}: its id, its state, and one phrase to read out`, () => {
     const { place, find } = draw(h(Part, { ...fuel, tag: { wire: 'air.alt', text: 'STD' }, under: { wire: 'air.level.plan', text: 'plan FL250 here' } }));
     assert.equal(find(`.${block}`).dataset.v, 'air.fuel');

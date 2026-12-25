@@ -11,9 +11,6 @@ test('a word with its tone, read in line', () => {
     again(h(Tag, { tone }, 'Your turn'));
     assert.equal(find('.wl-tag').dataset.tone, tone);
   }
-  assert.equal(find('.wl-tag').querySelectorAll('svg').length, 0);
-  again(h(Tag, { tone: 'caution', icon: 'gauge' }, 'Your turn'));
-  assert.equal(find('.wl-tag').querySelectorAll('svg[aria-hidden="true"]').length, 1);
   assert.equal(find('.wl-tag').textContent, 'Your turn');
   assert.equal(find('.wl-tag').tagName, 'SPAN');
 });
