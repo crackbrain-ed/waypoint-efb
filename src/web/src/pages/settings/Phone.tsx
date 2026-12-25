@@ -74,9 +74,10 @@ export function Phone(group: GroupProps) {
     copies: !!navigator.clipboard, tips: held.view?.wallpaper.showTips ?? true,
   });
   return (
-    <>
-      <div data-v="set.rows"><RowGroup title="Phone and tablet"><SetRows group={group} rows={rows} onPress={press} onPins={(_, __, given) => void (area && typed(area, given))} /></RowGroup></div>
-      {where === 'pc' && <div data-v="set.tablet"><RowGroup title="Tablet in the sim"><SetRows group={group} rows={tabletRows(tablet.view, tablet.why)} onPress={press} /></RowGroup></div>}
-    </>
+    <div data-v="set.rows">
+      <RowGroup title="Phone and tablet">
+        <SetRows group={group} rows={where === 'pc' ? [...rows, ...tabletRows(tablet.view, tablet.why)] : rows} onPress={press} onPins={(_, __, given) => void (area && typed(area, given))} />
+      </RowGroup>
+    </div>
   );
 }

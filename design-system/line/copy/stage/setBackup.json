@@ -31,5 +31,6 @@
   "Copy from before an upgrade",
   "Kept",
   "A backup holds the same as your logbook",
-  "It stays on this PC and is never sent."
+  "It stays on this PC and is never sent.",
+  "Open the folder of the backups"
 ]

@@ -23,9 +23,8 @@ interface Drawn {
   accounts: Setting[];
   parts: { title: string; note?: string; end?: { press: string; text: string; name?: string }; rows: Setting[] }[];
   window: Setting[];
-  notify: { rows: Setting[]; flight: Setting[]; foot: string };
+  notify: { rows: Setting[]; flight: Setting[] };
   phone: Setting[];
-  tablet: Setting[] | null;
   logbook: Setting[];
   waypoint: Setting[];
   /** The heading the page is scrolled to. */
@@ -37,11 +36,15 @@ const all = JSON.parse(JSON.stringify(settings).replaceAll('{phone}', PHONE)) as
 export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'topOnDevice', 'phoneOnDevice', 'waypointInFlight'];
 
 export default function Scene({ view = 'accounts' }: { view?: string }) {
-  const { title, places, place, header, accounts, parts, to, window: own, notify, phone, tablet, logbook, waypoint } = { ...all.accounts, ...all[view] };
+  const { title, places, place, header, accounts, parts, to, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
   const draw = (rows: Setting[], wires?: { control: string; version: string }) => <SettingRows rows={rows} words={words} onPress={() => {}} wires={wires} link={(l) => <a className="wl-button wl-button--link" data-press={l.press ?? 'acct.find'} href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} />;
   useLayoutEffect(() => {
     const at = [...document.querySelectorAll('h2, h3')].find((h) => h.textContent === to), page = document.querySelector('.wl-app-shell__page');
-    if (at && page) page.scrollTop += at.getBoundingClientRect().top - page.getBoundingClientRect().top - 24;
+    const go = () => { if (at && page) page.scrollTop += at.getBoundingClientRect().top - page.getBoundingClientRect().top - 24; };
+    go();
+    // A picture of another width is taken of the same page.
+    window.addEventListener('resize', go);
+    return () => window.removeEventListener('resize', go);
   }, [to]);
   return (
     <div className="wl-root">
@@ -49,11 +52,10 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
         <div className="wl-page-settings">
           <RowGroup title="Look"><Row label="Wallpaper, tips and movement" note="Also what wayPoint calls you, and the Charts button."><Button kind="link" press="set.today" onPress={() => {}}>The other settings, as today</Button></Row></RowGroup>
           <div data-v="set.rows"><RowGroup title="Window">{draw(own)}</RowGroup></div>
-          <div data-v="set.rows"><RowGroup title="Notifications" parts={[{ title: 'In flight', note: notify.foot, rows: draw(notify.flight) }]}>{draw(notify.rows)}</RowGroup></div>
+          <div data-v="set.rows"><RowGroup title="Notifications" parts={[{ title: 'In flight', rows: draw(notify.flight) }]}>{draw(notify.rows)}</RowGroup></div>
           <div data-v="acct.rows"><RowGroup title="Accounts">{draw(accounts)}</RowGroup></div>
           <div data-v="plg.rows"><RowGroup title="Plugins" parts={parts.map(({ end, rows, ...part }) => ({ ...part, rows: draw(rows, { control: 'plg.use', version: 'plg.version' }), end: end && <Button kind="link" press={end.press} name={end.name} onPress={() => {}}>{end.text}</Button> }))} /></div>
           <div data-v="set.rows"><RowGroup title="Phone and tablet">{draw(phone)}</RowGroup></div>
-          {tablet && <div data-v="set.tablet"><RowGroup title="Tablet in the sim">{draw(tablet)}</RowGroup></div>}
           <div data-v="set.rows"><RowGroup title="Logbook">{draw(logbook)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="wayPoint">{draw(waypoint)}</RowGroup></div>
         </div>
@@ -65,7 +67,7 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
 /** Every control stands inside its row and has a name of its own; nothing of a row lies on another part of it. */
 export function check(): string[] {
   const wrong = rows().filter((w) => !w.startsWith('a control without'));
-  const names = [...document.querySelectorAll('.wl-page-settings [data-press]')].map((c) => c.getAttribute('aria-label') ?? document.getElementById(c.getAttribute('aria-labelledby') ?? '')?.textContent ?? c.textContent);
+  const names = [...document.querySelectorAll('.wl-page-settings [data-press]')].map((c) => c.getAttribute('aria-label') ?? (c as HTMLInputElement).labels?.[0]?.textContent ?? document.getElementById(c.getAttribute('aria-labelledby') ?? '')?.textContent ?? c.textContent);
   const twice = names.filter((n, i) => names.indexOf(n) !== i);
   if (names.some((n) => !n) || twice.length) wrong.push(`controls without a name of their own: ${twice.join(', ')}`);
   for (const row of document.querySelectorAll('.wl-row')) {

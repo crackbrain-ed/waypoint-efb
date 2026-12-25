@@ -35,7 +35,7 @@ const samples = () => [
   sample('wayPoint 1.0.2 is ready', 'Restart wayPoint to update. Your flights and settings stay.', '09:05', 'Open wayPoint'),
 ];
 
-export interface Notices { rows: SettingRow[]; flight: SettingRow[]; foot: string }
+export interface Notices { rows: SettingRow[]; flight: SettingRow[] }
 export function notifyRows(view: SetupView, open: ReadonlySet<string>): Notices {
   const opens = open.has(SAMPLES);
   return {
@@ -47,7 +47,7 @@ export function notifyRows(view: SetupView, open: ReadonlySet<string>): Notices 
         key: SAMPLES, label: 'How they look in Windows', control: { kind: 'button', press: 'set.notify.samples', args: {}, text: opens ? 'Close' : 'Show', name: `${opens ? 'Close' : 'Show'}: How they look in Windows`, opens },
         ...(opens && { under: [{ key: `${SAMPLES}-open`, label: '', samples: samples() }] }),
       },
+      { key: 'notify-foot', label: '', text: noteFoot },
     ],
-    foot: noteFoot,
   };
 }

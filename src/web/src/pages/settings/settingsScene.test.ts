@@ -30,13 +30,13 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
   learn(catalogue);
   const open = new Set(opens.map(([key]) => key)), page = { s, view, catalogue, stale: false, lost: false, place: device ? 'device' : 'pc', open } as const;
   const { callsign, free, meta, clock } = headOf(s);
-  const where = device ? 'device' : 'pc', { rows, flight, foot } = notifyRows(view, open), none = { phone: null, pin: null };
+  const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(view, open), none = { phone: null, pin: null };
   // No address of the net stands in the design system: the scene puts what it begins with before it.
   return JSON.parse(JSON.stringify({
     title: 'Settings', places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
     accounts: accountRows(page), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
-    window: windowRows(view, where), notify: { rows, flight, foot }, phone: phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }),
-    tablet: device ? null : tabletRows(tablet, null), logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, where, reset: device ? null : reset, why: null, early: null }, about),
+    window: windowRows(view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
+    logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, where, reset: device ? null : reset, why: null, early: null }, about),
   }).replaceAll('"url":"https://', '"url":"').replaceAll('http://192.168.0.20:48800', '{phone}').replaceAll(BUILT, 'x.y.z, build 1'));
 }
 

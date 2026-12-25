@@ -53,7 +53,7 @@ export function backupRows({ view, why, where, back }: BackupTold): SettingRow[]
   else if (notice) rows.push(noticeRow(notice, pc));
   if (back !== null) rows.push({ key: 'backup-back', label: 'Your flights are back', note: `${back} from the backup. The damaged file is kept.` });
   if (view.upgrade) rows.push({ key: 'backup-upgrade', label: 'Copy from before an upgrade', state: 'Kept' });
-  rows.push({ key: 'backup-folder', label: 'A backup holds the same as your logbook', note: 'It stays on this PC and is never sent.', ...(pc && { control: { kind: 'button', press: 'set.backup.folder', args: {}, text: 'Open the folder' } }) });
+  rows.push({ key: 'backup-folder', label: 'A backup holds the same as your logbook', note: 'It stays on this PC and is never sent.', ...(pc && { control: { kind: 'button', press: 'set.backup.folder', args: {}, text: 'Open the folder', name: 'Open the folder of the backups' } }) });
   return [...rows, history];
 }
 

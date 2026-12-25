@@ -602,9 +602,13 @@
       "name": "Show: How they look in Windows",
       "opens": false
      }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
     }
-   ],
-   "foot": "Shown only when the wayPoint window is not in front."
+   ]
   },
   "phone": [
    {
@@ -647,9 +651,7 @@
      "name": "Set: PIN",
      "opens": false
     }
-   }
-  ],
-  "tablet": [
+   },
    {
     "key": "tablet-app",
     "label": "In the sim's tablet",
@@ -685,7 +687,8 @@
      "kind": "button",
      "press": "set.backup.folder",
      "args": {},
-     "text": "Open the folder"
+     "text": "Open the folder",
+     "name": "Open the folder of the backups"
     }
    },
    {
@@ -1950,7 +1953,6 @@
     "more": "Change this on the PC."
    }
   ],
-  "tablet": null,
   "logbook": [
    {
     "key": "backup-on",
@@ -3205,7 +3207,6 @@
     "more": "Change this on the PC."
    }
   ],
-  "tablet": null,
   "logbook": [
    {
     "key": "backup-on",
@@ -3553,9 +3554,13 @@
        ]
       }
      ]
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
     }
-   ],
-   "foot": "Shown only when the wayPoint window is not in front."
+   ]
   }
  },
  "phoneOff": {
@@ -3627,6 +3632,19 @@
      "text": "Set",
      "name": "Set: PIN",
      "opens": false
+    }
+   },
+   {
+    "key": "tablet-app",
+    "label": "In the sim's tablet",
+    "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "set.tablet.add",
+     "args": {},
+     "text": "Add to the tablet",
+     "name": "Add to the tablet: In the sim's tablet"
     }
    }
   ]
@@ -3802,6 +3820,19 @@
      "close": "Close",
      "none": "No time"
     }
+   },
+   {
+    "key": "tablet-app",
+    "label": "In the sim's tablet",
+    "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "set.tablet.add",
+     "args": {},
+     "text": "Add to the tablet",
+     "name": "Add to the tablet: In the sim's tablet"
+    }
    }
   ]
  },
@@ -3919,12 +3950,66 @@
      "close": "Close",
      "none": "No time"
     }
+   },
+   {
+    "key": "tablet-app",
+    "label": "In the sim's tablet",
+    "note": "Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "set.tablet.add",
+     "args": {},
+     "text": "Add to the tablet",
+     "name": "Add to the tablet: In the sim's tablet"
+    }
    }
   ]
  },
  "logbook": {
   "to": "Logbook",
-  "tablet": [
+  "phone": [
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "control": {
+     "kind": "switch",
+     "press": "set.phone.on",
+     "args": {},
+     "name": "Open wayPoint on my phone or tablet",
+     "on": false
+    },
+    "still": true,
+    "more": "Set a PIN first: phones and tablets need it.",
+    "links": [
+     {
+      "press": "set.pin.open",
+      "args": {
+       "area": "phone"
+      },
+      "text": "Set PIN",
+      "name": "Set PIN and turn on",
+      "opens": false
+     }
+    ]
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "Off",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "control": {
+     "kind": "button",
+     "press": "set.pin.open",
+     "args": {
+      "area": "set"
+     },
+     "text": "Set",
+     "name": "Set: PIN",
+     "opens": false
+    }
+   },
    {
     "key": "tablet-app",
     "label": "In the sim's tablet",
@@ -3993,7 +4078,8 @@
      "kind": "button",
      "press": "set.backup.folder",
      "args": {},
-     "text": "Open the folder"
+     "text": "Open the folder",
+     "name": "Open the folder of the backups"
     }
    },
    {
@@ -4533,7 +4619,6 @@
     "more": "Change this on the PC."
    }
   ],
-  "tablet": null,
   "logbook": [
    {
     "key": "backup-on",
@@ -5068,7 +5153,6 @@
     "more": "Change this on the PC."
    }
   ],
-  "tablet": null,
   "logbook": [
    {
     "key": "backup-on",
