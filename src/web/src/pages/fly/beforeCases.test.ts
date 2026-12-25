@@ -163,11 +163,65 @@ test("another plan of the planner's: nothing starts before the pilot has chosen,
     const b = await openBefore(caseViews.otherPlan());
     assert.equal(words(b), "SimBrief's latest plan is XEXA to XEXC.");
     assert.ok(!dispatch(b));
+    assert.match(text(b, '.wl-page-before__under'), /Made 09:40Z/);
+    assert.ok(!/XEXC/.test(text(b, '.wl-page-before__under')), 'the route is said once');
     await press(b, label);
     assert.ok(!/latest plan is/.test(words(b)));
     if (to) { await press(b, 'Dispatch'); assert.deepEqual(b.starts().map((x) => [x.from, x.to, x.planId]), [['XEXA', to, 'p2']]); }
     b.end();
   }
+});
+
+const UNLISTED: [string, Partial<AirlineLists>][] = [['unreadable', { at: 'unreadable', readAt: null, flights: [], fleet: null, from: null }], ['silent', { at: 'noAnswer', readAt: null, flights: [], fleet: null, from: null }], ['no window', { at: 'noWindow', readAt: null, flights: [], fleet: null, from: null }]];
+test('risks 1 and 3: a jumpseat is said also where the list can not be read: it holds Dispatch while it works or waits for the pilot, and nothing starts one', async () => {
+  for (const at of JUMPS) for (const [name, lists] of UNLISTED) {
+    const b = await openBefore(jumpsTo(at, { says: 'Example words.' }, lists)), view = jumpsTo(at, { says: 'Example words.' }), all = `${words(b)} ${text(b, '.wl-page-before__under')}`, of = `${at}, ${name}`;
+    const said = jumpseatSays(view.snapshot.jumpseat!, null, 'Example Air', view.snapshot.now);
+    assert.ok(all.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '').replace(/(…|\.)$/, '').trim().slice(0, 25)), `${of}: ${all}`);
+    assert.equal(!!dispatch(b), !['working', 'reading', 'noAnswer', 'signedOut', 'chooseAirline', 'robotCheck'].includes(at), of);
+    if (dispatch(b)) assert.ok(!dispatch(b).disabled, of);
+    else assert.ok(!/Press Dispatch/.test(all), of);
+    const shown = b.page.all<HTMLElement>('.wl-app-shell__side button, .wl-page-before__under button');
+    for (const p of said.presses.filter((x) => !['jumpseat', 'another'].includes(x.does))) assert.ok(shown.some((e) => e.textContent!.trim() === p.words), `${of}: ${p.words}`);
+    assert.deepEqual(shown.filter((e) => /^fly\.(jumpseat|pick\.jumpseat)/.test(e.dataset.press!) && !/did not go through/.test(e.textContent!)).map((e) => e.textContent), [], of);
+    assert.equal(b.page.all('[data-press="fly.lists.aircraft"], [data-press="fly.pick.craft"]').length, 0, `${of}: no box for a list that is not there`);
+    b.end();
+  }
+});
+
+test('signed out by now: what became of the jumpseat is still said, and nothing starts another', async () => {
+  for (const at of JUMPS.filter((x) => !['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer'].includes(x))) {
+    const view = jumpsTo(at, { says: 'No seat.' });
+    Object.assign(view.snapshot, { sessions: { ...view.snapshot.sessions, vamsys: 'signedOut' } });
+    const b = await openBefore(view);
+    assert.equal(words(b), 'You are signed out of vAMSYS.');
+    const said = jumpseatSays(view.snapshot.jumpseat!, 'XEXD', 'Example Air', view.snapshot.now), under = text(b, '.wl-page-before__under');
+    assert.ok(under.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '')), `${at}: ${under}`);
+    assert.equal(b.page.all('[data-press="fly.jumpseat"], [data-press="fly.jumpseat.other"]').filter((e) => !/did not go through/.test(e.textContent!)).length, 0, at);
+    b.end();
+  }
+});
+
+test('nothing hides behind a case that holds: a booking behind a sign-in or a question, the last flight behind an unknown way', async () => {
+  const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' };
+  for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
+    const b = await openBefore({ ...before('vamsysVatsim'), lists: airlineLists({ at, open }) });
+    assert.match(text(b, '.wl-page-before__under'), /This flight is booked in vAMSYS already\..*Change it in vAMSYS/, at);
+    assert.ok(!dispatch(b), at);
+    b.end();
+  }
+  const view = caseViews.unknownWay();
+  Object.assign(view.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', stillConnected: 'XAMPLE1' });
+  const b = await openBefore(view);
+  assert.match(text(b, '.wl-page-before__under'), /The report for XAMPLE9 was not seen as sent\..*It's sent.*XAMPLE1 is still connected\./);
+  assert.deepEqual([labels(b), !!dispatch(b)], [['Choose another way'], false]);
+  b.end();
+});
+
+test('an unsent report: Dispatch is the button, and "It\'s sent" the quieter press beside it', async () => {
+  const b = await openBefore(caseViews.unsent()), [first, second] = side(b);
+  assert.deepEqual([labels(b), first.className.includes('quiet'), second.className.includes('link')], [['Dispatch', "It's sent"], false, true]);
+  b.end();
 });
 
 test('risk 7: a way this page does not know is named so, is no free flight, and has no Dispatch until another one is chosen', async () => {

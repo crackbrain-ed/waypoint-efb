@@ -317,7 +317,8 @@ function setOf(f: FormFly): Form['set'] {
 const LONGEST = 20;
 const greeting = (name: string | null) => (name?.trim() ? `Hi ${[...name.trim()].slice(0, LONGEST).join('')}, where do you want to go today?` : 'Hi, where do you want to go today?');
 
-function linesOf({ s, fly: f }: FormTold): FormLine[] {
+/** `said`: the sentence has the route of the plan already. */
+function linesOf({ s, fly: f }: FormTold, said: boolean): FormLine[] {
   const lines: FormLine[] = [], look = f.offer?.planLook, plan = f.madePlan, ended = f.airline && listRead(f) ? endedOf(f) : null;
   if (f.signedOut && f.signedOut !== SITE.airline) lines.push({ key: 'signedOut', text: say(f.signedOut === SITE.network ? 'You are signed out of {network}.' : 'You are signed out of {planner}.'), tone: 'caution', links: [{ press: 'fly.signIn', text: 'Sign in' }] });
   if (f.airline && f.at === 'reading' && !f.silent) lines.push({ key: 'reading', text: say('Reading your flights in {airline}'), work: true, links: [{ press: 'fly.lists.show', text: 'Show the window' }] });
@@ -327,7 +328,7 @@ function linesOf({ s, fly: f }: FormTold): FormLine[] {
     if (look?.state === 'checking') lines.push({ key: 'plan', text: say('Reading your plan from {planner}'), work: true, links: [] });
     else if (plan) {
       const away = planElsewhere(plan, f.offered, live.offerNear(s)), made = list(planMeta(plan, live.now(s)).replace(/^Made/, 'made').replace(' · ', ', '), look?.readAt && readWords(look.readAt, live.now(s)).words);
-      lines.push({ key: 'plan', text: `Your plan ${plan.from} to ${plan.to}, ${made}.`, links: [...(f.otherFlight ? [] : [{ press: 'fly.plan.use', text: f.plan ? "Don't use it" : 'Use this plan', args: { use: !f.plan } }]), ...again] });
+      lines.push({ key: 'plan', text: said && made ? `${made[0].toUpperCase()}${made.slice(1)}.` : `Your plan ${plan.from} to ${plan.to}, ${made}.`, links: [...(f.otherFlight ? [] : [{ press: 'fly.plan.use', text: f.plan ? "Don't use it" : 'Use this plan', args: { use: !f.plan } }]), ...again] });
       if (away) lines.push({ key: 'plan-away', text: away, tone: 'caution', links: [] });
     } else lines.push({ key: 'plan', text: look?.state === 'failed' ? look.message ?? say('{planner} gave no plan.') : '', links: again });
     if (f.waits.plan) lines.push({ key: 'plan-wait', text: f.waits.plan, links: [] });
@@ -371,7 +372,7 @@ function switchOf(f: FormFly): { text: string; tone: 'plain' | 'working' | 'fail
 }
 
 /** A case that is not in front: under the boxes, with all its presses. */
-const lineOf = (c: BeforeCase): FormLine => ({ key: c.id, text: [c.sentence.text, c.sentence.second].filter(Boolean).join(' '), ...(c.wire && { wire: c.wire }), ...(c.sentence.tone !== 'plain' && { tone: 'caution' as const }), links: [...(c.press ? [c.press] : []), ...c.links] });
+const lineOf = (c: BeforeCase): FormLine => ({ key: c.id, text: [c.sentence.text, c.sentence.second].filter(Boolean).join(' '), ...(c.wire && { wire: c.wire }), ...(c.sentence.tone === 'working' ? { work: true as const } : c.sentence.tone !== 'plain' && { tone: 'caution' as const }), links: [...(c.press ? [c.press] : []), ...c.links] });
 
 export function formOf(told: FormTold): Form {
   const { s, fly: f, lost, asked, unknown, name } = told, off = wayOff(s, f.kind), net = f.online && netOff(s, f.kind), turn = switchOf(f), bad = turn?.tone === 'failed' || turn?.tone === 'caution';
@@ -380,7 +381,7 @@ export function formOf(told: FormTold): Form {
   const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), none = !!asked && f.airline && !f.row && listRead(f) && flightsTo(f, asked).length === 0;
   // One case is in front. One that comes while a Dispatch runs waits for its end, and what is being typed is answered before one that holds nothing back.
   const cases = casesOf(s, f, told.jumpseat, told.act).filter((c) => !needs || c.id === 'unsent' || c.id === 'stillConnected'), [next] = cases.filter((c) => !c.line);
-  const lead = !next || needs || (next.holds ? f.busy : none || unknown || f.same) ? null : next, rest = cases.filter((c) => c !== lead && !c.holds), alone = !!lead && (lead.holds || !!lead.bare);
+  const lead = !next || needs || (next.holds ? f.busy : none || unknown || f.same) ? null : next, rest = cases.filter((c) => c !== lead && !(c.holds && f.busy)), alone = !!lead && (lead.holds || !!lead.bare);
   const missing = off || alone ? (lead?.id === 'unknownWay' ? 'way' : null) : missingOf(f), first = !f.to && !alone;
   const greets = first && !lead && !f.busy && !lost && !f.wrong && !needs && !none && !unknown && !bad && !f.same && (missing === null || missing === 'flight' || missing === 'to');
   const own = !wayOff(s, 'planned') && f.accounts.planner;
@@ -416,7 +417,7 @@ export function formOf(told: FormTold): Form {
   return {
     first, ...route, title: route.from && route.to ? `${route.from} to ${route.to}` : route.to ? `to ${route.to}` : route.from, case: lead && { id: lead.id, ...(lead.wire && { wire: lead.wire }), press: f.busy ? null : lead.press }, steps, greets, typed: told.typed, sentence, boxes, missing,
     act: f.busy ? 'act.book' : turn?.tone === 'working' ? 'act.switch' : steps ? 'act.jumpseat' : f.airline && !f.silent && (f.at === 'reading' || f.fleetReads) ? 'act.lists' : null,
-    nets: f.kind === 'free' || off || (lead?.bare && lead.id !== 'byHand' && lead.id !== 'account') ? null : {
+    nets: f.kind === 'free' || off || (lead?.bare && !['byHand', 'account', 'jumpseat'].includes(lead.id)) ? null : {
       options: [{ id: 'online', text: [...network].length > 12 ? 'Online' : network, icon: 'globe', ...(netOff(s, f.kind) && { disabled: true as const }) }, { id: 'offline', text: 'Offline', icon: 'power' }], value: f.online ? 'online' : 'offline', ...(f.busy && { disabled: true as const }),
     },
     dispatch: needs || none || lead?.holds || (unknown && !waits) || (first && missing) ? null : { opens: missing, busy: f.busy, disabled: !missing && !ready, ...(lead?.press && !f.busy && { quiet: true as const }) },
@@ -425,6 +426,6 @@ export function formOf(told: FormTold): Form {
     set: alone ? null : setOf(f), nothingSet: f.kind === 'free' && !alone ? 'Nothing is booked, planned or filed.' : null,
     ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
     // What is said stays while a Dispatch runs, but nothing of it can be pressed: all it sends would come beside the start.
-    lines: [...apart, ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
+    lines: [...apart, ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told, lead?.id === 'otherPlan').filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
   };
 }

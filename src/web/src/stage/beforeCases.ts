@@ -56,7 +56,7 @@ export function jumpseatRow(s: Snapshot, f: FormFly, opened: boolean): HereRow &
 
 /** How far the jumpseat is. Only the core's own word for it says that the pilot is there. */
 export function jumpseatStep(s: Snapshot, f: FormFly, map: ActivityMap): JumpseatStep | null {
-  const view = live.jumpseat(s), act = view && f.airline && f.listed && activityOf(map, view.at);
+  const view = live.jumpseat(s), act = view && f.airline && activityOf(map, view.at);
   if (!view || !act) return null;
   const names = [say('Jumpseat in {airline}'), say('Read where {airline} has you'), `You are at ${view.icao}`], { state } = act;
   const steps = [...act.steps.map((x, i): SmallStep => ({ name: names[i], state: x.state })), { name: names[2], state: state === 'done' ? 'done' as const : 'toCome' as const }];
@@ -67,22 +67,23 @@ export function jumpseatStep(s: Snapshot, f: FormFly, map: ActivityMap): Jumpsea
 
 function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap): BeforeCase | null {
   const view = live.jumpseat(s);
-  if (!view || !f.airline || !f.listed) return null;
+  // Also where the lists can't be read: the jumpseat runs all the same, and the page says so.
+  if (!view || !f.airline) return null;
   // The airline's name is put in last, so that nothing in it is taken for a place of a name.
   const NAME = '\u0001', said: JumpseatSays | undefined = jumpseatSays(view, hereOf(s, f), NAME, live.now(s)), step = jumpseatStep(s, f, act);
   if (!said || !step) return null;
   const text = `${words(said.words)}${said.as ?? ''}`.replaceAll(NAME, () => airlineOf(f)).trim();
-  const starts = (does: JumpseatPress) => does === 'jumpseat' || does === 'another', unsure = !!f.openBooking || (f.at === 'ready' && !f.lists.view?.from), over = jumpseatOver(view);
+  const starts = (does: JumpseatPress) => does === 'jumpseat' || does === 'another', unsure = !f.listed || !!f.lacks || !!f.airlineOut || !!f.openBooking || (f.at === 'ready' && !f.lists.view?.from), over = jumpseatOver(view);
   const press: Record<JumpseatPress, Omit<FormLink, 'text'>> = {
     jumpseat: { press: 'fly.jumpseat', args: { icao: view.icao } }, another: { press: 'fly.jumpseat.other' }, read: { press: 'fly.lists.read' }, look: { press: 'fly.airline.open' }, show: { press: 'fly.lists.show' },
     notThrough: { press: 'fly.jumpseat', args: { icao: view.icao, notThrough: true } },
   };
-  // With a booking open, or without the airport of the list, nothing here starts a jumpseat.
+  // With a booking open, signed out, or without the airport of a list that was read, nothing here starts a jumpseat.
   const all = said.presses.filter((p) => !(unsure && starts(p.does))).map((p): FormLink => ({ ...press[p.does], text: words(p.words) }));
-  if (unsure && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: say('Read {airline} again') });
+  if (unsure && f.listed && !f.airlineOut && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: say('Read {airline} again') });
   const turn = step.look === 'turn', holds = step.work || turn, [first, ...rest] = all, filled = first && !(step.work && first.press === 'fly.lists.show') ? first : null;
   return {
-    id: 'jumpseat', holds, ...(over && { line: true as const }), press: filled && { ...filled, icon: icons[filled.press] }, links: filled ? rest : all,
+    id: 'jumpseat', holds, ...(!f.listed && { bare: true as const }), ...(over && { line: true as const }), press: filled && { ...filled, icon: icons[filled.press] }, links: filled ? rest : all,
     sentence: step.work ? { tone: 'working', icon: null, text: text.replace(/\.$/, '') } : { tone: turn ? 'turn' : step.look === 'failed' ? 'failed' : step.look === 'done' ? 'plain' : 'caution', icon: turn ? 'hand' : step.look === 'failed' ? 'failed' : step.look === 'done' ? null : 'needs-you', text, ...(turn && { tag: 'Your turn' }) },
   };
 }
@@ -131,12 +132,26 @@ function ofByHand(s: Snapshot, f: FormFly): BeforeCase | null {
   };
 }
 
+/** What is left of the last flight. It stands whatever is chosen for the next one. */
+function ofLast(s: Snapshot): BeforeCase[] {
+  const out: BeforeCase[] = [], unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s);
+  if (unsent != null) {
+    out.push({
+      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.', say('Look in {tracker} before you fly.')),
+      // Dispatch is the button. This one puts the reminder away, so it is the quieter of the two.
+      press: null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }] : [],
+    });
+  }
+  if (still) out.push({ id: 'stillConnected', wire: 'pre.case.stillConnected', holds: false, sentence: caution(`${still} is still connected.`, say('Disconnect it in {client}.')), press: null, links: [] });
+  return out;
+}
+
 /** Every case that stands now, the first in front. `act`: the row of the jumpseat in the map of the activities. Those that hold Dispatch back come before those that do not. */
 export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: ActivityMap): BeforeCase[] {
   if (!knowsWay(f.scenario)) {
-    return [{ id: 'unknownWay', holds: true, bare: true, route: { from: null, to: null }, sentence: caution("wayPoint doesn't know this way of flying yet.", 'Choose one it knows.'), press: { press: 'fly.otherWay', text: 'Choose another way' }, links: [] }];
+    return [{ id: 'unknownWay', holds: true, bare: true, route: { from: null, to: null }, sentence: caution("wayPoint doesn't know this way of flying yet.", 'Choose one it knows.'), press: { press: 'fly.otherWay', text: 'Choose another way' }, links: [] }, ...ofLast(s)];
   }
-  const out: BeforeCase[] = [], add = (c: BeforeCase | null | false) => { if (c) out.push(c); }, account = ofAccount(f), jumpseat = account ? null : ofJumpseat(s, f, act);
+  const out: BeforeCase[] = [], add = (c: BeforeCase | null | false) => { if (c) out.push(c); }, account = ofAccount(f), jumpseat = ofJumpseat(s, f, act);
   add(account);
   if (jumpseat?.holds) add(jumpseat);
   if (!account && f.airline) {
@@ -158,18 +173,11 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
       links: [{ press: 'fly.plan.use', text: 'Fly that plan', args: { use: true } }],
     });
   }
-  const unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s);
-  if (unsent != null) {
-    add({
-      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.', say('Look in {tracker} before you fly.')),
-      press: flight ? { press: 'fly.reportSent', text: "It's sent", icon: 'check', args: { flight } } : null, links: [],
-    });
-  }
-  if (still) add({ id: 'stillConnected', wire: 'pre.case.stillConnected', holds: false, sentence: caution(`${still} is still connected.`, say('Disconnect it in {client}.')), press: null, links: [] });
-  if (!account && !f.airlineOut) {
-    if (!jumpseat?.holds) add(jumpseat);
-    add(ofElsewhere(s, f, pick));
-  }
-  if (!account) add(ofByHand(s, f));
+  ofLast(s).forEach(add);
+  // What became of a jumpseat is said also to who is signed out by now.
+  if (!jumpseat?.holds) add(jumpseat);
+  if (!account && !f.airlineOut) add(ofElsewhere(s, f, pick));
+  // It says to press Dispatch, which is not there while a jumpseat runs.
+  if (!account && !jumpseat?.holds) add(ofByHand(s, f));
   return [...out.filter((c) => c.holds), ...out.filter((c) => !c.holds)];
 }
