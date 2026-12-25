@@ -12,4 +12,9 @@
   .wl-pin-field__error { color: var(--wl-color-danger); }
   /* The tablet has no keyboard. */
   .wl-pin-field__keys { display: grid; grid-template-columns: repeat(3, minmax(var(--wl-size-rail), 1fr)); gap: var(--wl-space-2); }
+  /* In a low window they stand beside the field. */
+  @media (max-height: 700px) and (orientation: landscape) {
+    .wl-pin-field[data-keys] { grid-template-columns: auto auto; column-gap: var(--wl-space-8); align-content: center; }
+    .wl-pin-field[data-keys] .wl-pin-field__keys { grid-column: 2; grid-row: 1 / span 4; }
+  }
 }

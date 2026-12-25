@@ -1,6 +1,7 @@
 // The phone and the PIN: whether a phone may open wayPoint and at which address, the PIN it is asked for, and when the page locks. A PIN
 // that is typed is in its field only: these rows are told whether there is one, never which.
 import { findHelp, PIN } from '../findHelp.ts';
+import { waitWords } from '../lockWords.ts';
 import { tips } from '../tips.ts';
 import { phone as readPhone, pin as readPin } from '../wire/select.ts';
 import { ON_THE_PC, pcRow, switchRow, unreadRow, type PinFields, type SettingRow, type Where } from './settings.ts';
@@ -40,7 +41,6 @@ function check(area: PinArea) {
     return !isPin(pin) ? { field: from, text: BAD } : pin !== repeat ? { field: from + 1, text: 'The two PINs are different.' } : null;
   };
 }
-const waits = (seconds: number) => `Wait ${seconds > 120 ? `${Math.ceil(seconds / 60)} min` : `${seconds} s`}, then try again.`;
 
 function fieldsOf(area: PinArea, { wrong, wait }: PhoneTold): SettingRow[] {
   const now = { id: 'current', label: 'Current PIN' }, fresh = [{ id: 'new', label: 'New PIN', help: '4 to 8 digits.' }, { id: 'repeat', label: 'Repeat the PIN' }], help = findHelp(PIN)!;
@@ -48,7 +48,7 @@ function fieldsOf(area: PinArea, { wrong, wait }: PhoneTold): SettingRow[] {
     key: PIN_FIELDS, label: '', pins: {
       press: area === 'remove' ? 'set.pin.remove' : 'set.pin.set', fields: area === 'remove' ? [now] : area === 'change' ? [now, ...fresh] : fresh,
       text: area === 'phone' ? 'Save PIN and turn on' : area === 'remove' ? 'Remove PIN' : 'Save', keys: { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' },
-      check: check(area), wrong, waits: wait > 0 ? waits(wait) : undefined,
+      check: check(area), wrong, waits: wait > 0 ? waitWords(wait) : undefined,
     },
   };
   return area === 'set' ? [row, { key: 'pin-help', label: '', text: [...help.steps, help.cant].join(' ') }] : [row];

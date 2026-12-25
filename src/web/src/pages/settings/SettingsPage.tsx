@@ -39,7 +39,7 @@ export default function SettingsPage(props: PageProps) {
         <div className="wl-page-settings">
           {problem.setup && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your settings could not be read.</Sentence>{again('setup', 'set.read')}</div>}
           {problem.plugins && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={catalogue ? `${problem.plugins} Until they are read again their rows can't tell what is on.` : problem.plugins}>The plugins could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}
-          {(!view || !catalogue) && !problem.setup && !problem.plugins && <Sentence tone={lost ? 'plain' : 'working'} work={!lost}>{lost ? "wayPoint isn't answering. Your settings are read when it is back." : 'Reading your settings'}</Sentence>}
+          {(!view || !catalogue) && !problem.setup && !problem.plugins && <Sentence tone={lost ? 'plain' : 'working'} work={!lost}>{lost ? "Your settings are read when wayPoint is back." : 'Reading your settings'}</Sentence>}
           {/* The one group that is still to come. Its place is here, and today's page has its settings until then. */}
           {!isWhole(groups) && (
             <RowGroup title="Look">

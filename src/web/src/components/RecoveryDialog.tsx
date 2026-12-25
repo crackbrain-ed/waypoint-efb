@@ -1,29 +1,10 @@
-import type { Interruption, Snapshot } from '../state.ts';
+import { cannotTell, resumeNote, stagesFlown } from '../recoveryWords.ts';
+import type { Snapshot } from '../state.ts';
 import { altitudeText, ask, formatTime, stageName, type BannerText, simNotLinkedYet } from '../viewModel.ts';
 import { Line } from './Banner.tsx';
 import { Icon } from './Icon.tsx';
 import { Dialog } from './Modal.tsx';
 import { StatusRow } from './ToolsSheet.tsx';
-
-const cannotTell = {
-  simClosed: ['Where the aircraft is now', 'The sim keeps no flight in progress'],
-  coreRestart: ['What happened while wayPoint was closed', 'Nothing was recorded then'],
-  flightReplaced: ['Whether it is the same flight', "wayPoint doesn't match aircraft or positions"],
-};
-const gapNotes = {
-  simClosed: 'The time without the sim is marked on the flight line as not recorded.',
-  coreRestart: 'The time wayPoint was closed is marked on the flight line as not recorded.',
-  flightReplaced: 'The time in between is marked on the flight line as not recorded.',
-};
-
-/** What Resume does, as the core would do it now. */
-function resumeNote(i: Interruption): string {
-  const what = !i.resumeWaits ? 'Resume takes effect at once.'
-    : i.cause === 'flightReplaced' ? 'Resume waits for your aircraft.' : 'Resume waits for the sim and the aircraft.';
-  const since = i.resumeSplits ? ' The flights recorded after this one landed stay as new flights.'
-    : i.recordingSince ? ` What has been recorded since ${formatTime(i.recordingSince)} becomes part of this flight.` : '';
-  return `${what}${since} ${gapNotes[i.cause]}`;
-}
 
 export interface Answering { busy: boolean; error: string | null }
 /** The countdown is drawn in the dialog too: the page's own line is behind it and inert. */
@@ -51,14 +32,10 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
   const i = flight.interruption!;
   const at = formatTime(i.at);
   const off = i.offBlocksAt;
-  const first = i.firstStage;
   const seen = i.lastSeen && altitudeText(i.lastSeen.pressureAltitudeFt, i.lastSeen.altitudeFt);
   const running = snapshot.sim.state !== 'off';
   const loading = simNotLinkedYet(snapshot);
   const [label, reason] = cannotTell[i.cause];
-  // A stage this page doesn't know is left out.
-  const before = i.stageBefore && stageName(i.stageBefore);
-  const flown = first && before ? [...new Set([stageName(first), before])].filter(Boolean).join(' to ') : 'Not recorded';
   return (
     <Dialog wide title={ask(snapshot)!.title}>
       <div className="wp-dialog__body">
@@ -70,7 +47,7 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
               <StatusRow status="idle" icon="map-pin" name="Track and times" stateIcon="record"
                 state={off ? `Off blocks ${formatTime(off)} to ${at}` : `${formatTime(flight.startedAt)} to ${at}`} />
               <StatusRow status="idle" icon="stages" name="Stages" stateIcon="record"
-                state={flown} />
+                state={stagesFlown(i)} />
               <StatusRow status="idle" icon="altitude" name="Last seen" stateIcon="record"
                 state={seen ? `${seen.text}${seen.unit ? ` ${seen.unit}` : ''}` : 'Not recorded'} />
             </ul>

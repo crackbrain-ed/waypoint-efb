@@ -15,9 +15,9 @@ import { settingsViews } from '../../testing/settingsViews.ts';
 after(() => { window.close(); return close(); });
 const { TabletCard, TabletContext } = await source('/src/components/TabletCard.tsx');
 const { AboutCard } = await source('/src/components/AboutCard.tsx');
-const { backupWords } = await source('/src/useBackup.ts') as typeof import('../../useBackup.ts');
+const { backupWords } = await source('/src/backupWords.ts') as typeof import('../../backupWords.ts');
 const { tabletWords } = await source('/src/stage/setTablet.ts') as typeof import('../../stage/setTablet.ts');
-const { noticeWords } = await source('/src/stage/setBackup.ts') as typeof import('../../stage/setBackup.ts');
+const { backupRows } = await source('/src/stage/setBackup.ts') as typeof import('../../stage/setBackup.ts');
 const { about } = await source('/src/pages/settings/legal.ts') as typeof import('./legal.ts');
 
 const PIN = { pin: { pinSet: true, lockAfterMinutes: 15 }, phone: phoneOn() };
@@ -226,7 +226,10 @@ test('a press on the tablet goes to its route, and its answer is what stands', a
 
 test('the backups: the words of today, Use it with the backup that was shown, and what came back', async () => {
   const at = '2026-01-02T10:00:00Z', notices: BackupNotice[] = [{ state: 'failed', why: 'noRoom', flight: 'XAMPLE1' }, { state: 'failed', why: 'cantWrite', flight: '' }, { state: 'failed', why: 'notWhole' }, { state: 'damaged', at, flights: 1 }, { state: 'replacing', at, flights: 12 }, { state: 'stuck', file: 'x.sqlite' }, { state: 'beside', file: 'x.sqlite' }];
-  for (const n of notices) assert.deepEqual(noticeWords(n), backupWords(n), n.state);
+  for (const n of notices) {
+    const row = backupRows({ view: backupNow({ notice: n }), why: null, where: 'pc', back: null }).find((r) => r.key === 'backup-notice')!;
+    assert.deepEqual({ title: row.label, body: row.note }, backupWords(n), n.state);
+  }
   const { press, sent, text, control, end } = await open({ backup: backupNow({ notice: { state: 'damaged', at, flights: 12 } }) });
   assert.ok(control('backup-notice', 'set.backup.leave', 'Leave it'));
   await press('backup-notice', 'set.backup.use');

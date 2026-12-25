@@ -12,6 +12,8 @@ export interface HeaderProps {
   meta?: string;
   /** The time now, as "09:50Z". */
   clock?: string;
+  /** Makes the clock a button that opens your own time, with its name for who can't see it. */
+  clockMore?: { press: string; name: string; open: boolean; onPress: (from: HTMLElement) => void };
   /** The page has lost wayPoint: the clock stands. */
   old?: boolean;
   /** A NetState. */
@@ -32,7 +34,8 @@ function Way({ out }: { out: Out }) {
 }
 
 /** One line that never breaks: what gives way is the airline, then on a phone the end of a very wide callsign, never the clock. */
-export function Header({ callsign, route, meta, clock, old = false, net, outs = [], more }: HeaderProps) {
+export function Header({ callsign, route, meta, clock, clockMore, old = false, net, outs = [], more }: HeaderProps) {
+  const time = { className: 'wl-header__clock', 'data-v': 'head.clock', 'data-state': old ? 'stale' : undefined };
   return (
     <header className="wl-header">
       {callsign && <span className="wl-header__id" data-v="head.callsign">{callsign}</span>}
@@ -42,7 +45,7 @@ export function Header({ callsign, route, meta, clock, old = false, net, outs = 
       {outs.length > 0 && <span className="wl-header__outs">{outs.map((out) => <Way key={out.press} out={out} />)}</span>}
       <span className="wl-header__end">
         {more && <div className="wl-header__more">{more}</div>}
-        {clock && <span className="wl-header__clock" data-v="head.clock" data-state={old ? 'stale' : undefined}>{clock}</span>}
+        {clock && (clockMore ? <button type="button" {...time} data-press={clockMore.press} aria-haspopup="dialog" aria-expanded={clockMore.open} onClick={(e) => clockMore.onPress(e.currentTarget)}>{clock}<span className="wl-said">, {clockMore.name}</span></button> : <span {...time}>{clock}</span>)}
       </span>
     </header>
   );

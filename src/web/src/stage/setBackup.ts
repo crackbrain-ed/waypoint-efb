@@ -1,6 +1,6 @@
 // The Logbook's own settings: the backups, how they stand, and where the history of the network is brought in.
+import { backupWhen, backupWords } from '../backupWords.ts';
 import type { BackupNotice, Snapshot } from '../state.ts';
-import { formatTime, shortDate } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { backup, live } from '../wire/select.ts';
 import { pcRow, switchRow, unreadRow, type RowPress, type SettingRow, type Where } from './settings.ts';
@@ -8,35 +8,16 @@ import { pcRow, switchRow, unreadRow, type RowPress, type SettingRow, type Where
 export type BackupView = Parameters<typeof backup.on>[0];
 const LABEL = 'Back up after every completed flight', KEY = 'backup-on';
 
-const when = (at: string) => `${shortDate(at)}, ${formatTime(at)}`;
 export function stands(view: BackupView): string {
   const last = backup.last(view);
   if (!last) return backup.on(view) ? 'The first copy is made after your next completed flight.' : 'No copy yet.';
-  return `Last copy ${when(last)}, ${view.kept} kept.`;
-}
-
-const whys: Record<NonNullable<BackupNotice['why']>, string> = {
-  noRoom: 'The disk has too little free space. Your flights are safe in the main file.',
-  cantWrite: 'wayPoint could not write the copy. Your flights are safe in the main file.',
-  // The main file may be what is damaged: nothing is promised of it.
-  notWhole: 'The copy did not pass its check and was not kept. Your earlier backups stay.',
-};
-/** What a notice says, without its presses. */
-export function noticeWords(n: BackupNotice): { title: string; body: string } {
-  const held = n.at ? `${when(n.at)}, with ${n.flights} ${n.flights === 1 ? 'flight' : 'flights'}` : '';
-  switch (n.state) {
-    case 'failed': return { title: `The backup after ${n.flight || 'your last flight'} could not be made.`, body: whys[n.why ?? 'cantWrite'] };
-    case 'damaged': return { title: "wayPoint can't read your flights file.", body: `Nothing is being saved. The newest good backup is from ${held}.` };
-    case 'replacing': return { title: 'wayPoint is putting your backup in place.', body: `It is from ${held}. The damaged file is kept.` };
-    case 'stuck': return { title: 'Your flights file could not be put back.', body: `Nothing was deleted: it is in wayPoint's data folder as ${n.file}. Rename it back to waypoint.sqlite while wayPoint is closed.` };
-    case 'beside': return { title: 'wayPoint started a new flights file.', body: `The old one was missing. A damaged one is still in wayPoint's data folder as ${n.file}.` };
-  }
+  return `Last copy ${backupWhen(last)}, ${view.kept} kept.`;
 }
 
 export interface BackupTold { view: BackupView | null; why: string | null; where: Where; /** How many flights the backup that was put in place has brought back. */ back: number | null }
 const NOTICE = 'backup-notice';
 function noticeRow(n: BackupNotice, pc: boolean): SettingRow {
-  const { title, body } = noticeWords(n), button = (press: string, text: string, args = {}): RowPress => ({ press, args, text });
+  const { title, body } = backupWords(n), button = (press: string, text: string, args = {}): RowPress => ({ press, args, text });
   const does = n.state === 'failed' ? [button('set.backup.again', 'Try again'), button('set.backup.leave', 'Not now')]
     : n.state === 'damaged' ? [button('set.backup.use', 'Use it', { at: n.at, flights: n.flights }), button('set.backup.leave', 'Leave it')]
       : n.state === 'beside' ? [button('set.backup.leave', 'OK')] : [];

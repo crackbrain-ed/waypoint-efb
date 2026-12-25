@@ -1,6 +1,6 @@
 import { Header, type Out } from '../../shell/Header.tsx';
 import { NetState } from '../../shell/NetState.tsx';
-import { moreInHead } from '../more.tsx';
+import { clockInHead, moreInHead } from '../more.tsx';
 
 const press = { press: 'example', onPress: () => {} };
 const route = (from = 'XEXA', to = 'XEXB') => <><b>{from}</b> to <b>{to}</b></>;
@@ -19,19 +19,19 @@ export default function Scene({ view }: { view?: string }) {
   if (view === 'long') {
     return (
       <div>
-        <Header more={moreInHead} callsign="WWW88WW" route={route('WMKK', 'WSSS')} net={net.notYet} meta={LONG} clock="09:50Z" />
-        <Header more={moreInHead} callsign="WWW88WW" route={route('WMKK', 'WSSS')} net={net.lost} meta={LONG} outs={outs} clock="09:50Z" />
-        <Header more={moreInHead} callsign="WWWWWWWWWWWW" route={route('WMMM', 'WMMW')} net={net.lost} meta={LONG} outs={outs} clock="09:50Z" />
+        <Header clockMore={clockInHead} more={moreInHead} callsign="WWW88WW" route={route('WMKK', 'WSSS')} net={net.notYet} meta={LONG} clock="09:50Z" />
+        <Header clockMore={clockInHead} more={moreInHead} callsign="WWW88WW" route={route('WMKK', 'WSSS')} net={net.lost} meta={LONG} outs={outs} clock="09:50Z" />
+        <Header clockMore={clockInHead} more={moreInHead} callsign="WWWWWWWWWWWW" route={route('WMMM', 'WMMW')} net={net.lost} meta={LONG} outs={outs} clock="09:50Z" />
       </div>
     );
   }
   return (
     <div>
-      <Header more={moreInHead} net={net.notYet} clock="09:50Z" />
-      <Header more={moreInHead} callsign="XAMPLE1" route={route()} net={net.notYet} meta="Example Air, XTWN" clock="09:50Z" />
-      <Header more={moreInHead} callsign="XAMPLE1" route={route()} net={net.online} meta="Example Air, XTWN" outs={outs} clock="10:20Z" />
-      <Header more={moreInHead} callsign="XAMPLE1" route={route()} net={net.lost} meta="Example Air, XTWN" outs={outs.slice(0, 1)} clock="10:24Z" />
-      <Header more={moreInHead} callsign="XAMPLE1" route="Free flight" meta="Example Air, XTWN" clock="10:24Z" old />
+      <Header clockMore={clockInHead} more={moreInHead} net={net.notYet} clock="09:50Z" />
+      <Header clockMore={clockInHead} more={moreInHead} callsign="XAMPLE1" route={route()} net={net.notYet} meta="Example Air, XTWN" clock="09:50Z" />
+      <Header clockMore={clockInHead} more={moreInHead} callsign="XAMPLE1" route={route()} net={net.online} meta="Example Air, XTWN" outs={outs} clock="10:20Z" />
+      <Header clockMore={clockInHead} more={moreInHead} callsign="XAMPLE1" route={route()} net={net.lost} meta="Example Air, XTWN" outs={outs.slice(0, 1)} clock="10:24Z" />
+      <Header clockMore={clockInHead} more={moreInHead} callsign="XAMPLE1" route="Free flight" meta="Example Air, XTWN" clock="10:24Z" old />
     </div>
   );
 }

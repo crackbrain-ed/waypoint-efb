@@ -66,6 +66,7 @@ export const live = {
   handlesTracker: (s: Snapshot) => s.setup.handlePegasus,
   startsTools: (s: Snapshot) => s.setup.startTools,
 
+  offer: (s: Snapshot) => s.offer,
   offerFrom: (s: Snapshot) => s.offer?.from,
   offerNear: (s: Snapshot) => s.offer?.near,
   offerFlown: (s: Snapshot) => s.offer?.flown,

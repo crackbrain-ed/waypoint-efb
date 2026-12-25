@@ -54,7 +54,10 @@ test('the scene has the data of the page, and draws what the page draws', async 
     const { page, press, end } = await openSettings({ snapshot, holds: { view: setup, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet } });
     for (const [key, id, text] of opens) if (id !== 'acct.where') await press(key, id, text);
     for (const [key, id] of opens) if (id === 'acct.where') { page.click(page.find(`[data-press="${id}"]`)); await tick(); assert.ok(key); }
-    const drawn = plain(page.find('.wl-app-shell'));
+    // The lines about wayPoint itself have scenes of their own (standing).
+    const shell = page.find('.wl-app-shell').cloneNode(true) as Element;
+    shell.querySelectorAll('.wl-banner').forEach((b) => b.remove());
+    const drawn = plain(shell);
     end();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);
     act(() => root.render(createElement(Scene, { view })));
