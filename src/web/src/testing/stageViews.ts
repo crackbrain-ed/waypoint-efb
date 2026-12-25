@@ -1,5 +1,5 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
-import type { AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
+import type { AltimeterSetting, AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
@@ -27,6 +27,18 @@ function landed(s: Snapshot): Snapshot {
 /** The aircraft has just reached the turbulence. */
 function rough(s: Snapshot): Snapshot {
   s.flight!.warning = { kind: 'turbulence', near: 'XAAAE', fromNm: -4, toNm: 16, text: 'Severe turbulence' };
+  return s;
+}
+/** What the altimeter is set to, as the core tells it. */
+export function setting(s: Snapshot, a: Partial<AltimeterSetting>): Snapshot {
+  s.flight!.altimeter = { hpa: 1013, kind: 'qnh', wrong: null, qnhHpa: 1013, qnhInHg: null, ...a };
+  return s;
+}
+/** Back in the climb from the approach: the core moves the climb to the end of its stages. */
+export function around(s: Snapshot): Snapshot {
+  s.stage.id = 'climb';
+  s.flight!.stages = [...s.flight!.stages.filter((e) => e.id !== 'climb'), { id: 'climb', at: s.now, repeat: true }];
+  Object.assign(s.values!.verticalSpeed!, { value: 2100 });
   return s;
 }
 const station = (callsign: string, name: string, frequency: string, distanceNm: number | null = null, minutes: number | null = null): AtcRow => ({ callsign, name, frequency, distanceNm, minutes, atArrival: callsign.startsWith('XEXB') });
@@ -89,9 +101,13 @@ export const stageViews = {
     offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false],
   },
   stages: {
-    stand: () => [load('plan-loading'), false], taxiOut: () => [grounded(stations(load('vatsim-taxi-out'))), false], climb: () => [stations(load('vatsim-climb')), false],
+    stand: () => [load('plan-loading'), false], taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
     descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
     warned: () => [rough(stations(load('vatsim-descent'))), false],
+    altimeter: () => [setting(stations(load('vatsim-climb')), { wrong: 'setStandard' }), false],
+    // The longest words beside a small level.
+    inches: () => [setting(stations(load('vatsim-cruise')), { hpa: 1010.8, wrong: 'setStandard', qnhHpa: 1011, qnhInHg: 29.85 }), false],
+    around: () => [around(setting(only(load('vatsim-approach')), {})), false],
   },
   dispatch: dispatchViews, starting: startingViews,
   // Who is online, and what comes from there.

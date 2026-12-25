@@ -140,11 +140,15 @@ test('every sign of the page\'s own words is in every file', (t) => {
 /** Whether a file of today's pages names the typeface or loads a file of Line's styles. The start of the page loads them, and the builds take the files along. */
 const usesLine = (text: string) => /B612/i.test(text) || /design-system\/line\/[\w./-]*\.css/.test(text);
 
-test('no page of today names the typeface, and only the start of the page loads Line', () => {
+test('no page of today names the typeface, and only the start of the page loads Line and asks for its files', () => {
   const old = ['src/web/index.html',
     ...globSync('{src/web/src/**/*.{ts,tsx,css},design-system/*.{css,js}}', { cwd: root }).map((f) => f.replaceAll('\\', '/')).filter((f) => !f.endsWith('.test.ts'))];
   for (const f of ['src/web/src/main.tsx', 'src/web/src/components/Chart.tsx', 'design-system/tokens.css']) assert.ok(old.includes(f), f);
-  assert.deepEqual(old.filter((f) => usesLine(read(f))), ['src/web/src/main.tsx']);
+  // The start picture asks for the two files in the head of index.html; nothing else there names the typeface.
+  assert.deepEqual(old.filter((f) => usesLine(read(f))), ['src/web/index.html', 'src/web/src/main.tsx']);
+  const asked = [...read('src/web/index.html').matchAll(/<link rel="preload" href="\.\.\/\.\.\/design-system\/line\/fonts\/(B612-\w+\.ttf)" as="font" type="font\/ttf" crossorigin \/>/g)];
+  assert.deepEqual(asked.map(([, file]) => file).sort(), FILES);
+  assert.ok(!usesLine(asked.reduce((left, [tag]) => left.replace(tag, ''), read('src/web/index.html'))), 'only the two links');
   assert.deepEqual([...read('src/web/src/main.tsx').matchAll(/'([^']+\.css)'/g)].at(-1)![1], '../../../design-system/line/line.css', 'after every style of today');
   for (const text of ['.wp-app { font-family: "B612", sans-serif; }', "import '../../../design-system/line/line.css';"]) assert.ok(usesLine(text), text);
 });

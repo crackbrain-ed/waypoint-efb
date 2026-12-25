@@ -1,6 +1,6 @@
 // The start picture in a real browser: headless Edge on the built page (dist), with a small stand-in for the core that
 // tells one recorded snapshot. No program is started. It fails when the picture delays the page, comes again, moves where
-// it must not, flashes another colour, or stays over a page that has no answer or never came.
+// it must not, flashes another colour or another typeface, or stays over a page that has no answer or never came.
 //
 //   npm run test:start                        after npm run build
 //   npm run test:start -- --shots <folder>    and pictures of the running page
@@ -21,10 +21,12 @@ const dist = opt('times') ?? fileURLToPath(new URL('../dist', import.meta.url)),
 if (!existsSync(join(dist, 'index.html'))) throw new Error('no built page: npm run build first');
 if (shots) mkdirSync(shots, { recursive: true });
 
-// What the core does in a case: how long it waits before it answers, whether it answers, what it tells, whether the page's script is there.
+// What the core does in a case: how long it waits before it answers, how late every file and the two font files come, whether it answers, what it tells, whether the page's script is there.
 const core = {};
-const told = (more = {}) => Object.assign(core, { delay: 0, answers: true, script: true, look: undefined, locked: false }, more);
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const told = (more = {}) => Object.assign(core, { delay: 0, late: 0, fontLate: 0, answers: true, script: true, look: undefined, locked: false }, more);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf' };
+/** The font files a load asked for. */
+let fontsAsked = [];
 const server = createServer(async (request, answer) => {
   const path = new URL(request.url, 'http://x').pathname;
   const json = (value) => answer.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(value));
@@ -35,7 +37,9 @@ const server = createServer(async (request, answer) => {
     if (path === '/api/plugins') return json(wholeCatalogue());
     return answer.writeHead(404).end();
   }
-  const file = join(dist, path === '/' ? 'index.html' : path);
+  const file = join(dist, path === '/' ? 'index.html' : path), isFont = path.endsWith('.ttf');
+  if (isFont) fontsAsked.push(path);
+  await sleep(core.late + (isFont ? core.fontLate : 0));
   if (!existsSync(file) || (!core.script && /^\/assets\/.*\.js$/.test(path))) return answer.writeHead(404).end();
   answer.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(readFileSync(file));
 });
@@ -56,7 +60,7 @@ let hosts = 0;
 
 // In the page, from its first moment: when the picture came and went, when the snapshot was drawn, and what moved.
 const WATCH = `(() => {
-  const seen = window.__start = { firstState: undefined, drawn: null, gone: null, came: null, most: 0 };
+  const seen = window.__start = { firstState: undefined, drawn: null, gone: null, came: null, most: 0, word: null, fonts: null };
   const look = () => {
     const picture = document.getElementById('start'), now = performance.now();
     if (picture) {
@@ -68,7 +72,14 @@ const WATCH = `(() => {
   new MutationObserver(look).observe(document, { childList: true, subtree: true });
   const frame = () => {
     const picture = document.getElementById('start');
-    if (picture) seen.most = Math.max(seen.most, picture.getAnimations({ subtree: true }).length);
+    if (picture) {
+      const now = performance.now();
+      seen.most = Math.max(seen.most, picture.getAnimations({ subtree: true }).length);
+      // The first frame that shows a word or its place, and the first one with the typeface for all of them: a phone's still mark needs the regular one alone.
+      if ([...picture.querySelectorAll('.start-point, .start-still, .start-late')].some((part) => part.checkVisibility({ opacityProperty: true }))) seen.word ??= now;
+      const faces = [...document.fonts].filter((face) => /B612/.test(face.family)).map((face) => face.status);
+      if (faces.includes('loaded') && !faces.includes('loading')) seen.fonts ??= now;
+    }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -85,12 +96,20 @@ async function open({ width = 1280, height = 800, mobile = false, scheme = 'dark
   await page.size(width, height, mobile);
   await media(scheme, reduced);
   if (!again) hosts++;
+  fontsAsked = [];
   await page.send('Page.navigate', { url: `http://s${hosts}.localhost:${port}/${query}` });
   await page.until(`location.host.startsWith('s${hosts}.') && Boolean(document.body) && window.__start?.came !== undefined`, 'the page');
 }
 const picture = async (name) => { if (shots) writeFileSync(join(shots, `${name}.png`), await page.shot()); };
 const gone = (ms) => page.until(`window.__start.gone !== null`, 'the picture to go', ms);
 const shown = (selector) => page.evaluate(`Boolean(document.querySelector('${selector}')?.checkVisibility())`);
+/** The fonts a part of the picture is drawn with, as the browser itself lists them. A font of the PC has "PC" behind its name. */
+const drawnWith = async (selector) => {
+  const { root } = await page.send('DOM.getDocument', { depth: 0 });
+  const { nodeIds } = await page.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+  const all = await Promise.all(nodeIds.map((nodeId) => page.send('CSS.getPlatformFontsForNode', { nodeId })));
+  return all.map(({ fonts }) => fonts.map((f) => `${f.familyName}${f.isCustomFont ? '' : ' PC'}`).join());
+};
 /** The colours at the four corners of the window, as drawn. */
 const corners = async () => {
   const data = (await page.shot()).toString('base64');
@@ -99,6 +118,19 @@ const corners = async () => {
     const c = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }), g = c.getContext('2d');
     g.drawImage(image, 0, 0);
     return [[1, 1], [c.width - 2, 1], [1, c.height - 2], [c.width - 2, c.height - 2]].map(([x, y]) => '#' + [...g.getImageData(x, y, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join(''));
+  })()`);
+};
+/** The brightest point in the places of the five words, as drawn, from 0 to 255: the dark ground has 13, a word over 200. */
+const wordLight = async () => {
+  const data = (await page.shot()).toString('base64');
+  return page.evaluate(`(async () => {
+    const image = new Image(); image.src = 'data:image/png;base64,${data}'; await image.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }), g = c.getContext('2d'), places = [...document.querySelectorAll('.start-drawing text')];
+    g.drawImage(image, 0, 0);
+    return places.map((word) => {
+      const at = word.getBoundingClientRect(), { data } = g.getImageData(at.x, at.y, at.width, at.height);
+      return data.reduce((most, n, i) => (i % 4 === 3 ? most : Math.max(most, n)), 0);
+    });
   })()`);
 };
 
@@ -166,6 +198,42 @@ const cases = {
       await picture(`finished-1280-${scheme}`);
     }
   },
+  'every word is in B612, from the first frame that shows one to the last': async () => {
+    for (const [name, how, selector, count] of [
+      ['the drawing', {}, '.start-drawing text', 5], ['every file late', { late: 200 }, '.start-drawing text', 5], ['less movement', { reduced: true }, '.start-drawing text', 5],
+      ['a phone', { width: 390, height: 844, mobile: true }, '.start-still p', 1],
+    ]) {
+      await open({ ...how, delay: 2500 });
+      await page.until('window.__start.word !== null && window.__start.fonts !== null', 'the first word');
+      const s = await seen();
+      assert.ok(s.fonts <= s.word, `${name}: a word at ${s.word}, the typeface at ${s.fonts}`);
+      assert.deepEqual(await drawnWith(selector), Array(count).fill('B612'), `${name}, first`);
+      await sleep(1500);
+      assert.deepEqual(await drawnWith(selector), Array(count).fill('B612'), `${name}, last`);
+      assert.deepEqual(fontsAsked.map((path) => path.replace(/-[\w-]{8}\.ttf$/, '')).sort(), ['/assets/B612-Bold', '/assets/B612-Regular'], `${name}: each file once`);
+      await gone();
+    }
+    await open({ script: false });
+    await page.until(`document.documentElement.getAttribute('data-start') === 'late'`, 'late', 7000);
+    assert.deepEqual(await drawnWith('.start-late'), ['B612']);
+  },
+  'font files that come late: no other typeface is seen, and the page is not later': async () => {
+    await open({ fontLate: 2000 });
+    await page.until('window.__start.drawn !== null', 'the page');
+    assert.ok((await seen()).drawn < 1900, 'the page does not wait for them');
+    // The finished picture without its words: only the ground is where they will stand.
+    await open({ fontLate: 2000, delay: 3500, reduced: true });
+    await sleep(700);
+    assert.equal(await shown('.start-drawing'), true);
+    assert.equal((await seen()).fonts, null);
+    const before = await wordLight();
+    assert.ok(before.length === 5 && before.every((light) => light < 30), `no word before its font: ${before}`);
+    await page.until('window.__start.fonts !== null', 'the font files');
+    await sleep(100);
+    const after = await wordLight();
+    assert.ok(after.every((light) => light > 200), `then the words: ${after}`);
+    assert.deepEqual(await drawnWith('.start-drawing text'), Array(5).fill('B612'));
+  },
   'less movement and still mode: nothing runs, and it goes with the page ready': async () => {
     for (const [name, how, state] of [
       ['less movement', { reduced: true }, null], ['still mode', { width: 1392, height: 814, query: '?motion=still' }, 'mark'],
@@ -227,6 +295,8 @@ const cases = {
 let failed = 0;
 try {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
+  await page.send('DOM.enable');
+  await page.send('CSS.enable');
   if (opt('times')) {
     const times = [];
     for (let i = 0; i < 22; i++) {

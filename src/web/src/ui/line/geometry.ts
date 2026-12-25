@@ -167,8 +167,8 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hang
   const own = p.nodes.find((n) => n.id === p.own);
   if (own) {
     const beside = [p.nodes.filter((n) => n.at < own.at).at(-1), p.nodes.find((n) => n.at > own.at)].filter((n) => n !== undefined);
-    // So many places fit, where its words stand clear of those of both neighbours.
-    const most = width / Math.max(...beside.map((n) => (half(own, p.words) + half(n, p.words) + 6) / Math.abs(n.at - own.at)));
+    // So many places fit, where its words stand clear of those of both neighbours. One that stands alone is in nobody's way.
+    const most = !beside.length ? Infinity : width / Math.max(...beside.map((n) => (half(own, p.words) + half(n, p.words) + 6) / Math.abs(n.at - own.at)));
     if (most < to - from) [from, to] = [own.at - most / 2, own.at + most / 2];
   }
   const flying = share(-1.9, -0.7, now.at), plane = share(-1.4, -0.2, now.at);

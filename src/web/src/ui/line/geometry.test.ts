@@ -18,6 +18,17 @@ test('the picture of the stage model fits the line: only the words are added by 
   assert.equal(laid(p, ROOMS[0]).all.stops.length, 1);
 });
 
+test('the picture has its width with one stop on the line, with two and with none', () => {
+  const [off, to] = ['off', 'to'].map((id) => STAGES.cruise.model.nodes.find((n) => n.id === id)!);
+  for (const nodes of [[], [off], [off, to]]) for (const own of [null, off.id]) for (const size of ROOMS) {
+    const { v, all } = laid({ ...STAGES.cruise.model, nodes, own, start: 0, heights: [], stretches: [], marks: [], aircraft: { ...STAGES.cruise.model.aircraft, at: 0.5 }, camera: { from: -1.2, to: 3.2, rise: 0.75 } }, size), where = `${nodes.length} stops, own ${own}, ${size.width} px`;
+    const places = [v.x(0), v.x(1), v.ground, all.aircraft!.left, all.aircraft!.right, ...all.stops.flatMap((s) => [s.x, s.y])];
+    assert.ok(places.every(Number.isFinite), `${where}: ${places}`);
+    assert.ok(v.x(1) - v.x(0) > 20, `${where}: a place is ${v.x(1) - v.x(0)} px`);
+    if (own && nodes.length) assert.ok(all.stops.some((s) => s.stop.id === own && s.look !== 'dot'), `${where}: its own stop has its words`);
+  }
+});
+
 test('risk 1: on its way to a reading the aircraft is never ahead of the newest one, and ends on it exactly', () => {
   const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), now = drawnOf(flight(6.9, [4.5, 12, 0.7], { pitch: 1.1 }));
   let last = was.at;

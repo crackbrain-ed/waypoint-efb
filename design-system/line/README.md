@@ -74,7 +74,7 @@ Taken over as they are, where they are: the aircraft (`../wallpapers/aircraft`),
 
 ## The start picture
 
-What shows while wayPoint starts is not a component of Line: it must be on screen before any style or script of the page. Its markup stands in `src/web/index.html` between two comments, its style in `src/web/public/start.css`, the choice before the first paint in `public/start.js` and its end in `src/web/src/startPicture.ts`. It uses no class and no token of this folder. Its few colours are written out, and `startPicture.test.ts` holds them against `tokens.css` and its grounds against the program's window. The gallery takes the markup from `index.html`, never a copy. The tablet's version has none. `npm run test:start` looks at it in a browser.
+What shows while wayPoint starts is not a component of Line: it must be on screen before any style or script of the page. Its markup stands in `src/web/index.html` between two comments, its style in `src/web/public/start.css`, the choice before the first paint in `public/start.js` and its end in `src/web/src/startPicture.ts`. It uses no class and no token of this folder. Its few colours are written out, and `startPicture.test.ts` holds them against `tokens.css` and its grounds against the program's window. Its words are in B612: the head asks for the two files of `fonts/` before the styles, at the address the page's own faces use, so nothing loads twice and no word changes its typeface. The gallery takes the markup from `index.html`, never a copy. The tablet's version has none. `npm run test:start` looks at it in a browser.
 
 ## Not here yet
 

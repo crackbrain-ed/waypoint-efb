@@ -15,6 +15,7 @@
   .wl-lead-value__arrow { flex: none; align-self: center; }
   .wl-lead-value__tag, .wl-lead-value__opens { flex: none; }
   .wl-lead-value__tag { display: flex; margin-block: calc(var(--wl-size-stroke) * -1); }
+  .wl-lead-value__caution { display: inline-block; margin-right: var(--wl-space-1); vertical-align: bottom; }
   .wl-lead-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
   /* On its own row what is longer than the window ends in dots. */
   .wl-lead-value__name, .wl-lead-value__word, .wl-lead-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

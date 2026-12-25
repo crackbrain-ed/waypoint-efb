@@ -63,7 +63,7 @@ export function check(view?: string): string[] {
   }
   for (const value of all) {
     const at = value.getBoundingClientRect(), last = value.lastElementChild!.getBoundingClientRect();
-    const label = value.querySelector('.wl-value__label'), tag = value.querySelector('.wl-tag');
+    const label = value.querySelector('.wl-value__label'), tag = value.querySelector('.wl-value__label .wl-tag');
     if (label && tag && tag.getBoundingClientRect().right > label.getBoundingClientRect().right + 1) wrong.push(`the tag of ${value.dataset.v} leaves its label`);
     // The arrow down stands right after the label or its tag, on their line.
     const arrow = value.querySelector('.wl-value__opens'), before = arrow?.previousElementSibling;
