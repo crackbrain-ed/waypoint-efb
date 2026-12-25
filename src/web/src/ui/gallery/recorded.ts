@@ -1,7 +1,6 @@
 // An invented recorded flight for the scenes and the tests of the charts. Data only.
-import type { ApproachPoint, ApproachWords, FlownApproach } from '../lib/approach.ts';
+import { atGate, type ApproachPoint, type ApproachWords, type FlownApproach } from '../lib/approach.ts';
 import { daysOf, type DayAt } from '../lib/days.ts';
-import { atGate } from '../lib/lanes.ts';
 import type { ApproachLanesProps, LaneApproach } from '../data/ApproachLanes.tsx';
 import type { DayGridProps, FlownDay } from '../data/DayGrid.tsx';
 import type { EveningPiece } from '../data/EveningLine.tsx';

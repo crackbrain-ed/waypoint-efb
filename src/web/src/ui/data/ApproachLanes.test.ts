@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
 import { above, approaches, LANES } from '../gallery/recorded.ts';
-import { atGate, speedOf } from '../lib/lanes.ts';
+import { atGate, speedOf } from '../lib/approach.ts';
 
 const ApproachLanes = await part('data/ApproachLanes');
 const [last, ...before] = approaches, at = (more = {}) => h(ApproachLanes, { ...LANES, height: { ...LANES.height, say: above(last) }, approaches, ...more });

@@ -1,6 +1,5 @@
-import { across, type ApproachPoint } from '../lib/approach.ts';
+import { across, flapSegments, gateNm, gearAt, pathOf, speedOf, type ApproachPoint, type LanePoint, type Segment } from '../lib/approach.ts';
 import { freeRoom, NARROW, wordWidth, yAt, type Box } from '../lib/chart.ts';
-import { flapSegments, gateNm, gearAt, pathOf, speedOf, type LanePoint, type Segment } from '../lib/lanes.ts';
 import { Band, Chart, Dot, FootWords, Line, Mark, sideOf, SideWords, type Signs, type Table } from './Chart.tsx';
 
 export interface LaneApproach { id: string; touchdownSpeedKt: number | null; points: readonly ApproachPoint[] }

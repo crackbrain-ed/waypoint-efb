@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { atGate, flapsAt, flapSegments, gateNm, gearAt, pathOf, speedOf } from './lanes.ts';
+import { atGate, flapsAt, flapSegments, gateNm, gearAt, pathOf, speedOf } from './approach.ts';
 
 const at = (distanceNm: number, heightFt: number | null, speedKt: number | null, flaps: number | null = null, gearDown: boolean | null = null) => ({ distanceNm, heightFt, speedKt, sinkFpm: null, flaps, gearDown });
 

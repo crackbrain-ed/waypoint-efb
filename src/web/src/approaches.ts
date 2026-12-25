@@ -3,8 +3,7 @@
 import type { ApproachPoint, FlownApproach, LogRow, Reason } from './state.ts';
 import { dayName } from './insights.ts';
 import { REASON_WORDS } from './score.ts';
-import { across, FROM_NM } from './ui/lib/approach.ts';
-import { atGate, flapsAt, flapSegments, FT_PER_NM, gearAt, offPath as off, type Segment } from './ui/lib/lanes.ts';
+import { across, atGate, flapsAt, flapSegments, FROM_NM, FT_PER_NM, gearAt, offPath as off, type Segment } from './ui/lib/approach.ts';
 import { formatNumber } from './viewModel.ts';
 
 export { flapsAt, flapSegments, gearAt };
