@@ -12,6 +12,10 @@ after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
+const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
+const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
+const { footOf } = await source('/src/stage/foot.ts') as typeof import('../../stage/foot.ts');
+const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
 function dataOf([s, lost]: [Snapshot, boolean]) {
@@ -21,6 +25,7 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   // The address itself stays out of the design system.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
+  const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, lost).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
     title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, share: sentence.share, work: !lost },
@@ -28,7 +33,8 @@ function dataOf([s, lost]: [Snapshot, boolean]) {
     buttons: (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }),
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined })),
-    lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: picture.list,
+    lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
+    around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, airports },
   }));
 }
 
@@ -49,7 +55,7 @@ for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scen
     // Where a warning starts depends on the nose of the drawing.
     for (const path of copy.querySelectorAll(':is([data-kind="turbulence"], [data-kind="storms"]) path')) path.removeAttribute('d');
     // The page stands still here, the scene moves.
-    for (const arrow of copy.querySelectorAll('.wl-wind-arrow')) { arrow.removeAttribute('data-move'); arrow.removeAttribute('style'); }
+    for (const arrow of copy.querySelectorAll('.wl-wind-arrow, .wl-conditions')) { arrow.removeAttribute('data-move'); arrow.removeAttribute('style'); }
     for (const link of copy.querySelectorAll('a[href]')) link.setAttribute('href', 'https://example.test/');
     return copy.outerHTML.replace(/(id="|url\(#)[^")]*/g, '$1').split(/(?=<)/);
   };
