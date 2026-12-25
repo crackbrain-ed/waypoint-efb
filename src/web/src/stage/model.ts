@@ -1,7 +1,6 @@
 // What the flight's page shows, from the snapshot alone: one sentence, the values in their order, the buttons, the line, the online state
 // and what is at work. Pure: the same snapshot gives the same drawing, and the only time is the snapshot's own.
 import { screenStage, type ScreenStage } from '../flightScreen.ts';
-import { runShort, runShown } from '../startRun.ts';
 import { ticketShown } from '../ticket.ts';
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
@@ -9,7 +8,6 @@ import type { Activity } from './activity.ts';
 import type { StageButton, StageButtons } from './buttons.ts';
 import { nearLanding, type StageAtc } from './atc.ts';
 import { climb } from './climb.ts';
-import { waitsForStep } from './before.ts';
 import { cruise } from './cruise.ts';
 import { dispatch, withStep, type StageAsk } from './dispatch.ts';
 import { approach, descent } from './descent.ts';
@@ -20,6 +18,7 @@ import type { StageNet } from './net.ts';
 import type { StagePicture } from './picture.ts';
 import type { StageSentence } from './sentence.ts';
 import { prepare } from './stand.ts';
+import type { StageApp } from './starting.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
 import { trackerSteps } from './step.ts';
 import type { StageWays } from './ways.ts';
@@ -47,6 +46,8 @@ export interface StageDrawing {
   activity: Activity | null;
   /** What is asked, or what wayPoint is at: its small steps, and the presses that have no button. */
   step?: StageAsk;
+  /** The apps wayPoint starts, as signs under their stop, before and after they start. */
+  apps?: StageApp[];
   /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
   route?: number | null;
 }
@@ -64,8 +65,6 @@ const elsewhere = (s: Snapshot): boolean => [
   // Off the network by choice, and the steps of the way back.
   awayElsewhere(s),
   !!live.altimeter(s)?.wrong,
-  // The programs: a run that is not through, and one that is missing. One that is held for a step of Dispatch is that step's. A notice of one and the closing of them stand over the head (around.ts).
-  !waitsForStep(s) && (runShown(live.starting(s)) || runShort(live.starting(s))),
   // The countdown to the report is the end's.
   !!live.trackerCountdown(s) && !trackerSteps.includes(live.trackerStep(s)!),
   // Before it moves there is no sim yet, and the page says so.

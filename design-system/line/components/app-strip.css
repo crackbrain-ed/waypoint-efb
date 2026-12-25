@@ -1,6 +1,6 @@
 /* AppStrip: The signs of the apps wayPoint starts, under the stop Start.
    Use it before and after the apps start, at most six and then a figure. Not while they start; StepsUnder names them then. On a phone only when one failed.
-   States: not running, running, failed, more than six.
+   States: not running, running, failed, not known, more than six.
    Where: Fly. */
 @layer wl-components {
   .wl-app-strip { display: flex; align-items: center; gap: var(--wl-space-2); }
@@ -10,6 +10,8 @@
   .wl-app-strip__app[data-state="failed"]::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + var(--wl-size-stroke)); height: var(--wl-size-stroke); background: var(--wl-color-danger); }
   /* Running has a dot under its sign, failed a line, not running nothing. */
   .wl-app-strip__app[data-state="running"]::after { content: ""; position: absolute; left: calc((var(--wl-size-icon-s) - var(--wl-size-line)) / 2); top: calc(100% + var(--wl-size-stroke)); width: var(--wl-size-line); height: var(--wl-size-line); border-radius: var(--wl-radius-round); background: var(--wl-color-accent); }
+  /* Not known has a broken line. */
+  .wl-app-strip__app[data-state="unknown"]::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + var(--wl-size-stroke)); border-top: var(--wl-size-stroke) dashed var(--wl-color-muted); }
   .wl-app-strip__more { color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-app-strip__more[data-state="failed"] { color: var(--wl-color-danger); }
   @media (max-width: 700px) { .wl-app-strip[data-failed="false"] { display: none; } }

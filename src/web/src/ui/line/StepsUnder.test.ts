@@ -5,20 +5,20 @@ import { STEP_WORDS as words } from '../gallery/flight.ts';
 import { click, createElement as h, draw, part } from '../../testing/ui.ts';
 
 const StepsUnder = await part('line/StepsUnder');
-const ALL = ['toCome', 'work', 'done', 'turn', 'failed', 'stopped'] as const;
+const ALL = ['toCome', 'work', 'done', 'turn', 'failed', 'stopped', 'unknown'] as const;
 
-test('risk 9: each of the six states has words of its own, and its tick has a look of its own', () => {
+test('risk 9: each of the seven states has words of its own, and its tick has a look of its own', () => {
   const { place } = draw(h(StepsUnder, { words, work: true, steps: ALL.map((state) => ({ name: 'Step', state })) }));
   const steps = [...place.querySelectorAll<HTMLElement>('.wl-steps-under__step')];
   assert.deepEqual(steps.map((s) => s.dataset.state), [...ALL]);
-  assert.deepEqual(steps.map((s) => s.textContent), ['Step, to come', 'Step, at work', 'Step, done', 'Your turn Step', 'Step, failed', 'Step, stopped']);
+  assert.deepEqual(steps.map((s) => s.textContent), ['Step, to come', 'Step, at work', 'Step, done', 'Your turn Step', 'Step, failed', 'Step, stopped', 'Step, not known']);
   // What failed and what was stopped say it where everybody sees it.
   for (const s of steps.slice(4)) assert.equal(s.querySelector('.wl-said'), null);
   const css = readFileSync(new URL('../../../../../design-system/line/components/steps-under.css', import.meta.url), 'utf8');
   const looks = ALL.map((state) => [...css.matchAll(new RegExp(`\\[data-state="${state}"\\] \\.wl-steps-under__tick(?:::after)? \\{([^}]*)\\}`, 'g'))].map((m) => m[1].replace(/animation[^;]*;/, '')).join());
-  assert.equal(new Set(looks).size, 6);
+  assert.equal(new Set(looks).size, 7);
   // Not told by colour alone: a check, a full point, a diamond, a square.
-  assert.match(looks[2], /content: ""/); assert.match(looks[3], /background/); assert.match(looks[4], /rotate\(45deg\)/); assert.match(looks[5], /border-radius: 0/);
+  assert.match(looks[2], /content: ""/); assert.match(looks[3], /background/); assert.match(looks[4], /rotate\(45deg\)/); assert.match(looks[5], /border-radius: 0/); assert.match(looks[6], /dashed/);
   assert.doesNotMatch(looks[1], /border-radius|background|rotate/);
 });
 

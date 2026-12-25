@@ -1,7 +1,7 @@
 import { AppStrip, type StripState } from '../../data/AppStrip.tsx';
 import { State } from '../State.tsx';
 
-const states = { notRunning: 'not running', running: 'running', failed: 'failed' };
+const states = { notRunning: 'not running', running: 'running', failed: 'failed', unknown: 'not known' };
 const apps = (...all: StripState[]) => all.map((state, i) => ({ id: `${i}`, name: `Example App ${i + 1}`, icon: (window.wlAppIcons ?? [])[i], state }));
 const up = Array<StripState>(4).fill('running'), down = Array<StripState>(4).fill('notRunning');
 
@@ -11,6 +11,7 @@ export default function Scene() {
       <State name="before they start"><AppStrip apps={apps(...down)} states={states} /></State>
       <State name="running"><AppStrip apps={apps(...up)} states={states} /></State>
       <State name="one has failed"><AppStrip apps={apps('running', 'failed', 'running', 'running')} states={states} /></State>
+      <State name="nobody can tell of one"><AppStrip apps={apps('running', 'unknown', 'running', 'running')} states={states} /></State>
       <State name="more than six"><AppStrip apps={apps(...up, ...up)} states={states} /></State>
       <State name="the eighth of eight has failed"><AppStrip apps={apps(...up, 'running', 'running', 'running', 'failed')} states={states} /></State>
       <State name="more have failed than there is room for"><AppStrip apps={apps(...Array<StripState>(8).fill('failed'))} states={states} /></State>

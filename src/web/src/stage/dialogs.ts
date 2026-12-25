@@ -10,10 +10,11 @@ import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { headOf } from './head.ts';
-import type { StageList } from './more.ts';
+import type { AppSign, StageList } from './more.ts';
+import { appRows } from './starting.ts';
 import type { Page } from './values.ts';
 
-export interface ListRow { wire: string; label: string; text?: string; tag?: string; /** The ask that a press on it brings forward. */ bring?: string }
+export interface ListRow { wire: string; label: string; text?: string; tag?: string; app?: AppSign; /** The ask that a press on it brings forward. */ bring?: string }
 export interface List { title: string; /** Over the rows. */ why?: string; rows: ListRow[] }
 /** The flight that is dropped or ended, by its id. */
 export type Ending = { kind: 'cancel' | 'end'; flight: string };
@@ -27,6 +28,8 @@ export interface More {
   /** The briefs one press away: as figures, or as lines. */
   figures: boolean;
   asks: List | null;
+  /** Every app of the flight and its state, in every stage: the stop that has them is not in the picture later. */
+  apps: List | null;
   /** The asks that wait behind the one in front. */
   count: { n: number; words: string } | null;
   record: List | null;
@@ -109,10 +112,10 @@ export const sameFlight = (s: Snapshot, { flight }: Ending): boolean => live.fli
 export const stillAsked = (s: Snapshot, { kind, flight }: Ending): boolean => live.flightId(s) === flight && (kind === 'cancel' ? !!live.mayCancel(s) : live.status(s) === 'open');
 
 export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
-  const head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
+  const apps = live.flightId(s) ? appRows(s) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
   return {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, figures: !!live.figuresBrief(s),
-    ...asks(s, shown), record: record(s),
+    ...asks(s, shown), apps: apps.length ? { title: 'Apps', rows: apps } : null, record: record(s),
     charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
     flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s),
   };

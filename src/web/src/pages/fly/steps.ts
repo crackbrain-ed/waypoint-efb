@@ -7,8 +7,13 @@ import type { StepsWords } from '../../ui/line/StepsUnder.tsx';
 import type { PressId } from '../../wire/presses/index.ts';
 
 export const stepWords: StepsWords = {
-  states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps',
+  states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps',
 };
+/** The small steps of the start are the apps themselves. */
+const appWords: StepsWords = { ...stepWords, states: { ...stepWords.states, work: 'starting', done: 'running', stopped: 'not running' }, all: 'Your apps' };
+export const wordsOf = (act: string | null | undefined): StepsWords => (act === 'act.start' ? appWords : stepWords);
+/** What is said of a sign under Start, where it has no words of its own. */
+export const signWords = { notRunning: 'not running', running: 'running', failed: "didn't start", unknown: 'not known' };
 /** So many steps stand under a stop. The others are counted, and one press away. */
 export const STEP_ROWS = { phone: 4, wide: 7 };
 
@@ -17,8 +22,8 @@ export interface UnderStop { under: string; steps: SmallStep[]; work: boolean; b
 export function underStop(step: StageAsk | null | undefined, phone: boolean, said?: string): UnderStop | null {
   if (!step || step.steps.length === 0) return null;
   const stand = [said, ...(step.questions ?? []).map((q) => q.sentence.text)];
-  const { shown, hidden } = shortened(step.steps, phone ? STEP_ROWS.phone : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} stopped`].filter(Boolean).join(', ');
-  return { under: step.under, steps: phone ? shown.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : shown, work: step.work, ...(hidden.done > 0 && { before: `${hidden.done} done` }), ...(after && { after }) };
+  const { shown, hidden } = shortened(step.steps, phone ? STEP_ROWS.phone : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} ${wordsOf(step.act).states.stopped}`].filter(Boolean).join(', ');
+  return { under: step.under, steps: phone ? shown.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : shown, work: step.work, ...(hidden.done > 0 && { before: `${hidden.done} ${wordsOf(step.act).states.done}` }), ...(after && { after }) };
 }
 
 export type Panel = 'values' | 'ways';

@@ -11,7 +11,7 @@ export interface ActivityMap {
 }
 /** The map, which the page hands in: a stage knows no file of the maps. */
 export type Activities = Readonly<Partial<Record<ActivityId, ActivityMap>>>;
-export type StepState = 'toCome' | 'work' | 'done' | 'turn' | 'failed' | 'stopped';
+export type StepState = 'toCome' | 'work' | 'done' | 'turn' | 'failed' | 'stopped' | 'unknown';
 export interface Step { name: string; state: StepState }
 export interface Activity {
   /** Where the whole action stands. */
@@ -49,13 +49,13 @@ export function activityOf(row: ActivityMap, at: string | null, told: Readonly<R
 /** The steps that are drawn, and how many are left out, by what they are: those done stand above the list, the others below it. */
 export interface ShortList<S extends Step> { shown: S[]; hidden: { done: number; toCome: number; stopped: number } }
 /**
- * Fits the steps into so many rows. A failed step, one that is the pilot's turn and the one at work are always there, also where that is
+ * Fits the steps into so many rows. A failed step, one nobody can tell of, one that is the pilot's turn and the one at work are always there, also where that is
  * more than the rows hold. Then come those nearest to the one at work.
  */
 export function shortened<S extends Step>(steps: readonly S[], rows: number): ShortList<S> {
-  const always = (s: S) => s.state === 'failed' || s.state === 'turn' || s.state === 'work';
+  const always = (s: S) => s.state === 'failed' || s.state === 'turn' || s.state === 'work' || s.state === 'unknown';
   const first = (...states: StepState[]) => steps.findIndex((s) => states.includes(s.state));
-  const middle = [first('work'), first('turn', 'failed'), first('toCome'), steps.length - 1].find((i) => i >= 0) ?? 0;
+  const middle = [first('work'), first('turn', 'failed', 'unknown'), first('toCome'), steps.length - 1].find((i) => i >= 0) ?? 0;
   const keep = new Set(steps.flatMap((s, i) => (always(s) ? [i] : [])));
   const near = steps.map((_, i) => i).filter((i) => !keep.has(i)).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle) || a - b);
   for (const i of near.slice(0, Math.max(0, rows - keep.size))) keep.add(i);

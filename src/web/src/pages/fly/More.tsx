@@ -31,7 +31,7 @@ export interface MoreProps {
   /** Brings an ask forward, on Fly. */
   onBring: (ask: string) => void;
 }
-type View = 'menu' | 'asks' | 'record';
+type View = 'menu' | 'asks' | 'apps' | 'record';
 
 const WORDS = [{ id: 'text', text: 'Text' }, { id: 'figures', text: 'Figures' }] as const;
 
@@ -65,6 +65,7 @@ function Menu({ more, pinSet, lost, actions, setupVersion, onFlows, onEnding, on
       <Briefing figures={more.figures} lost={lost} actions={actions} setupVersion={setupVersion} />
       <div className="wl-menu wl-page-around__entries">
         {more.asks && <Entry icon="list" press="more.asks" onPress={() => onView('asks')}>Asks and steps in this flight{more.count && <span className="wl-menu__note">{more.count.n} {more.count.words}</span>}</Entry>}
+        {more.apps && <Entry icon="power" press="more.apps" onPress={() => onView('apps')}>Apps</Entry>}
         {more.record && <Entry icon="stages" press="more.record" onPress={() => onView('record')}>Flight record</Entry>}
         {charts && <OutLink className="wl-menu__item" href={charts.href} press="more.charts" onGo={onClose} onOpen={() => void outside('more.charts', { flight: charts.flight })}><Icon name="map" /><span>Charts</span><Icon name="external" size={18} /></OutLink>}
         {more.flows && <Entry icon="flows" press="more.flows" onPress={then(onFlows)}>Change the start order in Flows</Entry>}
@@ -88,7 +89,7 @@ export function useMoreEntry({ told, lost, front, onBring, ...rest }: MoreProps)
   // A countdown that begins is seen first: the panel, which may be scrolled, makes room for the page. Opened again, it has the button too.
   const counts = !!told && !!countdownOf(told, lost);
   useEffect(() => { if (counts) close(); }, [counts]);
-  const list: List | null | undefined = view === 'asks' ? more?.asks : view === 'record' ? more?.record : null;
+  const list: List | null | undefined = view === 'asks' ? more?.asks : view === 'apps' ? more?.apps : view === 'record' ? more?.record : null;
   const gone = view !== null && (!more || (view !== 'menu' && !list));
   useEffect(() => { if (gone) close(); }, [gone]);
   if (!more) return null;

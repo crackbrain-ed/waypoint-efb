@@ -12,6 +12,7 @@ import type { StageDrawing } from './model.ts';
 import { row, type StageList, type StageRow } from './more.ts';
 import { planTag } from './runway.ts';
 import { asUrgent, mostUrgent, withPause, type StageSentence } from './sentence.ts';
+import { appSigns, appsValue, runOpen } from './starting.ts';
 import { stepOf, words, type SmallStep, type StageStep } from './step.ts';
 import type { Page, StageValue } from './values.ts';
 
@@ -55,7 +56,8 @@ function movesOf(step: StageStep, page: Page, last: number | null, here: number)
 }
 
 const asked = (step: StageStep, page: Page, last: number | null, here: number): StageAsk => ({
-  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' ? step.steps : [], work: step.look === 'work' && !page.lost,
+  // Later in the flight the apps are a list in More, not steps under the aircraft.
+  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' && step.act !== 'act.start' ? step.steps : [], work: step.look === 'work' && !page.lost,
   moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: step.look === 'failed' || step.look === 'stopped',
 });
 
@@ -66,12 +68,14 @@ const lastDone = (b: Before, stop: StopId): number | null => b.nodes.filter((n) 
 function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
   const off = offBlocks(s), type = typeOf(s), reg = live.registration(s)?.value, net = live.flownOn(s)?.value, on = !!net && net !== 'offline', name = calledFor('network'), z = off && /^(.*\d)Z$/.exec(off.at);
   const tag = planTag('plan', 'dis.dep'), good = page.lost ? { state: 'stale', at: live.now(s) } : { state: 'ok' };
+  // While the apps have something to tell their count stands there, and at their stop in place of the network, which the head has too.
+  const apps = stop === 'start' || runOpen(s) ? appsValue(s, page) : null;
   const value = (wire: string, label: string, figure: string, rows: StageRow[], more: Partial<StageValue> = {}): StageValue => ({ wire, label, figure, ...good, more: { title: label, rows }, ...more } as StageValue);
   return [
     value('dis.step', 'Step', words[stop], [], { word: true }),
-    ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, [], { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
+    ...(apps ? [apps] : []), ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, [], { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
     ...(type || reg ? [value('dis.type', 'Aircraft', String(type ?? reg), type && reg ? [row('more.registration', 'Registration', String(reg))] : [], { code: true })] : []),
-    value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [], { code: true }),
+    ...(apps && stop === 'start' ? [] : [value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [], { code: true })]),
   ];
 }
 
@@ -96,7 +100,9 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
     says: [], list, values: valuesOf(s, page, stop), none: { wire: 'dis.step', label: 'Step', sign: '' },
     place: { at: here, placed: true }, shape: { camera: [Math.max(low, before.start - 0.35), high], own: stop, ground: true, along: null, before },
   });
-  return led(s, page, { ...drawing, atc: stop === 'connect' ? drawing.atc : null }, step, last);
+  // Never beside the small steps, which name the apps themselves.
+  const signs = step && step.stop === 'start' && step.steps.length ? [] : appSigns(s);
+  return led(s, page, { ...drawing, ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
 }
 
 /** One button and one more as a link. The others are in the menu beside them. */

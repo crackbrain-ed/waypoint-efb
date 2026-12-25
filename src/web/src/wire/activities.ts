@@ -112,7 +112,7 @@ export const activities = {
     does: 'Start the apps', under: 'Start', state: 'starting', steps: [{ name: 'Each app, by its name', at: ['waiting', 'starting'] }], done: ['running', 'wasRunning', 'withSim'], yours: [],
     failed: ['didntStart', 'cantTell'], stopped: ['left'],
     reads: ['live.starting', 'live.startingTools', 'live.startingSim', 'live.startingUp', 'live.startingOf'], asks: ['startRest', 'startMsfs', ASK.startWeather, ASK.startClient, ASK.startTracker],
-    slow: "the sim's own states", moves: { dots: 'Start' }, until: 'E8',
+    slow: "the sim's own states", moves: { dots: 'Start' },
   },
   'act.tracker': {
     does: 'Prepare the tracker', under: 'Start', state: 'tracker', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Press in the tracker', at: ['pressed'] }], done: ['done'], yours: ['held', 'waiting'],

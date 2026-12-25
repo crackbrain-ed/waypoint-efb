@@ -11,6 +11,7 @@ import { nameFor, pluginOff, readPress } from './asks.ts';
 import type { LineNode, StopId } from './linePlace.ts';
 import { planRow, row, type StageList, type StageRow } from './more.ts';
 import { planFacts } from './planFacts.ts';
+import { appRows, startFailed } from './starting.ts';
 import { renamed, stepOf, stepsOf, type StageStep } from './step.ts';
 import type { Page } from './values.ts';
 import { workedFor } from './working.ts';
@@ -26,8 +27,10 @@ export interface Before { nodes: LineNode[]; start: number; stops: Record<string
 
 const stands: Record<LineNode['state'], string> = { done: 'done', ahead: 'to come', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' };
 /** The step that is asked or at work says how its stop stands. Of the others the flight does. */
-function stateOf(id: StopId, state: ReturnType<typeof stepsOf>[number]['state'], step: StageStep | null): LineNode['state'] {
+function stateOf(s: Snapshot, id: StopId, state: ReturnType<typeof stepsOf>[number]['state'], step: StageStep | null): LineNode['state'] {
   if (step?.stop === id && step.look !== 'next') return step.look === 'work' ? 'working' : step.look === 'stopped' ? 'turn' : step.look;
+  // Something else is asked first: what didn't start is seen all the same.
+  if (id === 'start' && startFailed(s)) return 'failed';
   return ({ done: 'done', off: 'skipped', working: 'working', needs: 'turn', waiting: 'ahead' } as const)[state];
 }
 const apps = (n: number) => (n === 1 ? '1 app' : `${n} apps`);
@@ -80,7 +83,7 @@ function factsOf(s: Snapshot, id: StopId): StageRow[] {
         ...some(wire, 'Against the plan', filing?.same ? 'The same' : filing?.differences.length ? 'Differs' : null),
       ];
     }
-    case 'start': return [...(run && run.of > 0 ? [row(wire, 'Running', `${run.up} of ${run.of}`)] : []), ...some('dis.trackerIdle', calledFor('tracker').replace(/^./, (c) => c.toUpperCase()), live.trackerIdle(s))];
+    case 'start': return [...(run && run.of > 0 ? [row(wire, 'Running', `${run.up} of ${run.of}`)] : []), ...appRows(s), ...some('dis.trackerIdle', calledFor('tracker').replace(/^./, (c) => c.toUpperCase()), live.trackerIdle(s))];
     case 'connect': {
       const { callsign: as, type } = live.connect(s) ?? {}, count = live.askCountdown(s);
       return [...some('dis.conn', 'Callsign', as ?? callsign), ...some(wire, 'Type', type), ...(count ? [row('dis.conn', 'In', `${count.secondsLeft} s`)] : [])];
@@ -95,7 +98,7 @@ export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepO
   const all = stepsOf(s), [first] = all;
   if (!first) return null;
   const nodes = all.map(({ stop: id, state }): LineNode => {
-    const now = stateOf(id, state, step), off = now !== 'done' && now !== 'skipped' && !!pluginOff(s, id);
+    const now = stateOf(s, id, state, step), off = now !== 'done' && now !== 'skipped' && !!pluginOff(s, id);
     return { id, at: stopAt[id], ...drawn[id], note: noteOf(s, id, now, step), time: null, state: now, above: false, ...(off && { yours: true }) };
   });
   const stops = Object.fromEntries(nodes.map((n): [string, StageList] => {
@@ -104,5 +107,3 @@ export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepO
   }));
   return { nodes, start: stopAt[first.stop] - AHEAD[first.stop], stops };
 }
-/** Whether the steps of today go on beside a run that is held for one of them. */
-export const waitsForStep = (s: Snapshot): boolean => { const run = live.starting(s); return !!run?.held && !!run.heldFor && !run.skipped; };
