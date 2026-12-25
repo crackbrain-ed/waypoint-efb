@@ -84,6 +84,7 @@ test('Escape, a press beside it and Keep the flight are the quiet answer', async
     away();
     assert.ok(!dialog());
     assert.deepEqual(sent, []);
+    assert.equal(focused().dataset.press, 'more.open', 'the focus goes back to More');
     end();
   }
 });
