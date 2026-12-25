@@ -13,6 +13,7 @@ import { heightAt, isDark, type Ends } from './light.ts';
 import { gateAt, type LineModel } from './linePlace.ts';
 import { oldText } from './old.ts';
 import { inUse, type End } from './runway.ts';
+import { unheard } from './sentence.ts';
 import type { Spot } from './sun.ts';
 import { fromProgram, thenOf } from './then.ts';
 import type { StageValue } from './values.ts';
@@ -137,11 +138,12 @@ export interface FootOptions { lost?: boolean; /** The values at the top of the 
 export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends, names: { from: string | null; to: string | null }, { lost = false, top = [], modes = {} }: FootOptions = {}): FootAirport[] {
   const { from, to } = headOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', landed = stage === 'taxiIn', now = ms(live.now(s)), facts = factsOfAll(top);
   // The plan's time counts until the take-off. One that is over is no landing to come.
-  const about = ms(live.landingAbout(s)), expected = about ?? (onGround ? ms(live.planLanding(s)) : null), landing = landed || expected === null || (now !== null && expected < now) ? null : expected;
+  // What was expected by the last reading of a sim that is silent or gone is not said as if it were of now.
+  const about = unheard(s) ? null : ms(live.landingAbout(s)), expected = about ?? (onGround ? ms(live.planLanding(s)) : null), landing = landed || expected === null || (now !== null && expected < now) ? null : expected;
   const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, stage === 'prepare' ? ms(live.planOffBlocks(s)) ?? now : now)), { lost, top: facts, raw: modes.from === 'metar' });
   const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, landed ? now : about ?? ms(live.planLanding(s)))), { lost, top: facts, raw: modes.to === 'metar', landed });
   const one = (view: AirportView | null, first: boolean, gate: number, parked: boolean, times: Times): FootAirport[] => (view ? [{
-    ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: parked || (gate >= line.camera.from && gate <= line.camera.to) ? view.picture : {},
+    ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: stage !== 'unknown' && (parked || (gate >= line.camera.from && gate <= line.camera.to)) ? view.picture : {},
   }] : []);
   return [
     ...one(left, onGround || !right, gateAt.to, stage === 'prepare', timesOf(s, live.zoneFrom(s), ends.from, null, lost)),

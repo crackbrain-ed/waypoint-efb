@@ -7,7 +7,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { from, measured, row, type StageList, type StageRow } from './more.ts';
 import { readText } from './old.ts';
-import type { StageSentence } from './sentence.ts';
+import { silent, type StageSentence } from './sentence.ts';
 import type { Page, StageValue } from './values.ts';
 
 export type StationKind = 'delivery' | 'ground' | 'tower' | 'approach' | 'control';
@@ -67,7 +67,8 @@ const SURFACE: readonly (Role | undefined)[] = ['delivery', 'ground', 'tower'];
 function stationsOf(s: Snapshot, page: Page) {
   const stage = screenStage(s), end = (ends as Partial<Record<string, 'from' | 'to'>>)[stage] ?? null, chain = chains[nearLanding(s, page.last) !== null ? 'near' : stage];
   const airport = end === 'from' ? live.networkFrom(s) : end === 'to' ? live.networkTo(s) : null, online = end === 'from' ? live.stationsFrom(s) : end === 'to' ? live.stationsTo(s) : undefined;
-  const known = fresh(s), here = known ? (live.atcHere(s) ?? []).map(placed('atc.here')) : [], next = known ? (live.atcNext(s) ?? []).map(placed('atc.next')) : [];
+  // Where nobody can tell the stage, nothing is counted down.
+  const known = fresh(s), here = known ? (live.atcHere(s) ?? []).map(placed('atc.here')) : [], next = known ? (live.atcNext(s) ?? []).map(placed('atc.next')).map((x) => (stage === 'unknown' ? { ...x, note: 'likely next' } : x)) : [];
   const order = (x: Station) => ROLES.indexOf(x.role!), by = (a: Station, b: Station) => order(a) - order(b) || (a.name < b.name ? -1 : a.name > b.name ? 1 : a.frequency < b.frequency ? -1 : 1);
   const there = known ? (online ?? []).map((o): Station => { const kind = kindAt(airport?.icao, o.name); return { wire: 'txi.freq', name: o.name, frequency: o.frequency, kind, role: roleOf(kind, o.name), note: end === 'to' && stage !== 'taxiIn' ? 'at arrival' : null }; }).sort(by) : [];
   // A Control or an Approach with an outline is told by that, and stays likely. Tower, Ground and Delivery are the airport's own.
@@ -121,10 +122,10 @@ export function atcOf(s: Snapshot, page: Page): StageAtc | null {
   const all = stationsOf(s, page), { main, after } = all, more: StageList = { title: 'ATC', rows: listOf(s, page, all) };
   // Without the core nobody knows who comes next, and in how many minutes.
   const text = after && (after.wire === 'txi.freq' ? `${wordOf(all.airport?.icao, after.name)}, next` : `${after.name}, ${after.wire === 'atc.here' ? 'likely next' : after.note}`);
-  const next = after && !page.lost ? { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: text! } : null;
+  const next = after && !page.lost && !silent(s) ? { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: text! } : null;
   if (!main) return { value: { ...instead(s, page, all), label: '', figure: null, state: 'sign', more }, next };
   return {
-    value: { wire: main.wire === 'atc.next' ? 'atc.here' : main.wire, label: main.wire !== 'txi.freq' ? `${main.name}, likely` : main.name, ...(main.kind && { icon: stationSign[main.kind] }), figure: main.frequency, code: true, ...(page.lost ? { state: 'stale' as const, at: live.onlineReadAt(s) ?? null } : { state: 'ok' as const }), more },
+    value: { wire: main.wire === 'atc.next' ? 'atc.here' : main.wire, label: main.wire !== 'txi.freq' ? `${main.name}, likely` : main.name, ...(main.kind && { icon: stationSign[main.kind] }), figure: main.frequency, code: true, ...(page.lost || silent(s) ? { state: 'stale' as const, at: (page.lost ? live.onlineReadAt(s) : live.simReadAt(s)) ?? null } : { state: 'ok' as const }), more },
     next,
   };
 }

@@ -129,12 +129,15 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
   };
 }
 
-/** The call beside the step of a time away, by how urgent each is. Every press keeps its place in its own question. */
+/** The call, and what is wrong with wayPoint, beside the step or the time away, by how urgent each is. Every press keeps its place in its own question. */
 export function withCall(d: StageDrawing): StageDrawing {
-  const { over: call, step, sentence, buttons: { filled, quiet, link } } = d;
-  if (!call || !sentence) return d;
-  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }])], less = all.findIndex((q) => asUrgent(call.sentence, q.sentence));
-  all.splice(less < 0 ? all.length : less, 0, call);
+  const { over, step, sentence, buttons: { filled, quiet, link } } = d;
+  if (!over || !sentence) return d;
+  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }])];
+  for (const one of over) {
+    const less = all.findIndex((q) => asUrgent(one.sentence, q.sentence));
+    all.splice(less < 0 ? all.length : less, 0, one);
+  }
   return { ...d, sentence: all[0].sentence, step: { act: null, under: 'aircraft', steps: [], work: false, moves: null, ...step, ways: [], copies: [], wrong: false, questions: all }, buttons: { filled: null, quiet: null, link: null } };
 }
 

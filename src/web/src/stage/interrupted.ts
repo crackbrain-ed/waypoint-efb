@@ -32,6 +32,8 @@ const shapes: Record<string, { camera: [number, number]; at: number; ground?: tr
   descent: { camera: DOWN, at: 9.4 }, approach: { camera: DOWN, at: 10.9 }, taxiIn: { camera: [10.6, 13.3], at: 12.05, ground: true },
 };
 const STAND = { camera: [-1.6, 5.4] as [number, number], at: AT_STAND, ground: true as const };
+/** Where a flight stands on the line whose stage is not known now, by the last stage that was. */
+export const lastStage = (id: string | null | undefined) => shapes[id ?? ''] ?? STAND;
 
 function lastSeen(i: Interruption, position: string | null, list: StageList): StageValue[] {
   const seen = i.lastSeen, level = seen && altitudeText(seen.pressureAltitudeFt, seen.altitudeFt);
@@ -58,7 +60,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
     ...(i.lastSeen ? [row('int.board', 'Last seen', formatTime(i.lastSeen.at))] : []), ...(i.recordingSince ? [row('int.board', 'Tracking again', `Since ${formatTime(i.recordingSince)}`)] : []),
     row('int.board', what, why), row('int.board', 'Resume flight', resumeNote(i)),
   ] };
-  const shape = shapes[i.stageBefore ?? ''] ?? STAND, last = page.last?.flight === flight ? page.last : null, place: Place = { at: last?.at ?? shape.at, placed: false };
+  const shape = lastStage(i.stageBefore), last = page.last?.flight === flight ? page.last : null, place: Place = { at: last?.at ?? shape.at, placed: false };
   const line = lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), end = { label: 'End as incomplete…', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
   // The core refuses an answer to a question that is another one by now, so the one that is shown goes with it.
   return {

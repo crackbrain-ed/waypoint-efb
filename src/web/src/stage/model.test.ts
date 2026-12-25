@@ -193,7 +193,6 @@ test('what has no place in the drawing yet goes to the page of today', () => {
     ['a wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setStandard'; }], ['another wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setQnh'; }],
     ['a countdown to a press', (s) => { s.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 }; }],
     ['a run that is not through', run('starting-tools', { live: true })], ['a run that lacks one', run('starting-tools', { live: false, held: false, up: 1, of: 2 })],
-    ['a silent sim', (s) => { s.sim.state = 'noData'; }], ['no sim', (s) => { s.sim.state = 'off'; }], ['a failed recorder', (s) => { s.recorder.state = 'failed'; }],
     ['another stage', (s) => { s.stage.id = 'onStand'; }],
   ];
   for (const [name, change] of cases) {

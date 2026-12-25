@@ -7,7 +7,7 @@ import { outline } from '../planProfile.ts';
 import type { Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
-import { pointsAhead } from './more.ts';
+import { pointsAhead, runsUntil } from './more.ts';
 import { inUse } from './runway.ts';
 import type { Page } from './values.ts';
 import type { LineWind } from './wind.ts';
@@ -138,7 +138,9 @@ export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place
 
 /** Nothing says where on the airport the aircraft is. It goes from gate to gate by the time, as on the page of today, and never reaches the next one by it; without a time it stands at the taxi. */
 export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
-  const [a, b] = leg === 'out' ? [gateAt.off, gateAt.to] : [gateAt.ld, gateAt.on], { share } = flightBand(s, page.lost);
+  const [a, b] = leg === 'out' ? [gateAt.off, gateAt.to] : [gateAt.ld, gateAt.on];
+  // Nothing of the way is behind that no reading has told: the time stands where the sim stopped.
+  const { share } = flightBand(live.sim(s) === 'running' ? s : { ...s, now: new Date(runsUntil(s)).toISOString() }, page.lost);
   return { at: share === null ? (leg === 'out' ? TAXI_OUT : TAXI_IN) : a + (b - a) * (0.12 + 0.76 * share), placed: true };
 }
 
