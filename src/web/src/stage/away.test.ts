@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import type { AwayView, Snapshot } from '../state.ts';
-import { at, awayOthers, awayViews, HERE } from '../testing/awayViews.ts';
+import { called, at, awayOthers, awayViews, HERE } from '../testing/awayViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
@@ -142,6 +142,23 @@ test('risk 1: an open ask stands beside the time away, and neither takes a press
   assert.deepEqual([m.buttons.filled, m.buttons.quiet, m.buttons.link], [null, null, null]);
   assert.equal(m.step!.steps[0].name, 'Look who is online', 'its steps go on under the aircraft');
   assert.deepEqual(built(awayOthers.askedByHand()[0]).step!.questions!.find((q) => q.key === 'stage')!.copies.map((c) => c.copied), ['XAMPLE1', 'XTWN']);
+});
+
+test('risk 1: while connected in a time away a controller\'s call has its words, its frequency and its press beside the step', () => {
+  for (const step of ['askLeave', 'leaving', 'leaveByHand', 'lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown', 'back'] as const) for (const here of [null, HERE]) {
+    const plain = built(at(step, { here })), m = built(called(at(step, { here }))), all = m.step!.questions!, call = all.find((q) => q.key === 'call')!, own = all.find((q) => q.key === 'stage')!;
+    assert.equal(all.length, 2, step);
+    assert.match(call.sentence.text, /wants to talk to you/, step);
+    assert.deepEqual(call.ways.map((w) => w.press), ['atc.clear'], step);
+    assert.equal(own.sentence.text, plain.sentence!.text, step);
+    assert.deepEqual([own.filled?.press, own.quiet?.press, ...own.ways.map((w) => w.press)].filter(Boolean), [plain.buttons.filled?.press, plain.buttons.quiet?.press, plain.buttons.link?.press].filter(Boolean), step);
+    assert.ok(m.calls && !m.atc && m.clear === null, step);
+    assert.deepEqual([m.values[0].figure, m.values.filter((v) => v.label === 'Call on').length], [HERE.frequency, 1], step);
+  }
+  for (const step of ['away', 'taken', 'connectByHand'] as const) {
+    const m = built(called(at(step)));
+    assert.ok(!m.calls && !m.step!.questions && m.clear, `${step}: off the network nobody can be answered, and the message stays in the list`);
+  }
 });
 
 test('risk 4: the first press opens the ask and never disconnects', () => {

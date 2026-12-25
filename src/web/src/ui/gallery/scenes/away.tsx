@@ -4,7 +4,7 @@ import { checkStage, StagePage, type Drawn } from '../stagePage.tsx';
 
 /** A time away from the network: leaving, away, each stop of the way back, and the stretch that stays on the line. */
 const all = away as unknown as Record<string, Drawn>;
-export const views = ['leave', 'leaveByHand', 'away', 'soon', 'checking', 'taken', 'connectedAs', 'coordinate', 'cantTellAtc', 'connecting', 'connectByHand', 'lookingForPlan', 'planChanged', 'planGone', 'filing', 'back', 'untold', 'asked', 'stayOff', 'stayOffOther', 'other', 'later', 'lost'];
+export const views = ['leave', 'leaveByHand', 'away', 'soon', 'checking', 'taken', 'connectedAs', 'coordinate', 'cantTellAtc', 'connecting', 'connectByHand', 'lookingForPlan', 'planChanged', 'planGone', 'filing', 'back', 'called', 'untold', 'asked', 'stayOff', 'stayOffOther', 'other', 'later', 'lost'];
 export const kept = keptSizes.away;
 export const sizes: [number, number][] = [[360, 640], [1024, 500]];
 /** With three presses, or a long sentence, a phone has no room for the whole weather under the steps. */

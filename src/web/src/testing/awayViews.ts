@@ -63,6 +63,11 @@ function asking(step: Step, change: Partial<AwayView> = {}): Snapshot {
   Object.assign(ask, { state: 'current', closedAt: null, fact: null, canDone: true });
   return s;
 }
+/** A controller's call while the pilot is still, or again, connected. */
+export function called(s: Snapshot): Snapshot {
+  s.flight!.messages = [{ n: 1, kind: 'radio', from: HERE.callsign, frequency: HERE.frequency, at: s.now, text: 'XAMPLE1, contact me please.' }];
+  return s;
+}
 const PLANS = { mine: 'level 23000', theirs: 'level 25000' };
 type Views = Record<string, () => [Snapshot, boolean]>;
 const of = (...args: Parameters<typeof at>) => (): [Snapshot, boolean] => [at(...args), false];
@@ -72,7 +77,7 @@ export const awayViews = {
   connectedAs: of('connectedAs', { observer: 'XAMPLE9' }), coordinate: of('coordinate', { here: HERE }), cantTellAtc: of('cantTellAtc'), connecting: of('connecting'),
   connectByHand: of('connectByHand', { line: 'vPilot says it is already connected: look in vPilot.' }), lookingForPlan: of('lookingForPlan'), planChanged: of('planChanged', PLANS), planGone: of('planGone', PLANS),
   filing: of('filing', { line: 'Your turn at myVATSIM: sign in.', button: 'Look at the form' }), back: of('back', { squawk: '4521', attached: true, filed: true, here: null, online: [HERE] }),
-  untold: () => [untold(), false], asked: () => [asking('taken'), false],
+  called: () => [called(at('planWaits')), false], untold: () => [untold(), false], asked: () => [asking('taken'), false],
   stayOff: of('away', { unasked: true, quiet: true }), stayOffOther: of('away', { unasked: true, quiet: true, observer: 'XAMPLE9' }), other: of('away', { unasked: true, observer: 'XAMPLE9', ifGone: 'files' }), later: () => [later(), false], lost: () => [at('away'), true],
 } satisfies Views;
 /** The steps and variants that are no scene of their own. */

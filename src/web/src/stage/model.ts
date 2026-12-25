@@ -11,7 +11,7 @@ import { nearLanding, type StageAtc } from './atc.ts';
 import { climb } from './climb.ts';
 import { waitsForStep } from './before.ts';
 import { cruise } from './cruise.ts';
-import { dispatch, withStep, type StageAsk } from './dispatch.ts';
+import { dispatch, withCall, withStep, type StageAsk, type StageQuestion } from './dispatch.ts';
 import { approach, descent } from './descent.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageList } from './more.ts';
@@ -46,6 +46,8 @@ export interface StageDrawing {
   activity: Activity | null;
   /** What is asked, or what wayPoint is at: its small steps, and the presses that have no button. */
   step?: StageAsk;
+  /** A controller's call during a time away, while connected: it stands beside what the time away asks. */
+  over?: StageQuestion;
   /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
   route?: number | null;
 }
@@ -73,7 +75,7 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
   if (!draw || elsewhere(s)) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...(early ?? withStep(s, page, draw(s, page))) };
+  return { built: true, stage, ...(early ?? withCall(withStep(s, page, draw(s, page)))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */
