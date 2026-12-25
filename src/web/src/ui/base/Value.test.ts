@@ -108,3 +108,10 @@ test('a station has the sign of its kind before its name, and the next one is th
   assert.equal(find('.wl-value').lastElementChild!.getAttribute('data-v'), 'atc.next');
   assert.equal(heard(place), 'Example Control 126.700 124.200 XEXB Approach, 14 min');
 });
+
+test('the next station can stand alone, in a place of its own', () => {
+  const { place, find } = draw(h(Value, { wire: 'atc.after', next: { wire: 'atc.next', figure: '124.200', icon: 'atc-approach', text: 'XEXB Approach, 14 min' } }));
+  assert.equal(heard(place), '124.200 XEXB Approach, 14 min');
+  assert.equal(find('.wl-value').getAttribute('data-state'), 'ok');
+  assert.equal(place.querySelector('.wl-value__sign'), null);
+});

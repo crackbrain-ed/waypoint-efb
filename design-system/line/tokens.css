@@ -123,7 +123,7 @@
   @media (max-width: 1160px) { :root { --wl-space-page: 28px; --wl-size-axis: 187px; --wl-size-cell-first: 96px; --wl-size-cell-second: 134px; } }
   @media (max-width: 700px) {
     :root {
-      --wl-space-page: 18px; --wl-size-hit-wide: 48px; --wl-size-axis-window: var(--wl-size-axis); --wl-size-plane: 78px; --wl-size-fade: 32px; --wl-size-top: 0px; --wl-size-stops: 104px; --wl-size-chart: 180px; --wl-size-bar-name: 110px; --wl-size-bar-figure: 84px;
+      --wl-space-page: 18px; --wl-size-hit-wide: 48px; --wl-size-axis-window: var(--wl-size-axis); --wl-size-plane: 78px; --wl-size-fade: 32px; --wl-size-top: 0px; --wl-size-stops: 106px; --wl-size-chart: 180px; --wl-size-bar-name: 110px; --wl-size-bar-figure: 84px;
       --wl-type-lead: 400 16px/23px var(--wl-face); --wl-type-lead-strong: 700 16px/23px var(--wl-face);
       --wl-type-value: 700 21px/27px var(--wl-face);
       --wl-type-title: 700 26px/34px var(--wl-face); --wl-type-call: 700 30px/36px var(--wl-face);

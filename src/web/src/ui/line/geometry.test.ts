@@ -188,3 +188,10 @@ test('a warning is a wave that begins and ends on the line; the line itself is n
   assert.equal(wave.at(-1), flat[0]);
   assert.equal(track(v, 20, 30), '');
 });
+
+test('before the flight the line stays where it is while steps hang from it', () => {
+  for (const name of ['book', 'file']) for (const size of ROOMS) {
+    const { model, steps } = STAGES[name], stop = (h: Hanging | null) => { const { v } = laid(model, { ...size, height: 106 }, h); return v.ground; };
+    assert.equal(stop(hanging(steps)), stop(null), `${name} at ${size.width}`);
+  }
+});

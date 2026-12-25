@@ -26,8 +26,8 @@ export interface LineProps {
   route?: number | null;
   still?: boolean;
   clock?: LineClock;
-  /** What else stands on the line, drawn under it: the wind, the light. */
-  children?: (view: View) => ReactNode;
+  /** What else stands on the line, drawn under it: the wind, the light. `steps` is where the small steps stand, which hide what is under them. */
+  children?: (view: View, steps: { left: number; right: number; top: number } | null) => ReactNode;
 }
 
 const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
@@ -93,7 +93,7 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
   return (
     <>
       <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
-        {children?.(view)}
+        {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top })}
         {lines.map(({ kind, from, to, i }) => { const d = LOOKS[kind] && track(view, from, to); return d ? <path key={i} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} d={d} /> : null; })}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
         {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: size.axis, y: foot }} to={{ x: end, y: foot }} />}
