@@ -87,10 +87,11 @@ const valueList = (wire: string) => `[data-press="more.value"][data-v="${wire}"]
 
 /** The page before a flight. */
 const beforeOne = (view: BeforeView): Held => {
-  const says = beforeGets(view), typed = view.where ?? '';
+  // A core that can read the airline's lists, as the page is drawn in its tests.
+  const says = beforeGets(view), typed = view.where ?? '', told: Snapshot = { ...view.snapshot, lists: { version: 'v1', at: null } };
   return {
-    told: view.snapshot, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
-    answers: { 'airline/lists': view.lists!, setup: view.setup, 'sessions/check': view.snapshot, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
+    told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
+    answers: { 'airline/': view.lists!, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
     presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
   };
 };
