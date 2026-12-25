@@ -79,8 +79,9 @@ function hung(under: UnderStop | null | undefined, act?: string): LineProps['ste
 }
 
 /** Two that open something stand in one pair, and on a phone the only two of a step. */
-function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode, phone: boolean): ReactNode[] {
+function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode, phone: boolean, apps = false): ReactNode[] {
   const two = all.filter(opens), at = all.findIndex(opens);
+  if (phone && apps && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2).map(draw)}</div>, draw(all[2])];
   if (phone && all.length === 2 && two.length < 2) return [<div className="wl-app-shell__pair" key="pair">{all.map(draw)}</div>];
   return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
 }
@@ -110,7 +111,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
-          actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions),
+          actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,

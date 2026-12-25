@@ -108,7 +108,7 @@ test('risk 5: one the core can\'t tell about has its own mark and word, and is n
 });
 
 test('risk 6: the names are the catalogue\'s, a plain word without one, and never the wrong one', () => {
-  const named = wholeCatalogue(), all = () => (Object.keys(startingViews) as (keyof typeof startingViews)[]).map((n) => { const d = view(n); return [said(d), ...labels(d), ...(d.step?.steps ?? []).map((x) => `${x.name} ${x.said}`), ...d.stops.start?.rows.map((r) => `${r.label} ${r.text}`) ?? []].join(' | '); }).join('\n')
+  const named = wholeCatalogue(), all = () => (Object.keys(startingViews) as (keyof typeof startingViews)[]).map((n) => { const d = view(n); return [said(d), ...labels(d), ...(d.step?.steps ?? []).map((x) => `${x.name} ${x.said ?? ''}`), ...d.stops.start?.rows.map((r) => `${r.label} ${r.text}`) ?? []].join(' | '); }).join('\n')
     // The core's own lines and titles come with its own names.
     .replace(/(Still to start:|Submit|Your airline's site|Start [^|]* myself)[^|]*/g, '');
   const about = named.page!.about.filter((a) => a.role && a.called), shipped = about.map((a) => a.called!);

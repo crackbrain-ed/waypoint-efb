@@ -8893,7 +8893,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "MSFS 2024, vPilot and Pegasus are not running.",
-   "second": "They ran before and are not running now. Without them: no tracking, no connection to VATSIM and no report.",
+   "second": "Without them: no tracking, no connection to VATSIM and no report.",
    "tag": "Your turn",
    "work": true
   },
@@ -13514,6 +13514,996 @@
       "zulu": "10:43Z",
       "note": "landing, day",
       "said": "Local 08:43, 10:43 Zulu, landing, day"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "modes": {}
+  }
+ },
+ "before": {
+  "act": "act.plan",
+  "steps": {
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Fill in SimBrief",
+      "state": "work"
+     },
+     {
+      "name": "Generate",
+      "state": "toCome"
+     },
+     {
+      "name": "Read the plan",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Fill in SimBrief",
+      "state": "work"
+     },
+     {
+      "name": "Generate",
+      "state": "toCome"
+     },
+     {
+      "name": "Read the plan",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   }
+  },
+  "moves": {
+   "kind": "run",
+   "from": -10,
+   "to": -8,
+   "doneAt": null,
+   "work": true
+  },
+  "route": 0.3333333333333333,
+  "apps": [
+   {
+    "id": "activeSky",
+    "name": "Active Sky",
+    "icon": "activeSky",
+    "state": "running",
+    "said": "Running"
+   },
+   {
+    "id": "msfs2024",
+    "name": "MSFS 2024",
+    "icon": "msfs2024",
+    "state": "running",
+    "said": "Running"
+   },
+   {
+    "id": "vpilot",
+    "name": "vPilot",
+    "icon": "vpilot",
+    "state": "notRunning",
+    "said": "Waiting"
+   },
+   {
+    "id": "pegasus",
+    "name": "Pegasus",
+    "icon": "pegasus",
+    "state": "notRunning",
+    "said": "Waiting"
+   }
+  ],
+  "title": "Planning",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XMP123",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "working",
+   "icon": "route-plane",
+   "words": "SimBrief makes the plan.",
+   "time": "0:04",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Planning",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "figure": "11:00",
+    "unit": "Z"
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "Offline"
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip the plan",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 1,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "dis.step": {
+    "title": "Planning",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "at work"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "Waiting for the booking"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": []
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": []
+   }
+  },
+  "stops": {
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "at work"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Callsign",
+      "text": "XMP123"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Running",
+      "text": "0 of 4"
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "MSFS 2024",
+      "text": "Running",
+      "app": {
+       "icon": "msfs2024",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "vPilot",
+      "text": "Waiting",
+      "app": {
+       "icon": "vpilot",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Pegasus",
+      "text": "Waiting",
+      "app": {
+       "icon": "pegasus",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "No plan yet",
+      "app": {
+       "icon": "simbrief",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Order",
+      "text": "In flow order. wayPoint never starts GSX or Any2GSX."
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "working",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": "4 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -10,
+   "own": "plan",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -10,
+     "to": -10,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -10,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -10,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -10.35,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [],
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "10:00 Zulu, now"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "modes": {}
+  }
+ },
+ "after": {
+  "act": "act.plan",
+  "steps": {
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Fill in SimBrief",
+      "state": "work"
+     },
+     {
+      "name": "Generate",
+      "state": "toCome"
+     },
+     {
+      "name": "Read the plan",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Fill in SimBrief",
+      "state": "work"
+     },
+     {
+      "name": "Generate",
+      "state": "toCome"
+     },
+     {
+      "name": "Read the plan",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "all": true
+   }
+  },
+  "moves": {
+   "kind": "run",
+   "from": -10,
+   "to": -8,
+   "doneAt": null,
+   "work": true
+  },
+  "route": 0.3333333333333333,
+  "apps": [
+   {
+    "id": "activeSky",
+    "name": "Active Sky",
+    "icon": "activeSky",
+    "state": "running",
+    "said": "Running"
+   },
+   {
+    "id": "msfs2024",
+    "name": "MSFS 2024",
+    "icon": "msfs2024",
+    "state": "notRunning",
+    "said": "Loading, not ready yet"
+   },
+   {
+    "id": "vpilot",
+    "name": "vPilot",
+    "icon": "vpilot",
+    "state": "running",
+    "said": "Running"
+   },
+   {
+    "id": "pegasus",
+    "name": "Pegasus",
+    "icon": "pegasus",
+    "state": "failed",
+    "said": "Didn't start: it was not seen running"
+   }
+  ],
+  "title": "Planning",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XMP123",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "working",
+   "icon": "route-plane",
+   "words": "SimBrief makes the plan.",
+   "time": "0:04",
+   "work": true
+  },
+  "questions": [
+   {
+    "key": "makePlan",
+    "sentence": {
+     "tone": "working",
+     "icon": "route-plane",
+     "words": "SimBrief makes the plan.",
+     "time": "0:04",
+     "work": true
+    },
+    "presses": [
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Skip the plan",
+      "press": "dis.skip",
+      "disabled": false
+     }
+    ]
+   },
+   {
+    "key": "apps",
+    "sentence": {
+     "tone": "plain",
+     "icon": "power",
+     "words": "Pegasus didn't start.",
+     "work": true
+    },
+    "presses": []
+   }
+  ],
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Planning",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "figure": "11:00",
+    "unit": "Z"
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "Offline"
+   }
+  ],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 1,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "dis.step": {
+    "title": "Planning",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "at work"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "failed"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": []
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": []
+   }
+  },
+  "stops": {
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "at work"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Callsign",
+      "text": "XMP123"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "failed"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Running",
+      "text": "3 of 4"
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "vPilot",
+      "text": "Running",
+      "app": {
+       "icon": "vpilot",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.failed",
+      "label": "Pegasus",
+      "text": "Didn't start: it was not seen running",
+      "app": {
+       "icon": "pegasus",
+       "state": "failed"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "No plan yet",
+      "app": {
+       "icon": "simbrief",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.without",
+      "label": "If you go on",
+      "text": "Without Pegasus, no report will be sent."
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Order",
+      "text": "In flow order. wayPoint never starts GSX or Any2GSX."
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "working",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "failed",
+     "above": false
+    }
+   ],
+   "start": -10,
+   "own": "plan",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -10,
+     "to": -10,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -10,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -10,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -10.35,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [],
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "10:00 Zulu, now"
      },
      "first": false,
      "city": "bright",

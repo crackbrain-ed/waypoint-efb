@@ -310,7 +310,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     solid.push(air(list));
   }
 
-  const stops: PlacedStop[] = [], busy = p.nodes.find((n) => rank(n) >= 9 || n.id === hanging?.under);
+  const stops: PlacedStop[] = [], busy = p.nodes.find((n) => n.id === hanging?.under) ?? p.nodes.find((n) => rank(n) >= 9);
   const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : n.id === p.own ? Math.max(9, rank(n)) : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
   const place = ({ n, r }: { n: LineStop; r: number }) => {
     const x = v.x(n.at), y = v.y(n.at);

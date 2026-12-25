@@ -137,7 +137,8 @@ function lacks(run: Starting): string {
 function whyOf(run: Starting, line: string): string {
   const all = missingIn(run), named = all.length <= NAMED && run.sim !== 'notReady' && run.sim !== 'closed' && !all.some((t) => t.name?.includes('. '));
   const rest = named ? line.replace(/^Still to start: .*?\.(?:\s|$)/, '') : line;
-  return rest.replace(/MSFS (was not ready in time|closed)\.\s*/, (said) => (lacks(run) === said.trim() ? '' : said)).trim();
+  // That they ran is said by "are not running".
+  return rest.replace(/(It|They) ran before and (is|are) not running now\.\s*/, (said) => (/not running\.$/.test(lacks(run)) ? '' : said)).replace(/MSFS (was not ready in time|closed)\.\s*/, (said) => (lacks(run) === said.trim() ? '' : said)).trim();
 }
 
 /** Those that didn't start so far, while the others go on. */

@@ -86,6 +86,8 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
       ...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : []),
       ...(two.length > 1 && !many ? [<div className="wl-app-shell__pair" key="pair">{two}</div>] : two), ...(q.link ? [press('link', q.link)] : []),
     ];
+    // Of the apps the way on without one stands under the two.
+    if (phone && step?.act === 'act.start' && !many && q.link && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2)}</div>, all[2]];
     return phone && !!step && !many && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);

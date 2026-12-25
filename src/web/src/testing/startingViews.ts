@@ -1,5 +1,6 @@
 // The apps of a flight as the page is given them, by the views of their gallery scene. Every name of an app of the pilot's is invented.
 import type { PlanAsk, Snapshot, StartingTool } from '../state.ts';
+import { dispatchViews } from './dispatchViews.ts';
 import { load } from './snapshots.ts';
 
 type Name = Parameters<typeof load>[0];
@@ -41,5 +42,8 @@ export const startingViews = {
   held: () => [load('starting-held-skipped'), false], just: () => [load('starting-just-fly'), false],
   // Something else is asked while they start, and all of them run.
   asked: () => [load('starting-tools'), false], through: () => [change('starting-tools', (s) => { alone(s); s.sim.state = 'off'; const run = s.flight!.starting!; for (const t of run.tools) Object.assign(t, { state: 'running', why: null }); Object.assign(run, { live: false, up: 4, of: 4, missing: [] }); for (const t of s.tools) if (run.tools.some((x) => x.id === t.id)) t.state = 'running'; }), false],
+  // Another step is at work: the signs stand under Start, before the apps start, and with one that didn't.
+  before: () => { const [s] = dispatchViews.plan() as [Snapshot, boolean]; s.flight!.starting = structuredClone(load('starting-held-booking').flight!.starting!); return [s, false]; },
+  after: () => { const [s] = dispatchViews.plan() as [Snapshot, boolean]; s.flight!.starting = lacks(load('starting-tools'), ['pegasus'], '').flight!.starting!; return [s, false]; },
   lost: () => [alone(load('starting-tools')), true],
 } satisfies Record<string, () => [Snapshot, boolean]>;
