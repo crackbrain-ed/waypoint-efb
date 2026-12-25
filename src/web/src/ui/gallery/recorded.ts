@@ -1,5 +1,7 @@
 // An invented recorded flight for the scenes and the tests of the charts. Data only.
 import type { ApproachPoint, ApproachWords, FlownApproach } from '../lib/approach.ts';
+import { atGate } from '../lib/lanes.ts';
+import type { ApproachLanesProps, LaneApproach } from '../data/ApproachLanes.tsx';
 import type { HeightAt, ProfileChartProps } from '../data/ProfileChart.tsx';
 import type { Gate } from '../data/GateDots.tsx';
 import type { Told, TrendKey, TrendPoint } from '../data/TrendLine.tsx';
@@ -129,3 +131,26 @@ export const APPROACH_WORDS: ApproachWords = {
   cantTell: (reason) => `Not drawn: ${why(reason)}`, cantTellOf: (what, reason) => `Not drawn, the ${what}: ${why(reason)}`,
 };
 export const APPROACH_TABLE = { legend: { flown: 'Flown', atGate: 'At a gate', gate: 'Gate' }, gearDown: 'Gear down', head: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'] as const, gear: { down: 'down', up: 'up' }, none: 'Not recorded' };
+
+// ---- The last approaches over each other
+
+/** Ten approaches, the newest first: it comes in a little high and slows down late. */
+export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => ({
+  id: `a${n}`, touchdownSpeedKt: 136,
+  points: Array.from({ length: 41 }, (_, i): ApproachPoint => {
+    const nm = 10 - i / 4, off = n ? wave(n, nm) * 48 * Math.min(1, nm / 5) : 62 * Math.min(1, nm / 4), fast = n ? Math.max(0, (nm - 4.2 - wave(n, 1) * 0.7) * 8.4) : Math.max(0, (nm - 1.7) * 6);
+    return { distanceNm: nm, heightFt: Math.round(nm * 318.44 + off), speedKt: Math.round(136 + fast + (nm > 0 && nm < 4 ? wave(n, nm * 3) : 0)), sinkFpm: 720, flaps: nm > 8.6 ? 1 : nm > 5.1 ? 2 : nm > 3.7 ? 3 : 4, gearDown: nm < 7.7 };
+  }),
+}));
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${Math.abs(Math.round(n))}`;
+export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
+  label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 nm.',
+  height: { name: 'Height against a 3 degree path', scale: { from: -200, to: 200 }, zone: { from: -60, to: 60 }, side: [{ at: 175, text: '+200 ft' }, { at: 0, text: 'on path' }, { at: -175, text: '-200 ft' }], why: 'Not drawn for last night: no height was recorded.' },
+  speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -10, to: 10 }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }], say: { nm: 5.4, text: 'still slowing' }, why: 'Not drawn for last night: the touchdown speed was not recorded.' },
+  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 nm', 'runway'],
+  config: { flaps: 'flaps', gear: 'gear', step: (n) => ({ text: n === 4 ? 'Flaps full' : `Flaps ${n}`, short: n === 4 ? 'full' : `${n}` }), gearDown: 'gear down', usual: { nm: 4.5, text: 'your usual landing flaps' } },
+  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} nm`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  signs: { newest: 'last night', before: 'your 9 before', zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'usual landing flaps' }, empty: 'Your approaches show here after your first landing.',
+};
+/** The words at the 1,000 ft gate, as the page makes them. */
+export const above = (a: LaneApproach) => { const at = atGate(a, 1000); return at && { nm: at.nm, text: `about ${Math.round(Math.abs(at.off) / 10) * 10} ft ${at.off > 0 ? 'above' : 'below'}` }; };

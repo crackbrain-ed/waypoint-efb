@@ -449,9 +449,9 @@ States: height, speed, gates. Where: Logbook, Fly after landing.
 
 ### ApproachLanes
 
-The last approaches over each other, the newest bright. Use it to see a habit. Not for one approach alone.
+The last approaches over each other, the newest bright. Use it to see a habit. Not to look into one landing; that is the ApproachChart.
 
-States: newest, earlier, gear and flaps. Where: Logbook.
+States: newest, earlier, gear and flaps, a lane not recorded. Where: Logbook.
 
 ### GateDots
 

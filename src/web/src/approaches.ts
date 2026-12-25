@@ -3,20 +3,18 @@
 import type { ApproachPoint, FlownApproach, LogRow, Reason } from './state.ts';
 import { dayName } from './insights.ts';
 import { REASON_WORDS } from './score.ts';
+import { across, FROM_NM } from './ui/lib/approach.ts';
+import { atGate, flapsAt, flapSegments, FT_PER_NM, gearAt, offPath as off, type Segment } from './ui/lib/lanes.ts';
 import { formatNumber } from './viewModel.ts';
 
-const FROM_NM = 10;
-/** Feet a 3 degree path climbs in a nautical mile. */
-const FT_PER_NM = Math.tan((3 * Math.PI) / 180) * 6076.12;
+export { flapsAt, flapSegments, gearAt };
+
 /** The lane shows this much above and below the path; within the second figure is settled, from the third distance on. */
 const LANE_FT = 200, SETTLED_FT = 60, SETTLED_FROM_NM = 4;
 /** Too few approaches to call anything usual. */
 const USUAL_FROM = 3;
 
-const across = (nm: number) => Math.min(100, Math.max(0, ((FROM_NM - nm) / FROM_NM) * 100));
 const round = (n: number) => Math.round(n * 100) / 100;
-
-const off = (p: ApproachPoint) => (p.heightFt === null ? null : p.heightFt - p.distanceNm * FT_PER_NM);
 
 /** The flown line; a stretch without a height is a gap. What is off the lane runs out of it, it is not bent to its edge. */
 export function pathLine(points: ApproachPoint[]): string {
@@ -27,42 +25,6 @@ export function pathLine(points: ApproachPoint[]): string {
     else runs.at(-1)!.push(`${round(across(p.distanceNm))} ${round(50 - (by / LANE_FT) * 50)}`);
   }
   return runs.filter((run) => run.length > 1).map((run) => `M${run.join('L')}`).join('');
-}
-
-export interface Segment { x: number; width: number; position: number }
-
-/** Where the flap handle stood, from the first point that tells it. */
-export function flapSegments(points: ApproachPoint[]): Segment[] {
-  const found: Segment[] = [];
-  points.forEach((p, i) => {
-    if (p.flaps === null) return;
-    const x = across(p.distanceNm), end = across(points[Math.min(i + 1, points.length - 1)].distanceNm);
-    const last = found.at(-1);
-    if (last && last.position === p.flaps && Math.abs(last.x + last.width - x) < 0.01) last.width = end - last.x;
-    else found.push({ x, width: end - x, position: p.flaps });
-  });
-  return found.filter((s) => s.width > 0).map((s) => ({ ...s, x: round(s.x), width: round(s.width) }));
-}
-
-/** The distance at which `told` turned true and stayed so; null when it never did, or was true from the first point. */
-function since(points: ApproachPoint[], value: (p: ApproachPoint) => boolean | null): number | null {
-  let from: number | null = null, before: boolean | null = null;
-  for (const p of points) {
-    const now = value(p);
-    // A change inside a gap was not seen: its distance is not told.
-    if (now === null) { before = null; continue; }
-    if (now && before === false) from = p.distanceNm;
-    if (!now || before === null) from = null;
-    before = now;
-  }
-  return from;
-}
-
-export const gearAt = (a: FlownApproach) => since(a.points, (p) => p.gearDown);
-/** Where the flaps reached the position of the landing. */
-export function flapsAt(a: FlownApproach): number | null {
-  const last = a.points.filter((p) => p.flaps !== null).at(-1)?.flaps;
-  return last === undefined ? null : since(a.points, (p) => (p.flaps === null ? null : p.flaps === last));
 }
 
 const median = (values: number[]) => {
@@ -104,12 +66,10 @@ export function lanes(approaches: FlownApproach[], today: string): ApproachLanes
   const name = dayName(latest.date, today);
   const gates = [1000, 500].map((feet) => ({ label: `${formatNumber(feet)} ft`, x: round(across(feet / FT_PER_NM)) }));
 
-  // The gate is passed where the approach goes below it for good, not where it was level at it.
-  const at1000 = latest.points.filter((p) => p.heightFt !== null && p.heightFt >= 1000).at(-1) ?? null;
-  const by = at1000 && Math.abs(at1000.heightFt! - 1000) <= 100 ? off(at1000)! : null;
+  const at1000 = atGate(latest, 1000), by = at1000 && at1000.off;
   const tens = by === null ? 0 : Math.round(Math.abs(by) / 10) * 10;
   const offText = tens === 0 ? 'on the path' : `about ${formatNumber(tens)} ft ${by! > 0 ? 'above' : 'below'}`;
-  const say = by === null || Math.abs(by) > LANE_FT ? null : { x: round(across(at1000!.distanceNm)), y: round(50 - (by / LANE_FT) * 50), text: offText };
+  const say = by === null || Math.abs(by) > LANE_FT ? null : { x: round(across(at1000!.nm)), y: round(50 - (by / LANE_FT) * 50), text: offText };
 
   const gear = gearAt(latest), flaps = flapsAt(latest);
   const usualGear = usual(before, gearAt), usualFlaps = usual(before, flapsAt);
