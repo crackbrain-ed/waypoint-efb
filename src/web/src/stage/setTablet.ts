@@ -36,7 +36,7 @@ export function tabletRows(view: TabletView | null, why: string | null): Setting
         : now === 'failed' ? button(wanted ? 'set.tablet.add' : 'set.tablet.remove', 'Try again')
           : remove ? button('set.tablet.remove', 'Remove') : null;
   return [{
-    key: KEY, label: LABEL, note: tabletWords(view), ...(remove && { more: 'Remove it here before you uninstall wayPoint.' }),
+    key: KEY, label: LABEL, wide: true, note: tabletWords(view), ...(remove && { more: 'Remove it here before you uninstall wayPoint.' }),
     ...(main && { control: { kind: 'button', quiet: true, ...main } }), ...(remove && now === 'failed' && { links: [button('set.tablet.remove', 'Remove')] }),
   }];
 }

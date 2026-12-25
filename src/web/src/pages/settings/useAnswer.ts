@@ -42,7 +42,11 @@ export function useAnswer<T>(ask: ((turn: number) => Promise<Outcome<T>>) | null
     return () => window.clearTimeout(id);
   }, [wait, answers, read]);
   const change = async (key: string, going: () => Promise<Outcome<T>>) => {
-    if (pressing.current) return { end: 'dropped' } as const;
+    if (pressing.current) {
+      const out = { end: 'dropped' } as const;
+      await run(key, Promise.resolve(out));
+      return out;
+    }
     pressing.current = true;
     turn.current++;
     const sent = going().then(withFix);

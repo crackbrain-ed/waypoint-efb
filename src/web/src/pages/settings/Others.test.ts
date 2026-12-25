@@ -146,6 +146,15 @@ test('risk 2: Change and Remove ask for the PIN of now; a wrong one stands at it
   end();
 });
 
+test('risk 2: what was typed to change the PIN is not in the question to remove it', async () => {
+  const { press, fields, end } = await open(PIN);
+  await press('pin', 'set.pin.open', 'Change');
+  into(fields('pin')[0], '1111');
+  await press('pin', 'set.pin.open', 'Remove');
+  assert.deepEqual(fields('pin').map((f) => f.value), ['']);
+  end();
+});
+
 test('when the page locks is a list with all times of today, and a press sends the one that was chosen', async () => {
   const { row, sent, pick, all, end } = await open(PIN);
   await pick('pin-after', '1 hour');
@@ -175,6 +184,16 @@ test('the phone: a refusal has its fix and changes nothing, another address is s
   assert.equal(board.text, 'http://192.168.0.20:48800');
   await press('phone-devices', 'set.phone.signOut');
   assert.equal(sent.pop()!.url, '/api/settings/phone/sign-out');
+  end();
+});
+
+test('a second press of the same group while the first is on its way says so at its row and sends nothing', async () => {
+  const { row, press, sent, end } = await open({ phone: phoneOn() });
+  await press('phone-on', 'set.phone.on');
+  await press('phone-devices', 'set.phone.signOut');
+  await tick();
+  assert.equal(sent.length, 1);
+  assert.match(row('phone-devices').textContent!, /wayPoint is still at another change\./);
   end();
 });
 

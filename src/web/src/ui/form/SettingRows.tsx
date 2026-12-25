@@ -123,7 +123,8 @@ function Part({ row, busy, said, onPins, link: other }: One) {
   const { key, pins, code, outs, text, samples } = row;
   return (
     <li className="wl-setting-rows__part" id={key}>
-      {pins && <PinForm {...pins} busy={busy?.has(key)} says={said?.key === key ? said.text : undefined} onDone={(typed) => onPins?.(key, pins.press, typed)} />}
+      {/* Another question is another form: what was typed for one is never in the next. */}
+      {pins && <PinForm key={pins.press} {...pins} busy={busy?.has(key)} says={said?.key === key ? said.text : undefined} onDone={(typed) => onPins?.(key, pins.press, typed)} />}
       {code && <QrCode text={code.text} label={code.label} />}
       {outs && <span className="wl-setting-rows__outs">{outs.map((one) => <span key={one.url}>{other?.(one, {})}</span>)}</span>}
       {text && <p className="wl-setting-rows__words">{text}</p>}
