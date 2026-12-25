@@ -19,7 +19,8 @@ export interface Last20 {
 const LAST = 20, FEW = 10;
 
 export const words = {
-  all: 'Your last 20 flights', few: 'Your last 10 flights', depth: 'Approach in depth',
+  /** As many as are shown. */
+  title: (shown: number) => (shown === 1 ? 'Your last flight' : `Your last ${shown} flights`), depth: 'Approach in depth',
   /** The three words of a landing, and that soft and good count alike. */
   band: `G at touchdown. Soft is under ${GOOD.from} G, good up to ${GOOD.to}. Softer is not better.`,
 };
@@ -56,7 +57,7 @@ function hardFrom(rows: readonly LogRow[], view: Insights): number | null {
 function besideOf(rows: readonly LogRow[], view: Insights): Beside {
   const hard = hardFrom(rows, view), byRate = rows.some((r) => touchOf(r, view.band)?.by === 'rate');
   return {
-    side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: 1.6, text: 'firm' }, ...(hard === null ? [] : [{ at: hard, text: 'hard' }])],
+    side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: hard === null ? 1.6 : Math.min(1.6, (GOOD.to + hard) / 2), text: 'firm' }, ...(hard === null ? [] : [{ at: hard, text: 'hard' }])],
     signs: { in: byRate ? 'soft, good or in your band, stable' : 'soft or good, stable', out: byRate ? 'firm, hard or not in it, not yet stable' : 'firm or hard, not yet stable', none: 'not recorded', newest: 'the last flight' },
   };
 }
