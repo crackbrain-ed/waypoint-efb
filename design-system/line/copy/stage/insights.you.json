@@ -18,7 +18,10 @@
   "November",
   "December",
   "{} since {}.",
-  { "says": "{} of {} online, {} of them imported from {network}", "reads": "{} of {} online, {} of them imported from VATSIM" },
+  {
+    "says": "{} of {} online, {} of them imported from {network}",
+    "reads": "{} of {} online, {} of them imported from VATSIM"
+  },
   "Counted from your own logbook. Hours are block time, off blocks to on blocks.",
   "the median; {}",
   "the median of {}",
@@ -33,12 +36,18 @@
   "h, imported",
   "not block time",
   "Online hours",
-  { "says": "The time connected of the sessions imported from {network}, without those wayPoint recorded as flights. Method {}.", "reads": "The time connected of the sessions imported from VATSIM, without those wayPoint recorded as flights. Method {}." },
+  {
+    "says": "The time connected of the sessions imported from {network}, without those wayPoint recorded as flights. Method {}.",
+    "reads": "The time connected of the sessions imported from VATSIM, without those wayPoint recorded as flights. Method {}."
+  },
   "Stable by 1,000 ft",
   "of your last approaches{}",
   "; {} not judged",
   "Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path.",
-  { "says": "{} only filed, imported from {network}", "reads": "{} only filed, imported from VATSIM" },
+  {
+    "says": "{} only filed, imported from {network}",
+    "reads": "{} only filed, imported from VATSIM"
+  },
   "Usual, last 10",
   "Not yet",
   "best landing score",
@@ -82,12 +91,18 @@
   "Fri",
   "Sat",
   "Sun",
-  { "says": "Sessions imported from {network} count here too.", "reads": "Sessions imported from VATSIM count here too." },
+  {
+    "says": "Sessions imported from {network} count here too.",
+    "reads": "Sessions imported from VATSIM count here too."
+  },
   "{} with a flight in the last year{}.",
   ", imported sessions included",
   "Days with a flight{}: #",
   "or an imported session",
-  { "says": "{} imported from {network}", "reads": "{} imported from VATSIM" },
+  {
+    "says": "{} imported from {network}",
+    "reads": "{} imported from VATSIM"
+  },
   "a day you flew",
   "an imported session",
   "both on one day",
@@ -119,5 +134,6 @@
   "Until {}",
   "For good",
   "{} are on again.",
-  "Show all {}"
+  "Show all {}",
+  "{}{}, G not recorded"
 ]
