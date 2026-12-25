@@ -69,7 +69,7 @@ export const useOuts = (outs: StageWay[], place: Place, actions: Actions): Out[]
 /** The online state beside the callsign, and the menu it opens. With nothing to press it is only told. */
 export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, actions: Actions): { state: ReactNode; menu: ReactNode } {
   const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), close = () => setOpen(false);
-  const items = useWays(menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...goes })), there = items.length > 0;
+  const items = useWays(menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...(way.why && { note: way.why, disabled: true }), ...goes })), there = items.length > 0;
   useEffect(() => { if (!there) close(); }, [there]);
   return {
     state: <NetState state={net.state} text={net.text} short={net.short} old={net.stale} work={!net.stale} {...(there && { open, press: 'net.menu', onPress: (from) => { opener.current = from; setOpen(true); } })} />,
