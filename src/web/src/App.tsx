@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { reportCalls, type CoreError, type ListCalls, type LockState, type PlanPost, type StartRequest } from './answer.ts';
+import { BookContext, type Book } from './book.ts';
+import { bookFrom, useBookAddress } from './bookAddress.ts';
 import type { AppCalls } from './components/AddApp.tsx';
 import { FlowsPage } from './components/FlowsPage.tsx';
 import { FirstRun, type SetupCalls } from './components/FirstRun.tsx';
@@ -29,7 +31,7 @@ import { AppAnswersContext, ClosingContext } from './useClosing.ts';
 import { useOwnPictures } from './useOwnPictures.ts';
 import { useInputReports } from './useInputReports.ts';
 import { noDraft, ReportContext, type ReportCalls, type ReportDraft } from './useReport.ts';
-import { useTools } from './tools.ts';
+import { useTools, withRole } from './tools.ts';
 import { ToastContext, useToast } from './useToast.ts';
 import { aircraftFor } from './wallpaperAircraft.ts';
 import { useLiveState } from './useLiveState.ts';
@@ -97,9 +99,11 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const lastPlace = useRef<LastPlace | null>(null);
   const snapshot = useMemo(() => (last && lost ? withoutReads(last) : last), [last, lost]);
   const [opened, setOpened] = useState<string | null>(null);
-  const [view, setView] = useState<OwnPage | null>(null);
+  // Only the new pages have a place in the address.
+  const [addressed] = useState(() => (wanted ? bookFrom(window.location.search) : null));
+  const [view, setView] = useState<OwnPage | null>(addressed && 'logbook');
   // Where in Insights the pilot is lives here: a debrief or a lock unmounts the page.
-  const [sub, setSub] = useState<Sub>({ tab: 'logbook' });
+  const [sub, setSub] = useState<Sub>(addressed ?? { tab: 'logbook' });
   // What was typed on Start lives here, above the lock: it is in memory only and never sent.
   // Null until something is touched: the card then shows what the offer says, such as what a cancel kept.
   const [draft, setDraft] = useState<StartDraft | null>(null);
@@ -273,6 +277,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const appCalls = { appChoices, browseApp };
   const historyCalls = { history, readHistory, bringIn, dropHistory, removeHistory };
   const book = view === 'logbook';
+  useBookAddress(!!line && !!snapshot, book ? sub : null);
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
   const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0);
   // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
@@ -338,6 +343,12 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     setOpened(told.open === 'debrief' ? told.id : null);
   }), []);
 
+  const insightsCalls = { insights, approaches, saveGoals, mute, unmute };
+  const logbook = (calls: Partial<InsightsCalls>) => (snapshot
+    ? <InsightsPages snapshot={snapshot} lost={lost} sub={sub} onSub={setSub} onOpen={setOpened} onStart={() => go(null)} {...insightsCalls} {...calls} {...historyCalls} /> : null);
+  const newBook: Book = {
+    ...insightsCalls, history, sub, onSub: setSub, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }), today: logbook,
+  };
   const shownPage = () => {
     // After all the hooks: an early return above them would crash React at the first lock.
     if (lock.locked) return <LockScreen lock={lock} unlock={unlock} />;
@@ -350,8 +361,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
         draft={draft ?? draftOf(snapshot.offer)} change={change} opening={then} onOpened={() => setThen(null)} />;
     }
     if (snapshot && page === 'logbook') {
-      return <InsightsPages snapshot={snapshot} lost={lost} sub={sub} onSub={setSub} onOpen={setOpened} onStart={() => go(null)}
-        insights={insights} approaches={approaches} saveGoals={saveGoals} mute={mute} unmute={unmute} {...historyCalls} />;
+      return logbook({});
     }
     if (snapshot && page === 'firstRun') return <FirstRun {...calls} {...appCalls} {...historyCalls} />;
     if (snapshot && page === 'start') {
@@ -370,7 +380,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
   const drawnPage = () => (line ? (
-    <LineApp told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp>
+    <BookContext.Provider value={newBook}><LineApp told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace}>{shownPage()}</LineApp></BookContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (

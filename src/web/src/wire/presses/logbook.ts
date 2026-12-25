@@ -1,18 +1,20 @@
-// The presses of the Logbook: the goals, the notes, the history.
-import {
-  getApproaches, getInsights, postBringIn, postDropHistory, postGoals, postHistoryRead, postRemoveHistory, postUnmute,
-} from '../../answer.ts';
-import type { GoalChoice, MuteTopic } from '../../state.ts';
+// The presses of the Logbook that belong to no one tab, those of its flights and those of the history. Each other tab has its own file.
+import { postBringIn, postDropHistory, postHistoryRead, postRemoveHistory } from '../../answer.ts';
 import type { PressRow } from '../rows.ts';
 
 export const logbook = {
-  'ins.goals.save': { on: 'Goal sheet: Save, "Use wayPoint\'s pick"', does: 'save the goals', who: 'all', kind: 'choice', send: ({ goals, version }: { goals: GoalChoice[]; version: string }) => postGoals(goals, version), until: 'H3' },
-  'ins.unmute': { on: '"Turn on" at a muted note', does: 'tell it again', who: 'all', each: ({ topic }: { topic: MuteTopic }) => topic, send: ({ topic }: { topic: MuteTopic }) => postUnmute(topic), until: 'H6' },
-  'app.again': { on: '"Try again" at the approaches', does: 'read them again', who: 'all', send: () => getApproaches(), until: 'H5' },
-  'log.again': { on: '"Try again" at the flights', does: 'read them again', who: 'all', send: () => getInsights(), until: 'F2' },
-  'hist.read': { on: '"See what" the network has', does: "read the network's history", who: 'all', works: 'act.history', send: () => postHistoryRead(), until: 'F2' },
-  'hist.bring': { on: '"Bring in" the history, "Bring in again"', does: 'bring in the preview that was shown', who: 'all', works: 'act.backup', send: ({ preview }: { preview: string }) => postBringIn(preview), until: 'F2' },
-  'hist.drop': { on: '"Not now"', does: 'put the preview away', who: 'all', send: () => postDropHistory(), until: 'F2' },
-  'hist.remove': { on: '"Remove the imported history" in its dialog', does: 'remove it', who: 'all', send: () => postRemoveHistory(), until: 'F2' },
-  'ap.turn': { on: 'The globe: drag, arrow keys, plus, minus', does: 'turn the globe, or choose an airport', who: 'all', until: 'H8' },
+  'log.tab': { on: 'Tabs: Insights, Flights, You, Aircraft, Airports, Evenings', does: 'show that part of the Logbook', who: 'all' },
+  'log.again': { on: '"Try again" at the flights', does: 'read them again', who: 'all' },
+  'log.start': { on: '"No flights yet. Start one."', does: 'open Fly', who: 'all' },
+  'log.pick': { on: 'A landing on the line', does: 'choose it; a second press opens its debrief', who: 'all' },
+  'log.open': { on: 'A flight row', does: 'open its debrief, which reads itself', who: 'all' },
+  'log.measured': { on: '"How measured"', does: 'say where the figures come from', who: 'all' },
+  'log.more': { on: '"Show more"', does: 'show 50 more of the imported flights', who: 'all' },
+  'hist.id': { on: '"Settings", where the history needs an ID', does: "open the network's place in Settings", who: 'all' },
+  'hist.read': { on: '"See what" the network has, "Bring in again", "Try again"', does: "read the network's history", who: 'all', works: 'act.history', send: () => postHistoryRead() },
+  'hist.bring': { on: '"Bring in" the history', does: 'bring in the preview that was shown', who: 'all', works: 'act.backup', send: ({ preview }: { preview: string }) => postBringIn(preview) },
+  'hist.drop': { on: '"Not now", "Stop"', does: 'put the preview away, or end the read', who: 'all', send: () => postDropHistory() },
+  'hist.ask': { on: '"Remove the imported history"', does: 'ask first', who: 'all' },
+  'hist.keep': { on: '"Keep it" in the dialog', does: 'close the question', who: 'all' },
+  'hist.remove': { on: '"Remove the imported history" in its dialog', does: 'remove it', who: 'all', send: () => postRemoveHistory() },
 } as const satisfies Record<string, PressRow>;

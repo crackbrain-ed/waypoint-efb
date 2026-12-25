@@ -1,0 +1,6 @@
+/* Today's part under the new tabs. Its own row of tabs stays away, and what else stood in that row keeps its place. So do the name and the
+   clock of its head: the new head has them. The button that locks this screen stays; without one the head takes no room. */
+.wl-page-logbook__before-part .wp-app .ix-tabs { display: none; }
+.wl-page-logbook__before-part .wp-app { --app-header-h: 0px; }
+.wl-page-logbook__before-part .wp-app .wp-app__header { height: auto; min-height: 0; padding-top: 0; padding-bottom: 0; border-bottom: 0; background: none; }
+.wl-page-logbook__before-part .wp-app .wp-app__header .wp-place, .wl-page-logbook__before-part .wp-app .wp-app__header .wp-clock { display: none; }

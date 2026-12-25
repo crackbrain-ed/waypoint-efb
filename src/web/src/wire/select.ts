@@ -363,6 +363,7 @@ export const debrief = {
 
 export const insights = {
   flights: (i: Insights) => i.flights,
+  unreadable: (i: Insights) => i.unreadable,
   band: (i: Insights) => i.band,
   method: (i: Insights) => i.method,
   scoreMethod: (i: Insights) => i.scoreMethod,

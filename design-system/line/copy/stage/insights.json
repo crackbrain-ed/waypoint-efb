@@ -1,0 +1,23 @@
+[
+  "How measured",
+  "Close",
+  "Source",
+  "Age",
+  "Method",
+  { "says": "{}, and {network}'s public history, imported", "reads": "{}, and VATSIM's public history, imported" },
+  "G",
+  "{} ft/min",
+  "ft/min",
+  "in your band",
+  "outside your band",
+  "Soft or good {n} times in a row.{longest}",
+  "That's your longest run.",
+  "G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway.",
+  "an official source",
+  "a good source",
+  "a source of medium quality",
+  "a weak source",
+  "a general limit",
+  "{}: hard from {} G, a general limit, as wayPoint has no figure for this type ({}).",
+  "{}: hard from {} G ({}, {})."
+]

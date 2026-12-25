@@ -1,6 +1,6 @@
 // The presses before a flight: the form, the airline's lists, the events.
 import {
-  getDebrief, listCalls, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
+  listCalls, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
 } from '../../answer.ts';
 import { searchAirports } from '../../airports.ts';
 import type { PcPage } from '../../onThePc.ts';
@@ -42,8 +42,4 @@ export const fly = {
   'evt.pick': { on: 'An airport on the globe or in a row', does: 'show its events and turn the globe', who: 'all', until: 'E13' },
   'evt.flights': { on: '"Flights to" an airport', does: 'back to the first screen with the airport chosen', who: 'all', until: 'E13' },
   'evt.site': { on: "An event's name", does: "open the event's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ page }: Page) => page, until: 'E13' },
-
-  'ins.last.open': { on: '"Open debrief"', does: "open the last flight's debrief", who: 'all', newest: true, each: ({ flight }: { flight: string }) => flight, send: ({ flight }: { flight: string }) => getDebrief(flight), until: 'H1' },
-  'ins.20.pick': { on: 'A chosen flight', does: 'open its debrief', who: 'all', newest: true, each: ({ flight }: { flight: string }) => flight, send: ({ flight }: { flight: string }) => getDebrief(flight), until: 'H2' },
-  'log.open': { on: 'A flight row', does: 'open its debrief', who: 'all', newest: true, each: ({ flight }: { flight: string }) => flight, send: ({ flight }: { flight: string }) => getDebrief(flight), until: 'F2' },
 } as const satisfies Record<string, PressRow>;

@@ -3,6 +3,8 @@ import { Icon } from '../base/Icon.tsx';
 export interface ListedFlight {
   id: string;
   route: string;
+  /** What its airports are called, on a line of its own. */
+  names?: string;
   date: string;
   aircraft: string;
   /** The landing: its figure and what stands behind it, "150 ft/min, good". Without a figure a word: "Not recorded". */
@@ -20,14 +22,14 @@ export interface FlightListProps { rows: readonly ListedFlight[]; press: string;
 
 const Under = ({ text }: { text?: string }) => (text ? <span className="wl-flight-list__under">{text}</span> : null);
 
-/** Flights, one per row. On a phone each takes two lines. */
+/** Flights, one per row. On a phone the day and the aircraft stand under the route. */
 export function FlightList({ rows, press, onOpen }: FlightListProps) {
   return (
     <ul>
       {rows.map((f) => {
         const cells = (
           <>
-            <span className="wl-flight-list__route">{f.route}<Under text={f.mark} /></span>
+            <span className="wl-flight-list__route">{f.route}<Under text={f.names} /><Under text={f.mark} /></span>
             <span className="wl-flight-list__quiet wl-flight-list__date">{f.date}<Under text={f.under?.date} /></span>
             <span className="wl-flight-list__quiet wl-flight-list__aircraft">{f.aircraft}<Under text={f.under?.aircraft} /></span>
             <span className={f.recorded ? 'wl-flight-list__landing' : 'wl-flight-list__landing wl-flight-list__quiet'}>

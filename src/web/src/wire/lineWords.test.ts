@@ -2,6 +2,7 @@
 // copy inventory (design-system/line/copy), what a stage draws stands there too, a sentence with a name in it reads as today under the
 // shipped catalogue, and what can't be read has its short sign and never a figure.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { warningSay } from '../brief.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
@@ -305,4 +306,25 @@ test('risk 2: a fault in a source, a style or the inventory is found with its pl
 test('every stage has a name for its file', () => {
   for (const name of ['cruise', 'climb', 'onStand', 'resume', 'unknown']) assert.ok(stages().includes(name), name);
   assert.ok(inventory().some((c) => c.folder === 'stage' && c.name === 'shared'));
+});
+
+test('a part of a page or a stage has a copy file of its own: logbook.you.json is of the logbook', () => {
+  const source: Files = [['pages/logbook/You.tsx', 'export const A = () => <p>Your own range</p>;']];
+  const faults = (at: string) => wrongWords(source, [{ folder: 'pages', name: at, entries: [{ says: 'Your own range' }] } as Copy]);
+  assert.deepEqual(faults('logbook.you'), []);
+  assert.deepEqual(faults('logbook'), []);
+  assert.ok(faults('settings.you').some((f) => f.includes('not in the copy inventory')));
+  assert.ok(faults('settings.you').some((f) => f.includes('there is no such page')));
+});
+
+test('the sentences each part names read as today under the shipped catalogue', async () => {
+  learn(wholeCatalogue());
+  const folder = new URL('../testing/named/', import.meta.url), files = readdirSync(folder);
+  assert.ok(files.length > 0);
+  for (const name of files) {
+    const { copy, today } = (await import(new URL(name, folder).href) as { default: { copy: string; today: string[] } }).default;
+    const says = inventory().find((c) => `${c.folder}/${c.name}` === copy)!.entries.filter((e) => jobIn(e.says)).map((e) => say(e.says));
+    assert.ok(today.length > 0, name);
+    for (const sentence of today) assert.ok(says.includes(sentence), `${name}: ${sentence}`);
+  }
 });
