@@ -6,6 +6,8 @@ It runs on Windows as a tray program with its own window. The same page opens on
 
 Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 
+![Fly in cruise: the distance to go, the values, the controllers likely online, and the flight as one line with the aircraft on it. Example data.](docs/img/cruise.png)
+
 ## Features
 
 - **Dispatch, step by step.** wayPoint works on vAMSYS's, SimBrief's and VATSIM's own pages, in a browser window of its own. The window stays hidden and opens only when you are needed: a sign-in, an airline choice, a security check or a problem. Your tools, vPilot (through a plugin) and Pegasus follow. Each step shows who does it and what happened, and nothing starts before the booking, the plan and the filing are confirmed.
@@ -14,7 +16,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Or do it yourself.** **Book for me in vAMSYS** and **Generate the plan for me** are on at first; switch either off in Flows and you press the button.
 - **Limits.** wayPoint limits how often it asks each online service, and leaves one alone for a while after it refuses.
 - **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing. After MSFS closes, wayPoint counts down and asks Any2GSX, GSX, Active Sky, vPilot and Pegasus to close, unless you press **Keep them open**. It never forces one. This is on by default, also once for everyone who updates to 1.0.6; switch it off at the foot of **Flows**.
-- **Follows the flight** from the sim. The whole flight is one band from off blocks to on blocks; the leg you are on is open, with its values and what comes next.
+- **Follows the flight** from the sim. The whole flight is one line from off blocks to on blocks, with the aircraft on it, its values above and what comes next ahead.
 - **Weather in plain words** at both ends, from the ATIS on VATSIM or from Active Sky. What can't be read says why.
 - **Briefs.** A flight brief at the stand, an arrival brief from top of descent, a summary once you are parked. They hold the forecast for your destination and the storm and turbulence warnings on your route. wayPoint reads those from aviationweather.gov and sends it only your destination's airport code. **More**, **Briefing** switches between text and figures.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
