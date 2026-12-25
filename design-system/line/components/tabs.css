@@ -10,5 +10,5 @@
   .wl-tabs__tab:hover { color: var(--wl-color-text); }
   .wl-tabs__tab[aria-selected="true"] { border-color: var(--wl-color-text); color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
   /* On a phone the row slides: five places stand whole, and the beginning of the sixth shows that more follows. */
-  @media (max-width: 700px) { .wl-tabs { gap: var(--wl-space-4); } }
+  @media (max-width: 700px) { .wl-tabs { gap: var(--wl-space-3); } }
 }
