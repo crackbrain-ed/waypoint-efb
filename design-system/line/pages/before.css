@@ -6,8 +6,7 @@
   .wl-page-before__label { color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-page-before__under { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); align-items: center; gap: 0 var(--wl-space-6); }
   .wl-page-before__line { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); color: var(--wl-color-muted); }
-  .wl-page-before__line { white-space: nowrap; }
-  .wl-page-before__text { white-space: normal; }
+  .wl-page-before__links { display: flex; flex: none; gap: var(--wl-space-3); white-space: nowrap; }
   .wl-page-before__line[data-tone="caution"] { grid-column: 1 / -1; color: var(--wl-color-text); }
   @media (max-width: 900px) {
     .wl-page-before__net { grid-column: span 2; justify-items: stretch; }
