@@ -1,3 +1,4 @@
+import { meet, type Box } from '../line/geometry.ts';
 import { signAt } from '../line/sign.ts';
 
 export interface SunMarkProps {
@@ -11,6 +12,8 @@ export interface SunMarkProps {
   time?: string | null;
   /** Nothing of the mark stands lower than this: the small steps begin there. Where they begin too near to the line there is no mark. */
   floor?: number;
+  /** What stands there already. Words that would cover its words come first: there is no mark then. */
+  taken?: readonly Box[];
   /** How far it is night, 0 to 1. */
   stars?: number;
 }
@@ -26,9 +29,10 @@ const HALF = 46, SMALL = 600;
 const sky = Array.from({ length: STARS }, (_, i) => ({ x: (i * 0.7549) % 1, y: 0.03 + 0.5 * ((i * 0.5698) % 1), r: 0.7 + ((i * 7) % 8) / 10 }));
 
 /** Sunset or sunrise by the line, and the stars of the night. Drawn inside the line's picture, under everything on it. */
-export function SunMark({ width, height, at, kind, time, floor, stars = 0 }: SunMarkProps) {
+export function SunMark({ width, height, at, kind, time, floor, taken, stars = 0 }: SunMarkProps) {
   const night = Number.isFinite(stars) ? Math.min(1, Math.max(0, stars)) : 0;
-  const y = at ? Math.min(at.y + UNDER, height - 26, (floor ?? height) - 26) : 0, edge = (width < SMALL ? 32 : 64) + HALF, mark = at && kind && time && (floor === undefined || floor - 26 >= at.y + NEAR) && at.x > edge && at.x < width - edge;
+  const y = at ? Math.min(at.y + UNDER, height - 26, (floor ?? height) - 26) : 0, edge = (width < SMALL ? 32 : 64) + HALF, mark = at && kind && time && (floor === undefined || floor - 26 >= at.y + NEAR) && at.x > edge && at.x < width - edge
+    && !taken?.some((t) => meet(t, { left: at.x - HALF, right: at.x + HALF, top: y + 8, bottom: y + 23 }));
   return (
     <>
       {night > 0 && <g className="wl-sun-mark__stars" style={{ opacity: night }} aria-hidden="true">{sky.map((s, i) => <circle key={i} className="wl-sun-mark__star" cx={Math.round(s.x * width)} cy={Math.round(s.y * height)} r={s.r} />)}</g>}

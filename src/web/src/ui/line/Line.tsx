@@ -131,7 +131,8 @@ function Picture({ model, label, drawing = null, steps: given, apps, activity, r
   const side = view.small ? view.width * 0.1 : size.axis, end = view.width - side, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
   // The route stands under the steps, or is not drawn.
   const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 8) * 2);
-  const pressed = all.stops.filter((s) => s.stop.press), up = lifted(pressed);
+  // A stop near the edge of the window has the whole of its button in it, and none reaches over the presses above the line.
+  const pressed = all.stops.filter((s) => s.stop.press), up = lifted(pressed), whole = (left: number) => Math.min(size.width - HIT / 2, Math.max(HIT / 2, left));
   return (
     <>
       <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
@@ -152,7 +153,7 @@ function Picture({ model, label, drawing = null, steps: given, apps, activity, r
       </svg>
       {pressed.map(({ stop, x: left, y: top }, i) => (
         <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
-          style={{ left, top: up[i] ? top - HIT / 2 : top, zIndex: up[i] ? 0 : 1 }} onClick={(e) => stop.press!.run(e.currentTarget)} />
+          style={{ left: whole(left), top: Math.max(HIT / 2, up[i] ? top - HIT / 2 : top), zIndex: up[i] ? 0 : 1 }} onClick={(e) => stop.press!.run(e.currentTarget)} />
       ))}
       {apps && all.apps && <div className="wl-line__apps" style={all.apps}><AppStrip {...apps} /></div>}
       {steps && all.steps && (

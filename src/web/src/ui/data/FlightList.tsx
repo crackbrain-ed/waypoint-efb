@@ -22,10 +22,10 @@ export interface FlightListProps { rows: readonly ListedFlight[]; press: string;
 
 const Under = ({ text }: { text?: string }) => (text ? <span className="wl-flight-list__under">{text}</span> : null);
 
-/** Flights, one per row. On a phone the day and the aircraft stand under the route. */
+/** Flights, one per row. In a narrow place, as on a phone, the day and the aircraft stand under the route. */
 export function FlightList({ rows, press, onOpen }: FlightListProps) {
   return (
-    <ul>
+    <ul className="wl-flight-list">
       {rows.map((f) => {
         const cells = (
           <>
