@@ -37,5 +37,6 @@
   "plan",
   { "says": "Same airports, alternate, level, aircraft and route as the plan.", "from": "seen.ts" },
   { "says": "{sim} is running", "from": "seen.ts" },
-  { "says": "wayPoint is connected to it.", "from": "seen.ts" }
+  { "says": "wayPoint is connected to it.", "from": "seen.ts" },
+  "Stop Dispatch"
 ]

@@ -40,6 +40,8 @@ function service(s: Snapshot, page: Page, { id, state, word, count }: Service): 
   return { ...drawn, figure: count.now, ...(unit && { unit }), ...good, more };
 }
 
+const COUNTDOWN = "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.";
+
 /** What the handling is at. The ring fills by the passengers, and by the fuel where nobody boards. */
 function atWork(all: Service[]): StageSentence | null {
   const busy = (['boarding', 'fuel', 'cargo'] as const).flatMap((id) => all.filter((x) => x.id === id && (x.state === 'running' || x.state === 'called')));
@@ -71,7 +73,7 @@ export function prepare(s: Snapshot, page: Page): StageDrawing {
   const list: StageList = { title: 'At the stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s)], ...readAgain(s, page) };
   return drawingOf(s, page, {
     says: [atWork(all) ?? (loaded ? next(s, all) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
-    values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: ofPlan(s) }), of('boarding'), of('fuel'), of('cargo'), use],
+    values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [measured(COUNTDOWN)])] }), of('boarding'), of('fuel'), of('cargo'), use],
     place: { at: AT_STAND, placed: true }, shape: { before: beforeOf(s, page), camera: [-1.6, 5.4], ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
 }

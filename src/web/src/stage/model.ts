@@ -11,6 +11,7 @@ import { climb } from './climb.ts';
 import { cruise } from './cruise.ts';
 import { dispatch, withCall, withStep, type StageAsk, type StageQuestion } from './dispatch.ts';
 import { approach, descent } from './descent.ts';
+import type { Ending } from './dialogs.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageList } from './more.ts';
 import type { StageNet } from './net.ts';
@@ -52,6 +53,8 @@ export interface StageDrawing {
   over?: StageQuestion[];
   /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
   route?: number | null;
+  /** While Dispatch runs: the flight that a press beside the step stops, after its question. */
+  stop?: Ending | null;
 }
 /** One that is not built here yet is drawn by the page of today. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);

@@ -72,7 +72,7 @@ export const useOuts = (outs: StageWay[], place: Place, actions: Actions): Out[]
 /** The online state beside the callsign, and the menu it opens. With nothing to press it is only told. */
 export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, actions: Actions): { state: ReactNode; menu: ReactNode } {
   const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), close = () => setOpen(false);
-  const items = useWays(menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...goes })), there = items.length > 0;
+  const items = useWays(menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...(way.why && { note: way.why, disabled: true }), ...goes })), there = items.length > 0;
   useEffect(() => { if (!there) close(); }, [there]);
   return {
     state: <NetState state={net.state} text={net.text} short={net.short} old={net.stale} work={!net.stale} {...(there && { open, press: 'net.menu', onPress: (from) => { opener.current = from; setOpen(true); } })} />,
@@ -89,15 +89,15 @@ export function useEarly(actions: Actions, id: SentId): string | null {
 /** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
 const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read'];
 /** A sentence of the model as it is drawn. */
-export const drawSentence = ({ tone, icon, app, text, second, tag, share, time }: StageSentence, lost: boolean): ReactNode => <Sentence tone={tone} icon={icon} app={app} second={second} tag={tag} share={share} time={time} work={!lost}>{text}</Sentence>;
+export const drawSentence = ({ tone, icon, app, text, second, tag, share, time, ends }: StageSentence, lost: boolean, little = false): ReactNode => <Sentence tone={tone} icon={icon} app={app} second={little && ends ? undefined : second} tag={tag} share={share} time={time} work={!lost}>{text}</Sentence>;
 /** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. `listed`: the list that is open. */
-export function useSaid({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, lost: boolean, actions: Actions, listed: StageList | null = null): { drawn: ReactNode; refused: boolean } {
+export function useSaid({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, lost: boolean, actions: Actions, little = false, listed: StageList | null = null): { drawn: ReactNode; refused: boolean } {
   const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...[step, ...(step?.questions ?? [])].flatMap((q) => q?.ways ?? []).map((w) => w.press as SentId), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet]).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
   // One that came too early is over by itself. While the open list has its press, the words stand there.
   const held = useEarly(actions, 'dis.read'), there = !!listed?.presses?.some((p) => p.press === 'dis.read');
   const refused = useSyncExternalStore(actions.subscribe, () => ids.filter((id) => id !== 'dis.read' || (held !== null && !there) || actions.refusal(id)?.code !== 'too-early').map(actions.refusal).find((r) => r !== null) ?? null);
   // Questions that stand together are drawn with their presses, so here is only what is said over them.
-  const own = sentence && !step?.questions ? drawSentence(sentence, lost) : null;
+  const own = sentence && !step?.questions ? drawSentence(sentence, lost, little) : null;
   // The presses of a step stay, and so do the words they answer.
   if (refused && !lost) return { refused: true, drawn: <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{step && own}</> };
   return { refused: false, drawn: own };
