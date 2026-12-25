@@ -1,7 +1,9 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { Button } from '../../base/Button.tsx';
+import { Greeting } from '../../base/Greeting.tsx';
 import { Icon } from '../../base/Icon.tsx';
 import { Tag } from '../../base/Tag.tsx';
+import { WhereTo } from '../../form/WhereTo.tsx';
 import { BottomSheet } from '../../overlay/BottomSheet.tsx';
 import { AppShell, type Stage } from '../../shell/AppShell.tsx';
 import { Banner } from '../../shell/Banner.tsx';
@@ -41,7 +43,7 @@ const Box = ({ label, value, second, icon, need, open }: { label: string; value:
 const Open = () => (
   <div style={{ position: 'relative', display: 'grid' }}>
     <Box label="Flight" value="Choose" need open />
-    <div className="g-list wl-popover">{Array.from({ length: 12 }, (_, i) => <button type="button" className="g-list__row" key={i}>XAMPLE{i + 1}, XEXA to XEXB</button>)}</div>
+    <div className="g-list wl-popover">{Array.from({ length: 14 }, (_, i) => <button type="button" className="g-list__row" key={i}>XAMPLE{i + 1}, XEXA to XEXB</button>)}</div>
   </div>
 );
 const Boxes = ({ chosen, open }: { chosen?: boolean; open?: boolean }) => <>
@@ -100,7 +102,7 @@ const ready = (): Stage => ({
 });
 const first = (open: boolean): Stage => ({
   before: true, boxes: <Boxes open={open} />, set: <Under />, line: <Line stops={STOPS} />, foot: <Both first />, pictures: cities,
-  values: <><p className="wl-sentence wl-sentence--ask">Hi, where do you want to go today?</p><Row><Lead word>XEXA to <input className="wl-lead-value__field" placeholder="where?" aria-label="Where to" /></Lead></Row></>,
+  values: <><Greeting>Hi, where do you want to go today?</Greeting><WhereTo before="XEXA to" hint="where?" label="Where to" press="example" value="" onCode={() => {}} /></>,
 });
 const stages: Record<string, () => Stage> = {
   ready, cruise, first: () => first(false), box: () => first(true),

@@ -1,7 +1,7 @@
 // The light and the weather on the page of a flight: the sky behind it, what stands under the line, and the airports in the foot with the
 // list behind each name. The words come from stage/, the choice Brief or METAR is this browser's.
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { airportLine } from '../../airports.ts';
+import { placeLine } from '../../wire/placeName.ts';
 import { footOf } from '../../stage/foot.ts';
 import { endsOf } from '../../stage/light.ts';
 import type { StageDrawing } from '../../stage/model.ts';
@@ -41,7 +41,7 @@ function useSame<T>(now: T): T {
 
 export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost' | 'still'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
   const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
-  const light = lightOf(told, stage, line, ends), names = { from: airportLine(infos.from), to: airportLine(infos.to) };
+  const light = lightOf(told, stage, line, ends), names = { from: placeLine(infos.from), to: placeLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
   const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;

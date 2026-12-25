@@ -169,7 +169,8 @@ test('while the core\'s refusal stands in the sentence, each old value has its a
 
 test('the sim\'s state stands beside every page of today in the new frame', async () => {
   for (const [state, says] of [['paused', 'Paused'], ['running', 'Running'], ['off', 'Off']] as const) {
-    const s = load('start-empty');
+    // The page before a flight has its own form; a callsign that is still connected has the page of today until E9b.
+    const s = Object.assign(load('start-empty'), { stillConnected: 'XAMPLE1' });
     s.sim.state = state;
     const { page, end } = await openLine(s);
     assert.equal(page.text('.wl-page-around__nav [data-v="sim.state"]').replace(/.* /, ''), says);
@@ -344,7 +345,7 @@ test('risk 4: the lost connection stands in the sentence and beside the callsign
 
 test('what is not built here yet is the page of today in the new frame', async () => {
   for (const name of ['start-recent', 'start-empty'] as const) {
-    const { page, end } = await openLine(load(name));
+    const { page, end } = await openLine(Object.assign(load(name), { stillConnected: 'XAMPLE1' }));
     assert.equal(page.all('.wl-page-around__today .wp-app').length, 1, name);
     assert.equal(page.all('.wl-nav-rail').length, 1, name);
     end();

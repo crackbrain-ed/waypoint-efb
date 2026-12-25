@@ -1,3 +1,5 @@
+import { Greeting } from '../../../base/Greeting.tsx';
+import { WhereTo } from '../../../form/WhereTo.tsx';
 import { InPage } from '../../line.tsx';
 import { STAGES } from '../../flight.ts';
 import { Boxes, foot, SetFor } from '../../before.tsx';
@@ -12,10 +14,7 @@ export default function Scene({ view }: { view?: string }) {
   return (
     <Page time={time} clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} bare stage={() => ({
       before: true, boxes: <Boxes />, set: <SetFor />, line: <InPage {...STAGES.ready} />, ...foot(time, false),
-      values: <>
-        <p className="wl-sentence wl-sentence--ask">Hi, where do you want to go today?</p>
-        <ul className="wl-value-grid wl-value-grid--row"><li className="wl-value-grid__item wl-value-grid__lead"><div className="wl-lead-value wl-lead-value--word"><span className="wl-lead-value__figure">XEXA to <input className="wl-lead-value__field" placeholder="where?" aria-label="Where to" /></span></div></li></ul>
-      </>,
+      values: <><Greeting>Hi, where do you want to go today?</Greeting><WhereTo before="XEXA to" hint="where?" label="Where to" press="example" value="" onCode={() => {}} /></>,
     })} />
   );
 }
