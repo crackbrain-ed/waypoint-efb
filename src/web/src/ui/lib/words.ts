@@ -4,9 +4,9 @@
 export interface Area { left: number; top: number; right: number; bottom: number }
 
 /** What is only heard; the drawn sky, stars and weather, which have no words of their own; and what runs along the line or around the aircraft, which count themselves. */
-const UNSEEN = '.wl-said, .wl-app-shell__pictures, .wl-sun-mark__stars, .wl-conditions, .wl-line-activity__dot, .wl-line-activity__ring, defs, style, script, template';
+const UNSEEN = ['.wl-said', '.wl-app-shell__pictures', '.wl-sun-mark__stars', '.wl-conditions', '.wl-line-activity__dot', '.wl-line-activity__ring', 'defs', 'style', 'script', 'template'].join();
 /** The one drawing as wide as the page. It is taken part by part; any other drawing counts whole. */
-const LINE = '.wl-line', ALONG = '.wl-line__path, .wl-stretch__path, .wl-line-activity__route', WHOLE = 'text, .wl-aircraft', DRIFTS = '.wl-wind-arrow';
+const LINE = '.wl-line', ALONG = ['.wl-line__path', '.wl-stretch__path', '.wl-line-activity__route'].join(), WHOLE = ['text', '.wl-aircraft'].join(), DRIFTS = '.wl-wind-arrow';
 /** What draws by itself: what stands in it is no text of the page. */
 const DRAWN = /^(svg|canvas|img|input|textarea|select|video)$/i;
 /** So far apart are the points a long line is taken by. */

@@ -20,12 +20,9 @@ if (out) mkdirSync(out, { recursive: true });
 const web = fileURLToPath(new URL('..', import.meta.url));
 const { output } = await build({
   root: web, configFile: join(web, 'vite.config.ts'), logLevel: 'error',
-  build: { write: false, minify: false, reportCompressedSize: false, chunkSizeWarningLimit: Infinity, rolldownOptions: { input: { page: join(web, 'gallery.html'), behind: join(web, 'src/testing/behindPage.tsx') }, preserveEntrySignatures: 'allow-extension' } },
+  build: { write: false, minify: false, reportCompressedSize: false, chunkSizeWarningLimit: Infinity, rolldownOptions: { input: join(web, 'src/testing/behind.html') } },
 });
-const files = new Map(output.map((f) => [`/${f.fileName}`, f.type === 'chunk' ? f.code : f.source])), entry = output.find((f) => f.type === 'chunk' && f.name === 'behind' && f.isEntry);
-// The styles are those of the gallery's own page.
-const html = String(files.get('/gallery.html')), styles = html.match(/<link rel="stylesheet"[^>]*>/g)?.join('') ?? '';
-files.set('/behind.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${styles}</head><body class="wl-root"><div id="gallery"></div><script type="module" src="/${entry.fileName}"></script></body></html>`);
+const files = new Map(output.map((f) => [`/${f.fileName}`, f.type === 'chunk' ? f.code : f.source]));
 
 /** The hard pictures a pilot could have. Each is a drawing, but one: 2560 by 8192 points with a line of 3 across, as a JPEG the page keeps. */
 const svg = (inside, w = 1600, h = 1000) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inside}</svg>`, all = (fill) => `<rect width="100%" height="100%" fill="${fill}"/>`;
@@ -68,7 +65,7 @@ try {
   const { page } = edge;
   const frames = `new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)`;
   await page.size(1280, 800, false);
-  await page.send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/behind.html` });
+  await page.send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/src/testing/behind.html` });
   await page.until('Boolean(window.behind)', 'the page');
   // A white line and a black one, each 3 points thin, in a picture as large as wayPoint keeps one. It is made by the browser, as the pilot's own is.
   for (const [name, ground, line] of [['line-white', '#000', '#fff'], ['line-black', '#fff', '#000']]) {

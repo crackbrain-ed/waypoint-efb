@@ -1,9 +1,6 @@
 // The page of scripts/behindWords.mjs: the scenes of the gallery over any picture, with the light the page itself measures and the limits it sets.
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import '../../../../design-system/line/line.css';
-import '../../../../design-system/line/icons.js';
-import '../ui/gallery/gallery.css';
 import { shippedWallpapers } from '../components/Wallpaper.tsx';
 import { LINE_AHEAD, MOST_SHOWN, showLimit } from '../stage/behind.ts';
 import { setTheme } from '../ui/base/theme.ts';

@@ -42,7 +42,9 @@ test('a colour written out in the sheet\'s style is found, in whatever way it is
 
 test('the line on a sheet looks as the line itself: the same colour, thickness, dots and strength', () => {
   const looks = (css: string, block: string, kind: string) => Object.fromEntries((parse(css) as { rules: { sel: string; decls: [string, string][] }[] }).rules
-    .filter((r) => r.sel === `.${block}` || r.sel === `.${block}--${kind}`).flatMap((r) => r.decls));
+    .filter((r) => r.sel === `.${block}` || r.sel === `.${block}--${kind}`)
+    // A sheet has no picture behind it: what the page sets over one has its plain value.
+    .flatMap((r) => r.decls.map(([name, value]) => [name, value.replace(/^var\(--wl-line-ahead, ([\d.]+)\)$/, '$1')] as const)));
   const own = readFileSync(new URL('../scripts/themeSheet.css', import.meta.url), 'utf8');
   for (const kind of ['flown', 'away', 'ahead', 'none', 'unknown']) {
     const real = looks(read('components/line.css'), 'wl-line__path', kind);
