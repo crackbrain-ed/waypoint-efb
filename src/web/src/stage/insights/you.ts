@@ -66,7 +66,7 @@ function landingFigures(view: Insights): Figure[] {
   const rateFigure = medianRate === null ? { sign: NONE } : { figure: numberText(medianRate), unit: 'ft/min' };
   if (last10.value === null) {
     const touch = touchOf({ g: null, word: null, rate: medianRate }, view.band);
-    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, ...(touch && { unit: `ft/min, ${touch.word}`, note: list('G not recorded', rateNote) }) }];
+    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, ...(touch && { note: list(touch.word, 'G not recorded', rateNote) }) }];
   }
   const shown = last10.value.toFixed(2), word = wordOf(Number(shown), view);
   return [{

@@ -77,7 +77,7 @@ test('the word of the median follows the limits of the types in the core, and th
 
 test('without a G the rate leads with its band, and without either it says so', () => {
   assert.equal(fig(youViews['without G'](), 'g'), undefined);
-  assert.match(fig(youViews['without G'](), 'rate')!.join(' | '), /^Landing, last 10 \| \d+ ft\/min, in your band \| G not recorded, the median; it was/);
+  assert.match(fig(youViews['without G'](), 'rate')!.join(' | '), /^Landing, last 10 \| \d+ ft\/min \| in your band, G not recorded, the median; it was/);
   assert.deepEqual(fig(youViews['not recorded'](), 'rate')!.slice(0, 2), ['Landing, last 10', 'Not recorded']);
   assert.deepEqual(fig(youViews['not recorded'](), 'block'), ['Block time', 'Not recorded', '1 without a value']);
   assert.deepEqual(fig(youViews['not recorded'](), 'stable'), ['Stable by 1,000 ft', 'Not judged', 'of your last approaches; 1 not judged']);

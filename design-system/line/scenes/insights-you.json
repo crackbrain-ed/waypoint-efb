@@ -4218,8 +4218,8 @@
      },
      "label": "Landing, last 10",
      "figure": "195",
-     "unit": "ft/min, in your band",
-     "note": "G not recorded, the median; it was 203 over your first 10, so it stayed about the same"
+     "unit": "ft/min",
+     "note": "in your band, G not recorded, the median; it was 203 over your first 10, so it stayed about the same"
     },
     {
      "id": "stable",
@@ -4755,10 +4755,6 @@
        }
       ],
       "lines": true,
-      "goal": {
-       "from": 100,
-       "to": 300
-      },
       "signs": {
        "none": "not recorded",
        "newest": "the newest",
@@ -4766,8 +4762,7 @@
        "best": "your best landing score",
        "in": "in your band",
        "out": "outside your band",
-       "band": "your band",
-       "goal": "your goal"
+       "band": "your band"
       },
       "points": [
        {
