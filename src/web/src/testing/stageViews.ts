@@ -1,5 +1,5 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
-import type { Snapshot, Value } from '../state.ts';
+import type { AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
 import { load } from './snapshots.ts';
 
 function pause(s: Snapshot): Snapshot {
@@ -23,15 +23,66 @@ function rough(s: Snapshot): Snapshot {
   s.flight!.warning = { kind: 'turbulence', near: 'XAAAE', fromNm: -4, toNm: 16, text: 'Severe turbulence' };
   return s;
 }
+const station = (callsign: string, name: string, frequency: string, distanceNm: number | null = null, minutes: number | null = null): AtcRow => ({ callsign, name, frequency, distanceNm, minutes, atArrival: callsign.startsWith('XEXB') });
+const span = (kind: AtcSpan['kind'], fromNm: number, toNm: number, of?: AtcRow): AtcSpan => ({ kind, fromNm, toNm, here: fromNm === 0, callsign: of?.callsign ?? null, name: of?.name ?? null, frequency: of?.frequency ?? null });
+export const control = station('XEXC_CTR', 'Example Control', '126.700');
+/** Invented stations on the route: Control where the aircraft is, then nobody, then the arrival's Approach and Tower. `far`: so many miles of Control. */
+export function stations(s: Snapshot, far = 0.42): Snapshot {
+  const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = (share: number) => Math.round(toGo * share * 10) / 10;
+  const approach = station('XEXB_APP', 'XEXB Approach', '124.200', at(0.65), 9), tower = station('XEXB_TWR', 'XEXB Tower', '122.100', at(0.93), 14);
+  s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [control], next: [approach, tower], nearUnplaced: [], spans: [
+    span('station', 0, at(far), control), span('noneSeen', at(far), at(0.65)), span('station', at(0.65), toGo, approach), span('station', at(0.93), toGo, tower),
+  ] };
+  return s;
+}
+/** Every station of the pinned answers has an invented name. */
+const only = (s: Snapshot): Snapshot => {
+  const toGo = (s.flight!.place as { toGoNm?: number } | null)?.toGoNm ?? 0;
+  s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [control], next: [], nearUnplaced: [], spans: toGo > 0 ? [span('station', 0, toGo, control)] : [] };
+  return s;
+};
+const online = () => stations(load('vatsim-cruise'));
+export function calling(s: Snapshot, message: Partial<AtcMessage> = {}): Snapshot {
+  s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXC_CTR', frequency: '126.700', at: new Date(Date.parse(s.now) - 20000).toISOString(), text: 'XAMPLE1, contact me on 126.700 please.', ...message }];
+  return s;
+}
+export function droppedOut(s: Snapshot): Snapshot {
+  const since = new Date(Date.parse(s.now) - 60000).toISOString();
+  Object.assign(s.flight!, { offSince: since, canStepAway: undefined, away: { ...load('vatsim-away' as Parameters<typeof load>[0]).flight!.away!, since, callsign: 'XAMPLE1', type: 'XTWN', unasked: true, ifGone: 'files', fileByHand: false } });
+  Object.assign(s.flight!.network!, { state: 'notConnected', canTrack: undefined });
+  return s;
+}
+/** Out of Control's sector, and before the next one. */
+function between(s: Snapshot): Snapshot {
+  const { spans, next } = s.flight!.atc!, rest = spans.slice(2);
+  Object.assign(s.flight!.atc!, { here: [], next, spans: [span('noneSeen', 0, rest[0].fromNm), ...rest] });
+  return s;
+}
+/** The network's data can't be read. */
+function unseen(s: Snapshot): Snapshot {
+  Object.assign(s.flight!.network!, { state: 'unknown', why: "VATSIM's data can't be read.", canTrack: undefined });
+  s.flight!.atc = { state: 'cantTell', why: "VATSIM's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
+  return s;
+}
+/** The departure has a Ground and a Tower. */
+function grounded(s: Snapshot): Snapshot {
+  s.flight!.network!.departure.online = [{ name: 'XEXA Tower', frequency: '120.500' }, { name: 'XEXA Ground', frequency: '121.900' }];
+  return s;
+}
 type Views = Record<string, () => [Snapshot, boolean]>;
 export const stageViews = {
   cruise: {
-    flying: () => [load('vatsim-cruise'), false], paused: () => [pause(load('vatsim-cruise')), false], lost: () => [load('vatsim-cruise'), true],
-    offroute: () => [offRoute(load('vatsim-cruise')), false], free: () => [load('cruise'), false],
+    flying: () => [online(), false], paused: () => [pause(online()), false], lost: () => [online(), true],
+    offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false],
   },
   stages: {
-    stand: () => [load('plan-loading'), false], taxiOut: () => [load('vatsim-taxi-out'), false], climb: () => [load('vatsim-climb'), false],
-    descent: () => [load('vatsim-descent'), false], approach: () => [load('vatsim-approach'), false], taxiIn: () => [landed(load('vatsim-taxi-in')), false],
-    warned: () => [rough(load('vatsim-descent')), false],
+    stand: () => [load('plan-loading'), false], taxiOut: () => [grounded(stations(load('vatsim-taxi-out'))), false], climb: () => [stations(load('vatsim-climb')), false],
+    descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
+    warned: () => [rough(stations(load('vatsim-descent'))), false],
+  },
+  // Who is online, and what comes from there.
+  atc: {
+    call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
+    unseen: () => [unseen(online()), false], stand: () => [grounded(stations(load('vatsim-ready'))), false],
   },
 } satisfies Record<string, Views>;

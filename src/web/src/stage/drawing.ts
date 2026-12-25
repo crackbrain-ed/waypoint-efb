@@ -1,17 +1,20 @@
 // What every stage gives the page, put together the same way: a stage names its sentence, its values, its list and the shape of its line.
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
+import { atcOf, callOf } from './atc.ts';
 import { stepAway } from './buttons.ts';
+import { dropped, droppedRows, droppedSentence, reconnect, stayOff } from './dropped.ts';
 import { headOf } from './head.ts';
 import { lineOf, type Shape } from './line.ts';
 import type { Place } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
-import type { StageList } from './more.ts';
+import { planRow, type StageList } from './more.ts';
 import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
 import { mostUrgent, notAnswering, warningSentence, withPause, type StageSentence } from './sentence.ts';
 import { stopsOf } from './stops.ts';
-import { inOrder, type Page, type StageValue } from './values.ts';
+import { ageOf, inOrder, type Page, type StageValue } from './values.ts';
+import { waysOf } from './ways.ts';
 
 export interface Told {
   /** What the stage itself has to say. A warning on the route, a pause and a page that has lost the core come before it. */
@@ -25,13 +28,20 @@ export interface Told {
   shape: Shape;
 }
 
-export function drawingOf(s: Snapshot, page: Page, { says, list, values, none, place, shape }: Told): StageDrawing {
-  const line = lineOf(s, page, place, shape), there = inOrder(s, page, list, ...values);
+export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
+  const line = lineOf(s, page, place, shape), call = callOf(s), gone = dropped(s), atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  // The frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
+  const values = call ? [call.value, ...own.filter((v) => v !== fuel)] : own;
+  const list: StageList = { title: stage.title, rows: [
+    ...(call?.rows ?? []), ...droppedRows(s), ...(call || gone ? atc?.value.more.rows ?? [] : []), ...(call && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...stage.rows,
+  ] };
+  const there = inOrder(s, page, list, ...values);
   return {
-    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, mostUrgent(warningSentence(s, page), ...says)),
+    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, mostUrgent(droppedSentence(s), call?.sentence ?? null, warningSentence(s, page), ...says)),
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
-    buttons: { filled: null, quiet: stepAway(s, page), link: null },
-    list, stops: stopsOf(s, page, line.nodes, line.aircraft.at), line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page, false), activity: null,
+    buttons: { filled: reconnect(s, page), quiet: stepAway(s, page), link: stayOff(s, page) },
+    list, stops: stopsOf(s, page, line.nodes, line.aircraft.at), line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
+    atc: atc && !call && !gone ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: call && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, ways: waysOf(s, page),
   };
 }
 /** In the air nothing is left to read only where the sim gives nothing at all. */

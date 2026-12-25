@@ -2,15 +2,15 @@
 import type { ReactNode } from 'react';
 import { headOf, simOf } from '../stage/head.ts';
 import { Icon } from '../ui/base/Icon.tsx';
-import { Header } from '../ui/shell/Header.tsx';
+import { Header, type Out } from '../ui/shell/Header.tsx';
 import type { Told } from './registry.ts';
 import './today.css';
 
-/** Callsign, route, airline and time. `net`: the online state, where the stage gives one. */
-export function Head({ told, lost, net }: { told: Told; lost: boolean; net?: ReactNode }) {
+/** Callsign, route, airline and time. `net` and `outs`: the online state and the ways out, where the stage gives them. */
+export function Head({ told, lost, net, outs }: { told: Told; lost: boolean; net?: ReactNode; outs?: Out[] }) {
   const { callsign, from, to, free, meta, clock } = headOf(told);
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
-  return <Header callsign={callsign ?? undefined} route={route} meta={meta || undefined} clock={clock} old={lost} net={net} />;
+  return <Header callsign={callsign ?? undefined} route={route} meta={meta || undefined} clock={clock} old={lost} net={net} outs={outs} />;
 }
 
 /** The sim and what it does. The page of today has it in its rail, which is not drawn in the new frame. */

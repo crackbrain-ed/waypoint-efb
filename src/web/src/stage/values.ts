@@ -168,6 +168,9 @@ function ageOnce(v: StageValue, since: string | null | undefined): StageValue {
   return Math.abs(Date.parse(since) - Date.parse(v.at)) < TOGETHER ? { ...v, said: true } : v;
 }
 
+/** The same for a value beside the others. */
+export const ageOf = (s: Snapshot, page: Page, v: StageValue): StageValue => ageOnce(v, allOldSince(s, page));
+
 /**
  * Those that are there, in their order. Without the core nothing is of now, also what no sim gives, such as the runway. The first of them is the large one: without a way to go that is the level. It carries the list of the
  * stage, with its own facts at the end.

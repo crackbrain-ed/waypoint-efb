@@ -33,7 +33,8 @@
   },
   "net": {
    "state": "offline",
-   "text": "Offline"
+   "text": "Offline",
+   "work": true
   },
   "sentence": {
    "tone": "working",
@@ -103,7 +104,26 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
   "lists": {
    "std.off": {
     "title": "At the stand",
@@ -533,7 +553,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "plain",
@@ -593,7 +614,51 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": {
+   "wire": "txi.freq",
+   "label": "XEXA Ground",
+   "icon": "stage-taxi-out",
+   "figure": "121.900",
+   "next": {
+    "wire": "atc.next",
+    "figure": "120.500",
+    "icon": "tower",
+    "text": "Tower, next"
+   },
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
   "lists": {
    "std.rwy": {
     "title": "Taxi out",
@@ -716,6 +781,46 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     }
+    ]
+   },
+   "txi.freq": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "txi.freq",
+      "label": "XEXA Ground",
+      "text": "121.900"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXA Tower",
+      "text": "120.500, next"
+     },
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -973,7 +1078,24 @@
      0
     ]
    ],
-   "marks": [],
+   "marks": [
+    {
+     "at": 8.543643010964141,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 10.908030815126459,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    }
+   ],
    "winds": [],
    "stretches": [
     {
@@ -984,6 +1106,24 @@
     },
     {
      "from": 0.40989690721649485,
+     "to": 5.735840285636902,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 5.735840285636902,
+     "to": 8.543643010964141,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 8.543643010964141,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -1023,7 +1163,10 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
   "list": [
-   "The aircraft is between Off blocks and Taxi out"
+   "The aircraft is between Off blocks and Taxi out",
+   "No ATC seen online between Top of climb and Landing",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing"
   ]
  },
  "climb": {
@@ -1060,7 +1203,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "plain",
@@ -1150,7 +1294,51 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "next": {
+    "wire": "atc.next",
+    "figure": "124.200",
+    "icon": "atc-approach",
+    "text": "XEXB Approach, likely in 9 min"
+   },
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
   "lists": {
    "air.level": {
     "title": "Climb",
@@ -1329,6 +1517,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -1638,6 +1856,22 @@
    ],
    "marks": [
     {
+     "at": 9.101186567069988,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 11.018257759634029,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    },
+    {
      "at": 6.396609129678318,
      "kind": "point",
      "label": "XAAAC, 56 nm"
@@ -1675,6 +1909,24 @@
     },
     {
      "from": 3.1315627038060176,
+     "to": 7.15588111463961,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 7.15588111463961,
+     "to": 9.101186567069988,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 9.101186567069988,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -1715,6 +1967,9 @@
   "label": "The flight from XEXA to XEXB as one line, 161 nm to go",
   "list": [
    "The aircraft is between Take-off and Top of climb",
+   "No ATC seen online between Top of climb and Landing",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAC, 56 nm",
    "Wind at the aircraft: 28 kt from behind",
    "Wind at the top of climb, plan: 18 kt from behind"
@@ -1754,7 +2009,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "plain",
@@ -1844,7 +2100,51 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "next": {
+    "wire": "atc.next",
+    "figure": "124.200",
+    "icon": "atc-approach",
+    "text": "XEXB Approach, likely in 9 min"
+   },
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
   "lists": {
    "air.run": {
     "title": "Descent",
@@ -2057,6 +2357,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -2356,6 +2686,22 @@
    ],
    "marks": [
     {
+     "at": 10.688110643384757,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 11.335955657299044,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    },
+    {
      "at": 9.969352669504334,
      "kind": "point",
      "label": "XAAAE, plan 9,000 ft"
@@ -2385,6 +2731,24 @@
     },
     {
      "from": 9.184940839858143,
+     "to": 10.15882550129792,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 10.15882550129792,
+     "to": 10.688110643384757,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 10.688110643384757,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -2425,6 +2789,9 @@
   "label": "The flight from XEXA to XEXB as one line, 55 nm to go",
   "list": [
    "The aircraft is between Top of descent and Landing",
+   "No ATC seen online between Top of descent and Landing",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAE, plan 9,000 ft",
    "Next point XAAAF, plan 3,500 ft",
    "Wind at the aircraft: 19 kt from behind"
@@ -2464,7 +2831,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "plain",
@@ -2550,7 +2918,51 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "next": {
+    "wire": "atc.next",
+    "figure": "122.100",
+    "icon": "tower",
+    "text": "XEXB Tower, at arrival"
+   },
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
   "lists": {
    "air.run": {
     "title": "Approach",
@@ -2751,6 +3163,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Tower",
+      "text": "122.100, at arrival"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Approach",
+      "text": "124.200, at arrival"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -3068,6 +3510,12 @@
     },
     {
      "from": 11.097261087109054,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -3145,7 +3593,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "plain",
@@ -3200,7 +3649,51 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "next": {
+    "wire": "atc.next",
+    "figure": "122.100",
+    "icon": "tower",
+    "text": "XEXB Tower"
+   },
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
   "lists": {
    "txi.onb": {
     "title": "Taxi in",
@@ -3313,6 +3806,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "The plan's fuel at the landing. The sim's figure is not proven to be the aircraft's own."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Tower",
+      "text": "122.100"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Approach",
+      "text": "124.200"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -3620,7 +4143,7 @@
      "label": null
     },
     {
-     "from": 11.771333333333333,
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -3697,7 +4220,8 @@
   },
   "net": {
    "state": "online",
-   "text": "On VATSIM"
+   "text": "On VATSIM",
+   "work": true
   },
   "sentence": {
    "tone": "caution",
@@ -3787,7 +4311,51 @@
     }
    }
   ],
-  "button": null,
+  "buttons": [],
+  "atc": {
+   "wire": "atc.here",
+   "label": "Example Control, likely",
+   "icon": "atc-control",
+   "figure": "126.700",
+   "next": {
+    "wire": "atc.next",
+    "figure": "124.200",
+    "icon": "atc-approach",
+    "text": "XEXB Approach, likely in 9 min"
+   },
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Track on VATSIM Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   },
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
   "lists": {
    "air.run": {
     "title": "Descent",
@@ -4000,6 +4568,36 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
+     }
+    ]
+   },
+   "atc.here": {
+    "title": "ATC",
+    "rows": [
+     {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700, likely here"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Approach",
+      "text": "124.200, likely in 9 min"
+     },
+     {
+      "wire": "atc.next",
+      "label": "XEXB Tower",
+      "text": "122.100, likely in 14 min"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "VATSIM, just now"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -4299,6 +4897,22 @@
    ],
    "marks": [
     {
+     "at": 10.688110643384757,
+     "kind": "sector",
+     "label": "XEXB Approach",
+     "frequency": "124.200",
+     "station": "approach",
+     "likely": true
+    },
+    {
+     "at": 11.335955657299044,
+     "kind": "sector",
+     "label": "XEXB Tower",
+     "frequency": "122.100",
+     "station": "tower",
+     "likely": true
+    },
+    {
      "at": 9.969352669504334,
      "kind": "point",
      "label": "XAAAE, plan 9,000 ft"
@@ -4328,6 +4942,24 @@
     },
     {
      "from": 9.184940839858143,
+     "to": 10.15882550129792,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 10.15882550129792,
+     "to": 10.688110643384757,
+     "kind": "aheadNoAtc",
+     "label": null
+    },
+    {
+     "from": 10.688110643384757,
+     "to": 11.5,
+     "kind": "aheadAtc",
+     "label": null
+    },
+    {
+     "from": 11.5,
      "to": 12.6,
      "kind": "aheadUnknown",
      "label": null
@@ -4374,7 +5006,10 @@
   "label": "The flight from XEXA to XEXB as one line, 55 nm to go",
   "list": [
    "The aircraft is between Top of descent and Landing",
+   "No ATC seen online between Top of descent and Landing",
    "Turbulence between Top of descent and Landing",
+   "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
+   "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next point XAAAE, plan 9,000 ft",
    "Next point XAAAF, plan 3,500 ft",
    "Wind at the aircraft: 19 kt from behind"

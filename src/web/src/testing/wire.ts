@@ -50,6 +50,7 @@ export const samples: Record<string, unknown[]> = {
   'dis.filingOpen': [{ flight }, { flight, site: true }],
   'dis.skip': [{ flight, ask: 'connect' }], 'dis.done': [{ flight, ask: 'connect' }],
   'dis.stop': [{ flight, round: 1 }], 'deb.leave': [{ flight, round: 1 }], 'close.keep': [{ round: 1 }],
+  'net.track': [{ flight, at: '2026-01-02T10:00:00Z' }],
   'net.reconnect': [{ flight, press: 'back' }, { flight, press: 'connect' }],
   'deb.done': [{ flight }, { flight, without: true }], 'deb.flyOn': [{ flight, disconnect: true }],
   'deb.mute': [{ topic: 'descentLate', forGood: true }], 'ins.unmute': [{ topic: 'descentLate' }],

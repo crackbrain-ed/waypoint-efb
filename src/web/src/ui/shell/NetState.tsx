@@ -8,8 +8,8 @@ export interface NetStateProps {
   old?: boolean;
   /** wayPoint is connecting just now: the small ring turns only then. */
   work?: boolean;
-  /** Opens the menu; without it the state is only told. */
-  onPress?: () => void;
+  /** Opens the menu, beside the button that is given; without it the state is only told. */
+  onPress?: (opener: HTMLElement) => void;
   press?: string;
   /** The menu is open. */
   open?: boolean;
@@ -24,5 +24,5 @@ export function NetState({ state, text, short, old = false, work = false, onPres
       {short ? <><span className="wl-net-state__long">{text}</span><span className="wl-net-state__short">{short}</span></> : text}
     </>,
   };
-  return onPress ? <button type="button" {...said} data-press={press} aria-haspopup="menu" aria-expanded={open} onClick={() => onPress()} /> : <span {...said} />;
+  return onPress ? <button type="button" {...said} data-press={press} aria-haspopup="menu" aria-expanded={open} onClick={(e) => onPress(e.currentTarget)} /> : <span {...said} />;
 }

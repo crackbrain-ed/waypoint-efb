@@ -2,6 +2,9 @@
 import type { Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { activities } from '../wire/activities.ts';
+import { activityOf } from './activity.ts';
+import { dropped } from './dropped.ts';
 import type { Page } from './values.ts';
 
 export type NetState = 'offline' | 'connecting' | 'away' | 'unknown' | 'online' | 'lost' | 'notYet';
@@ -33,8 +36,14 @@ export const netWords: Record<NetState, string> = {
 export const netShort: Partial<Record<NetState, string>> = { notYet: 'Not online' };
 
 export interface StageNet { state: NetState; text: string; short?: string; stale: boolean }
-export function netOf(s: Snapshot, page: Page, connecting: boolean): StageNet {
-  const on = live.flownOn(s)?.value;
-  const state = netState({ onNetwork: !!on && on !== 'offline', connecting, away: !!live.away(s), state: live.online(s), dropped: !!live.offSince(s) });
+/** The step that connects is at work, by the core's own word for it. */
+function connects(s: Snapshot): boolean {
+  const at = live.askActivity(s)?.find((a) => a.ask === 'connect')?.at;
+  return at != null && activityOf(activities['act.connect'], at)?.state === 'work';
+}
+export function netOf(s: Snapshot, page: Page): StageNet {
+  const on = live.flownOn(s)?.value, gone = dropped(s);
+  // Once the core has seen the connection end, what the network's data still shows is of before.
+  const state = netState({ onNetwork: !!on && on !== 'offline', connecting: connects(s), away: !!live.away(s) && !gone, state: gone ? 'notConnected' : live.online(s), dropped: gone });
   return { state, text: say(netWords[state]), ...(netShort[state] && { short: netShort[state] }), stale: page.lost };
 }

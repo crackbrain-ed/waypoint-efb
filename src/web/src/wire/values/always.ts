@@ -11,14 +11,14 @@ export const always = {
   'more.registration': { shows: "The aircraft's registration", reads: ['live.planRegistration', 'live.registration'], shape: ['stage/head.ts'], missing: 'hide', pace: 'once', until: 'E11a' },
   'head.clock': { shows: 'UTC time, hours and minutes', reads: ['live.now'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'head.net': {
-    shows: 'The online state beside the callsign', reads: ['live.flownOn', 'live.online', 'live.offSince', 'live.away'], shape: ['stage/net.ts'],
+    shows: 'The online state beside the callsign', reads: ['live.flownOn', 'live.online', 'live.offSince', 'live.away', 'live.askActivity'], shape: ['stage/net.ts'],
     missing: { sign: '{network}?' }, stale: 'mute', pace: '15 s',
   },
   'out.charts.show': {
-    shows: 'Whether Charts is offered, and its address', reads: ['live.planCharts', 'live.status', 'live.chartsButton'], shape: ['ChartsButton.chartsOf'],
-    missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap', until: 'E3',
+    shows: 'Whether Charts is offered, and its address', reads: ['live.planCharts', 'live.status', 'live.chartsButton'], shape: ['stage/ways.ts'],
+    missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap',
   },
-  'out.radar.show': { shows: 'Whether Radar is offered', reads: ['live.online'], shape: ['stage/net.ts'], missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap', until: 'E3' },
+  'out.radar.show': { shows: 'Whether Radar is offered', reads: ['live.online', 'live.mayTrack'], shape: ['stage/ways.ts'], missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap' },
   'say.text': {
     shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
     missing: { says: 'no sentence' }, stale: { says: "wayPoint isn't answering." }, pace: 'step',
