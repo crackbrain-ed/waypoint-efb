@@ -113,9 +113,9 @@ test('on any screen it draws at most 30 times a second, and the way still ends a
     let now = 0;
     p.clock.run(() => at.push(now), 3000);
     while (p.waits) { now += 1000 / hz; p.tick(1000 / hz); }
-    // 30 beats a second. A second that begins just after a late frame can hold the end of one beat more.
+    // 30 beats a second, and the end. A second that begins just after a late frame can hold the end of one beat more.
     const most = Math.max(...at.map((from) => at.filter((t) => t >= from && t < from + 999).length));
-    assert.ok(at.length <= FRAMES * 3 && most <= FRAMES + 1 && at.length / 3 >= 20, `${hz} Hz: ${most} in a second, ${at.length} in all`);
+    assert.ok(at.length <= FRAMES * 3 + 1 && most <= FRAMES + 1 && at.length / 3 >= 20, `${hz} Hz: ${most} in a second, ${at.length} in all`);
     assert.ok(now < 3000 + 100);
   }
 });
