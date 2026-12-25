@@ -94,3 +94,19 @@ test('drawn again before the new order has come, it still gives the focus to the
   again(at());
   assert.equal(document.activeElement, other);
 });
+
+test('a part that comes twice has its heading both times, also after an app has moved, and React has no doubled key to warn of', () => {
+  const warned: unknown[][] = [], before = console.error;
+  console.error = (...all: unknown[]) => { warned.push(all); };
+  try {
+    const a = app('a', true, { part: 'Before MSFS' }), b = app('b', true, { part: 'MSFS' }), c = app('c', true, { part: 'Before MSFS' });
+    const at = (apps: unknown[]) => h(AppRows, { ...words, apps }), { place, again } = draw(at([a, b, c]));
+    const parts = () => [...place.querySelectorAll('h3')].map((x) => x.textContent);
+    assert.deepEqual(parts(), ['Before MSFS', 'MSFS', 'Before MSFS']);
+    again(at([c, a, b]));
+    assert.deepEqual(parts(), ['Before MSFS', 'Before MSFS', 'MSFS']);
+    again(at([b]));
+    assert.deepEqual(parts(), ['MSFS']);
+    assert.deepEqual(warned, []);
+  } finally { console.error = before; }
+});

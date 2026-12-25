@@ -24,8 +24,12 @@
   "Other ways",
   "{value} copied",
   "{count} to come",
-  "{count} stopped",
-  "{count} done",
+  "{count} more running",
+  "Apps",
+  "Your apps",
+  "not known",
+  "not running",
+  "didn't start",
   "It can't be taken back.",
   "Go back"
 ]
