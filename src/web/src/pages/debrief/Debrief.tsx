@@ -116,7 +116,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const more = useMore(listed, words.length > 0 && (asksOnce ? <div className="wl-page-around__sure"><p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button>{button(asksOnce, 'quiet')}</div>
     : <>{words.map((b) => (phone && b.again ? <Button kind="quiet" icon={b.icon ?? undefined} press={b.press} disabled={b.disabled} onPress={() => setSure(b.press)} key={b.press}>{b.label}</Button> : button(b, 'quiet')))}</>));
   const drawing = { ...top, atc: null, calls: false, clear: null, activity: null, stage: 'onStand' as const };
-  const online = useNet(drawing, place, actions), around = useAround({ told: top.told, lost, still }, drawing), plane = useAircraftDrawing(picture.model.aircraft.type), { nodes } = picture.model;
+  const online = useNet(drawing, place, actions), around = useAround({ told: top.told, lost, still, actions }, drawing), plane = useAircraftDrawing(picture.model.aircraft.type), { nodes } = picture.model;
   const props = values.map((v) => ({ lead: v.lead, ...wholly(valueProps(v, now, lost)), more: more.of(v) })), lead = props.find((p) => p.lead);
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };

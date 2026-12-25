@@ -8,6 +8,9 @@ export const { createActions } = await source('/src/wire/actions.ts') as typeof 
 
 for (const [name, size] of [['clientWidth', 1304], ['clientHeight', 424]] as const) Object.defineProperty(window.HTMLElement.prototype, name, { get: () => size, configurable: true });
 
+// There is no screen here: a frame that is asked for never comes. A test that plays frames gives its own.
+if (!('requestAnimationFrame' in globalThis)) Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame: () => {} });
+
 export const tick = () => act(async () => { await new Promise((ok) => setTimeout(ok, 0)); });
 
 /** The page's code comes when it is first shown. */

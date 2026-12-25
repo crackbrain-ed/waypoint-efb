@@ -28,9 +28,9 @@ after(async () => {
   await server.close();
 });
 
-/** A component by its file: `await part('base/Button')`. */
+/** A component by its file: `await part('base/Button')`. What is no component has its ending: `part('lib/moves.ts', 'useWeather')`. */
 export async function part<P = any>(path: string, name = path.slice(path.lastIndexOf('/') + 1)): Promise<ComponentType<P>> {
-  return (await server.ssrLoadModule(`/src/ui/${path}.tsx`))[name];
+  return (await server.ssrLoadModule(`/src/ui/${path}${path.endsWith('.ts') ? '' : '.tsx'}`))[name];
 }
 
 /** Draws into a place of its own. `again` draws the same place with something else. */

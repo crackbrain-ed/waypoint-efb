@@ -16,6 +16,7 @@ import { Popover } from '../overlay/Popover.tsx';
 import { AppShell } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
 import { NavRail, type Place } from '../shell/NavRail.tsx';
+import { Between } from '../weather/Between.tsx';
 import { NetState, type NetStateProps } from '../shell/NetState.tsx';
 import type { WindOver } from '../line/WindArrow.tsx';
 import { SkyGround, type SkyColour } from '../shell/SkyGround.tsx';
@@ -69,7 +70,7 @@ export interface Drawn {
   label: string;
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
-  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; events: Record<'from' | 'to', EventLineProps['event'] | null>; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
+  around: { time?: string; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; events: Record<'from' | 'to', EventLineProps['event'] | null>; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
 type StepOf = StepsUnderProps['steps'][number];
@@ -101,13 +102,21 @@ const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.ki
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
 
+type Shown = { title: string; rows: MoreRow[]; presses?: { press: string; label: string; icon: string | null; disabled: boolean }[]; ofp?: string | null };
+/** What can be done from a list. */
+const under = ({ presses = [], ofp }: Shown, clear?: Drawn['clear'] | null) => (clear || ofp || presses.length > 0) && <>
+  {clear && <Button kind="quiet" press={clear.press} onPress={() => {}}>{clear.label}</Button>}
+  {presses.map((p) => <Button key={p.press} kind="link" icon={p.icon ?? undefined} press={p.press} disabled={p.disabled} onPress={() => {}}>{p.label}</Button>)}
+  {ofp && <a className="wl-button wl-button--link" href="https://example.test/" data-press="out.ofp">Open the OFP</a>}
+</>;
+
 /** Takes the small steps away, and gives them back. */
 let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around } = drawn;
-  const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
+  const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
@@ -129,12 +138,13 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           next: next && <Value wire="atc.next" next={next} />,
           actions: (buttons.length > 0 || (stop && within < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && within < 0 ? pressed(stop) : undefined, phone && !questions),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} event={{ from: eventAt('from'), to: eventAt('to') }} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} bare={over !== null} />,
           }),
         }} />
-      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={clear && open.id === lead?.wire && <Button kind="quiet" press={clear.press} onPress={() => {}}>{clear.label}</Button>} />}</Popover>
+      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={under(open.list, open.id === lead?.wire ? clear : null)} />}</Popover>
       <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
     </div>
   );

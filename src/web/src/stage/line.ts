@@ -6,6 +6,7 @@ import { BEFORE, gateAt, heightsOf, nodesOf, pointsOf, warningStretch, type Line
 import { offlineOf } from './offline.ts';
 import type { StageList } from './more.ts';
 import { pitchAt } from './pitch.ts';
+import { untoldStretch } from './sector.ts';
 import { sectorsOf } from './sectors.ts';
 import { unheard } from './sentence.ts';
 import { freshPitch, type Page } from './values.ts';
@@ -25,13 +26,15 @@ export interface Shape {
   before?: { nodes: LineModel['nodes']; start: number; stops: Record<string, StageList> } | null;
 }
 
+const gates = { topOfClimb: 'toc', topOfDescent: 'tod', landing: 'ld' } as const;
+
 export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera: [from, to], own = null, ground, points, along, before }: Shape): LineModel {
   const nodes = [...(before?.nodes ?? []), ...nodesOf(s, page.lost, at)], start = before?.start ?? (at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off);
   // Without a plan nothing is ahead but the stops before the flight.
   const atc = live.plan(s) && placed && !unheard(s) ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : before && at < gateAt.off ? [{ from: at, to: gateAt.off, kind: 'aheadUnknown', label: null }] : []);
   return {
     nodes, start, own, heights: heightsOf(s), marks: [...(atc?.marks ?? []), ...(points && placed ? pointsOf(s, at, points === 'level') : [])], winds: windsOf(s, page, at, along), away: placed ? awayMark(s, page, at) : null,
-    stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...offlineOf(s, page, at, placed), ...ahead, ...(page.lost || unheard(s) || !placed ? [] : warningStretch(s, at))],
+    stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...offlineOf(s, page, at, placed), ...ahead, ...(page.lost || unheard(s) || !placed ? [] : [...warningStretch(s, at), ...untoldStretch(s, at, gateAt[gates[live.sectorGate(s) ?? 'landing']])])],
     aircraft: { at, placed, pitch: pitchAt(at, freshPitch(s, page)), type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: !!ground, dim: !placed },
     camera: { from, to, rise: 0.75 },
   };

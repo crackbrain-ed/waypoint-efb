@@ -28,7 +28,9 @@ test('the style turns it at work only, and never in still mode', () => {
   assert.deepEqual([...css.matchAll(/([^\n{}]+)\{[^{}]*animation:([^;]+);/g)].map(([, selector, value]) => [selector.trim(), value.trim().split(' ')[0]]), [
     ['.wl-working-ring[data-work="on"] .wl-working-ring__ring', 'wl-working-ring'],
     ['[data-wl-motion="still"] .wl-working-ring .wl-working-ring__ring', 'none'],
+    // The second step of the ladder.
+    ['[data-wl-motion="quiet"] .wl-working-ring .wl-working-ring__ring, [data-wl-motion="plain"] .wl-working-ring .wl-working-ring__ring', 'none'],
   ]);
-  // Still and without a share it is the plain ring, not a part of one.
-  assert.match(css, /\[data-wl-motion="still"\] \.wl-working-ring\[data-work="on"\] \.wl-working-ring__fill \{ stroke: none; \}/);
+  // Wherever it stands without a share it is the plain ring, not a part of one.
+  for (const how of ['still', 'quiet', 'plain']) assert.ok([...css.matchAll(/([^\n{}]+)\{ stroke: none; \}/g)].some(([, on]) => on.split(',').some((o) => o.trim() === `[data-wl-motion="${how}"] .wl-working-ring[data-work="on"] .wl-working-ring__fill`)), how);
 });

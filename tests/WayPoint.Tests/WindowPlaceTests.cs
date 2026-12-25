@@ -66,7 +66,7 @@ public sealed class WindowPlaceTests : IDisposable
             File.WriteAllText(path, damaged);
             Assert.Null(new WindowFile(_folder.Path, log.Add).Load());
         }
-        var saved = new SavedWindow(-1200, 40, 1100.5, 800, true, false, true);
+        var saved = new SavedWindow(-1200, 40, 1100.5, 800, true, false, true, "light", true);
         file.Save(saved);
         Assert.Equal(saved, new WindowFile(_folder.Path, log.Add).Load());
         Assert.False(File.Exists(path + ".tmp"));
@@ -116,5 +116,70 @@ public sealed class WindowPlaceTests : IDisposable
     {
         var placed = WindowPlace.For(new(x, y, 1280, 800, false, false, false), [Main], Frame);
         Assert.Equal(new Point(left, top), placed.Window.Location);
+    }
+
+    [Theory]
+    [InlineData(96, 608, 246)]
+    [InlineData(144, 912, 369)]
+    [InlineData(192, 1216, 492)]
+    public void S1_the_splash_stands_in_the_middle_of_the_main_screen_when_nothing_is_saved(int dpi, int width, int height)
+    {
+        var screen = Screen(0, 0, 3840, 2160, dpi, primary: true);
+        Assert.Equal(new Rectangle((3840 - width) / 2, (2120 - height) / 2, width, height), WindowPlace.Splash(null, [Second, screen], Frame));
+    }
+
+    [Fact]
+    public void S1_with_two_scales_the_splash_stands_in_the_middle_of_the_screen_the_window_opens_on()
+    {
+        var second = Screen(2560, -300, 3840, 2160, 144);
+        foreach (var saved in new SavedWindow[] { new(3000, 100, 1280, 800, false, false, false), new(3000, 100, 1280, 800, true, false, false) })
+        {
+            var splash = WindowPlace.Splash(saved, [Main, second], Frame);
+            Assert.True(second.Work.Contains(WindowPlace.For(saved, [Main, second], Frame).Window));
+            Assert.Equal(new Size(912, 369), splash.Size);
+            Assert.InRange(splash.X + splash.Width / 2.0 - (second.Work.X + second.Work.Width / 2.0), -1, 1);
+            Assert.InRange(splash.Y + splash.Height / 2.0 - (second.Work.Y + second.Work.Height / 2.0), -1, 1);
+        }
+        Assert.True(Main.Work.Contains(WindowPlace.Splash(new(3000, 100, 1280, 800, false, false, false), [Main], Frame)));
+    }
+
+    [Theory]
+    [InlineData("""{"x":2147483647,"y":2147483647,"width":1e300,"height":1e300}""")]
+    [InlineData("""{"x":-2147483648,"y":-2147483648,"width":0.001,"height":0.001}""")]
+    [InlineData("""{"x":-90000,"y":5,"width":1280,"height":800,"theme":"dark"}""")]
+    [InlineData("""{"width":1280,"height":800}""")]
+    [InlineData("""{"x":5,"width":-1,"height":800}""")]
+    public void S1_a_damaged_place_leaves_the_splash_whole_inside_a_work_area(string damaged)
+    {
+        File.WriteAllText(Path.Combine(_folder.Path, "window.json"), damaged);
+        var saved = new WindowFile(_folder.Path, _ => { }).Load();
+        ScreenArea[] screens = [Main, Second];
+        var splash = WindowPlace.Splash(saved, screens, Frame);
+        Assert.Equal(new Size(608, 246), splash.Size);
+        Assert.Contains(screens, s => s.Work.Contains(splash));
+        var small = Screen(0, 0, 800, 200, 192, primary: true);
+        Assert.Equal(small.Work, WindowPlace.Splash(saved, [small], Frame));
+    }
+
+    [Theory]
+    [InlineData("\"dark\"", "dark")]
+    [InlineData("\"light\"", "light")]
+    [InlineData("null", null)]
+    [InlineData("\"Dark\"", null)]
+    [InlineData("\"<b>dark</b>\"", null)]
+    [InlineData("long", null)]
+    public void S1_the_kept_theme_is_dark_light_or_nothing_and_the_file_is_written_clean(string told, string? kept)
+    {
+        var path = Path.Combine(_folder.Path, "window.json");
+        if (told == "long") told = $"\"{new string('d', 10_000)}\"";
+        File.WriteAllText(path, $$"""{"x":1,"y":2,"width":1280,"height":800,"theme":{{told}}}""");
+        var file = new WindowFile(_folder.Path, _ => { });
+        var saved = file.Load();
+        Assert.Equal(new SavedWindow(1, 2, 1280, 800, false, false, false, kept), saved);
+        file.Save(saved!);
+        var written = File.ReadAllText(path);
+        Assert.InRange(written.Length, 1, 300);
+        Assert.Equal(kept is not null, written.Replace(" ", "").Contains($"\"theme\":\"{kept}\""));
+        if (kept is null && told != "null") Assert.DoesNotContain("theme", written);
     }
 }

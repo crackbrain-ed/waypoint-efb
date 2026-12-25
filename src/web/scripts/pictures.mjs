@@ -97,6 +97,31 @@ export function encode(picture, sky = false) {
   return Buffer.concat([SIGNATURE, chunk('IHDR', head), ...table, chunk('IDAT', deflateSync(lines, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
+/** The moment, in ms, at which a picture stops what repeats: the middle of a step of all of it (steps of 33.3 and 100 ms). Where a step changes, a billionth of a millisecond gives another picture. */
+export const STOPPED_AT = 450;
+/**
+ * In the page: ends what moves once and stops what repeats at that moment. Gives how many moved. A stopped movement keeps a layer of its own, whose soft
+ * edges depend on when the browser drew it; so its moment is written into the style and the movement taken away. The next call gives it back first.
+ */
+export const STAND = `(() => {
+  const moved = document.getAnimations().filter((a) => a.playState === 'running').length;
+  for (const [a, el, transform, opacity] of (window.stoodStill ?? []).reverse()) {
+    Object.assign(el.style, { transform, opacity });
+    if (el.isConnected && getComputedStyle(el).animationName.split(', ').includes(a.animationName)) a.play();
+  }
+  window.stoodStill = [];
+  // What a scene itself has stopped stays as it is.
+  for (const a of document.getAnimations().filter((a) => a.playState === 'running')) {
+    if (a.effect.getComputedTiming().endTime !== Infinity) { a.finish(); continue; }
+    a.pause();
+    a.currentTime = ${STOPPED_AT};
+    if (!a.effect.pseudoElement) window.stoodStill.push([a, a.effect.target, a.effect.target.style.transform, a.effect.target.style.opacity]);
+  }
+  // A part that is not drawn has no style to write.
+  window.stoodStill = window.stoodStill.filter(([a]) => { try { a.commitStyles(); return true; } catch { return false; } });
+  for (const [a] of window.stoodStill) a.cancel();
+  return moved;
+})()`;
 /** A colour may be this far off, of 255: the rounding of a kept picture, and no more. */
 export const STEP = 4;
 /** So many pixels may be further off than that. A sign of 18 px that is gone is more. */
