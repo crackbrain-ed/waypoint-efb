@@ -2,6 +2,7 @@ import { useEffect, useReducer, type ReactNode } from 'react';
 import { Button } from '../../base/Button.tsx';
 import { Icon } from '../../base/Icon.tsx';
 import { Tag } from '../../base/Tag.tsx';
+import { BottomSheet } from '../../overlay/BottomSheet.tsx';
 import { AppShell, type Stage } from '../../shell/AppShell.tsx';
 import { Banner } from '../../shell/Banner.tsx';
 import { stepRows } from '../../shell/bands.ts';
@@ -109,7 +110,7 @@ const stages: Record<string, () => Stage> = {
     actions: <Button {...press}>Open the page<Icon name="external" size={18} /></Button>, line: <Line stops={STOPS} steps={stepRows(innerWidth, innerHeight)} />, foot: <Both held />, between: innerWidth > 900 && between, pictures: cities,
   }),
   // A dialog's dim ground and a sheet, opened by a part in the line's band.
-  sheet: () => ({ ...ready(), line: <><Line stops={STOPS} /><div className="wl-scrim" data-dim="true" /><div className="wl-bottom-sheet" role="dialog" aria-label="Example"><p className="wl-bottom-sheet__title">A sheet of the page</p><Button kind="quiet" {...press}>Close</Button></div></> }),
+  sheet: () => ({ ...ready(), line: <><Line stops={STOPS} /><BottomSheet open onClose={() => {}} title="A sheet of the page" close="Close"><Button kind="quiet" {...press}>Example</Button></BottomSheet></> }),
   nosim: () => ({ values: <Row><Lead word>XEXA to XEXB</Lead><Small label="Off blocks" unit="Z">10:03</Small></Row>, sentence: <Say icon="plug">Sim not connected.</Say>, line: <Line /> }),
 };
 

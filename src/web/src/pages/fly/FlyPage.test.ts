@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot, Value } from '../../state.ts';
-import { close, document, render, source } from '../../testing/dom.ts';
+import { close, document, media, render, source, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -29,8 +29,90 @@ test('cruise: the sentence, the values, the line and the button', async () => {
   assert.equal(page.text('.wl-header__route'), 'XEXA to XEXB');
   assert.equal(page.find('svg.wl-line').getAttribute('aria-label'), 'The flight from XEXA to XEXB as one line, 107 nm to go');
   assert.ok(page.all('.wl-aircraft path').length > 0);
-  // The lists open with a later part: no value is a button, and none has the arrow of one.
-  assert.equal(page.all('.wl-value button, button.wl-value, button.wl-lead-value, .wl-value__opens, .wl-lead-value__opens, .wl-more-list').length, 0);
+  // Each value opens its list, and says so; none is open.
+  const values = page.all('.wl-lead-value, .wl-value');
+  assert.deepEqual([values.length, values.filter((e) => e.matches('button[aria-haspopup="dialog"][aria-expanded="false"]')).length, page.all('.wl-value__opens, .wl-lead-value__opens').length], [7, 7, 7]);
+  assert.equal(document.querySelector('.wl-more-list'), null);
+  end();
+});
+
+const panel = () => document.querySelector<HTMLElement>('.wl-popover, .wl-bottom-sheet');
+const valueOf = (page: Page, wire: string) => page.find(`[data-press="more.value"][data-v="${wire}"]`);
+const rowsOf = () => [...panel()!.querySelectorAll('.wl-more-list__row')].map((r) => [r.querySelector('dt')!.textContent, r.querySelector('dd')!.textContent]);
+const readable = (page: Page, wire: string) => { page.click(valueOf(page, wire)); return Object.fromEntries(rowsOf()) as Record<string, string>; };
+
+test('the lists of cruise: each value of today that has no place on the screen is one press away', async () => {
+  const { page, end } = await openLine(load('vatsim-cruise'));
+  const stage = readable(page, 'air.togo');
+  assert.equal(panel()!.querySelector('h2')!.textContent, 'Cruise');
+  assert.match(stage['To go'], /^in \d+ (h|min)/);
+  assert.match(stage.Autopilot, /^(On|Off|Not seen on yet in this flight\.|This aircraft doesn't report its autopilot\.)$/);
+  assert.match(stage['Track, true'], /^\d{3}°$/);
+  assert.match(stage['In the air'], /\d/);
+  assert.match(stage['Outside air'], /\d+ °C/);
+  assert.match(stage['Read from'], /^the plan's route and the sim's position/);
+  page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  assert.match(readable(page, 'air.fuel')['Landing fuel, plan'], /^[\d,]+ kg$/);
+  page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  const wind = readable(page, 'air.wind');
+  assert.match(wind['Against the track'], /\d/);
+  assert.match(wind['Direction, true'], /^\d{3}°$/);
+  end();
+  // Without a plan the way flown stands there.
+  const free = await openLine(load('cruise')), lead = free.page.find('.wl-lead-value').dataset.v!;
+  assert.match(readable(free.page, lead).Flown, /^[\d,]+ nm$/);
+  free.end();
+});
+
+test('a list closes by Escape, by a press beside it and by its own value, and the focus is back on the value; its readings go on', async () => {
+  const s = load('vatsim-cruise'), { page, end } = await openLine(s), value = valueOf(page, 'air.gs');
+  for (const close of [() => page.key('Escape'), () => page.click(document.querySelector<HTMLElement>('.wl-scrim')!)]) {
+    value.focus();
+    page.click(value);
+    assert.equal(value.getAttribute('aria-expanded'), 'true');
+    close();
+    assert.equal(panel(), null);
+    assert.equal(document.activeElement, value);
+  }
+  page.click(valueOf(page, 'air.wind'));
+  const box = panel(), next = structuredClone(s);
+  next.values.windFrom!.value = 123;
+  page.update(next);
+  await tick();
+  assert.equal(panel(), box, 'it stays open while it is read anew');
+  assert.equal(Object.fromEntries(rowsOf())['Direction, true'], '123°');
+  end();
+});
+
+test('risk 11: an open list closes when its value is gone or the stage is another, and does not come back by itself', async () => {
+  const s = load('vatsim-cruise'), { page, end } = await openLine(s), without = structuredClone(s);
+  Object.assign(without.values.groundSpeed!, { state: 'unavailable', value: null });
+  page.click(valueOf(page, 'air.gs'));
+  for (const now of [without, s]) {
+    page.update(now);
+    await tick();
+    assert.equal(panel(), null);
+  }
+  assert.equal(document.querySelector('[inert]'), null, 'the page is in reach again');
+  page.click(valueOf(page, 'air.gs'));
+  for (const now of [load('climb'), s]) {
+    page.update(now);
+    await tick();
+    assert.equal(panel(), null);
+  }
+  end();
+});
+
+test('risk 11: the caution stays in the page while a list is open, and on a phone the list is a sheet with its title and Close', async () => {
+  media.phone = true;
+  const { page, end } = await openLine(load('vatsim-cruise'));
+  page.click(valueOf(page, 'air.fuel'));
+  assert.ok(panel()!.matches('.wl-bottom-sheet'));
+  assert.equal(panel()!.querySelector('h2')!.textContent, 'Fuel');
+  assert.match(page.text('.wl-sentence[data-tone="caution"]'), /^Severe turbulence/);
+  page.click(panel()!.querySelector<HTMLElement>('[data-press="overlay.close"]')!);
+  assert.equal(panel(), null);
+  media.phone = false;
   end();
 });
 

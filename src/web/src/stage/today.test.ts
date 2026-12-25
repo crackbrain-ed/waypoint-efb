@@ -88,7 +88,6 @@ test('risk 10: every value of today\'s cruise has its place, with the same figur
   assert.deepEqual(Object.keys(cruiseToday).filter((key) => !seen.has(key)), [], 'no row is for something today does not have');
   assert.deepEqual(Object.values(cruiseToday).flatMap((r) => r.wires).filter((w) => !(w in map)), []);
   const waits = Object.entries(cruiseToday).filter(([, r]) => r.until);
-  assert.deepEqual(Object.entries(cruiseToday).filter(([, r]) => r.at === 'list' && !r.until).map(([key]) => key), [], 'a list can be opened with a later task only');
   t.diagnostic(`not to be seen yet: ${waits.map(([key, r]) => `${key} (${r.wires.join(', ')}; ${r.until})`).join('; ')}`);
 });
 
@@ -98,8 +97,8 @@ test('risk 10: one that has no row, and one that is gone from the page, are foun
   const { 'row track': gone, ...rest } = cruiseToday;
   assert.ok(gone);
   assert.deepEqual(missing(s, false, rest), ['row track: it has no row']);
-  assert.deepEqual(missing(s, false, { ...cruiseToday, 'row track': { wires: ['more.taxi'], at: 'list', until: 'B4' } }), ['row track: it is not on the new page']);
-  assert.match(missing(s, false, { ...cruiseToday, 'row air': { wires: ['more.track'], at: 'list', until: 'B4' } })[0], /^row air: 16 of/);
+  assert.deepEqual(missing(s, false, { ...cruiseToday, 'row track': { wires: ['more.taxi'], at: 'list' } }), ['row track: it is not on the new page']);
+  assert.match(missing(s, false, { ...cruiseToday, 'row air': { wires: ['more.track'], at: 'list' } })[0], /^row air: 16 of/);
 });
 
 test('risk 11: a row whose reading is not there has the reason and no figure', () => {

@@ -21,6 +21,14 @@ Its style and its words are in `design-system/line` already; the README there sa
 - A component has no words of its own, labels for a screen reader included: they come by props. Only the scenes have sample texts.
 - No product's name, also not in a comment or a scene. Invented data only: XEXA to XEXF, Example Air, XAMPLE1.
 
+## What lies over the page
+
+- Facts or a short list beside the button that opens them: `<Popover anchor={button} open={open} onClose={close} title="Fuel" close="Close">...</Popover>`. At phone width it is a `BottomSheet` by itself. A list to choose from is a `SelectBox`, a question a `Dialog`, things to do a `Menu` in a narrow `Popover`.
+- `overlay/useOverlay.ts` does the rest for all of them: the top layer, the focus, Escape for the uppermost only, the wheel. `overlay/layer.ts` is the one file that puts something into the top layer.
+- A caution on the page stays readable: panels and sheets go round a `Sentence` with the tone caution or failed.
+- In a test look for it in `document`: it is drawn at the end of the page (`src/testing/over.ts`).
+- A scene that opens something begins with a view where it is closed: the list of all scenes draws the first one.
+
 ## Charts
 
 There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it measures the width, draws one SVG, and gives it its name, its table, its key, its empty words and, with `pick`, the finger, the mouse and the keys. A new chart writes functions of its data, outside of the component, and no measuring, movement or colour of its own. `gallery/scenes/Chart.tsx` is a whole one to copy; `data/TrendLine.tsx` one whose points are chosen.

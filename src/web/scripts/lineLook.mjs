@@ -15,7 +15,7 @@ import { fed, startProgram } from './views.mjs';
 
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
 const outAt = process.argv.indexOf('--out'), keep = outAt > 0, out = keep ? process.argv[outAt + 1] : mkdtempSync(join(tmpdir(), 'wp-line-'));
-const shots = fileURLToPath(new URL('../gallery-shots/cruise/', import.meta.url));
+const shots = fileURLToPath(new URL('../gallery-shots/', import.meta.url));
 mkdirSync(out, { recursive: true });
 
 const stand = `(async () => {
@@ -37,6 +37,16 @@ try {
   await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   const windows = (theme) => page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
 
+  /** Holds the page as it stands against the kept picture of a scene. */
+  const hold = async (scene, name) => {
+    await page.evaluate(stand);
+    const png = await page.shot(), off = difference(decode(readFileSync(join(shots, scene, `${name}.png`))), decode(png)), pixels = off?.pixels ?? 0;
+    if (keep || pixels > PIXELS) writeFileSync(join(out, `${name}.png`), png);
+    if (pixels <= PIXELS) return console.log(`ok   ${name}`);
+    fail(`${name}: ${pixels} pixels are not as in the gallery`);
+    writeFileSync(join(out, `${name}.difference.png`), encode(off.picture));
+  };
+
   // Without the core is not here: the page would have to lose the program.
   for (const view of Object.keys(cruiseViews).filter((v) => v !== 'lost')) for (const theme of ['dark', 'light']) {
     await windows(theme);
@@ -44,16 +54,15 @@ try {
     page.url = `${program.url}?look=line`;
     await fed('vatsim-cruise.json', '.wl-line', () => cruiseViews[view]()[0])(page);
     for (const [width, height] of SIZES) {
-      const name = `${view}-${width}x${height}-${theme}`;
+      const at = `${width}x${height}-${theme}`;
       await page.size(width, height, width <= 700);
-      await page.evaluate(stand);
-      const png = await page.shot(), now = decode(png), kept = decode(readFileSync(join(shots, `${name}.png`)));
-      if (keep) writeFileSync(join(out, `${name}.png`), png);
-      const off = difference(kept, now), pixels = off?.pixels ?? 0;
-      if (pixels <= PIXELS) { console.log(`ok   ${name}`); continue; }
-      fail(`${name}: ${pixels} pixels are not as in the gallery`);
-      writeFileSync(join(out, `${name}.png`), png);
-      writeFileSync(join(out, `${name}.difference.png`), encode(off.picture));
+      await hold('cruise', `${view}-${at}`);
+      if (view !== 'flying') continue;
+      // With the list of the stage open.
+      await page.evaluate(`document.querySelector('[data-press="more.value"][data-v="air.togo"]').click()`);
+      await hold('cruise-list', `stage-${at}`);
+      // The focus is back on the value: its ring is not in the kept pictures.
+      await page.evaluate(`document.querySelector('.wl-scrim').click(); new Promise((ok) => setTimeout(ok, 50)).then(() => document.activeElement.blur())`);
     }
   }
 
