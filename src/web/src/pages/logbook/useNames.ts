@@ -6,3 +6,9 @@ export function useNames(): (code: string) => string | null {
   useSyncExternalStore(airportNames.subscribe, airportNames.snapshot, airportNames.snapshot);
   return useCallback((code) => airportLine(airportNames.get(code)), []);
 }
+
+/** The countries of the airports, from the same answers. Null: nobody knows it, or it is still asked for. */
+export function useCountries(): (code: string) => string | null {
+  useSyncExternalStore(airportNames.subscribe, airportNames.snapshot, airportNames.snapshot);
+  return useCallback((code) => airportNames.get(code)?.country ?? null, []);
+}
