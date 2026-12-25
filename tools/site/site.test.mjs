@@ -230,23 +230,47 @@ test('all of the page is there without scrolling to it, and it gives no number o
 
 /** The film: two drawings in the page, a wide one and one for a phone. What is not hidden there is its last picture. */
 const FILM = /<!-- film: written by src\/web\/scripts\/siteFilm\.mjs -->([\s\S]*?)<!-- \/film -->/;
-const PLACES = { vAMSYS: 4, SimBrief: 4, VATSIM: 4, 'Active Sky': 2, Pegasus: 2, vPilot: 2 };
+const PLACES = { vAMSYS: 4, SimBrief: 4, VATSIM: 4, vPilot: 2 };
+const WIDTHS = [360, 375, 390, 430, 459, 460, 500, 768, 1024, 1199, 1200, 1280, 1440, 1920];
+/** The styles of the film in windows of these widths: one of its two drawings and the button are there, and no word is drawn under 13 px. */
+function filmStyle(css) {
+  const { document } = new JSDOM(page).window, wrong = [], rules = [], plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const read = (text, from, to) => { for (const [, on, does] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (on.includes('film')) rules.push({ on: on.split(',').map((o) => o.trim()), does, from, to }); };
+  const MEDIA = /@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g;
+  read(plain.replace(MEDIA, ''), 0, Infinity);
+  for (const [all] of plain.matchAll(MEDIA)) { const min = /min-width: (\d+)px/.exec(all), max = /max-width: (\d+)px/.exec(all); if (!/^@media (?:print|\(prefers)/.test(all)) read(all.slice(all.indexOf('{') + 1), +(min?.[1] ?? 0), +(max?.[1] ?? Infinity)); }
+  const known = /^(?:\.hero )?\.film-fig$|^\.film(?:__(?:frame|foot|cut|cut--wide|cut--phone|btn|btn\[hidden\]))?$/;
+  for (const rule of rules) for (const on of rule.on) if (!known.test(on)) wrong.push(`a rule for a part of the film: ${on}`);
+  for (const width of WIDTHS) {
+    const is = (names, what) => rules.filter((o) => width >= o.from && width <= o.to && o.on.some((one) => names.includes(one.replace('.hero ', '')))).flatMap((o) => [...o.does.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)]).filter((m) => m[1] === what).at(-1)?.[2].trim();
+    const cuts = ['wide', 'phone'].filter((c) => is(['.film__cut', `.film__cut--${c}`], 'display') !== 'none');
+    if (cuts.length !== 1) { wrong.push(`${width}: ${cuts.length} drawings`); continue; }
+    for (const part of ['.film-fig', '.film', '.film__frame', '.film__foot', '.film__btn']) if (is([part], 'display') === 'none') wrong.push(`${width}: ${part} is not there`);
+    if (is(['.film__foot'], 'position') !== 'sticky' || is(['.film__foot'], 'bottom') !== '0') wrong.push(`${width}: the button does not stay in the window`);
+    const gutter = Math.min(48, Math.max(20, width * 0.05)), room = Math.min(1200, width - 2 * gutter), most = parseInt(is(['.film__frame'], 'max-width') ?? '9999', 10);
+    const drawing = document.querySelector(`.film__cut--${cuts[0]}`), by = Math.min(most, /-1 \*/.test(is(['.film__frame'], 'margin-inline') ?? '') ? width : room) / +drawing.getAttribute('viewBox').split(' ')[2];
+    const small = Math.min(...[...drawing.querySelectorAll('text')].map((t) => +t.getAttribute('font-size'))) * by;
+    if (small < 12.95) wrong.push(`${width}: a word is drawn ${small.toFixed(1)} high`);
+  }
+  return [...new Set(wrong)];
+}
 /** What of the film is wrong as it stands, without a script and with less movement. */
 function lastPicture(html) {
   const { document } = new JSDOM(html).window, wrong = [], film = document.querySelector('.film'), css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
   if (film?.getAttribute('role') !== 'img' || !/XAMPLE1[\s\S]+one press on Dispatch/.test(film.getAttribute('aria-label') ?? '')) wrong.push('no words for the picture');
   if (/\.film[\w-]*[^{}]*\{[^}]*(?:opacity|visibility|animation)/.test(css)) wrong.push('a style that hides or moves the film');
+  wrong.push(...filmStyle(css));
   const cuts = [...film?.querySelectorAll('svg.film__cut') ?? []];
   if (cuts.length !== 2) wrong.push(`${cuts.length} cuts`);
   for (const cut of cuts) {
     const which = cut.classList[1], seen = (e) => !e.closest('[visibility="hidden"], [display="none"], [opacity="0"]'), words = [...cut.querySelectorAll('text')].filter(seen), said = words.map((t) => t.textContent);
     const typed = words.filter((t) => t.hasAttribute('data-type'));
     if (typed.length !== Object.values(PLACES).reduce((a, b) => a + b)) wrong.push(`${which}: ${typed.length} words typed by hand`);
-    for (const word of ['By hand', 'One press on Dispatch', ...Object.keys(PLACES), 'Top of climb']) if (!said.includes(word)) wrong.push(`${which}: "${word}" is not in the last picture`);
-    for (const word of ['Booking', 'Planning', 'Filing', 'Starting', 'Ready.']) if (said.includes(word)) wrong.push(`${which}: "${word}" lies under the last picture`);
+    for (const word of ['By hand', '09:40Z', '09:50Z', 'One press on Dispatch', ...Object.keys(PLACES), 'Top of climb']) if (!said.includes(word)) wrong.push(`${which}: "${word}" is not in the last picture`);
+    for (const word of ['Booking', 'Planning', 'Filing', 'Starting', 'Ready.', 'Fast forward']) if (said.includes(word)) wrong.push(`${which}: "${word}" lies under the last picture`);
     if ([...cut.querySelectorAll('[data-fly]')].filter(seen).length !== 1) wrong.push(`${which}: no aircraft`);
-    // The phone's drawing is shown as wide as it is drawn, on a phone and in every window under 1024.
-    for (const t of words) if (+t.getAttribute('font-size') < 13) wrong.push(`${which}: "${t.textContent}" is under 13`);
+    for (const [what, count] of [['data-stop', 4], ['data-spent', 1], ['data-grow', 1]]) if ([...cut.querySelectorAll(`[${what}]`)].filter(seen).length !== count) wrong.push(`${which}: ${what} is not in the last picture`);
+    if (/\sdisplay=/.test(cut.outerHTML)) wrong.push(`${which}: something is taken away`);
     for (const t of cut.querySelectorAll('text')) { const c = t.getAttribute('fill'); if (seen(t) && contrast(c, t.closest('[data-go]') ? '#8ccbff' : '#1f3345') < 4.5) wrong.push(`${which}: "${t.textContent}" in ${c} is hard to read`); }
   }
   return wrong;
@@ -255,7 +279,8 @@ const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 
 const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 test('the last picture of the film stands there whole without scripts and with less movement', () => {
   assert.deepEqual(lastPicture(page), []);
-  for (const [is, put] of [['data-fly>', 'data-fly visibility="hidden">'], ['<g data-hand>', '<g data-hand visibility="hidden">'], ['>One press on Dispatch<', '>Go<'], ['class="film" role="img"', 'class="film"'], ['.film__cut {', '.film__cut { opacity: 0;'], ['font-size="15"', 'font-size="9"'], ['fill="#a3acb8"', 'fill="#5a6470"'], ['film__cut film__cut--phone', 'gone']])
+  for (const [is, put] of [['data-fly>', 'data-fly visibility="hidden">'], ['<g data-hand>', '<g data-hand visibility="hidden">'], ['>One press on Dispatch<', '>Go<'], ['class="film" role="img"', 'class="film"'], ['.film__cut {', '.film__cut { opacity: 0;'], ['.film__cut--phone { display: none; }', '.film__cut--phone { display: none; } .film__cut--wide { display: none; }'], ['.film__cut--phone { display: block; }', ''],
+    ['display: flex; justify-content: flex-end; padding: 8px 16px;', 'display: none; padding: 8px 16px;'], ['.film__foot { position: sticky;', '.film__foot {'], ['.film__btn { flex', '.film__btn { display: none; flex'], ['.film__foot {', '.film path { display: none; } .film__foot {'], ['data-spent=', 'display="none" data-spent='], ['(max-width: 1199px) {', '(max-width: 1023px) {'], ['max-width: 420px', 'max-width: 330px'], ['fill="#a3acb8"', 'fill="#5a6470"'], ['film__cut film__cut--phone', 'gone']])
     assert.ok(lastPicture(plant(page, is, put)).length, `${put} is not seen`);
 });
 
@@ -264,16 +289,93 @@ test('the film has only the example flight, stays small and asks for nothing', (
   assert.ok(Buffer.byteLength(film) < 300 * 1024, `${Math.round(Buffer.byteLength(film) / 1024)} KB`);
   assert.deepEqual(saidWrong(words.join('\n')), []);
   for (const m of words.join(' ').matchAll(/\bX[A-Z]{3}\b/g)) assert.match(m[0], /^(?:XEX[A-F]|XTWN)$/);
+  assert.doesNotMatch(words.join(' '), /X-EXMP/);
   assert.doesNotMatch(words.join(' '), /XMP123|[–—!]/);
   // Every address in it is a part of the page itself, and it holds no picture, script or window of another.
   for (const to of [...attributes(film, 'href'), ...[...film.matchAll(/url\(([^)]*)\)/g)].map((m) => m[1])]) { assert.match(to, /^#/); assert.ok(page.includes(`id="${to.slice(1)}"`), to); }
   assert.doesNotMatch(film, /<(?:image|script|foreignObject|animate|set|a)\b|\son\w+=/i);
 });
 
+/** The film played by hand: the page's own two scripts in a page without pictures, with a clock, a window and movements of ours. */
+async function played(html, { less = false } = {}) {
+  const { window } = new JSDOM(html.replace(/<script>[\s\S]*?<\/script>/g, ''), { pretendToBeVisual: true, runScripts: 'outside-only' }), { document } = window;
+  const said = [], moves = [], sights = [], waits = [], media = new Map(); let clock = 1000, hidden = false;
+  Object.defineProperty(document, 'hidden', { get: () => hidden });
+  Object.defineProperty(document, 'timeline', { value: { get currentTime() { return clock; } } });
+  Object.defineProperty(document, 'fonts', { value: { ready: Promise.resolve() } });
+  window.matchMedia = (ask) => { if (!media.has(ask)) media.set(ask, { matches: ask.includes('reduce') && less, all: [], addEventListener(_, does) { this.all.push(does); } }); return media.get(ask); };
+  window.IntersectionObserver = class { constructor(does) { this.does = does; sights.push(this); } observe() { this.on = true; } disconnect() { this.on = false; } };
+  window.setTimeout = (does, after = 0) => { waits.push({ does, after }); return waits.length; };
+  window.setInterval = () => said.push('a clock that goes on');
+  window.requestAnimationFrame = () => said.push('a movement of its own');
+  window.Element.prototype.animate = function (frames, how) { const a = { on: this, frames, how, began: null, state: 'running', get startTime() { return this.began; }, set startTime(at) { this.began = at; this.state = 'running'; }, pause() { this.state = 'paused'; }, cancel() { this.state = 'gone'; } }; moves.push(a); return a; };
+  window.Element.prototype.getBoundingClientRect = function () { return { width: this.matches('.film__cut--phone') ? 0 : 1100 }; };
+  Object.assign(window.SVGElement.prototype, { getTotalLength: () => 800, getPointAtLength: (at) => ({ x: at, y: -at / 9 }), getEndPositionOfChar: (n) => ({ x: n * 9 }) });
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  window.eval(scripts[0]); window.eval(`${scripts.at(-1).slice(scripts.at(-1).indexOf('function film() {'))}; film();`);
+  const settle = async (most = Infinity) => { for (let i = 0; i < 400; i++) { await Promise.resolve(); const w = waits.findIndex((o) => o.after <= most); if (w < 0) { if (i > 5) return; } else waits.splice(w, 1)[0].does(); } said.push('it never rests'); };
+  const film = () => moves.filter((m) => m.how.duration > 5000 && m.state !== 'gone'), going = () => film().filter((m) => m.startTime !== null && m.state !== 'paused').length > 0;
+  await settle(0);
+  return { said, moves, film, going, settle, button: document.querySelector('.film__btn'), document, sights,
+    see: async () => { for (const s of sights) if (s.on) s.does([{ isIntersecting: true }]); await settle(0); },
+    press: async () => { document.querySelector('.film__btn').click(); for (const m of moves.filter((o) => o.how === 250)) { m.onfinish?.(); m.onfinish = null; } await settle(0); },
+    end: async () => { film()[0]?.onfinish?.(); await settle(); },
+    hide: async (yes) => { hidden = yes; clock += 5000; document.dispatchEvent(new window.Event('visibilitychange')); await settle(0); },
+    calm: async () => { const m = media.get('(prefers-reduced-motion: reduce)'); m.matches = true; for (const does of m.all) does(); await settle(); },
+    print: async () => { window.dispatchEvent(new window.Event('beforeprint')); await settle(); } };
+}
+/** What is wrong with how the film is played. */
+async function playing(html, first = false) {
+  const wrong = [], is = (what, yes) => { if (yes) return; if (first) throw new Error(what); wrong.push(what); };
+  const calm = await played(html, { less: true });
+  await calm.see(); is('it moves though less movement is wanted', !calm.moves.length && calm.button.hidden);
+  const a = await played(html);
+  is('its first picture is not there before it is seen', a.film().length > 100 && a.film().every((m) => m.state === 'paused' && m.startTime === null));
+  is('the button is not there', !a.button.hidden && a.button.textContent === 'Play the film');
+  await a.see(); is('it does not play when it is seen', a.going() && a.button.textContent === 'Stop the film');
+  is('its parts do not begin together', new Set(a.film().map((m) => m.startTime)).size === 1);
+  is('it is longer than 30 seconds', a.film().every((m) => m.how.duration <= 30000 && (m.how.iterations ?? 1) === 1));
+  const started = a.film()[0].startTime;
+  await a.hide(true); is('a hidden page does not wait', !a.going());
+  await a.hide(false); is('it does not go on where it was', a.going() && a.film()[0].startTime === started + 5000);
+  await a.end(); is('the end is not the last picture', !a.film().length && a.button.textContent === 'Play again' && !a.document.querySelector('.film rect:not([width])'));
+  await a.see(); is('it plays again by itself', !a.film().length);
+  await a.press(); is('the button does not play it again', a.going() && a.button.textContent === 'Stop the film');
+  await a.press(); is('the button does not stop it', !a.film().length && a.button.textContent === 'Play again');
+  const h = await played(html); await h.hide(true); await h.see(); is('it begins in a hidden page', !h.going()); await h.hide(false); is('it does not begin when the page is there', h.going());
+  const b = await played(html); await b.see(); await b.print(); is('paper does not have the last picture', !b.film().length);
+  const c = await played(html); await c.see(); await c.calm(); is('it goes on though less movement is wanted now', !c.film().length && c.button.hidden);
+  const d = await played(html); await d.press(); is('the button does not play it', d.going());
+  // Nothing comes and goes more than three times in a second, and one time by hand stands alone.
+  const e = await played(html), clocks = [...e.document.querySelectorAll('.film__cut--wide [data-clock]')], long = e.film()[0].how.duration;
+  const times = e.film().filter((m) => clocks.includes(m.on) && m.frames.some((f) => 'visibility' in f)), steps = [...new Set(times.flatMap((m) => m.frames.map((f) => Math.round(f.offset * long))))];
+  const shown = (at) => times.filter((m) => m.frames.filter((f) => f.offset * long <= at + 0.01).at(-1)?.visibility === 'visible').map((m) => m.on.textContent);
+  const seen = steps.sort((x, y) => x - y).flatMap((at) => { const now = shown(at + 5); is(`${now.length} times at once`, now.length === 1); return [[at, now[0]]]; }).filter(([, now], i, all) => !i || all[i - 1][1] !== now);
+  is('the clock does not go from 09:40Z to 09:50Z', seen[0][1] === '09:40:00Z' && seen.at(-1)[1] === '09:50Z' && seen.map((o) => o[1]).join() === seen.map((o) => o[1]).sort().join());
+  is('the clock changes more than three times in a second', seen.every(([at], i) => i < 3 || at - seen[i - 3][0] >= 1000));
+  wrong.push(...calm.said, ...a.said);
+  return wrong;
+}
+test('the film is played once, waits, stops and is played again as its button says', async () => {
+  const own = page.replaceAll('\r\n', '\n');
+  assert.deepEqual(await playing(own), []);
+  for (const [is, put] of [
+    ["now.all[0].onfinish = finish;", "now.all[0].onfinish = finish; setTimeout(function () { finish(); hold(true); }, 40000);"],
+    ["was.extra.forEach(function (e) { e.remove(); });", "was.extra.forEach(function (e) { e.remove(); }); setTimeout(function () { hold(true); }, 900);"],
+    ['if (!es[0].isIntersecting || !now) return;\n     now.wanted = true; go();', 'if (!es[0].isIntersecting) return;\n    if (now) { now.wanted = true; go(); } else hold(true);'],
+    ["button.addEventListener('click', function () {", "button.addEventListener('dblclick', function () {"],
+    ['if (now && now.wanted) { finish();', 'if (now && now.wanted) {'],
+    ["if (!calm && 'Inter", "if ('Inter"],
+    ['if (less.matches) finish();', ''], ["window.addEventListener('beforeprint', finish);", ''], ['now.playing || document.hidden', 'now.playing'], ["document.addEventListener('visibilitychange'", "document.addEventListener('gone'"],
+    ["fill: 'both' }", "fill: 'both', iterations: 2 }"], ['BEAT = 500', 'BEAT = 250'], ['hold(false); once.observe(el);\n}', 'once.observe(el);\n}'],
+  ]) { let found; const wrong = plant(put.includes('else hold(true)') ? own.replaceAll('once.disconnect();', '') : own, is, put); try { found = await playing(wrong, true); } catch (why) { found = [String(why)]; } assert.ok(found.length, `${put} is not seen`); }
+});
+
 test('the film plays once, can be stopped and played again with a button, and has its story in words', () => {
   const player = /function film\(\) \{([\s\S]*?)\n\}\n/.exec(page)[1];
   assert.doesNotMatch(player, /iterations|setInterval|for \(;;\)|Infinity/);
-  assert.match(player, /onfinish = stop/);
+  assert.match(player, /onfinish = finish/);
+  assert.equal(page.match(/^film\(\);/gm).length, 1);
   assert.match(player, /className !== 'anim'/);
   assert.match(page, /prefers-reduced-motion: reduce\)'\)\.matches/);
   assert.match(page, /<button class="btn film__btn" type="button" hidden>/);

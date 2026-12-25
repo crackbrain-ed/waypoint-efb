@@ -22,10 +22,11 @@ import { startProgram } from './views.mjs';
 
 const { values: { exe, shots } } = parseArgs({ options: { exe: { type: 'string' }, shots: { type: 'string' } } });
 
-/** One flight all the way: the callsign, the time, the network and the airline of the first page stand on every other. */
+/** One flight all the way: the callsign, the aircraft, the time, the network and the airline of the first page stand on every other. */
 function same(s) {
   const f = s.flight, set = (key, value) => { if (f.values[key]) Object.assign(f.values[key], { value, source: 'pilot', reason: null }); };
   set('callsign', 'XAMPLE1');
+  set('registration', 'XX-AAA');
   set('departureTime', load('starting-tools').flight.plan.times.offBlocks);
   set('network', 'vatsim');
   // What comes much later is no part of this moment.
@@ -51,7 +52,7 @@ const MOMENTS = {
   climb: () => { const held = pageViews.stages.climb(); same(held.told); held.told.flight.warning = null; return held; },
 };
 /** The window of the program, how high it is in the air, where the line needs room, and how much of it is in the film: the foot with the weather is not. */
-const CUTS = { wide: { size: [1280, 610], air: 690, low: 610 }, phone: { size: [390, 780], air: 860, low: 624 } };
+const CUTS = { wide: { size: [1008, 620], air: 640, low: 604 }, phone: { size: [360, 780], air: 860, low: 628 } };
 
 const wrongs = [], pages = { wide: {}, phone: {} }, program = await startProgram({ exe });
 let edge;

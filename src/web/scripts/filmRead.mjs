@@ -11,7 +11,7 @@ export function readPage(low) {
   const cut = (e, b) => { for (let p = e; p && p !== shell; p = p.parentElement) { const c = getComputedStyle(p); if (c.overflowX === 'hidden' || c.overflowY === 'hidden') { const h = p.getBoundingClientRect(); const y = (b.top + b.bottom) / 2; if (y < h.top || y > h.bottom || b.left > h.right || b.right < h.left) return true; } } return false; };
   const pen = document.createElement('canvas').getContext('2d');
   /** The stop this belongs to: its sign is its name. */
-  const nodes = [...document.querySelectorAll('.wl-line-node')].map((n) => { const m = n.querySelector('.wl-line-node__mark').getBoundingClientRect(); return { n, id: n.querySelector('use')?.getAttribute('href').slice(6) ?? n.textContent, x: m.left + m.width / 2, y: m.top + m.height / 2, state: n.dataset.state }; });
+  const nodes = [...document.querySelectorAll('.wl-line-node')].map((n) => { const m = (n.querySelector('.wl-line-node__mark') ?? n).getBoundingClientRect(); return { n, id: n.querySelector('use')?.getAttribute('href').slice(6) ?? n.textContent, x: m.left + m.width / 2, y: m.top + m.height / 2, state: n.dataset.state }; });
   const steps = document.querySelector('.wl-line__steps'), under = steps && nodes.filter((n) => ['working', 'at', 'turn'].includes(n.state)).sort((a, b) => Math.abs(a.x - steps.getBoundingClientRect().left) - Math.abs(b.x - steps.getBoundingClientRect().left))[0];
   const holder = (e) => { const n = nodes.find((o) => o.n.contains(e)) ?? (steps?.contains(e) ? under : null); return n && { id: `stop ${n.id}`, x: round(n.x), y: round(n.y) }; };
   const add = (e, kind, x, y, more) => { if (y < low) parts.push({ kind, x: round(x), y: round(y), of: holder(e), opacity: round(seen(e)), press: !!e.closest?.('[data-press="fly.dispatch"], .wl-button:not(.wl-button--quiet, .wl-button--link)'), ...more }); };
@@ -68,8 +68,11 @@ export function readPage(low) {
     }
     pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('X');
+    // Words that do not fit end in dots, as the program shows them.
+    const holds = !(e instanceof SVGElement) && c.textOverflow === 'ellipsis' && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && e.getBoundingClientRect().right;
+    for (const r of rows) if (holds && r.right > holds + 1) { while (r.text && r.left + pen.measureText(`${r.text}…`).width > holds) r.text = r.text.slice(0, -1).trimEnd(); r.text += '…'; r.right = holds; }
     const color = hex(e instanceof SVGElement ? c.fill : c.color);
-    for (const r of rows) if (!cut(e, r) && r.right > r.left) add(e, 'text', r.left, r.top + (r.bottom - r.top - up - down) / 2 + up, { text: r.text, at: r.at.map(round), size: parseFloat(c.fontSize), bold: +c.fontWeight > 500, color: color.color });
+    for (const r of rows) if (!cut(e, r) && r.right > r.left) add(e, 'text', r.left, r.top + (r.bottom - r.top - up - down) / 2 + up, { text: r.text, at: r.at.map(round), w: round(r.right - r.left), size: parseFloat(c.fontSize), bold: +c.fontWeight > 500, color: color.color });
   };
   walk(shell);
   return { parts, lines, nodes: nodes.map(({ id, x, y, state }) => ({ id, x: round(x), y: round(y), state })) };
