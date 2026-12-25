@@ -53,6 +53,7 @@ const before = ({ told, lost = false, keeps = {}, css }) => `(() => {
     constructor() {
       // Lost: the first connection ends, and none after it says a word.
       if (told === 'null' || (window.heldOpened++ && lost)) return;
+      window.heldTell = (more) => this.onmessage?.({ data: more });
       setTimeout(() => { this.onmessage?.({ data: told }); window.heldLose = () => this.onclose?.(); }, 0);
     }
     close() {}

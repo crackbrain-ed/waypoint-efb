@@ -73,6 +73,12 @@ export function tidy({ profile, pid }) {
   other.stdin.unref();
 }
 
+/** The browser itself and not its page: what its processes take, and its record of the frames. */
+export async function browserOf({ profile }) {
+  const [port, path] = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n').map((l) => l.trim());
+  return connect(`ws://127.0.0.1:${port}${path}`);
+}
+
 async function connect(url) {
   const ws = new WebSocket(url);
   await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });

@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import '../../testing/ui.ts';
-import { GLIDE, makeClock, onceAFrame } from './lineClock.ts';
+import { FRAMES, GLIDE, LADDER, LATE, LONG, makeClock, makeLadder, onceAFrame } from './lineClock.ts';
 
 /** A page whose frames the test gives, one after another. */
-function page({ hidden = false, still = false } = {}) {
+function page({ hidden = false, still = false, moving = false } = {}) {
   let frame: ((now: number) => void) | null = null, changed = () => {}, asked = 0, now = 1000;
-  const is = { hidden, still };
-  const clock = makeClock({ ask: (f) => { frame = f; return ++asked; }, drop: () => { frame = null; }, hidden: () => is.hidden, still: () => is.still, onHidden: (c) => { changed = c; } });
+  const is = { hidden, still, moving }, ladder = makeLadder();
+  const clock = makeClock({ ask: (f) => { frame = f; return ++asked; }, drop: () => { frame = null; }, hidden: () => is.hidden, still: () => is.still, onHidden: (c) => { changed = c; }, moving: () => is.moving, now: () => now }, ladder);
   return {
-    clock, is, get asked() { return asked; }, get waits() { return frame !== null; },
+    clock, is, ladder, pass(ms: number) { now += ms; }, get asked() { return asked; }, get waits() { return frame !== null; },
     tick(ms = 16) { now += ms; const f = frame; frame = null; f?.(now); },
     /** All the frames it asks for, up to far more than one movement has. */
     all() { for (let i = 0; i < 1000 && frame; i++) this.tick(); },
@@ -105,4 +105,91 @@ test('a finger that moves a hundred times in a frame is drawn once, where it is 
   once.drop();
   next();
   assert.deepEqual(drawn, [99, 100]);
+});
+
+test('on any screen it draws at most 30 times a second, and the way still ends at once when its time is over', () => {
+  for (const hz of [50, 60, 75, 120, 144, 240]) {
+    const p = page(), at: number[] = [];
+    let now = 0;
+    p.clock.run(() => at.push(now), 3000);
+    while (p.waits) { now += 1000 / hz; p.tick(1000 / hz); }
+    // Of any second.
+    const most = Math.max(...at.map((from) => at.filter((t) => t >= from && t < from + 999).length));
+    assert.ok(most <= FRAMES && at.length / 3 >= 20, `${hz} Hz: ${most} in a second, ${at.length} in all`);
+    assert.ok(now < 3000 + 100);
+  }
+});
+
+/** One reading a second for so long, each with a glide whose frames take as long as this says. */
+function flown(p: ReturnType<typeof page>, seconds: number, ms: (second: number) => number) {
+  const steps: number[] = [];
+  for (let s = 0; s < seconds; s++) {
+    p.clock.look();
+    p.clock.run(() => {});
+    let used = 0;
+    for (; p.waits; used += ms(s)) p.tick(ms(s));
+    p.pass(Math.max(0, 1000 - used));
+    steps.push(p.ladder.step());
+  }
+  return steps;
+}
+
+test('risk 2: frames that stay late take one step after 5 seconds, and it stays there when they come right', () => {
+  const p = page();
+  let told = 0;
+  p.ladder.onStep(() => { told++; });
+  const down = flown(p, 7, () => LATE + 20);
+  assert.deepEqual([down[LONG / 1000 - 1], down.at(-1)], [0, 1]);
+  assert.deepEqual([...new Set(flown(p, 60, () => 16))], [1]);
+  assert.equal(told, 1);
+});
+
+test('risk 2: frames around the limit change nothing, before a step and after it', () => {
+  const p = page(), around = (s: number) => LATE + (s % 2 ? 2 : -2);
+  assert.deepEqual([...new Set(flown(p, 60, around))], [0]);
+  flown(p, 7, () => LATE + 20);
+  assert.equal(p.ladder.step(), 1);
+  assert.deepEqual([...new Set(flown(p, 60, around))], [1], 'neither back nor on');
+});
+
+test('the steps come one after another in their order, and only a reset goes back', () => {
+  const p = page({ moving: true }), all = flown(p, 90, () => 100);
+  assert.deepEqual([...new Set(all)], [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(LADDER, ['weather', 'activity', 'digits', 'camera', 'aircraft', 'sky']);
+  for (let i = 1; i <= LADDER.length; i++) assert.ok(all.indexOf(i) - all.indexOf(i - 1) >= LONG / 1000 - 1, `step ${i}`);
+  assert.deepEqual(LADDER.map(p.ladder.stands), LADDER.map(() => true));
+  const { asked } = p;
+  p.clock.look();
+  assert.equal(p.asked, asked, 'with nothing left to take it does not look');
+  assert.equal(p.clock.moves(), false, 'the aircraft jumps');
+  p.ladder.reset();
+  assert.deepEqual([p.ladder.step(), p.clock.moves()], [0, true]);
+});
+
+test('one late moment, and one long ago, are no 5 seconds', () => {
+  const l = makeLadder();
+  l.took(90, 0);
+  l.took(90, 60_000);
+  l.took(90, 62_000);
+  assert.equal(l.step(), 0);
+  l.took(90, 64_000);
+  l.took(90, 65_000);
+  assert.equal(l.step(), 1);
+  l.took(NaN, 70_000);
+  l.took(NaN, 80_000);
+  assert.equal(l.step(), 1);
+});
+
+test('risk 1: it looks only with a reading, only while something moves, seen, and at most every other second', () => {
+  for (const [how, looks] of [[{}, false], [{ moving: true, hidden: true }, false], [{ moving: true, still: true }, false], [{ moving: true }, true]] as const) {
+    const p = page(how);
+    p.clock.look();
+    p.all();
+    assert.equal(p.asked > 0, looks, JSON.stringify(how));
+    assert.ok(p.asked <= 5);
+    assert.equal(p.waits, false);
+  }
+  const p = page({ moving: true });
+  for (let s = 0; s < 10; s++) { p.clock.look(); p.all(); p.pass(1000 - 80); }
+  assert.ok(p.asked <= 25, `${p.asked} frames in 10 seconds`);
 });

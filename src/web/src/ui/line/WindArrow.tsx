@@ -1,5 +1,6 @@
 import { meet, type Box } from './geometry.ts';
 import type { CSSProperties } from 'react';
+import { useMove } from '../lib/moves.ts';
 
 export interface WindArrowProps {
   /** Where the wind blows to, in degrees; 0 is up. */
@@ -24,19 +25,21 @@ const LEAST = 4;
 /** One head up to 15 kt, two up to 30, three up to 50, four from there. */
 export const headsOf = (kt: number) => (!(kt >= LEAST) ? 0 : kt < 15 ? 1 : kt < 30 ? 2 : kt < 50 ? 3 : 4);
 
-/** Where in its way an arrow is when the first one starts, 0 to 1: the golden ratio spreads any number of them evenly. */
-export const phaseOf = (nth: number) => Math.round(((0.35 + nth * 0.618) % 1) * 1000) / 1000;
+/** An arrow takes so many steps on its way (wind-arrow.css), and at most so many arrows of one sky travel; more of them stand. */
+export const STEPS = 90, MOST = 12;
+/** Where in its way an arrow is when the first one starts, 0 to 1: the golden ratio spreads any number of them evenly. A whole step, so that all of them are drawn in the same frames. */
+export const phaseOf = (nth: number) => Math.round(((0.35 + nth * 0.618) % 1) * STEPS) / STEPS;
 
 /** An arrow the way the wind blows, with one to four heads. Under 4 kt, or without a direction, nothing. */
 export function WindArrow({ toDeg, kt, gustKt, plan = false, old = false, move = false, label, sky }: WindArrowProps) {
-  const heads = headsOf(kt);
+  const heads = headsOf(kt), moves = useMove(move);
   if (!heads || !Number.isFinite(toDeg)) return null;
   const long = sky ? longOf(kt) : 18, head = sky ? 5 : 4.5, box = sky ? long + 2 * head : 24, tip = long / 2;
   const at = sky ? { x: sky.x - box / 2, y: sky.y - box / 2, width: box, height: box } : {};
   return (
     <svg className={`wl-wind-arrow${sky ? ' wl-wind-arrow--sky' : ''}`} viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} {...at}
-      data-plan={plan || undefined} data-old={old || undefined} data-move={move ? 'on' : undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
-      style={sky && move ? { '--wl-wind-arrow-phase': phaseOf(sky.nth) } as CSSProperties : undefined}>
+      data-plan={plan || undefined} data-old={old || undefined} {...moves} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+      style={sky && moves['data-move'] ? { '--wl-wind-arrow-phase': phaseOf(sky.nth) } as CSSProperties : undefined}>
       <g transform={`rotate(${Math.round(toDeg - 90)})`}>
         <g className="wl-wind-arrow__body">
           <path className="wl-wind-arrow__shaft" d={`M${-tip} 0H${tip}`} />
@@ -75,7 +78,7 @@ export function WindArrows({ winds, view, move, taken = [] }: { taken?: readonly
     // Its own height, else the nearest one that is clear of the words; with none it is left out.
     const y = [0, -12, 12, -24, 24, -36, 36, -48, 48, -60, -72].map((by) => wanted + by).find((at) => at >= 8 && at <= Math.max(8, most) && clear(at));
     return y === undefined ? null : (
-    <WindArrow key={nth} toDeg={w.kt > 0 ? 270 : 90} kt={Math.abs(w.kt)} plan={w.plan} old={w.old} move={move && !w.old} label={w.label} sky={{ x, y, nth }} />
+    <WindArrow key={nth} toDeg={w.kt > 0 ? 270 : 90} kt={Math.abs(w.kt)} plan={w.plan} old={w.old} move={move && !w.old && nth < MOST} label={w.label} sky={{ x, y, nth }} />
     );
   });
 }

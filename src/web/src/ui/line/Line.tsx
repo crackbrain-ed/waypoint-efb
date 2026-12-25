@@ -51,7 +51,8 @@ function useGlide(now: Drawn, placed: boolean, width: number, still: boolean, cl
     if (!glide.moves) return;
     const was = glide.drawn, to = glide.to;
     return clock.run((way) => {
-      glide.drawn = between(was, to, way);
+      // The camera is the first of the two that stands: it is then at once where it goes.
+      glide.drawn = { ...between(was, to, way), ...(clock.stands('camera') && { from: to.from, to: to.to, rise: to.rise }) };
       if (way === 1) glide.moves = false;
       again((n) => n + 1);
     });
