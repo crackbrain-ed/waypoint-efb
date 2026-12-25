@@ -150,7 +150,7 @@ test('no sentence of today is lost: each stands in the foot or in the list of it
 
 test('wind shear stands first in the list, as a caution', () => {
   const [, to] = both(wholeReport(load('vatsim-cruise')));
-  assert.deepEqual(to.list.rows[0], { wire: 'foot.said', label: 'Wind shear reported', text: 'runway 34', tone: 'caution', icon: 'needs-you' });
+  assert.deepEqual(to.list.rows[0], { wire: 'foot.said', label: 'Wind shear reported', text: 'runway 34', tag: 'caution', tone: 'caution', icon: 'wind' });
   assert.equal(to.list.rows.filter((r) => r.tone).length, 1);
 });
 

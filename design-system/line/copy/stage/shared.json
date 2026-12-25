@@ -220,6 +220,7 @@
   "ATIS{letter}{before}",
   ", was {letter}",
   "Before the report",
+  "caution",
   "Temperature",
   "Kind of report",
   "Not read, as it was sent",

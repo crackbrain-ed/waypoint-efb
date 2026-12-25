@@ -856,6 +856,7 @@
     },
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -1970,6 +1971,7 @@
     },
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -3079,6 +3081,7 @@
     "mark": null,
     "stars": 1
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -4188,6 +4191,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -5292,6 +5296,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -6392,6 +6397,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",
@@ -7497,6 +7503,7 @@
     "mark": null,
     "stars": 0
    },
+   "ground": false,
    "airports": [
     {
      "end": "from",

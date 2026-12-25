@@ -9,7 +9,7 @@ import { live } from '../wire/select.ts';
 import type { End } from './runway.ts';
 import { madeAt } from './weather.ts';
 
-export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tone?: 'caution'; icon?: string }[] }
+export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tag?: string; tone?: 'caution'; icon?: string }[] }
 type Rows = AirportList['rows'];
 
 const parts: Record<string, string> = {
@@ -50,7 +50,7 @@ function reportRows(w: AirportWeather): Rows {
 }
 function shearRow(w: AirportWeather): Rows {
   const row = weatherCard(w, ['runway']).more.find((r) => r.key === 'shear');
-  return row ? [{ ...split('foot.said', row.text), tone: 'caution', icon: 'needs-you' }] : [];
+  return row ? [{ ...split('foot.said', row.text), tag: 'caution', tone: 'caution', icon: 'wind' }] : [];
 }
 /** The part of the wind across the runway, as the core gives it: with its gusts and the side it comes from. */
 function acrossRow(w: AirportWeather): Rows {

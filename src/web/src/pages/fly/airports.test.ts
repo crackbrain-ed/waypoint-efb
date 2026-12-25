@@ -25,8 +25,8 @@ type Open = Awaited<ReturnType<typeof openLine>>['page'];
 const names = (page: Open) => page.all('.wl-weather-block__name').map((e) => e.textContent);
 const option = (page: Open, nth: number, text: string) => page.all('.wl-weather-block')[nth].querySelector<HTMLElement>(`[role="radio"][value="${text}"]`)!;
 
-test('in flight one airport shows under 1,305 px of page, both from there on; on the ground before take-off it is the departure', async () => {
-  for (const [name, one] of [['vatsim-taxi-out', 'XEXA'], ['vatsim-climb', 'XEXB'], ['vatsim-cruise', 'XEXB'], ['vatsim-taxi-in', 'XEXB'], ['plan-loading', 'XEXA']] as const) {
+test('in flight one airport shows under 1,305 px of page, both from there on; before the flight both, and on a phone always one', async () => {
+  for (const [name, one] of [['vatsim-taxi-out', 'XEXA'], ['vatsim-climb', 'XEXB'], ['vatsim-cruise', 'XEXB'], ['vatsim-taxi-in', 'XEXB']] as const) {
     const { page, end } = await openLine(load(name));
     for (const [px, shown] of [[390, [one]], [1280, [one]], [1392, [one]], [1393, ['XEXA', 'XEXB']]] as const) {
       act(() => width(px));
@@ -34,6 +34,12 @@ test('in flight one airport shows under 1,305 px of page, both from there on; on
     }
     end();
   }
+  const { page, end } = await openLine(load('plan-loading'));
+  for (const [px, shown] of [[390, ['XEXA']], [701, ['XEXA', 'XEXB']], [1280, ['XEXA', 'XEXB']], [1392, ['XEXA', 'XEXB']]] as const) {
+    act(() => width(px));
+    assert.deepEqual([names(page), page.all('.wl-weather-block--two').length], [shown, 0], `at the stand at ${px}`);
+  }
+  end();
 });
 
 test('each airport has its own switch, and this browser keeps each choice', async () => {
@@ -204,6 +210,6 @@ test('a caution of the report stands in its list with a word, a sign and the col
   const { page, end } = await openLine(footViews.whole()[0]);
   page.click('[data-press="wx.more"]');
   const [row] = document.querySelectorAll('.wl-popover .wl-more-list__row');
-  assert.deepEqual([row.getAttribute('data-tone'), row.textContent, row.querySelector('use')?.getAttribute('href')], ['caution', 'Wind shear reportedrunway 34', '#wl-i-needs-you']);
+  assert.deepEqual([row.querySelector('.wl-tag')?.getAttribute('data-tone'), row.textContent, row.querySelector('use')?.getAttribute('href')], ['caution', 'Wind shear reportedrunway 34 caution', '#wl-i-wind']);
   end();
 });

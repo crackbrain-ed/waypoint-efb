@@ -26,6 +26,8 @@ type Views = Record<string, () => [Snapshot, boolean, Modes?]>;
 export const footViews = {
   /** Before the flight, without a plan: the arrival's zone is not known. */
   noplan: () => [load('prepare'), false],
+  /** Before the flight, with a plan and the network: all that a block can say. */
+  plan: () => { const s = load('vatsim-ready'), w = arrival(s); w.was = 'J'; w.report!.transitionLevel = 70; return [s, false]; },
   letter: () => { const s = cruise(); arrival(s).was = 'J'; return [simOff(s, 8), false]; },
   /** Flown without a network: the same report has no letter. */
   offline: () => { const s = cruise(); s.flight!.network = null; s.flight!.atc = undefined; return [s, false]; },

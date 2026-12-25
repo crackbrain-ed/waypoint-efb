@@ -9,7 +9,7 @@ export interface MoreRow {
   /** Left out where the label says it all. */
   text?: string;
   tag?: string;
-  /** It is to be looked at: `icon` says it beside the colour. */
+  /** It is to be looked at: the tag has the colour, and `icon` stands before the label. */
   tone?: 'caution'; icon?: string;
 }
 
@@ -27,9 +27,9 @@ export function MoreList({ title, rows, names, actions }: { title?: string; rows
       {title !== undefined && <p className="wl-more-list__title" id={id}>{title}</p>}
       <dl>
         {rows.map((row, i) => (
-          <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} data-tone={row.tone} key={i}>
-            <dt className="wl-more-list__name">{row.icon && <Icon name={row.icon} size={18} />}{row.label}</dt>
-            <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag>{row.tag}</Tag></>}</dd>
+          <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} key={i}>
+            <dt className="wl-more-list__name" data-sign={row.icon ? '' : undefined}>{row.icon && <Icon name={row.icon} size={18} />}{row.label}</dt>
+            <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag tone={row.tone}>{row.tag}</Tag></>}</dd>
           </div>
         ))}
       </dl>

@@ -42,17 +42,17 @@ export function useAround({ told, lost, still }: Pick<PageProps, 'told' | 'lost'
   const infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: airportLine(infos.from), to: airportLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
-  const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports);
+  const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
   const bands = useMemo((): AroundStage['bands'] => (shown.length === 0 ? {} : {
-    foot: <Foot airports={shown} phone={phone} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
+    foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
       mode: modes[end], onMode: (mode) => write(kept[end], mode),
       more: { press: 'wx.more', open: open === end, onPress: (from) => { opener.current = from; setOpen(end); } },
     })} />,
     pictures: <Pictures airports={shown} phone={phone} still={still} />,
-  }), [shown, phone, modes, open, still]);
+  }), [shown, phone, stage, modes, open, still]);
   return {
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken) => <UnderLine view={view} steps={steps} taken={taken} light={light} winds={line.winds} airports={shown} still={still} />,

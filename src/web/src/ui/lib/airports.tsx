@@ -32,20 +32,20 @@ export interface Light { mark: { at: number; kind: 'sunset' | 'sunrise'; time: s
 const BOTH = '(min-width: 1393px)';
 const query = () => window.matchMedia?.(BOTH);
 const onSize = (told: () => void) => { const one = query(); one?.addEventListener('change', told); return () => one?.removeEventListener('change', told); };
-/** Those that have room now. On a phone one has the whole width. */
-export function useShown(airports: readonly Airport[]): { shown: readonly Airport[]; phone: boolean } {
-  const both = useSyncExternalStore(onSize, () => query()?.matches ?? false), phone = usePhone();
+/** Those that have room now. `ground`: before the flight both stand on their axes, beside every line. On a phone one has the whole width. */
+export function useShown(airports: readonly Airport[], ground: boolean): { shown: readonly Airport[]; phone: boolean } {
+  const wide = useSyncExternalStore(onSize, () => query()?.matches ?? false), phone = usePhone(), both = !phone && (ground || wide);
   return { shown: useMemo(() => (both ? airports : airports.filter((a) => a.first)), [airports, both]), phone };
 }
 
 const sideOf = (a: Airport) => (a.end === 'from' ? 'left' : 'right');
 
-/** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of a value that names none of its own. */
-export function Foot({ airports, phone, modes, wire, wires, of }: { airports: readonly Airport[]; phone: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+/** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of a value that names none of its own. In flight each has two columns, which are lower. */
+export function Foot({ airports, phone, ground, modes, wire, wires, of }: { airports: readonly Airport[]; phone: boolean; ground: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
     {airports.map((a) => (
-      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires}
+      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={ground ? 1 : 2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires}
         cells={a.cells.map(({ wind, ...c }) => ({ wire, ...c, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;
