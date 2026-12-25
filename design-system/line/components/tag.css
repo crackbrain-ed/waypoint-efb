@@ -7,5 +7,6 @@
   .wl-tag[data-tone="turn"] { border-color: var(--wl-color-inverse); background: var(--wl-color-inverse); color: var(--wl-color-on-inverse); font: var(--wl-type-small-strong); }
   .wl-tag[data-tone="caution"] { padding: 0 calc(var(--wl-space-2) - var(--wl-size-hair)); border: var(--wl-size-stroke) solid var(--wl-color-caution); color: var(--wl-color-caution); font: var(--wl-type-small-strong); }
   @media (max-width: 700px) { .wl-tag[data-tone="caution"] { padding: 0 var(--wl-size-stroke); } }
+  .wl-tag .wl-icon { display: inline-block; margin-right: var(--wl-space-1); vertical-align: bottom; }
   .wl-tag[data-tone="muted"] { color: var(--wl-color-muted); }
 }

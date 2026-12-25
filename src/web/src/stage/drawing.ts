@@ -1,6 +1,7 @@
 // What every stage gives the page, put together the same way: a stage names its sentence, its values, its list and the shape of its line.
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
+import { altimeterSentence } from './altimeter.ts';
 import { awayOf, canAnswer } from './away.ts';
 import { atcOf, callOf } from './atc.ts';
 import { stepAway, type StageButton } from './buttons.ts';
@@ -21,7 +22,7 @@ import { ageOf, inOrder, type Page, type StageValue } from './values.ts';
 import { waysOf } from './ways.ts';
 
 export interface Told {
-  /** What the stage itself has to say. A warning on the route, a pause and a page that has lost the core come before it. */
+  /** What the stage itself has to say. A wrong altimeter, a warning on the route, a pause and a page that has lost the core come before it. */
   says: (StageSentence | null)[];
   list: StageList;
   /** In their order: the first that is there is the large one. */
@@ -43,9 +44,11 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(call || gone || (away && !away.atc) ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ] };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
-  // What a time away says is the pilot's next step. Only while nothing is wanted does a warning on the route come before it.
-  const aside = away?.sentence.tone === 'plain' && live.awayStep(s) === 'away' ? mostUrgent(warningSentence(s, page), away.sentence) : away?.sentence;
-  const rest = aside ?? mostUrgent(droppedSentence(s), gone ? null : call?.sentence ?? null, warningSentence(s, page), ...says, byItself(s)), wrong = trouble(s);
+  // An altimeter that is wrong is wrong now, so it is said before the warning on the route, which may stand for an hour.
+  const cautions = [altimeterSentence(s, page), warningSentence(s, page)];
+  // What a time away says is the pilot's next step. Only while nothing is wanted does a caution come before it.
+  const aside = away?.sentence.tone === 'plain' && live.awayStep(s) === 'away' ? mostUrgent(...cautions, away.sentence) : away?.sentence;
+  const rest = aside ?? mostUrgent(droppedSentence(s), gone ? null : call?.sentence ?? null, ...cautions, ...says, byItself(s)), wrong = trouble(s);
   // What is wrong with wayPoint itself comes first. What needs the pilot, and every step off the network, stands beside it with its presses.
   const both = !!wrong && !!rest && (off || rest.tone === 'turn');
   const over = page.lost ? [] : [...(off && call && clear ? [question('call', call.sentence, [clear])] : []), ...(both ? [question('trouble', wrong!)] : [])];

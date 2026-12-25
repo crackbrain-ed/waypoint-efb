@@ -64,7 +64,6 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
 const elsewhere = (s: Snapshot): boolean => [
   // Without a start and before anything moves there is no page of a flight.
   live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s)),
-  !!live.altimeter(s)?.wrong,
   // The programs: a run that is not through, and one that is missing. One that is held for a step of Dispatch is that step's. A notice of one and the closing of them stand over the head (around.ts).
   !waitsForStep(s) && (runShown(live.starting(s)) || runShort(live.starting(s))),
   // The countdown to the report is the end's.

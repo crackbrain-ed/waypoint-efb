@@ -9,6 +9,16 @@ import { airList, flaps } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import { airspeed, fuel, groundSpeed, landing, level, placedNow, verticalSpeed, wind, type Page } from './values.ts';
 
+/**
+ * Back in the climb from the approach. The core's stages each stand once, by when they last began: held level or down again, the climb is
+ * not the last one or does not come from the approach. A climb from higher up in the descent can be a step back to the cruise, and one
+ * without its time was not seen to begin: then nothing is said.
+ */
+function goingAround(s: Snapshot): boolean {
+  const [before, last] = (live.stages(s) ?? []).slice(-2);
+  return before?.id === 'approach' && last?.id === 'climb' && last.at !== null;
+}
+
 /** From where the aircraft is on the route; an old place counts nothing down. */
 function topOfClimb(s: Snapshot, page: Page): StageSentence | null {
   const minutes = live.topOfClimbMinutes(s);
@@ -17,10 +27,11 @@ function topOfClimb(s: Snapshot, page: Page): StageSentence | null {
 }
 
 export function climb(s: Snapshot, page: Page): StageDrawing {
-  const place = airPlace(s, page, 'climb');
+  const place = airPlace(s, page, 'climb'), around = goingAround(s);
   return drawingOf(s, page, {
-    says: [topOfClimb(s, page)], list: airList(s, page, 'Climb', { more: flaps(s, page, true) }), none: NO_LEVEL,
-    values: [level(s, page), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
+    says: [around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : topOfClimb(s, page)], list: airList(s, page, 'Climb', { more: flaps(s, page, true) }), none: NO_LEVEL,
+    // The plan's first cruise level is behind it then.
+    values: [level(s, page, around), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
     // After a go-around it climbs near the end of the line.
     place, shape: { camera: place.at > gateAt.toc ? DOWN : [-0.2, 6], points: 'distance', along: live.track(s) ?? null },
   });

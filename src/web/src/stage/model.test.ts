@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { load } from '../testing/snapshots.ts';
 import { answers, file, pageFiles } from '../testing/wire.ts';
-import type { AltimeterSetting, Snapshot, Value } from '../state.ts';
+import type { Snapshot, Value } from '../state.ts';
 import { presses } from '../wire/presses/index.ts';
 import { values } from '../wire/values/index.ts';
 import { remember, stageModel, type StageDrawing } from './model.ts';
 import { mostUrgent, type StageSentence, type Tone } from './sentence.ts';
-import { altimeterTag, type Page, type StageValue } from './values.ts';
+import type { Page, StageValue } from './values.ts';
 
 const here = { lost: false }, gone = { lost: true };
 const cruise = (change: (s: Snapshot) => void = () => {}, page: Page = here, name: 'vatsim-cruise' | 'plan-cruise' | 'cruise' = 'vatsim-cruise'): StageDrawing => {
@@ -103,11 +103,6 @@ test('risk 2: fuel, the altimeter and the network keep their short sign, and it 
   assert.equal(cruise((s) => { s.flight!.network = null; }).net.text, 'VATSIM?');
 });
 
-test('the altimeter\'s tag', () => {
-  const of = (kind: AltimeterSetting['kind'], hpa: number) => altimeterTag({ kind, hpa, wrong: null, qnhHpa: null, qnhInHg: null }, true).text;
-  assert.deepEqual([of('std', 1013.2), of('qnh', 1012.6), of('qfe', 990), of('other', 1001)], ['STD', 'QNH 1013', 'QFE 990', '1001 hPa']);
-});
-
 test('an old reading is the last figure, muted, and the pitch is the table\'s', () => {
   const old = (s: Snapshot) => { s.sim.state = 'paused'; for (const v of Object.values(s.values) as Value[]) v.state = 'stale'; set(s, 'pitchDeg', { value: 5 }); };
   for (const d of [cruise(old), cruise((s) => set(s, 'pitchDeg', { value: 5 }), gone)]) {
@@ -190,7 +185,6 @@ test('the most urgent is said', () => {
 test('what has no place in the drawing yet goes to the page of today', () => {
   const run = (name: 'starting-tools' | 'starting-stopped-halfway', change = {}) => (s: Snapshot) => { s.flight!.starting = { ...load(name).flight!.starting!, ...change }; };
   const cases: [string, (s: Snapshot) => void][] = [
-    ['a wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setStandard'; }], ['another wrong altimeter', (s) => { s.flight!.altimeter!.wrong = 'setQnh'; }],
     ['a countdown to a press', (s) => { s.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 }; }],
     ['a run that is not through', run('starting-tools', { live: true })], ['a run that lacks one', run('starting-tools', { live: false, held: false, up: 1, of: 2 })],
     ['another stage', (s) => { s.stage.id = 'onStand'; }],
