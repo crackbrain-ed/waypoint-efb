@@ -23,7 +23,7 @@
   .wl-app-shell__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
   .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
   .wl-app-shell__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-3); }
-  /* Two presses that open something stand beside each other on a phone. */
+  /* Two presses that stand beside each other on a phone: those that open something, or the only two. */
   .wl-app-shell__pair { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
   .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
@@ -61,13 +61,10 @@
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
-    /* With small steps under the line: the next frequency beside the call, and the presses beside each other where they have room. */
+    /* With small steps under the line: the next frequency beside the call. */
     .wl-app-shell__stage[data-tight="true"] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__foot { padding-bottom: var(--wl-space-1); }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__call { grid-auto-flow: column; justify-content: space-between; }
-    .wl-app-shell__stage[data-tight="true"] .wl-app-shell__side { flex-flow: row wrap; justify-content: center; }
-    .wl-app-shell__stage[data-tight="true"] .wl-app-shell__side > * { flex: 1 1 auto; }
-    .wl-app-shell__stage[data-tight="true"] .wl-app-shell__side > :is(.wl-app-shell__call, .wl-app-shell__pair) { flex-basis: 100%; }
     .wl-app-shell__boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); }
     .wl-app-shell__between { justify-self: start; margin: var(--wl-space-3) 0 var(--wl-space-5); }
     /* The whole form, the stops and the distance fit one screen. */

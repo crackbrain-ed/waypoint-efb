@@ -80,11 +80,12 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
   );
   const drawnOf = (q: Asked, first: boolean) => {
     const stand = panelsOf(q), two = stand.map((p) => opens(p, q.key));
-    return [
+    const all = [
       // One filled button on the page: that of the first.
       ...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : []),
       ...(two.length > 1 && !many ? [<div className="wl-app-shell__pair" key="pair">{two}</div>] : two), ...(q.link ? [press('link', q.link)] : []),
     ];
+    return phone && !!step && !many && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
   const filledIn = asked.findIndex((q) => q.filled);
