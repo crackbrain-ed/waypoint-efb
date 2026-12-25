@@ -61,7 +61,7 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 - A word from a flight is a text of React, in the SVG and in the table.
 - In the scene, `check()` starts with `apart()` of `gallery/apart.ts`: no word outside, no two on each other.
 
-`ProfileChart` came before this. It shares the measuring and the room for words, and draws in percent until its own turn. No new chart does.
+`ProfileChart` has its own frame, as it is read along and has its foot, but the same method: pixels, and drawn again only for new data or a new width. The reading lies over the drawing.
 
 ## Scenes
 

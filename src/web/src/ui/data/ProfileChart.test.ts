@@ -75,8 +75,24 @@ test('over the distance the plan, the real flight and your own are three lines',
 
 test('what is ahead has a hollow dot where it was planned and a small one where it is expected, with its label there', () => {
   const { place } = drawn(underWay), at = (of: Element) => of.getAttribute('cx'), small = [...place.querySelectorAll('.wl-profile-chart__estimate')];
-  const pc = (minute: number) => `${+xOf(minute, underWay.scale).toFixed(2)}%`;
-  assert.deepEqual([small.map(at), small[0].getAttribute('r')], [[pc(61), pc(87)], '2']);
-  assert.deepEqual([...place.querySelectorAll('[data-state="plan"]')].map(at), [10, 27, 56, 82].map(pc));
+  const px = (minute: number) => `${+((xOf(minute, underWay.scale) / 100) * 700).toFixed(1)}`;
+  assert.deepEqual([small.map(at), small[0].getAttribute('r')], [[px(61), px(87)], '2']);
+  assert.deepEqual([...place.querySelectorAll('[data-state="plan"]')].map(at), [10, 27, 56, 82].map(px));
   assert.ok(place.textContent!.includes('estimate, 5 min late'));
+});
+
+test('a snapshot that brings the same flight again draws nothing, and neither does the reading', () => {
+  // Each drawing asks for the signs of the stages: so often it was drawn.
+  const signs = window.wlIcons;
+  let draws = 0;
+  Object.defineProperty(window, 'wlIcons', { configurable: true, get: () => { draws++; return signs; } });
+  try {
+    const { place, again } = draw(h(ProfileChart, flight)), once = draws;
+    assert.ok(once > 0);
+    again(h(ProfileChart, structuredClone(flight)));
+    again(h(ProfileChart, { ...structuredClone(flight), reading: { value: read(50), onRead: () => {}, step: 5, none: 'No time chosen', press: 'profile.read' } }));
+    assert.deepEqual([draws, place.querySelectorAll('.wl-profile-chart__read').length], [once, 1]);
+    again(h(ProfileChart, { ...structuredClone(flight), gaps: [] }));
+    assert.ok(draws > once);
+  } finally { Object.defineProperty(window, 'wlIcons', { configurable: true, writable: true, value: signs }); }
 });

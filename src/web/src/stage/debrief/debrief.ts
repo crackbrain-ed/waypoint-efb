@@ -110,10 +110,11 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const press = (id: string, label: string, icon: string | null, args: object = {}): StageButton => ({ press: id, label, icon, args: { flight, ...args }, disabled: lost });
   const opens = say('Open {tracker}'), openTracker = press('fly.openTracker', opens, 'external'), finish = press('deb.done', 'Finish without it', null, { without: true });
   const off = own && live.disconnectsOnNext(s) && callsign ? callsign : null, on = press('deb.flyOn', 'Fly on from here', 'route-plane', { disconnect: off !== null }), done = press('deb.done', 'Done', 'check');
-  const hidden = !asking && first?.state === 'turn' && live.asks(s)?.some((a) => a.state === 'current' && a.open === opens);
+  // Where the report waits for the pilot, or nobody can tell how it stands, the tracker is what they need next.
+  const trackers = !asking && !counts && (report?.state === 'turn' || report?.state === 'stopped' || report?.state === 'failed');
   const buttons: StageButtons = !own ? { filled: null, quiet: null, link: null }
     : asking ? { filled: may.canSend ? press('deb.reportSend', 'Send it', null) : openTracker, quiet: counts ? finish : null, link: counts ?? finish }
-      : hidden ? { filled: openTracker, quiet: on, link: done } : { filled: done, quiet: on, link: counts };
+      : trackers ? { filled: openTracker, quiet: on, link: done } : { filled: done, quiet: on, link: counts };
 
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say('Your report may already be sent. Look in {tracker} before you press anything.') : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.') } : null;
   const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('wayPoint is sending the report in {tracker}. Press Done once it is sent.') } : null;
