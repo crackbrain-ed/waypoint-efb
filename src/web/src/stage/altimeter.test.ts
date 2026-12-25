@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AltimeterSetting, Snapshot, StageId, Value } from '../state.ts';
 import { awayViews } from '../testing/awayViews.ts';
+import { unsaved } from '../testing/missingViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { around, calling, droppedOut, setting, stageViews } from '../testing/stageViews.ts';
 import { file, pageFiles } from '../testing/wire.ts';
@@ -73,9 +74,10 @@ test('E4.4: wayPoint sets nothing: no press is added, and none is on the way in 
 test('risk 2: what failed, an ask, a call and a lost network come before it; the warning on the route and a plain line do not', () => {
   const both = (s: Snapshot) => { const d = draw(wrong(s)); return [d.sentence!.tone, d.sentence!.text, ...(d.step?.questions ?? []).map((q) => q.sentence.text)]; };
   const cruise = () => load('vatsim-cruise'), alt = 'Set standard. You are above the transition level.';
-  const failed = cruise();
-  failed.flight!.recorder = 'failed' as never;
-  const first: [string, Snapshot, string][] = [['a call', calling(cruise()), 'turn'], ['a lost network', droppedOut(cruise()), 'caution']];
+  const first: [string, Snapshot, string][] = [
+    ['a flight that is not saved', unsaved(cruise()), 'failed'], ['an ask', awayViews.asked()[0], 'turn'], ['a step of a time away that waits', awayViews.leave()[0], 'turn'],
+    ['a call', calling(cruise()), 'turn'], ['a lost network', droppedOut(cruise()), 'caution'],
+  ];
   for (const [name, s, tone] of first) {
     const without = draw(structuredClone(s)).sentence!, now = both(s);
     assert.deepEqual(now.slice(0, 2), [tone, without.text], name);
